@@ -46,7 +46,8 @@ type Instance = {
 };
 
 const instances = new Set<Instance>();
-let renderer: THREE.WebGLRenderer | null = null;
+// undefined until first use, null if this page cannot initialize WebGL.
+let renderer: THREE.WebGLRenderer | null | undefined;
 let bufW = 0;
 let bufH = 0;
 let raf = 0;
@@ -58,16 +59,27 @@ function dpr(): number {
   return Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
 }
 
+function createPlantRenderer(): THREE.WebGLRenderer | null {
+  const canvas = document.createElement('canvas');
+  try {
+    const context = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true });
+    if (!context) return null;
+    const plantRenderer = new THREE.WebGLRenderer({ canvas, context });
+    plantRenderer.setPixelRatio(1); // we do the DPR math ourselves, in buffer pixels
+    plantRenderer.setScissorTest(true);
+    plantRenderer.autoClear = false;
+    return plantRenderer;
+  } catch {
+    return null;
+  }
+}
+
 /** Grows the shared drawing buffer to fit the largest plant registered so far.
  *  Resizing reallocates the buffer, so it only ever grows, and in practice
  *  settles after the first couple of plants mount. */
-function ensureBuffer(w: number, h: number): THREE.WebGLRenderer {
-  if (!renderer) {
-    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, premultipliedAlpha: true });
-    renderer.setPixelRatio(1); // we do the DPR math ourselves, in buffer pixels
-    renderer.setScissorTest(true);
-    renderer.autoClear = false;
-  }
+function ensureBuffer(w: number, h: number): THREE.WebGLRenderer | null {
+  if (renderer === undefined) renderer = createPlantRenderer();
+  if (!renderer) return null;
   const needW = Math.ceil(w * dpr());
   const needH = Math.ceil(h * dpr());
   if (needW > bufW || needH > bufH) {
@@ -189,6 +201,7 @@ export function PlantCanvas({
     // The canvas is `height` tall in layout but `trail` px taller in pixels:
     // the extra hangs below the board, where trailing vines fall.
     const totalH = height + trail;
+    if (!ensureBuffer(width, totalH)) return;
     el.width = Math.ceil(width * ratio);
     el.height = Math.ceil(totalH * ratio);
     const ctx = el.getContext('2d');
@@ -256,7 +269,6 @@ export function PlantCanvas({
     // lower — still touches the board instead of dipping into it.
     const baseY = (potGroup.userData.baseY as number | undefined) ?? -0.2;
     potGroup.position.y = -NOMINAL / 2 + 6 / ppu - fit * baseY;
-    ensureBuffer(width, totalH);
 
     const inst: Instance = {
       scene,
