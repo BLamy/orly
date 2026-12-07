@@ -1,0 +1,997 @@
+{
+  "version": 1,
+  "slug": "the-golden-run",
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Search Is Cheap in Text",
+      "claims": [
+        {
+          "id": "c1-rlvr",
+          "caption": 0,
+          "status": "paraphrase",
+          "claim": "Reinforcement learning with verifiable rewards trains a reasoning model on problems whose final answers a verifier can mark correct or incorrect.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, abstract",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "has become an essential component for developing advanced reasoning skills in language models"
+            },
+            {
+              "label": "DeepSearch paper, section 2.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "Terminal node rewards are assigned according to the verification function’s result"
+            }
+          ]
+        },
+        {
+          "id": "c1-limited-rollouts",
+          "caption": 1,
+          "status": "paraphrase",
+          "claim": "The paper attributes the training plateau to sparse exploration: a few rollouts per problem miss the reasoning paths that matter. That an all-failing batch teaches little is this book's gloss on that.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, abstract",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "models rely on limited rollouts that often miss critical reasoning paths"
+            }
+          ]
+        },
+        {
+          "id": "c1-tree-eight-children",
+          "caption": 2,
+          "claim": "DeepSearch runs tree search during training: the root is the question, children are intermediate reasoning steps, and each expanded node gets 8 children.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "child nodes correspond to intermediate steps"
+            },
+            {
+              "label": "DeepSearch paper, appendix B.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "each node is allocated 256 tokens and expands 8 children during the expansion phase"
+            }
+          ]
+        },
+        {
+          "id": "c1-terminal-reward-backup",
+          "caption": 3,
+          "claim": "A terminal node scores +1 if the verifier accepts it and -1 otherwise; the backup adds a share of that score to each step on the path, weighted max(i/l, 0.1), so later steps get more.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 2.2, equations 4 to 6",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "the temporal decay function that assigns higher weights to nodes closer to the terminal node"
+            }
+          ]
+        },
+        {
+          "id": "c1-hard-set-filter",
+          "caption": 4,
+          "claim": "The hard subset is the problems whose pass rate over K = 4 sampled solutions is below a threshold, typically 25%.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 3.1, equations 11 and 12",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "is typically set to 25%, ensuring that only problems with insufficient success rates remain in the active training set"
+            }
+          ]
+        },
+        {
+          "id": "c1-refilter-each-phase",
+          "caption": 5,
+          "claim": "After each training phase the updated policy is re-evaluated on the current hard subset, and the same threshold filter produces the next, smaller one.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 3.1",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "on the current hard subset and apply threshold-based filtering to create the next iteration’s training set"
+            }
+          ]
+        },
+        {
+          "id": "c1-replay-buffer",
+          "caption": 6,
+          "claim": "Correct trajectories found by search are stored in a replay buffer; a problem with a cached solution trains on that trajectory plus a fraction of the usual direct rollouts, with no new tree.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 3.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "that stores correct reasoning trajectories from earlier training phases"
+            },
+            {
+              "label": "DeepSearch paper, section 3.2, equation 14",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "For problems with cached solutions, we directly incorporate the stored correct trajectory"
+            }
+          ]
+        },
+        {
+          "id": "c1-results",
+          "caption": 7,
+          "claim": "Reported result: 62.95% average accuracy on six math benchmarks for 330 GPU hours, against 62.02% for 1,883.2 GPU hours of extended training.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 4.2 and table 2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "DeepSearch reaches 62.95% accuracy using 330 GPU hours—outperforming the most extensive baseline (1,883.2 hours)"
+            },
+            {
+              "label": "DeepSearch paper, section 4.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "1,875 steps plateau at 62.02% despite consuming 1,883.2 GPU hours"
+            }
+          ]
+        },
+        {
+          "id": "c1-state-is-prefix",
+          "caption": 8,
+          "status": "inferred",
+          "claim": "The paper defines a node's state as the question concatenated with the steps so far. Inferred by this book: that is why revisiting a node is cheap, since restoring it only means resending that text.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 2.1",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "as the current state, i.e., observation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "A Browser Is Not a Prefix",
+      "claims": [
+        {
+          "id": "c2-state-is-a-program",
+          "caption": 0,
+          "status": "inferred",
+          "claim": "Inferred contrast: where the paper's state is text, the state of an agent driving a web app is the running front end and back end, which is what the demo project sets out to restore.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "19",
+              "quote": "The fork starts at that point, with the whole front end and back end at that same point and everything in workerd restored to it, Durable Objects included."
+            }
+          ]
+        },
+        {
+          "id": "c2-server-state",
+          "caption": 1,
+          "claim": "Server-side state to restore: module state, Durable Object fields, storage, alarms, timers and requests in flight.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "29",
+              "quote": "Module state, Durable Object fields, SQL and KV storage, alarms, timers and requests in flight, all as they were"
+            }
+          ]
+        },
+        {
+          "id": "c2-page-state",
+          "caption": 2,
+          "claim": "Page-side state to restore: the DOM, the JS heap, React state, the router, timers and pending fetches.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "30",
+              "quote": "DOM, JS heap, React state, router, timers and pending fetches as they were, with the page's own event loop running"
+            }
+          ]
+        },
+        {
+          "id": "c2-live-runs-drift",
+          "caption": 4,
+          "claim": "Two plain live runs of the demo journey matched only after IDs, ports and hashes were masked, and an in-between page was painted in some runs and not others.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "279",
+              "quote": "Two plain live runs of the demo's journey gave the same DOM on every page that got a paint in both, once IDs, ports and hashes were masked."
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "279",
+              "quote": "A brief in-between page got painted in some runs and not others"
+            }
+          ]
+        },
+        {
+          "id": "c2-unseeded-uuid",
+          "caption": 5,
+          "claim": "Without a seed for the random order id, the order of events stayed the same and the response bytes differed.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "205",
+              "quote": "Without seeding `crypto.randomUUID`, the order of events stays the same and the response bytes differ, so that seeding is needed and it works."
+            }
+          ]
+        },
+        {
+          "id": "c2-three-problems",
+          "caption": 6,
+          "status": "inferred",
+          "claim": "This book's summary, inferred from the two sources: the reward is a terminal check, returning to the middle of a live run means replaying it, and two live runs do not land in the same state.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 2.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "Terminal node rewards are assigned according to the verification function’s result"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "279",
+              "quote": "so comparing live runs has to happen at settled steps, not at paints"
+            }
+          ]
+        },
+        {
+          "id": "c2-golden-run-forkable",
+          "caption": 8,
+          "status": "paraphrase",
+          "claim": "Any point in a recording can be forked. Calling one good recording of the task \"the golden run\" is this book's name for it, not the project's.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "19",
+              "quote": "At any point in a recording you can fork it."
+            }
+          ]
+        },
+        {
+          "id": "c2-loop-is-a-proposal",
+          "caption": 9,
+          "status": "inferred",
+          "claim": "The ten-line loop is this book's proposal, inferred from combining the two sources. The project implements forking and seeded simulation, as a spike; it has no tree search and trains nothing.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "46",
+              "quote": "The hard part works, in a spike."
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "209",
+              "quote": "Nothing here has found a bug I didn't put there."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Fork at Any Step",
+      "claims": [
+        {
+          "id": "c3-shop-recording",
+          "caption": 0,
+          "claim": "The demo is a TanStack Start shop on workerd whose orders live in a Durable Object, recorded on both the page and the server.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "23",
+              "quote": "a TanStack Start shop whose orders are in a Durable Object, recorded on both sides"
+            }
+          ]
+        },
+        {
+          "id": "c3-paused-process",
+          "caption": 1,
+          "claim": "Before this work a fork was a paused process: readable, and never running again.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "73",
+              "quote": "A fork used to be a paused process. You could read it and run JS in it, but it never went back to running"
+            }
+          ]
+        },
+        {
+          "id": "c3-os-for-forks",
+          "caption": 2,
+          "claim": "The fix is an operating-system layer for forks: a real fork() is handed the recorded descriptors, file bytes and sockets as of that moment, with clocks and randomness under control.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "80",
+              "quote": "`recording/DivergedWorld.inc`, an OS for forks."
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "80",
+              "quote": "A real `fork()` hands all that over as of that moment, copy on write"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "83",
+              "quote": "Every clock carries on from its last recorded value, and moves only when told"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "84",
+              "quote": "come from a seed"
+            }
+          ]
+        },
+        {
+          "id": "c3-both-sides-forked",
+          "caption": 3,
+          "claim": "Forking the page and the worker together at a moment between orders took 101 to 122 ms across the four measured moments.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "50-55",
+              "quote": "| Orders so far | Both forked in | In all | The receipt in the forked page |"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "52",
+              "quote": "| 0 | 101 ms | 121 ms |"
+            }
+          ]
+        },
+        {
+          "id": "c3-348-forks",
+          "caption": 4,
+          "claim": "A fork at every 5th step of a recording gave 348 forks; each was sent a real HTTP request and each answered from its own moment's state.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "92",
+              "quote": "A fork at every 5th step, 348 forks, each sent a real HTTP request: 348 answered, each seeing the state of that moment."
+            }
+          ]
+        },
+        {
+          "id": "c3-receipts-reproduce",
+          "caption": 5,
+          "claim": "Forking before a recorded purchase and clicking Buy again reproduces the receipt the real session got, including the random order id.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "57",
+              "quote": "forking before a click and clicking again reproduces what happened, down to the `crypto.randomUUID`"
+            }
+          ]
+        },
+        {
+          "id": "c3-fourth-order",
+          "caption": 6,
+          "claim": "A fork after the third order, bought from once more, produces a fourth order that is not in the recording.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "57",
+              "quote": "The fourth order never happened in the recording."
+            }
+          ]
+        },
+        {
+          "id": "c3-fork-memory",
+          "caption": 7,
+          "claim": "A server fork measured 17 MB beside a 333 MB parent; forks are copy on write.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "98",
+              "quote": "With the parent's footprint at 333 MB, a fork's was 17 MB."
+            }
+          ]
+        },
+        {
+          "id": "c3-holds-still",
+          "caption": 8,
+          "claim": "A fork's clock moves only when told, its randomness is seeded, and five repeats in new processes ended on the same HTML and bytes.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "95",
+              "quote": "Real time doesn't reach it: 300 ms later its clock had moved 0 ms."
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "110",
+              "quote": "Five times over, in new processes each time, the page and the worker came to the same HTML and the same bytes"
+            }
+          ]
+        },
+        {
+          "id": "c3-spike-status",
+          "caption": 9,
+          "claim": "Restoring any step works as spike code on one small app.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "46",
+              "quote": "The hard part works, in a spike."
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "73",
+              "quote": "It's spike code, about 890 added lines, most of them in one new file."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "From Seeds to a Search Tree",
+      "claims": [
+        {
+          "id": "c4-simulator-loop",
+          "caption": 0,
+          "claim": "The project has a simulator built around a small loop modelled on celld's.",
+          "sources": [
+            {
+              "label": "Simulator loop",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/loop.js",
+              "lines": "1",
+              "quote": "The simulator's loop, in the shape of celld's"
+            }
+          ]
+        },
+        {
+          "id": "c4-loop-steps",
+          "caption": 1,
+          "claim": "Each turn of the loop lists the available actions, chooses one, runs it, and checks the invariants.",
+          "sources": [
+            {
+              "label": "Simulator loop",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/loop.js",
+              "lines": "4-8",
+              "quote": "run(simulation, choose(simulation, candidates))"
+            }
+          ]
+        },
+        {
+          "id": "c4-named-actions",
+          "caption": 2,
+          "claim": "Actions are named (deliver a request, complete a parked call) and candidates are sorted by name, so a name identifies an action.",
+          "sources": [
+            {
+              "label": "Simulator loop",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/loop.js",
+              "lines": "27-28",
+              "quote": "That makes a name the identity of an action"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "250",
+              "quote": "So a parked call's name is `GET espresso r3`, which stays the same from run to run"
+            }
+          ]
+        },
+        {
+          "id": "c4-seeded-walk-from-a-fork",
+          "caption": 3,
+          "claim": "The only randomness in a run comes from its seed, and a run can start from a fork of a real session.",
+          "sources": [
+            {
+              "label": "Simulator loop",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/loop.js",
+              "lines": "10-11",
+              "quote": "the only random numbers come from the seed"
+            },
+            {
+              "label": "Ticket E3-T75: seeds from a fork",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T75-seeds-from-a-fork.md",
+              "lines": "16",
+              "quote": "A simulation normally starts empty, and a fork can start one from a real user's state."
+            }
+          ]
+        },
+        {
+          "id": "c4-hundred-seeds",
+          "caption": 4,
+          "claim": "From just after the third response of a recorded shop session, 100 seeds ran at about 50 ms each and 99 failed with the same violation, a lost receipt.",
+          "sources": [
+            {
+              "label": "Ticket E3-T75: seeds from a fork",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T75-seeds-from-a-fork.md",
+              "lines": "49",
+              "quote": "prints 100 SEED lines at about 50 ms each"
+            },
+            {
+              "label": "Ticket E3-T75: seeds from a fork",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T75-seeds-from-a-fork.md",
+              "lines": "49",
+              "quote": "\"failures\":99,\"kinds\":{\"lost receipt\":99}"
+            },
+            {
+              "label": "Kept failure: lost receipt",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/demos/tanstack-simulation/kept/lost-receipt.json",
+              "lines": "7",
+              "quote": "the customer of r2 has a receipt that isn't in orders"
+            }
+          ]
+        },
+        {
+          "id": "c4-no-leak-same-trace",
+          "caption": 5,
+          "claim": "Every seed starts from the same fork, so state does not leak between seeds, and a seed run twice gives the same trace.",
+          "sources": [
+            {
+              "label": "Ticket E3-T75: seeds from a fork",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T75-seeds-from-a-fork.md",
+              "lines": "18",
+              "quote": "Forks also don't have the leak between seeds that batches do, as each starts from the same state."
+            },
+            {
+              "label": "Ticket E3-T75: seeds from a fork",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T75-seeds-from-a-fork.md",
+              "lines": "16",
+              "quote": "seed 7 run twice gave the same trace"
+            }
+          ]
+        },
+        {
+          "id": "c4-sixteen-wide",
+          "caption": 6,
+          "claim": "With 16 forks at once the measured cost was 9.2 ms a seed, down from 69.7 ms one at a time (200 seeds per width, on a loaded 16-core machine).",
+          "sources": [
+            {
+              "label": "Ticket E3-T75: seeds from a fork",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T75-seeds-from-a-fork.md",
+              "lines": "69",
+              "quote": "1 at once: 69.7 ms a seed overall. 2: 39.3. 4: 18.5. 8: 11.2. 16: 9.2"
+            }
+          ]
+        },
+        {
+          "id": "c4-swap-choose",
+          "caption": 7,
+          "status": "inferred",
+          "claim": "This book's proposal, inferred from the loop's shape: replacing the seeded choose step with a tree policy would turn the seeded walks into Monte Carlo tree search. The repo has no such policy.",
+          "sources": [
+            {
+              "label": "Simulator loop",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/loop.js",
+              "lines": "7",
+              "quote": "run(simulation, choose(simulation, candidates))"
+            }
+          ]
+        },
+        {
+          "id": "c4-uct",
+          "caption": 8,
+          "claim": "The paper picks between sibling candidates with UCT: average reward per visit plus an exploration bonus, with coefficient 2.0. (It selects which node to expand next with a separate global frontier rule.)",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 2.3, equation 8",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "For this local sibling comparison, we follow the traditional MCTS protocol and employ the Upper Confidence Bounds for Trees (UCT) algorithm"
+            },
+            {
+              "label": "DeepSearch paper, appendix B.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "for UCT Local Selection is set to 2.0"
+            }
+          ]
+        },
+        {
+          "id": "c4-no-environment-luck",
+          "caption": 9,
+          "status": "inferred",
+          "claim": "Inferred: because two forks of one moment are identical, a difference between two walks comes from their choices, not from environment noise.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "279",
+              "quote": "two forks: identical."
+            }
+          ]
+        },
+        {
+          "id": "c4-server-side-only",
+          "caption": 10,
+          "claim": "Seeds from a fork run on the worker only; running them with a page in the loop is a pending ticket.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "35",
+              "quote": "No page in the loop yet"
+            },
+            {
+              "label": "Ticket E3-T76: seeds run from a fork of both sides",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T76-seeds-with-a-page.md",
+              "lines": "6",
+              "quote": "status: pending"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Score It Against the Recording",
+      "claims": [
+        {
+          "id": "c5-checked-every-action",
+          "caption": 0,
+          "claim": "The paper rewards a terminal node from a verifier; the simulator checks its invariants after every action.",
+          "sources": [
+            {
+              "label": "Simulator invariants",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/invariants.js",
+              "lines": "1",
+              "quote": "What has to stay true, checked after every action, as celld does, because a violation can vanish and come back."
+            },
+            {
+              "label": "DeepSearch paper, section 2.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "Terminal node rewards are assigned according to the verification function’s result"
+            }
+          ]
+        },
+        {
+          "id": "c5-always-on-checks",
+          "caption": 1,
+          "claim": "Checks that always run include: every request gets an answer, no handler throws without a fault to explain it, and the store holds the last write it acknowledged.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "258",
+              "quote": "every request gets an answer, no unhandled rejections, no request cancelled as hung, no 5xx unless a fault caused it"
+            },
+            {
+              "label": "Simulator invariants",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/invariants.js",
+              "lines": "7",
+              "quote": "A request's handler threw, with no fault to explain it."
+            },
+            {
+              "label": "Simulator invariants",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/invariants.js",
+              "lines": "10",
+              "quote": "What the store holds isn't the last write it acknowledged."
+            }
+          ]
+        },
+        {
+          "id": "c5-app-invariant",
+          "caption": 2,
+          "claim": "The shop's own invariant is that stock plus sold equals the starting stock.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "260",
+              "quote": "stock plus sold equals what we started with"
+            }
+          ]
+        },
+        {
+          "id": "c5-step-22-of-24",
+          "caption": 3,
+          "claim": "In one run the missing receipt showed at step 22 of 24 and might not have been visible at the end.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "256",
+              "quote": "the receipt missing from `orders` showed at step 22 of 24, and might not have by the end"
+            }
+          ]
+        },
+        {
+          "id": "c5-compare-to-golden",
+          "caption": 4,
+          "status": "inferred",
+          "claim": "This book's proposal: score a branch by comparing its world state with the golden run's at the same boundary. Inferred as feasible because the project already compares runs at settled steps; it does not compare against a golden run.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "279",
+              "quote": "so comparing live runs has to happen at settled steps, not at paints"
+            }
+          ]
+        },
+        {
+          "id": "c5-first-difference",
+          "caption": 5,
+          "status": "inferred",
+          "claim": "Inferred: since forks of one moment are identical, the first boundary where a branch differs from the golden run localises the action that caused it.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "279",
+              "quote": "two forks: identical."
+            }
+          ]
+        },
+        {
+          "id": "c5-kept-failure",
+          "caption": 7,
+          "claim": "A kept failure is saved as its list of named actions, so it keeps testing the same thing after the code changes.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "264",
+              "quote": "So a kept failure is its list of named actions (`deliver r0`, `complete GET espresso`), and it fails loudly if it can't be followed any more."
+            },
+            {
+              "label": "Kept failures",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/kept.js",
+              "lines": "1-2",
+              "quote": "A kept failure: what a seed did, as its list of named actions, so that it goes on testing the same thing."
+            }
+          ]
+        },
+        {
+          "id": "c5-shrink",
+          "caption": 8,
+          "claim": "Shrinking drops requests and actions and reruns, keeping a smaller case only if it fails the same way. The kept lost-receipt case went from 6 requests and 19 actions to 3 requests and 13 actions.",
+          "sources": [
+            {
+              "label": "Shrinking",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/shrink.js",
+              "lines": "1-2",
+              "quote": "A kept failure shrunk to the fewest actions that still fail the same way. With named actions it's cheap: drop some and run it again."
+            },
+            {
+              "label": "Kept failure: lost receipt (6 requests, 19 actions)",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/demos/tanstack-simulation/kept/lost-receipt.json",
+              "lines": "24-131"
+            },
+            {
+              "label": "The same case shrunk (3 requests, 13 actions)",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/demos/tanstack-simulation/kept/lost-receipt.shrunk.json",
+              "lines": "25-84"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Move the Frontier Back",
+      "claims": [
+        {
+          "id": "c6-reverse-curriculum",
+          "caption": 1,
+          "status": "inferred",
+          "claim": "This book's proposal for the frontier rule, inferred from prior work: start the search one step from the end of the golden run and move the start earlier once the success rate passes a threshold. Starting episodes from demonstration states and working backward is established in reinforcement learning; the repo does not implement it.",
+          "sources": [
+            {
+              "label": "Salimans and Chen, Learning Montezuma's Revenge from a Single Demonstration",
+              "url": "https://arxiv.org/abs/1812.03381",
+              "quote": "starts every episode by resetting to a state from a demonstration"
+            },
+            {
+              "label": "Florensa et al., Reverse Curriculum Generation for Reinforcement Learning",
+              "url": "https://arxiv.org/abs/1707.05300",
+              "quote": "The robot is trained in reverse, gradually learning to reach the goal from a set of start states"
+            }
+          ]
+        },
+        {
+          "id": "c6-filter-on-its-side",
+          "caption": 2,
+          "status": "inferred",
+          "claim": "Inferred analogy: the paper filters problems by pass rate under a threshold; the frontier rule applies the same test to steps within one task.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 3.1",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "is typically set to 25%, ensuring that only problems with insufficient success rates remain in the active training set"
+            }
+          ]
+        },
+        {
+          "id": "c6-buffer-and-code-hash",
+          "caption": 3,
+          "claim": "The paper caches correct trajectories in a replay buffer. In the repo a kept case stores a hash of the code and settings, so a replay can say when what it tests has changed.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 3.2",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "that stores correct reasoning trajectories from earlier training phases"
+            },
+            {
+              "label": "Kept failures",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/kept.js",
+              "lines": "7-8",
+              "quote": "And it holds a hash of the code and the settings, which is how `sim replay` can say when what it's testing has changed since."
+            }
+          ]
+        },
+        {
+          "id": "c6-click-policy-pending",
+          "caption": 4,
+          "claim": "A policy whose actions are clicks needs seeds that run with a page in the loop, which is a pending ticket.",
+          "sources": [
+            {
+              "label": "Ticket E3-T76: seeds run from a fork of both sides",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T76-seeds-with-a-page.md",
+              "lines": "6",
+              "quote": "status: pending"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "35",
+              "quote": "No page in the loop yet"
+            }
+          ]
+        },
+        {
+          "id": "c6-edit-policy",
+          "caption": 5,
+          "claim": "A fork can take edited server code while it runs and keep its state.",
+          "sources": [
+            {
+              "label": "Hot load",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/hot.js",
+              "lines": "1-2",
+              "quote": "Hot load: an edit to an app's server code, into a worker's fork that's running, so what the fork does next uses it, on that moment's state."
+            }
+          ]
+        },
+        {
+          "id": "c6-half-price",
+          "caption": 6,
+          "claim": "With a new price function loaded into a forked worker at the moment with two orders, the next receipt came out at 175 cents, half price, from that moment's orders and stock.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "132",
+              "quote": "Replacing `price` that way on the real bundle gave half-price receipts, using that moment's orders and stock."
+            },
+            {
+              "label": "Fork results",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing/results/forks.txt",
+              "lines": "130",
+              "quote": "\"cents\":175,\"loyal\":\"half price, after 2 orders\""
+            }
+          ]
+        },
+        {
+          "id": "c6-honest-list",
+          "caption": 7,
+          "claim": "Known gaps: on a forked page, unanswered calls get 0; a real timer set before the fork point does not fire in the fork. That nothing here has trained a model is this book's own statement about its proposal.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "36",
+              "quote": "On a page, five browser calls stop by name, six things still wait forever, and its unanswered calls get 0"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "297",
+              "quote": "A real timer set before the moment doesn't go, and neither does an answer from the real network"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "209",
+              "quote": "Nothing here has found a bug I didn't put there."
+            }
+          ]
+        },
+        {
+          "id": "c6-prefix-returned",
+          "caption": 8,
+          "status": "inferred",
+          "claim": "Inferred summary: the paper's search is cheap because its state is text, and a recording that can be forked at any point supplies the equivalent for running software.",
+          "sources": [
+            {
+              "label": "DeepSearch paper, section 2.1",
+              "url": "https://arxiv.org/abs/2509.25454",
+              "quote": "as the current state, i.e., observation"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "19",
+              "quote": "At any point in a recording you can fork it."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

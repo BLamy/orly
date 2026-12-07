@@ -1,0 +1,132 @@
+{
+  "format": 3,
+  "slug": "the-golden-run",
+  "title": "The Golden Run",
+  "subtitle": "Training as tree search over a recording you can fork",
+  "animal": "animal.webp",
+  "accent": "#c79100",
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Search Is Cheap in Text",
+      "blurb": "The DeepSearch paper moves tree search into training. It is affordable because a state is a text prefix.",
+      "scene": "books/the-golden-run/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        12.028,
+        22.918,
+        34.946,
+        45.36,
+        56.54,
+        64.237,
+        74.547,
+        88.444,
+        99.241
+      ],
+      "duration": 104.999
+    },
+    {
+      "number": 2,
+      "title": "A Browser Is Not a Prefix",
+      "blurb": "An agent in a web app has no prefix: its state is a running program, and replaying to the middle drifts.",
+      "scene": "books/the-golden-run/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        8.394,
+        18.819,
+        28.247,
+        37.906,
+        52.279,
+        60.441,
+        70.321,
+        77.821,
+        87.875
+      ],
+      "duration": 97.477
+    },
+    {
+      "number": 3,
+      "title": "Fork at Any Step",
+      "blurb": "A recording of the app can be forked at any step, on both sides, and the fork keeps running.",
+      "scene": "books/the-golden-run/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        12.887,
+        22.094,
+        33.937,
+        41.947,
+        53.313,
+        63.948,
+        70.937,
+        81.084,
+        91.707
+      ],
+      "duration": 101.935
+    },
+    {
+      "number": 4,
+      "title": "From Seeds to a Search Tree",
+      "blurb": "Seeded walks from a fork are already a search. Swapping one function would make it a tree.",
+      "scene": "books/the-golden-run/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        8.046,
+        15.395,
+        25.229,
+        35.039,
+        46.8,
+        56.064,
+        61.08,
+        72.69,
+        84.997,
+        93.542
+      ],
+      "duration": 103.05
+    },
+    {
+      "number": 5,
+      "title": "Score It Against the Recording",
+      "blurb": "Checks after every action exist today. Comparing a branch with the golden run is the proposed reward.",
+      "scene": "books/the-golden-run/chapter-5",
+      "audio": "audio/chapter-5.mp3",
+      "cues": [
+        0,
+        8.882,
+        16.95,
+        24.717,
+        33.959,
+        44.396,
+        52.059,
+        60.36,
+        68.742,
+        80.526
+      ],
+      "duration": 89.907
+    },
+    {
+      "number": 6,
+      "title": "Move the Frontier Back",
+      "blurb": "Start near the end of the golden run and move the start earlier. What is built, and what is not.",
+      "scene": "books/the-golden-run/chapter-6",
+      "audio": "audio/chapter-6.mp3",
+      "cues": [
+        0,
+        7.512,
+        18.542,
+        28.979,
+        39.288,
+        48.796,
+        57.237,
+        67.954,
+        81.41,
+        91.626
+      ],
+      "duration": 100.45
+    }
+  ],
+  "sources": "sources.json"
+}

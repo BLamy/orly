@@ -1,6 +1,50 @@
 {
   "books": [
     {
+      "slug": "the-golden-run",
+      "title": "The Golden Run",
+      "subtitle": "Training as tree search over a recording you can fork",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#c79100",
+      "animal": "generated/the-golden-run/animal.webp",
+      "href": "?bundle=the-golden-run",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Search Is Cheap in Text",
+          "duration": 104.999
+        },
+        {
+          "number": 2,
+          "title": "A Browser Is Not a Prefix",
+          "duration": 97.477
+        },
+        {
+          "number": 3,
+          "title": "Fork at Any Step",
+          "duration": 101.935
+        },
+        {
+          "number": 4,
+          "title": "From Seeds to a Search Tree",
+          "duration": 103.05
+        },
+        {
+          "number": 5,
+          "title": "Score It Against the Recording",
+          "duration": 89.907
+        },
+        {
+          "number": 6,
+          "title": "Move the Frontier Back",
+          "duration": 100.45
+        }
+      ],
+      "createdAt": "2026-12-07T17:28:06.412Z",
+      "hidden": true
+    },
+    {
       "slug": "beyond-the-isolate",
       "title": "Beyond the Isolate",
       "subtitle": "Containers, sandboxes, browsers, and platforms",
