@@ -126,6 +126,29 @@
         91.626
       ],
       "duration": 100.45
+    },
+    {
+      "number": 7,
+      "title": "A Gym for Browser Agents",
+      "blurb": "Reinforcement learning for a browser agent on a forked recording: reset, observe, step, and the call a browser never had.",
+      "scene": "books/the-golden-run/chapter-7",
+      "audio": "audio/chapter-7.mp3",
+      "cues": [
+        0,
+        9.056,
+        21.757,
+        34.668,
+        48.925,
+        60.883,
+        73.666,
+        86.193,
+        97.013,
+        109.088,
+        119.038,
+        127.292,
+        136.464
+      ],
+      "duration": 150.698
     }
   ],
   "sources": "sources.json"

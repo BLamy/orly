@@ -992,6 +992,310 @@
           ]
         }
       ]
+    },
+    {
+      "number": 7,
+      "title": "A Gym for Browser Agents",
+      "claims": [
+        {
+          "id": "c7-reset-and-replay",
+          "caption": 1,
+          "claim": "Koh and colleagues ran tree search for web agents on benchmark sites. They backtrack by resetting the environment and applying the action sequence again, and they flag destructive actions, such as placing an order, as hard to backtrack from.",
+          "sources": [
+            {
+              "label": "Koh, McAleer, Fried and Salakhutdinov, Tree Search for Language Model Agents",
+              "url": "https://arxiv.org/abs/2407.01476",
+              "quote": "During backtracking, we reset the environment and apply the same sequence after resetting the environment."
+            },
+            {
+              "label": "Koh, McAleer, Fried and Salakhutdinov, Tree Search for Language Model Agents",
+              "url": "https://arxiv.org/abs/2407.01476",
+              "quote": "For example, placing an order on an e-commerce site is typically difficult to undo"
+            }
+          ]
+        },
+        {
+          "id": "c7-fork-click-read",
+          "caption": 2,
+          "claim": "In the repo, on a real page used for 10 minutes (9.6 million steps), a fork, a click and a read took a median of 106 ms and at most 530 ms. What a fork sends out goes to the simulator or fails by name. That this answers the two limits of the previous caption is this book's inference: no agent has been run on it.",
+          "status": "paraphrase",
+          "sources": [
+            {
+              "label": "Plan: closing the fork gaps",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/closing-the-fork-gaps.md",
+              "lines": "246",
+              "quote": "A fork, a click and a read | A median of 106 ms, and 530 ms at most"
+            },
+            {
+              "label": "Plan: closing the fork gaps",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/closing-the-fork-gaps.md",
+              "lines": "239",
+              "quote": "A real page used for 10 minutes: 32 MB, 9.6 million steps, 1,969 checkpoints."
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "40",
+              "quote": "The real internet: what a fork sends out goes to the simulator, or fails by name."
+            }
+          ]
+        },
+        {
+          "id": "c7-environment-calls",
+          "caption": 3,
+          "status": "paraphrase",
+          "claim": "The names reset, observe and step are this book's; what they map to is in the repo. A fork restores the front end as it was, forks read the right page, and a click in the forked page reaches the forked worker and comes back through the real code on both sides.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "30",
+              "quote": "DOM, JS heap, React state, router, timers and pending fetches as they were, with the page's own event loop running"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "106",
+              "quote": "every fork ran on, read the right page and fired a timer, and all 52 with a Buy button took a click"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "31",
+              "quote": "A click in the forked page reaches the forked worker and comes back, through the real code on both sides, with only the network standing in"
+            }
+          ]
+        },
+        {
+          "id": "c7-fork-as-a-call",
+          "caption": 4,
+          "status": "inferred",
+          "claim": "This book's proposal: fork one instant several times and try a different click in each. The repo shows the property it rests on, that forks of one moment are identical; it has no loop that does this for a page.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "279",
+              "quote": "two forks: identical."
+            },
+            {
+              "label": "Plan: closing the fork gaps",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/closing-the-fork-gaps.md",
+              "lines": "250",
+              "quote": "The same fork five times, with timers and frames drawing | Identical"
+            },
+            {
+              "label": "Ticket E3-T76: seeds run from a fork of both sides",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T76-seeds-with-a-page.md",
+              "lines": "16",
+              "quote": "It's been done by hand, not by a loop."
+            }
+          ]
+        },
+        {
+          "id": "c7-vine",
+          "caption": 5,
+          "status": "paraphrase",
+          "claim": "Trust Region Policy Optimization describes a vine method that generates several trajectories from each state in a rollout set to estimate advantages, and notes that this limits it to systems that can be reset to an arbitrary state. The formula on screen is this book's sketch, not the paper's estimator.",
+          "sources": [
+            {
+              "label": "Schulman, Levine, Moritz, Jordan and Abbeel, Trust Region Policy Optimization",
+              "url": "https://arxiv.org/abs/1502.05477",
+              "quote": "the vine method requires us to generate multiple trajectories from each state in the rollout set, which limits this algorithm to settings where the system can be reset to an arbitrary state"
+            },
+            {
+              "label": "Schulman, Levine, Moritz, Jordan and Abbeel, Trust Region Policy Optimization",
+              "url": "https://arxiv.org/abs/1502.05477",
+              "quote": "That is, the vine method gives much better estimates of the advantage values."
+            }
+          ]
+        },
+        {
+          "id": "c7-state-read-in-the-fork",
+          "caption": 6,
+          "claim": "The repo reads the Durable Object's SQL and an in-memory field from inside a fork, and the third receipt in the fork matches the one the recorded session got.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "48",
+              "quote": "the object's SQL and `served` read from inside the fork"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "57",
+              "quote": "The first three receipts are the ones the real session got"
+            }
+          ]
+        },
+        {
+          "id": "c7-reward-by-comparison",
+          "caption": 6,
+          "status": "inferred",
+          "claim": "This book's proposal: use a comparison of a branch's end state with the golden run's as the reward. Nothing in the repo computes a reward. For contrast, WebRL trains a separate outcome-supervised reward model.",
+          "sources": [
+            {
+              "label": "Qi et al., WebRL: Training LLM Web Agents via Self-Evolving Online Curriculum Reinforcement Learning",
+              "url": "https://arxiv.org/abs/2411.02337",
+              "quote": "a robust outcome-supervised reward model (ORM)"
+            }
+          ]
+        },
+        {
+          "id": "c7-success-by-start-step",
+          "caption": 7,
+          "status": "inferred",
+          "claim": "This book's proposal: measure the success rate from each starting step of the recording and spend forks where it drops. Starting from later states and working backward, and returning to a state before exploring from it, are established ideas; the profile drawn on screen is schematic and nothing has been measured.",
+          "sources": [
+            {
+              "label": "Florensa et al., Reverse Curriculum Generation for Reinforcement Learning",
+              "url": "https://arxiv.org/abs/1707.05300",
+              "quote": "The robot is trained in reverse, gradually learning to reach the goal from a set of start states"
+            },
+            {
+              "label": "Ecoffet et al., Go-Explore: a New Approach for Hard-Exploration Problems",
+              "url": "https://arxiv.org/abs/1901.10995",
+              "quote": "first return to a promising state (without exploration), then explore from it"
+            }
+          ]
+        },
+        {
+          "id": "c7-seeded-conditions",
+          "caption": 8,
+          "status": "paraphrase",
+          "claim": "The simulator's actions include delivering a request, failing it, failing it after it took effect, and advancing the clock, all chosen from a seed. With a page in the loop this has been done by hand, not by a loop. An agent practising under those conditions is this book's proposal.",
+          "sources": [
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "242",
+              "quote": "Actions: deliver a request, complete a parked call, fail it, fail it after it took effect (the lost reply above), advance the clock"
+            },
+            {
+              "label": "The simulator's loop",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/src/sim/loop.js",
+              "lines": "10-11",
+              "quote": "The same code, settings and seed give the same run."
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "287",
+              "quote": "Choose actions as usual: deliver requests in another order, fail them, move the clock, click. **[verified by hand, not by a loop]**"
+            }
+          ]
+        },
+        {
+          "id": "c7-sessions-as-tasks",
+          "caption": 9,
+          "status": "inferred",
+          "claim": "This book's proposal: treat each recorded session as a task with a demonstration and an environment. The repo says a fork can start a simulation from a real user's state; WebRL names the scarcity of training tasks as one of three key challenges. The task names on screen are examples.",
+          "sources": [
+            {
+              "label": "Qi et al., WebRL: Training LLM Web Agents via Self-Evolving Online Curriculum Reinforcement Learning",
+              "url": "https://arxiv.org/abs/2411.02337",
+              "quote": "three key challenges in building LLM web agents, including the scarcity of training tasks, sparse feedback signals, and policy distribution drift in online learning"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "284",
+              "quote": "A fork can start one from a real user's state"
+            }
+          ]
+        },
+        {
+          "id": "c7-gap-input-and-load",
+          "caption": 10,
+          "claim": "Two gaps the repo lists: a click in a fork is dispatched as a synthetic event, so its isTrusted flag is false (the repo marks this one as inferred), and a full page load in a fork is refused.",
+          "sources": [
+            {
+              "label": "Plan: closing the fork gaps",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/closing-the-fork-gaps.md",
+              "lines": "170",
+              "quote": "A click in a fork today is `dispatchEvent`, so `isTrusted` is false."
+            },
+            {
+              "label": "Plan: closing the fork gaps",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/closing-the-fork-gaps.md",
+              "lines": "132",
+              "quote": "A full page load in a fork is refused by name."
+            }
+          ]
+        },
+        {
+          "id": "c7-gap-pictures-and-seeds",
+          "caption": 11,
+          "status": "paraphrase",
+          "claim": "Two more: text a recording never drew comes out garbled in a picture of a forked page, and no seed has run with a page in it. That garbled text would mislead a model that reads pixels is this book's inference.",
+          "sources": [
+            {
+              "label": "Plan: closing the fork gaps",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/closing-the-fork-gaps.md",
+              "lines": "106",
+              "quote": "Letters the recording never drew come from a stand-in font."
+            },
+            {
+              "label": "Ticket E3-T76: seeds run from a fork of both sides",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T76-seeds-with-a-page.md",
+              "lines": "16",
+              "quote": "Nothing's run a seed with a page in it."
+            },
+            {
+              "label": "Ticket E3-T76: seeds run from a fork of both sides",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/tasks/epic-3-simulation/E3-T76-seeds-with-a-page.md",
+              "lines": "6",
+              "quote": "status: pending"
+            }
+          ]
+        },
+        {
+          "id": "c7-a-state-to-return-to",
+          "caption": 12,
+          "status": "inferred",
+          "claim": "Inferred summary: tree search on web agents and the vine method both depend on returning to a state, and the papers that describe them say so. That a forked recording meets that need for training is this book's argument; the repo covers one small shop and nothing has trained an agent.",
+          "sources": [
+            {
+              "label": "Koh, McAleer, Fried and Salakhutdinov, Tree Search for Language Model Agents",
+              "url": "https://arxiv.org/abs/2407.01476",
+              "quote": "During backtracking, we reset the environment and apply the same sequence after resetting the environment."
+            },
+            {
+              "label": "Schulman, Levine, Moritz, Jordan and Abbeel, Trust Region Policy Optimization",
+              "url": "https://arxiv.org/abs/1502.05477",
+              "quote": "the vine method, which requires the system to be restored to particular states, which is typically only possible in simulation"
+            },
+            {
+              "label": "Plan: deterministic simulation testing",
+              "repo": "replayio/full-stack-osx-demo@9152c0247d50b83ded187cebe6b79b98aef6d8f8",
+              "path": "apps/inspector/plans/deterministic-simulation-testing.md",
+              "lines": "19",
+              "quote": "At any point in a recording you can fork it."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

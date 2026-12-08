@@ -24,6 +24,11 @@ The book explains the paper, what the repo does today, and a proposed loop that 
 - Repo: `apps/inspector/plans/deterministic-simulation-testing.md`, `apps/inspector/plans/closing-the-fork-gaps.md`,
   `apps/inspector/tasks/epic-3-simulation/E3-T75-seeds-from-a-fork.md`, `apps/inspector/src/sim/loop.js`,
   `invariants.js`, `kept.js`, `shrink.js`, `from-fork.js`, `hot.js`.
+- Chapter 7 adds `apps/inspector/tasks/epic-3-simulation/E3-T76-seeds-with-a-page.md` and four papers: Koh, McAleer,
+  Fried, Salakhutdinov, "Tree Search for Language Model Agents", https://arxiv.org/abs/2407.01476 (read in full);
+  Schulman, Levine, Moritz, Jordan, Abbeel, "Trust Region Policy Optimization", https://arxiv.org/abs/1502.05477 (the
+  vine method, read in full); Qi et al., "WebRL", https://arxiv.org/abs/2411.02337 (abstract); Ecoffet et al.,
+  "Go-Explore", https://arxiv.org/abs/1901.10995 (abstract).
 
 ## Shared language (`kit.tsx`)
 
@@ -71,5 +76,23 @@ One machine: the golden tape with a frontier marker near its end and a success m
 crosses the threshold the marker steps earlier. The tape then drops into a tray of golden runs (the buffer). Two
 policies appear over the tape (clicks, edits); a hot-loaded price changes a receipt. The honest list. Recap: prefix,
 recording, fork, tree, score, frontier; the loop card fully lit.
+
+### 7. A Gym for Browser Agents
+Added on request as an applied coda: chapter 6 still closes the general loop, and this one aims it at reinforcement
+learning for agents that use a browser. One machine: an agent box and a page mock (a small shop with eight things to
+click) joined by an observation arrow and an action arrow, standing on the golden run's two lanes (page, server).
+Beats: the loop; a live test site as one grey timeline that resets and replays 16 actions to back up one step, with
+the Buy button ringed as hard to undo (Koh et al.); the timeline turns gold and a fork becomes the page (106 ms for a
+fork, a click and a read; what a fork sends out goes to the simulator); three calls tagged `in the repo` (reset,
+observe, step) and a fourth tagged `proposal` (fork); the page fans into eight copies, one click each, each gets a
+return, and the siblings' mean is subtracted (the formula is this book's sketch; the vine method's reset condition is
+quoted); two world cards compared as the reward; a success profile along the recording with forks placed at its two
+cliffs; one moment under three conditions (reply arrives, late, never); a stack of recordings as tasks; four red gap
+chips; the loop again with "a state you can return to exactly".
+Everything schematic says so on screen: the returns, the success profile and the task names are invented, and nothing
+has trained an agent. Sessions from real users would raise consent and privacy questions the book does not settle (said
+in the blog).
+It was narrated alone with `.orly-work/narrate-chapter.mjs`-style code (the `extractScene` + `synthesizeChapter` path of
+`generator/video.mjs`), because `video.mjs` narrates every chapter and would have re-voiced chapters 1 to 6.
 
 The exact captions, beat by beat, live in each `chapter-<n>.tsx` (they are the script `generator/video.mjs` narrates).

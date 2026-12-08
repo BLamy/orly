@@ -39,6 +39,11 @@
           "number": 6,
           "title": "Move the Frontier Back",
           "duration": 100.45
+        },
+        {
+          "number": 7,
+          "title": "A Gym for Browser Agents",
+          "duration": 150.698
         }
       ],
       "createdAt": "2026-12-07T17:28:06.412Z",

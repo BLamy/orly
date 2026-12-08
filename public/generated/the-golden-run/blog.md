@@ -1,4 +1,4 @@
-This page is the written companion to *The Golden Run*. It joins two things that were made separately. The first is a paper, [DeepSearch](https://arxiv.org/abs/2509.25454) by Wu, Xuan, Qi, Lu, Tu, Li and Choi, which moves Monte Carlo tree search into the training loop of a language model. The second is an internal Replay project that records a full-stack web app and can fork the recording at any step. The loop that joins them is a proposal. Nothing in the project implements it and nothing here has trained a model, so the book keeps three kinds of statement apart: what the paper says, what the project does today (tagged "in the repo" on screen), and what is proposed (drawn dashed and tagged "proposal").
+This page is the written companion to *The Golden Run*. It joins two things that were made separately. The first is a paper, [DeepSearch](https://arxiv.org/abs/2509.25454) by Wu, Xuan, Qi, Lu, Tu, Li and Choi, which moves Monte Carlo tree search into the training loop of a language model. The second is an internal Replay project that records a full-stack web app and can fork the recording at any step. The loop that joins them is a proposal. Nothing in the project implements it and nothing here has trained a model, so the book keeps three kinds of statement apart: what the paper says, what the project does today (tagged "in the repo" on screen), and what is proposed (drawn dashed and tagged "proposal"). The last chapter aims the loop at one job: reinforcement learning for agents that use a browser.
 
 ## Search Is Cheap in Text
 
@@ -194,6 +194,44 @@ In text, search is cheap because a state is a prefix. In software, a recording t
 {% viz scene="books/the-golden-run/chapter-6" section="chapter-6-the-whole-loop" cue="8" from="81.410" to="100.450" title="The whole loop" %}
 {% endviz %}
 
+## A Gym for Browser Agents
+
+### Backing up on a live site
+
+The loop above is general. This chapter aims it at one job, teaching a model to use a browser by reinforcement learning. The agent reads a page, clicks, and is rewarded if the task ends well. Search already helps agents like this. Koh, McAleer, Fried and Salakhutdinov ran tree search for web agents on benchmark sites and reported higher success rates. But a live site has one timeline. In their words, "During backtracking, we reset the environment and apply the same sequence after resetting the environment." They also warn about destructive actions: "placing an order on an e-commerce site is typically difficult to undo".
+
+{% viz scene="books/the-golden-run/chapter-7" section="chapter-7-backing-up-on-a-live-site" cue="0" from="0.000" to="34.668" title="Backing up on a live site" %}
+{% endviz %}
+
+A forked recording answers both, at least for the one shop in the demo. On a page that had been used for ten minutes, a fork, a click and a read took a median of 106 ms. And a fork has no route to the real internet: what it sends out goes to the simulator or fails by name. An order placed in a fork is one more branch.
+
+### Reset, observe, step, and fork
+
+A reinforcement learning environment is usually a few calls, and three of them map onto parts that exist. Reset restores a step of the golden run. Observe reads the forked page's elements. Step sends a click through the app's real code, from the forked page to the forked server and back. The names are this book's. The parts are in the repo.
+
+{% viz scene="books/the-golden-run/chapter-7" section="chapter-7-reset-observe-step-and-fork" cue="3" from="34.668" to="73.666" title="Reset, observe, step, and fork" %}
+{% endviz %}
+
+The fourth call is the one a browser never had. Fork one instant eight times, try a different click in each copy, and the copies differ only by the click, because forks of one moment are identical. Policy gradient methods have asked for this before. Trust Region Policy Optimization describes a vine method that tries several actions from the same state to estimate each one's advantage, and notes that this "limits this algorithm to settings where the system can be reset to an arbitrary state". No loop in the project does this for a page yet. The returns on screen are made up, and the formula is this book's sketch.
+
+### Reward, practice and tasks
+
+Three more things come with the recording. The reward can be read from the app: when a branch ends, read the server's orders and stock inside the fork and compare them with the golden run's. The read is in the repo, and using the comparison as a reward is proposed. Other work, such as WebRL, trains a separate model to judge the outcome. The forks can be spent where the agent is weak, by measuring the success rate from each starting step and searching where it drops. And one moment can be replayed under other conditions. On the server side the simulator already reorders and fails requests from a seed, so with a page in the loop an agent could practise the reply that never comes.
+
+{% viz scene="books/the-golden-run/chapter-7" section="chapter-7-reward-practice-and-tasks" cue="6" from="73.666" to="119.038" title="Reward, practice and tasks" %}
+{% endviz %}
+
+Every recorded session is then a task with a demonstration and its environment attached. WebRL lists "the scarcity of training tasks" first among its three challenges. Sessions recorded from real users would raise questions of consent and private data that this book does not settle. The demo records one small shop.
+
+### What a browser agent would hit today
+
+The gaps are specific. A click in a fork is a synthetic event, so its `isTrusted` flag is false and a page can tell. A full page load in a fork is refused. A picture of a forked page garbles text the recording never drew, which would mislead a model that reads pixels, and the project's default route reads the DOM. And no seed has run with a page in the loop, so the browser side of all this has been done by hand.
+
+{% viz scene="books/the-golden-run/chapter-7" section="chapter-7-what-a-browser-agent-would-hit-today" cue="10" from="119.038" to="150.698" title="What a browser agent would hit today" %}
+{% endviz %}
+
+This is one small shop, not a benchmark, and no agent has trained here. But tree search and comparing actions from one state ask an environment for the same thing, a state it can return to exactly. A forked recording provides one.
+
 ## Sources
 
-The paper is Wu, Xuan, Qi, Lu, Tu, Li and Choi, [DeepSearch: Overcome the Bottleneck of Reinforcement Learning with Verifiable Rewards via Monte Carlo Tree Search](https://arxiv.org/abs/2509.25454), read in its first version. Every statement about the project comes from an internal Replay repository pinned at one commit: its plan for deterministic simulation testing, the ticket for seeds from a fork, and the simulator's source (`loop.js`, `invariants.js`, `kept.js`, `shrink.js`, `hot.js`). The frontier rule borrows from Salimans and Chen, [Learning Montezuma's Revenge from a Single Demonstration](https://arxiv.org/abs/1812.03381), and Florensa et al., [Reverse Curriculum Generation for Reinforcement Learning](https://arxiv.org/abs/1707.05300). The simulator follows [celld's write-up of deterministic simulation testing](https://celld.dev/docs/engineering/deterministic-simulation-testing/). The claim-by-claim list, with quotations, is on the sources page under the player. The book was planned, written and drawn by Claude Fable 5.2, and narrated with ElevenLabs.
+The paper is Wu, Xuan, Qi, Lu, Tu, Li and Choi, [DeepSearch: Overcome the Bottleneck of Reinforcement Learning with Verifiable Rewards via Monte Carlo Tree Search](https://arxiv.org/abs/2509.25454), read in its first version. Every statement about the project comes from an internal Replay repository pinned at one commit: its plan for deterministic simulation testing, its plan for closing the fork gaps, the tickets for seeds from a fork and seeds with a page, and the simulator's source (`loop.js`, `invariants.js`, `kept.js`, `shrink.js`, `hot.js`). The frontier rule borrows from Salimans and Chen, [Learning Montezuma's Revenge from a Single Demonstration](https://arxiv.org/abs/1812.03381), and Florensa et al., [Reverse Curriculum Generation for Reinforcement Learning](https://arxiv.org/abs/1707.05300). The chapter on browser agents draws on Koh, McAleer, Fried and Salakhutdinov, [Tree Search for Language Model Agents](https://arxiv.org/abs/2407.01476); Schulman, Levine, Moritz, Jordan and Abbeel, [Trust Region Policy Optimization](https://arxiv.org/abs/1502.05477); Qi et al., [WebRL](https://arxiv.org/abs/2411.02337); and Ecoffet et al., [Go-Explore](https://arxiv.org/abs/1901.10995). The simulator follows [celld's write-up of deterministic simulation testing](https://celld.dev/docs/engineering/deterministic-simulation-testing/). The claim-by-claim list, with quotations, is on the sources page under the player. The book was planned, written and drawn by Claude Fable 5.2, and narrated with ElevenLabs.
