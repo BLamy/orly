@@ -1,0 +1,34 @@
+/* Every start waits a moment for the sound, so this only shows up once the
+   wait is long enough to wonder about. */
+.chapter-waiting {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(148, 163, 184, 0.25);
+  border-top-color: var(--accent, #cbd5e1);
+  pointer-events: none;
+  opacity: 0;
+  animation:
+    chapter-waiting-in 200ms ease-out 500ms forwards,
+    chapter-waiting-turn 0.8s linear infinite;
+}
+@keyframes chapter-waiting-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes chapter-waiting-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chapter-missing {
+  padding: 0 24px;
+  color: #8da2be;
+  font-size: 15px;
+  text-align: center;
+}

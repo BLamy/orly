@@ -4,6 +4,7 @@
 // unrolled depth is N = M * R — depth without new parameters. The hidden-state
 // trajectory on the right is genuinely computed: a weight-tied residual block
 // h <- h + 0.5 * tanh(W h) applied eight times at d = 6, seeded.
+import { interpolateRainbow } from 'd3';
 import {
   CAMERA_HOME,
   Camera,
@@ -12,6 +13,7 @@ import {
   STAGE_H,
   STAGE_W,
   Timeline,
+  cameraInterp,
   colors,
   ease,
   mulberry32,
@@ -55,38 +57,77 @@ const TRAJ: number[][] = (() => {
 // Stage layout.
 // ---------------------------------------------------------------------------
 
-// Left: the standard 12-layer tower.
-const TOWER_X = 140;
+// Left: the standard 12-layer tower. Every layer its own hue — no repeats.
+const TOWER_X = 100;
 const TOWER_W = 150;
-const TOWER_BOT = 596;
-const LAYER_H = 38;
 const N_LAYERS = 12;
+const ROW_H = 22;
+const ROW_STEP = 28;
+const rowY = (i: number): number => 510 - ROW_STEP * (i + 1); // row 0 at the bottom
+const ROW_TOP = rowY(N_LAYERS - 1); // 174
+const ROW_BOT = rowY(0) + ROW_H; // 504
+const LAYER_COLORS: string[] = Array.from({ length: N_LAYERS }, (_, i) =>
+  interpolateRainbow(i / N_LAYERS),
+);
+const BRACKET_X = 270;
 
 // Middle: the compact looped stack (M = 3 physical blocks).
 const LOOP_X = 480;
-const LOOP_W = 170;
+const LOOP_W = 230;
 const M_BLOCKS = 3;
-const LOOP_BOT = 470;
-const BLOCK_H = 62;
+const BLOCK_H = 56;
+const blockY = (m: number): number => 402 - 90 * m; // m = 0 at the bottom
 const BLOCK_COLORS = [colors.ACCENT, colors.SECONDARY, colors.POSITIVE];
+const LANE_X = 680; // the packet's lane, right of the block labels
+const LOOP_BOTTOM = 430; // block 1 centre
+const LOOP_TOP_EXIT = 220; // just above block 3
 
 // Bottom-middle: the unrolled tape of visited blocks.
-const TAPE_X = 430;
-const TAPE_Y = 560;
+const TAPE_X = 450;
+const TAPE_Y = 520;
 const TAPE_CELL = 24;
+const TAPE_STEP = 30;
 
 // Right: the computed trajectory panel.
-const TRAJ_X = 850;
-const TRAJ_Y = 170;
-const TRAJ_W = 350;
-const TRAJ_H = 290;
-const projX = (h: number[]): number => TRAJ_X + TRAJ_W / 2 + h[0] * 62;
-const projY = (h: number[]): number => TRAJ_Y + TRAJ_H / 2 - h[1] * 62;
+const TRAJ_PANEL = { x: 850, y: 190, w: 350, h: 350 };
+const TRAJ_PLOT = { x0: 880, x1: 1170, y0: 260, y1: 460 };
+/** Display-only: coords 0/1 of TRAJ under one isotropic scale, centred in the plot box. */
+const TRAJ_PTS: [number, number][] = (() => {
+  const xs = TRAJ.map((h) => h[0]);
+  const ys = TRAJ.map((h) => h[1]);
+  const mnx = Math.min(...xs);
+  const mxx = Math.max(...xs);
+  const mny = Math.min(...ys);
+  const mxy = Math.max(...ys);
+  const dx = mxx - mnx || 1;
+  const dy = mxy - mny || 1;
+  const a = Math.min((TRAJ_PLOT.x1 - TRAJ_PLOT.x0) / dx, (TRAJ_PLOT.y1 - TRAJ_PLOT.y0) / dy);
+  const cx = (TRAJ_PLOT.x0 + TRAJ_PLOT.x1) / 2;
+  const cy = (TRAJ_PLOT.y0 + TRAJ_PLOT.y1) / 2;
+  return TRAJ.map((h) => [cx + a * (h[0] - (mnx + mxx) / 2), cy - a * (h[1] - (mny + mxy) / 2)]);
+})();
 
-const CAM_TOWER: CameraState = { x: 320, y: 340, k: 1.3 };
-const CAM_LOOP: CameraState = { x: 570, y: 340, k: 1.3 };
+// Camera: open tight on the tower, pull back to the whole stage for the loop.
+const CAM_OPEN: CameraState = { x: 262, y: 340, k: 1.22 };
+const CAM_TOWER: CameraState = { x: 262, y: 340, k: 1.3 };
 
 const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+
+/** Packet position for unrolled visit index q in [0, 12]: up the lane through
+ *  the three blocks, then back down the dashed return route. Pure. */
+function loopPacket(q: number): [number, number] {
+  const u = q >= 12 ? 3 : q - 3 * Math.floor(q / 3);
+  if (u <= 1) return [LANE_X, lerp(LOOP_BOTTOM, 340, u)];
+  if (u <= 2) return [LANE_X, lerp(340, 250, u - 1)];
+  if (u <= 2.25) return [LANE_X, lerp(250, LOOP_TOP_EXIT, (u - 2) / 0.25)];
+  const v = (u - 2.25) / 0.75;
+  const w = 1 - v;
+  // cubic Bézier (680,220) → (850,220) → (850,430) → (680,430)
+  const x = w * w * w * 680 + 3 * w * w * v * 850 + 3 * w * v * v * 850 + v * v * v * 680;
+  const y = w * w * w * 220 + 3 * w * w * v * 220 + 3 * w * v * v * 430 + v * v * v * 430;
+  return [x, y];
+}
 
 // ---------------------------------------------------------------------------
 // Timeline — captions are the narration script.
@@ -102,6 +143,7 @@ interface Scene {
   loopU: ChannelRef<number>;
   loopTok: ChannelRef<number>;
   tapeU: ChannelRef<number>;
+  archU: ChannelRef<number>;
   trajU: ChannelRef<number>;
   trajTok: ChannelRef<number>;
   nEqU: ChannelRef<number>;
@@ -111,14 +153,15 @@ interface Scene {
 
 export function buildScene(): Scene {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME);
-  const titleU = tl.channel('titleU', 0);
-  const towerU = tl.channel('towerU', 0);
+  const cam = tl.channel<CameraState>('cam', CAM_OPEN, cameraInterp);
+  const titleU = tl.channel('titleU', 1); // composed from frame 0
+  const towerU = tl.channel('towerU', 1); // composed from frame 0
   const towerTok = tl.channel('towerTok', 0);
   const paramU = tl.channel('paramU', 0);
   const loopU = tl.channel('loopU', 0);
   const loopTok = tl.channel('loopTok', 0); // unrolled visit index 0..12
   const tapeU = tl.channel('tapeU', 0);
+  const archU = tl.channel('archU', 1); // tower + loop + tape emphasis
   const trajU = tl.channel('trajU', 0);
   const trajTok = tl.channel('trajTok', 0);
   const nEqU = tl.channel('nEqU', 0);
@@ -131,8 +174,6 @@ export function buildScene(): Scene {
     dur: 6.0,
     text: 'A transformer gets its power from depth. Token representations flow up a residual stream, and every layer adds its own small refinement.',
   });
-  tl.tween(titleU, 1, { at: 0.4, dur: 0.8, ease: ease.enter });
-  tl.tween(towerU, 1, { at: 0.8, dur: 1.2, ease: ease.draw });
   tl.tween(cam, CAM_TOWER, { at: 1.0, dur: 1.4, ease: ease.move });
   tl.tween(towerTok, 1, { at: 2.0, dur: 3.6, ease: ease.linear });
   tl.caption({
@@ -149,7 +190,7 @@ export function buildScene(): Scene {
     dur: 5.6,
     text: 'A looped transformer makes a thrifty bet. Keep only a compact stack of blocks, and run the signal through that same stack again and again.',
   });
-  tl.tween(cam, CAM_LOOP, { at: 13.2, dur: 1.4, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: 13.2, dur: 1.4, ease: ease.move });
   tl.tween(loopU, 1, { at: 13.8, dur: 1.0, ease: ease.draw });
   tl.caption({
     at: 18.7,
@@ -172,7 +213,7 @@ export function buildScene(): Scene {
     dur: 5.8,
     text: 'And the loop genuinely computes. Here is a tiny weight-tied block applied eight times: the hidden state keeps moving, each visit refining the last one.',
   });
-  tl.tween(cam, CAMERA_HOME, { at: 31.7, dur: 1.4, ease: ease.move });
+  tl.tween(archU, 0.25, { at: 32.6, dur: 1.0, ease: ease.move });
   tl.tween(trajU, 1, { at: 32.6, dur: 1.0, ease: ease.draw });
   tl.tween(trajTok, VISITS, { at: 33.6, dur: 4.4, ease: ease.linear });
   tl.caption({
@@ -180,6 +221,7 @@ export function buildScene(): Scene {
     dur: 5.4,
     text: 'The depth the signal experiences is the unrolled depth. This paper calls it N: physical blocks times the number of loops.',
   });
+  tl.tween(archU, 1, { at: 37.9, dur: 1.0, ease: ease.move });
   tl.hold(43.3, 0.7);
 
   // Beat 4 — the question of the book
@@ -207,6 +249,7 @@ export function buildScene(): Scene {
     loopU,
     loopTok,
     tapeU,
+    archU,
     trajU,
     trajTok,
     nEqU,
@@ -235,22 +278,24 @@ function Frame({ s }: { s: SceneState }) {
   const loopU = s.get(scene.loopU);
   const loopTok = s.get(scene.loopTok);
   const tapeU = s.get(scene.tapeU);
+  const archU = s.get(scene.archU);
   const trajU = s.get(scene.trajU);
   const trajTok = s.get(scene.trajTok);
   const nEqU = s.get(scene.nEqU);
   const dimU = s.get(scene.dimU);
   const closeU = s.get(scene.closeU);
 
-  const mainOp = 1 - 0.85 * dimU;
-  // packet position in the looped stack: which block is being visited now
-  const visit = Math.min(12, loopTok);
-  const blockIdx = Math.floor(visit) % M_BLOCKS;
-  const blockFrac = visit - Math.floor(visit);
-  const packetY =
-    LOOP_BOT - blockIdx * (BLOCK_H + 10) - BLOCK_H / 2 - blockFrac * 0;
-  const roundDone = Math.floor(visit / M_BLOCKS);
+  // Dims for the last line, then clears away for the closing panel.
+  const mainOp = (1 - 0.85 * dimU) * (1 - closeU);
 
-  const trajN = Math.min(VISITS, trajTok);
+  // the looped stack: which block is being visited now, and how many rounds are done
+  const q = Math.max(0, Math.min(12, loopTok));
+  const activeBlock = q < 12 ? Math.floor(q) % M_BLOCKS : -1;
+  const roundsDone = Math.min(4, Math.floor(q / 3));
+  const [pkX, pkY] = loopPacket(q);
+
+  const trajN = Math.max(0, Math.min(VISITS, trajTok));
+  const trajK = Math.floor(trajN);
 
   return (
     <>
@@ -258,138 +303,131 @@ function Frame({ s }: { s: SceneState }) {
 
       <g opacity={mainOp}>
         <Camera {...cam}>
-          {/* left: the standard tower */}
-          <g opacity={towerU}>
-            <text x={TOWER_X} y={TOWER_BOT - N_LAYERS * LAYER_H - 26} fill={colors.TEXT} fontSize={19}>
-              standard transformer
-            </text>
-            {Array.from({ length: N_LAYERS }, (_, i) => {
-              const u = clamp01(towerU * N_LAYERS - i);
-              return (
-                <g key={i} opacity={u}>
-                  <rect
-                    x={TOWER_X}
-                    y={TOWER_BOT - (i + 1) * LAYER_H}
-                    width={TOWER_W}
-                    height={LAYER_H - 8}
-                    rx={6}
-                    fill={colors.ACCENT}
-                    opacity={0.14 + 0.04 * i}
-                    stroke={colors.ACCENT}
-                    strokeOpacity={0.5}
-                  />
-                  <text
-                    x={TOWER_X + 10}
-                    y={TOWER_BOT - (i + 1) * LAYER_H + 19}
-                    fill={colors.TEXT}
-                    fontSize={11}
-                    fontFamily="monospace"
-                    opacity={0.7}
-                  >
-                    layer {i + 1}
-                  </text>
-                </g>
-              );
-            })}
-            {/* the rising token */}
-            {towerTok > 0 && (
+          <g opacity={archU}>
+            {/* left: the standard tower — twelve layers, twelve different hues */}
+            <g opacity={towerU}>
+              <text x={TOWER_X} y={145} fill={colors.TEXT} fontSize={20}>
+                standard transformer
+              </text>
+              {LAYER_COLORS.map((c, i) => (
+                <rect
+                  key={i}
+                  x={TOWER_X}
+                  y={rowY(i)}
+                  width={TOWER_W}
+                  height={ROW_H}
+                  rx={5}
+                  fill={c}
+                  fillOpacity={0.3}
+                  stroke={c}
+                  strokeOpacity={0.75}
+                  strokeWidth={1.5}
+                />
+              ))}
+              {/* the rising token — rests at the base from frame 0 */}
               <circle
                 cx={TOWER_X + TOWER_W / 2}
-                cy={TOWER_BOT - towerTok * N_LAYERS * LAYER_H + LAYER_H / 2}
+                cy={lerp(rowY(0) + ROW_H / 2, rowY(N_LAYERS - 1) + ROW_H / 2, towerTok)}
                 r={7}
                 fill={colors.WARM}
               />
-            )}
-            <g opacity={paramU}>
-              <line
-                x1={TOWER_X + TOWER_W + 14}
-                y1={TOWER_BOT - N_LAYERS * LAYER_H}
-                x2={TOWER_X + TOWER_W + 14}
-                y2={TOWER_BOT - 8}
-                stroke={colors.WARM}
-                strokeWidth={2}
-              />
-              <text x={TOWER_X + TOWER_W + 24} y={TOWER_BOT - (N_LAYERS * LAYER_H) / 2} fill={colors.WARM} fontSize={14}>
-                12 blocks of weights
-              </text>
-            </g>
-          </g>
-
-          {/* middle: the looped compact stack */}
-          <g opacity={loopU}>
-            <text x={LOOP_X} y={LOOP_BOT - M_BLOCKS * (BLOCK_H + 10) - 22} fill={colors.TEXT} fontSize={19}>
-              looped transformer
-            </text>
-            {Array.from({ length: M_BLOCKS }, (_, m) => (
-              <g key={m}>
-                <rect
-                  x={LOOP_X}
-                  y={LOOP_BOT - (m + 1) * (BLOCK_H + 10) + 10}
-                  width={LOOP_W}
-                  height={BLOCK_H - 6}
-                  rx={8}
-                  fill={BLOCK_COLORS[m]}
-                  opacity={blockIdx === m && loopTok > 0 && loopTok < 12 ? 0.5 : 0.2}
-                  stroke={BLOCK_COLORS[m]}
-                  strokeOpacity={0.85}
+              {/* the parameter bracket: one block of weights per layer */}
+              <g opacity={paramU}>
+                <path
+                  d={`M ${BRACKET_X + 6} ${ROW_TOP} H ${BRACKET_X} V ${ROW_BOT} H ${BRACKET_X + 6}`}
+                  fill="none"
+                  stroke={colors.WARM}
                   strokeWidth={2}
                 />
-                <text
-                  x={LOOP_X + 12}
-                  y={LOOP_BOT - (m + 1) * (BLOCK_H + 10) + 45}
-                  fill={colors.TEXT}
-                  fontSize={13}
-                  fontFamily="monospace"
-                >
-                  block {m + 1} — weights φ{m + 1}
+                <text x={BRACKET_X + 16} y={345} fill={colors.WARM} fontSize={18}>
+                  12 blocks of weights
                 </text>
               </g>
-            ))}
-            {/* loop-back arrow */}
-            <path
-              d={`M ${LOOP_X + LOOP_W + 14} ${LOOP_BOT - M_BLOCKS * (BLOCK_H + 10) + 36}
-                  C ${LOOP_X + LOOP_W + 78} ${LOOP_BOT - M_BLOCKS * (BLOCK_H + 10) + 36},
-                    ${LOOP_X + LOOP_W + 78} ${LOOP_BOT - 20},
-                    ${LOOP_X + LOOP_W + 14} ${LOOP_BOT - 20}`}
-              fill="none"
-              stroke={colors.WARM}
-              strokeWidth={2.4}
-              strokeDasharray="7 5"
-              markerEnd="none"
-            />
-            <text x={LOOP_X + LOOP_W + 34} y={LOOP_BOT - 118} fill={colors.WARM} fontSize={14}>
-              × R loops
-            </text>
-            {/* visiting packet */}
-            {loopTok > 0 && loopTok < 12 && (
-              <circle cx={LOOP_X + LOOP_W / 2} cy={packetY + 8} r={7} fill={colors.WARM} />
-            )}
-            {/* round counter */}
-            <text x={LOOP_X} y={LOOP_BOT + 34} fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-              rounds finished: {Math.min(4, roundDone)} / 4
-            </text>
-          </g>
+            </g>
 
-          {/* unrolled tape */}
-          <g opacity={tapeU}>
-            <text x={TAPE_X} y={TAPE_Y + 46} fill={colors.MUTED} fontSize={13}>
-              unrolled in time — same colors, same weights
-            </text>
-            {Array.from({ length: 12 }, (_, i) => {
-              const u = clamp01(loopTok - i);
-              return (
+            {/* middle: the looped compact stack */}
+            <g opacity={loopU}>
+              <text x={LOOP_X} y={170} fill={colors.TEXT} fontSize={20}>
+                looped transformer
+              </text>
+              <text x={LOOP_X} y={198} fill={colors.MUTED} fontSize={18}>
+                M = 3 blocks
+              </text>
+              {/* upward spine behind the blocks */}
+              <line
+                x1={LANE_X}
+                y1={LOOP_BOTTOM}
+                x2={LANE_X}
+                y2={LOOP_TOP_EXIT}
+                stroke={colors.WARM}
+                strokeWidth={2}
+                opacity={0.45 * clamp01(loopU * 4 - 3)}
+              />
+              {Array.from({ length: M_BLOCKS }, (_, m) => (
+                <g key={m} opacity={clamp01(loopU * 4 - m)}>
+                  <rect
+                    x={LOOP_X}
+                    y={blockY(m)}
+                    width={LOOP_W}
+                    height={BLOCK_H}
+                    rx={8}
+                    fill={BLOCK_COLORS[m]}
+                    fillOpacity={activeBlock === m ? 0.5 : 0.2}
+                    stroke={BLOCK_COLORS[m]}
+                    strokeOpacity={0.85}
+                    strokeWidth={2}
+                  />
+                  <text x={LOOP_X + 16} y={blockY(m) + 34} fill={colors.TEXT} fontSize={18}>
+                    block {m + 1} · φ{['₁', '₂', '₃'][m]}
+                  </text>
+                </g>
+              ))}
+              {/* dashed return route, arrowhead back into block 1 */}
+              <g opacity={clamp01(loopU * 4 - 3)}>
+                <path
+                  d={`M ${LANE_X} ${LOOP_TOP_EXIT} C 850 220, 850 430, ${LANE_X} ${LOOP_BOTTOM}`}
+                  fill="none"
+                  stroke={colors.WARM}
+                  strokeWidth={2.2}
+                  strokeDasharray="7 5"
+                />
+                <polygon
+                  points={`${LANE_X},${LOOP_BOTTOM} ${LANE_X + 13},${LOOP_BOTTOM - 6} ${LANE_X + 13},${LOOP_BOTTOM + 6}`}
+                  fill={colors.WARM}
+                />
+                <text x={704} y={204} fill={colors.WARM} fontSize={18}>
+                  R = 4 loops
+                </text>
+              </g>
+              {/* visiting packet — pure in q; rests at the bottom before and after */}
+              <circle cx={pkX} cy={pkY} r={7} fill={colors.WARM} opacity={clamp01(loopU * 4 - 3)} />
+              {/* round counter */}
+              <text x={LOOP_X} y={490} fill={colors.MUTED} fontSize={18}>
+                rounds finished: {roundsDone} of 4
+              </text>
+            </g>
+
+            {/* unrolled tape: the same three colours keep coming back */}
+            <g opacity={tapeU}>
+              {Array.from({ length: 12 }, (_, i) => (
                 <rect
                   key={i}
-                  x={TAPE_X + i * (TAPE_CELL + 4)}
+                  x={TAPE_X + i * TAPE_STEP}
                   y={TAPE_Y}
                   width={TAPE_CELL}
                   height={TAPE_CELL}
                   rx={5}
                   fill={BLOCK_COLORS[i % M_BLOCKS]}
-                  opacity={u * 0.85}
+                  fillOpacity={0.12 + 0.73 * clamp01(q - i)}
+                  stroke={BLOCK_COLORS[i % M_BLOCKS]}
+                  strokeOpacity={0.35 + 0.5 * clamp01(q - i)}
+                  strokeWidth={1.5}
                 />
-              );
-            })}
+              ))}
+              <text x={TAPE_X} y={574} fill={colors.MUTED} fontSize={18}>
+                12 visits, 3 blocks of weights: ¼ of the parameters
+              </text>
+            </g>
           </g>
         </Camera>
       </g>
@@ -406,69 +444,85 @@ function Frame({ s }: { s: SceneState }) {
 
       <MathLabel
         tex="N = M \cdot R = 3 \times 4 = 12"
-        x={952}
-        y={92}
-        fontSize={22}
+        x={980}
+        y={145}
+        fontSize={24}
         color={colors.WARM}
         opacity={nEqU * mainOp}
       />
 
       {/* right: computed trajectory of the tied block */}
       <g opacity={trajU * mainOp}>
-        <rect x={TRAJ_X - 24} y={TRAJ_Y - 44} width={TRAJ_W + 48} height={TRAJ_H + 92} rx={12} fill={colors.PANEL} opacity={0.5} stroke={colors.GRID} />
-        <text x={TRAJ_X - 8} y={TRAJ_Y - 18} fill={colors.TEXT} fontSize={15}>
-          one tied block, eight visits (computed)
+        <rect
+          x={TRAJ_PANEL.x}
+          y={TRAJ_PANEL.y}
+          width={TRAJ_PANEL.w}
+          height={TRAJ_PANEL.h}
+          rx={12}
+          fill={colors.PANEL}
+          opacity={0.5}
+          stroke={colors.GRID}
+        />
+        <text x={870} y={220} fill={colors.TEXT} fontSize={18}>
+          One tied block, eight visits
         </text>
-        <text x={TRAJ_X - 8} y={TRAJ_Y + TRAJ_H + 34} fill={colors.MUTED} fontSize={12} fontFamily="monospace">
-          h ← h + ½·tanh(W h) · d = 6 · 2-D projection
-        </text>
-        {TRAJ.map((h, i) => {
-          if (i > 0 && i > trajN) return null;
-          const u = i === 0 ? 1 : clamp01(trajN - i + 1);
+        {TRAJ_PTS.map((p, i) => {
+          if (i === 0) return null;
+          const u = clamp01(trajN - i + 1);
+          if (u <= 0) return null;
+          const [x0, y0] = TRAJ_PTS[i - 1];
           return (
-            <g key={i} opacity={u}>
-              {i > 0 && (
-                <line
-                  x1={projX(TRAJ[i - 1])}
-                  y1={projY(TRAJ[i - 1])}
-                  x2={projX(h)}
-                  y2={projY(h)}
-                  stroke={colors.ACCENT}
-                  strokeWidth={2}
-                  opacity={0.6}
-                />
-              )}
-              <circle
-                cx={projX(h)}
-                cy={projY(h)}
-                r={i === 0 ? 6 : 4.5}
-                fill={i === 0 ? colors.WARM : colors.ACCENT}
-              />
-              <text x={projX(h) + 9} y={projY(h) - 6} fill={colors.MUTED} fontSize={10} fontFamily="monospace">
-                {i === 0 ? 'h₀' : `visit ${i}`}
-              </text>
+            <line
+              key={`s${i}`}
+              x1={x0}
+              y1={y0}
+              x2={lerp(x0, p[0], u)}
+              y2={lerp(y0, p[1], u)}
+              stroke={colors.ACCENT}
+              strokeWidth={2}
+              opacity={0.7}
+            />
+          );
+        })}
+        {TRAJ_PTS.map((p, i) => {
+          const u = i === 0 ? 1 : clamp01(trajN - i + 1);
+          if (u <= 0) return null;
+          const current = i === trajK && i > 0;
+          return (
+            <g key={`p${i}`} opacity={u}>
+              {current && <circle cx={p[0]} cy={p[1]} r={10} fill="none" stroke={colors.WARM} strokeWidth={1.5} />}
+              <circle cx={p[0]} cy={p[1]} r={i === 0 ? 6 : 4.5} fill={i === 0 ? colors.WARM : colors.ACCENT} />
             </g>
           );
         })}
+        <text x={870} y={490} fill={colors.TEXT} fontSize={18}>
+          {trajK === 0 ? 'start: h₀' : `h₀ → visit ${trajK} of ${VISITS}`}
+        </text>
+        <text x={870} y={518} fill={colors.MUTED} fontSize={15}>
+          computed · h ← h + ½·tanh(W h) · d = 6 · 2-D
+        </text>
       </g>
 
-      {/* closing panel */}
+      {/* closing panel on an opaque backing */}
       {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} opacity={0.94} stroke={colors.GRID} />
-          <text x={640} y={296} textAnchor="middle" fill={colors.TEXT} fontSize={26} fontWeight={600}>
-            Depth without new parameters.
-          </text>
-          <text x={640} y={336} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
-            But when the same weights are visited again and again,
-          </text>
-          <text x={640} y={360} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
-            training stops following the standard rules.
-          </text>
-          <text x={640} y={398} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            DeepLoop · arXiv:2607.13491
-          </text>
-        </g>
+        <>
+          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.BG} opacity={clamp01(3 * closeU)} />
+          <g opacity={closeU}>
+            <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
+            <text x={640} y={296} textAnchor="middle" fill={colors.TEXT} fontSize={26} fontWeight={600}>
+              Depth without new parameters.
+            </text>
+            <text x={640} y={336} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
+              But when the same weights are visited again and again,
+            </text>
+            <text x={640} y={360} textAnchor="middle" fill={colors.MUTED} fontSize={17}>
+              training stops following the standard rules.
+            </text>
+            <text x={640} y={398} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
+              DeepLoop · arXiv:2607.13491
+            </text>
+          </g>
+        </>
       )}
     </>
   );

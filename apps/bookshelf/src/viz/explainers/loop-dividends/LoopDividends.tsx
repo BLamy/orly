@@ -6,6 +6,7 @@
 // 8-task averages at R = 7 (Medium): 0-shot 52.95 → 53.88, 1-shot
 // 54.62 → 55.20, winning 7 of 8 tasks.
 import { scaleLinear } from 'd3';
+import type { ScaleLinear } from 'd3';
 import {
   CAMERA_HOME,
   Camera,
@@ -13,6 +14,7 @@ import {
   STAGE_H,
   STAGE_W,
   Timeline,
+  cameraInterp,
   colors,
   ease,
 } from '../../core';
@@ -45,22 +47,18 @@ const DOWN = [
 // Layout.
 // ---------------------------------------------------------------------------
 
-// Plot band: taller than before so the two loss plots read at home framing.
-const PLOT_TOP = 200;
-const PLOT_BOT = 560;
-const SM_X = scaleLinear().domain([0.6, 7.4]).range([140, 560]);
-const SM_Y = scaleLinear().domain([2.74, 2.88]).range([PLOT_BOT, PLOT_TOP]);
-const MD_X = scaleLinear().domain([0.6, 7.4]).range([700, 1120]);
-const MD_Y = scaleLinear().domain([2.51, 2.64]).range([PLOT_BOT, PLOT_TOP]);
+const SM_X = scaleLinear().domain([0.6, 7.4]).range([140, 540]);
+const SM_Y = scaleLinear().domain([2.74, 2.88]).range([530, 280]);
+const MD_X = scaleLinear().domain([0.6, 7.4]).range([720, 1120]);
+const MD_Y = scaleLinear().domain([2.51, 2.64]).range([530, 280]);
 
-const BAR_X = 340;
-const BAR_Y = 250;
-const BAR_W = 600;
-const BAR_SCALE = scaleLinear().domain([50, 56]).range([0, BAR_W]);
+// Downstream panel: bars on a truncated 50–56 scale.
+const DOWN_PANEL = { x: 180, y: 150, w: 920, h: 420 };
+const BAR_X0 = 400;
+const BAR_SCALE = scaleLinear().domain([50, 56]).range([0, 300]);
+const ROW_Y = [280, 400];
 
-const CAM_SMALL: CameraState = { x: 380, y: 400, k: 1.25 };
-// A gentle push-in: both R=1 callouts stay on stage, the title row stays clear.
-const CAM_R1: CameraState = { x: 640, y: 380, k: 1.1 };
+const CAM_Z: CameraState = { x: 640, y: 360, k: 1.04 };
 
 const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
 
@@ -82,13 +80,13 @@ interface Scene {
 
 export function buildScene(): Scene {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
   const titleU = tl.channel('titleU', 0);
   const axesU = tl.channel('axesU', 0);
   const baseTok = tl.channel('baseTok', 0); // baseline curves draw 0..4
   const dlTok = tl.channel('dlTok', 0); // deeploop curves draw 0..4
-  const r1U = tl.channel('r1U', 0); // R=1 neutrality callout
-  const gapU = tl.channel('gapU', 0); // R=7 gap callout
+  const r1U = tl.channel('r1U', 0); // R=1 neutrality callouts
+  const gapU = tl.channel('gapU', 0); // R=7 gap callouts
   const lossDimU = tl.channel('lossDimU', 0); // fade loss plots for downstream
   const downU = tl.channel('downU', 0);
   const downTok = tl.channel('downTok', 0); // bars 0..2
@@ -113,7 +111,7 @@ export function buildScene(): Scene {
     dur: 6.8,
     text: 'At loop count one, where no block is revisited, the two curves are indistinguishable. Deep Loop costs about four ten-thousandths of a nat on small, one thousandth on medium. Neutral when there is nothing to fix.',
   });
-  tl.tween(cam, CAM_R1, { at: 8.2, dur: 1.5, ease: ease.move });
+  tl.tween(cam, CAM_Z, { at: 8.2, dur: 1.5, ease: ease.move });
   tl.tween(r1U, 1, { at: 9.4, dur: 0.8, ease: ease.enter });
   tl.hold(14.9, 0.7);
 
@@ -208,42 +206,48 @@ function seriesPath(
 function LossPlot({
   xs,
   ys,
-  yDomain,
   base,
   dl,
   baseTok,
   dlTok,
+  r1U,
   gapU,
   label,
+  r1Text,
   gapText,
 }: {
-  xs: (v: number) => number;
-  ys: (v: number) => number;
-  yDomain: [number, number];
+  xs: ScaleLinear<number, number>;
+  ys: ScaleLinear<number, number>;
   base: number[];
   dl: number[];
   baseTok: number;
   dlTok: number;
+  r1U: number;
   gapU: number;
   label: string;
+  r1Text: string;
   gapText: string;
 }) {
-  // Legend sits in the empty lower-left corner, where every curve is still high.
-  const legendX = xs(0.8);
+  const x0 = xs.range()[0];
+  const xMid = (xs.range()[0] + xs.range()[1]) / 2;
   return (
     <g>
-      <text x={xs(0.6)} y={PLOT_TOP - 30} fill={colors.TEXT} fontSize={16}>
+      <text x={x0} y={190} fill={colors.TEXT} fontSize={20}>
         {label}
       </text>
-      <Axes
-        x={scaleLinear().domain([0.6, 7.4]).range([xs(0.6), xs(7.4)])}
-        y={scaleLinear().domain(yDomain).range([PLOT_BOT, PLOT_TOP])}
-        reveal={1}
-        xTicks={4}
-        yTicks={3}
-        xLabel="loop count R"
-        fontSize={12}
-      />
+      {/* legend: one swatch per series */}
+      <line x1={x0} y1={218} x2={x0 + 22} y2={218} stroke={colors.MUTED} strokeWidth={2.4} />
+      <text x={x0 + 30} y={224} fill={colors.MUTED} fontSize={18}>
+        baseline
+      </text>
+      <line x1={x0 + 180} y1={218} x2={x0 + 202} y2={218} stroke={colors.POSITIVE} strokeWidth={2.6} />
+      <text x={x0 + 210} y={224} fill={colors.POSITIVE} fontSize={18}>
+        DeepLoop
+      </text>
+      <Axes x={xs} y={ys} reveal={1} xTicks={4} yTicks={3} fontSize={14} />
+      <text x={xMid} y={580} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
+        loop count R
+      </text>
       <path d={seriesPath(xs, ys, base, baseTok)} fill="none" stroke={colors.MUTED} strokeWidth={2.4} />
       {base.map((v, i) => (
         <circle key={`b${i}`} cx={xs(RS[i])} cy={ys(v)} r={3.5} fill={colors.MUTED} opacity={clamp01(baseTok - i)} />
@@ -252,21 +256,17 @@ function LossPlot({
       {dl.map((v, i) => (
         <circle key={`d${i}`} cx={xs(RS[i])} cy={ys(v)} r={3.5} fill={colors.POSITIVE} opacity={clamp01(dlTok - i)} />
       ))}
-      {baseTok >= 4 && (
-        <g>
-          <line x1={legendX} y1={PLOT_BOT - 48} x2={legendX + 18} y2={PLOT_BOT - 48} stroke={colors.MUTED} strokeWidth={2.4} />
-          <text x={legendX + 26} y={PLOT_BOT - 43} fill={colors.MUTED} fontSize={13}>
-            baseline
-          </text>
-          <line x1={legendX} y1={PLOT_BOT - 24} x2={legendX + 18} y2={PLOT_BOT - 24} stroke={colors.POSITIVE} strokeWidth={2.6} />
-          <text x={legendX + 26} y={PLOT_BOT - 19} fill={colors.POSITIVE} fontSize={13}>
-            DeepLoop
-          </text>
-        </g>
-      )}
+      {/* R=1: the two curves start together */}
+      <g opacity={r1U * (1 - gapU)}>
+        <circle cx={xs(1)} cy={(ys(base[0]) + ys(dl[0])) / 2} r={14} fill="none" stroke={colors.WARM} strokeWidth={2} />
+        <text x={x0} y={258} fill={colors.WARM} fontSize={18}>
+          {r1Text}
+        </text>
+      </g>
+      {/* R=7: the gap */}
       <g opacity={gapU}>
         <line x1={xs(7)} y1={ys(base[3])} x2={xs(7)} y2={ys(dl[3])} stroke={colors.WARM} strokeWidth={2} />
-        <text x={xs(7) + 8} y={(ys(base[3]) + ys(dl[3])) / 2 + 4} fill={colors.WARM} fontSize={13} fontFamily="monospace">
+        <text x={xs(7) + 12} y={(ys(base[3]) + ys(dl[3])) / 2 - 10} fill={colors.WARM} fontSize={18}>
           {gapText}
         </text>
       </g>
@@ -288,8 +288,8 @@ function Frame({ s }: { s: SceneState }) {
   const dimU = s.get(scene.dimU);
   const closeU = s.get(scene.closeU);
 
-  // Faded-back content sits at 0.1 so the closing text never reads over ghosts.
-  const mainOp = 1 - 0.9 * dimU;
+  // Dims for the last line, then clears away for the closing panel.
+  const mainOp = (1 - 0.85 * dimU) * (1 - closeU);
 
   return (
     <>
@@ -297,42 +297,33 @@ function Frame({ s }: { s: SceneState }) {
 
       <g opacity={mainOp}>
         <Camera {...cam}>
-          <g opacity={axesU * (1 - 0.9 * lossDimU)}>
+          <g opacity={axesU * (1 - 0.85 * lossDimU)}>
             <LossPlot
               xs={SM_X}
               ys={SM_Y}
-              yDomain={[2.74, 2.88]}
               base={SMALL_BASE}
               dl={SMALL_DL}
               baseTok={baseTok}
               dlTok={dlTok}
+              r1U={r1U}
               gapU={gapU}
-              label="GPT-2 Small — validation loss"
-              gapText="−0.0186"
+              label="GPT-2 Small · validation loss"
+              r1Text="R=1: +0.0004 nats"
+              gapText="−0.0186 nats"
             />
             <LossPlot
               xs={MD_X}
               ys={MD_Y}
-              yDomain={[2.51, 2.64]}
               base={MED_BASE}
               dl={MED_DL}
               baseTok={baseTok}
               dlTok={dlTok}
+              r1U={r1U}
               gapU={gapU}
-              label="GPT-2 Medium — validation loss"
-              gapText="−0.0278"
+              label="GPT-2 Medium · validation loss"
+              r1Text="R=1: +0.0011 nats"
+              gapText="−0.0278 nats"
             />
-            {/* R=1 neutrality callouts, one per plot */}
-            <g opacity={r1U}>
-              <circle cx={SM_X(1)} cy={SM_Y(SMALL_BASE[0])} r={16} fill="none" stroke={colors.WARM} strokeWidth={2} />
-              <text x={SM_X(1) + 24} y={SM_Y(SMALL_BASE[0]) - 14} fill={colors.WARM} fontSize={13} fontFamily="monospace">
-                R=1: +0.0004 — indistinguishable
-              </text>
-              <circle cx={MD_X(1)} cy={MD_Y(MED_BASE[0])} r={16} fill="none" stroke={colors.WARM} strokeWidth={2} />
-              <text x={MD_X(1) + 24} y={MD_Y(MED_BASE[0]) - 14} fill={colors.WARM} fontSize={13} fontFamily="monospace">
-                R=1: +0.0011 — indistinguishable
-              </text>
-            </g>
           </g>
         </Camera>
       </g>
@@ -353,52 +344,71 @@ function Frame({ s }: { s: SceneState }) {
         </text>
       </g>
 
-      {/* downstream bars */}
-      <g opacity={downU * mainOp}>
-        <rect x={BAR_X - 60} y={BAR_Y - 70} width={BAR_W + 180} height={280} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-        <text x={BAR_X - 30} y={BAR_Y - 34} fill={colors.TEXT} fontSize={17}>
-          downstream, 8-task average — GPT-2 Medium, R = 7 (reported)
-        </text>
-        {DOWN.map((d, i) => {
-          const u = clamp01(downTok - i);
-          const y = BAR_Y + i * 96;
-          return (
-            <g key={i} opacity={u > 0 ? 1 : 0.15}>
-              <text x={BAR_X - 30} y={y + 14} fill={colors.MUTED} fontSize={13}>
-                {d.label}
-              </text>
-              <rect x={BAR_X + 80} y={y} width={BAR_SCALE(d.base) * u} height={18} rx={4} fill={colors.MUTED} opacity={0.75} />
-              <text x={BAR_X + 92 + BAR_SCALE(d.base) * u} y={y + 14} fill={colors.MUTED} fontSize={12} fontFamily="monospace">
-                {d.base.toFixed(2)} base
-              </text>
-              <rect x={BAR_X + 80} y={y + 26} width={BAR_SCALE(d.dl) * u} height={18} rx={4} fill={colors.POSITIVE} opacity={0.9} />
-              <text x={BAR_X + 92 + BAR_SCALE(d.dl) * u} y={y + 40} fill={colors.POSITIVE} fontSize={12} fontFamily="monospace">
-                {d.dl.toFixed(2)} DeepLoop (+{(d.dl - d.base).toFixed(2)})
-              </text>
-            </g>
-          );
-        })}
-        {downTok >= 1.9 && (
-          <text x={BAR_X - 30} y={BAR_Y + 194} fill={colors.MUTED} fontSize={13}>
-            wins 7 of 8 tasks in both settings
-          </text>
-        )}
-      </g>
+      {/* downstream bars on an opaque panel */}
+      {downU > 0 && (
+        <>
+          <rect x={DOWN_PANEL.x} y={DOWN_PANEL.y} width={DOWN_PANEL.w} height={DOWN_PANEL.h} rx={14} fill={colors.BG} opacity={clamp01(3 * downU) * mainOp} />
+          <g opacity={downU * mainOp}>
+            <rect x={DOWN_PANEL.x} y={DOWN_PANEL.y} width={DOWN_PANEL.w} height={DOWN_PANEL.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
+            <text x={210} y={190} fill={colors.TEXT} fontSize={20}>
+              Downstream · GPT-2 Medium · R = 7 · 8-task average
+            </text>
+            <text x={210} y={220} fill={colors.WARM} fontSize={14} fontFamily="monospace">
+              reported, not re-run · displayed scale 50–56 (truncated)
+            </text>
+            {/* the truncated scale */}
+            {[50, 52, 54, 56].map((v) => (
+              <g key={v}>
+                <text x={BAR_X0 + BAR_SCALE(v)} y={252} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
+                  {v}
+                </text>
+                <line x1={BAR_X0 + BAR_SCALE(v)} y1={258} x2={BAR_X0 + BAR_SCALE(v)} y2={264} stroke={colors.MUTED} strokeWidth={1.5} />
+              </g>
+            ))}
+            <line x1={BAR_X0} y1={264} x2={BAR_X0 + BAR_SCALE(56)} y2={264} stroke={colors.MUTED} strokeWidth={1.5} />
+            {DOWN.map((d, i) => {
+              const u = clamp01(downTok - i);
+              const y = ROW_Y[i];
+              return (
+                <g key={i} opacity={clamp01(4 * u)}>
+                  <text x={210} y={y + 16} fill={colors.TEXT} fontSize={18}>
+                    {d.label}
+                  </text>
+                  <rect x={BAR_X0} y={y} width={BAR_SCALE(d.base) * u} height={18} rx={4} fill={colors.MUTED} opacity={0.75} />
+                  <text x={740} y={y + 15} fill={colors.MUTED} fontSize={18}>
+                    {d.base.toFixed(2)} base
+                  </text>
+                  <rect x={BAR_X0} y={y + 32} width={BAR_SCALE(d.dl) * u} height={18} rx={4} fill={colors.POSITIVE} opacity={0.9} />
+                  <text x={740} y={y + 47} fill={colors.POSITIVE} fontSize={18}>
+                    {d.dl.toFixed(2)} DeepLoop (+{(d.dl - d.base).toFixed(2)})
+                  </text>
+                </g>
+              );
+            })}
+            <text x={210} y={540} fill={colors.TEXT} fontSize={18} opacity={clamp01((downTok - 1.6) / 0.4)}>
+              Wins 7 of 8 tasks in both settings
+            </text>
+          </g>
+        </>
+      )}
 
-      {/* closing panel */}
+      {/* closing panel on an opaque backing */}
       {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={240} y={240} width={800} height={170} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={306} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
-            Free where it is idle, paid where it loops.
-          </text>
-          <text x={640} y={346} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            Same parameters, same compute — only the scaling constants moved.
-          </text>
-          <text x={640} y={382} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            Tables 1–2 · arXiv:2607.13491 · reported results
-          </text>
-        </g>
+        <>
+          <rect x={240} y={240} width={800} height={170} rx={14} fill={colors.BG} opacity={clamp01(3 * closeU)} />
+          <g opacity={closeU}>
+            <rect x={240} y={240} width={800} height={170} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
+            <text x={640} y={306} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
+              Free where it is idle, paid where it loops.
+            </text>
+            <text x={640} y={346} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
+              Same parameters, same compute — only the scaling constants moved.
+            </text>
+            <text x={640} y={382} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
+              Tables 1–2 · arXiv:2607.13491 · reported results
+            </text>
+          </g>
+        </>
       )}
     </>
   );

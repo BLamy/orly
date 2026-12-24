@@ -16,14 +16,17 @@ try {
   const page = await browser.newPage({ serviceWorkers: 'block' });
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`${base}/?blog=${slug}`);
-  await page.waitForFunction(n => {
-    const sections = [...document.querySelectorAll('.bp-blog-viz')];
-    return sections.length === n && sections.every(section => section.querySelector('svg'));
-  }, count);
+  const sections = page.locator('.bp-blog-viz');
+  await sections.first().waitFor();
+  assert.equal(await sections.count(), count);
   assert.equal(await page.locator('.bp-player').count(), 0);
-  assert.equal(await page.locator('.bp-blog-viz').count(), count);
-  assert.equal(await page.locator('.bp-blog-viz audio').count(), 0);
-  assert.equal(await page.locator('.bp-blog-viz-error').count(), 0);
+  // Scenes are only there while they can be seen, so read the post top to bottom.
+  for (const section of await sections.all()) {
+    await section.scrollIntoViewIfNeeded();
+    await section.locator('svg, .bp-blog-viz-error').first().waitFor();
+    assert.equal(await page.locator('.bp-blog-viz audio').count(), 0);
+    assert.equal(await page.locator('.bp-blog-viz-error').count(), 0);
+  }
   assert.equal(errors.length, 0, errors.join('\n'));
   const result = { slug, standaloneBlog: 'passed', liveSections: count, audioElements: 0, pageErrors: errors };
   const evidence = path.join(root, `series/from-rlcd-to-predictive-tab/evidence/${slug}`);

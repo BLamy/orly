@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Stage, Timeline, usePlayback } from '../viz/core';
-import { VIZ_SCENES, type VizSceneEntry } from '../viz/scenes';
-import { assetUrl } from './shared';
-import type { BookMeta } from './cover';
 import { useVideoAnalytics } from '../analytics';
+import { ChapterStage } from '../player/ChapterStage';
+import { SoundIcon } from '../player/icons';
+import { usePreload, useReel } from '../player/useChapter';
+import type { BookMeta } from './cover';
 
-// A TikTok-style vertical feed of book videos. The active card autoplays its
-// scene muted (a muted <audio> is the clock, so animation stays aligned to the
-// real narration length even with the sound off). Gestures:
+// A TikTok-style vertical feed of book videos. The active card plays its book
+// against the narration, with the sound on if the browser allows it and muted
+// until a tap if it doesn't. Gestures:
 //   • swipe up / down, or wheel → slide to the next / previous book
 //   • tap right / left          → scrub the video forward / back
 //   • double tap (center)       → ❤ (visual only — nothing is recorded yet)
@@ -26,18 +26,6 @@ import { useVideoAnalytics } from '../analytics';
 //
 // Nothing here persists likes/history; the heart is pure delight.
 
-interface ChapterLite {
-  number: number;
-  title: string;
-  scene: string;
-  audio?: string;
-  duration?: number;
-}
-interface ManifestLite {
-  chapters: ChapterLite[];
-}
-
-const FALLBACK_TL = new Timeline();
 const DOUBLE_TAP_MS = 280;
 const SWIPE_PX = 55;
 /** How long the release takes to snap home / carry through. */
@@ -49,14 +37,14 @@ const SCRUB_S = 5;
 /** Wheel events arrive in bursts; one book per burst. */
 const WHEEL_COOLDOWN_MS = 500;
 
-/** Fisher–Yates using a caller-provided rng so callers control determinism. */
-function shuffle<T>(arr: T[], rng: () => number): T[] {
-  const a = arr.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
+/** Every book, in a new order every visit. */
+function shuffled(books: BookMeta[]): BookMeta[] {
+  const order = [...books];
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
   }
-  return a;
+  return order;
 }
 
 export function BrowseFeed({
@@ -72,29 +60,15 @@ export function BrowseFeed({
    *  takes the whole screen instead of leaving a gap where the bar was. */
   fullBleed?: boolean;
 }) {
-  // A shuffled queue; `pos` indexes into it. Swiping advances the queue and
-  // reshuffles+appends when it runs dry, so you never repeat until you've seen
-  // everything.
-  const [queue, setQueue] = useState<BookMeta[]>([]);
+  // `pos` indexes into the queue. It wraps, so you never see a book twice
+  // until you've seen them all.
+  const queue = useMemo(() => shuffled(books ?? []), [books]);
   const [pos, setPos] = useState(0);
+  useEffect(() => setPos(0), [queue]);
   // Sound preference lives here, not in the card, so it survives switching
   // books. It starts ON — this is a video feed — but whether it's actually
   // audible depends on the browser's autoplay policy, which the card resolves.
   const [soundOn, setSoundOn] = useState(true);
-
-  useEffect(() => {
-    if (!books || books.length === 0) return;
-    // Seed the shuffle off the catalog size + first slug so the module has no
-    // Math.random() at import; per-session variety comes from Date.now here in
-    // an effect (allowed — this is app code, not a scrub-pure scene).
-    let seed = Date.now() >>> 0;
-    const rng = () => {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 0xffffffff;
-    };
-    setQueue(shuffle(books, rng));
-    setPos(0);
-  }, [books]);
 
   // ---- slide state ----
   // `drag` is the live finger offset in px (null when not dragging), `settle`
@@ -116,7 +90,7 @@ export function BrowseFeed({
   // unlocked across src changes, so the sound now carries across swipes.
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const nextPos = pos + 1 < queue.length ? pos + 1 : 0; // wrap; order is shuffled
+  const nextPos = pos + 1 < queue.length ? pos + 1 : 0;
   const prevPos = pos - 1;
   const hasPrev = prevPos >= 0;
 
@@ -257,9 +231,7 @@ export function BrowseFeed({
           </div>
         ))}
       </div>
-      {/* src/muted are set imperatively by the active card (see its autoplay
-          effect) rather than as props, so React never re-mutes it or reloads it
-          behind the autoplay-policy handling. */}
+      {/* no src or muted here: the active card's player sets both */}
       <audio ref={audioRef} preload="auto" />
     </div>
   );
@@ -288,164 +260,37 @@ function FeedCard({
   /** The feed's single shared <audio>; only the active card drives it. */
   audioRef: React.RefObject<HTMLAudioElement | null>;
 }) {
-  const [manifest, setManifest] = useState<ManifestLite | null>(null);
-  const [chapterIdx, setChapterIdx] = useState(0);
-  const [entry, setEntry] = useState<VizSceneEntry | null>(null);
+  const { count, chapter, index, audioUrl, scene, failed, pb } = useReel(book.slug, active, {
+    audioRef,
+    // The shared element belongs to the active card.
+    withSound: active,
+    muted: !soundOn,
+    // Browsers only allow sound once the page has been touched. Until then the
+    // card plays in silence.
+    whenRefused: 'mute',
+  });
+  const { seek, skip, allowSound } = pb;
+  const waitingForTap = pb.blocked && soundOn;
+  // A buffered card waits on its first frame, with its narration in the
+  // browser's cache so that it starts without a hitch.
+  useEffect(() => {
+    if (!active) seek(0);
+  }, [active, seek]);
+  usePreload({ audio: active ? null : audioUrl });
+  useVideoAnalytics({
+    contentId: `${book.slug}/${chapter?.number ?? index + 1}`,
+    title: `${book.title} — ${chapter?.title ?? 'Chapter'}`,
+    duration: chapter?.duration ?? pb.duration,
+    currentTime: pb.t,
+    playing: pb.status === 'playing',
+    ended: pb.status === 'ended',
+    source: 'browse_feed',
+  });
+
   const [hearts, setHearts] = useState<{ id: number; x: number; y: number }[]>([]);
   const [portrait, setPortrait] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(orientation: portrait)').matches
   );
-
-  // Load this book's manifest (scene slug + audio per chapter).
-  useEffect(() => {
-    let alive = true;
-    setManifest(null);
-    setChapterIdx(0);
-    fetch(assetUrl(`generated/${book.slug}/manifest.json`))
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((m: ManifestLite) => alive && setManifest(m))
-      .catch(() => alive && setManifest({ chapters: [] }));
-    return () => {
-      alive = false;
-    };
-  }, [book.slug]);
-
-  const chapter = manifest?.chapters[chapterIdx];
-  const base = assetUrl(`generated/${book.slug}/`);
-  const audioUrl = chapter?.audio ? `${base}${chapter.audio}` : null;
-
-  // Load the scene module for the current chapter.
-  useEffect(() => {
-    let alive = true;
-    setEntry(null);
-    if (!chapter) return;
-    const load = VIZ_SCENES[chapter.scene];
-    if (!load) return;
-    load().then(
-      (e) => alive && setEntry(e),
-      () => {}
-    );
-    return () => {
-      alive = false;
-    };
-  }, [chapter?.scene]);
-
-  const built = useMemo(() => (entry ? entry.buildScene() : null), [entry]);
-  // The shared element belongs to the active card, so only the active card may
-  // take its clock from it — a buffered neighbour would otherwise be reading the
-  // currently-playing book's currentTime.
-  const useAudioClock = !!audioUrl && active;
-  const pb = usePlayback(built?.tl ?? FALLBACK_TL, { audioRef, useAudioClock });
-  const videoDuration = chapter?.duration ?? pb.duration;
-  useVideoAnalytics({
-    contentId: `${book.slug}/${chapter?.number ?? chapterIdx + 1}`,
-    title: `${book.title} — ${chapter?.title ?? 'Chapter'}`,
-    duration: videoDuration,
-    currentTime: pb.t,
-    playing: active && pb.playing,
-    ended: active && !!chapter && videoDuration > 0 && pb.t >= videoDuration - 0.08,
-    source: 'browse_feed',
-  });
-  const pbRef = useRef(pb);
-  pbRef.current = pb;
-
-  // True when the browser refused to start audible playback and we fell back
-  // to muted — the next real user gesture can lift that (see onPointerUp).
-  const [blocked, setBlocked] = useState(false);
-
-  // Autoplay when this card is active; pause + rewind when it isn't.
-  //
-  // Sound is attempted first. Browsers only allow audible autoplay once the
-  // page has been interacted with, so a rejected play() is expected rather
-  // than exceptional: fall back to muted (which is always allowed) so the
-  // animation still runs on the audio clock, and flag it so the very next tap
-  // or swipe turns the sound on.
-  useEffect(() => {
-    if (!built) return;
-    const a = audioRef.current;
-    if (active) {
-      if (useAudioClock && a && audioUrl) {
-        // Point the shared element at this chapter. Comparing against the
-        // resolved .src (an absolute URL) rather than assigning blindly keeps a
-        // re-run of this effect — a sound toggle, say — from reloading the file
-        // and restarting the narration mid-chapter.
-        if (!a.currentSrc.endsWith(audioUrl) && !a.src.endsWith(audioUrl)) {
-          a.src = audioUrl;
-          a.currentTime = 0;
-        }
-        a.muted = !soundOn;
-        a.play().then(
-          () => {
-            setBlocked(false);
-            pbRef.current.play();
-          },
-          () => {
-            if (soundOn && !a.muted) {
-              a.muted = true;
-              setBlocked(true);
-              a.play().catch(() => {});
-            }
-            pbRef.current.play(); // even if audio is blocked, run the rAF clock
-          }
-        );
-      } else {
-        pbRef.current.play();
-      }
-    } else {
-      pbRef.current.pause();
-      pbRef.current.seek(0);
-    }
-  }, [built, active, useAudioClock, audioUrl, chapterIdx, soundOn]);
-
-  /** Roll to the next chapter. */
-  const rollChapter = useCallback(() => {
-    setChapterIdx((i) => (i + 1) % Math.max(1, manifest?.chapters.length ?? 1));
-  }, [manifest?.chapters.length]);
-
-  // A buffered card has no element of its own to preload with, so warm the HTTP
-  // cache instead: by the time it slides in, the narration is local and starts
-  // without a hitch.
-  useEffect(() => {
-    if (active || !audioUrl) return;
-    const ac = new AbortController();
-    fetch(audioUrl, { signal: ac.signal }).catch(() => {});
-    return () => ac.abort();
-  }, [active, audioUrl]);
-
-  // The shared element's `ended` belongs to whichever card is driving it. See
-  // the two-trigger note below for why `ended` and not just the clock.
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!active || !a) return;
-    const on = () => rollChapter();
-    a.addEventListener('ended', on);
-    return () => a.removeEventListener('ended', on);
-  }, [active, audioRef, rollChapter]);
-
-  /** Take the first user gesture as the permission the autoplay policy wanted.
-   *  Returns true if it consumed the gesture, so the caller doesn't ALSO scrub
-   *  on the tap that was really just "turn the sound on". */
-  const liftAutoplayBlock = useCallback(() => {
-    const a = audioRef.current;
-    if (!blocked || !a || !soundOn) return false;
-    a.muted = false;
-    a.play().catch(() => {});
-    setBlocked(false);
-    return true;
-  }, [blocked, soundOn]);
-
-  // When a chapter finishes, roll to the next one (or loop the book).
-  //
-  // Two triggers, because the manifest's declared duration and the real audio
-  // file don't always agree: if the manifest says a chapter is a shade longer
-  // than the mp3 actually is, the clock stalls at the audio's end and this
-  // check never fires, leaving the card frozen on its last frame. The <audio>
-  // element's own `ended` is the authority — see onEnded below.
-  useEffect(() => {
-    if (!active || !built || !manifest) return;
-    const end = chapter?.duration ?? pb.duration;
-    if (end > 0 && pb.t >= end - 0.08) rollChapter();
-  }, [pb.t, active, built, manifest, chapter?.duration, pb.duration, rollChapter]);
 
   useEffect(() => {
     const mq = window.matchMedia('(orientation: portrait)');
@@ -458,14 +303,6 @@ function FeedCard({
     const id = performance.now();
     setHearts((h) => [...h, { id, x, y }]);
     window.setTimeout(() => setHearts((h) => h.filter((p) => p.id !== id)), 900);
-  }, []);
-
-  /** Scrub within the current chapter. seek() re-syncs the <audio> clock, so
-   *  the narration and the animation stay together. */
-  const scrub = useCallback((dir: 1 | -1) => {
-    const p = pbRef.current;
-    const next = Math.max(0, Math.min(p.duration, p.t + dir * SCRUB_S));
-    p.seek(next);
   }, []);
 
   // ---- gesture handling ----
@@ -509,7 +346,7 @@ function FeedCard({
     // the gesture that unblocks audio, and the new card inherits soundOn.
     if (dragging.current) {
       dragging.current = false;
-      liftAutoplayBlock();
+      if (waitingForTap) allowSound();
       onDragEnd(dy);
       return;
     }
@@ -517,13 +354,16 @@ function FeedCard({
     // Below the drag threshold but still an unmistakable vertical flick (a fast
     // trackpad/mouse gesture can arrive with barely any moves).
     if (Math.abs(dy) > SWIPE_PX && Math.abs(dy) > Math.abs(dx)) {
-      liftAutoplayBlock();
+      if (waitingForTap) allowSound();
       onSwipe(dy < 0 ? 1 : -1);
       return;
     }
 
     // A tap while sound is blocked means "turn it on", not "scrub".
-    if (liftAutoplayBlock()) return;
+    if (waitingForTap) {
+      allowSound();
+      return;
+    }
 
     const now = performance.now();
     const relX = (e.clientX - rect.left) / rect.width;
@@ -542,7 +382,7 @@ function FeedCard({
     // double-tap window before doing anything, which read as the tap simply
     // not working. Nothing else is bound to the edges any more, so there's no
     // ambiguity left to wait on.
-    if (!centerish) scrub(relX > 0.5 ? 1 : -1);
+    if (!centerish) skip(relX > 0.5 ? SCRUB_S : -SCRUB_S);
   };
 
   /** A pointer that never lifts (cancelled by the OS, a scroll takeover) still
@@ -574,17 +414,15 @@ function FeedCard({
         onSwipe(e.key === 'ArrowDown' ? 1 : -1);
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        scrub(1);
+        skip(SCRUB_S);
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        scrub(-1);
+        skip(-SCRUB_S);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active, onSwipe, scrub]);
-
-  const chapterCount = manifest?.chapters.length ?? 0;
+  }, [active, onSwipe, skip]);
 
   return (
     <div
@@ -597,8 +435,10 @@ function FeedCard({
       style={{ ['--accent' as string]: book.color || '#38bdf8' }}
     >
       <div className="feed-stage">
-        {built ? (
-          <Stage style={{ height: '100%' }}>{entry!.Render({ s: pb.state })}</Stage>
+        {scene ? (
+          <ChapterStage scene={scene} pb={pb} label={`${book.title}: ${chapter?.title}`} />
+        ) : failed ? (
+          <div className="chapter-missing">This book’s video isn’t available.</div>
         ) : (
           <div className="feed-spinner" role="status" aria-label="Loading" />
         )}
@@ -616,8 +456,8 @@ function FeedCard({
           </div>
         )}
         <div className="feed-dots">
-          {Array.from({ length: chapterCount }).map((_, i) => (
-            <span key={i} className={`feed-dot${i === chapterIdx ? ' on' : ''}`} />
+          {Array.from({ length: count }).map((_, i) => (
+            <span key={i} className={`feed-dot${i === index ? ' on' : ''}`} />
           ))}
         </div>
       </div>
@@ -638,27 +478,14 @@ function FeedCard({
         className="feed-sound"
         onPointerDown={(e) => e.stopPropagation()}
         onPointerUp={(e) => e.stopPropagation()}
-        onClick={() => {
-          if (!soundOn) setBlocked(false);
-          onToggleSound();
-        }}
-        aria-label={soundOn ? 'Mute' : 'Unmute'}
+        onClick={waitingForTap ? allowSound : onToggleSound}
+        aria-label={soundOn && !waitingForTap ? 'Mute' : 'Unmute'}
       >
-        {soundOn && !blocked ? (
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M4 9v6h4l5 4V5L8 9H4z" strokeLinejoin="round" />
-            <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" strokeLinecap="round" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M4 9v6h4l5 4V5L8 9H4z" strokeLinejoin="round" />
-            <path d="M17 9.5l4 5M21 9.5l-4 5" strokeLinecap="round" />
-          </svg>
-        )}
+        <SoundIcon on={soundOn && !waitingForTap} size={20} />
       </button>
 
       {/* The browser blocked audible autoplay — say so, since the fix is a tap */}
-      {blocked && soundOn && <div className="feed-unmute">Tap for sound</div>}
+      {waitingForTap && <div className="feed-unmute">Tap for sound</div>}
 
       {/* hearts */}
       {hearts.map((h) => (

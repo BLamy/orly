@@ -1,133 +1,123 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useState, useSyncExternalStore, useEffect } from 'react';
 import type { RefObject } from 'react';
-import type { SceneState, Timeline } from './timeline';
+import { PlaybackController } from './controller';
+import type { PlaybackStatus, WhenRefused } from './controller';
+import type { CaptionItem, SceneState, TimelineLike } from './timeline';
 
 export interface Playback {
   t: number;
   duration: number;
+  /** what to draw on stage; the same object for as long as that doesn't change */
   state: SceneState;
+  captions: CaptionItem[];
+  status: PlaybackStatus;
+  /** asked to play, including while the scene or its sound gets ready */
   playing: boolean;
+  /** the browser won't allow sound until the visitor taps something */
+  blocked: boolean;
+  /** someone is dragging the slider */
+  scrubbing: boolean;
   looping: boolean;
-  play: () => void;
+  play: () => Promise<void>;
   pause: () => void;
   toggle: () => void;
   seek: (t: number) => void;
+  /** seek by some seconds, forwards or back */
+  skip: (seconds: number) => void;
+  /** wrap a slider drag: playback holds, then carries on where it's dropped */
+  beginScrub: () => void;
+  endScrub: () => void;
+  /** try refused sound again, from inside a tap */
+  allowSound: () => void;
   setLooping: (v: boolean | ((v: boolean) => boolean)) => void;
   stepBeat: (dir: 1 | -1) => void;
   /** bumps when the timeline is edited */
   version: number;
 }
 
+export interface PlaybackOptions {
+  /** the <audio> element to play recordings through; players can share one */
+  audioRef?: RefObject<HTMLAudioElement | null>;
+  /** The recording that goes with this timeline. While there is one, it is the
+   *  clock; without it the timeline runs on its own. */
+  audioSrc?: string | null;
+  /** There is a recording, but it's still being fetched: hold until it's here. */
+  audioPending?: boolean;
+  muted?: boolean;
+  /** what to do when the browser wants a tap before it allows sound */
+  whenRefused?: WhenRefused;
+}
+
 /**
- * The one clock. rAF accumulates deltas while playing so pause/seek are
- * exact; with `useAudioClock`, the <audio> element IS the clock (published
- * ElevenLabs narration drives the animation, so they can never drift).
- * Subscribes to timeline edits so the Studio re-samples live while dragging
- * keyframes.
+ * Play a timeline. Given a recording, the <audio> element is the clock, so the
+ * narration and the animation can't drift apart.
+ *
+ * Re-renders follow the playhead. Hand `state` to a <Picture> so that the scene
+ * itself is only drawn again when something in it moves.
  */
 export function usePlayback(
-  timeline: Timeline,
-  opts: { audioRef?: RefObject<HTMLAudioElement | null>; useAudioClock?: boolean } = {},
+  timeline: TimelineLike,
+  { audioRef, audioSrc, audioPending = false, muted = false, whenRefused = 'pause' }: PlaybackOptions = {},
 ): Playback {
-  const { audioRef, useAudioClock = false } = opts;
+  const [controller] = useState(() => new PlaybackController(timeline));
+  const now = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
 
-  const [version, setVersion] = useState(0);
-  useEffect(() => timeline.subscribe(() => setVersion((v) => v + 1)), [timeline]);
+  // First, so that a scene swapped in along with it doesn't start without sound.
+  useLayoutEffect(() => controller.setAwaiting(audioPending), [controller, audioPending]);
 
-  // A parent may retime narration before this hook's subscription effect
-  // attaches. Read the current clock bounds on each render so a missed
-  // notification cannot leave seeking or resume clamped to authored times.
-  const duration = timeline.duration;
-  const beats = timeline.beats;
+  useLayoutEffect(() => {
+    controller.setTimeline(timeline);
+    return timeline.subscribe(controller.refresh);
+  }, [controller, timeline]);
 
-  const [t, setT] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [looping, setLooping] = useState(false);
+  useLayoutEffect(() => controller.setMuted(muted), [controller, muted]);
 
-  const tRef = useRef(0);
-  const loopingRef = useRef(looping);
-  loopingRef.current = looping;
+  // Letting go in the cleanup matters when an element is shared: the player
+  // giving it up lets go before the next one takes hold.
+  useLayoutEffect(() => {
+    const media = audioRef?.current;
+    if (!media || !audioSrc) return;
+    const { href } = new URL(audioSrc, document.baseURI);
+    if (media.src !== href) media.src = href;
+    controller.setMedia(media, whenRefused);
+    return () => controller.setMedia(null);
+  }, [controller, audioRef, audioSrc, whenRefused]);
 
-  const audio = () => (useAudioClock ? audioRef?.current ?? null : null);
+  useLayoutEffect(() => controller.dispose, [controller]);
 
-  const seek = (next: number) => {
-    const v = Math.max(0, Math.min(next, duration));
-    tRef.current = v;
-    setT(v);
-    const a = audio();
-    if (a && Math.abs(a.currentTime - v) > 0.05) a.currentTime = v;
+  // A timeline that has only just been swapped in reaches the controller after
+  // this render, and its scene can't draw another timeline's state.
+  const current = now.timeline === timeline;
+  const opening = useMemo(() => {
+    if (current) return null;
+    const state = timeline.sample(0);
+    return { t: 0, duration: timeline.duration, state, captions: state.captions };
+  }, [current, timeline]);
+  const status = !current && now.status === 'ended' ? 'paused' : now.status;
+
+  return {
+    t: now.t,
+    duration: now.duration,
+    state: now.state,
+    captions: now.captions,
+    ...opening,
+    status,
+    playing: status === 'playing' || status === 'buffering',
+    blocked: now.blocked,
+    scrubbing: now.scrubbing,
+    looping: now.looping,
+    version: now.version,
+    play: controller.play,
+    pause: controller.pause,
+    toggle: controller.toggle,
+    seek: controller.seek,
+    skip: controller.skip,
+    beginScrub: controller.beginScrub,
+    endScrub: controller.endScrub,
+    allowSound: controller.allowSound,
+    setLooping: controller.setLooping,
+    stepBeat: controller.stepBeat,
   };
-
-  const play = () => {
-    if (tRef.current >= duration - 1e-6) seek(0);
-    audio()?.play().catch(() => {});
-    setPlaying(true);
-  };
-  const pause = () => {
-    audio()?.pause();
-    setPlaying(false);
-  };
-  const toggle = () => (playing ? pause() : play());
-
-  // duration can shrink while editing — keep the playhead in range
-  useEffect(() => {
-    if (tRef.current > duration) seek(duration);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [duration]);
-
-  useEffect(() => {
-    if (!playing) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const a = audio();
-      let next: number;
-      if (a) {
-        next = a.currentTime;
-        if (a.ended) {
-          if (loopingRef.current) {
-            a.currentTime = 0;
-            a.play().catch(() => {});
-            next = 0;
-          } else {
-            setPlaying(false);
-          }
-        }
-      } else {
-        const dt = (now - last) / 1000;
-        last = now;
-        next = tRef.current + dt;
-        if (next >= duration) {
-          if (loopingRef.current) {
-            next = duration > 0 ? next % duration : 0;
-          } else {
-            next = duration;
-            setPlaying(false);
-          }
-        }
-      }
-      tRef.current = next;
-      setT(next);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, duration, useAudioClock]);
-
-  const stepBeat = (dir: 1 | -1) => {
-    const eps = 0.05;
-    const targets = [0, ...beats, duration];
-    const next =
-      dir === 1
-        ? targets.find((b) => b > tRef.current + eps)
-        : [...targets].reverse().find((b) => b < tRef.current - eps);
-    if (next !== undefined) seek(next);
-  };
-
-  const state = useMemo(() => timeline.sample(t), [timeline, t, version]);
-
-  return { t, duration, state, playing, looping, play, pause, toggle, seek, setLooping, stepBeat, version };
 }
 
 export function useReducedMotion(): boolean {

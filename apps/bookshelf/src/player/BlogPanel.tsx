@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState, type ComponentProps } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { GitbookStreamdown } from '@brett_lamy/docstream';
 import { VizEmbed } from '@brett_lamy/docstream/viz';
 import '@brett_lamy/docstream/styles.css';
-import { VIZ_SCENES, type VizSceneEntry } from '../viz/scenes';
-import type { SceneState, Timeline } from '../viz/core';
+import { useOnScreen } from '../shell/useOnScreen';
+import { createNarrationTimeMap, type SceneState, type Timeline, type TimelineLike } from '../viz/core';
 import type { ChapterV3, ManifestV3 } from './BookPlayer';
-import { createNarrationTimeMap } from './narration-timing';
+import { useScene } from './useChapter';
 
 /**
  * The written companion post for a book: `blog.md` is GitBook-flavored
@@ -92,8 +92,6 @@ function splitBlogMarkdown(markdown: string): BlogBlock[] {
   flushProse();
   return blocks;
 }
-
-type TimelineSlice = Pick<Timeline, 'duration' | 'beats' | 'sample' | 'subscribe'>;
 
 // Blog embeds have no narration, so long authored pauses that leave room for
 // a spoken sentence only make the visual feel unresponsive. Keep visual
@@ -182,7 +180,7 @@ function responsiveBlogClock(source: Timeline, from: number, to: number) {
  * half-open: the final sample stays just before `to`, so adjacent authored
  * sections do not repeat their boundary frame.
  */
-function sectionTimeline(source: Timeline, from: number, to: number): TimelineSlice {
+function sectionTimeline(source: Timeline, from: number, to: number): TimelineLike {
   const start = Math.max(0, from);
   const end = Math.max(start + 0.2, to);
   const clock = responsiveBlogClock(source, start, end);
@@ -197,9 +195,7 @@ function sectionTimeline(source: Timeline, from: number, to: number): TimelineSl
         .map((beat) => clock.toPlayback(beat)),
     ].filter((beat, i, all) => all.indexOf(beat) === i),
     sample(time: number) {
-      const relative = Math.max(0, Math.min(time, duration));
-      const state = source.sample(clock.toSource(Math.min(relative, exclusiveEnd)));
-      return { ...state, t: relative };
+      return source.sample(clock.toSource(Math.max(0, Math.min(time, exclusiveEnd))));
     },
     subscribe(listener: () => void) {
       return source.subscribe(listener);
@@ -216,38 +212,22 @@ function BlogViz({
   block: BlogVizBlock;
   timingByScene: Record<string, BlogTiming>;
 }) {
-  const [entry, setEntry] = useState<VizSceneEntry | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    setEntry(null);
-    setError(null);
-    const load = VIZ_SCENES[block.scene];
-    if (!load) {
-      setError(`Unknown visualization scene “${block.scene}”.`);
-      return () => { alive = false; };
-    }
-    load().then(
-      (loaded) => alive && setEntry(loaded),
-      () => alive && setError(`Could not load visualization scene “${block.scene}”.`),
-    );
-    return () => { alive = false; };
-  }, [block.scene]);
+  // A post can hold twenty of these, and each would animate whether or not it
+  // can be seen. Only the ones around the viewport exist; the others are an
+  // empty box of the same size.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const near = useOnScreen(rootRef, { margin: '50% 0px' });
+  const entry = useScene(near ? block.scene : undefined);
 
   const scene = useMemo<DocstreamScene | null>(() => {
     if (!entry) return null;
     const built = entry.buildScene();
     const timing = timingByScene[block.scene];
-    // `from`/`to` are narration-clock values from manifest.json. The normal
-    // chapter player retimes its shared scene when that chapter is active,
-    // while blog sections also render chapters that are not active. Invert
-    // the same piecewise map in both cases so every section gets its own
-    // authored source interval instead of clamping later sections to the
-    // final frame.
-    const map = createNarrationTimeMap(built.tl, timing?.cues, timing?.duration);
-    const from = timing ? map.toSource(block.from) : block.from;
-    const to = timing ? map.toSource(block.to) : block.to;
+    // `from`/`to` are narration-clock values from manifest.json; the scene
+    // itself runs on its authored clock.
+    const { toSource } = createNarrationTimeMap(built.tl, timing ?? {});
+    const from = timing ? toSource(block.from) : block.from;
+    const to = timing ? toSource(block.to) : block.to;
     const timeline = sectionTimeline(built.tl, from, to);
     // The published viz-engine and the bookshelf's local scene types are
     // intentionally structural matches. The cast is only at Docstream's
@@ -258,11 +238,9 @@ function BlogViz({
     } as DocstreamScene;
   }, [entry, block.scene, block.from, block.to, timingByScene]);
 
-  if (error) return <p className="bp-blog-viz-error">{error}</p>;
-  if (!scene) return <div className="bp-blog-viz-loading" role="status">Loading visualization…</div>;
-
   return (
     <div
+      ref={rootRef}
       className="bp-blog-viz"
       aria-label={block.title ?? `Visualization section ${block.section ?? block.cue}`}
       data-viz-section={block.section ?? ''}
@@ -270,13 +248,21 @@ function BlogViz({
       data-viz-from={block.from}
       data-viz-to={block.to}
     >
-      <VizEmbed
-        scene={scene}
-        autoplay
-        loop
-        showCaptions={false}
-        className="bp-blog-viz-embed"
-      />
+      {scene ? (
+        <VizEmbed
+          scene={scene}
+          autoplay
+          loop
+          showCaptions={false}
+          className="bp-blog-viz-embed"
+        />
+      ) : (
+        <div className="bp-blog-viz-waiting">
+          {entry === null && (
+            <p className="bp-blog-viz-error">Could not load visualization scene “{block.scene}”.</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

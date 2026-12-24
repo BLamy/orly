@@ -82,12 +82,14 @@ export function useSpokenCaption({
 
   useEffect(() => {
     if (!speechSupported()) return;
-    const synth = window.speechSynthesis;
     if (!enabled || !text) {
-      synth.cancel();
+      // Only if we spoke. A chapter with a recording mustn't touch speech at all:
+      // the first time, Chrome on a Mac stops to load every voice there is.
+      if (spokenRef.current !== null) window.speechSynthesis.cancel();
       spokenRef.current = null;
       return;
     }
+    const synth = window.speechSynthesis;
     // Chrome refuses speak() before the first user gesture — and the blocked
     // attempt can wedge the whole playback clock (observed: the rAF-driven
     // timeline froze a few seconds in). Skip until the page has activation;
@@ -118,7 +120,7 @@ export function useSpokenCaption({
 
   useEffect(
     () => () => {
-      if (speechSupported()) window.speechSynthesis.cancel();
+      if (spokenRef.current !== null) window.speechSynthesis.cancel();
     },
     []
   );

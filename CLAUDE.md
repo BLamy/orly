@@ -52,6 +52,11 @@ the stages run as saved workflows in `.claude/workflows/film-*.js` (`/film-resea
   explainer / `?book=almostnode` static); `library/` is the iBooks‑style shelf
   (canvas 3‑D books with the cover skewed on); `engine/` is the D3 slideshow
   (audio‑synced, icon‑aware); `stories/` are the built‑in almostnode chapters.
+- **Shelf** — `library/Bookcase.tsx` draws the desktop bookcase; `library/layout.ts`
+  decides what stands on each board. Every stretch of books keeps enough bare board
+  for a cover to open, so books and tapes never overlap a plant and plants never move.
+  `npm run test:shelf` opens every book to check. The plants are Blender models
+  (`tools/blender/plants/`) drawn by `shelf-decor/`; `tools/shelf/wood.mjs` makes the wood.
 - `packages/mobile-ui/` — reusable mobile tab bar, collapsing header,
   hide-on-scroll state, and alphabetized list/index navigation.
 - `public/generated/<slug>/` — each book's `manifest.json` + `audio/` + `animal.png`;
@@ -63,6 +68,12 @@ the stages run as saved workflows in `.claude/workflows/film-*.js` (`/film-resea
   `viz-scene` skill** (`.claude/skills/viz-scene/SKILL.md`) — it has the full
   API, conventions, and verification steps. Narration: in-browser voice while
   editing; ElevenLabs only at publish via `npm run viz:narrate`.
+- **Playback** — `apps/bookshelf/src/viz/engine/core/` is the engine: `timeline`,
+  `narration` (fits a scene to its recording), `clock` and `controller`. None of
+  those need React or a browser; test them with `npm run test:engine`. Whatever
+  plays a chapter in the app does it through `player/useChapter.tsx`. The
+  published `@brett_lamy/viz-engine` is a separate, older copy; the blog windows
+  and the `electric-stream-protocol` scenes use it.
 
 ## Hard rules
 - **Never** render the real publisher **"O'Reilly"** — only the parody **"O'RLY?"**.

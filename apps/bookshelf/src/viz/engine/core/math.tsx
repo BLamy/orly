@@ -1,11 +1,8 @@
 import { useMemo } from 'react';
-import katex from 'katex';
 import { TEXT } from './colors';
+import { renderTex } from './tex';
 
-/**
- * A KaTeX label positioned in stage coordinates via <foreignObject>.
- * (katex.min.css is loaded once by .storybook/preview.ts.)
- */
+/** A KaTeX label positioned in stage coordinates via <foreignObject>. */
 export function MathLabel({
   tex,
   x,
@@ -28,10 +25,7 @@ export function MathLabel({
   display?: boolean;
   boxWidth?: number;
 }) {
-  const html = useMemo(
-    () => katex.renderToString(tex, { throwOnError: false, displayMode: display }),
-    [tex, display],
-  );
+  const html = useMemo(() => renderTex(tex, display), [tex, display]);
   if (opacity <= 0) return null;
   const boxHeight = fontSize * 4;
   const left = anchor === 'start' ? x : anchor === 'end' ? x - boxWidth : x - boxWidth / 2;

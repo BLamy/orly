@@ -25,6 +25,7 @@ public/generated/*.full
 # Private source material used to ground the public explainer, retained locally.
 series/from-rlcd-to-predictive-tab/source-snapshot/
 artifacts/blender/
+__pycache__/
 
 artifacts/three/
 

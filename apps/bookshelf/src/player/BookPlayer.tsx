@@ -60,9 +60,8 @@ interface SeriesGroup {
 /** Format seconds as m:ss (blank for missing/zero). */
 export function fmtDur(s?: number): string {
   if (!s || s < 1) return '';
-  const m = Math.floor(s / 60);
-  const sec = Math.round(s % 60);
-  return `${m}:${String(sec).padStart(2, '0')}`;
+  const total = Math.round(s);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 }
 
 
@@ -281,31 +280,29 @@ export function BookPlayer({
     }
   }, [current, manifest, seriesGroups, drawerable]);
 
-  // Keep the URL in sync with the chapter being watched, so it's shareable
-  // and the browser back/forward buttons step through chapters. Skip the
-  // very first sync after load — the URL is already correct (it's what
-  // `current`'s initial value came from).
-  const skipNextUrlSyncRef = useRef(true);
+  // Keep the URL in sync with the chapter being watched, so it's shareable. On
+  // its own page the browser's back/forward buttons step through the chapters;
+  // pushed over the phone's shelf, the whole book is one step, or "Home" would
+  // only go back a chapter.
+  const pushed = !!onHome;
   useEffect(() => {
     if (!manifest) return;
-    if (skipNextUrlSyncRef.current) {
-      skipNextUrlSyncRef.current = false;
-      return;
-    }
+    // Already right after a load, and after back or forward.
+    if ((chapterFromUrl(manifest.chapters.length) ?? 0) === current) return;
     const url = new URL(window.location.href);
     url.searchParams.set('bundle', slug);
     url.searchParams.set('chapter', String(current + 1));
     url.searchParams.delete('ep');
-    window.history.pushState(null, '', url);
-  }, [current, manifest, slug]);
-
-  // Back/forward should step between chapters too.
+    // (the shelf's navigation keeps its own notes in the entry: shell/nav.tsx)
+    if (pushed) window.history.replaceState(window.history.state, '', url);
+    else window.history.pushState(null, '', url);
+  }, [current, manifest, slug, pushed]);
   useEffect(() => {
-    if (!manifest) return;
+    if (!manifest || pushed) return;
     const onPopState = () => setCurrent(chapterFromUrl(manifest.chapters.length) ?? 0);
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, [manifest]);
+  }, [manifest, pushed]);
 
   const goHome = onHome ?? (() => { window.location.href = ASSET_BASE; });
 
@@ -336,13 +333,12 @@ export function BookPlayer({
       <div className="bp-layout">
         <div className="bp-main" ref={mainRef}>
           <ChapterPlayer
-            key={`${slug}/${chapter.number}`}
-            base={base}
+            slug={slug}
             chapter={chapter}
             bookTitle={manifest.title}
             index={current}
             count={manifest.chapters.length}
-            nextTitle={manifest.chapters[current + 1]?.title}
+            next={manifest.chapters[current + 1]}
             onPrev={current > 0 ? () => setCurrent(current - 1) : undefined}
             onNext={current < manifest.chapters.length - 1 ? () => setCurrent(current + 1) : undefined}
             onExit={goHome}
