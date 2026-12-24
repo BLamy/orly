@@ -593,6 +593,23 @@ test('turning the sound off and on again counts as that tap', async () => {
   assert.equal(at().blocked, false);
 });
 
+test('turning on sound that was refused while it was off', async () => {
+  const audio = Object.assign(new FakeAudio(), { whenRefused: 'mute', needsTap: true });
+  const { controller, run, at } = player({ audio });
+  controller.setMuted(true);
+  await controller.play();
+  run(1000);
+  assert.equal(at().status, 'playing');
+  audio.needsTap = false; // the tap on the sound button
+  controller.setMuted(false);
+  await settle();
+  run(500);
+  assert.equal(audio.muted, false);
+  assert.equal(audio.paused, false);
+  near(audio.currentTime, 1.5, 0.1);
+  near(at().t, 1.5, 0.1);
+});
+
 test('an element muted by someone else stays muted', async () => {
   const audio = new FakeAudio();
   const { controller, at } = player({ audio });

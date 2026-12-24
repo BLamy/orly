@@ -109,8 +109,8 @@ export function playbackKeyHandler(pb: Playback) {
 export interface PlayerAudio {
   /** published ElevenLabs narration MP3 (see generator/viz-narrate.mjs) */
   url: string;
-  /** caption retimes from the narration alignment (<slug>.cues.json) */
-  cues?: { lines: Array<{ id: number; at: number }> };
+  /** when each caption is spoken, and how long the recording is (<slug>.cues.json) */
+  cues?: { lines: Array<{ id: number; at: number }>; duration?: number };
 }
 
 export interface PlayerMotion {
@@ -149,13 +149,13 @@ export function Player({
   audio?: PlayerAudio;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const lines = audio?.cues?.lines;
+  const { lines, duration } = audio?.cues ?? {};
   const played = useMemo(() => {
     if (!lines) return timeline;
     const spokenAt = new Map(lines.map((line) => [line.id, line.at]));
     const cues = timeline.exportNarration().map((line) => spokenAt.get(line.id) ?? NaN);
-    return fitToNarration(timeline, { cues });
-  }, [timeline, lines]);
+    return fitToNarration(timeline, { cues, duration });
+  }, [timeline, lines, duration]);
   const pb = usePlayback(played, { audioRef, audioSrc: audio?.url });
   const reduced = useReducedMotion();
 

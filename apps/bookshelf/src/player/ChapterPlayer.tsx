@@ -138,7 +138,7 @@ export function ChapterPlayer({
   const seekRef = useRef<HTMLInputElement | null>(null);
   const audioUrl = narrationUrl(slug, chapter);
   const narrated = !!audioUrl && audioUrl !== brokenAudio;
-  const { scene, failed, pb } = useChapter(chapter, {
+  const { scene, failed, recording, pb } = useChapter(chapter, {
     audioRef,
     audioSrc: narrated ? audioUrl : null,
     muted,
@@ -331,8 +331,8 @@ export function ChapterPlayer({
       </footer>
 
       {audioUrl && (
-        // useChapter points it at the recording
-        <audio ref={audioRef} preload="auto" onError={() => setBrokenAudio(audioUrl)} />
+        // useChapter points it at the recording. Until it has, an error is about the chapter before.
+        <audio ref={audioRef} preload="auto" onError={() => { if (recording) setBrokenAudio(audioUrl); }} />
       )}
     </div>
   );

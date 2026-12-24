@@ -385,7 +385,7 @@ function Frame({ s }: { s: SceneState }) {
                 </g>
               );
             })}
-            <text x={210} y={540} fill={colors.TEXT} fontSize={18} opacity={clamp01(downTok - 1.6)}>
+            <text x={210} y={540} fill={colors.TEXT} fontSize={18} opacity={clamp01((downTok - 1.6) / 0.4)}>
               Wins 7 of 8 tasks in both settings
             </text>
           </g>

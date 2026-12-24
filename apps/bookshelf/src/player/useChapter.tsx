@@ -23,6 +23,8 @@ export interface ChapterPlayback {
   scene: ChapterScene | null;
   /** there is no such scene, or it wouldn't load */
   failed: boolean;
+  /** what the <audio> element plays from, once the recording is here */
+  recording: string | null;
   pb: Playback;
 }
 
@@ -73,7 +75,7 @@ function useChapterScene(chapter?: ChapterV3): { scene: ChapterScene | null; fai
     const { tl } = entry.buildScene();
     const { Render } = entry;
     return {
-      timeline: cues?.length ? fitToNarration(tl, { cues, duration }) : tl,
+      timeline: cues?.length || duration ? fitToNarration(tl, { cues, duration }) : tl,
       draw: (s) => <Render s={s} />,
     };
   }, [entry, cues, duration]);
@@ -94,7 +96,7 @@ export function useChapter(
     audioSrc: recording.src,
     audioPending: recording.pending,
   });
-  return { scene, failed, pb };
+  return { scene, failed, recording: recording.src, pb };
 }
 
 /** Where a chapter's recording lives, or null when it has none. */

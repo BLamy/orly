@@ -346,9 +346,9 @@ export class PlaybackController {
         this.halt('paused', { blocked: refused });
         return;
       }
+      if (refused) this.publish({ blocked: true });
       if (refused && !sound.muted) {
         sound.muted = true;
-        this.publish({ blocked: true });
         try {
           await sound.play();
           return;
