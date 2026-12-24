@@ -13,7 +13,7 @@ import {
   scrollToTop,
   useScrollChrome,
 } from '@orly/mobile-ui';
-import { composeCover, drawSpine, type BookMeta } from './cover';
+import { composeCover, drawSpine, showCover, type BookMeta } from './cover';
 import {
   assetUrl,
   isChronologicalSeries,
@@ -81,19 +81,7 @@ function BookRow({ book, onOpen }: { book: BookMeta; onOpen?: () => void }) {
     if (!visible) return;
     let dead = false;
     composeCover(book, COVER_W, COVER_H, resolveAnimal(book) ? assetUrl(resolveAnimal(book)!) : null).then((cov) => {
-      if (dead) return;
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.drawImage(cov, 0, 0, w, h);
+      if (!dead) showCover(canvasRef.current, cov);
     });
     return () => {
       dead = true;
@@ -267,19 +255,7 @@ function DetailCard({ book, index, onOpen }: { book: BookMeta; index?: number; o
     if (!visible) return;
     let dead = false;
     composeCover(book, COVER_W, COVER_H, resolveAnimal(book) ? assetUrl(resolveAnimal(book)!) : null).then((cov) => {
-      if (dead) return;
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const w = Math.max(1, Math.round(rect.width));
-      const h = Math.max(1, Math.round(rect.height));
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.drawImage(cov, 0, 0, w, h);
+      if (!dead) showCover(canvasRef.current, cov);
     });
     return () => {
       dead = true;

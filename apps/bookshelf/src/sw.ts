@@ -22,11 +22,12 @@ cleanupOutdatedCaches();
 // there's no build-time list of "this book's chunks" to precache. Instead, cache
 // any JS/CSS opportunistically the first time it's actually requested (normal
 // playback, or the explicit warm-up in src/offline/downloads.ts). CacheFirst so
-// a chunk fetched once is never re-fetched, even offline.
+// a chunk fetched once is never re-fetched, even offline. The rest of /assets/ is
+// hashed the same way: the shelf's plant models and wood, and the maths fonts.
 registerRoute(
   ({ request, url }) =>
     url.origin === self.location.origin &&
-    (request.destination === 'script' || request.destination === 'style'),
+    (request.destination === 'script' || request.destination === 'style' || url.pathname.startsWith('/assets/')),
   new CacheFirst({ cacheName: 'app-assets' })
 );
 

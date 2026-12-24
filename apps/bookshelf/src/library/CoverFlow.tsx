@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { composeCover, type BookMeta } from './cover';
+import { composeCover, showCover, type BookMeta } from './cover';
 import { assetUrl, resolveAnimal } from './shared';
 
 const COVER_W = 600;
@@ -16,19 +16,7 @@ function CoverCard({ book }: { book: BookMeta }) {
     let dead = false;
     composeCover(book, COVER_W, COVER_H, resolveAnimal(book) ? assetUrl(resolveAnimal(book)!) : null).then(
       (cov) => {
-        if (dead) return;
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const w = Math.max(1, Math.round(rect.width));
-        const h = Math.max(1, Math.round(rect.height));
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.drawImage(cov, 0, 0, w, h);
+        if (!dead) showCover(canvasRef.current, cov);
       },
     );
     return () => {
