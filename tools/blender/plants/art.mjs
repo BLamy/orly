@@ -11,6 +11,7 @@
 // fractions of a tile from its top left corner, and the width a tile should be drawn at for
 // a height of 1.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const OUT = new URL('./art/', import.meta.url);
@@ -103,7 +104,7 @@ async function picture(name, width, height, paint, { relief = 0, wrap = false, q
     }
   }
   const image = sharp(colour, { raw: { width, height, channels: 4 } });
-  await (cut ? image : image.removeAlpha()).webp({ quality, alphaQuality: lossyAlpha, effort: 6, exact: true }).toFile(new URL(`${name}.webp`, OUT).pathname);
+  await (cut ? image : image.removeAlpha()).webp({ quality, alphaQuality: lossyAlpha, effort: 6, exact: true }).toFile(fileURLToPath(new URL(`${name}.webp`, OUT)));
   if (relief) {
     const normal = Buffer.alloc(width * height * 3);
     const get = (i, j) => rise[clamp(j, 0, height - 1) * width + (wrap ? (i + width) % width : clamp(i, 0, width - 1))];
@@ -118,7 +119,7 @@ async function picture(name, width, height, paint, { relief = 0, wrap = false, q
       }
     }
     await sharp(normal, { raw: { width, height, channels: 3 } })
-      .resize(Math.round(width / 2)).webp({ quality: 80, effort: 6 }).toFile(new URL(`${name}-normal.webp`, OUT).pathname);
+      .resize(Math.round(width / 2)).webp({ quality: 80, effort: 6 }).toFile(fileURLToPath(new URL(`${name}-normal.webp`, OUT)));
   }
 }
 

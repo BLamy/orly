@@ -19,7 +19,7 @@ export function ShelfPlant({ kind, width, height, seed, trail }: PlantSpot) {
       if (!entries.some((e) => e.isIntersecting)) return;
       nearby.disconnect();
       void import('./drawPlants')
-        .then(({ growPlant }) => growPlant(canvas, { kind, width, height, seed, trail }))
+        .then(({ growPlant }) => growPlant(canvas, { kind, width, height, seed, trail }, () => !gone))
         .then((done) => {
           if (gone) done();
           else clear = done;

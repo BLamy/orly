@@ -323,8 +323,13 @@ export interface PlantSpot {
 }
 
 /** Grows a plant in `canvas` and keeps it moving. Returns what clears it away again. Where
- *  WebGL or a model is missing the canvas stays empty. */
-export async function growPlant(canvas: HTMLCanvasElement, { kind, width, height, seed, trail }: PlantSpot): Promise<() => void> {
+ *  WebGL or a model is missing the canvas stays empty. By the time the models are here the
+ *  spot may have gone, or hold another plant: `wanted` says whether this one still counts. */
+export async function growPlant(
+  canvas: HTMLCanvasElement,
+  { kind, width, height, seed, trail }: PlantSpot,
+  wanted: () => boolean,
+): Promise<() => void> {
   const none = () => {};
   const open = openStage();
   const ctx = canvas.getContext('2d');
@@ -335,7 +340,7 @@ export async function growPlant(canvas: HTMLCanvasElement, { kind, width, height
   } catch {
     return none;
   }
-  if (!canvas.isConnected) return none;
+  if (!wanted()) return none;
 
   const choice = plantChoice(seed, kind);
   const clock: Clock = { time: { value: 0 }, wind: { value: 0 } };

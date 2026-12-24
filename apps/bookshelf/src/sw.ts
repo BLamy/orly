@@ -24,11 +24,26 @@ cleanupOutdatedCaches();
 // playback, or the explicit warm-up in src/offline/downloads.ts). CacheFirst so
 // a chunk fetched once is never re-fetched, even offline. The rest of /assets/ is
 // hashed the same way: the shelf's plant models and wood, and the maths fonts.
+//
+// The host answers a file it doesn't have with the app's page and a 200 (see
+// wrangler.jsonc). While a release is still spreading, that can happen to a file
+// that does exist, and kept under that name the page would break it for good. So
+// the page is never kept as an asset, and one that was kept before is ignored.
+const isPage = (response: Response) => !!response.headers.get('content-type')?.startsWith('text/html');
+
 registerRoute(
   ({ request, url }) =>
     url.origin === self.location.origin &&
     (request.destination === 'script' || request.destination === 'style' || url.pathname.startsWith('/assets/')),
-  new CacheFirst({ cacheName: 'app-assets' })
+  new CacheFirst({
+    cacheName: 'app-assets',
+    plugins: [
+      {
+        cacheWillUpdate: async ({ response }) => (response.status === 200 && !isPage(response) ? response : null),
+        cachedResponseWillBeUsed: async ({ cachedResponse }) => (cachedResponse && !isPage(cachedResponse) ? cachedResponse : null),
+      },
+    ],
+  })
 );
 
 // Book content (public/generated/**): serve from cache ONLY if a book's own

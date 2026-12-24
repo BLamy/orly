@@ -64,12 +64,16 @@ export function FrontBook({ book }: { book: BookMeta }) {
   );
 }
 
-/** Which book in a group is showing its cover: the one under the pointer, or else the one
- *  with keyboard focus. One answer for the whole group, so two covers never open at once. */
+/** Which book in a group is showing its cover: the one under the pointer or the one with
+ *  keyboard focus, whichever was used last. One answer for the whole group, so two covers
+ *  never open at once. */
 export function useTurned() {
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  // From a keystroke until the pointer moves again. Books that glide past a pointer lying
+  // still aren't being pointed at.
+  const pointerRests = useRef(false);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const settle = (n: number | null, wait: number) => {
     window.clearTimeout(timer.current);
@@ -83,9 +87,22 @@ export function useTurned() {
       // Hover intent: a short delay, so sweeping the pointer along the shelf doesn't ripple every
       // book, and the same on the way out: while a neighbour glides into place the pointer can
       // cross a seam for a frame or two, and closing on that would read as a flicker.
-      onHover: (on) => settle(on ? n : null, 55),
+      onHover: (on) => {
+        if (!pointerRests.current) settle(on ? n : null, 55);
+      },
+      onMove: () => {
+        if (!pointerRests.current) return;
+        pointerRests.current = false;
+        settle(n, 55);
+      },
       onTap: () => settle(n, 0),
-      onFocus: (on) => setFocused((now) => (on ? n : now === n ? null : now)),
+      onFocus: (on) => {
+        if (on) {
+          pointerRests.current = true;
+          settle(null, 0);
+        }
+        setFocused((now) => (on ? n : now === n ? null : now));
+      },
     }),
   };
 }
@@ -99,6 +116,8 @@ export function partFor(n: number, turned: number | null, first: number, count: 
 
 export interface TurnEvents {
   onHover: (on: boolean) => void;
+  /** The pointer moved while over this book. */
+  onMove: () => void;
   /** Touch has no hover: the first tap shows the cover, the next one opens the book. */
   onTap: () => void;
   onFocus: (on: boolean) => void;
@@ -113,6 +132,7 @@ export function SpineBook({
   open,
   parts,
   onHover,
+  onMove,
   onTap,
   onFocus,
 }: TurnEvents & {
@@ -152,6 +172,7 @@ export function SpineBook({
       className={`lib-book${tape ? ' lib-tape' : ''}${open ? ' is-open' : ''}${parts ? ` parts-${parts}` : ''}`}
       onPointerEnter={(e) => { if (e.pointerType !== 'touch') onHover(true); }}
       onPointerLeave={(e) => { if (e.pointerType !== 'touch') onHover(false); }}
+      onPointerMove={(e) => { if (e.pointerType !== 'touch') onMove(); }}
       onPointerDown={(e) => { touch.current = e.pointerType === 'touch'; }}
       onClick={() => {
         if (touch.current && !open) onTap();

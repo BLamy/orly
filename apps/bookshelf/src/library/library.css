@@ -568,8 +568,11 @@
   z-index: 6;
   transition-delay: 0ms, 0s;
 }
+/* The focus ring goes around the side of the book that shows: its cover, or its spine once
+   the pointer has opened another. */
 .lib-book:focus-visible { outline: none; }
 .lib-book.is-open:focus-visible .lib-face-cover { box-shadow: 0 0 0 3px var(--wood-accent), 0 10px 24px rgba(var(--case-shadow), 0.5); }
+.lib-book:not(.is-open):focus-visible .lib-face-spine { box-shadow: 0 0 0 3px var(--wood-accent); }
 /* The shade a book throws on whatever stands to its right (the next book covers it, so only
    the last of a run shows it) and the dark line where it meets the wood. */
 .lib-book::before {
