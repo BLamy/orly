@@ -1,10 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { SceneState, Timeline } from './timeline';
 import type { Playback } from './playback';
 import { usePlayback, useReducedMotion } from './playback';
+import { fitToNarration } from './narration';
 import { publishMotion, clearMotion, reportMotionTime } from './motion-bus';
 import { Stage, STAGE_W, STAGE_H } from './stage';
+import { Picture } from './picture';
 import { Captions } from './captions';
 import './player.css';
 
@@ -39,7 +41,6 @@ const LoopIcon = () => (
 
 /** The shared transport bar. */
 export function Transport({ pb, children }: { pb: Playback; children?: ReactNode }) {
-  const wasPlayingRef = useRef(false);
   return (
     <div className="viz-player-transport">
       <button onClick={pb.toggle} aria-label={pb.playing ? 'Pause' : 'Play'} title="Space">
@@ -53,13 +54,9 @@ export function Transport({ pb, children }: { pb: Playback; children?: ReactNode
         value={pb.t}
         aria-label="Seek"
         onChange={(e) => pb.seek(Number(e.target.value))}
-        onPointerDown={() => {
-          wasPlayingRef.current = pb.playing;
-          pb.pause();
-        }}
-        onPointerUp={() => {
-          if (wasPlayingRef.current) pb.play();
-        }}
+        onPointerDown={pb.beginScrub}
+        onPointerUp={pb.endScrub}
+        onPointerCancel={pb.endScrub}
       />
       <span className="viz-player-time">
         {fmt(pb.t)} / {fmt(pb.duration)}
@@ -87,11 +84,11 @@ export function playbackKeyHandler(pb: Playback) {
         break;
       case 'ArrowRight':
         e.preventDefault();
-        e.shiftKey ? pb.seek(pb.t + 1) : pb.stepBeat(1);
+        e.shiftKey ? pb.skip(1) : pb.stepBeat(1);
         break;
       case 'ArrowLeft':
         e.preventDefault();
-        e.shiftKey ? pb.seek(pb.t - 1) : pb.stepBeat(-1);
+        e.shiftKey ? pb.skip(-1) : pb.stepBeat(-1);
         break;
       case 'Home':
         e.preventDefault();
@@ -127,8 +124,8 @@ export interface PlayerMotion {
  *
  * - `motion` exposes the timeline to the Storybook Motion addon (the "✎"
  *   panel), which edits it live and saves timings back into `motion.file`.
- * - `audio` is the published mode: the ElevenLabs MP3 becomes the clock, so
- *   narration and animation can never drift.
+ * - `audio` is the published mode: the ElevenLabs MP3 becomes the clock, and the
+ *   scene is fitted to it, so narration and animation can never drift.
  */
 export function Player({
   timeline,
@@ -152,16 +149,20 @@ export function Player({
   audio?: PlayerAudio;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const pb = usePlayback(timeline, { audioRef, useAudioClock: !!audio });
+  const lines = audio?.cues?.lines;
+  const played = useMemo(() => {
+    if (!lines) return timeline;
+    const spokenAt = new Map(lines.map((line) => [line.id, line.at]));
+    const cues = timeline.exportNarration().map((line) => spokenAt.get(line.id) ?? NaN);
+    return fitToNarration(timeline, { cues });
+  }, [timeline, lines]);
+  const pb = usePlayback(played, { audioRef, audioSrc: audio?.url });
   const reduced = useReducedMotion();
 
-  const pbRef = useRef(pb);
-  pbRef.current = pb;
-
+  const { play, seek, toggle, setLooping } = pb;
+  useEffect(() => setLooping(loop), [setLooping, loop]);
   useEffect(() => {
-    if (audio?.cues) for (const l of audio.cues.lines) timeline.updateCaption(l.id, { at: l.at });
-    pb.setLooping(loop);
-    if (autoplay && !reduced) pb.play();
+    if (autoplay && !reduced) void play();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -171,15 +172,11 @@ export function Player({
       timeline,
       file: motion?.file ?? null,
       slug: motion?.slug ?? 'scene',
-      controls: {
-        seek: (t: number) => pbRef.current.seek(t),
-        toggle: () => pbRef.current.toggle(),
-        setLooping: (on: boolean) => pbRef.current.setLooping(on),
-      },
+      controls: { seek, toggle, setLooping },
     };
     publishMotion(binding);
     return () => clearMotion(binding);
-  }, [timeline, motion?.file, motion?.slug]);
+  }, [timeline, motion?.file, motion?.slug, seek, toggle, setLooping]);
 
   useEffect(() => {
     reportMotionTime({ t: pb.t, playing: pb.playing, looping: pb.looping });
@@ -189,9 +186,9 @@ export function Player({
     <div className="viz-player" tabIndex={0} onKeyDown={playbackKeyHandler(pb)}>
       <div className="viz-player-stage" onClick={pb.toggle}>
         <Stage width={width} height={height}>
-          {children(pb.state)}
+          <Picture state={pb.state} draw={children} />
         </Stage>
-        {showCaptions && <Captions items={pb.state.captions} />}
+        {showCaptions && <Captions items={pb.captions} />}
         {!pb.playing && pb.t === 0 && (
           <div className="viz-player-bigplay">
             <div>
@@ -203,7 +200,7 @@ export function Player({
         )}
       </div>
       <Transport pb={pb} />
-      {audio && <audio ref={audioRef} src={audio.url} preload="auto" />}
+      {audio && <audio ref={audioRef} preload="auto" />}
     </div>
   );
 }

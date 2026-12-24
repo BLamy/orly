@@ -11,6 +11,10 @@ import { interpolate } from 'd3';
  * the Motion Studio retimes them via updateKeyframe/updateCaption, and
  * subscribers re-render on `version` bumps. exportOverrides() captures edits
  * as a compact diff that applyOverrides() can replay next session.
+ *
+ * Playing a scene never edits it. One scene module is shared by every surface
+ * that shows it, so fitting it to a recording or cutting a section out of it
+ * is done with views (see narration.ts) that leave the authored times alone.
  */
 
 export type Ease = (u: number) => number;
@@ -35,6 +39,18 @@ export interface SceneState {
   captions: CaptionItem[];
 }
 
+/** Anything a player can play: an authored Timeline, or a view of one. */
+export interface TimelineLike {
+  readonly duration: number;
+  readonly beats: number[];
+  sample(t: number): SceneState;
+  subscribe(fn: () => void): () => void;
+  /** True when nothing on screen differs between the two times; `stageOnly`
+   *  leaves the captions out of it. Players redraw on every frame when a
+   *  timeline doesn't offer this. */
+  still?(a: number, b: number, stageOnly?: boolean): boolean;
+}
+
 interface Keyframe<T> {
   id: number;
   at: number;
@@ -43,12 +59,30 @@ interface Keyframe<T> {
   ease: Ease;
 }
 
+type Interpolator<T> = (a: T, b: T) => (u: number) => T;
+
+/** A keyframe with its starting value resolved. */
+interface Segment<T> {
+  at: number;
+  end: number;
+  from: T;
+  to: T;
+  ease: Ease;
+  blend?: (u: number) => T;
+}
+
 interface Channel<T> {
   initial: T;
-  interp: (a: T, b: T) => (u: number) => T;
+  interp: Interpolator<T>;
   keys: Keyframe<T>[];
-  /** value at the start of each keyframe (accounts for overlaps); lazily built */
-  startValues?: T[];
+  /** compiled from `keys` on first use, dropped on any edit */
+  segments?: Segment<T>[];
+}
+
+/** A stretch of time during which something on screen changes. */
+export interface Span {
+  from: number;
+  to: number;
 }
 
 interface Caption {
@@ -89,9 +123,109 @@ export interface NarrationLine {
   text: string;
 }
 
-const CAPTION_FADE = 0.35;
+export const CAPTION_FADE = 0.35;
 
 const clamp01 = (u: number) => (u < 0 ? 0 : u > 1 ? 1 : u);
+
+/** A caption's opacity at `t`, or null when it isn't on screen. */
+export function captionOpacity(
+  c: { at: number; dur: number },
+  t: number,
+  fade = CAPTION_FADE,
+): number | null {
+  if (t < c.at || t > c.at + c.dur) return null;
+  return clamp01(Math.min((t - c.at) / fade, (c.at + c.dur - t) / fade));
+}
+
+/** The stretches in which a caption fades in or out. */
+export function captionFades(c: { at: number; dur: number }, fade = CAPTION_FADE): Span[] {
+  const end = c.at + c.dur;
+  if (c.dur <= fade * 2) return [{ from: c.at, to: end }];
+  return [
+    { from: c.at, to: c.at + fade },
+    { from: end - fade, to: end },
+  ];
+}
+
+/** Sort spans and join the ones that touch. */
+export function mergeSpans(spans: Span[]): Span[] {
+  const merged: Span[] = [];
+  for (const span of [...spans].sort((a, b) => a.from - b.from)) {
+    const last = merged[merged.length - 1];
+    if (last && span.from <= last.to) last.to = Math.max(last.to, span.to);
+    else merged.push({ ...span });
+  }
+  return merged;
+}
+
+/** Does anything in these merged spans change between the two times? */
+export function changesBetween(spans: Span[], a: number, b: number): boolean {
+  const from = Math.min(a, b);
+  const to = Math.max(a, b);
+  if (from === to) return false;
+  // first span that is still running after `from`
+  let lo = 0;
+  let hi = spans.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (spans[mid].to > from) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo < spans.length && spans[lo].from < to;
+}
+
+/** States whose scene asked for the time itself (a pulse driven by `s.t`, a
+ *  model viewport). Those change on every frame even when no channel does. */
+const clockReaders = new WeakSet<SceneState>();
+export const readsClock = (state: SceneState): boolean => clockReaders.has(state);
+
+/** Build a sampled state that notices when a scene reads the clock. */
+export function sceneState(
+  t: number,
+  captions: CaptionItem[],
+  get: SceneState['get'],
+): SceneState {
+  const state: SceneState = {
+    get t() {
+      clockReaders.add(state);
+      return t;
+    },
+    captions,
+    get,
+  };
+  return state;
+}
+
+/** Value inside one segment. `t` is at or after its start. */
+function valueIn<T>(segment: Segment<T>, interp: Interpolator<T>, t: number): T {
+  if (t >= segment.end) return segment.to;
+  const u = segment.ease((t - segment.at) / (segment.end - segment.at));
+  if (segment.blend) return segment.blend(u);
+  const blend = interp(segment.from, segment.to);
+  // d3's object and array interpolators hand back one shared, mutated result,
+  // so keeping them would let a later sample rewrite an earlier frame.
+  if (typeof segment.to !== 'object') segment.blend = blend;
+  return blend(u);
+}
+
+/** Resolve where each keyframe starts from. A keyframe that begins while an
+ *  earlier one is still moving takes over from wherever the value is by then. */
+function compile<T>(channel: Channel<T>): Segment<T>[] {
+  const segments: Segment<T>[] = [];
+  for (const k of channel.keys) {
+    const previous = segments[segments.length - 1];
+    segments.push({
+      at: k.at,
+      end: k.at + k.dur,
+      from: previous ? valueIn(previous, channel.interp, k.at) : channel.initial,
+      to: k.to,
+      ease: k.ease,
+    });
+  }
+  return segments;
+}
+
+const byStart = (a: Keyframe<unknown>, b: Keyframe<unknown>) => a.at - b.at || a.dur - b.dur;
 
 function labelOf(v: unknown): string {
   if (typeof v === 'number') return Number.isInteger(v) ? String(v) : v.toFixed(2);
@@ -104,7 +238,7 @@ function labelOf(v: unknown): string {
   }
 }
 
-export class Timeline {
+export class Timeline implements TimelineLike {
   private channels = new Map<string, Channel<unknown>>();
   private captionList: Caption[] = [];
   private minDuration = 0;
@@ -112,6 +246,9 @@ export class Timeline {
   private originals = new Map<number, { at: number; dur: number; text?: string }>();
   private listeners = new Set<() => void>();
   private _version = 0;
+  // Derived from the keyframes on first use; `touch` drops them after a change.
+  private cachedDuration?: number;
+  private cachedActivity?: { stage: Span[]; captions: Span[] };
 
   get version(): number {
     return this._version;
@@ -128,6 +265,15 @@ export class Timeline {
     this.listeners.forEach((fn) => fn());
   }
 
+  /** Forget everything derived from the times that just changed. */
+  private touch(channel?: Channel<unknown>): void {
+    this.cachedDuration = undefined;
+    this.cachedActivity = undefined;
+    if (!channel) return;
+    channel.keys.sort(byStart);
+    channel.segments = undefined;
+  }
+
   /**
    * Declare a value with its initial state. The default interpolator is
    * d3.interpolate (numbers, colors, arrays, plain objects); pass `interp`
@@ -139,7 +285,7 @@ export class Timeline {
       initial,
       interp: (interp ??
         ((a: T, b: T) =>
-          (interpolate as (x: unknown, y: unknown) => (u: number) => T)(a, b))) as Channel<unknown>['interp'],
+          (interpolate as (x: unknown, y: unknown) => (u: number) => T)(a, b))) as Interpolator<unknown>,
       keys: [],
     });
     return { key };
@@ -152,8 +298,7 @@ export class Timeline {
     const id = this.nextId++;
     const dur = Math.max(0, o.dur);
     c.keys.push({ id, at: o.at, dur, to, ease: o.ease ?? ((u) => u) });
-    c.keys.sort((a, b) => a.at - b.at || a.dur - b.dur);
-    c.startValues = undefined;
+    this.touch(c);
     this.originals.set(id, { at: o.at, dur });
     return o.at + o.dur;
   }
@@ -166,6 +311,7 @@ export class Timeline {
   caption(o: { at: number; dur: number; text: string; tex?: string }): number {
     const id = this.nextId++;
     this.captionList.push({ id, ...o });
+    this.touch();
     this.originals.set(id, { at: o.at, dur: o.dur, text: o.text });
     return o.at + o.dur;
   }
@@ -173,15 +319,19 @@ export class Timeline {
   /** Stillness — extends the timeline without changing anything. */
   hold(at: number, dur: number): number {
     this.minDuration = Math.max(this.minDuration, at + dur);
+    this.touch();
     return at + dur;
   }
 
   get duration(): number {
-    let d = this.minDuration;
-    for (const c of this.channels.values())
-      for (const k of c.keys) d = Math.max(d, k.at + k.dur);
-    for (const c of this.captionList) d = Math.max(d, c.at + c.dur);
-    return d;
+    if (this.cachedDuration === undefined) {
+      let d = this.minDuration;
+      for (const c of this.channels.values())
+        for (const k of c.keys) d = Math.max(d, k.at + k.dur);
+      for (const c of this.captionList) d = Math.max(d, c.at + c.dur);
+      this.cachedDuration = d;
+    }
+    return this.cachedDuration;
   }
 
   /** Caption start times — the Player's beat-step targets. */
@@ -214,8 +364,7 @@ export class Timeline {
       if (!k) continue;
       if (patch.at !== undefined) k.at = Math.max(0, patch.at);
       if (patch.dur !== undefined) k.dur = Math.max(0, patch.dur);
-      c.keys.sort((a, b) => a.at - b.at || a.dur - b.dur);
-      c.startValues = undefined;
+      this.touch(c);
       this.bump();
       return;
     }
@@ -227,6 +376,7 @@ export class Timeline {
     if (patch.at !== undefined) c.at = Math.max(0, patch.at);
     if (patch.dur !== undefined) c.dur = Math.max(0.2, patch.dur);
     if (patch.text !== undefined) c.text = patch.text;
+    this.touch();
     this.bump();
   }
 
@@ -262,8 +412,7 @@ export class Timeline {
         if (!k) continue;
         if (patch.at !== undefined) k.at = Math.max(0, patch.at);
         if (patch.dur !== undefined) k.dur = Math.max(0, patch.dur);
-        c.keys.sort((a, b) => a.at - b.at || a.dur - b.dur);
-        c.startValues = undefined;
+        this.touch(c);
         break;
       }
     }
@@ -274,6 +423,7 @@ export class Timeline {
       if (patch.dur !== undefined) c.dur = Math.max(0.2, patch.dur);
       if (patch.text !== undefined) c.text = patch.text;
     }
+    this.touch();
     this.bump();
   }
 
@@ -286,8 +436,7 @@ export class Timeline {
         k.at = o.at;
         k.dur = o.dur;
       }
-      c.keys.sort((a, b) => a.at - b.at || a.dur - b.dur);
-      c.startValues = undefined;
+      this.touch(c);
     }
     for (const c of this.captionList) {
       const o = this.originals.get(c.id);
@@ -296,6 +445,7 @@ export class Timeline {
       c.dur = o.dur;
       if (o.text !== undefined) c.text = o.text;
     }
+    this.touch();
     this.bump();
   }
 
@@ -311,53 +461,46 @@ export class Timeline {
   /** PURE: the complete visual state at time t. Channels are sampled lazily. */
   sample(t: number): SceneState {
     const time = Math.max(0, Math.min(t, this.duration));
-    const channels = this.channels;
-    const cache = new Map<string, unknown>();
 
     const captions: CaptionItem[] = [];
     for (const c of this.captionList) {
-      if (time < c.at || time > c.at + c.dur) continue;
-      const u = clamp01(Math.min((time - c.at) / CAPTION_FADE, (c.at + c.dur - time) / CAPTION_FADE, 1));
-      captions.push({ id: c.id, text: c.text, tex: c.tex, u });
+      const u = captionOpacity(c, time);
+      if (u !== null) captions.push({ id: c.id, text: c.text, tex: c.tex, u });
     }
 
-    const valueAt = (c: Channel<unknown>, startValues: unknown[], at: number): unknown => {
-      let v = c.initial;
-      for (let i = 0; i < c.keys.length; i++) {
-        const k = c.keys[i];
-        if (at <= k.at) break;
-        const u = k.dur === 0 ? 1 : clamp01((at - k.at) / k.dur);
-        if (u >= 1) {
-          v = k.to;
-        } else {
-          v = c.interp(startValues[i] ?? v, k.to)(k.ease(u));
-          break;
-        }
-      }
-      return v;
-    };
+    const values = new Map<string, unknown>();
+    return sceneState(time, captions, <T>(ch: ChannelRef<T>): T => {
+      if (!values.has(ch.key)) values.set(ch.key, this.valueAt(ch.key, time));
+      return values.get(ch.key) as T;
+    });
+  }
 
-    const sampleChannel = (key: string): unknown => {
-      const c = channels.get(key);
-      if (!c) throw new Error(`Timeline: unknown channel "${key}"`);
-      if (!c.startValues) {
-        // value at the start of each keyframe, honouring mid-flight overlaps
-        const sv: unknown[] = [];
-        for (let i = 0; i < c.keys.length; i++) {
-          sv.push(valueAt(c, sv, c.keys[i].at));
-        }
-        c.startValues = sv;
-      }
-      return valueAt(c, c.startValues, time);
-    };
+  private valueAt(key: string, t: number): unknown {
+    const c = this.channels.get(key);
+    if (!c) throw new Error(`Timeline: unknown channel "${key}"`);
+    const segments = (c.segments ??= compile(c));
+    // The most recently started keyframe owns the value.
+    for (let i = segments.length - 1; i >= 0; i--)
+      if (segments[i].at <= t) return valueIn(segments[i], c.interp, t);
+    return c.initial;
+  }
 
+  /** True when nothing on screen differs between the two times, so a player
+   *  can keep the frame it already drew. */
+  still(a: number, b: number, stageOnly = false): boolean {
+    const { stage, captions } = (this.cachedActivity ??= this.measureActivity());
+    return !changesBetween(stage, a, b) && (stageOnly || !changesBetween(captions, a, b));
+  }
+
+  private measureActivity(): { stage: Span[]; captions: Span[] } {
+    const stage: Span[] = [];
+    for (const c of this.channels.values())
+      for (const k of c.keys)
+        // An instant change happens on arrival at `at`, so its span ends there.
+        stage.push(k.dur > 0 ? { from: k.at, to: k.at + k.dur } : { from: k.at - 1e-9, to: k.at });
     return {
-      t: time,
-      captions,
-      get<T>(ch: ChannelRef<T>): T {
-        if (!cache.has(ch.key)) cache.set(ch.key, sampleChannel(ch.key));
-        return cache.get(ch.key) as T;
-      },
+      stage: mergeSpans(stage),
+      captions: mergeSpans(this.captionList.flatMap((c) => captionFades(c))),
     };
   }
 }

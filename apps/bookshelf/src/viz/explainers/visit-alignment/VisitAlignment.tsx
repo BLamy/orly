@@ -16,6 +16,7 @@ import {
   STAGE_H,
   STAGE_W,
   Timeline,
+  cameraInterp,
   colors,
   ease,
   mulberry32,
@@ -79,6 +80,7 @@ const GRADS: number[][] = (() => {
 })();
 
 const vnorm = (v: number[]): number => Math.hypot(...v);
+const dot = (a: number[], b: number[]): number => a.reduce((s, x, i) => s + x * b[i], 0);
 
 /** Decorrelated control: same magnitudes, seeded random signs per entry. */
 const CONTROL: number[][] = (() => {
@@ -111,48 +113,86 @@ const AVG_COS: number = (() => {
   return c / n;
 })();
 
-/** 2-D projections onto the consensus plane: x = component along the summed
- *  update's direction, y = an orthogonal direction. Honest picture — alignment
- *  shows up as everything marching in the same x direction. */
-const PROJ_DIRS: number[][] = (() => {
-  const sum = GRADS[0].map((_, i) => GRADS.reduce((a, g) => a + g[i], 0));
-  const d0 = sum.map((x) => x / vnorm(sum));
-  let d1 = GRADS[0].map(
-    (x, i) => x - GRADS[0].reduce((a, y, j) => a + y * d0[j], 0) * d0[i],
-  );
-  const n1 = vnorm(d1);
-  d1 = d1.map((x) => x / n1);
-  return [d0, d1];
+// ---------------------------------------------------------------------------
+// Display-only projections. Each set is drawn in ITS OWN sum plane: e₀ is the
+// direction of that set's total, e₁ the first orthogonal residual. So each
+// chain ends exactly at (‖Σg‖, 0) — the honest length of the summed update —
+// while individual vectors may look shorter than their full d² length.
+// ---------------------------------------------------------------------------
+
+function projectSet(G: number[][]): [number, number][] {
+  const sum = G[0].map((_, i) => G.reduce((a, g) => a + g[i], 0));
+  const n0 = vnorm(sum) || 1;
+  const e0 = sum.map((x) => x / n0);
+  let e1: number[] = e0.map(() => 0);
+  for (const g of G) {
+    const d = dot(g, e0);
+    const res = g.map((x, i) => x - d * e0[i]);
+    const nr = vnorm(res);
+    if (nr > 1e-9) {
+      e1 = res.map((x) => x / nr);
+      break;
+    }
+  }
+  return G.map((g) => [dot(g, e0), dot(g, e1)]);
+}
+const DISP_REAL = projectSet(GRADS);
+const DISP_CTRL = projectSet(CONTROL);
+
+/** Prefix sums (chain joints) of a projected set, from the origin. */
+const joints = (vs: [number, number][]): [number, number][] => {
+  const out: [number, number][] = [[0, 0]];
+  for (const v of vs) {
+    const [x, y] = out[out.length - 1];
+    out.push([x + v[0], y + v[1]]);
+  }
+  return out;
+};
+const JOINTS_REAL = joints(DISP_REAL);
+const JOINTS_CTRL = joints(DISP_CTRL);
+
+/** One shared pixel scale for both lanes, from fan vectors and chain joints.
+ *  Each lane has LANE_UP px above its origin and LANE_DOWN below (both sets
+ *  bow upward in their sum planes), and 430 px of width. */
+const LANE_UP = 64;
+const LANE_DOWN = 26;
+const PX: number = (() => {
+  const all = [...DISP_REAL, ...DISP_CTRL, ...JOINTS_REAL, ...JOINTS_CTRL];
+  const X = Math.max(...all.map((p) => Math.abs(p[0])));
+  const up = Math.max(...all.map((p) => p[1]));
+  const down = Math.max(...all.map((p) => -p[1]));
+  let s = 24;
+  if (X > 0) s = Math.min(s, 430 / X);
+  if (up > 0) s = Math.min(s, LANE_UP / up);
+  if (down > 0) s = Math.min(s, LANE_DOWN / down);
+  return s;
 })();
-const proj2 = (g: number[]): [number, number] => [
-  g.reduce((a, x, i) => a + x * PROJ_DIRS[0][i], 0),
-  g.reduce((a, x, i) => a + x * PROJ_DIRS[1][i], 0),
-];
-const ARROWS_REAL = GRADS.map(proj2);
-const ARROWS_CTRL = CONTROL.map(proj2);
 
 // ---------------------------------------------------------------------------
 // Layout.
 // ---------------------------------------------------------------------------
 
 // Top-left: the unrolled chain depositing into one shared box.
-const CHAIN_X = 120;
-const CHAIN_Y = 205;
-const CHAIN_STEP = 62;
-const BOX_X = 330;
-const BOX_Y = 330;
+const CHAIN_X = 100;
+const CHAIN_Y = 170;
+const CHAIN_STEP = 60;
+const CELL_W = 46;
+const CELL_H = 40;
+const BOX = { x: 265, y: 290, w: 170, h: 70 };
 
-// Right: head-to-tail arrows. The panel sits below the formula row.
-const ARR_CX = 890;
-const ARR_CY = 310;
-const ARR_SCALE = 22;
+// Right panel: two lanes of per-visit gradient vectors.
+const PANEL = { x: 690, y: 190, w: 510, h: 400 };
+const LANE_REAL = { x: 740, y: 326 };
+const LANE_CTRL = { x: 740, y: 486 };
+const RULER_DY = LANE_DOWN + 8;
 
-// Bottom-left plot: ‖Σ g_r‖ vs visits. Ends short of the arrow panel so the
-// end-of-curve labels stay clear of it.
-const PLOT_X = scaleLinear().domain([0, R]).range([120, 470]);
-const PLOT_Y = scaleLinear().domain([0, 22]).range([600, 430]);
+// Bottom-left plot: ‖Σ g_r‖ vs visits.
+const PLOT_X = scaleLinear().domain([0, R]).range([100, 490]);
+const PLOT_Y = scaleLinear().domain([0, 22]).range([545, 408]);
 
-const CAM_CHAIN: CameraState = { x: 380, y: 300, k: 1.25 };
+// Camera: open tight on the chain (it fills the frame), pull back for the geometry.
+const CAM_OPEN: CameraState = { x: 333, y: 250, k: 1.38 };
+const CAM_CHAIN: CameraState = { x: 333, y: 250, k: 1.45 };
 
 const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
 
@@ -176,14 +216,14 @@ interface Scene {
 
 export function buildScene(): Scene {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME);
+  const cam = tl.channel<CameraState>('cam', CAM_OPEN, cameraInterp);
   const titleU = tl.channel('titleU', 0);
   const chainU = tl.channel('chainU', 0);
   const flowTok = tl.channel('flowTok', 0); // backprop deposit 0..R
   const boxU = tl.channel('boxU', 0);
   const arrU = tl.channel('arrU', 0);
-  const arrTok = tl.channel('arrTok', 0); // arrows laid head-to-tail 0..R
-  const ctrlU = tl.channel('ctrlU', 0);
+  const arrTok = tl.channel('arrTok', 0); // real vectors laid head-to-tail 0..R
+  const ctrlU = tl.channel('ctrlU', 0); // control vectors laid head-to-tail 0..1
   const plotU = tl.channel('plotU', 0);
   const curveTok = tl.channel('curveTok', 0);
   const kappaU = tl.channel('kappaU', 0);
@@ -293,17 +333,68 @@ const MOTION = {
 // Pure render.
 // ---------------------------------------------------------------------------
 
-function polyline(points: [number, number][], upTo: number): string {
-  let x = ARR_CX - 190;
-  let y = ARR_CY + 60;
-  const parts = [`M ${x} ${y}`];
-  for (let i = 0; i < Math.min(points.length, Math.ceil(upTo)); i++) {
-    const u = clamp01(upTo - i);
-    x += points[i][0] * ARR_SCALE * u;
-    y -= points[i][1] * ARR_SCALE * u;
-    parts.push(`L ${x} ${y}`);
-  }
-  return parts.join(' ');
+/** One lane: eight vectors that slide from a common-origin fan (a = 0) into a
+ *  head-to-tail chain (a = 1); a ruler from the origin to the final sum. */
+function Lane({
+  origin,
+  vecs,
+  joints: js,
+  tok,
+  color,
+  dashed,
+}: {
+  origin: { x: number; y: number };
+  vecs: [number, number][];
+  joints: [number, number][];
+  tok: number;
+  color: string;
+  dashed?: boolean;
+}) {
+  const sx = (x: number) => origin.x + PX * x;
+  const sy = (y: number) => origin.y - PX * y;
+  const total = js[js.length - 1][0];
+  const rulerU = clamp01(tok - (R - 1));
+  return (
+    <g>
+      <circle cx={origin.x} cy={origin.y} r={3} fill={colors.WARM} />
+      {vecs.map((v, i) => {
+        const a = clamp01(tok - i);
+        const x0 = sx(a * js[i][0]);
+        const y0 = sy(a * js[i][1]);
+        const x1 = sx(a * js[i][0] + v[0]);
+        const y1 = sy(a * js[i][1] + v[1]);
+        const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+        const ux = (x1 - x0) / len;
+        const uy = (y1 - y0) / len;
+        const hx = x1 - ux * 7;
+        const hy = y1 - uy * 7;
+        return (
+          <g key={i}>
+            <line
+              x1={x0}
+              y1={y0}
+              x2={hx}
+              y2={hy}
+              stroke={color}
+              strokeWidth={2.2}
+              strokeDasharray={dashed ? '5 4' : undefined}
+              opacity={0.9}
+            />
+            <polygon
+              points={`${x1},${y1} ${hx - uy * 4},${hy + ux * 4} ${hx + uy * 4},${hy - ux * 4}`}
+              fill={color}
+            />
+          </g>
+        );
+      })}
+      {/* origin → final sum ruler */}
+      <g opacity={rulerU}>
+        <line x1={origin.x} y1={origin.y + RULER_DY} x2={sx(total)} y2={origin.y + RULER_DY} stroke={colors.WARM} strokeWidth={1.5} />
+        <line x1={origin.x} y1={origin.y + RULER_DY - 6} x2={origin.x} y2={origin.y + RULER_DY + 6} stroke={colors.WARM} strokeWidth={1.5} />
+        <line x1={sx(total)} y1={origin.y + RULER_DY - 6} x2={sx(total)} y2={origin.y + RULER_DY + 6} stroke={colors.WARM} strokeWidth={1.5} />
+      </g>
+    </g>
+  );
 }
 
 function Frame({ s }: { s: SceneState }) {
@@ -322,12 +413,18 @@ function Frame({ s }: { s: SceneState }) {
   const dimU = s.get(scene.dimU);
   const closeU = s.get(scene.closeU);
 
-  // The old picture recedes to 0.12 behind the closing panel, never half-faded.
-  const mainOp = 1 - 0.88 * dimU;
+  // Dims for the last line, then clears away for the closing panel.
+  const mainOp = (1 - 0.85 * dimU) * (1 - closeU);
   const deposits = Math.min(R, flowTok);
+  const nDep = Math.floor(deposits);
 
-  // real curve points visible up to curveTok
+  // curve points visible up to curveTok
   const kShown = Math.min(R, Math.ceil(curveTok));
+  const curve = (vals: number[]) =>
+    vals
+      .slice(0, kShown)
+      .map((v, i) => `${i === 0 ? 'M' : 'L'} ${PLOT_X(i + 1)} ${PLOT_Y(v)}`)
+      .join(' ');
 
   return (
     <>
@@ -337,55 +434,52 @@ function Frame({ s }: { s: SceneState }) {
         <Camera {...cam}>
           {/* unrolled chain of visits */}
           <g opacity={chainU}>
-            <text x={CHAIN_X} y={CHAIN_Y - 40} fill={colors.TEXT} fontSize={18}>
+            <text x={CHAIN_X} y={145} fill={colors.TEXT} fontSize={20}>
               one block, unrolled: eight visits
             </text>
-            {Array.from({ length: R }, (_, r) => (
-              <g key={r}>
-                <rect
-                  x={CHAIN_X + r * CHAIN_STEP}
-                  y={CHAIN_Y}
-                  width={CHAIN_STEP - 12}
-                  height={44}
-                  rx={7}
-                  fill={colors.ACCENT}
-                  opacity={deposits > r ? 0.45 : 0.16}
-                  stroke={colors.ACCENT}
-                  strokeOpacity={0.6}
-                />
-                <text
-                  x={CHAIN_X + r * CHAIN_STEP + (CHAIN_STEP - 12) / 2}
-                  y={CHAIN_Y + 27}
-                  textAnchor="middle"
-                  fill={colors.TEXT}
-                  fontSize={14}
-                  fontFamily="monospace"
-                >
-                  r{r + 1}
-                </text>
-                {/* deposit line into the shared box */}
-                {deposits > r && (
-                  <line
-                    x1={CHAIN_X + r * CHAIN_STEP + (CHAIN_STEP - 12) / 2}
-                    y1={CHAIN_Y + 46}
-                    x2={BOX_X + 60}
-                    y2={BOX_Y}
-                    stroke={colors.WARM}
-                    strokeWidth={1.6}
-                    opacity={0.35 + 0.5 * clamp01(deposits - r)}
+            {Array.from({ length: R }, (_, r) => {
+              const cx = CHAIN_X + r * CHAIN_STEP + CELL_W / 2;
+              const lit = clamp01(deposits - r);
+              return (
+                <g key={r} opacity={clamp01(chainU * R - r)}>
+                  {/* deposit line into the shared box */}
+                  {deposits > r && (
+                    <line
+                      x1={cx}
+                      y1={CHAIN_Y + CELL_H}
+                      x2={BOX.x + BOX.w / 2}
+                      y2={BOX.y}
+                      stroke={colors.WARM}
+                      strokeWidth={1.6}
+                      opacity={0.3 + 0.55 * lit}
+                    />
+                  )}
+                  <rect
+                    x={CHAIN_X + r * CHAIN_STEP}
+                    y={CHAIN_Y}
+                    width={CELL_W}
+                    height={CELL_H}
+                    rx={7}
+                    fill={colors.ACCENT}
+                    fillOpacity={0.16 + 0.3 * lit}
+                    stroke={colors.ACCENT}
+                    strokeOpacity={0.6}
                   />
-                )}
-              </g>
-            ))}
+                  <text x={cx} y={CHAIN_Y + 26} textAnchor="middle" fill={colors.TEXT} fontSize={16} fontFamily="monospace">
+                    r{r + 1}
+                  </text>
+                </g>
+              );
+            })}
           </g>
           {/* the shared parameter box */}
           <g opacity={boxU}>
-            <rect x={BOX_X} y={BOX_Y} width={120} height={62} rx={9} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={2.4} />
-            <text x={BOX_X + 60} y={BOX_Y + 28} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily="monospace">
+            <rect x={BOX.x} y={BOX.y} width={BOX.w} height={BOX.h} rx={9} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={2.4} />
+            <text x={BOX.x + BOX.w / 2} y={BOX.y + 28} textAnchor="middle" fill={colors.TEXT} fontSize={18} fontFamily="monospace">
               shared W
             </text>
-            <text x={BOX_X + 60} y={BOX_Y + 47} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily="monospace">
-              {deposits >= 1 ? `Σ of ${Math.floor(deposits)} visit${Math.floor(deposits) === 1 ? '' : 's'}` : 'one copy'}
+            <text x={BOX.x + BOX.w / 2} y={BOX.y + 54} textAnchor="middle" fill={colors.WARM} fontSize={18}>
+              {nDep >= 1 ? `Σ of ${nDep} visit${nDep === 1 ? '' : 's'}` : 'one copy'}
             </text>
           </g>
         </Camera>
@@ -401,130 +495,103 @@ function Frame({ s }: { s: SceneState }) {
         </text>
       </g>
 
-      {/* right: head-to-tail arrows, real vs control */}
+      {/* right: per-visit gradients, fan → head-to-tail, real vs control */}
       <g opacity={arrU * mainOp}>
-        <rect x={ARR_CX - 210} y={ARR_CY - 190} width={470} height={410} rx={12} fill={colors.PANEL} opacity={0.5} stroke={colors.GRID} />
-        <text x={ARR_CX - 190} y={ARR_CY - 162} fill={colors.TEXT} fontSize={15}>
-          per-visit gradients, head to tail (computed)
+        <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={12} fill={colors.PANEL} opacity={0.5} stroke={colors.GRID} />
+        <text x={710} y={220} fill={colors.TEXT} fontSize={18}>
+          Per-visit gradients (computed)
         </text>
-        {/* where every visit's arrow starts */}
-        <circle cx={ARR_CX - 190} cy={ARR_CY + 60} r={4} fill={colors.TEXT} />
-        <text x={ARR_CX - 180} y={ARR_CY + 86} fill={colors.MUTED} fontSize={14}>
-          each visit adds one arrow to the chain
+        <text x={710} y={250} fill={colors.POSITIVE} fontSize={18}>
+          the real visits
         </text>
-        {/* control: scrambled signs */}
-        <g opacity={ctrlU}>
-          <path d={polyline(ARROWS_CTRL, ctrlU * R)} fill="none" stroke={colors.MUTED} strokeWidth={2} strokeDasharray="5 4" opacity={0.75} />
-          <text x={ARR_CX - 190} y={ARR_CY + 172} fill={colors.MUTED} fontSize={14}>
-            random directions: mostly cancels
-          </text>
-        </g>
-        {/* real: aligned */}
-        <path d={polyline(ARROWS_REAL, arrTok)} fill="none" stroke={colors.POSITIVE} strokeWidth={2.6} />
-        {arrTok >= R - 0.02 && (
-          <>
-            <text x={ARR_CX - 190} y={ARR_CY + 150} fill={colors.POSITIVE} fontSize={14}>
-              the real visits: avg cosine {AVG_COS.toFixed(2)} — they compound
-            </text>
-            <text x={ARR_CX - 190} y={ARR_CY + 194} fill={colors.MUTED} fontSize={14}>
-              cosine: 1 = same way, 0 = unrelated, −1 = opposite
-            </text>
-          </>
-        )}
+        <Lane origin={LANE_REAL} vecs={DISP_REAL} joints={JOINTS_REAL} tok={arrTok} color={colors.POSITIVE} />
+        <text x={710} y={384} fill={colors.POSITIVE} fontSize={18} opacity={clamp01(arrTok - (R - 1))}>
+          ‖Σ g‖ = {SUM_REAL[R - 1].toFixed(1)} · avg pairwise cosine {AVG_COS.toFixed(2)}
+        </text>
+        <text x={710} y={414} fill={colors.MUTED} fontSize={18}>
+          control: same sizes, random signs
+        </text>
+        <Lane origin={LANE_CTRL} vecs={DISP_CTRL} joints={JOINTS_CTRL} tok={ctrlU * R} color={colors.MUTED} dashed />
+        <text x={710} y={544} fill={colors.MUTED} fontSize={18} opacity={clamp01(ctrlU * R - (R - 1))}>
+          ‖Σ g‖ = {SUM_CTRL[R - 1].toFixed(1)} · mostly cancels
+        </text>
+        <text x={710} y={576} fill={colors.MUTED} fontSize={15}>
+          each lane drawn in its own sum plane · same scale
+        </text>
       </g>
 
       {/* bottom-left plot: growth of the summed update */}
       <g opacity={plotU * mainOp}>
-        <text x={120} y={412} fill={colors.TEXT} fontSize={15}>
-          size of the summed update, as visits accumulate
+        <text x={100} y={392} fill={colors.TEXT} fontSize={18}>
+          Summed update (computed)
         </text>
-        <Axes x={PLOT_X} y={PLOT_Y} reveal={plotU} xTicks={4} yTicks={3} xLabel="visits summed" fontSize={14} />
-        {/* control curve */}
-        <path
-          d={SUM_CTRL.slice(0, kShown)
-            .map((v, i) => `${i === 0 ? 'M' : 'L'} ${PLOT_X(i + 1)} ${PLOT_Y(v)}`)
-            .join(' ')}
-          fill="none"
-          stroke={colors.MUTED}
-          strokeWidth={2}
-          strokeDasharray="5 4"
-        />
-        {/* real curve */}
-        <path
-          d={SUM_REAL.slice(0, kShown)
-            .map((v, i) => `${i === 0 ? 'M' : 'L'} ${PLOT_X(i + 1)} ${PLOT_Y(v)}`)
-            .join(' ')}
-          fill="none"
-          stroke={colors.POSITIVE}
-          strokeWidth={2.6}
-        />
-        {kShown >= R && (
-          <>
-            <text x={PLOT_X(R) + 6} y={PLOT_Y(SUM_REAL[R - 1]) + 4} fill={colors.POSITIVE} fontSize={14}>
-              aligned: {SUM_REAL[R - 1].toFixed(1)}
-            </text>
-            <text x={PLOT_X(R) + 6} y={PLOT_Y(SUM_CTRL[R - 1]) + 4} fill={colors.MUTED} fontSize={14}>
-              decorrelated: {SUM_CTRL[R - 1].toFixed(1)}
-            </text>
-          </>
-        )}
+        <Axes x={PLOT_X} y={PLOT_Y} reveal={plotU} xTicks={4} yTicks={2} fontSize={14} />
+        <text x={295} y={592} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
+          visits summed
+        </text>
+        <path d={curve(SUM_CTRL)} fill="none" stroke={colors.MUTED} strokeWidth={2} strokeDasharray="5 4" />
+        <path d={curve(SUM_REAL)} fill="none" stroke={colors.POSITIVE} strokeWidth={2.6} />
+        <g opacity={clamp01(curveTok - (R - 1))}>
+          <text x={510} y={PLOT_Y(SUM_REAL[R - 1]) + 5} fill={colors.POSITIVE} fontSize={18}>
+            aligned: {SUM_REAL[R - 1].toFixed(1)}
+          </text>
+          <text x={510} y={PLOT_Y(SUM_CTRL[R - 1]) + 5} fill={colors.MUTED} fontSize={18}>
+            decorrelated: {SUM_CTRL[R - 1].toFixed(1)}
+          </text>
+        </g>
       </g>
 
-      {/* κ_R: its formula and plain-words key sit in the header band */}
+      {/* κ_R and the bound, each beside what its symbols mean */}
       <g opacity={kappaU * mainOp}>
-        <MathLabel
-          tex="0 \le \kappa_R \le R"
-          x={700}
-          y={56}
-          fontSize={22}
-          color={colors.WARM}
-          anchor="start"
-          boxWidth={320}
-        />
-        <text x={700} y={84} fill={colors.TEXT} fontSize={15}>
-          visit-alignment coefficient κ_R: 0 = cancel, R = compound
+        <MathLabel tex="0 \le \kappa_R \le R" x={706} y={98} fontSize={22} color={colors.WARM} anchor="start" boxWidth={260} />
+        <text x={992} y={93} fill={colors.TEXT} fontSize={15}>
+          κ: how well the visits align
+        </text>
+        <text x={992} y={114} fill={colors.MUTED} fontSize={15}>
+          0 = they cancel, R = they compound
         </text>
       </g>
-
-      {/* the bound and its terms sit below the arrow panel */}
       <g opacity={boundU * mainOp}>
         <MathLabel
           tex="\|\Delta F\| \le C\, M\, \kappa_R \left(\tfrac{\beta}{\alpha}\right)^{2}"
-          x={700}
-          y={548}
+          x={706}
+          y={154}
           fontSize={22}
           color={colors.SECONDARY}
           anchor="start"
-          boxWidth={420}
+          boxWidth={300}
         />
-        <text x={700} y={578} fill={colors.TEXT} fontSize={14}>
-          C: a constant · M: depth · β/α: update-to-residual ratio
+        <text x={992} y={149} fill={colors.TEXT} fontSize={15}>
+          ΔF: how far the output can move
         </text>
-        <text x={700} y={600} fill={colors.TEXT} fontSize={14}>
-          perturbation bound: how far one small change can move the output
+        <text x={992} y={170} fill={colors.MUTED} fontSize={15}>
+          M: depth · β/α: update to residual
         </text>
       </g>
 
-      {/* closing panel */}
+      {/* closing panel on an opaque backing */}
       {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={292} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
-            Aligned visits compound.
-          </text>
-          <MathLabel
-            tex="M\,\kappa_R\,(\beta/\alpha)^2 = O(1)"
-            x={640}
-            y={340}
-            fontSize={24}
-            color={colors.SECONDARY}
-            opacity={1}
-            anchor="middle"
-          />
-          <text x={640} y={392} textAnchor="middle" fill={colors.TEXT} fontSize={18}>
-            Stability means keeping this product order one — the fix lives in β/α.
-          </text>
-        </g>
+        <>
+          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.BG} opacity={clamp01(3 * closeU)} />
+          <g opacity={closeU}>
+            <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
+            <text x={640} y={292} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
+              Aligned visits compound.
+            </text>
+            <MathLabel
+              tex="M\,\kappa_R\,(\beta/\alpha)^2 = O(1)"
+              x={640}
+              y={340}
+              fontSize={24}
+              color={colors.SECONDARY}
+              opacity={1}
+              anchor="middle"
+            />
+            <text x={640} y={392} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
+              Stability means keeping this product order one — the fix lives in β/α.
+            </text>
+          </g>
+        </>
       )}
     </>
   );

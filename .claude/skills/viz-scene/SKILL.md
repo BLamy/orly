@@ -81,13 +81,17 @@ export function Name() {
   d3.interpolate (numbers, colors like `'#38bdf8'`, arrays, `{x,y,k}` objects).
 - `tl.tween(ch, to, { at, dur, ease })` → returns end time; chain a cursor:
   `let t = 0; t = tl.tween(...); t = tl.hold(t, 0.8);`
+  A tween that starts while another on the same channel is still running takes
+  over from wherever the value is.
 - `tl.set(ch, to, at)` — instant change (renders as a diamond in the editor).
 - `tl.caption({ at, dur, text, tex? })` — lower-third narration beat.
 - `tl.hold(at, dur)` — stillness; use between beats so captions can be read.
 - `stagger(n, { at, each = 0.06, dur, ease })` — group entrances. For big
   grids, derive per-item progress from ONE channel instead:
   `cellU = (i, j) => clamp01(p * total - (i * cols + j))`.
-- In render: `s.get(channel)`; `s.captions` is handled by the Player.
+- In render: `s.get(channel)`; `s.captions` is handled by the Player. The stage
+  is only redrawn when a channel changes, so everything that moves has to come
+  from a channel. Reading `s.t` works too, but then every frame is redrawn.
 - Seeded randomness only: `mulberry32(seed)` / `gaussian(rand)` from core,
   called at module scope to precompute data. Heavy math (integration, DFTs,
   optimizer paths) is ALWAYS precomputed at module scope; per-frame work must
@@ -161,7 +165,7 @@ do NOT modify core/ or primitives/ in a scene PR.
   `public/viz-audio/<slug>.mp3` + `<slug>.cues.json` (needs
   `ELEVENLABS_API_KEY` in `.env`). Wire it:
   `<Player audio={{ url: '/viz-audio/<slug>.mp3', cues }} ...>` — the MP3
-  becomes the playback clock and cues retime captions to the recording.
+  becomes the playback clock and the cues fit the whole scene to the recording.
 
 ## Using scenes in BOOKS (the orly play surface) — v3 contract
 
@@ -169,15 +173,18 @@ do NOT modify core/ or primitives/ in a scene PR.
 `apps/bookshelf/src/viz/books/<bookSlug>/chapter-<n>.tsx`; there is no D3 diagram anymore.
 `generator/video.mjs` extracts the scene's captions, narrates them with
 ElevenLabs (one MP3 per chapter), and the book player plays the scene with the
-MP3 as the clock — captions retimed to the recording and shown as CC.
+MP3 as the clock — the whole scene is fitted to the recording, so every beat
+lands with its sentence, and the captions are shown as CC.
 
 Because of that, in book scenes **captions ARE the narration script**:
 - One caption = one spoken line. Full natural sentences (1–2 per caption,
   ≤ ~220 chars), written for the EAR: no markdown, no literal paths/symbols,
   expand identifiers into words. Put exact code in on-screen labels instead.
 - A chapter is typically 8–16 captions and 60–120s of timeline.
-- Caption `at`/`dur` pace the silent scrub; the narration cues re-time them at
-  playback, so leave breathing room (`tl.hold`) after each beat.
+- Caption `at`/`dur` pace the silent scrub. At playback each stretch from one
+  caption to the next is squeezed or stretched to the time its sentence takes,
+  and everything in it moves along, so animate a beat between its caption and
+  the next one, and leave breathing room (`tl.hold`) after it.
 - **Clean endings:** never draw a closing beat over half-faded content — fade
   prior elements to ≤ 0.15, slide them off, or back the closing text with an
   opaque panel. The player's CC pill covers the bottom strip, so keep y ≳ 630
@@ -239,7 +246,8 @@ player itself needs only the two exports above.)
 - **captions = the script.** `generator/video.mjs` reads the scene's captions
   in order and synthesizes them as the chapter's voiceover; the manifest's
   `cues` array records where each caption's first word lands in the MP3, and
-  the player re-times caption display to those cues (the MP3 is the clock).
+  the player fits the scene, captions included, to those cues (the MP3 is the
+  clock).
 - **Never add audio inside the scene itself.** Do not run `viz:narrate` or
   pass `Player audio` in the scene/story — the book pipeline supplies the
   voice at build time; the Storybook story plays silent (or with the Motion

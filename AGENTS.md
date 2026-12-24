@@ -53,6 +53,12 @@ narrating, self-grades on the eight-dimension rubric, runs its own checks), cite
   `viz-scene` skill** (`.agents/skills/viz-scene/SKILL.md`) — it has the full
   API, conventions, and verification steps. Narration: in-browser voice while
   editing; ElevenLabs only at publish via `npm run viz:narrate`.
+- **Playback** — `apps/bookshelf/src/viz/engine/core/` is the engine: `timeline`,
+  `narration` (fits a scene to its recording), `clock` and `controller`. None of
+  those need React or a browser; test them with `npm run test:engine`. Whatever
+  plays a chapter in the app does it through `player/useChapter.tsx`. The
+  published `@brett_lamy/viz-engine` is a separate, older copy; the blog windows
+  and the `electric-stream-protocol` scenes use it.
 
 ## Hard rules
 - **Never** render the real publisher **"O'Reilly"** — only the parody **"O'RLY?"**.

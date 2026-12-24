@@ -9,7 +9,7 @@
 // paper's REPORTED Appendix C result (Figure 6): at R = 3, p < 0.45 diverges,
 // p ≥ 0.5 trains reliably, and loss creeps up past one half
 // (3.70 → 3.73 → 3.76 → 3.80 nats).
-import { scaleLinear } from 'd3';
+import { interpolateRgb, scaleLinear } from 'd3';
 import {
   CAMERA_HOME,
   Camera,
@@ -18,6 +18,7 @@ import {
   STAGE_H,
   STAGE_W,
   Timeline,
+  cameraInterp,
   colors,
   ease,
   mulberry32,
@@ -101,17 +102,27 @@ const SWEEP: { p: number; loss: number | null; diverged: boolean }[] = [
 // Layout.
 // ---------------------------------------------------------------------------
 
-const PLOT_X = scaleLinear().domain([1, R_MAX]).range([140, 590]);
-const PLOT_Y = scaleLinear().domain([0, 0.16]).range([560, 340]);
+// Schematic (top, under the equations): four blocks a shock passes through.
+const SCHEM_Y = 365;
+const SCHEM_H = 50;
+const SCHEM_W = 90;
+const schemX = (i: number): number => 390 + 130 * i;
+const SCHEM_LINE = SCHEM_Y + SCHEM_H / 2; // 365
+const SHOCK_X0 = 350;
+const SHOCK_X1 = 900;
+const DISTINCT = [colors.ACCENT, colors.SECONDARY, colors.POSITIVE, colors.TEAL];
+const SHARED = colors.ACCENT;
 
-const SW_X = scaleLinear().domain([0.28, 0.62]).range([740, 1170]);
-const SW_Y = scaleLinear().domain([3.6, 3.95]).range([560, 380]);
+// Left plot: computed output shift.
+const PLOT_X = scaleLinear().domain([1, R_MAX]).range([110, 590]);
+const PLOT_Y = scaleLinear().domain([0, 0.16]).range([548, 352]);
 
-// Both panels share a top edge (y 290 / title baseline 320) so they read as a pair.
-const PANEL_TOP = 290;
-const PANEL_TITLE_Y = 320;
+// Right panel: reported sweep.
+const SW_PANEL = { x: 700, y: 290, w: 510, h: 320 };
+const SW_X = scaleLinear().domain([0.28, 0.62]).range([750, 1170]);
+const SW_Y = scaleLinear().domain([3.6, 3.95]).range([500, 380]);
 
-const CAM_EQ: CameraState = { x: 640, y: 190, k: 1.2 };
+const CAM_Z: CameraState = { x: 640, y: 360, k: 1.04 };
 
 interface Scene {
   tl: Timeline;
@@ -119,6 +130,9 @@ interface Scene {
   titleU: ChannelRef<number>;
   eqU: ChannelRef<number>;
   dnU: ChannelRef<number>;
+  shockTok: ChannelRef<number>;
+  reuseU: ChannelRef<number>;
+  schemOut: ChannelRef<number>;
   plotU: ChannelRef<number>;
   qTok: ChannelRef<number>;
   dlU: ChannelRef<number>;
@@ -131,10 +145,13 @@ interface Scene {
 
 export function buildScene(): Scene {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
   const titleU = tl.channel('titleU', 0);
-  const eqU = tl.channel('eqU', 0); // Post-LN update equation
+  const eqU = tl.channel('eqU', 0); // Post-LN update equation + schematic
   const dnU = tl.channel('dnU', 0); // DeepNorm exponents
+  const shockTok = tl.channel('shockTok', 0); // one shock through four blocks, 0..4, then 4..8
+  const reuseU = tl.channel('reuseU', 0); // the four blocks become one shared block
+  const schemOut = tl.channel('schemOut', 0); // schematic exits before the data appears
   const plotU = tl.channel('plotU', 0);
   const qTok = tl.channel('qTok', 0); // p=1/4 curve draw 0..R_MAX
   const dlU = tl.channel('dlU', 0); // DeepLoop exponents
@@ -151,7 +168,7 @@ export function buildScene(): Scene {
     text: 'Deep post-layer-norm transformers hit this wall once before. Deep Norm fixed them by scaling the residual up and the update down, both by the fourth root of depth.',
   });
   tl.tween(titleU, 1, { at: 0.4, dur: 0.8, ease: ease.enter });
-  tl.tween(cam, CAM_EQ, { at: 0.8, dur: 1.4, ease: ease.move });
+  tl.tween(cam, CAM_Z, { at: 0.8, dur: 1.4, ease: ease.move });
   tl.tween(eqU, 1, { at: 1.2, dur: 0.9, ease: ease.enter });
   tl.tween(dnU, 1, { at: 2.6, dur: 0.9, ease: ease.enter });
   tl.caption({
@@ -159,16 +176,20 @@ export function buildScene(): Scene {
     dur: 5.6,
     text: 'That fourth root was tuned for a network where every layer is different. Each layer perturbs the output once, so depth many small shocks stay bounded.',
   });
+  tl.tween(shockTok, 4, { at: 7.3, dur: 5.0, ease: ease.linear });
   tl.hold(13.0, 0.6);
 
-  // Beat 2 — the loop breaks it: computed
+  // Beat 2 — the loop breaks it: the same block, the same shock, again
   tl.caption({
     at: 13.6,
     dur: 5.6,
     text: 'In a loop, the same shock enters at every visit, and as we saw, the visits align. Watch what that does on the toy network.',
   });
+  tl.tween(reuseU, 1, { at: 13.6, dur: 1.0, ease: ease.move });
   tl.tween(cam, CAMERA_HOME, { at: 13.8, dur: 1.4, ease: ease.move });
-  tl.tween(plotU, 1, { at: 14.8, dur: 1.1, ease: ease.draw });
+  tl.tween(shockTok, 8, { at: 14.6, dur: 4.0, ease: ease.linear });
+  tl.tween(schemOut, 1, { at: 18.6, dur: 0.6, ease: ease.move });
+  tl.tween(plotU, 1, { at: 19.2, dur: 1.0, ease: ease.draw });
   tl.caption({
     at: 19.6,
     dur: 6.2,
@@ -217,7 +238,24 @@ export function buildScene(): Scene {
   tl.tween(closeU, 1, { at: 55.6, dur: 0.9, ease: ease.enter });
   tl.hold(59.8, 1.2);
 
-  return { tl, cam, titleU, eqU, dnU, plotU, qTok, dlU, hTok, sweepU, sweepTok, dimU, closeU };
+  return {
+    tl,
+    cam,
+    titleU,
+    eqU,
+    dnU,
+    shockTok,
+    reuseU,
+    schemOut,
+    plotU,
+    qTok,
+    dlU,
+    hTok,
+    sweepU,
+    sweepTok,
+    dimU,
+    closeU,
+  };
 }
 
 const scene = buildScene();
@@ -246,6 +284,9 @@ function Frame({ s }: { s: SceneState }) {
   const titleU = s.get(scene.titleU);
   const eqU = s.get(scene.eqU);
   const dnU = s.get(scene.dnU);
+  const shockTok = s.get(scene.shockTok);
+  const reuseU = s.get(scene.reuseU);
+  const schemOut = s.get(scene.schemOut);
   const plotU = s.get(scene.plotU);
   const qTok = s.get(scene.qTok);
   const dlU = s.get(scene.dlU);
@@ -255,8 +296,15 @@ function Frame({ s }: { s: SceneState }) {
   const dimU = s.get(scene.dimU);
   const closeU = s.get(scene.closeU);
 
-  // Everything fades to nothing at the close, so the closing panel stands alone.
-  const mainOp = 1 - dimU;
+  // Dims for the last line, then clears away for the closing panel.
+  const mainOp = (1 - 0.85 * dimU) * (1 - closeU);
+
+  // schematic: the shock's position along the chain of four blocks
+  const schemOp = eqU * (1 - schemOut);
+  const q = clamp01((shockTok - 4 * reuseU) / 4) * 4;
+  const shockX = SHOCK_X0 + ((SHOCK_X1 - SHOCK_X0) * q) / 4;
+  const distinctOp = clamp01(2 - 4 * reuseU);
+  const sharedOp = clamp01(4 * reuseU - 2);
 
   return (
     <>
@@ -264,7 +312,7 @@ function Frame({ s }: { s: SceneState }) {
 
       <g opacity={mainOp}>
         <Camera {...cam}>
-          {/* the Post-LN update, screen-centered up top */}
+          {/* the Post-LN update and the two exponent choices */}
           <MathLabel
             tex="x_{i+1} = \mathrm{Norm}\!\left(\alpha\, x_i + f_j(x_i;\, \phi_j)\right)"
             x={640}
@@ -274,30 +322,85 @@ function Frame({ s }: { s: SceneState }) {
             opacity={eqU}
             anchor="middle"
           />
-          {/* DeepNorm exponents */}
-          <g opacity={dnU}>
-            <MathLabel
-              tex="\text{DeepNorm:}\quad \alpha = (2N)^{1/4},\quad \beta = (8N)^{-1/4}"
-              x={640}
-              y={188}
-              fontSize={20}
-              color={colors.MUTED}
-              anchor="middle"
-              boxWidth={1100}
-            />
-          </g>
-          {/* DeepLoop exponents */}
-          <g opacity={dlU}>
-            <MathLabel
-              tex="\text{DeepLoop:}\quad \alpha = (2N)^{1/2},\quad \beta = (8N)^{-1/2},\quad N = M\!\cdot\! R"
-              x={640}
-              y={230}
-              fontSize={20}
-              color={colors.POSITIVE}
-              anchor="middle"
-              boxWidth={1100}
-            />
-          </g>
+          <MathLabel
+            tex="\text{DeepNorm:}\quad \alpha = (2N)^{1/4},\quad \beta = (8N)^{-1/4}"
+            x={640}
+            y={195}
+            fontSize={21}
+            color={colors.MUTED}
+            opacity={dnU}
+            anchor="middle"
+          />
+          <MathLabel
+            tex="\text{DeepLoop:}\quad \alpha = (2N)^{1/2},\quad \beta = (8N)^{-1/2},\quad N = M\!\cdot\! R"
+            x={640}
+            y={250}
+            fontSize={21}
+            color={colors.POSITIVE}
+            opacity={dlU}
+            anchor="middle"
+          />
+
+          {/* schematic: a shock through four blocks — distinct weights, then one shared block */}
+          {schemOp > 0 && (
+            <g opacity={schemOp}>
+              {/* the residual line with an entry and an exit arrow */}
+              {Array.from({ length: 5 }, (_, i) => (
+                <line
+                  key={i}
+                  x1={i === 0 ? SHOCK_X0 : schemX(i - 1) + SCHEM_W}
+                  y1={SCHEM_LINE}
+                  x2={i === 4 ? SHOCK_X1 : schemX(i)}
+                  y2={SCHEM_LINE}
+                  stroke={colors.MUTED}
+                  strokeWidth={1.5}
+                  opacity={0.6}
+                />
+              ))}
+              <polygon
+                points={`${SHOCK_X1 + 10},${SCHEM_LINE} ${SHOCK_X1},${SCHEM_LINE - 5} ${SHOCK_X1},${SCHEM_LINE + 5}`}
+                fill={colors.MUTED}
+                opacity={0.8}
+              />
+              {Array.from({ length: 4 }, (_, i) => {
+                const pulse = clamp01(1 - Math.abs(q - i - 0.5) * 2);
+                const stroke = interpolateRgb(DISTINCT[i], SHARED)(reuseU);
+                return (
+                  <g key={i}>
+                    <rect
+                      x={schemX(i)}
+                      y={SCHEM_Y}
+                      width={SCHEM_W}
+                      height={SCHEM_H}
+                      rx={8}
+                      fill={stroke}
+                      fillOpacity={0.14 + 0.4 * pulse}
+                      stroke={stroke}
+                      strokeOpacity={0.9}
+                      strokeWidth={2}
+                    />
+                    <text x={schemX(i) + SCHEM_W / 2} y={SCHEM_LINE + 7} textAnchor="middle" fill={colors.TEXT} fontSize={20} opacity={distinctOp}>
+                      φ{['₁', '₂', '₃', '₄'][i]}
+                    </text>
+                    <text x={schemX(i) + SCHEM_W / 2} y={SCHEM_LINE + 7} textAnchor="middle" fill={colors.TEXT} fontSize={20} opacity={sharedOp}>
+                      φ
+                    </text>
+                  </g>
+                );
+              })}
+              {/* the shock */}
+              {shockTok > 0 && <circle cx={shockX} cy={SCHEM_LINE} r={7} fill={colors.WARM} />}
+              <text x={schemX(0)} y={SCHEM_Y + 100} fill={colors.MUTED} fontSize={18} opacity={distinctOp}>
+                distinct weights · one perturbation each
+              </text>
+              <text x={schemX(0)} y={SCHEM_Y + 100} fill={colors.WARM} fontSize={18} opacity={sharedOp}>
+                shared weights · the same perturbation, every visit
+              </text>
+              <text x={schemX(0)} y={SCHEM_Y + 130} fill={colors.MUTED} fontSize={15}>
+                schematic
+              </text>
+            </g>
+          )}
         </Camera>
       </g>
 
@@ -311,116 +414,118 @@ function Frame({ s }: { s: SceneState }) {
         </text>
       </g>
 
-      {/* beat 1: each layer adds one small shock; the row stays bounded.
-          It gives way to the computed plot when the plot draws in. */}
-      <g opacity={dnU * (1 - plotU) * mainOp}>
-        {Array.from({ length: 8 }, (_, i) => (
-          <g key={i}>
-            <line x1={400 + i * 60} y1={382} x2={400 + i * 60} y2={408} stroke={colors.ACCENT} strokeWidth={2} />
-            <circle cx={400 + i * 60} cy={420} r={7} fill={colors.ACCENT} />
-          </g>
-        ))}
-        <line x1={370} y1={456} x2={910} y2={456} stroke={colors.GRID} strokeWidth={1.5} />
-        <text x={640} y={486} textAnchor="middle" fill={colors.TEXT} fontSize={16}>
-          one small shock per layer, and the total stays bounded
-        </text>
-      </g>
-
       {/* left plot: computed perturbation growth */}
       <g opacity={plotU * mainOp}>
-        <text x={140} y={PANEL_TITLE_Y} fill={colors.TEXT} fontSize={15}>
-          output shift from a small weight perturbation (computed)
+        <text x={110} y={310} fill={colors.TEXT} fontSize={18}>
+          Output shift from a small weight perturbation (computed)
         </text>
-        <Axes x={PLOT_X} y={PLOT_Y} reveal={plotU} xTicks={4} yTicks={3} xLabel="loop count R" fontSize={12} />
+        <text x={110} y={332} fill={colors.MUTED} fontSize={14} fontFamily="monospace">
+          tied Post-LN toy · d=8 · M=4 blocks · ‖ΔF‖ at the output
+        </text>
+        <Axes x={PLOT_X} y={PLOT_Y} reveal={plotU} xTicks={4} yTicks={3} fontSize={14} />
+        <text x={350} y={598} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
+          loop count R
+        </text>
         <path d={curvePath(DF_QUARTER, qTok)} fill="none" stroke={colors.NEGATIVE} strokeWidth={2.6} />
         {qTok > 0 &&
           DF_QUARTER.slice(0, Math.min(R_MAX, Math.ceil(qTok))).map((v, i) => (
             <circle key={i} cx={PLOT_X(i + 1)} cy={PLOT_Y(v)} r={3.5} fill={colors.NEGATIVE} opacity={clamp01(qTok - i)} />
           ))}
-        {qTok >= R_MAX - 0.02 && (
-          <text x={PLOT_X(R_MAX) - 2} y={PLOT_Y(DF_QUARTER[R_MAX - 1]) - 12} textAnchor="end" fill={colors.NEGATIVE} fontSize={12}>
-            p = 1/4: {DF_QUARTER[R_MAX - 1].toFixed(3)} and climbing
-          </text>
-        )}
+        <text
+          x={PLOT_X(R_MAX)}
+          y={PLOT_Y(DF_QUARTER[R_MAX - 1]) - 12}
+          textAnchor="end"
+          fill={colors.NEGATIVE}
+          fontSize={18}
+          opacity={clamp01(qTok - (R_MAX - 1))}
+        >
+          p = 1/4: {DF_QUARTER[R_MAX - 1].toFixed(3)} and climbing
+        </text>
         <path d={curvePath(DF_HALF, hTok)} fill="none" stroke={colors.POSITIVE} strokeWidth={2.6} />
         {hTok > 0 &&
           DF_HALF.slice(0, Math.min(R_MAX, Math.ceil(hTok))).map((v, i) => (
             <circle key={i} cx={PLOT_X(i + 1)} cy={PLOT_Y(v)} r={3.5} fill={colors.POSITIVE} opacity={clamp01(hTok - i)} />
           ))}
-        {hTok >= R_MAX - 0.02 && (
-          // above the flat line, clear of the x-axis label below it
-          <text x={PLOT_X(R_MAX) - 2} y={PLOT_Y(DF_HALF[R_MAX - 1]) - 12} textAnchor="end" fill={colors.POSITIVE} fontSize={12}>
-            p = 1/2: flat at {DF_HALF[R_MAX - 1].toFixed(3)}
-          </text>
-        )}
-        <text x={140} y={602} fill={colors.MUTED} fontSize={12} fontFamily="monospace">
-          tied Post-LN toy · d=8 · M=4 blocks · ‖ΔF‖ at the output
+        <text
+          x={PLOT_X(R_MAX)}
+          y={PLOT_Y(DF_HALF[R_MAX - 1]) - 12}
+          textAnchor="end"
+          fill={colors.POSITIVE}
+          fontSize={18}
+          opacity={clamp01(hTok - (R_MAX - 1))}
+        >
+          p = 1/2: flat at {DF_HALF[R_MAX - 1].toFixed(3)}
         </text>
       </g>
 
       {/* right panel: the reported p-sweep */}
       <g opacity={sweepU * mainOp}>
-        <rect x={700} y={PANEL_TOP} width={510} height={330} rx={12} fill={colors.PANEL} opacity={0.5} stroke={colors.GRID} />
-        <text x={724} y={PANEL_TITLE_Y} fill={colors.TEXT} fontSize={15}>
-          exponent sweep at R = 3
+        <rect x={SW_PANEL.x} y={SW_PANEL.y} width={SW_PANEL.w} height={SW_PANEL.h} rx={12} fill={colors.PANEL} opacity={0.5} stroke={colors.GRID} />
+        <text x={724} y={318} fill={colors.TEXT} fontSize={18}>
+          Exponent sweep at R = 3
         </text>
-        <text x={724} y={PANEL_TITLE_Y + 24} fill={colors.WARM} fontSize={12} fontFamily="monospace">
-          reported, not re-run · seed spread not shown
+        <text x={724} y={342} fill={colors.WARM} fontSize={14} fontFamily="monospace">
+          reported, not re-run · Appendix C
         </text>
-        <Axes x={SW_X} y={SW_Y} reveal={sweepU} xTicks={4} yTicks={3} xLabel="exponent p" fontSize={12} />
+        <text x={724} y={365} fill={colors.NEGATIVE} fontSize={14}>
+          ✕ diverged
+        </text>
+        <Axes x={SW_X} y={SW_Y} reveal={sweepU} xTicks={4} yTicks={3} fontSize={14} />
+        <text x={1060} y={556} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
+          exponent p
+        </text>
         {SWEEP.map((pt, i) => {
           const u = clamp01(sweepTok - i + 1);
           if (u <= 0) return null;
           if (pt.diverged) {
             return (
-              <g key={i} opacity={u}>
-                <text x={SW_X(pt.p)} y={SW_Y(3.9)} textAnchor="middle" fill={colors.NEGATIVE} fontSize={17} fontWeight={700}>
-                  ✕
-                </text>
-                <text x={SW_X(pt.p)} y={SW_Y(3.9) + 20} textAnchor="middle" fill={colors.NEGATIVE} fontSize={12}>
-                  diverges
-                </text>
-              </g>
+              <text key={i} x={SW_X(pt.p)} y={SW_Y(3.9) + 6} textAnchor="middle" fill={colors.NEGATIVE} fontSize={18} fontWeight={700} opacity={u}>
+                ✕
+              </text>
             );
           }
+          const loss = pt.loss as number;
           return (
             <g key={i} opacity={u}>
-              <circle cx={SW_X(pt.p)} cy={SW_Y(pt.loss as number)} r={5} fill={pt.p === 0.5 ? colors.POSITIVE : colors.ACCENT} />
-              <text x={SW_X(pt.p)} y={SW_Y(pt.loss as number) - 12} textAnchor="middle" fill={colors.TEXT} fontSize={12} fontFamily="monospace">
-                {(pt.loss as number).toFixed(2)}
+              <circle cx={SW_X(pt.p)} cy={SW_Y(loss)} r={5} fill={pt.p === 0.5 ? colors.POSITIVE : colors.ACCENT} />
+              <text x={SW_X(pt.p)} y={SW_Y(loss) - 14} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily="monospace">
+                {loss.toFixed(2)}
               </text>
             </g>
           );
         })}
-        {sweepTok >= 6.9 && (
-          <>
-            <line x1={SW_X(0.475)} y1={SW_Y(3.62)} x2={SW_X(0.475)} y2={SW_Y(3.93)} stroke={colors.WARM} strokeWidth={1.6} strokeDasharray="4 4" />
-            <text x={SW_X(0.475) + 8} y={SW_Y(3.93) + 4} fill={colors.POSITIVE} fontSize={12}>
-              p = 1/2 (DeepLoop)
-            </text>
-          </>
-        )}
-      </g>
-
-      {/* closing panel */}
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={292} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
-            Count depth in visits, anchor by its square root.
+        <g opacity={clamp01(sweepTok - 6)}>
+          <text x={724} y={556} fill={colors.POSITIVE} fontSize={18}>
+            p = ½: smallest reliable
           </text>
-          <MathLabel
-            tex="\alpha = (2N)^{1/2},\quad \beta = (8N)^{-1/2},\quad N = M\!\cdot\! R"
-            x={640}
-            y={340}
-            fontSize={22}
-            color={colors.POSITIVE}
-            anchor="middle"
-          />
-          <text x={640} y={392} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily="monospace">
-            DeepLoop · arXiv:2607.13491
+          <text x={724} y={582} fill={colors.MUTED} fontSize={14}>
+            p = .45: some seeds fail
           </text>
         </g>
+      </g>
+
+      {/* closing panel on an opaque backing */}
+      {closeU > 0 && (
+        <>
+          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.BG} opacity={clamp01(3 * closeU)} />
+          <g opacity={closeU}>
+            <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
+            <text x={640} y={292} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
+              Count depth in visits, anchor by its square root.
+            </text>
+            <MathLabel
+              tex="\alpha = (2N)^{1/2},\quad \beta = (8N)^{-1/2},\quad N = M\!\cdot\! R"
+              x={640}
+              y={340}
+              fontSize={22}
+              color={colors.POSITIVE}
+              anchor="middle"
+            />
+            <text x={640} y={392} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily="monospace">
+              DeepLoop · arXiv:2607.13491
+            </text>
+          </g>
+        </>
       )}
     </>
   );

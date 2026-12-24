@@ -27,6 +27,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "author": "node generator/run-opus.mjs",
     "test:authoring": "node --test generator/authoring-models.test.mjs generator/run-opus.test.mjs",
+    "test:engine": "node --test apps/bookshelf/src/viz/engine/engine.test.mjs apps/bookshelf/src/player/recording.test.mjs",
     "film:dev": "npm run dev --workspace @orly/bookshelf -- --port 5199 --strictPort --host 127.0.0.1",
     "film:voice": "node generator/film/voice.mjs",
     "film:narrate": "node generator/film/narrate.mjs",

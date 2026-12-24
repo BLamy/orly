@@ -1132,16 +1132,6 @@ body {
   margin-top: 6px;
 }
 
-.bp-blog-viz-loading,
-.bp-blog-viz-error {
-  margin: 24px 0;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--muted-foreground);
-  font-size: 13px;
-}
-
 .bp-blog .bp-blog-viz {
   margin: 28px 0 34px;
 }
@@ -1152,6 +1142,20 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--background);
+}
+/* Keeps a live window's place while it's away: the stage, plus the transport
+   bar under it. */
+.bp-blog .bp-blog-viz-waiting {
+  display: grid;
+  place-items: center;
+  box-sizing: content-box;
+  aspect-ratio: 16 / 9;
+  padding-bottom: 66px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: 13px;
 }
 
 /* ---- mobile portrait: the bottom sheet (Chapters / Blog / Score) is player/PlayerSheet.tsx, @brett_lamy/ui's
@@ -1167,7 +1171,7 @@ body {
 @media (max-width: 720px) and (orientation: portrait),
   (max-width: 1000px) and (orientation: landscape) and (max-height: 520px) {
   .bp-side,
-  .bp-below-video {
+  .bp-main .bp-below-video {
     display: none;
   }
 }

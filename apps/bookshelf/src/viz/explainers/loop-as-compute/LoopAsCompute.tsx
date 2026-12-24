@@ -8,10 +8,12 @@ import { scaleLinear, scaleLog } from 'd3';
 import {
   CAMERA_HOME,
   Camera,
+  MathLabel,
   Player,
   STAGE_H,
   STAGE_W,
   Timeline,
+  cameraInterp,
   colors,
   ease,
 } from '../../core';
@@ -21,7 +23,6 @@ import type {
   SceneState,
   TimelineOverrides,
 } from '../../core';
-import { Axes } from '../../primitives';
 import overrides from './overrides.json';
 
 // ---------------------------------------------------------------------------
@@ -55,22 +56,29 @@ const XPOS: number[] = (() => {
 // Layout.
 // ---------------------------------------------------------------------------
 
-// Left: the two bars — parameters (flat) vs unrolled depth (dial).
-const DIAL_X = 130;
-const DIAL_Y = 210;
-const DIAL_W = 360;
+// Left: the dial — stored blocks stay one unit; block applications grow R units.
+const DIAL_X = 110;
+const TRACK = { x0: 260, x1: 550, y: 198 };
+const UNIT = 30; // one stack of M blocks, stored or applied
+const BAR_X = 300;
 
-// Right: log-error plot.
-const ERR_X = scaleLinear().domain([0, VISITS]).range([680, 1150]);
-// One decade of headroom below the last point, so its label and the x-axis
-// name never share ink with the curve.
-const ERR_Y = scaleLog().domain([1e-9, 1]).range([580, 300]);
+// Right: the solver. Number line above, log-error plot below.
+const NL_X = scaleLinear().domain([1.2, 2.1]).range([720, 1170]);
+const NL_Y = 245;
+const ERR_X = scaleLinear().domain([0, VISITS]).range([720, 1170]);
+const ERR_Y = scaleLog().domain([1e-8, 1]).range([535, 335]);
+const ERR_YTICKS: { v: number; label: string }[] = [
+  { v: 1, label: '10⁰' },
+  { v: 1e-2, label: '10⁻²' },
+  { v: 1e-4, label: '10⁻⁴' },
+  { v: 1e-6, label: '10⁻⁶' },
+  { v: 1e-8, label: '10⁻⁸' },
+];
+const RESULT_BOX = { x: 940, y: 340, w: 240, h: 48 };
 
-// Number line for the solver, above the plot.
-const NL_X = scaleLinear().domain([1.2, 2.1]).range([680, 1150]);
-const NL_Y = 232;
-
-const CAM_DIAL: CameraState = { x: 340, y: 330, k: 1.3 };
+// Camera: open tight on the dial, pull back when the solver arrives.
+const CAM_OPEN: CameraState = { x: 335, y: 262, k: 1.42 };
+const CAM_DIAL: CameraState = { x: 335, y: 262, k: 1.5 };
 
 const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
 
@@ -91,7 +99,7 @@ interface Scene {
 
 export function buildScene(): Scene {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME);
+  const cam = tl.channel<CameraState>('cam', CAM_OPEN, cameraInterp);
   const titleU = tl.channel('titleU', 0);
   const dialU = tl.channel('dialU', 0);
   const rDial = tl.channel('rDial', 1); // loop-count dial 1..8
@@ -194,10 +202,15 @@ function Frame({ s }: { s: SceneState }) {
   const dimU = s.get(scene.dimU);
   const closeU = s.get(scene.closeU);
 
-  // dim to 0.15 as the rule is restated, then clear away for the closing panel
-  const mainOp = (1 - 0.85 * dimU) * (1 - 0.9 * closeU);
+  // Dims for the last line, then clears away for the closing panel.
+  const mainOp = (1 - 0.85 * dimU) * (1 - closeU);
   const R = Math.round(rDial);
-  const kShown = Math.min(VISITS, solveTok);
+  const kShown = Math.max(0, Math.min(VISITS, solveTok));
+  const knobX = TRACK.x0 + ((TRACK.x1 - TRACK.x0) * (rDial - 1)) / 7;
+  const errPath = ERRS.slice(0, Math.max(1, Math.ceil(kShown) + 1))
+    .map((e, i) => `${i === 0 ? 'M' : 'L'} ${ERR_X(i)} ${ERR_Y(Math.max(1e-8, e))}`)
+    .join(' ');
+  const resultU = clamp01(solveTok - (VISITS - 1));
 
   return (
     <>
@@ -205,32 +218,45 @@ function Frame({ s }: { s: SceneState }) {
 
       <g opacity={mainOp}>
         <Camera {...cam}>
-          {/* the dial: params flat, unrolled depth grows */}
+          {/* the dial: stored blocks fixed, block applications grow */}
           <g opacity={dialU}>
-            <text x={DIAL_X} y={DIAL_Y - 36} fill={colors.TEXT} fontSize={19}>
-              the run-time dial
+            <text x={DIAL_X} y={160} fill={colors.TEXT} fontSize={20}>
+              The run-time dial
             </text>
-            <text x={DIAL_X} y={DIAL_Y + 6} fill={colors.MUTED} fontSize={14}>
+            <text x={DIAL_X} y={205} fill={colors.MUTED} fontSize={18}>
               loops R = {R}
             </text>
-            {/* dial track */}
-            <rect x={DIAL_X + 110} y={DIAL_Y - 6} width={DIAL_W - 110} height={10} rx={5} fill={colors.GRID} />
-            <circle cx={DIAL_X + 110 + ((rDial - 1) / 7) * (DIAL_W - 110)} cy={DIAL_Y - 1} r={10} fill={colors.WARM} />
-            {/* parameters bar (flat) */}
-            <text x={DIAL_X} y={DIAL_Y + 66} fill={colors.MUTED} fontSize={14}>
-              parameters
+            <rect x={TRACK.x0} y={TRACK.y - 5} width={TRACK.x1 - TRACK.x0} height={10} rx={5} fill={colors.GRID} />
+            <circle cx={knobX} cy={TRACK.y} r={10} fill={colors.WARM} />
+            {/* stored blocks: one stack, always */}
+            <text x={DIAL_X} y={255} fill={colors.MUTED} fontSize={18}>
+              stored blocks
             </text>
-            <rect x={DIAL_X + 130} y={DIAL_Y + 52} width={90} height={18} rx={4} fill={colors.ACCENT} opacity={0.75} />
-            <text x={DIAL_X + 228} y={DIAL_Y + 66} fill={colors.ACCENT} fontSize={14} fontFamily="monospace">
-              M blocks — fixed
+            <rect x={BAR_X} y={240} width={UNIT} height={20} rx={4} fill={colors.ACCENT} opacity={0.8} />
+            <text x={BAR_X + UNIT + 20} y={255} fill={colors.ACCENT} fontSize={18}>
+              M · fixed
             </text>
-            {/* unrolled depth bar (grows with dial) */}
-            <text x={DIAL_X} y={DIAL_Y + 106} fill={colors.MUTED} fontSize={14}>
-              unrolled depth
+            {/* block applications: R stacks */}
+            <text x={DIAL_X} y={305} fill={colors.MUTED} fontSize={18}>
+              block applications
             </text>
-            <rect x={DIAL_X + 130} y={DIAL_Y + 92} width={(90 / 4) * (rDial * 1)} height={18} rx={4} fill={colors.POSITIVE} opacity={0.85} />
-            <text x={DIAL_X + 140 + (90 / 4) * rDial} y={DIAL_Y + 106} fill={colors.POSITIVE} fontSize={14} fontFamily="monospace">
-              N = M·{R}
+            <rect x={BAR_X} y={290} width={UNIT * R} height={20} rx={4} fill={colors.POSITIVE} opacity={0.85} />
+            {Array.from({ length: R - 1 }, (_, i) => (
+              <line
+                key={i}
+                x1={BAR_X + UNIT * (i + 1)}
+                y1={290}
+                x2={BAR_X + UNIT * (i + 1)}
+                y2={310}
+                stroke={colors.BG}
+                strokeWidth={1.5}
+              />
+            ))}
+            <text x={BAR_X} y={345} fill={colors.POSITIVE} fontSize={18}>
+              N = M × {R}
+            </text>
+            <text x={DIAL_X} y={378} fill={colors.MUTED} fontSize={15}>
+              same unit: one stack of M blocks, stored or applied
             </text>
           </g>
         </Camera>
@@ -248,93 +274,120 @@ function Frame({ s }: { s: SceneState }) {
 
       {/* right: the solver, computed */}
       <g opacity={solveU * mainOp}>
-        <text x={680} y={160} fill={colors.TEXT} fontSize={16}>
-          one tied rule, visited eight times (computed)
+        <text x={690} y={140} fill={colors.TEXT} fontSize={18}>
+          Eight tied updates (computed)
         </text>
-        {/* the formula gets its own line under the heading */}
-        <text x={680} y={192} fill={colors.SECONDARY} fontSize={18} fontFamily="monospace">
-          x ← x − 0.3 (x² − 2)
-        </text>
+        <MathLabel
+          tex="x \leftarrow x - 0.3\,(x^2 - 2)"
+          x={930}
+          y={190}
+          fontSize={22}
+          color={colors.SECONDARY}
+          anchor="middle"
+        />
         {/* number line of iterates */}
-        <line x1={NL_X(1.2)} y1={NL_Y} x2={NL_X(2.1)} y2={NL_Y} stroke={colors.GRID} strokeWidth={1.5} />
+        <line x1={NL_X(1.2)} y1={NL_Y} x2={NL_X(2.1)} y2={NL_Y} stroke={colors.MUTED} strokeWidth={1.5} opacity={0.6} />
         <line x1={NL_X(Math.SQRT2)} y1={NL_Y - 12} x2={NL_X(Math.SQRT2)} y2={NL_Y + 12} stroke={colors.POSITIVE} strokeWidth={2} />
-        <text x={NL_X(Math.SQRT2)} y={NL_Y + 30} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily="monospace">
+        <text x={NL_X(Math.SQRT2)} y={274} textAnchor="middle" fill={colors.POSITIVE} fontSize={18}>
           √2
         </text>
         {XPOS.map((x, i) => {
-          const u = clamp01(solveTok - i + 1);
-          if (i > 0 && u <= 0) return null;
-          return (
-            <circle key={i} cx={NL_X(x)} cy={NL_Y} r={i === 0 ? 6 : 4.5} fill={i === 0 ? colors.WARM : colors.ACCENT} opacity={i === 0 ? 1 : u} />
-          );
+          const u = i === 0 ? 1 : clamp01(solveTok - i + 1);
+          if (u <= 0) return null;
+          return <circle key={i} cx={NL_X(x)} cy={NL_Y} r={i === 0 ? 6 : 4.5} fill={i === 0 ? colors.WARM : colors.ACCENT} opacity={u} />;
         })}
-        {/* log-error plot */}
-        <Axes x={ERR_X} y={ERR_Y} reveal={solveU} xTicks={4} yTicks={4} xLabel="visits" fontSize={14} />
-        <text x={680} y={290} fill={colors.MUTED} fontSize={14}>
-          error vs the true square root — log scale
+
+        {/* log-error plot with a local axis */}
+        <text x={720} y={310} fill={colors.TEXT} fontSize={18}>
+          Absolute error · log scale
         </text>
-        <path
-          d={ERRS.slice(0, Math.max(1, Math.ceil(kShown) + 1))
-            .map((e, i) => `${i === 0 ? 'M' : 'L'} ${ERR_X(i)} ${ERR_Y(Math.max(1e-9, e))}`)
-            .join(' ')}
-          fill="none"
-          stroke={colors.ACCENT}
-          strokeWidth={2.6}
-        />
+        <g opacity={clamp01(solveU * 1.5)}>
+          {ERR_YTICKS.map((t) => (
+            <g key={t.label}>
+              <line x1={ERR_X(0)} y1={ERR_Y(t.v)} x2={ERR_X(VISITS)} y2={ERR_Y(t.v)} stroke={colors.GRID} strokeWidth={1} />
+              <line x1={ERR_X(0) - 6} y1={ERR_Y(t.v)} x2={ERR_X(0)} y2={ERR_Y(t.v)} stroke={colors.MUTED} strokeWidth={1.5} />
+              <text x={ERR_X(0) - 11} y={ERR_Y(t.v) + 5} textAnchor="end" fill={colors.MUTED} fontSize={14}>
+                {t.label}
+              </text>
+            </g>
+          ))}
+          {[0, 2, 4, 6, 8].map((v) => (
+            <g key={v}>
+              {v > 0 && <line x1={ERR_X(v)} y1={ERR_Y(1)} x2={ERR_X(v)} y2={ERR_Y(1e-8)} stroke={colors.GRID} strokeWidth={1} />}
+              <line x1={ERR_X(v)} y1={ERR_Y(1e-8)} x2={ERR_X(v)} y2={ERR_Y(1e-8) + 6} stroke={colors.MUTED} strokeWidth={1.5} />
+              <text x={ERR_X(v)} y={557} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
+                {v}
+              </text>
+            </g>
+          ))}
+          <line x1={ERR_X(0)} y1={ERR_Y(1)} x2={ERR_X(0)} y2={ERR_Y(1e-8)} stroke={colors.MUTED} strokeWidth={2} />
+          <line x1={ERR_X(0)} y1={ERR_Y(1e-8)} x2={ERR_X(VISITS)} y2={ERR_Y(1e-8)} stroke={colors.MUTED} strokeWidth={2} />
+          <text x={945} y={590} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
+            visits
+          </text>
+        </g>
+        <path d={errPath} fill="none" stroke={colors.ACCENT} strokeWidth={2.6} />
         {ERRS.map((e, i) => {
           const u = clamp01(solveTok - i + 1);
           if (u <= 0) return null;
-          return <circle key={i} cx={ERR_X(i)} cy={ERR_Y(Math.max(1e-9, e))} r={3.5} fill={colors.ACCENT} opacity={u} />;
+          return <circle key={i} cx={ERR_X(i)} cy={ERR_Y(Math.max(1e-8, e))} r={3.5} fill={colors.ACCENT} opacity={u} />;
         })}
-        {/* the final value sits right of the plot, clear of the curve and the axis name */}
-        {kShown >= VISITS - 0.02 && (
-          <text x={ERR_X(VISITS) + 10} y={ERR_Y(Math.max(1e-9, ERRS[VISITS])) + 5} textAnchor="start" fill={colors.ACCENT} fontSize={14} fontFamily="monospace">
-            {ERRS[VISITS].toExponential(1)}
-          </text>
+        {resultU > 0 && (
+          <g opacity={resultU}>
+            <circle cx={ERR_X(VISITS)} cy={ERR_Y(Math.max(1e-8, ERRS[VISITS]))} r={9} fill="none" stroke={colors.WARM} strokeWidth={1.5} />
+            <rect x={RESULT_BOX.x} y={RESULT_BOX.y} width={RESULT_BOX.w} height={RESULT_BOX.h} rx={9} fill={colors.BG} />
+            <rect x={RESULT_BOX.x} y={RESULT_BOX.y} width={RESULT_BOX.w} height={RESULT_BOX.h} rx={9} fill={colors.PANEL} stroke={colors.WARM} strokeOpacity={0.7} />
+            <text x={RESULT_BOX.x + 16} y={RESULT_BOX.y + 30} fill={colors.WARM} fontSize={18}>
+              8 visits: error {ERRS[VISITS].toExponential(1)}
+            </text>
+          </g>
         )}
       </g>
 
       {/* bridges */}
       <g opacity={mainOp}>
         <g opacity={bridgeT}>
-          <rect x={110} y={430} width={410} height={58} rx={10} fill={colors.PANEL} stroke={colors.SECONDARY} strokeOpacity={0.6} />
-          <text x={130} y={455} fill={colors.SECONDARY} fontSize={15} fontWeight={600}>
+          <rect x={110} y={410} width={470} height={60} rx={10} fill={colors.PANEL} stroke={colors.SECONDARY} strokeOpacity={0.6} />
+          <text x={130} y={434} fill={colors.SECONDARY} fontSize={18} fontWeight={600}>
             test-time compute
           </text>
-          <text x={130} y={477} fill={colors.TEXT} fontSize={14} opacity={0.8}>
+          <text x={130} y={456} fill={colors.MUTED} fontSize={15}>
             more thinking per answer, same weights
           </text>
         </g>
         <g opacity={bridgeS}>
-          <rect x={110} y={502} width={410} height={58} rx={10} fill={colors.PANEL} stroke={colors.SECONDARY} strokeOpacity={0.6} />
-          <text x={130} y={527} fill={colors.SECONDARY} fontSize={15} fontWeight={600}>
+          <rect x={110} y={485} width={470} height={60} rx={10} fill={colors.PANEL} stroke={colors.SECONDARY} strokeOpacity={0.6} />
+          <text x={130} y={509} fill={colors.SECONDARY} fontSize={18} fontWeight={600}>
             fixed-state recurrence
           </text>
-          <text x={130} y={549} fill={colors.TEXT} fontSize={14} opacity={0.8}>
+          <text x={130} y={531} fill={colors.MUTED} fontSize={15}>
             one state, one rule, updated in place
           </text>
         </g>
         <g opacity={midU}>
-          <text x={110} y={600} fill={colors.WARM} fontSize={14}>
-            looped transformers sit between the two — if training survives the revisits
+          <text x={110} y={580} fill={colors.WARM} fontSize={18}>
+            Sits between the two — if training survives the revisits
           </text>
         </g>
       </g>
 
-      {/* closing panel */}
+      {/* closing panel on an opaque backing */}
       {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={300} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
-            Depth is how many times the signal is transformed —
-          </text>
-          <text x={640} y={336} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
-            not how many weights you own.
-          </text>
-          <text x={640} y={392} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            The Loop That Went Deep · arXiv:2607.13491
-          </text>
-        </g>
+        <>
+          <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.BG} opacity={clamp01(3 * closeU)} />
+          <g opacity={closeU}>
+            <rect x={240} y={230} width={800} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
+            <text x={640} y={300} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
+              Depth is how many times the signal is transformed —
+            </text>
+            <text x={640} y={336} textAnchor="middle" fill={colors.TEXT} fontSize={25} fontWeight={600}>
+              not how many weights you own.
+            </text>
+            <text x={640} y={392} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
+              The Loop That Went Deep · arXiv:2607.13491
+            </text>
+          </g>
+        </>
       )}
     </>
   );

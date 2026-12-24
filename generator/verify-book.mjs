@@ -166,6 +166,12 @@ try {
         }
       }
 
+      // The recording is fetched on its own and can arrive after the scene. Until
+      // then there is no Play button to press, and a seek would be lost.
+      if (chapter.audio) {
+        await page.waitForFunction(() => document.querySelector('audio')?.readyState > 0, null, { timeout: 20000 });
+      }
+
       // start playback muted (autoplay policies), then seek to mid-chapter
       await page.evaluate(() => {
         for (const a of document.querySelectorAll('audio')) a.muted = true;

@@ -1,10 +1,20 @@
 import { useMemo } from 'react';
-import katex from 'katex';
+import { renderTex } from './tex';
 import type { CaptionItem } from './timeline';
 
 function CaptionTex({ tex }: { tex: string }) {
-  const html = useMemo(() => katex.renderToString(tex, { throwOnError: false }), [tex]);
+  const html = useMemo(() => renderTex(tex), [tex]);
   return <span style={{ marginLeft: 12 }} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+/** What a caption says, formula included. */
+export function CaptionText({ c }: { c: CaptionItem }) {
+  return (
+    <>
+      {c.text}
+      {c.tex && <CaptionTex tex={c.tex} />}
+    </>
+  );
 }
 
 /**
@@ -27,9 +37,9 @@ export function Captions({ items }: { items: CaptionItem[] }) {
         pointerEvents: 'none',
       }}
     >
-      {items.map((c, i) => (
+      {items.map((c) => (
         <div
-          key={`${c.text}-${i}`}
+          key={c.id}
           style={{
             opacity: c.u,
             transform: `translateY(${(1 - c.u) * 10}px)`,
@@ -41,8 +51,7 @@ export function Captions({ items }: { items: CaptionItem[] }) {
             maxWidth: '52em',
           }}
         >
-          {c.text}
-          {c.tex ? <CaptionTex tex={c.tex} /> : null}
+          <CaptionText c={c} />
         </div>
       ))}
     </div>

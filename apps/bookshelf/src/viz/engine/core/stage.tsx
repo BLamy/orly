@@ -8,15 +8,20 @@ export function Stage({
   children,
   width = STAGE_W,
   height = STAGE_H,
+  label,
   style,
 }: {
   children: ReactNode;
   width?: number;
   height?: number;
+  /** what the picture shows, for people who can't see it */
+  label?: string;
   style?: CSSProperties;
 }) {
   return (
     <svg
+      role={label ? 'img' : undefined}
+      aria-label={label}
       viewBox={`0 0 ${width} ${height}`}
       style={{ width: '100%', height: 'auto', display: 'block', ...style }}
     >

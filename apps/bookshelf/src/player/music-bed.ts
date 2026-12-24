@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { useRecording } from './recording';
 
 /**
  * A chapter's Strudel music bed (generator/book-score.mjs → music/chapter-<n>.mp3), played under the narration.
@@ -14,11 +15,12 @@ export function useMusicBed(
   const bedRef = useRef<HTMLAudioElement | null>(null);
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
+  const { src } = useRecording(enabled ? url : null);
 
   useEffect(() => {
     const narration = narrationRef.current;
-    if (!enabled || !url || !narration) return;
-    const bed = new Audio(url);
+    if (!src || !narration) return;
+    const bed = new Audio(src);
     bed.preload = 'auto';
     bed.loop = false;
     bedRef.current = bed;
@@ -66,7 +68,7 @@ export function useMusicBed(
       bed.load();
       bedRef.current = null;
     };
-  }, [narrationRef, url, gain, enabled]);
+  }, [narrationRef, src, gain]);
 
   useEffect(() => {
     const bed = bedRef.current;
