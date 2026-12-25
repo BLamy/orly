@@ -2998,22 +2998,22 @@
         {
           "number": 1,
           "title": "Make the World Executable",
-          "duration": 52.802
+          "duration": 66.724
         },
         {
           "number": 2,
           "title": "Two Judges at the Gate",
-          "duration": 60.418
+          "duration": 86.527
         },
         {
           "number": 3,
           "title": "Keep the Repair",
-          "duration": 57.027
+          "duration": 72.881
         },
         {
           "number": 4,
           "title": "Audit the Claim",
-          "duration": 60.187
+          "duration": 71.989
         }
       ],
       "createdAt": "2026-08-29T10:33:19.173Z",
@@ -3275,22 +3275,22 @@
         {
           "number": 1,
           "title": "The Boot Conveyor",
-          "duration": 57.585
+          "duration": 72.028
         },
         {
           "number": 2,
           "title": "The Scheduler Loom",
-          "duration": 57.957
+          "duration": 69.361
         },
         {
           "number": 3,
           "title": "The Interrupt Handoff",
-          "duration": 52.012
+          "duration": 64.484
         },
         {
           "number": 4,
           "title": "The Packet Elevator",
-          "duration": 60.465
+          "duration": 72.181
         }
       ],
       "createdAt": "2026-08-20T04:27:29.772Z"
@@ -4929,27 +4929,27 @@
         {
           "number": 1,
           "title": "Training on Yourself",
-          "duration": 109.318
+          "duration": 108.365
         },
         {
           "number": 2,
           "title": "Model Collapse",
-          "duration": 99.521
+          "duration": 103.713
         },
         {
           "number": 3,
           "title": "What Filtering Saves",
-          "duration": 116.843
+          "duration": 112.779
         },
         {
           "number": 4,
           "title": "Curriculum and Bootstrapping",
-          "duration": 108.81
+          "duration": 116.503
         },
         {
           "number": 5,
           "title": "The Data Wall",
-          "duration": 122.092
+          "duration": 131.378
         }
       ],
       "createdAt": "2026-07-17T19:13:59.853Z"
@@ -5925,22 +5925,22 @@
         {
           "number": 1,
           "title": "Low-Rank Updates",
-          "duration": 108.623
+          "duration": 124.405
         },
         {
           "number": 2,
           "title": "Distillation",
-          "duration": 94.134
+          "duration": 107.218
         },
         {
           "number": 3,
           "title": "Quantization",
-          "duration": 106.162
+          "duration": 123.42
         },
         {
           "number": 4,
           "title": "Catastrophic Forgetting",
-          "duration": 108.949
+          "duration": 122.755
         }
       ],
       "createdAt": "2026-07-17T00:54:00.310Z"
@@ -7502,27 +7502,27 @@
         {
           "number": 1,
           "title": "A Ledger of Changes",
-          "duration": 88.747
+          "duration": 103.336
         },
         {
           "number": 2,
           "title": "Shipping the Difference",
-          "duration": 104.397
+          "duration": 119.567
         },
         {
           "number": 3,
           "title": "The Arrangement",
-          "duration": 99.52
+          "duration": 114.949
         },
         {
           "number": 4,
           "title": "The Frontier",
-          "duration": 92.508
+          "duration": 106.775
         },
         {
           "number": 5,
           "title": "Until the Differences Dissipate",
-          "duration": 105.743
+          "duration": 118.034
         }
       ],
       "createdAt": "2026-07-16T03:47:49.324Z"
@@ -7878,27 +7878,27 @@
         {
           "number": 1,
           "title": "Monday: Paste a Link",
-          "duration": 41.935
+          "duration": 68.273
         },
         {
           "number": 2,
           "title": "Tuesday: Bugs That Come With a Movie",
-          "duration": 43.839
+          "duration": 62.958
         },
         {
           "number": 3,
           "title": "You Fix It. It Checks.",
-          "duration": 74.582
+          "duration": 86.396
         },
         {
           "number": 4,
           "title": "Thursday: It Reads Your Pull Requests",
-          "duration": 67.662
+          "duration": 93.576
         },
         {
           "number": 5,
           "title": "A Month Later",
-          "duration": 61.301
+          "duration": 84.306
         }
       ],
       "createdAt": "2026-07-15T21:27:26.012Z"

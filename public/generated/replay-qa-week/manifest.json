@@ -5,6 +5,45 @@
   "subtitle": "What it means for you, from Monday to ship day",
   "animal": "animal.webp",
   "accent": "#34d399",
+  "renewed": {
+    "on": "2026-12-25",
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +53,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        5.05,
-        9.509,
-        17.438,
-        21.269,
-        27.33,
-        30.023,
-        33.158,
-        37.442
+        8.921,
+        15.318,
+        24.192,
+        30.558,
+        42.616,
+        47.406,
+        52.658,
+        59.269
       ],
-      "duration": 41.935
+      "duration": 68.273
     },
     {
       "number": 2,
@@ -33,17 +72,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        5.224,
-        9.485,
-        13.897,
-        17.891,
-        21.084,
-        25.832,
-        30.081,
-        35.654,
-        39.892
+        7.206,
+        14.284,
+        20.325,
+        25.488,
+        30.741,
+        36.795,
+        42.772,
+        49.19,
+        55.785
       ],
-      "duration": 43.839
+      "duration": 62.958
     },
     {
       "number": 3,
@@ -53,17 +92,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        6.641,
-        13.154,
-        19.958,
-        28.108,
-        35.875,
-        41.761,
-        50.77,
-        62.113,
-        70.182
+        7.91,
+        14.121,
+        22.248,
+        31.477,
+        37.825,
+        44.736,
+        55.11,
+        67.575,
+        77.558
       ],
-      "duration": 74.582
+      "duration": 86.396
     },
     {
       "number": 4,
@@ -73,17 +112,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.767,
-        15.441,
-        20.364,
-        27.84,
-        34.969,
-        43.572,
-        51.478,
-        58.745,
-        66.164
+        9.997,
+        18.807,
+        29.215,
+        38.81,
+        47.299,
+        62.575,
+        73.235,
+        80.295,
+        89.9
       ],
-      "duration": 67.662
+      "duration": 93.576
     },
     {
       "number": 5,
@@ -93,17 +132,17 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        5.364,
-        15.267,
-        23.836,
-        29.675,
-        34.041,
-        42.203,
-        47.114,
-        55.775,
-        58.561
+        7.063,
+        18.035,
+        30.833,
+        37.482,
+        47.072,
+        58.108,
+        64.821,
+        75.125,
+        78.815
       ],
-      "duration": 61.301
+      "duration": 84.306
     }
   ]
 }

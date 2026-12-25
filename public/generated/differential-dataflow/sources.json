@@ -1,0 +1,813 @@
+{
+ "version": 1,
+ "slug": "differential-dataflow",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Ledger of Changes",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "One way to track it is to keep a full copy of the collection at every moment. Three rounds, three whole tables, and each one stores some rows of the one before all over again.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "cursors.rs, round schedule",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/examples/cursors.rs",
+       "lines": "11",
+       "quote": "delete one existing edge added at the previous round"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The arrange operator receives update triples of data, time and diff, which are the ledger entries the line describes.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "arrange module docs",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/mod.rs",
+       "lines": "11",
+       "quote": "receives update triples"
+      },
+      {
+       "label": "README, the records and delta field",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "84",
+       "quote": "each record is coming into existence"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A diff of positive one adds one copy of the record. Negative one removes one copy. Other numbers add or remove that many copies.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "mdbook chapter 3.3, update(item, diff)",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "mdbook/src/chapter_3/chapter_3_3.md",
+       "lines": "7",
+       "quote": "positive or negative and of arbitrary magnitude"
+      },
+      {
+       "label": "collection.rs, the diff type",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/collection.rs",
+       "lines": "351",
+       "quote": "representing changes to the occurrence count of each record"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The collection is a multiset, and each edge's multiplicity is the sum of its diffs.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "mdbook chapter 1.1, input as a multiset",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "mdbook/src/chapter_1/chapter_1_1.md",
+       "lines": "5",
+       "quote": "let's think of an input collection as a multiset"
+      },
+      {
+       "label": "cursors.rs, summing the diffs",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/examples/cursors.rs",
+       "lines": "109",
+       "quote": "Sum up all diffs to get the number of occurrences of"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Accumulating the updates so far gives the collection's state at any time, which is the running sum of the diffs.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shared Arrangements, Incremental Updates",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "their output updates continually reflects their accumulated input updates"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "And history runs backwards, too. Nothing was overwritten, only appended, so sum a little less of the tape — until compaction blurs old times.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "trace/mod.rs, logical compaction",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/trace/mod.rs",
+       "lines": "112",
+       "quote": "allows the trace to forget historical distinctions between update"
+      },
+      {
+       "label": "Shared Arrangements, trace readers",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "Trace readers advance the frontier of their trace handle when they no longer require certain historical distinctions"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The edge from one to two: born at time one, retracted at time two. Once compaction puts both at one time, plus one and minus one cancel, and consolidation can drop the pair.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "consolidation.rs, same data and time",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/consolidation.rs",
+       "lines": "95",
+       "quote": "identical first two elements by accumulating the third elements of the triples"
+      },
+      {
+       "label": "trace/mod.rs, compaction unblocks merging",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/trace/mod.rs",
+       "lines": "115",
+       "quote": "unblocks merging of otherwise equivalent updates"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Differential dataflow keeps the changes to a collection, so the collection is the running sum of its changes.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shared Arrangements, Incremental Updates",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "Differential dataflow operators are designed to provide incremental view maintenance"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Shipping the Difference",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The README gives the out-degree distribution of a directed graph as a differential query: map, count, map, count.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, degree example",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "10",
+       "quote": "the out-degree distribution of a directed graph"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The query extracts each edge's source, counts per source, maps to the degree, and counts nodes per degree.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, degree example code",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "14",
+       "quote": "extract source"
+      },
+      {
+       "label": "README, what the distribution counts",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "10",
+       "quote": "the number of nodes with that many outgoing edges"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The new edge changes two counts in the distribution: nodes of degree one fall from two to one, and nodes of degree two rise from two to three.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README, only acts where changes occur",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "only acts where changes in collections occur"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Operators pass the change to the next operator as differences, reporting changes to each output collection.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, changes to each output",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "reporting the corresponding changes to each of its output collections"
+      },
+      {
+       "label": "README, delta field",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "84",
+       "quote": "each record is coming into existence"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Mapping the difference ((B,D), +1) through the source projection keeps only the source, leaving (B, +1), since the map is |(src, _dst)| src.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README, the map step",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "14",
+       "quote": "edges.map(|(src, _dst)| src)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "When a key's count changes, the count operator emits a retraction of the old count and an assertion of the new one.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "count.rs, the retraction",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/count.rs",
+       "lines": "117",
+       "quote": "R2::from(-1i8)"
+      },
+      {
+       "label": "README, two record differences per change",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "111",
+       "quote": "each change requires two record differences"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "An operator's output is a collection, so its changes are differences too; here one update in gives two differences out.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, changes to each output",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "reporting the corresponding changes to each of its output collections"
+      },
+      {
+       "label": "README, two record differences",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "111",
+       "quote": "each change requires two record differences"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Node B's count goes from one to two, so degree one loses node B and degree two gains it: in the book's graph, before the edge degree one holds B and C, and after it only C.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README, two record differences per change",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "111",
+       "quote": "each change requires two record differences"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "With one edge changed, only node B's count and the two distribution counts change; the other nodes' counts are untouched, so the work follows the change.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README, only acts where changes occur",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "only acts where changes in collections occur, and does no work elsewhere"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "Differences in, differences out. Every operator speaks changes, so they compose into programs that redo only what a change touches.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "cursor/reduce.rs, per-key replay",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/cursor/reduce.rs",
+       "lines": "47",
+       "quote": "replays them together per key"
+      },
+      {
+       "label": "README, only acts where changes occur",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "only acts where changes in collections occur"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Arrangement",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A join answers an update for key B by reading the other input's trace for B, so it can see what B has matched before.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shared Arrangements, join",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "needs only each input trace in order to respond to updates from the other input"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "So differential dataflow builds an index once, and keeps it. The arrange operator stages the update triples as they arrive, then files them by key into a batch.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shared Arrangements, arrange operator",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "buffers incoming update triples until the input frontier advances"
+      },
+      {
+       "label": "arrangement.rs, stashing on arrival",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/arrangement.rs",
+       "lines": "370",
+       "quote": "As we receive data, we need to (i) stash the data"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "On each frontier advance the arrange operator makes a batch of exactly the updates between the old and new frontier, and batches are immutable.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "arrange module docs, the batch",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/mod.rs",
+       "lines": "14",
+       "quote": "containing exactly those updates whose times are"
+      },
+      {
+       "label": "Shared Arrangements, immutable batches",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "create new immutable indexed batches of updates"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A batch is indexed by key and built from sorted chunks, so its updates come out ordered by key.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "arrange module docs, indexed by key",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/mod.rs",
+       "lines": "16",
+       "quote": "each batch is indexed by this key"
+      },
+      {
+       "label": "batcher, sorted chunks",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/batcher/merge/mod.rs",
+       "lines": "23",
+       "quote": "Creates batches from chunks of sorted, consolidated tuples"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The trace writer asserts that a new batch starts exactly where the previous batch ended.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "writer.rs, insert",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/writer.rs",
+       "lines": "61",
+       "quote": "assert!(&self.upper == span.lower());"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The trace merges batches in geometric layers, which keeps their number logarithmic.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "spine_fueled.rs, geometric layering",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/trace/implementations/spine_fueled.rs",
+       "lines": "85",
+       "quote": "drives the spine's geometric layering"
+      },
+      {
+       "label": "trace/mod.rs, logarithmic batches",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/trace/mod.rs",
+       "lines": "136",
+       "quote": "maintain a logarithmic number of batches of updates"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "An arrangement lets several operators share one indexed trace, so the resources to index a collection are spent only once.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "arrangement.rs, spent only once",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/arrangement.rs",
+       "lines": "10",
+       "quote": "communication, computation, and memory---are spent only once"
+      },
+      {
+       "label": "arrangement.rs, shared",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/arrangement.rs",
+       "lines": "44",
+       "quote": "allows multiple differential operators to share the resources"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Once every handle has advanced, the trace coalesces timestamps that are indistinguishable to its readers.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "mdbook chapter 5.3, set_logical_compaction",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "mdbook/src/chapter_5/chapter_5_3.md",
+       "lines": "93",
+       "quote": "which it will start to do once all handles have advanced"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The trace is indexed to give random access to each key's history, so a new difference is matched against its past without replaying the stream.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shared Arrangements, trace index",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "indexed by its data to provide random access to the history"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Frontier",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A reader must not act on results for a time until the frontier shows the trace is complete for that time.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "arrangement.rs, readers and complete times",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/arrangement.rs",
+       "lines": "15",
+       "quote": "the trace only at times for which it knows the trace is complete"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Advancing an input to time four tells timely dataflow that the input can no longer produce data at earlier times.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "input.rs, advance_to",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "timely/src/dataflow/operators/core/input.rs",
+       "lines": "456",
+       "quote": "that this input can no longer produce data at earlier timestamps"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A time is complete once it is beyond the frontier, and the frontier only advances.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shared Arrangements, frontiers",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "We say a time is beyond a frontier when it is greater than or equal to some element of the frontier"
+      },
+      {
+       "label": "Shared Arrangements, frontiers only advance",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "elements of a frontier should each be beyond the prior frontier"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Reduce holds capabilities for the times it has not finished, and the frontier bounds the work it withholds.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "reduce.rs, withheld work",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/reduce.rs",
+       "lines": "52",
+       "quote": "Frontier bounds withheld work"
+      },
+      {
+       "label": "reduce.rs, held capabilities",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/reduce.rs",
+       "lines": "39",
+       "quote": "the times the operator currently holds capabilities for"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A probe answers one question: has the frontier reached this time yet? The caller steps the worker until the probe says yes. Timely's progress tracking does the rest.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "probe.rs, less_than",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "timely/src/dataflow/operators/core/probe.rs",
+       "lines": "152",
+       "quote": "iff the frontier is strictly less than"
+      },
+      {
+       "label": "input.rs, progress notifications",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "timely/src/dataflow/operators/core/input.rs",
+       "lines": "455",
+       "quote": "This method allows timely dataflow to issue progress notifications"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Updates ahead of the frontier are worked on concurrently, without waiting for the frontier to pass them.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shared Arrangements, concurrent work",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "work concurrently on any updates that are not yet beyond the Timely Dataflow frontier"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A timestamp in a loop is a Product of outer and inner coordinates, and a product is only partially ordered.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "order.rs, Product",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "timely/src/order.rs",
+       "lines": "66",
+       "quote": "partially ordered by the product order"
+      },
+      {
+       "label": "scope.rs, Iterative scope",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "timely/src/dataflow/scope.rs",
+       "lines": "14",
+       "quote": "Scope<'scope, Product<TOuter, TInner>>"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A frontier is an antichain: a set of mutually incomparable times, which can form a staircase.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "frontier.rs, antichain",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "timely/src/progress/frontier.rs",
+       "lines": "9",
+       "quote": "A set of mutually incomparable elements"
+      },
+      {
+       "label": "frontier.rs, incomparable",
+       "repo": "TimelyDataflow/timely-dataflow@7e81cdeeb1588f15707e9b210b3c32c4c4fabcc1",
+       "path": "timely/src/progress/frontier.rs",
+       "lines": "11",
+       "quote": "each of which is incomparable to the others"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The frontier tells operators which times are complete, and implementations commit only completed data.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "arrangement.rs, commit only completed data",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/arrange/arrangement.rs",
+       "lines": "18",
+       "quote": "commit only completed data to the trace"
+      },
+      {
+       "label": "Shared Arrangements, frontier guarantee",
+       "url": "https://arxiv.org/abs/1812.02639",
+       "quote": "A system should guarantee that all future timestamps received at an operator input are beyond the frontier"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Until the Differences Dissipate",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The README writes reachability with iterate, a loop that feeds the reached set back into the query, so the answer is needed to compute the answer.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README, reachability fragment",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "24",
+       "quote": "roots.iterate(|scope, reach|"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "iterate runs the loop in a nested scope, where the reached set is semijoined with the edges, mapped to destinations, concatenated with itself and made distinct.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "iterate.rs, nested subcomputation",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/iterate.rs",
+       "lines": "8",
+       "quote": "iterative timely dataflow subcomputation, in which differences circulate until they dissipate"
+      },
+      {
+       "label": "README, semijoin step",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "26",
+       "quote": ".semijoin(reach)"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Lap one follows the root's three edges, to a, b and c, so it finds three new nodes, each with a plus one.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "iterate.rs, circulating differences",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/iterate.rs",
+       "lines": "8",
+       "quote": "in which differences circulate until they dissipate"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Lap two finds more than lap one: four new nodes, up from three. Then the laps shrink: two new nodes. The differences are dissipating.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "iterate.rs, differences dissipate",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/iterate.rs",
+       "lines": "8",
+       "quote": "in which differences circulate until they dissipate"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Then a lap finds nothing at all. Zero differences means nothing changed, and that means fixed point. Nobody stops the loop. It runs out of changes.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "iterate.rs, fixed point",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/iterate.rs",
+       "lines": "9",
+       "quote": "indicating that the computation has reached fixed point"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The added edge from e to u reaches u in one lap, and u's edge to v reaches v in the next; then no differences remain and the loop is quiet again.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "iterate.rs, differences dissipate",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "differential-dataflow/src/operators/iterate.rs",
+       "lines": "8",
+       "quote": "in which differences circulate until they dissipate"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The book's graph has twelve nodes, all reachable after the change; the batch rerun would reach all twelve, while differential touches only u and v, because it acts only where changes occur.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "README, only acts where changes occur",
+       "repo": "TimelyDataflow/differential-dataflow@f9ccd506f45f0802bebee17c806bcbba19c221d5",
+       "path": "README.md",
+       "lines": "33",
+       "quote": "only acts where changes in collections occur"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,43 +1,43 @@
-// Shipping the Difference
-//
-// Grounding: README.md — the out-degree distribution example, verbatim:
-//   edges.map(|(src, _dst)| src).count().map(|(_src, deg)| deg).count()
-// and its pitch: differential dataflow "only acts where changes in collections
-// occur, and does no work elsewhere". examples/degrees.rs runs the same query
-// with count_total (operators/count.rs, CountTotal).
-//
-// Centerpiece: a LIVE HISTOGRAM PAIR fed by the real four-operator rail. One
-// new edge enters as a single (data, time, diff); the count answers with a
-// retraction AND an assertion — one update in, two out, then four — while the
-// bars tick exactly in step. The batch strawman re-reads everything first, so
-// the contrast is visible, not asserted.
+// Differential Dataflow, chapter 2: one glowing rail of four operator gates (the README's out-degree query). One new
+// edge rides it as a single difference, the count answers with two, and only two distribution bars move.
+import type { ReactNode } from 'react';
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { ChannelRef, SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
+  Arrow,
+  CastDefs,
+  Chip,
+  CHIP_FIELDS,
+  CHIP_INK,
+  Glow,
+  INK,
+  Label,
+  MAGENTA,
+  MAGENTA_LIT,
+  MINUS_LIT,
+  Node,
+  PLUS_LIT,
+  SOFT,
+  Tag,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  stag,
+  ui,
+  vis,
+} from './cast';
+import recording from './chapter-2.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
-const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'differential-dataflow-2';
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-
-// ---------------------------------------------------------------------------
-// The graph (module scope, deterministic). Base edges, then B→D arrives.
-// ---------------------------------------------------------------------------
-
+// ── the README example graph ──
 const IDS = ['A', 'B', 'C', 'D', 'E'] as const;
 type Id = (typeof IDS)[number];
-
-const BASE_EDGES: Array<[Id, Id]> = [
+const BASE_EDGES: [Id, Id][] = [
   ['A', 'B'],
   ['A', 'C'],
   ['B', 'C'],
@@ -45,486 +45,657 @@ const BASE_EDGES: Array<[Id, Id]> = [
   ['D', 'A'],
   ['D', 'B'],
 ];
-const NEW_EDGE: [Id, Id] = ['B', 'D'];
-
-function outDegrees(withNew: boolean): Record<Id, number> {
-  const d: Record<Id, number> = { A: 0, B: 0, C: 0, D: 0, E: 0 };
-  for (const [src] of BASE_EDGES) d[src] += 1;
-  if (withNew) d[NEW_EDGE[0]] += 1;
-  return d;
-}
-const DEG0 = outDegrees(false); // A2 B1 C1 D2 E0
-const DEG1 = outDegrees(true); // A2 B2 C1 D2 E0
-
-function distribution(deg: Record<Id, number>): number[] {
-  const dist = [0, 0, 0, 0];
-  for (const id of IDS) dist[deg[id]] += 1;
-  return dist;
-}
-const DIST0 = distribution(DEG0); // deg0:1 deg1:2 deg2:2 deg3:0
-const DIST1 = distribution(DEG1); // deg0:1 deg1:1 deg2:3 deg3:0
-
-// ---------------------------------------------------------------------------
-// Layout. Rail across the top, graph bottom-left, two histograms right.
-// ---------------------------------------------------------------------------
-
-const RAIL_Y = 222;
-// Five equal boxes, centred on the stage, so the rail reads as one row.
-const STOPS = [
-  { key: 'src', x: 200, w: 172, label: 'edges', sub: 'Collection' },
-  { key: 'map1', x: 420, w: 172, label: 'map', sub: '|(src, _dst)| src' },
-  { key: 'cnt1', x: 640, w: 172, label: 'count', sub: 'per node' },
-  { key: 'map2', x: 860, w: 172, label: 'map', sub: '|(_src, deg)| deg' },
-  { key: 'cnt2', x: 1080, w: 172, label: 'count', sub: 'per degree' },
-] as const;
-const STOP_H = 54;
-const stopX = (i: number) => STOPS[i].x;
-
-const CODE = 'edges.map(|(src, _dst)| src).count().map(|(_src, deg)| deg).count()';
-
-// graph, pentagon (kept clear of the caption band at the bottom)
-const GC = { x: 226, y: 440 };
-const GR = 88;
-const NODE_POS: Record<Id, { x: number; y: number }> = Object.fromEntries(
+const DEG0: Record<Id, number> = { A: 2, B: 1, C: 1, D: 2, E: 0 };
+const GC = { x: 250, y: 400 };
+const GR = 112;
+const NR = 38;
+const POS: Record<Id, { x: number; y: number }> = Object.fromEntries(
   IDS.map((id, i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
     return [id, { x: GC.x + GR * Math.cos(a), y: GC.y + GR * Math.sin(a) }];
   }),
 ) as Record<Id, { x: number; y: number }>;
+const bendOf = (a: Id, b: Id) => ((a === 'D' && b === 'B') || (a === 'B' && b === 'D') ? 16 : 0);
+const mid = (a: Id, b: Id) => {
+  const pa = POS[a];
+  const pb = POS[b];
+  const dx = pb.x - pa.x;
+  const dy = pb.y - pa.y;
+  const l = Math.hypot(dx, dy);
+  const bd = bendOf(a, b);
+  return { x: (pa.x + pb.x) / 2 + (-dy / l) * bd * 0.5, y: (pa.y + pb.y) / 2 + (dx / l) * bd * 0.5 };
+};
 
-// degree bars (one per node)
-const DEGB = { x0: 494, y: 556, w: 38, gap: 20, unit: 40 };
-const degBarX = (i: number) => DEGB.x0 + i * (DEGB.w + DEGB.gap) + DEGB.w / 2;
+// ── the rail ──
+const RAIL_Y = 150;
+const RAIL_X0 = 70;
+const RAIL_X1 = 1210;
+const GATE_X = [260, 520, 780, 1040];
+const GATE_W = 176;
+const GATE_H = 100;
+const GATES: [string, string][] = [
+  ['map', 'source'],
+  ['count', 'per node'],
+  ['map', 'degree'],
+  ['count', 'per degree'],
+];
+const CODE = 'edges.map(|(src, _dst)| src).count().map(|(_src, deg)| deg).count()';
 
-// distribution bars (one per degree 0..3)
-const DISTB = { x0: 884, y: 556, w: 44, gap: 26, unit: 40 };
-const distBarX = (d: number) => DISTB.x0 + d * (DISTB.w + DISTB.gap) + DISTB.w / 2;
+// ── the distribution bars ──
+const BAR_X = [945, 1105];
+const FLOOR = 500;
+const UNIT = 62;
+const SPOT = { x: 630, y: 400 };
 
-// One gentle push that still frames the whole rail, graph and both racks.
-const CAM_FOCUS: CameraState = { x: 630, y: 370, k: 1.12 };
-
-// ---------------------------------------------------------------------------
-// Timeline (~80s, nine beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  voice.captions(tl);
+  const D = voice.duration;
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
-  const railU = tl.channel('railU', 0);
-  const codeU = tl.channel('codeU', 0);
-  const graphU = tl.channel('graphU', 0);
-  const loadU = tl.channel('loadU', 0); // initial batch: edges stream + bars fill
-  const newEdgeU = tl.channel('newEdgeU', 0); // B→D pops into the graph
-  const sweepU = tl.channel('sweepU', 0); // batch strawman: re-read flash
-  const timer1U = tl.channel('timer1U', 0); // "6 of 6 edges re-read"
+  // line 0–1: the rail and its operators
+  const rail = tl.channel('rail', 0);
+  tl.tween(rail, 1, { at: 0, dur: 1.3, ease: ease.move });
+  const opsTag = vis(tl, 'opsTag', voice.on(0, 'dataflow') - 0.05, voice.at(1), 0.5, 0.4);
+  const title = vis(tl, 'title', voice.on(0, 'out-degree') - 0.05, voice.at(2), 0.5, 0.5);
+  const readme = vis(tl, 'readme', voice.on(0, 'project') - 0.05, voice.at(2), 0.5, 0.5);
+  const gateName = [voice.on(1, 'Extract'), voice.on(1, 'count'), voice.on(1, 'per') + 0.3, voice.on(1, 'count#2')].map((at, i) =>
+    vis(tl, `gname${i}`, at - 0.05, undefined, 0.45),
+  );
+  const code = vis(tl, 'code', voice.on(1, 'Extract') + 0.3, voice.at(2), 0.6, 0.5);
 
-  const h1 = tl.channel('h1', 0); // delta: edges → map
-  const h2 = tl.channel('h2', 0); // map → count (as (B, +1))
-  const cnt1Glow = tl.channel('cnt1Glow', 0);
-  const degSwap = tl.channel('degSwap', 0); // B bar 1 → 2 (stepped by flash)
-  const h3 = tl.channel('h3', 0); // two diffs: count → map
-  const h4 = tl.channel('h4', 0); // two diffs: map → count
-  const cnt2Glow = tl.channel('cnt2Glow', 0);
-  const cnt2Lit = tl.channel('cnt2Lit', 0); // second count's box lights up as its beat opens
-  const distSwap = tl.channel('distSwap', 0); // distribution 0 → 1
-  const timer2U = tl.channel('timer2U', 0); // "1 key touched"
+  // line 2: load six edges, run once
+  const graphIn = tl.channel('graphIn', 0);
+  tl.tween(graphIn, 1, { at: voice.at(2) - 0.1, dur: 0.6, ease: ease.enter });
+  const edgesIn = tl.channel('edgesIn', 0);
+  tl.tween(edgesIn, 1, { at: voice.on(2, 'six') - 0.05, dur: 0.9, ease: ease.linear });
+  const load = tl.channel('load', 0);
+  tl.tween(load, 1, { at: voice.on(2, 'edges') + 0.2, dur: 3.2, ease: ease.linear });
+  const loadLbl = vis(tl, 'loadLbl', voice.on(2, 'Load') - 0.05, voice.on(2, 'distribution') - 0.3, 0.5, 0.4);
+  const degIn = tl.channel('degIn', 0);
+  tl.tween(degIn, 1, { at: voice.on(2, 'Degrees') - 0.05, dur: 0.9, ease: ease.linear });
+  const degOut = vis(tl, 'degOut', voice.on(5, 'ships'), undefined, 0.6);
+  const degLbl = vis(tl, 'degLbl', voice.on(2, 'Degrees') - 0.05, voice.at(3), 0.5, 0.4);
+  const bar1 = tl.channel('bar1', 0);
+  const bar2 = tl.channel('bar2', 0);
+  tl.tween(bar1, 2, { at: voice.on(2, 'distribution') - 0.05, dur: 0.9, ease: ease.move });
+  tl.tween(bar2, 2, { at: voice.on(2, 'distribution') + 0.15, dur: 0.9, ease: ease.move });
+  const distLbl = vis(tl, 'distLbl', voice.on(2, 'distribution') - 0.05, undefined, 0.5);
+  const distHead = vis(tl, 'distHead', voice.on(2, 'distribution') - 0.05, voice.at(3), 0.5, 0.5);
+  tl.tween(distHead, 1, { at: voice.on(9, 'final') - 0.1, dur: 0.5, ease: ease.enter });
+  const timesTag = vis(tl, 'timesTag', voice.on(2, 'Load'), voice.at(10), 0.5, 0.5);
 
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
+  // line 3: one new edge, B → D
+  const newEdge = tl.channel('newEdge', 0);
+  tl.tween(newEdge, 1, { at: voice.on(3, 'B') - 0.05, dur: 1.0, ease: ease.draw });
+  const oneEdge = vis(tl, 'oneEdge', voice.on(3, 'Just') - 0.05, voice.at(4), 0.45, 0.4);
 
-  // — beat 1 · the query as a dataflow —
-  tl.caption({
-    at: 0.5,
-    dur: 6.6,
-    text: 'A differential query is a dataflow of operators. This one is real — straight from the project documentation: the out-degree distribution of a graph.',
-  });
-  tl.tween(railU, 1, { at: 0.7, dur: 1.8, ease: ease.draw });
-  tl.tween(codeU, 1, { at: 2.6, dur: 0.7, ease: ease.enter });
-  tl.caption({
-    at: 7.6,
-    dur: 5.4,
-    text: 'Extract the source of each edge, count occurrences per node, then count how many nodes share each count.',
-  });
+  // line 4: the batch instinct
+  const ghost = tl.channel('ghost', 0);
+  tl.tween(ghost, 1, { at: voice.on(4, 'run') - 0.05, dur: 3.2, ease: ease.linear });
+  const ghostOn = vis(tl, 'ghostOn', voice.on(4, 'run') - 0.05, voice.on(5, 'ships'), 0.4, 0.6);
+  const edgeFlash = tl.channel('edgeFlash', 0);
+  tl.tween(edgeFlash, 1, { at: voice.on(4, 'every') - 0.05, dur: 1.2, ease: ease.linear });
+  const countFlash = tl.channel('countFlash', 0);
+  tl.tween(countFlash, 1, { at: voice.on(4, 'every#2') - 0.05, dur: 1.2, ease: ease.linear });
+  const stamp = vis(tl, 'stamp', voice.on(4, 'every') - 0.05, voice.on(5, 'ships'), 0.4, 0.5);
+  const twoRows = vis(tl, 'twoRows', voice.on(4, 'two') - 0.05, voice.on(5, 'ships'), 0.45, 0.5);
 
-  // — beat 2 · initial load —
-  tl.caption({
-    at: 13.6,
-    dur: 6.0,
-    text: 'Load six edges and the whole thing runs once. Degrees per node on the left, the distribution of degrees on the right.',
-  });
-  tl.tween(graphU, 1, { at: 13.8, dur: 1.2, ease: ease.draw });
-  tl.tween(loadU, 1, { at: 15.2, dur: 3.6, ease: ease.linear });
-
-  // — beat 3 · one edge arrives; the batch instinct —
-  tl.caption({
-    at: 20.4,
-    dur: 5.2,
-    text: 'Then one new edge appears, from node B to node D. Just the one.',
-  });
-  tl.tween(newEdgeU, 1, { at: 21.4, dur: 0.6, ease: ease.pop });
-  tl.caption({
-    at: 26.2,
-    dur: 6.2,
-    text: 'The batch instinct is to run the query again: every edge re-read, every count rebuilt, to change two numbers.',
-  });
-  tl.tween(sweepU, 1, { at: 27.0, dur: 2.8, ease: ease.linear });
-  tl.tween(timer1U, 1, { at: 30.0, dur: 0.5, ease: ease.pop });
-
-  // — beat 4 · the differential answer: one delta —
-  tl.caption({
-    at: 33.2,
-    dur: 5.8,
-    text: 'Differential dataflow ships something smaller: the change itself. The new edge enters the rail as one difference — this edge, this time, plus one.',
-  });
-  tl.tween(timer1U, 0, { at: 33.4, dur: 0.5, ease: ease.enter });
-  tl.tween(h1, 1, { at: 35.6, dur: 1.5, ease: ease.linear });
-
-  // — beat 5 · map —
-  tl.caption({
-    at: 39.6,
-    dur: 4.4,
-    text: 'The map keeps only the source. The difference is now: node B, plus one.',
-  });
-  tl.tween(h2, 1, { at: 40.6, dur: 1.5, ease: ease.linear });
-
-  // — beat 6 · the count: retract and assert —
-  tl.caption({
-    at: 44.6,
-    dur: 7.2,
-    text: 'Now the count — and here is the move that makes everything work. Node B held degree one; it now holds degree two. So the count ships two differences: retract the old answer, assert the new one.',
-  });
-  tl.tween(cam, CAM_FOCUS, { at: 44.8, dur: 1.3, ease: ease.move });
-  tl.tween(cnt1Glow, 1, { at: 45.6, dur: 0.3, ease: ease.enter });
-  tl.tween(cnt1Glow, 0, { at: 46.4, dur: 0.6, ease: ease.enter });
-  tl.set(degSwap, 1, 46.6);
-  tl.tween(h3, 1, { at: 48.4, dur: 1.6, ease: ease.linear });
-  tl.caption({
-    at: 52.4,
-    dur: 4.6,
-    text: 'One update went in. Two came out. The output of an operator is a collection too — so its changes are differences as well.',
+  // line 5: the change itself
+  const chipIn = tl.channel('chipIn', 0);
+  tl.tween(chipIn, 1, { at: voice.on(5, 'change') - 0.05, dur: 1.1, ease: ease.move });
+  const beadOn = vis(tl, 'beadOn', voice.on(5, 'enters') - 0.05, undefined, 0.4);
+  const bx = tl.channel('bx', RAIL_X0 + 20);
+  tl.tween(bx, GATE_X[0], { at: voice.on(6, 'map') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(bx, (GATE_X[0] + GATE_X[1]) / 2 - 20, { at: voice.on(6, 'source') - 0.2, dur: 0.7, ease: ease.move });
+  tl.tween(bx, GATE_X[1], { at: voice.on(7, 'count') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(bx, (GATE_X[1] + GATE_X[2]) / 2, { at: voice.on(7, 'two#2') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(bx, GATE_X[2], { at: voice.on(9, 'ride') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(bx, GATE_X[3], { at: voice.on(9, 'count') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(bx, RAIL_X1 - 30, { at: voice.on(9, 'restates'), dur: 0.8, ease: ease.move });
+  const fieldLit = [voice.on(5, 'this'), voice.on(5, 'this#2'), voice.on(5, 'plus')].map((at, i) => {
+    const ch = tl.channel(`field${i}`, 0);
+    tl.tween(ch, 1, { at: at - 0.05, dur: 0.4, ease: ease.enter });
+    tl.tween(ch, 0, { at: voice.end(5) + 0.4, dur: 0.5, ease: ease.move });
+    return ch;
   });
 
-  // — beat 7 · the second count —
-  tl.caption({
-    at: 57.6,
-    dur: 6.8,
-    text: 'Those two differences ride on. The final count restates only the rows they touch: one fewer node with degree one, one more with degree two. The distribution is current.',
-  });
-  tl.tween(cnt2Lit, 1, { at: 57.8, dur: 1.3, ease: ease.enter });
-  tl.tween(h4, 1, { at: 58.8, dur: 1.6, ease: ease.linear });
-  tl.tween(cnt2Glow, 1, { at: 60.2, dur: 0.3, ease: ease.enter });
-  tl.tween(cnt2Glow, 0, { at: 61.0, dur: 0.6, ease: ease.enter });
-  tl.set(distSwap, 1, 61.2);
+  // line 6: the map keeps only the source
+  const morph1 = tl.channel('morph1', 0);
+  tl.tween(morph1, 1, { at: voice.on(6, 'keeps'), dur: 0.9, ease: ease.move });
+  const nodeLit = vis(tl, 'nodeLit', voice.on(6, 'node') - 0.05, voice.end(6) + 0.3, 0.4, 0.5);
 
-  // — beat 8 · the payoff —
-  tl.caption({
-    at: 65.2,
-    dur: 6.4,
-    text: 'Nodes A, C, D, and E slept through all of it. The work was proportional to the change — one edge — not to the size of the graph.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 65.4, dur: 1.4, ease: ease.move });
-  tl.tween(timer2U, 1, { at: 67.0, dur: 0.5, ease: ease.pop });
+  // line 7: the count retracts and asserts
+  const memIn = vis(tl, 'memIn', voice.on(7, 'Node') - 0.05, voice.at(8) - 0.3, 0.5, 0.4);
+  const memFlip = tl.channel('memFlip', 0);
+  tl.tween(memFlip, 1, { at: voice.on(7, 'now#2') - 0.05, dur: 0.6, ease: ease.move });
+  const split = tl.channel('split', 0);
+  tl.tween(split, 1, { at: voice.on(7, 'two#2') - 0.05, dur: 1.0, ease: ease.move });
+  const retract = vis(tl, 'retract', voice.on(7, 'retract') - 0.05, voice.at(8) - 0.3, 0.45, 0.35);
+  const assert = vis(tl, 'assert', voice.on(7, 'assert') - 0.05, voice.at(8) - 0.3, 0.45, 0.35);
 
-  // — beat 9 · close —
-  tl.caption({
-    at: 72.4,
-    dur: 6.6,
-    text: 'Differences in, differences out. Because every operator speaks the same language of changes, they compose into whole programs that never recompute.',
+  // line 8: one in, two out
+  const oneIn = vis(tl, 'oneIn', voice.on(8, 'One') - 0.05, voice.at(9), 0.45, 0.4);
+  const twoOut = vis(tl, 'twoOut', voice.on(8, 'Two') - 0.05, voice.at(9), 0.45, 0.4);
+  const collToo = vis(tl, 'collToo', voice.on(8, 'output') - 0.05, voice.at(9) + 0.2, 0.5, 0.4);
+  const outline = vis(tl, 'outline', voice.on(8, 'differences') - 0.1, voice.at(9) + 0.2, 0.5, 0.4);
+
+  // line 9: ride on, restate two rows
+  const morph2 = tl.channel('morph2', 0);
+  tl.tween(morph2, 1, { at: voice.on(9, 'ride') + 0.25, dur: 0.8, ease: ease.move });
+  const toBar1 = tl.channel('toBar1', 0);
+  tl.tween(toBar1, 1, { at: voice.on(9, 'one') - 0.5, dur: 0.6, ease: ease.move });
+  const toBar2 = tl.channel('toBar2', 0);
+  tl.tween(toBar2, 1, { at: voice.on(9, 'one#2') - 0.5, dur: 0.6, ease: ease.move });
+  tl.tween(bar1, 1, { at: voice.on(9, 'one') + 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(bar2, 3, { at: voice.on(9, 'one#2') + 0.05, dur: 0.8, ease: ease.move });
+  const chg1 = vis(tl, 'chg1', voice.on(9, 'one') + 0.05, undefined, 0.5);
+  const chg2 = vis(tl, 'chg2', voice.on(9, 'one#2') + 0.05, undefined, 0.5);
+  const current = vis(tl, 'current', voice.on(9, 'current') - 0.05, undefined, 0.5);
+
+  // line 10: the others slept
+  const sleep = ['A', 'C', 'D', 'E'].map((id) => {
+    const ch = tl.channel(`sleep${id}`, 0);
+    tl.tween(ch, 1, { at: voice.on(10, id) - 0.05, dur: 0.5, ease: ease.move });
+    return ch;
   });
-  tl.tween(dimU, 1, { at: 72.6, dur: 1.0, ease: ease.move });
-  tl.tween(closeU, 1, { at: 73.4, dur: 0.8, ease: ease.enter });
-  tl.hold(79.2, 1.0);
+  const asleep = vis(tl, 'asleep', voice.on(10, 'slept') - 0.05, undefined, 0.5);
+  const work = vis(tl, 'work', voice.on(10, 'proportional') - 0.1, voice.at(11) + 0.4, 0.5, 0.5);
+  const graphNum = vis(tl, 'graphNum', voice.on(10, 'size') - 0.1, voice.at(11) + 0.4, 0.5, 0.5);
+  const exGraph = vis(tl, 'exGraph', voice.on(10, 'Nodes'), undefined, 0.5);
+
+  // line 11: differences in, differences out, compose
+  const flow = tl.channel('flow', 0);
+  tl.tween(flow, 1, { at: voice.at(11), dur: D - voice.at(11), ease: ease.linear });
+  const diffIn = vis(tl, 'diffIn', voice.on(11, 'Differences') - 0.05, undefined, 0.45);
+  const diffOut = vis(tl, 'diffOut', voice.on(11, 'differences#2') - 0.05, undefined, 0.45);
+  const compose = tl.channel('compose', 0);
+  tl.tween(compose, 1, { at: voice.on(11, 'compose') - 0.05, dur: 1.2, ease: ease.move });
+  const redo = vis(tl, 'redo', voice.on(11, 'redo') - 0.1, undefined, 0.6);
 
   return {
     tl,
-    cam,
-    railU,
-    codeU,
-    graphU,
-    loadU,
-    newEdgeU,
-    sweepU,
-    timer1U,
-    h1,
-    h2,
-    cnt1Glow,
-    degSwap,
-    h3,
-    h4,
-    cnt2Glow,
-    cnt2Lit,
-    distSwap,
-    timer2U,
-    dimU,
-    closeU,
+    life,
+    rail,
+    opsTag,
+    title,
+    readme,
+    gateName,
+    code,
+    graphIn,
+    edgesIn,
+    load,
+    loadLbl,
+    degIn,
+    degOut,
+    degLbl,
+    bar1,
+    bar2,
+    distLbl,
+    distHead,
+    timesTag,
+    newEdge,
+    oneEdge,
+    ghost,
+    ghostOn,
+    edgeFlash,
+    countFlash,
+    stamp,
+    twoRows,
+    chipIn,
+    beadOn,
+    bx,
+    fieldLit,
+    morph1,
+    nodeLit,
+    memIn,
+    memFlip,
+    split,
+    retract,
+    assert,
+    oneIn,
+    twoOut,
+    collToo,
+    outline,
+    morph2,
+    toBar1,
+    toBar2,
+    chg1,
+    chg2,
+    current,
+    sleep,
+    asleep,
+    work,
+    graphNum,
+    exGraph,
+    flow,
+    diffIn,
+    diffOut,
+    compose,
+    redo,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
-
-function Chip({ x, y, text, tone, op = 1 }: { x: number; y: number; text: string; tone: string; op?: number }) {
-  const w = Math.max(72, text.length * 8.6 + 22);
+/** a glowing bead riding the rail */
+function Bead({ x, y, color, r = 13, opacity = 1 }: { x: number; y: number; color: string; r?: number; opacity?: number }) {
+  if (opacity <= 0.01) return null;
   return (
-    <g opacity={op}>
-      <rect x={x - w / 2} y={y - 15} width={w} height={30} rx={8} fill={colors.PANEL} stroke={tone} strokeWidth={1.5} />
-      <text x={x} y={y + 4.5} textAnchor="middle" fill={tone} fontSize={14} fontFamily={MONO}>
-        {text}
-      </text>
+    <g opacity={clamp01(opacity)}>
+      <circle cx={x} cy={y} r={r * 2.4} fill={color} opacity={0.18} />
+      <circle cx={x} cy={y} r={r} fill={color} />
+      <circle cx={x - r * 0.3} cy={y - r * 0.3} r={r * 0.4} fill="#fff" opacity={0.75} />
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const railU = s.get(scene.railU);
-  const codeU = s.get(scene.codeU);
-  const graphU = s.get(scene.graphU);
-  const loadU = s.get(scene.loadU);
-  const newEdgeU = s.get(scene.newEdgeU);
-  const sweepU = s.get(scene.sweepU);
-  const timer1U = s.get(scene.timer1U);
-  const h1 = s.get(scene.h1);
-  const h2 = s.get(scene.h2);
-  const cnt1Glow = s.get(scene.cnt1Glow);
-  const degSwap = s.get(scene.degSwap);
-  const h3 = s.get(scene.h3);
-  const h4 = s.get(scene.h4);
-  const cnt2Glow = s.get(scene.cnt2Glow);
-  const cnt2Lit = s.get(scene.cnt2Lit);
-  const distSwap = s.get(scene.distSwap);
-  const timer2U = s.get(scene.timer2U);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+  const g = <T,>(c: ChannelRef<T>): T => s.get(c);
+  const S = scene;
+  const life = g(S.life);
+  const rail = g(S.rail);
+  const compose = g(S.compose);
+  const flow = g(S.flow);
 
-  const stageOp = 1 - 0.9 * dimU; // old content fades to 0.1 under the closing panel
-  const deg = degSwap > 0.5 ? DEG1 : DEG0;
-  const dist = distSwap > 0.5 ? DIST1 : DIST0;
+  // rail geometry: compose squeezes the first rail left and a second one joins its end
+  const sq = (x: number) => lerp(x, RAIL_X0 + (x - RAIL_X0) * 0.7, smooth(compose));
+  const railEnd = sq(RAIL_X1);
+  const gateX = GATE_X.map(sq);
+
+  // ── the beads in flight ──
+  const beadsEls: ReactNode[] = [];
+  const gateHeat = [0, 0, 0, 0];
+  const heat = (x: number, w = 1) => {
+    gateX.forEach((gx, i) => {
+      gateHeat[i] = Math.max(gateHeat[i], w * clamp01(1 - Math.abs(x - gx) / 70));
+    });
+  };
+  // lines 0–1: faint sparks show the rail is a pipe
+  const idle = clamp01(1 - g(S.graphIn));
+  if (idle > 0.01 && rail > 0.5) {
+    for (let i = 0; i < 4; i++) {
+      const u = (life * 0.09 + i / 4) % 1;
+      const x = lerp(RAIL_X0 + 10, RAIL_X1 - 10, u);
+      beadsEls.push(<Bead key={`i${i}`} x={x} y={RAIL_Y} r={7} color="#e6edf6" opacity={idle * 0.5 * bump(u) * 1.4} />);
+    }
+  }
+  // line 2: six edges load
+  const load = g(S.load);
+  if (load > 0 && load < 1) {
+    BASE_EDGES.forEach(([a, b], i) => {
+      const u = clamp01(load * 1.6 - i * 0.12);
+      if (u <= 0 || u >= 1) return;
+      const m = mid(a, b);
+      let x: number;
+      let y: number;
+      if (u < 0.25) {
+        const v = smooth(u / 0.25);
+        x = lerp(m.x, RAIL_X0 + 10, v);
+        y = lerp(m.y, RAIL_Y, v);
+      } else {
+        x = lerp(RAIL_X0 + 10, railEnd - 10, (u - 0.25) / 0.75);
+        y = RAIL_Y;
+        heat(x);
+      }
+      beadsEls.push(<Bead key={`l${i}`} x={x} y={y} color={PLUS_LIT} opacity={bump(u) * 1.6} />);
+    });
+  }
+  // line 4: the batch ghost floods the rail again
+  const ghost = g(S.ghost);
+  const ghostOn = g(S.ghostOn);
+  if (ghostOn > 0.01 && ghost > 0) {
+    for (let i = 0; i < 7; i++) {
+      const u = clamp01(ghost * 1.5 - i * 0.07);
+      if (u <= 0 || u >= 1) continue;
+      const x = lerp(RAIL_X0 + 10, railEnd - 10, u);
+      heat(x, 0.6);
+      beadsEls.push(<Bead key={`g${i}`} x={x} y={RAIL_Y} color="#9aa3b2" opacity={ghostOn * bump(u) * 1.5} />);
+    }
+  }
+  // the one difference (later two)
+  const beadOn = g(S.beadOn);
+  const bx = sq(g(S.bx));
+  const split = g(S.split);
+  const toBar1 = g(S.toBar1);
+  const toBar2 = g(S.toBar2);
+  if (beadOn > 0.01) heat(bx);
+  // line 11: steady stream in and out
+  if (flow > 0) {
+    const n = 5;
+    for (let i = 0; i < n; i++) {
+      const u = (flow * 6 + i / n) % 1;
+      const x = lerp(RAIL_X0 + 10, RAIL_X1 - 10, u);
+      const second = x > railEnd;
+      heat(x, 0.8);
+      beadsEls.push(
+        <Bead key={`f${i}`} x={x} y={RAIL_Y} color={i % 3 === 1 ? MINUS_LIT : PLUS_LIT} r={11} opacity={clamp01(flow * 8) * bump(u) * 1.4 * (second ? clamp01(compose * 2) : 1)} />,
+      );
+    }
+  }
+
+  // ── rail ──
+  const railLen = (RAIL_X1 - RAIL_X0) * rail;
+  const dash = (life * 60) % 40;
+  const railEl = (
+    <g>
+      <defs>
+        <linearGradient id={`${UID}-tube`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a4560" />
+          <stop offset="0.45" stopColor="#1d2435" />
+          <stop offset="1" stopColor="#0f131d" />
+        </linearGradient>
+      </defs>
+      <rect x={RAIL_X0} y={RAIL_Y - 16} width={railLen} height={32} rx={16} fill={`url(#${UID}-tube)`} />
+      <rect x={RAIL_X0} y={RAIL_Y - 14} width={railLen} height={28} rx={14} fill="none" stroke={MAGENTA_LIT} strokeWidth={2} opacity={0.35} />
+      <line x1={RAIL_X0 + 10} y1={RAIL_Y} x2={RAIL_X0 + Math.max(10, railLen - 10)} y2={RAIL_Y} stroke={MAGENTA_LIT} strokeWidth={3} strokeDasharray="6 34" strokeDashoffset={-dash} opacity={0.55} />
+      {compose > 0.01 && (
+        <g opacity={clamp01(compose * 1.5)}>
+          <circle cx={railEnd} cy={RAIL_Y} r={10} fill={MAGENTA_LIT} />
+          {[0, 1].map((k) => {
+            const x = lerp(railEnd + 60, railEnd + 110 + k * 150, smooth(compose));
+            return (
+              <g key={k}>
+                <rect x={x - 55} y={RAIL_Y - 40} width={110} height={80} rx={18} fill="#222a3c" stroke={SOFT} strokeWidth={2.5} opacity={0.9} />
+                <circle cx={x - 18} cy={RAIL_Y} r={6} fill={SOFT} />
+                <circle cx={x} cy={RAIL_Y} r={6} fill={SOFT} />
+                <circle cx={x + 18} cy={RAIL_Y} r={6} fill={SOFT} />
+              </g>
+            );
+          })}
+        </g>
+      )}
+    </g>
+  );
+
+  // ── gates ──
+  const gateEls = GATES.map(([a, b], i) => {
+    const u = stag(rail, i, 4, 2);
+    if (u <= 0.01) return null;
+    const nm = g(S.gateName[i]);
+    const x = gateX[i];
+    const h = gateHeat[i];
+    const ghostish = ghostOn * clamp01(1 - Math.abs((ghost * 1.5 - 0.3) * 4 - i) / 1.5) * 0.4;
+    const rim = mix('#5a6478', MAGENTA_LIT, Math.max(h, nm * 0.35));
+    const w = lerp(GATE_W, 140, smooth(compose));
+    return (
+      <g key={i} opacity={u}>
+        <Glow uid={UID} id="gMag" x={x} y={RAIL_Y} r={110} opacity={h * 0.9 + ghostish} />
+        <rect x={x - w / 2 + 3} y={RAIL_Y - GATE_H / 2 + 7} width={w} height={GATE_H} rx={20} fill="#000" opacity={0.35} />
+        <rect x={x - w / 2} y={RAIL_Y - GATE_H / 2} width={w} height={GATE_H} rx={20} fill="#1f2738" stroke={rim} strokeWidth={3 + 2 * h} />
+        <rect x={x - w / 2 + 6} y={RAIL_Y - GATE_H / 2 + 6} width={w - 12} height={GATE_H / 2 - 6} rx={14} fill="#fff" opacity={0.05} />
+        <text x={x} fontSize={22} fontFamily={ui} textAnchor="middle" dominantBaseline="middle" opacity={nm}>
+          <tspan x={x} y={RAIL_Y - 14} fontSize={32} fontWeight={800} fill={INK}>
+            {a}
+          </tspan>
+          <tspan x={x} y={RAIL_Y + 22} fontSize={23} fontWeight={600} fill={SOFT}>
+            {b}
+          </tspan>
+        </text>
+      </g>
+    );
+  });
+
+  // ── the graph ──
+  const graphIn = g(S.graphIn);
+  const edgesIn = g(S.edgesIn);
+  const newEdge = g(S.newEdge);
+  const edgeFlash = g(S.edgeFlash);
+  const countFlash = g(S.countFlash);
+  const nodeLit = g(S.nodeLit);
+  const sleepOf = (id: Id) => {
+    const k = ['A', 'C', 'D', 'E'].indexOf(id);
+    return k < 0 ? 0 : g(S.sleep[k]);
+  };
+  const flashOf = (u: number, i: number, n: number) => bump(clamp01(u * (n + 2) - i) / 1.2) * ghostOn;
+  const memFlip = g(S.memFlip);
+  const degIn = g(S.degIn);
+  const degOut = g(S.degOut);
+  const graphEl =
+    graphIn > 0.01 ? (
+      <g opacity={graphIn}>
+        {BASE_EDGES.map(([a, b], i) => {
+          const p = stag(edgesIn, i, 6, 1.5);
+          const fl = flashOf(edgeFlash, i, 7);
+          const asl = Math.min(sleepOf(a), 1) * 0.6;
+          return (
+            <Arrow
+              key={i}
+              x1={POS[a].x}
+              y1={POS[a].y}
+              x2={POS[b].x}
+              y2={POS[b].y}
+              r1={NR}
+              r2={NR}
+              bend={bendOf(a, b)}
+              p={p}
+              color={mix(mix('#c5ccd8', '#8a93a3', fl), '#4a5263', asl)}
+              width={5}
+            />
+          );
+        })}
+        <Arrow x1={POS.B.x} y1={POS.B.y} x2={POS.D.x} y2={POS.D.y} r1={NR} r2={NR} bend={bendOf('B', 'D')} p={newEdge} color={mix(PLUS_LIT, '#8a93a3', flashOf(edgeFlash, 6, 7))} width={7} />
+        {IDS.map((id, i) => {
+          const p = POS[id];
+          const sl = sleepOf(id);
+          const touched = id === 'B' ? Math.max(nodeLit, memFlip > 0 ? 1 : 0, g(S.chipIn) > 0.5 ? 1 : 0) : 0;
+          const deg = id === 'B' && memFlip >= 0.5 ? 2 : DEG0[id];
+          const du = stag(degIn, i, 5, 1.5);
+          const cf = id !== 'E' ? flashOf(countFlash, i, 5) : 0;
+          // the degree badge, outward from the centre
+          const ang = Math.atan2(p.y - GC.y, p.x - GC.x);
+          void ang;
+          const bxp = p.x + NR * 0.85;
+          const byp = p.y - NR * 0.85;
+          const keep = id === 'B' ? 1 : 1 - degOut;
+          const flip = id === 'B' ? bump(memFlip) : 0;
+          return (
+            <g key={id}>
+              <Node uid={UID} x={p.x} y={p.y} r={NR} text={id} size={36} ring={touched > 0.01 ? MAGENTA_LIT : undefined} ringW={5} asleep={sl} opacity={stag(graphIn, i, 5, 1)} />
+              {deg > 0 && du > 0.01 && keep > 0.01 && (
+                <g opacity={du * keep * (1 - 0.6 * cf)} transform={`translate(${bxp} ${byp}) scale(${1 + 0.35 * flip})`}>
+                  <circle r={18} fill={id === 'B' && memFlip > 0.5 ? MAGENTA : '#2b3446'} stroke={MAGENTA_LIT} strokeWidth={2} />
+                  <text y={1} fontSize={22} fontWeight={800} fontFamily={ui} fill="#fff" textAnchor="middle" dominantBaseline="middle">
+                    {deg}
+                  </text>
+                </g>
+              )}
+            </g>
+          );
+        })}
+      </g>
+    ) : null;
+
+  // ── distribution bars ──
+  const bar1 = g(S.bar1);
+  const bar2 = g(S.bar2);
+  const chg1 = g(S.chg1);
+  const chg2 = g(S.chg2);
+  const distLbl = g(S.distLbl);
+  const barsEl =
+    distLbl > 0.01 ? (
+      <g>
+        <line x1={BAR_X[0] - 90} y1={FLOOR} x2={BAR_X[1] + 90} y2={FLOOR} stroke={SOFT} strokeWidth={3} opacity={0.6 * distLbl} />
+        {[bar1, bar2].map((v, k) => {
+          const x = BAR_X[k];
+          const h = v * UNIT;
+          const cf = flashOf(countFlash, 3 + k, 5);
+          const chg = k === 0 ? chg1 : chg2;
+          const shimmer = 0.5 + 0.5 * Math.sin(life * 1.5 + k * 2);
+          return (
+            <g key={k} opacity={distLbl * (1 - 0.6 * cf)}>
+              {h > 1 && (
+                <>
+                  <rect x={x - 55} y={FLOOR - h} width={110} height={h} rx={8} fill={`url(#${UID}-barMag)`} />
+                  <rect x={x - 55} y={FLOOR - h} width={110} height={10} rx={5} fill={MAGENTA_LIT} />
+                  <rect x={x - 30} y={FLOOR - h + 14} width={9} height={Math.max(0, h - 22)} rx={4} fill="#fff" opacity={0.12 + 0.1 * shimmer} />
+                </>
+              )}
+              <text x={x} fontSize={26} fontFamily={ui} textAnchor="middle" dominantBaseline="middle">
+                <tspan x={x} y={FLOOR - h - 30} fontSize={chg > 0.01 ? 36 : 42} fontWeight={800} fill={chg > 0.5 ? (k === 0 ? MINUS_LIT : PLUS_LIT) : INK}>
+                  {chg > 0.5 ? (k === 0 ? '2 → 1' : '2 → 3') : Math.round(v)}
+                </tspan>
+                <tspan x={x} y={FLOOR + 30} fontSize={26} fontWeight={700} fill={SOFT}>
+                  {`degree ${k + 1}`}
+                </tspan>
+              </text>
+            </g>
+          );
+        })}
+      </g>
+    ) : null;
+
+  // ── the spotlight chips ──
+  const chipIn = g(S.chipIn);
+  const morph1 = g(S.morph1);
+  const morph2 = g(S.morph2);
+  const outline = g(S.outline);
+  const fl = S.fieldLit.map((c) => g(c)) as [number, number, number];
+  const spotEls: ReactNode[] = [];
+  const tether = (key: string, x1: number, y1: number, x2: number, y2: number, color: string, op: number) =>
+    op > 0.01 ? <path key={key} d={`M${x1},${y1 + 14} C${x1},${(y1 + y2) / 2} ${x2},${(y1 + y2) / 2} ${x2},${y2}`} fill="none" stroke={color} strokeWidth={2.5} strokeDasharray="4 7" opacity={0.6 * op} /> : null;
+  if (chipIn > 0.01) {
+    const m = mid('B', 'D');
+    if (split < 0.5) {
+      const x = lerp(m.x, SPOT.x, chipIn);
+      const y = lerp(m.y, SPOT.y, chipIn);
+      const sc = lerp(0.35, 1.15, chipIn);
+      const data = morph1 < 0.5 ? 'B→D' : 'B';
+      const op = clamp01(chipIn * 3) * (1 - smooth((split - 0.3) / 0.2));
+      spotEls.push(tether('t1', bx, RAIL_Y, x, y - 32, PLUS_LIT, beadOn * op));
+      spotEls.push(<Chip key="one" uid={UID} x={x} y={y} s={sc} data={data} time="t3" diff={1} opacity={op} lit={0.5 * Math.max(...fl) + 0.4 * nodeLit} fieldLit={[Math.max(fl[0], nodeLit), fl[1], Math.max(fl[2], nodeLit)]} />);
+      // the dropped half of the edge falls away
+      if (morph1 > 0.01 && morph1 < 1) {
+        spotEls.push(
+          <text key="drop" x={x + (CHIP_FIELDS[0] + 34) * sc} y={y + 2 + morph1 * 90} fontSize={28 * sc} fontWeight={700} fontFamily={mono} fill={CHIP_INK} opacity={1 - morph1} textAnchor="middle" dominantBaseline="middle" style={{ paintOrder: 'stroke' }} stroke="#fff" strokeWidth={6}>
+            →D
+          </text>,
+        );
+      }
+      if (beadOn > 0.01) beadsEls.push(<Bead key="b1" x={bx} y={RAIL_Y} color={PLUS_LIT} opacity={beadOn * op} />);
+    }
+    if (split > 0.01) {
+      const u = smooth(split);
+      const sp = [
+        { d: -1, data: morph2 < 0.5 ? '(B,1)' : '1', y: 360, to: toBar1, bar: 0, color: MINUS_LIT },
+        { d: 1, data: morph2 < 0.5 ? '(B,2)' : '2', y: 440, to: toBar2, bar: 1, color: PLUS_LIT },
+      ];
+      sp.forEach((c, k) => {
+        const x0 = SPOT.x;
+        const y0 = lerp(SPOT.y, c.y, u);
+        const tx = BAR_X[c.bar];
+        const ty = FLOOR - (c.bar === 0 ? 2 : 2) * UNIT - 60;
+        const x = lerp(x0, tx, c.to);
+        const y = lerp(y0, ty, c.to);
+        const sc = lerp(1.05, 0.35, c.to);
+        const op = clamp01(u * 2) * (1 - smooth((c.to - 0.7) / 0.3));
+        if (op <= 0.01) return;
+        const bxx = bx + (k === 0 ? -14 : 14) * u;
+        spotEls.push(tether(`t2${k}`, bxx, RAIL_Y, x, y - 28, c.color, op * (1 - c.to)));
+        spotEls.push(<Chip key={`sp${k}`} uid={UID} x={x} y={y} s={sc} data={c.data} time="t3" diff={c.d} opacity={op} outline={outline > 0.5 ? MAGENTA_LIT : undefined} lit={outline * 0.6} />);
+        beadsEls.push(<Bead key={`bs${k}`} x={bxx} y={RAIL_Y} color={c.color} opacity={op} />);
+      });
+    }
+  }
+
+  // ── count memory under the count gate ──
+  const memIn = g(S.memIn);
+  const memEl =
+    memIn > 0.01 ? (
+      <g opacity={memIn}>
+        <rect x={gateX[1] - 100} y={RAIL_Y + 62} width={200} height={50} rx={12} fill="#1f2738" stroke={MAGENTA_LIT} strokeWidth={2} />
+        <text x={gateX[1]} y={RAIL_Y + 88} fontSize={28} fontWeight={700} fontFamily={ui} fill={INK} textAnchor="middle" dominantBaseline="middle">
+          <tspan>B: degree </tspan>
+          <tspan fill={memFlip > 0.5 ? PLUS_LIT : MINUS_LIT} fontWeight={800}>
+            {memFlip > 0.5 ? '2' : '1'}
+          </tspan>
+        </text>
+      </g>
+    ) : null;
+
+  const stamp = g(S.stamp);
+  const twoRows = g(S.twoRows);
+  const work = g(S.work);
+  const graphNum = g(S.graphNum);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={stageOp}>
-          {/* ---------------- the rail ---------------- */}
-          {railU > 0.01 && (
-            <g>
-              {STOPS.map((st, i) => {
-                const u = win(railU, STOPS.length, i, 1.6);
-                const glow = (i === 2 ? cnt1Glow : i === 4 ? cnt2Glow : 0) * 0.9;
-                return (
-                  <g key={st.key} opacity={u}>
-                    {glow > 0 && (
-                      <rect x={st.x - st.w / 2 - 6} y={RAIL_Y - STOP_H / 2 - 6} width={st.w + 12} height={STOP_H + 12} rx={14} fill={colors.WARM} opacity={0.25 * glow} />
-                    )}
-                    <rect x={st.x - st.w / 2} y={RAIL_Y - STOP_H / 2} width={st.w} height={STOP_H} rx={11} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-                    {i === 4 && cnt2Lit > 0.01 && (
-                      <rect x={st.x - st.w / 2} y={RAIL_Y - STOP_H / 2} width={st.w} height={STOP_H} rx={11} fill="none" stroke={colors.ACCENT} strokeWidth={1.5} opacity={cnt2Lit} />
-                    )}
-                    <text x={st.x} y={RAIL_Y - 3} textAnchor="middle" fill={colors.TEXT} fontSize={16} fontWeight={600}>
-                      {st.label}
-                    </text>
-                    <text x={st.x} y={RAIL_Y + 16} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-                      {st.sub}
-                    </text>
-                  </g>
-                );
-              })}
-              {STOPS.slice(0, -1).map((st, i) => {
-                const u = clamp01(railU * 1.4 - 0.3);
-                const x0 = st.x + st.w / 2;
-                const x1 = STOPS[i + 1].x - STOPS[i + 1].w / 2;
-                return (
-                  <line
-                    key={i}
-                    x1={x0}
-                    y1={RAIL_Y}
-                    x2={x0 + (x1 - x0) * u}
-                    y2={RAIL_Y}
-                    stroke={colors.GRID}
-                    strokeWidth={2}
-                    markerEnd={u > 0.95 ? 'url(#dd2-arrow)' : undefined}
-                  />
-                );
-              })}
-            </g>
-          )}
-          {codeU > 0.01 && (
-            <g opacity={codeU}>
-              <rect x={640 - 330} y={100} width={660} height={34} rx={9} fill={colors.PANEL} stroke={colors.GRID} />
-              <text x={640} y={122} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-                {CODE}
-              </text>
-            </g>
-          )}
-
-          {/* ---------------- the graph ---------------- */}
-          {graphU > 0.01 && (
-            <g opacity={graphU}>
-              {BASE_EDGES.map(([a, b], i) => {
-                const p = NODE_POS[a];
-                const q = NODE_POS[b];
-                const flash = sweepU > 0 ? clamp01(1 - Math.abs(sweepU * (BASE_EDGES.length + 1) - (i + 1)) / 1) : 0;
-                return (
-                  <line
-                    key={i}
-                    x1={p.x}
-                    y1={p.y}
-                    x2={q.x}
-                    y2={q.y}
-                    stroke={flash > 0.2 ? colors.WARM : colors.GRID}
-                    strokeWidth={flash > 0.2 ? 3 : 2}
-                    markerEnd="url(#dd2-arrow-dim)"
-                    opacity={0.5 + 0.5 * flash}
-                  />
-                );
-              })}
-              {newEdgeU > 0.01 && (
-                <line
-                  x1={NODE_POS.B.x}
-                  y1={NODE_POS.B.y}
-                  x2={lerp(NODE_POS.B.x, NODE_POS.D.x, clamp01(newEdgeU * 1.4))}
-                  y2={lerp(NODE_POS.B.y, NODE_POS.D.y, clamp01(newEdgeU * 1.4))}
-                  stroke={colors.WARM}
-                  strokeWidth={3}
-                  markerEnd={newEdgeU > 0.7 ? 'url(#dd2-arrow-warm)' : undefined}
-                />
-              )}
-              {IDS.map((id) => (
-                <g key={id}>
-                  <circle cx={NODE_POS[id].x} cy={NODE_POS[id].y} r={19} fill={colors.PANEL} stroke={id === 'B' && newEdgeU > 0.3 ? colors.WARM : colors.GRID} strokeWidth={2} />
-                  <text x={NODE_POS[id].x} y={NODE_POS[id].y + 5} textAnchor="middle" fill={colors.TEXT} opacity={id === 'B' ? 1 : 1 - 0.6 * timer2U} fontSize={14} fontFamily={MONO}>
-                    {id}
-                  </text>
-                </g>
-              ))}
-              <text x={GC.x} y={GC.y + GR + 40} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontStyle="italic">
-                the graph
-              </text>
-              {timer1U > 0.01 && (
-                <g opacity={timer1U}>
-                  <rect x={GC.x - 104} y={GC.y - GR - 74} width={208} height={36} rx={9} fill={colors.BG} stroke={colors.NEGATIVE} />
-                  <text x={GC.x} y={GC.y - GR - 51} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontWeight={600}>
-                    batch: 6 of 6 edges re-read
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ---------------- degree bars (per node) ---------------- */}
-          {loadU > 0.01 && (
-            <g>
-              <text x={degBarX(2)} y={DEGB.y - 3 * DEGB.unit - 24} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                out-degree per node
-              </text>
-              <line x1={DEGB.x0 - 22} y1={DEGB.y} x2={DEGB.x0 + 5 * (DEGB.w + DEGB.gap) + 2} y2={DEGB.y} stroke={colors.GRID} strokeWidth={2} />
-              {IDS.map((id, i) => {
-                const u = win(loadU, 5, i, 2);
-                const h = deg[id] * DEGB.unit * u;
-                const hot = id === 'B' && degSwap > 0.5 && h3 < 0.9;
-                return (
-                  <g key={id} opacity={clamp01(u * 1.6)}>
-                    <rect x={degBarX(i) - DEGB.w / 2} y={DEGB.y - h} width={DEGB.w} height={Math.max(0.001, h)} rx={5} fill={hot ? colors.WARM : colors.ACCENT} opacity={0.85} />
-                    <text x={degBarX(i)} y={DEGB.y + 18} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                      {id}
-                    </text>
-                    <text x={degBarX(i)} y={DEGB.y - h - 7} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                      {deg[id]}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-          )}
-
-          {/* ---------------- distribution bars (per degree) ---------------- */}
-          {loadU > 0.3 && (
-            <g opacity={clamp01((loadU - 0.3) * 2)}>
-              <text x={distBarX(1.5)} y={DISTB.y - 3 * DISTB.unit - 24} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                nodes per degree
-              </text>
-              <line x1={DISTB.x0 - 22} y1={DISTB.y} x2={DISTB.x0 + 4 * (DISTB.w + DISTB.gap) + 2} y2={DISTB.y} stroke={colors.GRID} strokeWidth={2} />
-              {dist.map((c, d) => {
-                const h = c * DISTB.unit;
-                const hot = distSwap > 0.5 && (d === 1 || d === 2) && cnt2Glow > 0.01;
-                return (
-                  <g key={d}>
-                    <rect x={distBarX(d) - DISTB.w / 2} y={DISTB.y - h} width={DISTB.w} height={Math.max(0.001, h)} rx={5} fill={hot ? colors.WARM : colors.SECONDARY} opacity={0.85} />
-                    <text x={distBarX(d)} y={DISTB.y + 18} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                      deg {d}
-                    </text>
-                    <text x={distBarX(d)} y={DISTB.y - h - 7} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily={MONO}>
-                      {c}
-                    </text>
-                  </g>
-                );
-              })}
-              {timer2U > 0.01 && (
-                <g opacity={timer2U}>
-                  <rect x={distBarX(1.5) - 120} y={DISTB.y - 3 * DISTB.unit - 78} width={240} height={36} rx={9} fill={colors.BG} stroke={colors.POSITIVE} />
-                  <text x={distBarX(1.5)} y={DISTB.y - 3 * DISTB.unit - 55} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={600}>
-                    differential: 1 key touched
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* ---------------- the traveling differences ---------------- */}
-          {h1 > 0.01 && h1 < 1 && (
-            <Chip x={lerp(stopX(0) + 59, stopX(1) - 64, h1)} y={RAIL_Y - 44} text="((B,D), t, +1)" tone={colors.POSITIVE} />
-          )}
-          {h2 > 0.01 && h2 < 1 && (
-            <Chip x={lerp(stopX(1) + 64, stopX(2) - 64, h2)} y={RAIL_Y - 44} text="(B, +1)" tone={colors.POSITIVE} />
-          )}
-          {/* the retract/assert pair rides BELOW the rail, clear of the boxes */}
-          {h3 > 0.01 && h3 < 1 && (
-            <>
-              <Chip x={lerp(stopX(2) + 64, stopX(3) - 64, h3)} y={RAIL_Y + 60} text="((B,1), −1)" tone={colors.NEGATIVE} />
-              <Chip x={lerp(stopX(2) + 64, stopX(3) - 64, clamp01(h3 * 1.12 - 0.12))} y={RAIL_Y + 96} text="((B,2), +1)" tone={colors.POSITIVE} />
-            </>
-          )}
-          {h4 > 0.01 && h4 < 1 && (
-            <>
-              <Chip x={lerp(stopX(3) + 64, stopX(4) - 64, h4)} y={RAIL_Y + 60} text="(1, −1)" tone={colors.NEGATIVE} />
-              <Chip x={lerp(stopX(3) + 64, stopX(4) - 64, clamp01(h4 * 1.12 - 0.12))} y={RAIL_Y + 96} text="(2, +1)" tone={colors.POSITIVE} />
-            </>
-          )}
+    <g>
+      <CastDefs uid={UID} />
+      <Glow uid={UID} id="gPaper" x={640} y={300} r={700} opacity={0.6} />
+      {railEl}
+      {gateEls}
+      {beadsEls}
+      <Label x={640} y={238} text="operators" size={28} weight={600} color={SOFT} opacity={g(S.opsTag)} />
+      <Label x={640} y={370} text="out-degree distribution" size={60} weight={800} color={INK} opacity={g(S.title)} />
+      <Tag x={640} y={428} text="from the project README" opacity={g(S.readme)} />
+      <Label x={640} y={238} text={CODE} size={21} weight={500} family={mono} color={SOFT} opacity={g(S.code)} />
+      {graphEl}
+      <Label x={RAIL_X0 + 10} y={68} text="time t2: load" size={28} weight={700} anchor="start" color={INK} opacity={g(S.loadLbl)} />
+      <Label x={130} y={282} text="degrees" size={28} weight={700} color={MAGENTA_LIT} opacity={g(S.degLbl)} />
+      <Label x={(BAR_X[0] + BAR_X[1]) / 2} y={236} text="distribution" size={30} weight={700} color={INK} opacity={g(S.distHead) * (1 - g(S.current))} />
+      <Label x={(BAR_X[0] + BAR_X[1]) / 2} y={236} text="current ✓" size={32} weight={800} color={PLUS_LIT} opacity={g(S.current)} />
+      {barsEl}
+      <Tag x={1210} y={66} anchor="end" text="times are an example" opacity={g(S.timesTag)} />
+      <Label x={POS.B.x + 60} y={(POS.B.y + POS.D.y) / 2 + 40} text="1 edge" size={34} weight={800} anchor="start" color={PLUS_LIT} opacity={g(S.oneEdge)} />
+      {stamp > 0.01 && (
+        <g opacity={stamp} transform={`rotate(-4 ${SPOT.x} ${SPOT.y - 10})`}>
+          <rect x={SPOT.x - 210} y={SPOT.y - 44} width={420} height={68} rx={12} fill="none" stroke="#9aa3b2" strokeWidth={4} />
+          <text x={SPOT.x} y={SPOT.y - 8} fontSize={32} fontWeight={800} fontFamily={ui} fill="#b7bfcc" textAnchor="middle" dominantBaseline="middle">
+            batch: re-read everything
+          </text>
         </g>
-
-        {/* ---------------- closing panel ---------------- */}
-        {closeU > 0.01 && (
-          <g opacity={closeU}>
-            <rect x={140} y={256} width={1000} height={182} rx={16} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.5} />
-            <text x={640} y={322} textAnchor="middle" fill={colors.TEXT} fontSize={26} fontWeight={650}>
-              Differences in, differences out.
-            </text>
-            <text x={640} y={362} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-              one edge changed → two diffs → four diffs — never the whole graph
-            </text>
-            <text x={640} y={402} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-              map · count · map · count
-            </text>
-          </g>
-        )}
-      </Camera>
-      <defs>
-        <marker id="dd2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 0 1 L 9 5 L 0 9 z" fill={colors.GRID} />
-        </marker>
-        <marker id="dd2-arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1 L 9 5 L 0 9 z" fill={colors.GRID} />
-        </marker>
-        <marker id="dd2-arrow-warm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M 0 1 L 9 5 L 0 9 z" fill={colors.WARM} />
-        </marker>
-      </defs>
-    </>
+      )}
+      {twoRows > 0.01 && (
+        <g opacity={twoRows}>
+          <Label x={SPOT.x} y={SPOT.y + 66} text="only two rows change" size={30} weight={700} color={INK} />
+          {BAR_X.map((x, k) => (
+            <ellipse key={k} cx={x} cy={FLOOR - 2 * UNIT - 30} rx={42} ry={30} fill="none" stroke={MAGENTA_LIT} strokeWidth={3} />
+          ))}
+        </g>
+      )}
+      {memEl}
+      {spotEls}
+      <Label x={SPOT.x} y={312} text="retract the old answer" size={28} weight={700} color={MINUS_LIT} opacity={g(S.retract)} />
+      <Label x={SPOT.x} y={490} text="assert the new one" size={28} weight={700} color={PLUS_LIT} opacity={g(S.assert)} />
+      {g(S.oneIn) > 0.01 && <circle cx={RAIL_X0 + 26} cy={RAIL_Y} r={16} fill="none" stroke={PLUS_LIT} strokeWidth={4} opacity={g(S.oneIn)} />}
+      <Label x={RAIL_X0 + 10} y={66} text="1 in" size={44} weight={800} anchor="start" color={INK} opacity={g(S.oneIn)} />
+      <Label x={gateX[1] + 110} y={66} text="2 out" size={44} weight={800} anchor="start" color={INK} opacity={g(S.twoOut)} />
+      <Label x={SPOT.x} y={312} text="outputs are collections too" size={28} weight={700} color={MAGENTA_LIT} opacity={g(S.collToo)} />
+      <Label x={130} y={282} text="asleep" size={28} weight={700} color="#8d97a8" opacity={g(S.asleep)} />
+      <Tag x={GC.x} y={566} text="an example graph" opacity={g(S.exGraph)} />
+      {work > 0.01 && (
+        <text x={SPOT.x - 100} fontSize={26} fontFamily={ui} textAnchor="middle" dominantBaseline="middle" opacity={work}>
+          <tspan x={SPOT.x - 100} y={SPOT.y - 10} fontSize={110} fontWeight={800} fill={PLUS_LIT}>
+            1
+          </tspan>
+          <tspan x={SPOT.x - 100} y={SPOT.y + 62} fontSize={26} fontWeight={700} fill={INK}>
+            work: 1 edge
+          </tspan>
+        </text>
+      )}
+      {graphNum > 0.01 && (
+        <text x={SPOT.x + 110} fontSize={26} fontFamily={ui} textAnchor="middle" dominantBaseline="middle" opacity={graphNum}>
+          <tspan x={SPOT.x + 110} y={SPOT.y - 10} fontSize={110} fontWeight={800} fill="#9aa3b2">
+            7
+          </tspan>
+          <tspan x={SPOT.x + 110} y={SPOT.y + 62} fontSize={26} fontWeight={700} fill={SOFT}>
+            graph: 7 edges
+          </tspan>
+        </text>
+      )}
+      <Label x={RAIL_X0 + 10} y={68} text="differences in" size={32} weight={800} anchor="start" color={PLUS_LIT} opacity={g(S.diffIn)} />
+      <Label x={RAIL_X1 - 10} y={68} text="differences out" size={32} weight={800} anchor="end" color={PLUS_LIT} opacity={g(S.diffOut)} />
+      {g(S.redo) > 0.01 && (
+        <text x={SPOT.x} fontSize={38} fontWeight={700} fontFamily={ui} fill={INK} textAnchor="middle" dominantBaseline="middle" opacity={g(S.redo)}>
+          <tspan x={SPOT.x} y={SPOT.y - 24}>
+            redo only what
+          </tspan>
+          <tspan x={SPOT.x} y={SPOT.y + 24}>
+            a change touches
+          </tspan>
+        </text>
+      )}
+    </g>
   );
 }
 

@@ -1,0 +1,470 @@
+{
+ "slug": "replay-qa-week",
+ "title": "A Week With Replay QA",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "d5d25d9c82ff696f",
+ "watchedAt": "2026-12-25T19:00:20.055Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6,
+  "depth": 4.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 6.5,
+  "curiosity": 6.5
+ },
+ "mean": 6.88,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines trace to a quote that supports them. Held back by ch2 0:42-0:49, where 'The tape is the reproduction' treats a replay of one captured run as reproducing the bug in the live app; the cited quote only says recordings replay identically. ch4 0:10-0:18 says a new version is recorded when the request opens, while the cited source ties it to a push. The ranking claim at ch2 0:07 and 'signing in, searching, paying' at ch5 0:07 have no source, and ch5 0:00 cites a GitHub-trigger quote that does not back it.",
+  "depth": "This is a product tour. It never says what a journey, an exploration or a recording contains, how the agent decides a page 'broke' (ch2 0:49), or what a deterministic replay is. The only numbers are illustrative (ch3 'about twenty minutes', ch5 'week three'), and the only stated trade-off is the 'honest note' at ch5 0:47-0:58. An expert would learn the vocabulary, not the mechanism.",
+  "clarity": "A newcomer can follow the field, trail and tape metaphors because they are built up in order and labelled. 'Journey' and 'exploration' first appear in ch5 (0:18-0:30) without a definition. The ch3 1:00-1:07 line 'fixed is the expensive kind of sentence' is unclear, and the $ tag at 1:03 does not explain it.",
+  "story": "A clear arc from Monday's setup through Tuesday's bug, Wednesday's fix and Thursday's pull request to a month later. Ch1's dark dots (0:21-1:08) pay off in ch5 (0:47-0:57), 'shop.example.com' bookends ch1 and ch5, and 'You hired a witness' is worth remembering. Loose ends: 'Search flashes empty' and 'Photo never saves' (ch2 0:00) are never revisited, and the pull request's bug is never named.",
+  "visual": "In most frames the picture carries the idea without its caption. The red step-4 marker on the tape (ch2 0:26-0:45) and the side-by-side Tuesday and today tapes (ch3 0:27-1:26) are clear and legible. It is held back by ch5 weeks 3-4 (0:39-0:47): the map saturates into a green mass, so the dark dots promised at 0:47 disappear, and at 1:06 the lit dots become overlapping circles. Ch1's field stays abstract until its labels arrive at 0:21.",
+  "sync": "Labels land 0.1-0.6 s after the word, and motion follows the narration. The 'Something went wrong' error at ch2 0:35 matches 'the page giving up', the green 'fixed: rerun passed' at ch3 0:54 matches 'only now does the bug turn green', and 'caught on its preview' at ch4 1:04 matches its line. The slips are ch2 0:45-0:48, where 'replays the same every time' is on screen with no narration to match, and ch5 0:57, where the map jumps from dim to bright while the 'lit = the last walk worked' label is still fading.",
+  "sound": "A steady, unshowy voice with no slips, at about -17 LUFS and 142-149 wpm across the chapters, inside the band. Held back by hurried lines: ch2 0:21 ('And it comes with a movie') at 246 wpm and ch5 1:15 ('A month ago') at 226 wpm, both above 170. There is no audio cue at the click, pause or error in ch2 0:33-0:36, so the one moment that needs punctuation is silent.",
+  "curiosity": "The chapter ends on a clean hook, 'You hired a witness', and the dark dots that might still break leave a question open. The lit-dot and tape models are new to a viewer. No code or specific mechanism is shown, so there is little for a curious viewer to go and look at."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Most lines run at 165 to 183 wpm (usually 176), above the 110 to 170 band for the whole chapter. The 146 wpm chapter figure, which includes pauses, hides how rushed the narration is.",
+   "fix": "Read the chapter at about 150 to 160 wpm with a short beat after each sentence.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "Says 'The tape is the reproduction. Nobody argues about what the tester meant', with 'replays the same every time' on screen. The source says only that a recorded session replays identically; it does not say a recording reproduces a bug in the app, so a viewer may learn that the tape settles every bug dispute.",
+   "fix": "Say the tape shows exactly what happened, cite the deterministic-replay line, and drop 'the tape is the reproduction'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "'And it comes with a movie...' reads at 246 wpm, and ch5 1:15 at 226 wpm. Five to seven lines per chapter in ch2 to ch5 were hurried enough to need slowing, so the script is crowded for its time slots.",
+   "fix": "Trim the hurried lines to fit their slots, starting with ch2 0:20 and ch5 1:15, or lengthen the slots.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'The tape is the reproduction. Nobody argues about what the tester meant.' A replay re-runs one captured session; it does not show the bug re-triggering in the live app, and the cited determinism quote does not say it does. The claim is stated as settled.",
+   "fix": "Say the tape is proof that the failure happened, and that reproducing it on purpose takes a rerun (which ch3 shows). Drop 'nobody argues'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "'When it says a page broke, you don't have to trust it' rests on the detection step, which is never explained. A viewer cannot tell what counts as broken: an error page, a failed request, a stuck spinner.",
+   "fix": "Add one beat naming the signals the agent checks (error page, failed request, stalled step), so the 'you can just look' promise has a mechanism behind it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "'The tape is the reproduction. Nobody argues about what the tester meant.' presents the vendor's determinism claim as settled. A replay shows the recorded session; it does not show that the fault reproduces in a fresh build, and the chapter never acknowledges that limit.",
+   "fix": "Say what the tape proves and what it does not, for example 'The tape shows the failure as it happened, and that exact session can be replayed.'",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "'Each one is ranked by how much it hurts' shows critical, high, medium and low pills, but nothing says what sets the severity. A viewer cannot tell what 'hurts' means here.",
+   "fix": "Add one line naming the rule, for example that a blocked checkout ranks above a cosmetic glitch.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "Line 3 is read at 246 wpm and four other lines were hurried, all time-stretched to 168 wpm before measuring. Stretched speech can sound unnatural, and the same is true of 23 lines across chapters 2 to 5.",
+   "fix": "Re-record the hurried lines at about 170 wpm, or shorten them, rather than stretching the audio.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'green here is never a mood ... it's a fact, with a film behind it' presents one passing rerun as fact, yet chapter 5 says a run can end blocked or incomplete. The book contradicts itself about what green means.",
+   "fix": "Say what green covers, for example 'green means the rerun passed for that path', and drop 'fact' or add the blocked case.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "One beat of about 40 words carries three ideas: a bug makes the check fail, green means a clean walk with require approval on, and a required check makes merge wait. 'Require approval' is never explained, so a newcomer loses the thread.",
+   "fix": "Split it into three beats ('A bug makes the check fail.' 'Green means a clean walk.' 'Make it a required check and merging waits for green.') and cut or define 'require approval'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "At weeks 3 and 4 the map saturates into one green mass. The dark dots that ch1 taught as 'not walked yet' are gone, and at 1:06 the lit dots overlap into circles, so the 'dark corners are the exception' picture is hard to read.",
+   "fix": "Fade older trails, or show only the new week's trails and keep some dark patches visible at week 3. Or zoom into one patch for the week-3 line.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "'Journey' and 'exploration' are used as settled vocabulary for the first time, with no definition, and the whole chapter's argument depends on them.",
+   "fix": "Define both in one line before first use, e.g. 'each exploration is one walk; a journey is a path it has saved to walk again.'",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "'Lit' meant 'walked' in ch1 (0:43) but here means 'the last walk worked'. The honest note shows only a warning glyph and never a failed walk, so the viewer cannot see what an unlit or failing dot looks like.",
+   "fix": "Show one dot going red or dark on a failed walk, and say explicitly that lit now means the last walk passed.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "'Lit = the last walk worked' goes beyond the source, which says a run can end 'blocked or incomplete for reasons outside the app'. A viewer comes away believing a lit dot is a passing check.",
+   "fix": "Say what lit means ('a path has been walked and recorded') and keep 'worked' for a clean run.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The agent's 'curious first-time visitor' manner, and that it 'tries to check out', have no source.",
+   "fix": "Cite a source for the behaviour, or soften the wording.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The 'fills in forms' label overlaps the 'agent' label from 0:35 to 0:37 and reads as one garbled string.",
+   "fix": "Offset one of the two labels so they do not share a line of pixels.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'Each one is ranked by how much it hurts' has no source. The stage shows grouping by severity.",
+   "fix": "Cite the bug-report doc, or say 'grouped by severity', which is what appears on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Search flashes empty' and 'Photo never saves' are listed as confirmed problems and never come back.",
+   "fix": "Resolve one of them in ch3 or ch5, or drop them from the list.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'replays the same every time' appears on screen with no narration to match it.",
+   "fix": "Narrate it, or remove the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'Each one is ranked by how much it hurts, so the worst thing is always on top' has no source in the evidence list (lines 0, 1 and 5 of ch2 are unsourced).",
+   "fix": "Add a source for the severity ranking, or narrow the line to what the frame shows: 'grouped by severity'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'And it comes with a movie, a full tape of the run where things went wrong' is delivered at 246 wpm (4.3 syllables a second), well above the 110-170 band.",
+   "fix": "Split the line in two, or cut 'a full tape of the run'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'Jira' is a known pronunciation trap (JEE-ra or JIR-uh) and the narration does not handle it.",
+   "fix": "Say 'the Jira issue tracker' once, or add a pronunciation-safe phrase.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "'Took about twenty minutes' has no source. The stage tag says 'an example', but the narration does not, so the number reads as fact.",
+   "fix": "Say 'In our example, the fix took about twenty minutes', or drop the figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'Fixed is the expensive kind of sentence' is unclear. The $ tag at 1:03 does not explain it.",
+   "fix": "Say 'But fixed is a bigger claim, so the new movie has to check it'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'For the path it reran, it's a fact' treats one passing run as a fact, which sits against ch5's 'not a promise nothing can break'. A single green run is evidence, not a fact.",
+   "fix": "Say 'it's a passing run, with a film behind it'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "An unlabelled dollar or price-tag icon appears beside 'it's fixed' (1:03-1:07), and the reopened card gets an unexplained red bar (1:10-1:17). Neither is in the narration.",
+   "fix": "Remove them, or label what they mean.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "A '$' bill icon appears beside 'it's fixed' with no label. It reads as a stray symbol rather than a point.",
+   "fix": "Remove it, or make the 'expensive' idea a clear visual.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "In the final frames, wires run from both the broken Tuesday tape and today's tape into the green card, which suggests the pass depends on the failed run too.",
+   "fix": "Draw one wire from today's tape only, or label the Tuesday link as the failure the fix replaced.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'The moment that request opens, it treats the change as a brand new version' goes beyond the cited source, which records a new version when you push to the pull request.",
+   "fix": "Say 'when a pull request opens, and again on every push'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'A new push: the fix' and 'after a fix: passed' appear on screen, but the narration never says a fix was pushed, so the change to passing has no stated cause.",
+   "fix": "Add 'once you push the fix' to the line at 1:20 so the on-screen change has a reason.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'require approval on' reads as pull-request approval. The setting only makes the check fail when bugs are found, which is what the next sentence needs.",
+   "fix": "Say what the setting does ('the check reports green only for a clean walk') before naming it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The line says the PR comment carries 'the tape'. The source for the comment says only that it is posted once and edited in place; the root cause, suggested fix and recording are described for the tracker.",
+   "fix": "Say the comment lists what was walked and found, with a link to the recording.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "Frames from 0:43 to 1:12 pack the PR card, preview, comment, check, merge lock and staging card into one picture, and labels such as 'green = a clean walk' are small.",
+   "fix": "Show the check and merge lock in one frame and give staging its own beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "'Explorations' and 'journey' are first used here and never defined, although the viewer has seen the agent walk paths since ch1.",
+   "fix": "Define them once in ch1: each walk is an exploration, and a path kept to repeat is a journey.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The dim warning state jumps to full brightness while the 'lit = the last walk worked' label is still fading out.",
+   "fix": "Ease the transition and hold the label until it has gone.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The cut from the dim honest-note map to the bright Friday map is a sudden zoom and brightness jump at 0:57-0:59, which looks like a rendering error.",
+   "fix": "Cut through black or fade between the two maps.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'A month ago, all you did was paste a link' is delivered at 226 wpm, which squeezes the callback to chapter 1.",
+   "fix": "Give the line its own beat with about a second of room after it.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Your mornings all look the same. You do your work. It does its walking.' is sourced to a GitHub-trigger quote that does not support the line. Chapter 1 at 0:52 has the same mismatch.",
+   "fix": "Re-point both lines to sources that back them, or drop the citation.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'A month ago, all you did was paste a link.' is read at 226 wpm on the line that should land the ending, so it is rushed exactly where it should slow down.",
+   "fix": "Slow this line to about 150 wpm and leave a half-second pause before it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The map jumps: from about 0:57 to 0:59 it zooms and brightens while the 'honest note' narration is still running, with no cue, so the frame jolts.",
+   "fix": "Make the zoom a slow ease after the line ends, or hold the framing steady.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The green labels 'saved as a journey' and 'week one's trails stay' sit directly on bright green trails, so the words are hard to read.",
+   "fix": "Put these labels on a dark pill with a border.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0's cited source is the GitHub auto-run quote, which does not support 'your mornings all look the same'. Line 1's 'every day it takes a few more paths' has no source at all.",
+   "fix": "Re-source these lines or mark them as illustration.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3 at 0:40 to 0:52: the same checkout moment on Tuesday's tape (the page fell over) and then on today's tape (the order goes through), with the labels and the caption landing on each word. It shows the book's central claim as a picture rather than a slogan.",
+ "confidence": "High on visuals and sync, since I read all 30 pages and all 10 seconds sheets. Medium on accuracy: the sources are the vendor's own docs, and I could not check how the product behaves. Sound rests on the measured figures; I could not hear the recording, so the time-stretch artefacts are inferred from the measurements, not heard.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6,
+   "depth": 4.5,
+   "clarity": 6,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 6.5,
+   "curiosity": 6
+  },
+  {
+   "accuracy": 6,
+   "depth": 4.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 6.5,
+   "curiosity": 6.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims carry a source whose quote supports them. Unsourced or overreaching: the 'about twenty minutes' fix time (ch3 0:06), the 'ranked by how much it hurts' line (ch2 0:07), and the agent's 'curious first-time visitor' manner (ch1 0:30). The ch2 0:42 line 'the tape is the reproduction' claims more than the deterministic-replay source supports.",
+   "depth": "This is an overview. The mechanisms are real (recorded replay, a required status check, a rerun after a fix, a run that can end blocked), but apart from the invented twenty minutes there are no figures, and the only edge case is ch5 0:47 'not a promise nothing can break'. An expert learns the workflow, not how it works.",
+   "clarity": "A newcomer can follow the field, trail and tape metaphors because they are built up in order and labelled. 'Journey' and 'exploration' first appear in ch5 (0:18-0:30) without a definition. The ch3 1:00-1:07 line 'fixed is the expensive kind of sentence' is unclear, and the $ tag at 1:03 does not explain it.",
+   "story": "A clear arc from Monday's setup through Tuesday's bug, Wednesday's fix and Thursday's pull request to a month later. Ch1's dark dots (0:21-1:08) pay off in ch5 (0:47-0:57), 'shop.example.com' bookends ch1 and ch5, and 'You hired a witness' is worth remembering. Loose ends: 'Search flashes empty' and 'Photo never saves' (ch2 0:00) are never revisited, and the pull request's bug is never named.",
+   "visual": "In most frames the picture carries the idea without its caption. The red step-4 marker on the tape (ch2 0:26-0:45) and the side-by-side Tuesday and today tapes (ch3 0:27-1:26) are clear and legible. It is held back by ch5 weeks 3-4 (0:39-0:47): the map saturates into a green mass, so the dark dots promised at 0:47 disappear, and at 1:06 the lit dots become overlapping circles. Ch1's field stays abstract until its labels arrive at 0:21.",
+   "sync": "Labels land 0.1-0.6 s after the word, and motion follows the narration. The 'Something went wrong' error at ch2 0:35 matches 'the page giving up', the green 'fixed: rerun passed' at ch3 0:54 matches 'only now does the bug turn green', and 'caught on its preview' at ch4 1:04 matches its line. The slips are ch2 0:45-0:48, where 'replays the same every time' is on screen with no narration to match, and ch5 0:57, where the map jumps from dim to bright while the 'lit = the last walk worked' label is still fading.",
+   "sound": "Pace is in band overall (142-149 wpm), loudness is steady at -17.2 to -17.4 LUFS, no word was garbled, and the longest pause is 1.58 s. The script runs fast in places: ch2 0:20 reads at 246 wpm and ch5 1:15 at 226 wpm. In each of ch2 to ch5, five to seven lines were hurried enough to need slowing before timing, so those lines are crowded for the ear.",
+   "curiosity": "'You hired a witness' and 'a fix with a recording behind it' give the viewer a usable model of recorded evidence, and the field-and-trail picture sticks. The book leaves no question open, and it shows no real screen or code for the viewer to go and look at."
+  },
+  {
+   "accuracy": "Most lines trace to a quote that supports them. Held back by ch2 0:42-0:49, where 'The tape is the reproduction' treats a replay of one captured run as reproducing the bug in the live app; the cited quote only says recordings replay identically. ch4 0:10-0:18 says a new version is recorded when the request opens, while the cited source ties it to a push. The ranking claim at ch2 0:07 and 'signing in, searching, paying' at ch5 0:07 have no source, and ch5 0:00 cites a GitHub-trigger quote that does not back it.",
+   "depth": "This is a product tour. It never says what a journey, an exploration or a recording contains, how the agent decides a page 'broke' (ch2 0:49), or what a deterministic replay is. The only numbers are illustrative (ch3 'about twenty minutes', ch5 'week three'), and the only stated trade-off is the 'honest note' at ch5 0:47-0:58. An expert would learn the vocabulary, not the mechanism.",
+   "clarity": "Lines are short, speakable, and mostly one idea each. But 'journey' and 'exploration' first appear at ch5 0:18 with no definition, and 'lit' means 'walked' in ch1 (0:43) but 'the last walk worked' in ch5 (0:47). 'require approval' (ch4 0:47) reads as PR approval. The same object is called trail, tape, recording and movie in different chapters.",
+   "story": "Five days with a clean arc. 'Paste a link' (ch1 0:00) returns as the closer (ch5 1:15). 'Afternoon' (ch1 0:47) pays off as 'Friday afternoon' (ch5 0:59). The dark dots that are 'not walked yet' (ch1 1:06) become the dark corners in ch5 0:37. The tape from ch2 becomes the witness at ch5 1:18, and 'You hired a witness' is worth remembering. The loose thread is 'cannot reproduce' (ch2 0:36), which is only half answered.",
+   "visual": "Frames are clean and legible, and the metaphors carry the idea without the caption: the stamp in ch2 0:36-0:44, the two tapes in ch3 0:37-0:53, the eye in ch5 1:18. Held back by ch1 0:35-0:37, where 'fills in forms' overlaps the 'agent' label; ch3 1:03-1:17, with an unexplained dollar icon and a red bar on the reopened card; ch5 0:57-0:59, an abrupt bright zoom that reads like a glitch; and ch5 1:06, where every lit dot gets a ring and the frame turns busy.",
+   "sync": "Labels land within a fraction of a second of their word (median 0.1-0.6 s); none is late or early. In ch2 0:30-0:37 the checkout modal, 'click', 'pause' and 'error' follow the narration in order, and in ch3 0:43-0:50 the two tapes switch on the words. Small slips: the movie strip in ch2 0:21-0:23 arrives just after its word, and ch4 1:21 shows 'a new push: the fix' where the narration says nothing about a push.",
+   "sound": "A steady, unshowy voice with no slips, at about -17 LUFS and 142-149 wpm across the chapters, inside the band. Held back by hurried lines: ch2 0:21 ('And it comes with a movie') at 246 wpm and ch5 1:15 ('A month ago') at 226 wpm, both above 170. There is no audio cue at the click, pause or error in ch2 0:33-0:36, so the one moment that needs punctuation is silent.",
+   "curiosity": "The witness closer and 'a lit dot is not a promise' both leave a real question. The book misses the sharpest one its own content opens: the agent 'really submits forms' (ch1 0:30-0:38), and nothing says what happens to real orders or records. It also never points toward the code or the recording internals."
+  },
+  {
+   "accuracy": "Most claims trace to the cited vendor docs, but several go past them. Ch5 at 0:53 equates a lit dot with 'the last walk through it worked', yet the source says a run can end 'blocked or incomplete'. Ch2 at 0:44 states 'the tape is the reproduction' as settled, and ch3 at 1:17 calls one passing rerun 'a fact'. Ch4 at 0:40 puts 'the tape' in the PR comment, where the source places root cause, fix and recording in the tracker.",
+   "depth": "This is a product tour. The mechanisms are never shown: ch2 at 0:07 says bugs are ranked by how much they hurt but not how severity is set, and ch1 and ch5 say the agent 'walks' paths without saying how it picks them or what a journey is. The only number is the labelled example '20 minutes' in ch3 at 0:06, and the only edge case is the 'honest note' in ch5 at 0:47.",
+   "clarity": "The narration is speakable and the five-chapter sequence is easy to follow: path, movie, tape, witness. The weakest beat is ch4 at 0:47 to 1:02, one line of about 40 words that carries three ideas and an undefined 'require approval'. Ch3 at 1:03 'fixed is the expensive kind of sentence' is a metaphor a newcomer has to work out.",
+   "story": "A strong arc. The checkout bug planted in ch2 is picked up in ch3, where the rerun asks 'is it still broken?' (0:34 to 0:38) and the answer comes back. The dark dots from ch1 return in ch5 as the map that compounds. Ch4's 'caught before merge' leads to Friday's ship, and the closing 'You hired a witness' (ch5, 1:22) is a line worth keeping.",
+   "visual": "Consistent picture language: the trail map, the two tapes and the PR card carry the ideas, and the frames are clean with nothing clipped. It is held back by ch5 at 0:23 to 0:37, where green labels sit on green trails, by the unexplained zoom at ch5 0:57, and by the crowded ch4 frames at 0:43 to 1:12.",
+   "sync": "Motion lands on the words. Labels appear 0.1 to 0.6 s after the word (median), and no number shows early. The clearest cases are ch2 at 0:31 to 0:36, where the click, the pause and the error arrive on their words, and ch3 at 0:40 to 0:52, where the two tapes change on 'the page fell over' and 'the order goes through'. The weakest is ch2 at 0:20, where the recording strip appears about a second after 'movie'.",
+   "sound": "Loudness is steady at -17 LUFS, nothing is slipped, there is no music, and the chapter-level pace sits in band at 142 to 149 wpm. Line by line it is too fast: ch1 runs at 165 to 183 wpm, 23 lines in ch2 to ch5 were hurried and then time-stretched to 168, and the closing setup line in ch5 at 1:15 is read at 226 wpm.",
+   "curiosity": "The chapter ends on a clean hook, 'You hired a witness', and the dark dots that might still break leave a question open. The lit-dot and tape models are new to a viewer. No code or specific mechanism is shown, so there is little for a curious viewer to go and look at."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 6.81,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 5.5,
+    "clarity": 6.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7,
+    "curiosity": 6.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 6.88,
+   "scores": {
+    "accuracy": 6,
+    "depth": 4.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 6.5,
+    "curiosity": 6.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

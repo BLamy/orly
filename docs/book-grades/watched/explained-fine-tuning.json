@@ -1,0 +1,443 @@
+{
+ "slug": "explained-fine-tuning",
+ "title": "Fine-Tuning",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "0723a9b43c890846",
+ "watchedAt": "2026-12-25T19:07:33.189Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Chapter 1 at 1:39 says a 48 GB GPU can personalize a 65B model \"that is why\" of the 0.4% adapter count. The cited QLoRA source gets there by quantizing the frozen base, which the stage never shows, so a viewer would learn the wrong cause. Chapter 2 at 1:14 says wolf and toaster end up \"equally wrong\" over bars that look unequal. Most numbers check out: I reproduced 77% at T=1 and 34/22/20/11/8/6% at T=4 from the on-screen logits, and chapter 3's 0.011 and chapter 4's 0.0002 to 3.4 match. Chapter 3 at 0:36 calls 0.003 \"about half a percent\" of 0.5, which is 0.6%.",
+  "depth": "The mechanisms are real: rank truncation, temperature inside the softmax, a per-tensor scale stretched by one outlier, and shared units reused during forgetting. The treatment stays at the surface. LoRA's zero-initialised B and its scaling are absent, and QLoRA's 4-bit base is never explained. Distillation is a six-class toy with no mention of the temperature-squared scaling of the loss. The replay toy (ch4 1:18–1:44) never shows the cost to task B, which rises from 0.001 to 0.006.",
+  "clarity": "Terms are defined on screen before use: 'logits = raw scores' and 'softmax = scores into %' (ch2 0:14–0:19), codes (ch3 0:03–0:26), and rank as one direction each (ch1 0:53–0:57). Most lines are short and speakable. Two things cost points: 'loss' is never defined (ch4 0:20 and 1:00), and the ch2 1:24 bar that holds the 74-error soft-target result is labelled 'labels only with teacher', which reads like the control.",
+  "story": "The arc is clear. Ch1's bet, that the change lives in a thin slice, is paid off by 'freeze most + a low-rank nudge' (ch4 1:53–2:02), which ties the book together. The ch3 closer, 'the craft is where the comb is fine', lands. Ch2 and ch3 are compression methods and connect to fine-tuning only loosely. The obvious link is missed: quantization, the subject of ch3, is what lets the 65B model fit in ch1 at 1:37.",
+  "visual": "The pictures are legible at stage size and carry the idea: the comb, the stacked bars, the strip chart, and the lock, basket and spring icons, which are real pictures and not restated words. Overlaps cost points. The 4096 grid runs under the caption at 1:25 (ch1, about 85 s). The 75% label is covered by the 4.68 chip at 0:15 (ch2). The wolf-shaped-dog arrow crosses the 'dark knowledge' label at 0:37 (ch2). The curve crosses 'task A' at 0:43–0:51 (ch4).",
+  "sync": "Labels appear within about half a second of the words they show, and numbers never come early. Nothing sits still for long: 0% in every chapter. The one weak cue is in ch4: the step counter reads 3,000 through the 'train on B only' label from 0:31 and only restarts at about 0:39. 'task A' stands beside its object 14.5 s before it is said, which is acceptable.",
+  "sound": "The recording runs at 142 to 145 wpm overall with line-by-line rates of 116 to 173, and no slips. The narration is speakable, with numbers written to be heard, and SVD, the \"four times smaller\" phrasing and the outlier sentences all land. Two lines peak at 172 to 173 wpm, and \"int8\" and \"MNIST\" are not expanded for the ear. I judged this from the measured report, not by listening.",
+  "curiosity": "'The bet', 'dark knowledge' and 'one number more than triples the error' are sharp mental models, and each chapter closes on a question or a turn. The book stops short of making the viewer want to open the code: no code, no SVD or Jacobi detail beyond one phrase, and no pointer to what to check next."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:37",
+   "severity": "major",
+   "problem": "'That is why one graphics card can personalize a model that took a datacenter' credits freezing and LoRA alone with a 48 GB card. Fitting a 65B model on one 48 GB card also needs the frozen base in 4-bit (QLoRA), which is chapter 3's quantization. The 0.4% figure is for one 4096 layer and does not show the 65B fit.",
+   "fix": "Say that the frozen base is also stored in 4-bit, which is quantization from chapter 3, and cite QLoRA's quantization explicitly. Or narrow the claim to storage per layer.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:39",
+   "severity": "major",
+   "problem": "\"That is why one graphics card can personalize a model that took a datacenter to train\" attributes the 48 GB GPU feasibility to the 0.4% adapter count. The quoted source (QLoRA, 2305.14314) gets there by quantizing the frozen base to 4 bits, and the stage shows the frozen weights at full size next to the GPU. A viewer would learn that LoRA alone makes a 65B model fit a 48 GB card, which is false.",
+   "fix": "Cite QLoRA for the 48 GB claim, state that its frozen base is 4-bit quantized, and drop \"that is why\". Make clear the 0.4% figure counts adapter parameters for one matrix, not the memory of the whole model.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "\"Rank one misses forty percent\", \"nine percent\" and \"under seven percent error\" are never defined. The viewer cannot tell whether this is relative norm error, fraction of entries, or something else, so the headline \"7% missed\" is uncheckable.",
+   "fix": "Show the formula once on screen at rank one, for example the relative Frobenius error of (update minus B·A), and use the same definition for every rank and for the final 7%.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:37",
+   "severity": "major",
+   "problem": "'One 48 GB GPU' sits beside a frozen 4096 layer with 'you freeze the mountain'. The cited QLoRA result (65B on 48 GB) depends on a 4-bit frozen base, which the book never mentions, so a viewer would take plain LoRA to be what makes it fit.",
+   "fix": "Say the frozen base is quantized to 4 bits (QLoRA), cite that, or drop the 48 GB comparison and claim only the memory saved on the update.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The control callout says 'wolf = toaster' and the narration says the two end up 'equally wrong, which is to say equally invisible'. In the label-only frames at 1:14–1:19 the wolf bar looks taller than the toaster bar. The equality also depends on equal starting logits, which the stage never says, so the claim is an artifact of the setup presented as a general result.",
+   "fix": "State the starting condition on screen ('both start at the same score'), or show a random start and drop 'equally'. Check the bar heights at 1:14–1:19 against the callout.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The narration and the \"wolf = toaster\" bracket say wolf and toaster end up equally wrong, but in the settled frames (74 to 79 s) the wolf bar is visibly taller than the toaster bar. The cited support, \"both start level\", is the book's own inference and is not shown on screen. Medium confidence: judged from the reduced page, I could not crop it.",
+   "fix": "Make the two student logits start equal in the run and show the two bars at the same height, or print both values on screen. If they differ, change the line to say both are pushed to the floor, with the numbers shown.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The narration (1:04) says the label-only control 'converges too, to a spike' with wolf and toaster 'equally wrong', but at step 400 the dog bar reaches about a third of the 100% outline and the wolf bar is about four times the toaster bar, under a 'wolf = toaster' bracket.",
+   "fix": "Either run the control until it really is a spike with wolf and toaster at equal height, or change the narration and bracket to match the bars; check the step-400 frame against the line before shipping.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "The block-by-block fix is the chapter's payoff, but the picture never shows the outlier in the block rows, and the 0.003 to 0.011 bar stays on screen with no after-value. The fix is asserted, not shown.",
+   "fix": "Show the outlier (5.0) in its own block and give the error of the other 255 after the change as a second bar, so the reduction appears in the picture.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "The toolkit close (\"the whole toolkit exists to win task B\") lists replay, a spring to the old weights, and freezing with a low-rank nudge, but never ties back to distillation or quantization, which carry chapters 2 and 3. The title \"Fine-Tuning\" covers compression methods the book only loosely links to fine-tuning, so the arc across chapters is weaker than the individual chapters.",
+   "fix": "Add one line in chapter 4 or in the chapter 2 and 3 openings that connects distillation and quantization to the fine-tuning question, or retitle the book to match what it covers.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "The closing toolkit (replay, spring, freeze plus low-rank nudge) leaves out distillation and quantization, the subjects of ch2 and ch3, which never link back to fine-tuning. The story has two disconnected halves.",
+   "fix": "Add a line that ties them in, such as quantizing the frozen base or distilling the tuned model, or scope the title and ch2-3 to compression.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The 4096 × 4096 grid expands down into the caption area for about a second at 85 s, so the caption sits on top of the grid.",
+   "fix": "Keep the grid above the caption band during the grow, or fade the caption while the grid is large.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The source list for the replay line (line 6) includes the Goodfellow abstract quote \"it is always best to train using the dropout algorithm\", which says nothing about replay. Support for \"replay is a simple fix\" rests on the CLEAR quote alone.",
+   "fix": "Replace the dropout quote with a quote about rehearsal or replay, or drop it from the source list.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "\"Really run it, this one converged in a few Jacobi sweeps\" uses jargon a newcomer cannot parse, and the source note says the sweep count is not checked against the scene.",
+   "fix": "Say what a Jacobi sweep is in a few words, or cut the detail; if kept, verify the sweep count in the scene first.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The red and blue cells in the 16 by 16 grids are never explained, so the picture does not say what the colors encode.",
+   "fix": "Add a small legend on the first grid, for example \"red = negative, blue = positive\", and keep it on screen through the rank steps.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Converged in a few Jacobi sweeps' is spoken and not visible on stage, and the sources note says the sweep count was not checked.",
+   "fix": "Drop the claim, or show the sweep count next to the SVD bars.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The 'full update' counter shows 1,577,426 while the narration is saying 'sixteen point eight million', so the wrong number is on screen for about a second.",
+   "fix": "Finish the count before the number is said, or count faster.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The bar holding the 74-error soft-target result is labelled 'labels only with teacher', which reads like the label-only control rather than the soft-target run.",
+   "fix": "Relabel it 'soft targets from teacher' or 'with teacher's soft targets'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 75% label is hidden under the 4.68 logit chip while the temperature is still moving.",
+   "fix": "Move the chips above the label or hold the chips until the temperature settles.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The 'wolf-shaped dog' arrow passes through the 'dark knowledge' label.",
+   "fix": "Move the 'dark knowledge' bracket label above the arrow's path.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "\"Matches the teacher to three decimal places on every class\" is shown only for toaster (0.059) and checkmarks on car and toaster. The other classes are not printed, so \"every class\" is not on screen.",
+   "fix": "Print the teacher and student values for all six classes, or say \"on the toaster, to three decimals\".",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The teacher's probabilities (77%, and 34/22/20/11/8/6% at T=4) come from made-up logits, but the narration says \"a big model looks at a photo\" and the teacher is not labeled illustrative. Only the student is called a toy.",
+   "fix": "Label the teacher numbers as illustrative on screen, for example \"made-up logits\", or name the model they come from.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The bar labeled \"labels only with teacher\" (74 errors) reads as if the teacher and labels were combined in a way the paper does not describe, and MNIST is never expanded for a newcomer.",
+   "fix": "Label the bars \"hard labels\" and \"soft targets\", and say once that MNIST is handwritten-digit recognition.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "During the temperature change the \"75%\" label on the dog bar sits under the \"4.68\" logit box and is partly hidden.",
+   "fix": "Move the logit boxes above the plot or fade them in after the percentage labels settle.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The bar label 'labels only with teacher' contradicts the narration, which says the 74-error student was trained on soft targets.",
+   "fix": "Rename the bar 'soft targets from teacher'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'Logits' and 'softmax' are used in the narration with no definition; the on-screen labels define them only briefly at 0:14-0:16.",
+   "fix": "Narrate the gloss: 'the raw scores, called logits, go through a softmax that turns them into percentages'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'MNIST test errors' is never explained, so a newcomer doesn't know what the 146 and 74 measure.",
+   "fix": "Add 'a handwritten-digit benchmark' to the narration or the caption.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The narration says the student matches the teacher 'to three decimal places on every class', but only the toaster value (0.059) is shown, with checkmarks on car and toaster.",
+   "fix": "Show all six values, or narrow the claim to the classes shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "During the temperature change the '75%' label is partly hidden behind the '4.68' logit chip.",
+   "fix": "Move the chip row above the bar labels, or hide the chips during the transition.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'About half a percent of a typical weight' does not match the stage: 0.003 against a typical weight of 0.5 is 0.6%.",
+   "fix": "Say 'about 0.6 percent', or 'well under one percent'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The narration says outliers are kept 'in full precision', but the stage says 'kept in 16-bit', and the book itself treats 32-bit as full precision.",
+   "fix": "Say 'in 16-bit' in the narration to match the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "'int8' is written for the eye and not expanded for the ear, so it is not speakable as written. The same applies to 'int4' at 1:00.",
+   "fix": "Write 'eight-bit' and 'four-bit' in the narration and keep 'int8' on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "\"Typical int8 error 0.003, about half a percent of a typical weight\": 0.003 over 0.5 is 0.6%, and \"typical weight 0.5\" is never defined.",
+   "fix": "Say \"about six tenths of a percent\", or define what the typical weight is, for example the mean absolute weight of the crowd.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "\"19× wider\" sits beside on-screen values 0.003 and 0.062, which give about 21×. A viewer who checks will get a different ratio.",
+   "fix": "Show the unrounded values (for example 0.0032 and 0.062), or write \"about twenty times\".",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The \"long slides\" annotation is dark red on the dark background and overlaps the top of the dot stack, so it is hard to read. The int4 histogram strip at 1:05 to 1:15 is also a thin, low-contrast red line.",
+   "fix": "Brighten the label and move it clear of the dots, and make the int4 histogram taller, or use a bar height that reads at this size.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "The stage says 'about 2x faster' and 'four times smaller' without the qualifiers in the narration ('on large matrix multiplications'). The 4x source is about optimizer state bytes, not weights.",
+   "fix": "Put 'on large matrix multiplications' on the stage and cite a source about weight storage for the 4x.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'About half a percent of a typical weight': 0.003 over 0.5 is 0.6%, which is a loose fit.",
+   "fix": "Say 'about 0.6%' or 'under one percent'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The 'long slides' label fades in low-contrast over the comb and dots, so it is hard to read at 0:57-1:00.",
+   "fix": "Raise its contrast or move it clear of the comb.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The step counter reads 3,000 while 'train on B only' is already on screen (0:31–0:37), then resets to 660 at about 0:39. The counter does not match the phase it sits in.",
+   "fix": "Reset the counter to 0 when the B phase starts, or label the counter 'B steps'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The blue dotted curve is the wave the network must fit, but it is never labelled as target or data. A newcomer may read it as a second network.",
+   "fix": "Put a 'target' label on it the first time it appears at about 0:05.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'Loss' is used on screen and in the narration ('the loss on task A lands at two ten-thousandths') but never defined.",
+   "fix": "Add 'the error, or loss' the first time, or a one-line gloss on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The \"catastrophic forgetting\" callout box covers the lower part of the strip chart's axis at 1:07 to 1:19, so the chart's zero line and early climb are partly hidden.",
+   "fix": "Move the callout above the curve or to the right of the chart, clear of the axis.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The line 'a pinch of the past keeps the shared neurons honest' rests on a CLEAR table from another benchmark, while the chart shows only this toy's run.",
+   "fix": "Label the table's source on screen, or drop the citation and say the 1-in-3 ratio is this toy's result.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The 'catastrophic forgetting' callout covers the start of the strip chart's climb (1:08-1:18), and the 'same 3,000 steps' text overlays the red curve at 1:31.",
+   "fix": "Move both callouts off the curves.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:20–1:37: one weight set to 5 stretches the comb across the whole line, and the 'error of the other 255' bar grows from 0.003 to 0.011 as the narrator says 'more than three times'. The picture makes the trade-off visible, and the number lands on the word. It is the most memorable beat in the book, and it is a clear mental model of why outliers matter.",
+ "confidence": "High on the numbers and the sync: I checked the arithmetic (logits to softmax, rank parameter counts, int8/int4 error from range) and the label timings against the captions. Medium on the ch2 1:14–1:19 bar heights, which I read from downscaled frames. I could not judge the audio beyond the measured statistics, and I did not check the Jacobi sweep count or the paper quotes beyond what the sources themselves show.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 6.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers reproduce. The on-stage logits give 77% at T=1 and 34/22/20/11/8/6 at T=4 (ch2 0:05–0:23). The rank errors, 128 and 65,536 check out (ch1 1:01–1:48). The int4 error of 0.062 (about 19× the int8 error) and the outlier jump from 0.003 to 0.011 both follow from a 1.5 range and a 5.0 outlier (ch3 1:08–1:48). Two claims hold it back. The 48 GB line credits freezing alone, but fitting a 65B model on one 48 GB card also needs a 4-bit frozen base (ch1 1:37–1:47). The 'wolf = toaster' equality needs equal starting logits, which the book never states (ch2 1:04–1:19).",
+   "depth": "The mechanisms are real: rank truncation, temperature inside the softmax, a per-tensor scale stretched by one outlier, and shared units reused during forgetting. The treatment stays at the surface. LoRA's zero-initialised B and its scaling are absent, and QLoRA's 4-bit base is never explained. Distillation is a six-class toy with no mention of the temperature-squared scaling of the loss. The replay toy (ch4 1:18–1:44) never shows the cost to task B, which rises from 0.001 to 0.006.",
+   "clarity": "Terms are defined on screen before use: 'logits = raw scores' and 'softmax = scores into %' (ch2 0:14–0:19), codes (ch3 0:03–0:26), and rank as one direction each (ch1 0:53–0:57). Most lines are short and speakable. Two things cost points: 'loss' is never defined (ch4 0:20 and 1:00), and the ch2 1:24 bar that holds the 74-error soft-target result is labelled 'labels only with teacher', which reads like the control.",
+   "story": "The arc is clear. Ch1's bet, that the change lives in a thin slice, is paid off by 'freeze most + a low-rank nudge' (ch4 1:53–2:02), which ties the book together. The ch3 closer, 'the craft is where the comb is fine', lands. Ch2 and ch3 are compression methods and connect to fine-tuning only loosely. The obvious link is missed: quantization, the subject of ch3, is what lets the 65B model fit in ch1 at 1:37.",
+   "visual": "The pictures are legible at stage size and carry the idea: the comb, the stacked bars, the strip chart, and the lock, basket and spring icons, which are real pictures and not restated words. Overlaps cost points. The 4096 grid runs under the caption at 1:25 (ch1, about 85 s). The 75% label is covered by the 4.68 chip at 0:15 (ch2). The wolf-shaped-dog arrow crosses the 'dark knowledge' label at 0:37 (ch2). The curve crosses 'task A' at 0:43–0:51 (ch4).",
+   "sync": "Labels appear within about half a second of the words they show, and numbers never come early. Nothing sits still for long: 0% in every chapter. The one weak cue is in ch4: the step counter reads 3,000 through the 'train on B only' label from 0:31 and only restarts at about 0:39. 'task A' stands beside its object 14.5 s before it is said, which is acceptable.",
+   "sound": "Pace is 142–145 wpm per chapter, with lines between 116 and 173. There are no slips, levels are steady at about -17.4 LUFS, and the longest pause is 1.5 s. The one gap is that 'int8' and 'int4' are written for the eye and not expanded for the ear (ch3 1:00 and 1:37); 'eight-bit' and 'four-bit' would be speakable.",
+   "curiosity": "'The bet', 'dark knowledge' and 'one number more than triples the error' are sharp mental models, and each chapter closes on a question or a turn. The book stops short of making the viewer want to open the code: no code, no SVD or Jacobi detail beyond one phrase, and no pointer to what to check next."
+  },
+  {
+   "accuracy": "Chapter 1 at 1:39 says a 48 GB GPU can personalize a 65B model \"that is why\" of the 0.4% adapter count. The cited QLoRA source gets there by quantizing the frozen base, which the stage never shows, so a viewer would learn the wrong cause. Chapter 2 at 1:14 says wolf and toaster end up \"equally wrong\" over bars that look unequal. Most numbers check out: I reproduced 77% at T=1 and 34/22/20/11/8/6% at T=4 from the on-screen logits, and chapter 3's 0.011 and chapter 4's 0.0002 to 3.4 match. Chapter 3 at 0:36 calls 0.003 \"about half a percent\" of 0.5, which is 0.6%.",
+   "depth": "The mechanisms are real: SVD rank truncation with the B·A parameter count, temperature softening, one-hot versus soft targets, outlier-driven scale stretch with block-wise quantization, and replay against forgetting. Chapter 1 at 1:03 to 1:20 gives 41%, 9% and 6.6% without saying what \"missed\" measures. Chapter 2's teacher is made-up logits and chapter 4 is a 24-unit toy, so the book stays at an overview for an expert.",
+   "clarity": "Analogies carry the chapters: the comb in chapter 3, the spring and the nudge, and dark knowledge, each explained on screen as it appears. Chapter 1 at 0:17 never says what the red and blue cells encode, and \"Jacobi sweeps\" at 0:24 and \"MNIST\" at 1:24 are not explained for a newcomer. Chapter 2 at 1:26 labels the 74-error bar \"labels only with teacher\", which reads backwards.",
+   "story": "Chapter 1's \"how much structure is hiding\" is answered, and its \"nudge\" returns as the \"low-rank nudge\" in chapter 4's closing toolkit. Chapters 2 and 3 are not tied to that thread, and dark knowledge and the outlier trap are never called back. Distillation and quantization are only loosely fine-tuning, so the title covers more than the chapters make the link for.",
+   "visual": "Chapter 2's temperature bars and chapter 4's twin-function picture with strip chart carry their ideas clearly with legible 22 px captions. Weaker frames: chapter 1's 4096-wide texture at 1:25 to 1:33 and the \"128\" over the grid at 1:20; chapter 2's \"75%\" hidden under the 4.68 logit box at 0:15 and the arrow crossing \"dark knowledge\" at 0:37; chapter 3's faint \"long slides\" label at 0:56 and the thin red int4 histogram at 1:05 to 1:15.",
+   "sync": "Labels land on their words: \"41%\" at 1:03 against narration at about 1:02, \"dark knowledge\" at 0:29, \"catastrophic forgetting\" at 1:07, and \"one weight = 5\" at 1:20. Audio and picture stayed within 36 ms over the played run. The only lead is chapter 4's \"task A\" label at 0:04, which stands 14.5 s before it is said, a name beside its object, so acceptable.",
+   "sound": "The recording runs at 142 to 145 wpm overall with line-by-line rates of 116 to 173, and no slips. The narration is speakable, with numbers written to be heard, and SVD, the \"four times smaller\" phrasing and the outlier sentences all land. Two lines peak at 172 to 173 wpm, and \"int8\" and \"MNIST\" are not expanded for the ear. I judged this from the measured report, not by listening.",
+   "curiosity": "The hooks are sharp: dark knowledge at 0:28, \"one number more than triples the error\" at 1:30, and the forgetting curve at 0:51. Each leaves a mental model (the comb, the nudge, the spring), and the source list gives a reader the exact papers to open."
+  },
+  {
+   "accuracy": "Ch2 at 1:04-1:19: the narration says the label-only control 'converges too, to a spike' and that wolf and toaster 'end up equally wrong', but at step 400 the dog bar reaches about a third of the 100% outline and the wolf bar is roughly four times the toaster bar, under a 'wolf = toaster' bracket. Ch1 at 1:37 puts 'one 48 GB GPU' beside a frozen 4096 layer; the cited QLoRA result to 65B depends on a 4-bit frozen base that the book never mentions, so the picture implies plain LoRA does this. Ch4 at 1:31 cites a CLEAR table from a different experiment for the toy's 'a pinch of the past' claim. The T=4 numbers (34/22/20/11/8/6, toaster 0.059) and the 0.0002 to 3.4 losses check out.",
+   "depth": "Ch1 is the strongest: rank 1, 4 and 8 are shown with the exact counts (128, 65,536, 0.4%), and the arithmetic holds. Ch2 and ch3 stop at toy scale: distillation gets one sentence on why soft targets help, and quantization shows int8 and int4 error with an outlier but not how block scales or mixed precision work. Ch4 explains the forgetting mechanism only through the picture of shared units.",
+   "clarity": "The narration is short and speakable, and ch1 defines its terms before using them. Ch2 says 'logits' and 'softmax' at 0:14-0:16 and never defines them in the narration; the on-screen labels do so for a moment only. 'MNIST' at 1:24 is never explained, and ch4 uses 'loss' with no gloss from 0:13 on.",
+   "story": "Ch1 plants 'How much structure is hiding in there?' (0:12) and pays it off with the bet at 1:47. The ch4 closing ('win task B without paying in task A') calls back to freezing and the low-rank nudge. Ch2 (distillation) and ch3 (quantization) are compression methods that never return to the fine-tuning arc, and the ch4 closing toolkit leaves them out, so the book reads as two halves.",
+   "visual": "Ch1 is clean: the rank bars, the reconstruction error and the 4096 tile carry the idea, and the labels land. The ch2 control chart shows bars that contradict the claim it illustrates. In ch3 the 1:44-2:03 block view never shows the outlier or any error after the fix, and in ch4 the 'catastrophic forgetting' callout covers the start of the strip chart's climb at 1:08-1:18.",
+   "sync": "Motion lands on the words. Rank labels arrive with their numbers (1:03 'missed 41%', 1:08 '9%'), the 0.003 to 0.011 bar comes in with 'one number', and the measured lag is 0.2 to 0.4 s with no number early. The only real miss is the ch2 control chart at 1:14, where the bars don't match what the line says.",
+   "sound": "Pace is 143-172 wpm in ch1 (median 165), 125-170 in ch2, 116-173 in ch3 and 139-173 in ch4; no slips, pauses at most 1.5 s, loudness steady near -17 LUFS. Numbers are written for the ear ('sixteen point eight million', 'four tenths of a percent'). Points lost for spoken jargon the listener can't follow: 'logits' and 'softmax' in ch2, 'int8' and 'Jacobi sweeps' in ch1 at 0:24.",
+   "curiosity": "'A bet about geometry' (ch1 1:47) and 'dark knowledge' (ch2 0:28) each leave a sharp model, and the one-outlier comb stretch in ch3 (1:20-1:37) is the most memorable idea in the book. The closing doesn't point to the next question, and the viewer is not told why the compression chapters matter to fine-tuning."
+  }
+ ]
+}

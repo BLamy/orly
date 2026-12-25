@@ -1,0 +1,615 @@
+{
+ "version": 1,
+ "slug": "esp32-reset-to-radio",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Boot Conveyor",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Reset starts in the chip's mask ROM, which the application cannot change, before any application code runs.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Application Startup Flow: first stage (ROM) bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "Reset vector code is located in the mask ROM of the … chip and cannot be modified."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "ROM code loads the second-stage bootloader from flash while the application CPU is held in reset, and the other cores may not run with the cache until startup has progressed.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "First stage (ROM) bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "loads the second stage bootloader image to RAM (IRAM & DRAM) from flash offset"
+      },
+      {
+       "label": "First stage (ROM) bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "while APP CPU will be held in reset"
+      },
+      {
+       "label": "call_start_cpu0 (cpu_start.c)",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_system/port/cpu_start.c",
+       "quote": "other cores are not allowed to run with the cache until the SECONDARY stage of ESP SYSTEM INIT FN"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The second-stage bootloader does a minimal hardware setup, then selects which application partition to boot.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Second stage bootloader, list of functions",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/bootloader.rst",
+       "quote": "Minimal initial configuration of internal modules"
+      },
+      {
+       "label": "Second stage bootloader, list of functions",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/bootloader.rst",
+       "quote": "Select the application partition to boot, based on the partition table and ota_data"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The second-stage bootloader reads the partition table, which holds an NVS storage partition, an OTA data partition, a factory app and OTA app slots.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Second Stage Bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "Second stage bootloader reads the partition table found by default at offset"
+      },
+      {
+       "label": "Second Stage Bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "The bootloader finds factory and OTA app partitions"
+      },
+      {
+       "label": "Partition Tables: nvs",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/partition-tables.rst",
+       "quote": "Non-Volatile Storage (NVS) API"
+      },
+      {
+       "label": "Partition Tables: otadata",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/partition-tables.rst",
+       "quote": "which holds the data for OTA updates"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The OTA data partition decides which app slot boots, and after an update it points to the slot that was just written.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Partition Tables: otadata",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/partition-tables.rst",
+       "quote": "The bootloader consults this data in order to know which app to execute"
+      },
+      {
+       "label": "OTA",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/system/ota.rst",
+       "quote": "After the first OTA update, the OTA data partition is updated to specify which OTA app slot partition should be booted next"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The loader copies segments bound for internal memory and maps flash code and data through the memory management unit. Then it checks the whole image before running it.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Second Stage Bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "the flash MMU is configured to provide the correct mapping from the flash to the load address"
+      },
+      {
+       "label": "Second Stage Bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "second stage bootloader verifies the integrity of the application and then jumps to the application entry point"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "call_start_cpu0 clears BSS, then sets up the cache and MMU and external memory, then hands over to system initialization.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "call_start_cpu0 (cpu_start.c)",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_system/port/cpu_start.c",
+       "quote": "Clear BSS. Please do not attempt to do any complex stuff"
+      },
+      {
+       "label": "call_start_cpu0 (cpu_start.c)",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_system/port/cpu_start.c",
+       "quote": "Initialize the cache and mmu."
+      },
+      {
+       "label": "call_start_cpu0 (cpu_start.c)",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_system/port/cpu_start.c",
+       "quote": "other MSPI initialization stuff like PSRAM initialization"
+      },
+      {
+       "label": "call_start_cpu0 (cpu_start.c)",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_system/port/cpu_start.c",
+       "quote": "Initialize other parts of the system, including other CPUs."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "After verifying the selected image, the bootloader jumps to the application's entry point, so the image becomes the running program.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Second Stage Bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "second stage bootloader verifies the integrity of the application and then jumps to the application entry point"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Scheduler Loom",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "After reset, PRO CPU (core 0) runs the startup code and does all the initialization, while the APP CPU stays in reset.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "First stage (ROM) bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "During startup process, PRO CPU does all the initialization"
+      },
+      {
+       "label": "First stage (ROM) bootloader",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "while APP CPU will be held in reset"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "PRO CPU sets the APP CPU's entry point and releases its reset, and the APP CPU then starts at call_start_cpu1.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Second Core Startup",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "the code on PRO CPU sets the entry point for APP CPU, de-asserts APP CPU reset, and waits for a global flag"
+      },
+      {
+       "label": "cpu_start.c",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_system/port/cpu_start.c",
+       "quote": "ets_set_appcpu_boot_addr((uint32_t)call_start_cpu1)"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The main task is created on its configured core before the FreeRTOS scheduler starts, and the second core starts its scheduler only after the first one does.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "app_startup.c: esp_startup_start_app",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/app_startup.c",
+       "quote": "xTaskCreatePinnedToCore(main_task"
+      },
+      {
+       "label": "Running the Main Task",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "After all other components are initialized, the main task is created and the FreeRTOS scheduler starts running"
+      },
+      {
+       "label": "Second Core Startup",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-guides/startup.rst",
+       "quote": "waits for the PRO CPU to start the FreeRTOS scheduler"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Free R T O S, the chip's small operating system, starts the scheduler. It runs the highest-priority ready task that is allowed on that core.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "app_startup.c: esp_startup_start_app",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/app_startup.c",
+       "quote": "vTaskStartScheduler();"
+      },
+      {
+       "label": "tasks.c: prvSelectHighestPriorityTask",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/FreeRTOS-Kernel/tasks.c",
+       "quote": "Utility function to select the highest priority and runnable task for the"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "With preemption on, a task that becomes available takes the processor at once, without waiting for the running task to yield.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "tasks.c: preemption",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/FreeRTOS-Kernel/tasks.c",
+       "quote": "will automatically get the processor anyway"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "When the running task blocks on a queue or timer, it leaves the ready list, and the scheduler selects another runnable task for that core.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "tasks.c: blocking",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/FreeRTOS-Kernel/tasks.c",
+       "quote": "The currently executing task is entering the Blocked state"
+      },
+      {
+       "label": "tasks.c: prvSelectHighestPriorityTask",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/FreeRTOS-Kernel/tasks.c",
+       "quote": "Utility function to select the highest priority and runnable task for the"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "app_main runs in the main task; if app_main returns, the main task deletes itself.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "app_startup.c: main_task",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/app_startup.c",
+       "quote": "main_task will self delete if app_main returns"
+      },
+      {
+       "label": "app_startup.c: main_task",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/app_startup.c",
+       "quote": "vTaskDelete(NULL);"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Your code is not the whole machine. It shares the cores with the event loop task, the timer task, and the idle task.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "esp_event.c: esp_event_loop_run_task",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_event/esp_event.c",
+       "quote": "static void esp_event_loop_run_task(void* args)"
+      },
+      {
+       "label": "ESP Timer",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/system/esp_timer.rst",
+       "quote": "Dispatches timer callbacks from a single high-priority ESP Timer task"
+      },
+      {
+       "label": "tasks.c: idle task",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/freertos/FreeRTOS-Kernel/tasks.c",
+       "quote": "The idle task is automatically created and added to the ready lists upon"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Interrupt Handoff",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The UART hardware writes received bytes into its RX FIFO without the CPU, so bytes can arrive while software is busy, and they overflow if the FIFO fills before software reads them.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "UART: data flow",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/peripherals/uart.rst",
+       "quote": "FSM writes the data into RX FIFO buffer"
+      },
+      {
+       "label": "UART: FIFO overflow",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/peripherals/uart.rst",
+       "quote": "The RX FIFO can trigger an interrupt when it receives more data than the FIFO can store"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The RX FIFO holds bytes until the driver reads them, and a threshold interrupt lets the driver read them in time to avoid overflow.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "UART: FIFO overflow",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/peripherals/uart.rst",
+       "quote": "This can help the data stored in the RX FIFO can be processed timely in the driver to avoid FIFO overflow"
+      },
+      {
+       "label": "UART: FIFO overflow",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/peripherals/uart.rst",
+       "quote": "The RX FIFO can trigger an interrupt when it receives more data than the FIFO can store"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "esp_intr_alloc picks a free interrupt that is compatible with the requested flags.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "intr_alloc.c: get_available_int",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_hw_support/intr_alloc.c",
+       "quote": "Locate a free interrupt compatible with the flags given"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Enabling the interrupt routes its source through the interrupt matrix to the core it was allocated for, so the receive-threshold interrupt reaches that core.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "intr_alloc.c: esp_intr_enable",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_hw_support/intr_alloc.c",
+       "quote": "esp_rom_route_intr_matrix(handle->vector_desc->cpu, source, handle->vector_desc->intno)"
+      },
+      {
+       "label": "uart.c: receive interrupt mask",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_driver_uart/src/uart.c",
+       "quote": "uart_enable_intr_mask(uart_num, UART_INTR_RXFIFO_FULL | UART_INTR_RXFIFO_TOUT)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The UART interrupt handler clears the interrupt status, reads the RX FIFO, and copies the bytes into the RX ring buffer, then returns.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "uart.c: uart_rx_intr_handler_default",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_driver_uart/src/uart.c",
+       "quote": "uart_hal_clr_intsts_mask(&(uart_context[uart_num].hal), UART_INTR_RXFIFO_TOUT | UART_INTR_RXFIFO_FULL)"
+      },
+      {
+       "label": "uart.c: uart_rx_intr_handler_default",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_driver_uart/src/uart.c",
+       "quote": "uart_hal_read_rxfifo(&(uart_context[uart_num].hal), p_uart->rx_data_buf, &rx_fifo_len)"
+      },
+      {
+       "label": "uart.c: uart_rx_intr_handler_default",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_driver_uart/src/uart.c",
+       "quote": "sent = xRingbufferSendFromISR(p_uart->rx_ring_buf, p_uart->rx_data_buf, p_uart->rx_stash_len, &HPTaskAwoken)"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The interrupt copies the bytes into a ring buffer. Then it sends a small event to a queue, and that wakes a blocked task.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "uart.c: uart_rx_intr_handler_default",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_driver_uart/src/uart.c",
+       "quote": "sent = xRingbufferSendFromISR(p_uart->rx_ring_buf, p_uart->rx_data_buf, p_uart->rx_stash_len, &HPTaskAwoken)"
+      },
+      {
+       "label": "uart.c: uart_rx_intr_handler_default",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_driver_uart/src/uart.c",
+       "quote": "sent = xQueueSendFromISR(p_uart->event_queue, (void *)&uart_event, &HPTaskAwoken)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Posting an event copies its data and queues it on the loop, and the loop task later runs the registered handlers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "esp_event.c: esp_event_post_to",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_event/esp_event.c",
+       "quote": "memcpy(event_data_copy, event_data, event_data_size)"
+      },
+      {
+       "label": "esp_event.c: esp_event_post_to",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_event/esp_event.c",
+       "quote": "result = xQueueSendToBack(loop->queue, &post, ticks_to_wait)"
+      },
+      {
+       "label": "esp_event.c: esp_event_loop_run_task",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_event/esp_event.c",
+       "quote": "err = esp_event_loop_run(event_loop, portMAX_DELAY)"
+      },
+      {
+       "label": "Event Loop Library",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/system/esp_event.rst",
+       "quote": "This queues the event on the event loop. At some point, the event loop executes the event handler"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Packet Elevator",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A default Wi-Fi station setup creates the station network interface, the radio driver is set up by esp_wifi_init, and the default event loop is created separately.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "wifi_default.c",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_wifi/src/wifi_default.c",
+       "quote": "esp_netif_t* esp_netif_create_default_wifi_sta(void)"
+      },
+      {
+       "label": "wifi_init.c",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_wifi/src/wifi_init.c",
+       "quote": "esp_err_t esp_wifi_init(const wifi_init_config_t *config)"
+      },
+      {
+       "label": "Event Loop Library",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/system/esp_event.rst",
+       "quote": "esp_event_loop_create_default"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Wi-Fi events go to the default event loop, which queues them; the loop task calls the handler registered for each, such as the station-start handler.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Event Loop Library: default event loop",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/system/esp_event.rst",
+       "quote": "The default event loop is a special type of loop used for system events (Wi-Fi events, for example)"
+      },
+      {
+       "label": "wifi_default.c: default handlers",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_wifi/src/wifi_default.c",
+       "quote": "esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_STA_START, wifi_default_action_sta_start, NULL)"
+      },
+      {
+       "label": "esp_event.c: esp_event_post_to",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_event/esp_event.c",
+       "quote": "result = xQueueSendToBack(loop->queue, &post, ticks_to_wait)"
+      },
+      {
+       "label": "esp_event.c: esp_event_loop_run_task",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_event/esp_event.c",
+       "quote": "err = esp_event_loop_run(event_loop, portMAX_DELAY)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "When the station connects, the default handler calls the network interface, which starts the DHCP client.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "esp_wifi.h: WIFI_EVENT_STA_CONNECTED",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_wifi/include/esp_wifi.h",
+       "quote": "on receiving event WIFI_EVENT_STA_CONNECTED, it will call esp_netif API to start the DHCP"
+      },
+      {
+       "label": "wifi_default.c: wifi_default_action_sta_connected",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_wifi/src/wifi_default.c",
+       "quote": "esp_netif_action_connected(s_wifi_netifs[WIFI_IF_STA], base, event_id, data)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "IP_EVENT_STA_GOT_IP is sent when the station is assigned an address, and its default handler runs then, so the address marks the point where networking is usable.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "esp_netif: IP events",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/docs/en/api-reference/network/esp_netif.rst",
+       "quote": "These events notify you about IP address changes, such as when a new address is assigned"
+      },
+      {
+       "label": "wifi_default.c: default handlers",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_wifi/src/wifi_default.c",
+       "quote": "esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifi_default_action_sta_got_ip, NULL)"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The network stack puts the outgoing bytes in a pbuf and passes it to the interface's link output function, low_level_output.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "wlanif.c: low_level_output",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_netif/lwip/netif/wlanif.c",
+       "quote": "static err_t low_level_output(struct netif *netif, struct pbuf *p)"
+      },
+      {
+       "label": "wlanif.c: setup",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_netif/lwip/netif/wlanif.c",
+       "quote": "netif->linkoutput = low_level_output"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The interface's output function calls esp_netif_transmit_wrap, which passes the same buffer to the driver's transmit-wrap callback.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "wlanif.c: low_level_output",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_netif/lwip/netif/wlanif.c",
+       "quote": "esp_netif_transmit_wrap(esp_netif, q->payload, q->len, q)"
+      },
+      {
+       "label": "esp_netif_lwip.c: esp_netif_transmit_wrap",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_netif/lwip/esp_netif_lwip.c",
+       "quote": "return (esp_netif->driver_transmit_wrap)(esp_netif->driver_handle, data, len, pbuf)"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The driver's receive callback, wlanif_input, wraps the frame and hands it to the network interface's input function.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "wlanif.c: wlanif_input",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_netif/lwip/netif/wlanif.c",
+       "quote": "esp_err_t wlanif_input(void *h, void *buffer, size_t len, void* l2_buff)"
+      },
+      {
+       "label": "wlanif.c: wlanif_input",
+       "url": "https://raw.githubusercontent.com/espressif/esp-idf/08e0d30a74ad0bfd5a34933142b80f45619ee410/components/esp_netif/lwip/netif/wlanif.c",
+       "quote": "netif->input(p, netif)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

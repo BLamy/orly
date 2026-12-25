@@ -1,425 +1,617 @@
-// Monday: Paste a Link
-//
-// Setup is one action: you hand it your app's address and go back to work.
-// While you do, an agent wanders your app like a curious first-time visitor.
-// Centerpiece: the app as a dark field of unexplored moments (a particle
-// cloud) that lights up trail by trail, while a small "you" card stays busy
-// at its own desk. The camera drifts between your desk and the field; by
-// night the field is glowing.
-// Illustrative: the grid, the walks and the night trails are seeded synthetic
-// data, not a measured crawl of any real app. The HUD counts this synthetic
-// field (416 moments, 6 day trails, 8 overnight trails).
+// A Week With Replay QA, chapter 1: you paste one address, and an amber agent wanders a dark field
+// of moments (an example app), lighting mint trails that each end in a movie.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  mulberry32,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { ParticleCloud } from '../../primitives';
+  AMBER,
+  AddressBar,
+  Agent,
+  CartIcon,
+  Clock,
+  DIM,
+  Field,
+  FieldDefs,
+  FilmIcon,
+  INK,
+  MINT,
+  Moon,
+  N_DOTS,
+  Ripple,
+  TRAIL_A,
+  TRAIL_B,
+  TRAIL_C,
+  TRAIL_D,
+  TRAIL_E,
+  TRAIL_F,
+  TRAIL_G,
+  Tape,
+  TrailLine,
+  Txt,
+  YouCard,
+  clamp,
+  dotAt,
+  hash,
+  idx,
+  lerp,
+  lightTrail,
+  project,
+  smooth,
+  trailPath,
+  trailUV,
+  Chip,
+  DOT_UV,
+} from './cast';
+import type { FieldView } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const ID = 'replay-qa-week-1';
 
 // ---------------------------------------------------------------------------
-// The field of moments — a jittered grid over the right ~60% of the stage.
-// Every dot is a moment someone could visit. All data is precomputed with a
-// seeded PRNG; playback derives everything from two channels (day / night).
+// Geometry
 // ---------------------------------------------------------------------------
+const BAR = { x: 300, y: 118, w: 620, h: 68 };
+const CARD = { x: 60, y: 52 };
+const BADGE = { x: 1030, y: 152 };
+const TAG_DOTS = { page: idx(6, 5), button: idx(13, 9), form: idx(20, 4) };
+const FORM_AT = 6; // the form dot on trail A
+const CART_AT = 8; // the checkout dot on trail A
+const NIGHT = [TRAIL_D, TRAIL_E, TRAIL_F];
+const ENDED = [TRAIL_A, TRAIL_B, TRAIL_C, TRAIL_D, TRAIL_E, TRAIL_F, TRAIL_G];
+/** the trail whose movie opens */
+const TAPE_OPEN = { x: 700, y: 96 };
+const FINAL_VIEW: FieldView = { cx: 640, cy: 408, k: 0.96, yaw: 0.13 };
+/** the trail whose movie opens: the one ending nearest under the tape */
+const OPEN_TRAIL = ENDED.reduce((best, tr) => {
+  const d = (x: number[]) => {
+    const e = dotAt(x[x.length - 1], FINAL_VIEW);
+    return Math.hypot(e.x - (TAPE_OPEN.x + 150), (e.y - 240) * 0.5);
+  };
+  return d(tr) < d(best) ? tr : best;
+}, TRAIL_B);
 
-const FIELD = { x0: 500, y0: 84, x1: 1236, y1: 596 } as const;
-const COLS = 26;
-const ROWS = 16;
-
-interface Moment {
-  x: number;
-  y: number;
-  /** first index along the concatenated day path, or Infinity */
-  dayAt: number;
-  /** night activation order, 0..1 */
-  nightAt: number;
-}
-
-const rand = mulberry32(20260713);
-
-const GRID: { x: number; y: number }[] = (() => {
-  const out: { x: number; y: number }[] = [];
-  const dx = (FIELD.x1 - FIELD.x0) / (COLS - 1);
-  const dy = (FIELD.y1 - FIELD.y0) / (ROWS - 1);
-  for (let j = 0; j < ROWS; j++) {
-    for (let i = 0; i < COLS; i++) {
-      out.push({
-        x: FIELD.x0 + i * dx + (rand() - 0.5) * dx * 0.55,
-        y: FIELD.y0 + j * dy + (rand() - 0.5) * dy * 0.55,
-      });
+/** a dark corner with no trail in it, for its label: the dot furthest from any walked dot */
+const DARK_DOT = (() => {
+  const walked = ENDED.flat();
+  let best = 0;
+  let bestD = -1;
+  for (let k = 0; k < N_DOTS; k++) {
+    const { u, v } = DOT_UV[k];
+    if (v > 10 || v < 3 || u < 2 || u > 12) continue; // keep it on the visible, quiet left part
+    let d = Infinity;
+    for (const w of walked) d = Math.min(d, Math.hypot(DOT_UV[w].u - u, DOT_UV[w].v - v));
+    if (d > bestD) {
+      bestD = d;
+      best = k;
     }
   }
-  return out;
+  return best;
 })();
-
-const idx = (i: number, j: number): number => j * COLS + i;
-
-/** A random walk across the grid — one explored trail. */
-function walk(si: number, sj: number, len: number): number[] {
-  let i = si;
-  let j = sj;
-  const path = [idx(i, j)];
-  for (let k = 0; k < len; k++) {
-    const di = Math.floor(rand() * 3) - 1;
-    const dj = Math.floor(rand() * 3) - 1;
-    i = Math.max(0, Math.min(COLS - 1, i + (di === 0 && dj === 0 ? 1 : di)));
-    j = Math.max(0, Math.min(ROWS - 1, j + dj));
-    path.push(idx(i, j));
-  }
-  return path;
-}
-
-/** Six daytime trails, concatenated — the agent walks these in order. */
-const DAY_TRAILS: number[][] = [
-  walk(2, 8, 15),
-  walk(6, 2, 14),
-  walk(12, 12, 16),
-  walk(18, 4, 15),
-  walk(9, 7, 14),
-  walk(22, 10, 16),
-];
-const DAY_PATH: number[] = DAY_TRAILS.flat();
-/** index into DAY_PATH where each day trail begins */
-const DAY_STARTS: number[] = DAY_TRAILS.map((_, i) => DAY_TRAILS.slice(0, i).reduce((a, p) => a + p.length, 0));
-
-/** Eight more trails that arrive overnight. */
-const NIGHT_TRAILS: number[][] = Array.from({ length: 8 }, () =>
-  walk(Math.floor(rand() * COLS), Math.floor(rand() * ROWS), 18),
-);
-
-const MOMENTS: Moment[] = GRID.map((p, k) => {
-  const first = DAY_PATH.indexOf(k);
-  return {
-    x: p.x,
-    y: p.y,
-    dayAt: first >= 0 ? first : Infinity,
-    nightAt: rand(),
-  };
-});
-
-/** Position along the day path at progress u (fractional lerp). */
-function agentPos(u: number): { x: number; y: number } {
-  const f = clamp01(u) * (DAY_PATH.length - 1);
-  const i = Math.floor(f);
-  const a = GRID[DAY_PATH[Math.min(i, DAY_PATH.length - 1)]];
-  const b = GRID[DAY_PATH[Math.min(i + 1, DAY_PATH.length - 1)]];
-  const t = f - i;
-  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
-}
-
-/** Polyline `d` for a trail, revealed 0..1. */
-function trailD(path: number[], u: number): string {
-  if (u <= 0) return '';
-  const n = 1 + clamp01(u) * (path.length - 1);
-  const ni = Math.floor(n);
-  const parts = [`M${GRID[path[0]].x.toFixed(1)} ${GRID[path[0]].y.toFixed(1)}`];
-  for (let i = 1; i < ni && i < path.length; i++) {
-    parts.push(`L${GRID[path[i]].x.toFixed(1)} ${GRID[path[i]].y.toFixed(1)}`);
-  }
-  if (ni < path.length && n > ni) {
-    const t = n - ni;
-    const a = GRID[path[ni - 1]];
-    const b = GRID[path[ni]];
-    parts.push(`L${(a.x + (b.x - a.x) * t).toFixed(1)} ${(a.y + (b.y - a.y) * t).toFixed(1)}`);
-  }
-  return parts.join('');
-}
-
-// ---------------------------------------------------------------------------
-// The desk — a small panel where "you" stay busy all day.
-// ---------------------------------------------------------------------------
-
-const DESK = { x: 64, y: 210, w: 330, h: 250 } as const;
-// deterministic "typing" line widths, a pure function of work progress
-const deskLineW = (row: number, work: number): number =>
-  0.25 + 0.7 * Math.abs(Math.sin(work * 9 + row * 1.7));
-
-// camera marks
-const CAM_DESK: CameraState = { x: 650, y: 330, k: 1.05 };
-const CAM_FIELD: CameraState = { x: 830, y: 330, k: 1.25 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-/** 0 when the camera is on the desk, 1 when it is on the field. */
-const cameraToField = (cam: CameraState): number => clamp01((cam.x - CAM_DESK.x) / (CAM_FIELD.x - CAM_DESK.x));
 
 // ---------------------------------------------------------------------------
 // Timeline
 // ---------------------------------------------------------------------------
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  linkU: ChannelRef<number>;
-  deskU: ChannelRef<number>;
-  deskOp: ChannelRef<number>;
-  work: ChannelRef<number>;
-  fieldU: ChannelRef<number>;
-  day: ChannelRef<number>;
-  agentU: ChannelRef<number>;
-  night: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const linkU = tl.channel('linkU', 0);
-  const deskU = tl.channel('deskU', 0);
-  const deskOp = tl.channel('deskOp', 1);
-  const work = tl.channel('work', 0);
-  const fieldU = tl.channel('fieldU', 0);
-  const day = tl.channel('day', 0);
-  const agentU = tl.channel('agentU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const cam = tl.channel<CameraState>('cam', { x: 640, y: 380, k: 1 }, cameraInterp);
+  const camYou = tl.channel<CameraState>('camYou', CAMERA_HOME, cameraInterp);
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
+
+  // line 0: the address
+  const bar = tl.channel('bar', 0);
+  const typed = tl.channel('typed', 0);
+  const enter = tl.channel('enter', 0);
+  const one = tl.channel('one', 0);
+  const notes = tl.channel('notes', 0);
+  const notes2 = tl.channel('notes2', 0);
+  tl.tween(bar, 1, { at: 0.15, dur: 0.7, ease: ease.enter });
+  tl.tween(one, 1, { at: voice.on(0, 'one') - 0.05, dur: 0.6, ease: ease.pop });
+  tl.tween(typed, 1, { at: voice.on(0, 'paste'), dur: voice.after(0, 'address') - voice.on(0, 'paste'), ease: ease.linear });
+  tl.tween(enter, 1, { at: voice.after(0, 'address'), dur: 0.7, ease: ease.linear });
+  tl.tween(notes, 1, { at: voice.on(0, 'public') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(notes2, 1, { at: voice.on(0, 'Then') - 0.05, dur: 0.5, ease: ease.enter });
+
+  // line 1: back to work; no scripts, no tests
+  const morph = tl.channel('morph', 0);
+  tl.tween(morph, 1, { at: voice.at(1), dur: 1.1, ease: ease.move });
+  tl.tween(notes, 0, { at: voice.at(1), dur: 0.4, ease: ease.linear });
+  tl.tween(notes2, 0, { at: voice.at(1), dur: 0.4, ease: ease.linear });
+  tl.tween(one, 0, { at: voice.end(1) + 0.1, dur: 0.5, ease: ease.linear });
+  const ghost1 = tl.channel('ghost1', 0);
+  const ghost2 = tl.channel('ghost2', 0);
+  const strike1 = tl.channel('strike1', 0);
+  const strike2 = tl.channel('strike2', 0);
+  tl.tween(ghost1, 1, { at: voice.on(1, 'No') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(strike1, 1, { at: voice.on(1, 'scripts'), dur: 0.5, ease: ease.draw });
+  tl.tween(ghost2, 1, { at: voice.on(1, 'no#2') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(strike2, 1, { at: voice.on(1, 'tests'), dur: 0.5, ease: ease.draw });
+  tl.tween(ghost1, 0, { at: voice.end(1) + 0.1, dur: 0.5, ease: ease.linear });
+  tl.tween(ghost2, 0, { at: voice.end(1) + 0.1, dur: 0.5, ease: ease.linear });
+
+  // line 2: the dark field; every dot is a moment
+  const bright = tl.channel('bright', 0);
+  const name = tl.channel('name', 0);
+  const glint = tl.channel('glint', 0);
+  tl.tween(cam, { x: 640, y: 372, k: 1.1 }, { at: voice.on(2, 'dark'), dur: 1.5, ease: ease.move });
+  tl.tween(bright, 1, { at: voice.on(2, 'dark'), dur: 1.3, ease: ease.enter });
+  tl.tween(name, 1, { at: voice.on(2, 'your') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(glint, 1, { at: voice.on(2, 'Every'), dur: 2.4, ease: ease.linear });
+  const tagPage = tl.channel('tagPage', 0);
+  const tagButton = tl.channel('tagButton', 0);
+  const tagForm = tl.channel('tagForm', 0);
+  tl.tween(tagPage, 1, { at: voice.on(2, 'page') - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(tagButton, 1, { at: voice.on(2, 'button') - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(tagForm, 1, { at: voice.on(2, 'form') - 0.1, dur: 0.5, ease: ease.pop });
+  for (const ch of [tagPage, tagButton, tagForm]) tl.tween(ch, 0, { at: voice.end(2) + 0.15, dur: 0.5, ease: ease.linear });
+
+  // line 3: the agent arrives in its browser and starts to wander
+  const agentIn = tl.channel('agentIn', 0);
+  const frame = tl.channel('frame', 0);
+  const fbar = tl.channel('fbar', 0);
+  const browserLabel = tl.channel('browserLabel', 0);
+  const walkA = tl.channel('walkA', 0);
+  tl.tween(cam, { x: 600, y: 372, k: 1.18 }, { at: voice.on(3, 'agent') - 0.2, dur: 1.6, ease: ease.move });
+  tl.tween(agentIn, 1, { at: voice.on(3, 'an') - 0.05, dur: 0.9, ease: ease.move });
+  tl.tween(frame, 1, { at: voice.on(3, 'opens'), dur: 0.5, ease: ease.enter });
+  tl.tween(fbar, 1, { at: voice.on(3, 'real'), dur: 0.6, ease: ease.enter });
+  tl.tween(browserLabel, 1, { at: voice.on(3, 'real'), dur: 0.5, ease: ease.enter });
+  tl.tween(browserLabel, 0, { at: voice.end(3) + 0.2, dur: 0.5, ease: ease.linear });
+  tl.tween(walkA, 2, { at: voice.on(3, 'starts'), dur: 2.4, ease: ease.linear });
+
+  // line 4: clicks, forms, checkout
+  const clicks = tl.channel('clicks', 0);
+  const forms = tl.channel('forms', 0);
+  const cart = tl.channel('cart', 0);
+  const press = tl.channel('press', 0);
+  tl.tween(walkA, 3, { at: voice.at(4) + 0.2, dur: 2.6, ease: ease.linear });
+  tl.tween(walkA, 5, { at: voice.on(4, 'clicks'), dur: 0.75, ease: ease.linear });
+  tl.tween(clicks, 1, { at: voice.on(4, 'clicks'), dur: 0.4, ease: ease.enter });
+  tl.tween(walkA, FORM_AT, { at: voice.on(4, 'fills') - 0.1, dur: 0.45, ease: ease.linear });
+  tl.tween(forms, 1, { at: voice.on(4, 'fills') + 0.25, dur: 0.9, ease: ease.linear });
+  tl.tween(cart, 1, { at: voice.on(4, 'tries'), dur: 0.5, ease: ease.pop });
+  tl.tween(walkA, CART_AT, { at: voice.on(4, 'tries'), dur: 0.7, ease: ease.linear });
+  tl.tween(press, 1, { at: voice.on(4, 'out'), dur: 0.8, ease: ease.linear });
+  const testCopy = tl.channel('testCopy', 0);
+  const submit = tl.channel('submit', 0);
+  tl.tween(clicks, 0, { at: voice.on(4, 'Aim') - 0.1, dur: 0.4, ease: ease.linear });
+  tl.tween(testCopy, 1, { at: voice.on(4, 'Aim') - 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(submit, 1, { at: voice.on(4, 'submits'), dur: 0.8, ease: ease.linear });
+  tl.tween(testCopy, 0, { at: voice.end(4) + 0.1, dur: 0.6, ease: ease.move });
+  for (const ch of [forms, cart]) tl.tween(ch, 0, { at: voice.end(4) + 0.2, dur: 0.5, ease: ease.linear });
+
+  // line 5: every path it walks lights up a trail
+  const litA = tl.channel('litA', -1);
+  const litB = tl.channel('litB', -1);
+  const litC = tl.channel('litC', -1);
+  const trailLabel = tl.channel('trailLabel', 0);
+  tl.tween(cam, { x: 640, y: 380, k: 1.08 }, { at: voice.at(5) - 0.3, dur: 1.4, ease: ease.move });
+  tl.tween(litA, CART_AT, { at: voice.on(5, 'Every'), dur: 1.5, ease: ease.draw });
+  tl.tween(trailLabel, 1, { at: voice.on(5, 'lights'), dur: 0.5, ease: ease.enter });
+  const lastA = TRAIL_A.length - 1;
+  tl.tween(walkA, lastA, { at: voice.on(5, 'lights'), dur: 2.2, ease: ease.linear });
+  tl.tween(litA, lastA, { at: voice.on(5, 'lights'), dur: 2.2, ease: ease.linear });
+  tl.tween(litB, TRAIL_B.length - 1, { at: voice.on(5, 'trail'), dur: 1.3, ease: ease.draw });
+  tl.tween(litC, TRAIL_C.length - 1, { at: voice.on(5, 'across'), dur: 1.3, ease: ease.draw });
+  tl.tween(trailLabel, 0, { at: voice.end(5) + 0.4, dur: 0.5, ease: ease.linear });
+
+  // line 6: you, still at work; afternoon
+  const youLabel = tl.channel('youLabel', 0);
+  const hour = tl.channel('hour', 9.5);
+  const clock = tl.channel('clock', 0);
+  const noon = tl.channel('noon', 0);
+  tl.tween(cam, { x: 440, y: 250, k: 1.45 }, { at: voice.at(6), dur: 1.4, ease: ease.move });
+  tl.tween(camYou, { x: 440, y: 250, k: 1.45 }, { at: voice.at(6), dur: 1.4, ease: ease.move });
+  tl.tween(youLabel, 1, { at: voice.at(6) + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(clock, 1, { at: voice.at(6) + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(hour, 14.5, { at: voice.on(6, 'Your') , dur: 1.6, ease: ease.move });
+  tl.tween(noon, 1, { at: voice.on(6, 'afternoon'), dur: 0.5, ease: ease.enter });
+
+  // line 7: you leave; a run may still be going
+  const leave = tl.channel('leave', 0);
+  const walkG = tl.channel('walkG', 0);
+  const next = tl.channel('next', 0);
+  tl.tween(cam, { x: 640, y: 380, k: 1.02 }, { at: voice.at(7), dur: 1.4, ease: ease.move });
+  tl.tween(camYou, CAMERA_HOME, { at: voice.at(7), dur: 1.4, ease: ease.move });
+  tl.tween(youLabel, 0, { at: voice.at(7), dur: 0.4, ease: ease.linear });
+  tl.tween(noon, 0, { at: voice.at(7), dur: 0.4, ease: ease.linear });
+  tl.tween(leave, 1, { at: voice.on(7, 'leave') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(walkG, 4, { at: voice.on(7, 'still') - 0.1, dur: 4.6, ease: ease.linear });
+  tl.tween(next, 1, { at: voice.on(7, "doesn't") - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(next, 0, { at: voice.end(7) + 0.2, dur: 0.5, ease: ease.linear });
+
+  // line 8: overnight, the scheduled runs; every walked path has a movie
   const night = tl.channel('night', 0);
+  const sched = tl.channel('sched', 0);
+  const nightP = tl.channel('nightP', 0);
+  const icons = tl.channel('icons', 0);
+  const open = tl.channel('open', 0);
+  const play = tl.channel('play', 0);
+  const movieLabel = tl.channel('movieLabel', 0);
+  const darkLabel = tl.channel('darkLabel', 0);
+  tl.tween(night, 1, { at: voice.at(8), dur: 1.6, ease: ease.move });
+  tl.tween(name, 0, { at: voice.at(8), dur: 0.6, ease: ease.linear });
+  tl.tween(cam, { x: 640, y: 372, k: 1 }, { at: voice.at(8), dur: 1.6, ease: ease.move });
+  tl.tween(sched, 1, { at: voice.on(8, 'scheduled'), dur: 0.5, ease: ease.pop });
+  tl.tween(nightP, 1, { at: voice.on(8, 'keep'), dur: 2.6, ease: ease.linear });
+  tl.tween(walkG, TRAIL_G.length - 1, { at: voice.on(8, 'keep'), dur: D - voice.on(8, 'keep') - 1, ease: ease.linear });
+  tl.tween(icons, 1, { at: voice.on(8, 'every'), dur: 1.2, ease: ease.linear });
+  tl.tween(open, 1, { at: voice.on(8, 'movie') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(movieLabel, 1, { at: voice.on(8, 'movie') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(play, 1, { at: voice.on(8, 'movie') + 0.3, dur: D - voice.on(8, 'movie') - 0.3, ease: ease.linear });
+  tl.tween(darkLabel, 1, { at: voice.after(8, 'open') + 0.1, dur: 0.5, ease: ease.enter });
 
-  // — Beat 1 · one action —
-  tl.caption({
-    at: 0.5,
-    dur: 6.5,
-    text: "Monday morning. Setting this up is one action: you paste your app's address, and that's it.",
-  });
-  tl.tween(deskU, 1, { at: 0.4, dur: 0.8, ease: ease.enter });
-  tl.tween(cam, CAM_DESK, { at: 0.6, dur: 1.4, ease: ease.move });
-  tl.tween(linkU, 1, { at: 2.2, dur: 1.6, ease: ease.move });
-
-  // — Beat 2 · back to work —
-  tl.caption({
-    at: 7.5,
-    dur: 5.5,
-    text: 'Then you go back to your real work. No scripts to write, no tests to record.',
-  });
-  tl.tween(linkU, 0, { at: 8.0, dur: 0.8, ease: ease.move });
-  tl.tween(work, 1, { at: 8.0, dur: 66, ease: ease.linear });
-  tl.hold(13.0, 0.6);
-
-  // — Beat 3 · the dark field —
-  tl.caption({
-    at: 13.6,
-    dur: 7,
-    text: 'Think of your app as a dark field. Every dot is a moment someone could visit — a page, a button, a form.',
-  });
-  tl.tween(cam, CAM_FIELD, { at: 13.8, dur: 1.6, ease: ease.move });
-  tl.tween(fieldU, 1, { at: 14.4, dur: 2.4, ease: ease.draw });
-  tl.hold(20.6, 0.8);
-
-  // — Beat 4 · the agent arrives —
-  tl.caption({
-    at: 21.4,
-    dur: 6,
-    text: 'While you work, an agent opens your app in a real browser and starts to wander.',
-  });
-  tl.tween(agentU, 1, { at: 22.0, dur: 0.7, ease: ease.pop });
-  tl.tween(day, 0.34, { at: 22.6, dur: 9, ease: ease.linear });
-
-  // — Beat 5 · curious first-time visitor —
-  tl.caption({
-    at: 27.8,
-    dur: 6.5,
-    text: 'It behaves like a curious first-time visitor. It clicks around, fills in forms, tries to check out.',
-  });
-  tl.tween(day, 0.62, { at: 31.6, dur: 8, ease: ease.linear });
-
-  // — Beat 6 · trails —
-  tl.caption({
-    at: 34.8,
-    dur: 5.5,
-    text: 'Every path it walks lights up a trail across the field.',
-  });
-  tl.tween(day, 1, { at: 39.6, dur: 10, ease: ease.linear });
-
-  // — Beat 7 · glance back at the desk —
-  tl.caption({
-    at: 41.0,
-    dur: 5.5,
-    text: "You haven't looked up once. Your afternoon is still your own.",
-  });
-  tl.tween(cam, CAM_DESK, { at: 41.2, dur: 1.4, ease: ease.move });
-  tl.hold(46.5, 0.6);
-
-  // — Beat 8 · it keeps going —
-  tl.caption({
-    at: 47.1,
-    dur: 6,
-    text: "By the time you leave, it's still exploring. It doesn't get bored, and it doesn't go home.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 47.3, dur: 1.6, ease: ease.move });
-  tl.tween(deskOp, 0.12, { at: 49.6, dur: 1.4, ease: ease.move });
-
-  // — Beat 9 · overnight —
-  tl.caption({
-    at: 53.6,
-    dur: 7,
-    text: 'Overnight, the trails keep coming. Come back tomorrow — the whole field will be glowing.',
-  });
-  tl.tween(deskOp, 0, { at: 53.8, dur: 1.2, ease: ease.move }); // no ghost sliver in the night frame
-  tl.tween(cam, CAM_FIELD, { at: 54.0, dur: 2.0, ease: ease.move });
-  tl.tween(night, 1, { at: 54.4, dur: 6.6, ease: ease.linear });
-  tl.hold(61.0, 1.4);
-
-  return { tl, cam, linkU, deskU, deskOp, work, fieldU, day, agentU, night };
+  return {
+    tl,
+    cam,
+    camYou,
+    life,
+    bar,
+    typed,
+    enter,
+    one,
+    notes,
+    notes2,
+    testCopy,
+    submit,
+    morph,
+    ghost1,
+    ghost2,
+    strike1,
+    strike2,
+    bright,
+    name,
+    glint,
+    tagPage,
+    tagButton,
+    tagForm,
+    agentIn,
+    frame,
+    fbar,
+    browserLabel,
+    walkA,
+    clicks,
+    forms,
+    cart,
+    press,
+    litA,
+    litB,
+    litC,
+    trailLabel,
+    youLabel,
+    hour,
+    clock,
+    noon,
+    leave,
+    walkG,
+    next,
+    night,
+    sched,
+    nightP,
+    icons,
+    open,
+    play,
+    movieLabel,
+    darkLabel,
+  };
 }
-
 const scene = buildScene();
 
 // ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
+// Pieces
 // ---------------------------------------------------------------------------
-
-function computeParticles(s: SceneState) {
-  const fieldU = s.get(scene.fieldU);
-  const day = s.get(scene.day);
-  const night = s.get(scene.night);
-  const dayIdx = day * (DAY_PATH.length - 1);
-  return MOMENTS.map((m, k) => {
-    const appear = clamp01(fieldU * 1.5 - (k / MOMENTS.length) * 0.5);
-    const dayLit = m.dayAt === Infinity ? 0 : clamp01((dayIdx - m.dayAt) * 0.5);
-    const nightLit = clamp01((night - m.nightAt) * 5);
-    const lit = Math.max(dayLit, nightLit * 0.9);
-    return {
-      x: m.x,
-      y: m.y,
-      r: 2 + 2.4 * lit,
-      // unlit moments stay visible enough to read as a field, not as dust
-      alpha: appear * (0.34 + 0.66 * lit),
-      color: lit > 0.02 ? colors.ACCENT : colors.MUTED,
-    };
-  });
+function StruckWord({ x, y, text, a, strike }: { x: number; y: number; text: string; a: number; strike: number }) {
+  if (a <= 0.01) return null;
+  const w = text.length * 44 * 0.54;
+  return (
+    <g opacity={a}>
+      <Txt x={x} y={y} size={46} color={DIM} weight={700}>
+        {text}
+      </Txt>
+      {strike > 0 && (
+        <line x1={x - w / 2 - 10} y1={y - 14} x2={x - w / 2 - 10 + (w + 20) * strike} y2={y - 18} stroke={INK} strokeWidth={6} strokeLinecap="round" />
+      )}
+    </g>
+  );
 }
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const deskU = s.get(scene.deskU);
-  const deskOp = s.get(scene.deskOp);
-  const linkU = s.get(scene.linkU);
-  const work = s.get(scene.work);
-  const fieldU = s.get(scene.fieldU);
-  const day = s.get(scene.day);
-  const agentU = s.get(scene.agentU);
-  const night = s.get(scene.night);
+/** A tag beside a dot: a ring on the dot, an icon and a word. */
+function DotTag({ x, y, a, label, kind }: { x: number; y: number; a: number; label: string; kind: 'page' | 'button' | 'form' }) {
+  if (a <= 0.01) return null;
+  const s = 0.6 + 0.4 * a;
+  return (
+    <g opacity={clamp(a * 1.4)}>
+      <circle cx={x} cy={y} r={14 * s} fill="none" stroke={INK} strokeWidth={3} />
+      <line x1={x + 12} y1={y - 12} x2={x + 32} y2={y - 36} stroke={INK} strokeWidth={2} opacity={0.7} />
+      <g transform={`translate(${x + 54},${y - 54}) scale(${s})`}>
+        <rect x={-20} y={-20} width={40} height={40} rx={8} fill="#141b2b" stroke={INK} strokeWidth={2} />
+        {kind === 'page' && (
+          <g fill="#94a3b8">
+            <rect x={-12} y={-12} width={24} height={5} rx={2} />
+            <rect x={-12} y={-3} width={18} height={4} rx={2} />
+            <rect x={-12} y={5} width={22} height={4} rx={2} />
+          </g>
+        )}
+        {kind === 'button' && <rect x={-14} y={-7} width={28} height={14} rx={7} fill={MINT} />}
+        {kind === 'form' && (
+          <g fill="none" stroke="#94a3b8" strokeWidth={2}>
+            <rect x={-13} y={-11} width={26} height={8} rx={2} />
+            <rect x={-13} y={3} width={26} height={8} rx={2} />
+          </g>
+        )}
+      </g>
+      <Txt x={x + 84} y={y - 44} size={30} anchor="start">
+        {label}
+      </Txt>
+    </g>
+  );
+}
 
-  const ap = agentPos(day);
-  const dayIdx = day * (DAY_PATH.length - 1);
-  const particles = computeParticles(s);
-  const reached = particles.filter((p) => p.color === colors.ACCENT).length;
-  const dayWalked = DAY_STARTS.filter((st) => dayIdx > st).length;
-  const nightWalked = NIGHT_TRAILS.filter((_, i) => night * (NIGHT_TRAILS.length + 2) - i > 0).length;
-  // the desk leaves the frame as the camera moves from the desk to the field
-  const deskVis = deskU * deskOp * (1 - cameraToField(cam));
-  // the moon rises with the night trails
-  const moonU = clamp01(night * 4);
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+export function Render({ s }: { s: SceneState }) {
+  const t = s.get(scene.life);
+  const D = voice.duration;
+  const view: FieldView = { cx: 640, cy: 408, k: 0.96, yaw: lerp(-0.13, 0.13, t / D) };
+
+  // the field's light
+  const lit = new Float32Array(N_DOTS);
+  lightTrail(lit, TRAIL_A, s.get(scene.litA));
+  lightTrail(lit, TRAIL_B, s.get(scene.litB));
+  lightTrail(lit, TRAIL_C, s.get(scene.litC));
+  const walkG = s.get(scene.walkG);
+  lightTrail(lit, TRAIL_G, walkG > 0 ? walkG : -1);
+  const nightP = s.get(scene.nightP);
+  const nightTrailP = NIGHT.map((tr, i) => clamp(nightP * 1.6 - i * 0.3) * (tr.length - 1));
+  NIGHT.forEach((tr, i) => lightTrail(lit, tr, nightTrailP[i] > 0 ? nightTrailP[i] : -1));
+
+  const gl = s.get(scene.glint);
+  let glint: Float32Array | undefined;
+  if (gl > 0 && gl < 1) {
+    glint = new Float32Array(N_DOTS);
+    for (let k = 0; k < N_DOTS; k++) {
+      const front = gl * 1.5 - 0.25;
+      const pos = DOT_UV[k].u / 25 + (hash(k, 9) - 0.5) * 0.2;
+      const d = (front - pos) / 0.12;
+      glint[k] = d > 0 && d < 1 ? Math.sin(d * Math.PI) : 0;
+    }
+  }
+
+  // the agent: on trail A, then on G
+  const walkA = s.get(scene.walkA);
+  const hop = (w: number) => Math.floor(w) + smooth(w % 1);
+  const onG = walkG > 0;
+  const auv = onG ? trailUV(TRAIL_G, hop(walkG)) : trailUV(TRAIL_A, hop(walkA));
+  const ap = project(auv.u, auv.v, view);
+  const agentIn = s.get(scene.agentIn);
+  const ax = lerp(-80, ap.x, agentIn);
+  const ay = lerp(ap.y - 160, ap.y, smooth(agentIn));
+  const wcur = onG ? walkG : walkA;
+  const rippleDot = dotAt((onG ? TRAIL_G : TRAIL_A)[Math.floor(wcur)], view);
+  const clicks = s.get(scene.clicks);
+
+  // morph: the address bar into the 'you' card
+  const morph = s.get(scene.morph);
+  const leave = s.get(scene.leave);
+  const barA = s.get(scene.bar) * (1 - clamp(morph * 1.6));
+  const bx = lerp(BAR.x, CARD.x, smooth(morph));
+  const by = lerp(BAR.y, CARD.y, smooth(morph));
+  const bw = lerp(BAR.w, 220, smooth(morph));
+  const one = s.get(scene.one);
+
+  const pageDot = dotAt(TAG_DOTS.page, view);
+  const buttonDot = dotAt(TAG_DOTS.button, view);
+  const formDot = dotAt(TAG_DOTS.form, view);
+  const fdot = dotAt(TRAIL_A[FORM_AT], view);
+  const cdot = dotAt(TRAIL_A[CART_AT], view);
+  const corner = dotAt(idx(0, 0), view);
+  const night = s.get(scene.night);
+  const icons = s.get(scene.icons);
+  const open = s.get(scene.open);
+  const openEnd = dotAt(OPEN_TRAIL[OPEN_TRAIL.length - 1], view);
+  const dark = dotAt(DARK_DOT, view);
+  const trailStart = dotAt(TRAIL_A[0], view);
+  const testCopy = s.get(scene.testCopy);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* the field of moments */}
-        <g opacity={fieldU}>
-          <text x={FIELD.x0} y={FIELD.y0 - 22} textAnchor="start" fill={colors.MUTED} fontSize={15} fontStyle="italic">
-            your app — every dot, a moment
-          </text>
-        </g>
-        {/* soft halo under every lit moment, so the night field reads as glowing */}
-        {particles.map((p, k) =>
-          p.color === colors.ACCENT ? <circle key={`g${k}`} cx={p.x} cy={p.y} r={10} fill={colors.ACCENT} opacity={0.14 * p.alpha} /> : null,
-        )}
-        <ParticleCloud state={s} compute={computeParticles} />
+    <g>
+      <FieldDefs id={ID} />
+      <defs>
+        <linearGradient id={`${ID}-night`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#02040c" stopOpacity="0.85" />
+          <stop offset="0.7" stopColor="#02040c" stopOpacity="0.25" />
+          <stop offset="1" stopColor="#02040c" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {night > 0.01 && <rect x={0} y={0} width={1280} height={720} fill={`url(#${ID}-night)`} opacity={night} />}
+      <Camera {...s.get(scene.cam)}>
+        <ellipse cx={640} cy={420} rx={560} ry={200} fill={`url(#${ID}-floor)`} opacity={0.5} />
+        <Field id={ID} view={view} bright={s.get(scene.bright)} lit={lit} glint={glint} />
+        <TrailLine d={trailPath(TRAIL_A, s.get(scene.litA), view)} />
+        <TrailLine d={trailPath(TRAIL_B, s.get(scene.litB), view)} />
+        <TrailLine d={trailPath(TRAIL_C, s.get(scene.litC), view)} />
+        <TrailLine d={trailPath(TRAIL_G, walkG, view)} />
+        {NIGHT.map((tr, i) => (
+          <TrailLine key={i} d={trailPath(tr, nightTrailP[i], view)} />
+        ))}
 
-        {/* day trails, revealed as the agent covers them */}
-        {DAY_TRAILS.map((t, i) => {
-          const start = DAY_STARTS[i];
-          const u = clamp01((dayIdx - start) / (t.length - 1));
-          return u > 0 ? (
-            <path key={`d${i}`} d={trailD(t, u)} fill="none" stroke={colors.ACCENT} strokeWidth={1.8} strokeLinejoin="round" opacity={0.5} />
-          ) : null;
-        })}
-        {/* night trails */}
-        {NIGHT_TRAILS.map((t, i) => {
-          const u = clamp01(night * (NIGHT_TRAILS.length + 2) - i);
-          return u > 0 ? (
-            <path key={`n${i}`} d={trailD(t, u)} fill="none" stroke={colors.TEAL} strokeWidth={1.6} strokeLinejoin="round" opacity={0.3} />
-          ) : null;
-        })}
+        {/* the hero's name */}
+        <Txt x={corner.x - 6} y={corner.y - 30} size={30} anchor="start" opacity={s.get(scene.name)}>
+          your app
+        </Txt>
+        <Txt x={corner.x + 140} y={corner.y - 30} size={22} anchor="start" color={DIM} weight={500} opacity={s.get(scene.name)}>
+          an example
+        </Txt>
 
-        {/* the agent — a small browser dot walking the field */}
-        {agentU > 0 && day < 1 && (
-          <g opacity={agentU * cameraToField(cam)}>
-            <circle cx={ap.x} cy={ap.y} r={18} fill={colors.WARM} opacity={0.2} />
-            <circle cx={ap.x} cy={ap.y} r={9} fill={colors.WARM} stroke={colors.BG} strokeWidth={1.5} />
-            <text x={ap.x} y={ap.y - 18} textAnchor="middle" fill={colors.WARM} fontSize={14}>
-              agent
-            </text>
-          </g>
-        )}
+        {/* line 2's tags */}
+        <DotTag x={pageDot.x} y={pageDot.y} a={s.get(scene.tagPage)} label="a page" kind="page" />
+        <DotTag x={buttonDot.x} y={buttonDot.y} a={s.get(scene.tagButton)} label="a button" kind="button" />
+        <DotTag x={formDot.x} y={formDot.y} a={s.get(scene.tagForm)} label="a form" kind="form" />
 
-        {/* your desk */}
-        {deskVis > 0.01 && (
-          <g opacity={deskVis}>
-            <rect x={DESK.x} y={DESK.y} width={DESK.w} height={DESK.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={DESK.x + 24} y={DESK.y + 38} fill={colors.TEXT} fontSize={17}>
-              you
-            </text>
-            <text x={DESK.x + 24} y={DESK.y + 60} fill={colors.MUTED} fontSize={14} fontStyle="italic">
-              your actual work
-            </text>
-            {[0, 1, 2, 3, 4].map((row) => (
-              <rect
-                key={row}
-                x={DESK.x + 24}
-                y={DESK.y + 86 + row * 28}
-                width={(DESK.w - 48) * deskLineW(row, work)}
-                height={10}
-                rx={5}
-                fill={colors.MUTED}
-                opacity={0.45}
-              />
+        {/* line 4: form bars and the cart */}
+        {s.get(scene.forms) > 0.01 && (
+          <g opacity={clamp(s.get(scene.forms) * 4)}>
+            {[0, 1, 2].map((i) => (
+              <g key={i}>
+                <rect x={fdot.x - 150} y={fdot.y - 30 + i * 20} width={92} height={12} rx={4} fill="#141b2b" stroke="#64748b" strokeWidth={1.5} />
+                <rect x={fdot.x - 148} y={fdot.y - 28 + i * 20} width={88 * clamp(s.get(scene.forms) * 3 - i)} height={8} rx={3} fill={AMBER} opacity={0.8} />
+              </g>
             ))}
-            {/* the pasted link — one action, then gone */}
-            <g opacity={linkU}>
-              <rect x={DESK.x + 20} y={DESK.y - 54} width={DESK.w - 40} height={40} rx={10} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-              <rect x={DESK.x + 34} y={DESK.y - 40} width={(DESK.w - 96) * linkU} height={12} rx={6} fill={colors.ACCENT} opacity={0.8} />
-              <text x={DESK.x + DESK.w - 34} y={DESK.y - 30} textAnchor="end" fill={colors.ACCENT} fontSize={14}>
-                ⏎
-              </text>
-            </g>
+            <Txt x={fdot.x - 104} y={fdot.y - 46} size={26} color={AMBER}>
+              fills in forms
+            </Txt>
           </g>
         )}
+        {s.get(scene.cart) > 0.01 && (
+          <g opacity={clamp(s.get(scene.cart) * 1.5)}>
+            <line x1={cdot.x + 14} y1={cdot.y + 14} x2={cdot.x + 50} y2={cdot.y + 50} stroke={INK} strokeWidth={2} opacity={0.7} />
+            <circle cx={cdot.x + 70} cy={cdot.y + 70} r={26} fill="#141b2b" stroke={INK} strokeWidth={2} />
+            <CartIcon x={cdot.x + 70} y={cdot.y + 68} s={0.9} />
+            <Txt x={cdot.x + 106} y={cdot.y + 80} size={28} anchor="start">
+              checks out
+            </Txt>
+          </g>
+        )}
+        {clicks > 0.01 && (
+          <Txt x={dotAt(TRAIL_A[3], view).x} y={dotAt(TRAIL_A[3], view).y + 52} size={28} color={AMBER} opacity={clicks}>
+            clicks
+          </Txt>
+        )}
+        <Ripple x={rippleDot.x} y={rippleDot.y} u={wcur % 1} r={clicks > 0.5 ? 56 : 34} />
+        <Ripple x={cdot.x} y={cdot.y} u={s.get(scene.press)} r={70} color={INK} />
+        <Ripple x={cdot.x} y={cdot.y} u={s.get(scene.submit)} r={70} color={AMBER} />
+        <Ripple x={fdot.x} y={fdot.y} u={s.get(scene.submit)} r={56} color={AMBER} />
+
+        {/* line 5's label */}
+        {s.get(scene.trailLabel) > 0.01 && (
+          <g opacity={s.get(scene.trailLabel)}>
+            <rect x={trailStart.x - 132} y={trailStart.y + 34} width={384} height={46} rx={23} fill="#0d1220" fillOpacity={0.92} stroke={MINT} strokeOpacity={0.5} strokeWidth={2} />
+            <Txt x={trailStart.x + 60} y={trailStart.y + 67} size={28} color={MINT}>
+              a trail = a path it walked
+            </Txt>
+          </g>
+        )}
+
+        {/* the agent */}
+        <Agent
+          id={ID}
+          x={ax}
+          y={ay}
+          opacity={clamp(agentIn * 3)}
+          frame={s.get(scene.frame)}
+          bar={s.get(scene.fbar)}
+          pulse={t * 0.7}
+          label={1}
+        />
+        <Txt x={ax + 70} y={ay + 12} size={26} color={AMBER} anchor="start" opacity={s.get(scene.browserLabel)}>
+          a real browser
+        </Txt>
+
+        {/* line 8: movies at the end of every walked trail */}
+        {ENDED.map((tr, i) => {
+          const u = clamp(icons * (ENDED.length + 2) - i);
+          if (u <= 0) return null;
+          const e = dotAt(tr[tr.length - 1], view);
+          return <FilmIcon key={i} x={e.x} y={e.y - 28} s={1.1 + 0.35 * Math.sin(u * Math.PI)} opacity={clamp(u * 2)} />;
+        })}
+        {open > 0.01 && (
+          <g>
+            <path
+              d={`M${openEnd.x} ${openEnd.y - 40} C${openEnd.x} ${openEnd.y - 90}, ${TAPE_OPEN.x + 150} ${TAPE_OPEN.y + 140}, ${TAPE_OPEN.x + 150} ${TAPE_OPEN.y + 100}`}
+              fill="none"
+              stroke={MINT}
+              strokeWidth={2.5}
+              pathLength={1}
+              strokeDasharray={`${open} 1`}
+              opacity={0.8}
+            />
+            <Tape
+              id={`${ID}-open`}
+              x={TAPE_OPEN.x}
+              y={TAPE_OPEN.y}
+              w={300}
+              h={70}
+              n={6}
+              reveal={open}
+              playhead={0.08 + 0.84 * s.get(scene.play)}
+              playOpacity={clamp(open * 2 - 1)}
+            />
+          </g>
+        )}
+        <Txt x={TAPE_OPEN.x - 24} y={TAPE_OPEN.y + 46} size={28} color={MINT} anchor="end" opacity={s.get(scene.movieLabel)}>
+          every walked path has a movie
+        </Txt>
+        {s.get(scene.darkLabel) > 0.01 && (
+          <g opacity={s.get(scene.darkLabel)}>
+            <circle cx={dark.x} cy={dark.y} r={46} fill="none" stroke={DIM} strokeWidth={2} strokeDasharray="6 6" />
+            <Txt x={dark.x} y={dark.y - 62} size={26} color={INK} weight={600}>
+              dark dots: not walked yet
+            </Txt>
+          </g>
+        )}
+
       </Camera>
-
-      {/* the moon — screen-anchored so the camera never crops it */}
-      <g opacity={moonU}>
-        <circle cx={1196} cy={56} r={16} fill={colors.TEXT} opacity={0.85} />
-        <circle cx={1204} cy={48} r={14} fill={colors.BG} />
-      </g>
-
-      {/* running tally of the field, in screen space: concrete numbers for the night */}
-      {fieldU > 0.01 && (
-        <>
-          <g opacity={fieldU} fontSize={14} fill={colors.MUTED}>
-            <text x={24} y={30}>
-              moments reached {reached} / {MOMENTS.length}
+      <Camera {...s.get(scene.camYou)}>
+        {/* the you card, and the clock */}
+        <YouCard
+          x={CARD.x}
+          y={CARD.y}
+          t={t}
+          opacity={clamp(morph * 1.5 - 0.5) * (1 - leave)}
+          scale={lerp(1.2, 1, smooth(morph))}
+        />
+        <g opacity={s.get(scene.youLabel)}>
+          <Txt x={CARD.x + 110} y={CARD.y + 140} size={24} color={INK}>
+            still at your work
+          </Txt>
+        </g>
+        <Clock x={CARD.x + 300} y={CARD.y + 56} r={42} h={s.get(scene.hour)} opacity={s.get(scene.clock) * (1 - leave)} />
+        <Txt x={CARD.x + 300} y={CARD.y + 130} size={24} color={INK} opacity={s.get(scene.noon)}>
+          afternoon
+        </Txt>
+      </Camera>
+      {/* things that sit on the stage, not on the field */}
+      <Camera {...CAMERA_HOME}>
+        <AddressBar x={bx} y={by} w={bw} h={BAR.h} text="shop.example.com" typed={s.get(scene.typed)} enter={s.get(scene.enter)} opacity={barA} />
+        <Txt x={BAR.x + BAR.w / 2} y={BAR.y + BAR.h + 46} size={24} color={DIM} weight={500} opacity={s.get(scene.notes) * barA}>
+          an example address
+        </Txt>
+        <Txt x={BAR.x + BAR.w / 2 - 12} y={BAR.y + BAR.h + 84} size={26} color={INK} weight={500} anchor="end" opacity={s.get(scene.notes) * barA}>
+          a public address,
+        </Txt>
+        <Txt x={BAR.x + BAR.w / 2 - 4} y={BAR.y + BAR.h + 84} size={26} color={INK} weight={500} anchor="start" opacity={s.get(scene.notes2) * barA}>
+          then a few setup questions
+        </Txt>
+        {one > 0.01 && (
+          <g transform={`translate(${BADGE.x},${BADGE.y}) scale(${one})`} opacity={clamp(one * 2)}>
+            <circle r={58} fill={MINT} opacity={0.15} />
+            <circle r={46} fill={MINT} />
+            <text y={30} fontSize={84} fontWeight={800} fontFamily="inherit" textAnchor="middle" fill="#0b1020">
+              1
             </text>
-            <text x={24} y={50}>
-              day trails {dayWalked} / {DAY_TRAILS.length} · night {nightWalked} / {NIGHT_TRAILS.length}
-            </text>
+            <Txt x={0} y={92} size={30} color={MINT} weight={700}>
+              action
+            </Txt>
           </g>
-          {/* what the picture means, bottom-left where the field never reaches; says the field is illustrative */}
-          <g opacity={fieldU} fontSize={14} fill={colors.MUTED}>
-            <text x={16} y={552}>dot: a moment you could visit</text>
-            <text x={16} y={572}>line: a recorded walk</text>
-            <text x={16} y={592}>a re-walk replays one line</text>
-            <text x={16} y={612} fontStyle="italic">illustrative: synthetic data</text>
-          </g>
-        </>
-      )}
-    </>
+        )}
+        <StruckWord x={430} y={330} text="scripts" a={s.get(scene.ghost1)} strike={s.get(scene.strike1)} />
+        <StruckWord x={860} y={400} text="a test suite" a={s.get(scene.ghost2)} strike={s.get(scene.strike2)} />
+        <Chip x={60} y={84} anchor="start" text="scheduled: daily or weekly" color={INK} size={28} opacity={clamp(s.get(scene.sched) * 2)} scale={0.8 + 0.2 * s.get(scene.sched)} />
+        <Moon x={1150} y={lerp(170, 100, night)} r={30} opacity={night} />
+        <Txt x={1220} y={110 + 10 * (1 - smooth(testCopy))} size={30} color={MINT} anchor="end" opacity={testCopy}>
+          aim it at a test copy of your app
+        </Txt>
+        <Txt x={1220} y={110} size={28} color={AMBER} anchor="end" opacity={s.get(scene.next)}>
+          a run may still be going
+        </Txt>
+        <Txt x={1220} y={150} size={28} color={INK} anchor="end" opacity={s.get(scene.next)}>
+          next run: a push, or a schedule
+        </Txt>
+      </Camera>
+    </g>
   );
 }
 

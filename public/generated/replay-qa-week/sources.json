@@ -1,0 +1,555 @@
+{
+ "version": 1,
+ "slug": "replay-qa-week",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Monday: Paste a Link",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Setup starts with pasting the app's address, and then a few setup questions are asked together before the first run.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Project setup: ask before the first run",
+       "url": "https://docs.replay.io",
+       "quote": "Ask the unanswered questions together and wait for the reply before starting the first run."
+      },
+      {
+       "label": "How it works",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "Paste any live web app URL and Replay QA gets to work immediately."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Replay QA needs no test suite to write or maintain, so the user does not write scripts or tests.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Start",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "No test suite to write or maintain."
+      },
+      {
+       "label": "Overview",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "There's no test suite to write and no QA team to hire."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "An AI agent drives the app in a real browser to discover its screens, actions and important workflows.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How Replay QA works",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "An AI agent drives the application in a real browser to discover its screens, actions, and important workflows."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Point Replay QA at a test copy of the app, because it submits forms and triggers whatever the app does.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Give it a way in",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Use a dedicated test environment or test tenant where you can. Replay QA submits forms, creates records, and triggers whatever the app does when a user acts."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "With GitHub connected, every new build is tested without anyone starting a run, so the user does not have to act.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Keep coverage current",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Connect GitHub so every new build is tested without anyone starting a run"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Scheduled runs happen overnight, and every journey run has a Replay recording.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "06 The Loop",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "useful for overnight runs that give your team fresh issues every morning"
+      },
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Tuesday: Bugs That Come With a Movie",
+   "claims": [
+    {
+     "id": "c2-2",
+     "claim": "Each bug report lists the user's actions in order, with a screenshot from the recording for each step.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What a report contains",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "A chronology of user actions and observations, each with a screenshot from the recording"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Every bug is backed by a recording of the run that found it, and the report includes a video of the moment the bug occurs.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Bug reports",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "Every bug Replay QA files is backed by a Replay recording of the run that found it."
+      },
+      {
+       "label": "05 Reports",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "A video recording of the exact moment the bug occurs"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A recording can be replayed and inspected later exactly as it happened, so the failing moment can be reached.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "so the run can be replayed and inspected later exactly as it happened"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Jira still offers 'Cannot reproduce' as a default resolution.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Jira default resolutions",
+       "url": "https://support.atlassian.com/jira-cloud-administration/docs/what-are-issue-statuses-priorities-and-resolutions/",
+       "quote": "If you have Jira , you also get these resolutions by default:"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Recordings are deterministic, so a replayed session behaves identically every time, and the evidence can be checked rather than argued about.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "04 Analysis",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "Because our recordings are deterministic, the session behaves identically every time it's replayed"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Each bug comes with a video of the exact moment it occurs, and a recording of the run to look at.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "05 Reports",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "A video recording of the exact moment the bug occurs"
+      },
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Every bug arrives with the recording of the run that found it, as its evidence.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Bug reports",
+       "url": "https://docs.replay.io/reference/replay-qa/bug-reports",
+       "quote": "Every bug Replay QA files is backed by a Replay recording of the run that found it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "You Fix It. It Checks.",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "You ship the fix and flag the bug as done. This one goes and checks.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "After applying a fix, mark the bug fixed; Replay QA reruns the affected journey to verify it and reopens the bug if the problem is still there."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Once a journey has run and is confident, it records concrete steps, so later runs repeat the same path.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "it records concrete steps so later runs are faster and more repeatable"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Each journey run produces its own Replay recording, so the rerun gives a new movie of the path.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "After a fix is marked, Replay QA reruns the journey; a journey keeps concrete recorded steps for repeatable runs.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "After applying a fix, mark the bug fixed; Replay QA reruns the affected journey to verify it and reopens the bug if the problem is still there."
+      },
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "it records concrete steps so later runs are faster and more repeatable"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The user marks the bug fixed and the rerun verifies it; each journey run produces a recording.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "After applying a fix, mark the bug fixed; Replay QA reruns the affected journey to verify it and reopens the bug if the problem is still there."
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "If the problem is still there after a fix, Replay QA reopens the bug, and the rerun records the break.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "reopens the bug if the problem is still there"
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "When a bug is marked fixed, Replay QA reruns the affected journey, and each journey run produces a recording.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Review test results",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "After applying a fix, mark the bug fixed; Replay QA reruns the affected journey to verify it and reopens the bug if the problem is still there."
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Each journey run produces a Replay recording."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Thursday: It Reads Your Pull Requests",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Once the GitHub app is added, Replay QA listens for new pull requests, and each pushed revision is recorded as a new version.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How does Replay QA connect to my GitHub repository?",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "Once the app is added to a repository, it listens for changes like pushes to main or new pull requests."
+      },
+      {
+       "label": "What happens on a pull request",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "You push to the pull request. Replay QA records a new version and waits for the preview deployment."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The host makes the preview; Replay QA learns its address from the GitHub deployment or a commit status.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pull request testing",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Replay QA learns the preview URL from the GitHub Deployment for the commit"
+      },
+      {
+       "label": "Hosting notes",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "pull request testing needs a deployment or status from the host."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The agent drives the preview in a real browser, and the full browser session is captured on each run.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "While the journey executes, Replay Browser captures the full browser session"
+      },
+      {
+       "label": "How Replay QA works",
+       "url": "https://docs.replay.io/basics/replay-qa/overview",
+       "quote": "An AI agent drives the application in a real browser"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Results post to the pull request as one comment, which carries each bug's root cause, suggested fix and recording.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What happens on a pull request",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Replay QA posts one comment on the pull request and edits it in place as results come in"
+      },
+      {
+       "label": "Bugs land in your tracker",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "Each one arrives with the root cause, a suggested fix, and a full Replay recording."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A found bug makes the check report failure. With require approval on, success means a clean run, and a required status check in branch protection can block merges.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Require approval",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "On : the check reports success only for a clean run and failure when bugs are found. Mark it as a required status check in the repository's branch protection to block merges until Replay QA is satisfied."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A schedule can be daily or weekly, and a project can point at staging.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "06 The Loop",
+       "url": "https://www.replay.io/how-it-works",
+       "quote": "You can also set a daily or weekly schedule"
+      },
+      {
+       "label": "Use a dedicated test environment",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Use a dedicated test environment or test tenant where you can."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Pull request revisions are tested on their preview and results posted; staging is tested separately.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pull request testing",
+       "url": "https://docs.replay.io/basics/replay-qa/github",
+       "quote": "Each pull request revision is tested against its preview deployment, and the results are posted back to the pull request."
+      },
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "A Month Later",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "With GitHub connected, every new build is tested without anyone starting a run, so the user does not have to act.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Keep coverage current",
+       "url": "https://docs.replay.io/basics/replay-qa/getting-good-results",
+       "quote": "Connect GitHub so every new build is tested without anyone starting a run"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Later explorations add coverage and do not replace existing journeys, and journeys are what Replay QA tests repeatedly.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Later explorations add coverage; they do not replace existing journeys."
+      },
+      {
+       "label": "Journey",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Journeys are what Replay QA tests repeatedly."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Coverage grows with the explorations you start.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exploration",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Later explorations add coverage; they do not replace existing journeys."
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A clean journey run leaves a recording, and a run can also end blocked or incomplete, so one passing walk is not a guarantee.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      },
+      {
+       "label": "Test run",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "A run can end with journeys that passed, journeys that found bugs, and journeys that were blocked or incomplete for reasons outside the app"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Every journey run has a recording, so each walk can be opened as a movie.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Replay QA needs no QA team to hire, and every journey run leaves a recording as evidence.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Overview",
+       "url": "https://www.replay.io/for-teams",
+       "quote": "There's no test suite to write and no QA team to hire."
+      },
+      {
+       "label": "Recording",
+       "url": "https://docs.replay.io/basics/replay-qa/concepts",
+       "quote": "Every journey run is backed by a Replay recording"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
