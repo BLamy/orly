@@ -46,9 +46,19 @@ function sortKey(name: string): string {
   return name.replace(/^(the|a|an)\s+/i, '').trim() || name;
 }
 
+// "Daily Papers by Hugging Face — December 2026" is one series of many months. The list files them all under the first
+// part and shows the month on a line of its own, so a row that is short of room still says which month it is.
+function seriesParts(name: string): { series: string; part?: string } {
+  const [series, part] = name.split(' — ');
+  return { series, part };
+}
+
 type Entry =
   | { kind: 'book'; name: string; book: BookMeta }
   | { kind: 'series'; name: string; books: BookMeta[] };
+
+/** the name an entry is filed under in the A-Z list */
+const fileUnder = (e: Entry) => (e.kind === 'series' ? seriesParts(e.name).series : e.name);
 
 function buildEntries(books: BookMeta[]): Entry[] {
   const seriesMap = new Map<string, BookMeta[]>();
@@ -68,7 +78,10 @@ function buildEntries(books: BookMeta[]): Entry[] {
     // them (grid vs. a second A-Z indexed list): see SeriesPage below.
     entries.push({ kind: 'series', name, books: arr });
   }
-  entries.sort((a, c) => sortKey(a.name).localeCompare(sortKey(c.name)));
+  // the months of one series stand newest first; everything else is alphabetical
+  const newest = (e: Entry) => (e.kind === 'series' && isDailyPapersSeries(e.name) ? shelfDate(e.books[0] ?? {}) : '');
+  entries.sort((a, c) =>
+    sortKey(fileUnder(a)).localeCompare(sortKey(fileUnder(c))) || newest(c).localeCompare(newest(a)));
   return entries;
 }
 
@@ -109,6 +122,16 @@ function BookRow({ book, onOpen }: { book: BookMeta; onOpen?: () => void }) {
   );
 }
 
+// The mini boxed set of a series row. Every spine stands in it, so a large series gets thinner ones. The row takes its
+// size from here before the spines are drawn; otherwise rows would change height as they scroll into view.
+const SET_W = 104;
+const SET_H = 62;
+function boxedSet(count: number) {
+  const gap = count > 12 ? 0 : 1;
+  const spine = Math.max(4, Math.min(15, Math.floor((SET_W + gap) / count) - gap));
+  return { gap, spine, width: count * (spine + gap) - gap };
+}
+
 // A series row: all its spines standing together as a mini boxed set.
 function SeriesRow({ name, books, onOpen }: { name: string; books: BookMeta[]; onOpen: () => void }) {
   const rootRef = useRef<HTMLButtonElement | null>(null);
@@ -120,36 +143,30 @@ function SeriesRow({ name, books, onOpen }: { name: string; books: BookMeta[]; o
     const canvas = canvasRef.current;
     if (!canvas) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    // Fit every spine in a capped box: shrink the per-spine width when the
-    // series is large so the whole set always stands together.
-    const maxW = 132;
-    const sh = 62;
-    const gap = books.length > 12 ? 0 : 1;
-    const sw = Math.max(4, Math.min(15, Math.floor((maxW + gap) / books.length) - gap));
-    const w = books.length * (sw + gap) - gap;
-    canvas.style.width = `${w}px`;
-    canvas.style.height = `${sh}px`;
-    canvas.width = w * dpr;
-    canvas.height = sh * dpr;
+    const { gap, spine, width } = boxedSet(books.length);
+    canvas.width = width * dpr;
+    canvas.height = SET_H * dpr;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     books.forEach((b, i) => {
       ctx.save();
-      ctx.translate(i * (sw + gap), 0);
-      drawSpine(ctx, sw, sh, b, isChronologicalSeries(name) ? undefined : b.seriesOrder ?? i + 1);
+      ctx.translate(i * (spine + gap), 0);
+      drawSpine(ctx, spine, SET_H, b, isChronologicalSeries(name) ? undefined : b.seriesOrder ?? i + 1);
       ctx.restore();
     });
   }, [visible, books]);
 
+  const { series, part } = seriesParts(name);
   return (
     <button ref={rootRef} className="libm-row libm-row-series" onClick={onOpen} aria-label={`Open the ${name} series`}>
       <span className="libm-set-box">
-        <canvas ref={canvasRef} className="libm-set-canvas" />
+        <canvas ref={canvasRef} className="libm-set-canvas" style={{ width: boxedSet(books.length).width, height: SET_H }} />
       </span>
       <span className="libm-row-text">
-        <span className="libm-row-title">{name}</span>
-        <span className="libm-row-sub">{books.length}-book series</span>
+        <span className="libm-row-title">{series}</span>
+        {part && <span className="libm-row-part">{part}</span>}
+        <span className="libm-row-sub">{part ? `${books.length} books` : `${books.length}-book series`}</span>
       </span>
       <SubscribeButton series={name} nested />
       <DownloadSeriesButton slugs={books.map((b) => b.slug)} nested />
@@ -360,7 +377,7 @@ export function MobileShelf({
           (entry.kind !== 'series' || !featured || entry.name !== featured.name) &&
           (entry.kind !== 'book' || entry.book.kind !== 'film' || !featuredFilms.length),
       ),
-      (entry) => entry.name,
+      fileUnder,
     );
   }, [entries, featured, featuredFilms]);
 
