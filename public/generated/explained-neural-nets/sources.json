@@ -1,0 +1,784 @@
+{
+ "version": 1,
+ "slug": "explained-neural-nets",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Perceptron",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A single perceptron is a linear classifier and the simplest feedforward neural network, so the simplest rule is a straight line.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Perceptron: Definition",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "As a linear classifier, the single-layer perceptron is the simplest feedforward neural network"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The perceptron output is the step function h applied to w dot x plus b, so the sign of the weighted sum plus bias says which side of the line a point is on.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Perceptron: Definition",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "where h is the Heaviside step-function"
+      },
+      {
+       "label": "Perceptron: Definition",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "the resulting weighted sum passed to a function that produces the output"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The perceptron algorithm goes through the training examples and updates the weights only on examples it classifies wrongly.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Perceptron: Learning algorithm",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "The algorithm updates the weights after every training sample"
+      },
+      {
+       "label": "Perceptron: Learning algorithm",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "the weights remain unchanged whenever"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "With labels of plus one and minus one, the mistake update w plus y times x adds the point's coordinates flipped by its label, since the source's w plus r times (d minus y) times x equals w plus y x for a mistake.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Perceptron: Learning algorithm",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "w i ( t + 1 ) = w i ( t ) + r ⋅ ( d j − y j ( t ) ) x j , i"
+      },
+      {
+       "label": "Perceptron: Learning algorithm",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "Update the weights"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The update uses only the point and its label, with no derivative, and the convergence result holds for any learning rate, so there is no rate to tune.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Perceptron: Convergence",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "for any learning rate, and any method of sampling from the dataset"
+      },
+      {
+       "label": "Perceptron: Convergence",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "as long as the activation function is differentiable"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The weights change only when an example is misclassified.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Perceptron: Learning algorithm",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "the weights remain unchanged whenever"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The algorithm keeps cycling over the training examples, in any order, and each mistake triggers one update.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Perceptron: Convergence",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "for any learning rate, and any method of sampling from the dataset"
+      },
+      {
+       "label": "Perceptron: Learning algorithm",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "the second step may be repeated"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "The perceptron reaches a stable state only when every training point is classified correctly.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Perceptron: Convergence",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "It can only reach a stable state if all input vectors are classified correctly"
+      }
+     ]
+    },
+    {
+     "id": "c1-12",
+     "claim": "Rosenblatt described the perceptron in a 1958 paper.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Perceptron: History",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "Rosenblatt described the details of the perceptron in a 1958 paper"
+      }
+     ]
+    },
+    {
+     "id": "c1-13",
+     "claim": "If the training set is linearly separable, the perceptron finds a separating line after finitely many mistakes.",
+     "caption": 13,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Perceptron: Convergence",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "If the training set is linearly separable, then the perceptron is guaranteed to converge after making finitely many mistakes"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Activation Functions",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A single perceptron cannot learn the four-point XOR case that no straight line splits.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Perceptron: History",
+       "url": "https://en.wikipedia.org/wiki/Perceptron",
+       "quote": "it was impossible for these classes of network to learn an XOR function"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Composing a2(a1 x + b1) + b2 gives (a2 a1) x + (a2 b1 + b2): the slopes multiply and the offsets fold together.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Linear map: Composition",
+       "url": "https://en.wikipedia.org/wiki/Linear_map",
+       "quote": "The composition of linear maps is linear"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "By induction, any number of composed linear layers is still a single linear map.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Linear map: Composition",
+       "url": "https://en.wikipedia.org/wiki/Linear_map",
+       "quote": "The composition of linear maps is linear"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Applying a rectified linear unit to the output of a linear transformation makes the transformation nonlinear.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "Applying this function to the output of a linear transformation yields a nonlinear transformation"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The rectified linear unit is max(0, z): zero for negative input and the identity for positive input, a piecewise linear function with two linear pieces.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "g ( z ) = max { 0 ,z }"
+      },
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "it is a piecewise linear function with t w o linear pieces"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Sums of shifted and scaled rectified linear units build piecewise linear curves, and with enough of them can approximate a function well.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "we can build a universal function … from rectiﬁed linear functions"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A rectified linear unit bends where its input crosses zero, so each kink in a sum of them marks a unit switching on.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "g ( z ) = max { 0 ,z }"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Training starts from a random initialization and then moves by gradient descent on a loss.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/1712.09913",
+       "quote": "a random initialization will likely lie in the"
+      }
+     ]
+    },
+    {
+     "id": "c2-12",
+     "claim": "A network built from rectified linear units is a sum of ReLU pieces, so its output is piecewise linear and can look smooth with enough pieces.",
+     "caption": 12,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "it is a piecewise linear function with t w o linear pieces"
+      },
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "we can build a universal function … from rectiﬁed linear functions"
+      }
+     ]
+    },
+    {
+     "id": "c2-13",
+     "claim": "Look closely: the bends sit exactly where the hidden units switch on. That is the secret: without a bend between layers you only get a line, and the hinges supply the bends.",
+     "caption": 13,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "6.3 Rectified linear units",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "g ( z ) = max { 0 ,z }"
+      },
+      {
+       "label": "6.4.1 Universal approximation and depth",
+       "url": "https://www.deeplearningbook.org/contents/mlp.html",
+       "quote": "represent only linear functions"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Loss Landscape",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "The mean squared error is the mean of the squares of the errors.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Mean_squared_error",
+       "quote": "the MSE is the mean"
+      },
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Mean_squared_error",
+       "quote": "of the squares of the errors"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The loss landscape is the surface of the training loss over the parameters, and training means minimizing a highly non-convex function.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1712.09913",
+       "quote": "minimizers of highly non-convex loss functions"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/1712.09913",
+       "quote": "Training neural networks requires minimizing a high-dimensional non-convex"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Because the frequency b enters inside sin(bx), the loss is non-convex in b, so the surface ripples instead of forming a single bowl.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1712.09913",
+       "quote": "minimizers of highly non-convex loss functions"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A saddle point is a critical point that is not a local extremum, with negative curvature in some direction, and it is surrounded by plateaus that slow gradient descent.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Saddle point: Criterion",
+       "url": "https://en.wikipedia.org/wiki/Saddle_point",
+       "quote": "if the Hessian is indefinite , then that point is a saddle point"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1406.2572",
+       "quote": "high error plateaus that can dramatically slow"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1406.2572",
+       "quote": "following directions of negative curvature"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A local minimum is a valley that is not the global minimum and can have much higher error than it.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1406.2572",
+       "quote": "local minima with much higher error than the global minimum"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Notice the symmetry: flip both knobs and you trace the same curve, so the best fit shows up twice. Two deepest valleys, one identical model.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Symmetry",
+       "url": "https://en.wikipedia.org/wiki/Trigonometric_functions",
+       "quote": "the other trigonometric functions are odd functions"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Gradient descent moves toward lower error, and it can settle into a local minimum that is not the best.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1406.2572",
+       "quote": "gradient descent dynamics are repelled away from a saddle point to lower error"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1406.2572",
+       "quote": "local minima with much higher error than the global minimum"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Where training starts can decide which minimum it reaches.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/1712.09913",
+       "quote": "why are results so sensitive to the initialization"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "Training results on a non-convex landscape depend on the initialization, so the starting point decides the outcome.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/1712.09913",
+       "quote": "why are results so sensitive to the initialization"
+      }
+     ]
+    },
+    {
+     "id": "c3-12",
+     "claim": "Training a big network is a walk on a surface of this kind, with far more knobs. Learn to read the valleys, the saddles, and the basins, and you can start to read training.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/1712.09913",
+       "quote": "Training neural networks requires minimizing a high-dimensional non-convex"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Overfitting",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A model too simple to capture the structure of the data is underfitting; a straight line cannot fit curved data.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Underfitting",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "Underfitting occurs when a mathematical model cannot adequately capture the underlying structure of the data"
+      },
+      {
+       "label": "Figure 3",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "A straight line can never fit a parabola"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A polynomial of degree at most n through n+1 distinct points is unique, so with 12 points degree 11 is the one that passes through each point exactly.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Polynomial_interpolation",
+       "quote": "there exists a unique polynomial … of degree at most n that interpolates these points"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "High-degree polynomial interpolation at equally spaced points can be troublesome, with oscillations that grow with the degree.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://en.wikipedia.org/wiki/Runge%27s_phenomenon",
+       "quote": "high-degree polynomial interpolation at equidistant points can be troublesome"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://en.wikipedia.org/wiki/Runge%27s_phenomenon",
+       "quote": "this typically occurs in an oscillating pattern"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "An overfitted model memorizes the training sample instead of learning the trend that generalizes.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "overfitting occurs when a model begins to … generalize from a trend"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Model error should be measured on held-out points that were not used for training, not only on the training points.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "test the model's ability to generalize by evaluating its performance on a set of data not used for training"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Training error keeps falling as a model gets more flexible, while the performance on unseen data gets worse once it overfits.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "the performance on the training examples still increases while the performance on unseen data becomes worse"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Test error falls, reaches a minimum and then rises as the model starts to overfit.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 4",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "If the validation error increases (positive slope) while the training error steadily decreases"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The bottom of the U is the sweet spot — degree three on this sample: flexible enough to learn the shape, too stiff to memorize the noise.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 4",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "The best predictive and fitted model would be where the validation error has its global minimum"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "A model is judged by its performance on unseen data, not on the data it was trained on.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "suitability might be determined by its ability to perform well on unseen data"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Regularization",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "It nearly threads every training point, and look at what that costs: the coefficients it needs are enormous. Near-perfect memory, terrible judgment.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Polynomial_interpolation",
+       "quote": "there exists a unique polynomial … of degree at most n that interpolates these points"
+      },
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Ridge_regression",
+       "quote": "adding positive elements to the diagonals , thereby decreasing its condition number"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Ridge regression adds a penalty on the squared weights to the training loss, which can be written as a Lagrangian minimization.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Ridge_regression",
+       "quote": "which can be expressed as a Lagrangian minimization"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "For each penalty strength, ridge regression has a closed-form solution, obtained by solving the penalized equations directly.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Ridge_regression",
+       "quote": "the simple ridge estimator has an extra term"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A larger penalty favors solutions with smaller weights, so the coefficients shrink as lambda grows.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Ridge_regression",
+       "quote": "giving preference to solutions with smaller norms"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A penalty so strong that the fit stops following the data is underfitting.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Underfitting",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "Underfitting occurs when a mathematical model cannot adequately capture the underlying structure of the data"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Error on held-out data, measured on points not used for training, is what shows whether a penalty is too weak or too strong.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "test the model's ability to generalize by evaluating its performance on a set of data not used for training"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The sweet spot sits partway up: enough penalty to silence the noise, not enough to erase the signal. We pay on the training points and do better on the held-out ones.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 4",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "The best predictive and fitted model would be where the validation error has its global minimum"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Dropout randomly drops units, together with their connections, from the network during training.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://www.jmlr.org/papers/v15/srivastava14a.html",
+       "quote": "randomly drop units (along with their connections) from the neural network during training"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Dropout samples from an exponential number of thinned networks, each using only part of the model.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://www.jmlr.org/papers/v15/srivastava14a.html",
+       "quote": "dropout samples from an exponential number of different thinned networks"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "But average them, and their private mistakes tend to cancel. The mean of the ensemble has less error than the typical member does.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Statement",
+       "url": "https://en.wikipedia.org/wiki/Jensen%27s_inequality",
+       "quote": "Jensen's inequality generalizes the statement that the secant line of a convex function lies above the graph of the function"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://www.jmlr.org/papers/v15/srivastava14a.html",
+       "quote": "approximate the effect of averaging the predictions of all these thinned networks"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Dropout trains many thinned networks that share weights and approximates averaging their predictions at test time.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://www.jmlr.org/papers/v15/srivastava14a.html",
+       "quote": "approximate the effect of averaging the predictions of all these thinned networks"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "Either way, regularization is the same bargain. Accept a worse fit on the data you have, and buy accuracy on the data you have never seen.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Definition",
+       "url": "https://en.wikipedia.org/wiki/Overfitting",
+       "quote": "suitability might be determined by its ability to perform well on unseen data"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

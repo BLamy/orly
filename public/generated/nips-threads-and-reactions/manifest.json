@@ -5,6 +5,43 @@
   "subtitle": "how conversations emerge from tags",
   "animal": "animal.webp",
   "accent": "#1f6fb2",
+  "renewed": {
+    "on": "2026-12-25",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,15 +51,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        10.739,
-        24.427,
-        38.161,
-        50.189,
-        65.259,
-        75.139,
-        90.092
+        13.368,
+        28.889,
+        45.003,
+        58.621,
+        75.59,
+        87.118,
+        104.393
       ],
-      "duration": 100.495
+      "duration": 117.993
     },
     {
       "number": 2,
@@ -32,14 +69,14 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        10.937,
-        21.443,
-        34.992,
-        47.6,
-        59.373,
-        71.796
+        12.435,
+        22.654,
+        38.261,
+        53.197,
+        66.844,
+        79.152
       ],
-      "duration": 84.335
+      "duration": 93.608
     },
     {
       "number": 3,
@@ -49,15 +86,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        12.132,
-        24.683,
-        37.86,
-        51.095,
-        64.354,
-        72.771,
-        86.575
+        14.56,
+        28.469,
+        44.799,
+        59.625,
+        74.54,
+        84.81,
+        100.249
       ],
-      "duration": 97.663
+      "duration": 116.544
     },
     {
       "number": 4,
@@ -67,15 +104,15 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        10.971,
-        25.251,
-        38.777,
-        49.761,
-        67.698,
-        81.178,
-        93.206
+        12.738,
+        28.563,
+        44.173,
+        56.255,
+        76.105,
+        91.352,
+        103.343
       ],
-      "duration": 103.33
+      "duration": 114.794
     },
     {
       "number": 5,
@@ -85,15 +122,16 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        10.553,
-        22.814,
-        31.765,
-        43.642,
-        53.743,
-        67.222,
-        79.622
+        13.626,
+        27.577,
+        40.204,
+        53.706,
+        67.043,
+        82.255,
+        96.282
       ],
-      "duration": 94.088
+      "duration": 114.287
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

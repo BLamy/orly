@@ -1,0 +1,347 @@
+{
+ "slug": "nips-threads-and-reactions",
+ "title": "Threads and Reactions",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "1a77e8c31230e2b5",
+ "watchedAt": "2026-12-25T19:55:07.196Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines match their quotes: the marker entry in ch1 at 0:28, the deprecated positional scheme in ch1 at 1:27, and the capital and lowercase pointers in ch4 at 0:56 are all supported. Points are lost where ch2 at 0:53 is cited to NIP-10's status line \"draft optional\" and the book never tells a viewer that the marker scheme it teaches is a draft, optional spec. ch5 at 1:36 (\"an entire social network\") overstates a six-tag vocabulary, and ch5 at 0:13 and 1:07 carry no source at all.",
+  "depth": "The mechanisms are real and specific: marker positions, the union of p tags, why position alone was fragile, encrypted mute entries, and replaceable lists. It stays at the level of a tour, though. Ch1 at 1:15 says the audience 'rides along' but never names the cost, which is a tag list that grows with every hop. Ch5 at 1:07 flags the stale-copy erasure without tying it to how clients sync. 'Zero questions asked' (ch2, 0:59) and 'an entire social network' (ch5, 1:36) are rhetoric, not depth.",
+  "clarity": "The narration is speakable, and the stage repeats each term when it is named, so chapter 1 is easy to follow. Some terms are used before anyone explains them: \"kind\" appears from ch1 0:00 (\"same kind\", kind 1) and is never defined in words, \"stringified\" in ch3 at 1:00 has no gloss, and \"replaceable\" in ch5 at 0:13 is explained only by the on-screen \"newest wins\".",
+  "story": "The book moves from one thread to the social layer: threads, small signals, mentions and comments, lists. The ch1 line 'that turns out to be enough' pays off in the ch5 recap ('One tag vocabulary'), and ch2's 'structure lives in the events' ties to ch5's lists being events too. Ch3 and ch4 read more like catalogues than arcs. The closing line is strong, and the 'capitals remember the room; lowercase remembers the chair' line (ch4 1:16) is the most memorable one in the book.",
+  "visual": "The stage is clean, legible and consistent, and the big moments carry their ideas: the orphan tree in ch2 (0:38 to 0:53), the relay-cannot-read diagram in ch5 (0:53), and the fence in ch3 and ch4. Weaker frames: the ch1 audience slider (1:56 to 1:57) appears in the last second of the chapter's key idea, the ch4 recap uses unexplained labels, and the ch5 follow pack (1:29 to 1:36) has no kind number beside the 30003 folders.",
+  "sync": "Labels land 0.2 to 0.5 s after the word they show, and none is early. The p tag appears on \"public key\" (ch1 at 0:47), the k tag arrives on \"the kind it reacted to\" (ch3 at 0:37), and the root marker lights on \"that says exactly what this reference means\" (ch1 at 0:43). The stage is never still for long, and the 9:26 orphan's attachment follows the narration.",
+  "sound": "Each chapter runs at 143 to 149 words a minute, with lines between 123 and 177, which is mostly inside the 110 to 170 band. Loudness is steady at -17.3 LUFS, the longest pause is 1.83 s, and every word was heard with no slips. Identifiers are spoken for the ear ('kind eleven eleven', 'nostr colon', 'capital A, capital K, capital P'). A few ch5 lines run quick at 172 to 177 words a minute.",
+  "curiosity": "Each chapter ends on a reframing: \"no thread is stored\" (ch1 at 1:45), \"Different clients may even count differently\" (ch3 at 0:59), and \"Capitals remember the room; lowercase remembers the chair\" (ch4 at 1:16). That pulls a viewer toward the code, but no code is shown, and the last chapter ends in recap rather than an open question."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "\"Any client that reads the markers rebuilds this same shape\" is labelled verified but cited to NIP-10's status line, \"draft optional\". The book never tells a viewer that the marker scheme it teaches is a draft, optional spec.",
+   "fix": "Say on screen that NIP-10 is a draft, optional spec, and cite the marker text itself (marked e tags) for the rebuild claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The claim 'Any client that reads the markers rebuilds this same shape' is marked 'verified' but cites the NIP-10 status line ('draft optional'), which does not support it.",
+   "fix": "Cite the marked-e-tag semantics that make placement deterministic, or mark the line 'inferred' and drop the status citation.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The narration says a reaction carries a k tag naming the kind it reacted to, as if it always does. The cited NIP-25 says a reaction MAY include a k tag.",
+   "fix": "Say a reaction 'can' carry a k tag, or show one reaction without it and explain the filter trade-off.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "\"One tag vocabulary, an entire social network\" says a handful of tags is a whole social network. Relays, keys, signatures and clients do the rest, so a viewer would learn a false picture of what the tags do.",
+   "fix": "Say what the tags carry and what they don't: \"A small tag vocabulary carries much of a social network. Relays, keys and clients do the rest.\"",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The narration says the book's threads, reactions, reposts, mentions, comments and lists are built from 'the six NIPs the book cites'. The sources list cites eight: NIP-01, 10, 18, 22, 23, 25, 27 and 51. A viewer learns a false count.",
+   "fix": "Say 'the NIPs the book cites' or give the correct number, eight.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Kind', 'relay', 'client' and 'the protocol' are used before they are defined. 'Event' first appears in ch2 without a definition.",
+   "fix": "Add one sentence at the start: a note is a signed event of kind 1, a relay stores and serves events, and a client is the app a person uses.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The p-tag union is praised but its cost is never named: the tag list grows with every hop in the thread.",
+   "fix": "Add one line on the trade-off, for example that long threads carry a growing audience list.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "Carol's reply points at id 2e6a0c, which is Bob's note, but Bob's card never shows an id, so the value has no visible source.",
+   "fix": "Show '2e6a0c' on Bob's note card when the e tag is added, so the reference can be matched.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 'p = tell this person' label runs into the left edge of the note card.",
+   "fix": "Move the label clear of the card border.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The 'below the top level' label appears over a root-only tag, and the reply tag arrives about 1.5 s after the narration says 'a reply tag'.",
+   "fix": "Show the reply tag at the moment the narration says 'below the top level', or move the label to follow the tag.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "\"The social layer is a vocabulary, not a platform\" is labelled verified, but the cited quotes only show that likes, boosts and quotes are kinds and tags. They do not support the framing.",
+   "fix": "Present it as the book's reading, or drop \"not a platform\".",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening lines (\"each one of those is a complete signed event\") and \"a plus to like, a minus to dislike\" have no source line, although NIP-25 covers the content values.",
+   "fix": "Attach the NIP-25 content quote to the line that names plus and minus, and cite the signed-event rule for the first line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Nobody stores a like counter' sits beside the on-stage 'or ask a relay: COUNT', which contradicts it.",
+   "fix": "Reword to 'nobody has to store a like counter; a relay can count on request'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Nobody stores a like counter' and 'different clients may even count differently' are unsourced. The on-stage 'or ask a relay: COUNT' also hints that relays can count.",
+   "fix": "Cite the NIP-25 counting guidance or reword as the book's own observation, and mention the relay COUNT option.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'Stringified' is used without explanation, so a newcomer may not know the note is pasted in as a JSON string.",
+   "fix": "Add 'turned into text' or 'as JSON text' before the word, or show the JSON on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The NIP-23 quote stops at \"Replies to kind 30023 MUST use\", so the kind 1111 requirement the line relies on is not in the cited text.",
+   "fix": "Quote the full sentence from NIP-23 so the kind 1111 requirement is visible in the source.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The claim names NIP-21 for the nostr: address, but the sources list only NIP-27, so the cited NIP does not cover the claim as written.",
+   "fix": "Add NIP-21 to the sources, or drop the NIP name from the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "For about a second the stage holds only the article: Carol's card drops out before the fence appears, which reads as a glitch.",
+   "fix": "Hold Carol's card until the fence starts, or fade it out on a timed transition.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The recap diagram uses 'comment 1' and 'comment 2' labels that were never introduced, so the example does not match the labels.",
+   "fix": "Label the first comment 'Great post!' in the recap and drop the unexplained numbering.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'A file' is named as a target of a kind 1111 comment, but the only quote in the sources is about websites.",
+   "fix": "Add a file-targeting example from NIP-22 or drop 'a file' from the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "In the 'kind 1 -> kind 1 only' fence frames (about 1:31 to 1:43), the red blocked pill is never labelled with its target, so a viewer cannot tell what the reply was trying to answer.",
+   "fix": "Label the blocked pill, e.g. 'kind 1 reply to an article', and show what sits on the far side of the fence.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The lowercase pointer changes from 'a' (article address, first comment) to 'e' (comment id, nested reply) on screen, and the narration says only 'lowercase points at the immediate parent'. A viewer may think it is a mistake.",
+   "fix": "Add a short line on screen or in the narration: 'a' names an address, 'e' names an event id.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 'a whisper' bubble sits on top of the '@Derek' name at the moment the mention is said to be silent.",
+   "fix": "Move the bubble above the mention, clear of the name.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The reserved kind numbers (follows 3, mute 10000, pins 10001, relays 10002, bookmarks 10003) and the rule that a relay keeps one replaceable list per kind per person have no source line.",
+   "fix": "Add a source for the standard-list table in NIP-51 and for replaceable events in NIP-01.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "\"There is no append... a client that uploads a stale copy erases everything\" is unsourced and not marked as inferred. It is probably right, but a viewer is given it as spec fact.",
+   "fix": "Cite the replaceable-event rule that makes the whole list replace the old one, or mark the line as inferred.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The \"old copy\" overlay sits on top of the v2 list and hides the engagementbait tag and part of the giveaway entry that the stale-copy demo is comparing.",
+   "fix": "Place the overlay beside the list, or fade the list back while the old copy shows.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says the relay 'can index and serve' the public tags. NIP-01 only requires indexing single-letter tags, and the 'word' tag is not one.",
+   "fix": "Say the relay can index the single-letter tags, such as p and t, and serve them.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The replaceable-list rule (one per kind, newest wins, no append) is stated with no source for line 1 or line 5.",
+   "fix": "Cite the NIP-01 replaceable-event rule and the NIP-51 list semantics for both lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The follow pack sits in the same row as the 30003 folders with no kind number, so a viewer may assume it shares the bookmark kind.",
+   "fix": "Show the follow pack's own kind number, or label the row as sets in general.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "'One tag vocabulary, an entire social network' overclaims: the book covers threads, reactions, reposts, mentions and lists, not a whole network.",
+   "fix": "Narrow it to 'most of a social feed runs on this one tag vocabulary'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'There is no append... a client that uploads a stale copy erases everything added since it last synced' has no source line. It follows from replaceable-event rules but is not quoted from any NIP.",
+   "fix": "Add a source line that quotes the replacement rule in NIP-01 or NIP-51.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:38: the red 9:26 note waits until its parent 9:20 lands, then snaps onto its branch with nobody asking. The claim lives in the tags and the picture shows it working, without a caption doing the job.",
+ "confidence": "medium. I read every frame and per-second sheet and checked the timings against the narration. I could not hear the recording, so sound rests on the measured report. I judged the source quotes from the matcher's report, not the NIP texts. I did not open the grader-*.jsonl files in the folder, so this grade comes from the evidence alone.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines match their quotes: the marker entry in ch1 at 0:28, the deprecated positional scheme in ch1 at 1:27, and the capital and lowercase pointers in ch4 at 0:56 are all supported. Points are lost where ch2 at 0:53 is cited to NIP-10's status line \"draft optional\" and the book never tells a viewer that the marker scheme it teaches is a draft, optional spec. ch5 at 1:36 (\"an entire social network\") overstates a six-tag vocabulary, and ch5 at 0:13 and 1:07 carry no source at all.",
+   "depth": "It covers the mechanics a developer needs: the four-part marked e tag (ch1 0:28), why positional tags break on reorder (ch1 1:27), an orphan waiting for its parent (ch2 0:22 to 0:38), the kind 6, kind 16 and q-tag split (ch3 1:04 to 1:40), the uppercase and lowercase comment pointers (ch4 0:56 to 1:16), and the stale-copy hazard of replaceable lists (ch5 1:07). It is held back by missing trade-offs: it never says what a client does when a reply has a root but no reply marker, and it presents the relay hint as if it were always there, though the spec makes it optional.",
+   "clarity": "The narration is speakable, and the stage repeats each term when it is named, so chapter 1 is easy to follow. Some terms are used before anyone explains them: \"kind\" appears from ch1 0:00 (\"same kind\", kind 1) and is never defined in words, \"stringified\" in ch3 at 1:00 has no gloss, and \"replaceable\" in ch5 at 0:13 is explained only by the on-screen \"newest wins\".",
+   "story": "There is a clear arc. Alice's single note from ch1 returns in ch3 as the target of reactions and quotes. Bob's and Carol's keys and ids (5d1f7b, 7f3a9c, 91c3a5) recur in ch4 and ch5. The thread built in ch1 is rebuilt from scrambled arrival in ch2, and the question \"no server owns the thread\" from ch2 at 0:12 is answered at 0:53. The closing line \"One tag vocabulary, an entire social network\" (ch5 at 1:36) is memorable but overreaches.",
+   "visual": "Most frames carry the idea rather than the caption: the tag array filling in (ch1 at 0:13 to 0:45), the orphan snapping under its parent (ch2 at 0:38), the fence between kind 1 and kind 1111 (ch4 at 1:31), and the ciphertext the relay cannot read (ch5 at 0:56). It loses ground where the \"old copy\" overlay covers the v2 list it is meant to compare (ch5 at 1:16), where the stage goes blank for about a second as Carol's card drops out before the fence (ch4 at 1:30), and where a card flies in clipped at the right edge (ch5 at 0:43).",
+   "sync": "Labels land 0.2 to 0.5 s after the word they show, and none is early. The p tag appears on \"public key\" (ch1 at 0:47), the k tag arrives on \"the kind it reacted to\" (ch3 at 0:37), and the root marker lights on \"that says exactly what this reference means\" (ch1 at 0:43). The stage is never still for long, and the 9:26 orphan's attachment follows the narration.",
+   "sound": "Whole-chapter pace is 143 to 149 wpm in every chapter, loudness is steady at -17.3 to -17.4 LUFS, peaks are under -1 dB, there are no slips, and the longest pause is 1.83 s (ch1). Line-level pace runs from 123 wpm (ch2) to 177 wpm (ch5), all inside the rubric band. Identifiers are spoken for the ear (\"kind eleven eleven\", \"capital A, capital K, capital P\"). I could not listen, so this rests on the measured report.",
+   "curiosity": "Each chapter ends on a reframing: \"no thread is stored\" (ch1 at 1:45), \"Different clients may even count differently\" (ch3 at 0:59), and \"Capitals remember the room; lowercase remembers the chair\" (ch4 at 1:16). That pulls a viewer toward the code, but no code is shown, and the last chapter ends in recap rather than an open question."
+  },
+  {
+   "accuracy": "Most claims trace to the quoted NIP lines and the mechanics are right: the root/reply markers, the p-tag union, the deprecated positional scheme, the capital and lowercase pointers, and the kind-1 rule. Two claims are weaker. Ch2 at 0:53 cites a 'draft optional' status line for 'any client that reads the markers rebuilds this same shape', which that line does not support. Ch3 at 0:28 presents a k tag as always present on a reaction, while the cited NIP-25 says it MAY be included. Ch5 at 0:53 says relays index the mute tags, but NIP-01 only requires indexing single-letter tags and 'word' is not one.",
+   "depth": "The mechanisms are real and specific: marker positions, the union of p tags, why position alone was fragile, encrypted mute entries, and replaceable lists. It stays at the level of a tour, though. Ch1 at 1:15 says the audience 'rides along' but never names the cost, which is a tag list that grows with every hop. Ch5 at 1:07 flags the stale-copy erasure without tying it to how clients sync. 'Zero questions asked' (ch2, 0:59) and 'an entire social network' (ch5, 1:36) are rhetoric, not depth.",
+   "clarity": "The tag grammar is easy to follow because each new tag is shown being filled in. Ch1 at 0:00 to 0:13 uses 'kind', 'relay', 'client' and 'the protocol' before saying what they are, and 'event' is first used in ch2 at 1:22 without a definition. The ch4 recap (1:34 to 1:54) introduces 'comment 1' and 'comment 2' labels that were never set up. A curious newcomer can follow the arc, but would stumble on the vocabulary in the first minute.",
+   "story": "There are real through-lines. The 'fence' recurs (ch3 1:33 for q-not-e, ch4 1:31 for the kind-1 rule). 'Structure lives in the events' (ch2 1:19) is paid off by 'the relay can't read' in ch5 at 0:53. Ch1's 'no thread is stored' is restated at the end. Still, each chapter is a new feature followed by a recap, so the book reads as a catalogue. The closing line overreaches.",
+   "visual": "The stage is clean, legible and consistent, and the big moments carry their ideas: the orphan tree in ch2 (0:38 to 0:53), the relay-cannot-read diagram in ch5 (0:53), and the fence in ch3 and ch4. Weaker frames: the ch1 audience slider (1:56 to 1:57) appears in the last second of the chapter's key idea, the ch4 recap uses unexplained labels, and the ch5 follow pack (1:29 to 1:36) has no kind number beside the 30003 folders.",
+   "sync": "Labels land 0.2 to 0.5 s after the word and none is late. Motion arrives with the thing named: the p tag at 0:47 in ch1, the orphan attaching in ch2 at 0:44 to 0:53. The one lag is ch2 at 0:18 to 0:22, where 'below the top level' sits over a root-only tag and the reply tag arrives about 1.5 s later. No long still stretches were measured.",
+   "sound": "Each chapter runs at 143 to 149 words a minute, with lines between 123 and 177, which is mostly inside the 110 to 170 band. Loudness is steady at -17.3 LUFS, the longest pause is 1.83 s, and every word was heard with no slips. Identifiers are spoken for the ear ('kind eleven eleven', 'nostr colon', 'capital A, capital K, capital P'). A few ch5 lines run quick at 172 to 177 words a minute.",
+   "curiosity": "Several sharp mental models stick: 'capitals remember the room, lowercase remembers the chair' (ch4 at 1:16), 'the audience rides along' (ch1 at 1:22), and 'a reply waits for its parent' (ch2 at 0:30). A viewer will want to read the NIP text. The book does not end on an open question, though, so the pull to keep reading is only partly there."
+  },
+  {
+   "accuracy": "Most claims match their NIP quotes: the marker roles (ch1 0:28-0:44), the p-tag union (ch1 1:15-1:27), the orphan rule (ch2 0:22-0:38), and the uppercase/lowercase split (ch4 0:56-1:16). Two things hold it back. The ch5 narration at 1:36 says 'the six NIPs the book cites', but the sources list cites eight (01, 10, 18, 22, 23, 25, 27, 51). Several claims carry no source line: ch3 0:14 and 0:44 ('nobody stores a like counter'), ch4 0:44 ('a file' as a kind 1111 target; the quote covers only websites), and ch5 1:07 ('there is no append').",
+   "depth": "The mechanisms are real: marker roles, p-tag union, the deprecated positional scheme, orphans held until their parent arrives, the kind-1 fence, NIP-44 encrypted list content, replaceable events, and the stale-copy trap at ch5 1:07. It stays at the level of tag schemas. There are few numbers beyond counts, nothing on what a client does when markers conflict, and nothing on how long an orphan waits. An expert would respect it but would call it a tour of conventions.",
+   "clarity": "Ch1 is paced well: one tag per beat, and the stage marks each part as it is named. Some terms arrive before they are explained: 'kind' (ch1 0:13, 'same kind'), 'relay hint' (ch1 0:28), 'stringified' (ch3 0:59), and 'handshake' (ch5 0:40). In ch4 the lowercase pointer changes from 'a' to 'e' between the first comment (1:10) and a nested reply (1:25), and the narration never says why.",
+   "story": "The book moves from one thread to the social layer: threads, small signals, mentions and comments, lists. The ch1 line 'that turns out to be enough' pays off in the ch5 recap ('One tag vocabulary'), and ch2's 'structure lives in the events' ties to ch5's lists being events too. Ch3 and ch4 read more like catalogues than arcs. The closing line is strong, and the 'capitals remember the room; lowercase remembers the chair' line (ch4 1:16) is the most memorable one in the book.",
+   "visual": "The frames carry the ideas. Examples: the ch2 tree building as the orphan snaps onto its branch (0:38-0:53), the ch4 capital and lowercase pill rows, and the ch5 relay seeing tags but not content. The weak frames are the ch4 'kind 1 -> kind 1 only' fence (1:31-1:43), where the blocked pill is never labelled with what it tries to reply to, and two label collisions (ch1 0:54 and ch4 0:40). I found no clipped final frame.",
+   "sync": "Labels appear 0.2 to 0.5 s after the word, and no number appears early. Motion matches the words: the ch3 reactions orbit in as 'eleven' is spoken (0:14-0:28), the ch2 9:26 orphan turns red and attaches when 9:20 arrives (0:38-0:53), and 'stale copy won' appears on the ch5 'stale copy' line (1:19). Captions match the narration. No chapter has a long still stretch.",
+   "sound": "The pace is in band: 143 to 149 wpm over each chapter, and 123 to 177 wpm per line. Loudness is -17 LUFS, there are no slips, and the longest pause is 1.83 s. Identifiers are written for the ear ('kind eleven eleven', 'nostr colon', 'capital A, capital K, capital P'). No music. I judged this from the measurements; I did not listen.",
+   "curiosity": "Several lines leave a checkable idea behind: a stale client erases a list (ch5 1:07), a plain note can't reply to an article (ch4 1:31), and a reply with a missing parent waits (ch2 0:22). The book sends the viewer to the sources, but it does not say which NIP to read next."
+  }
+ ]
+}

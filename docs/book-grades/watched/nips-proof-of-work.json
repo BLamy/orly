@@ -1,0 +1,382 @@
+{
+ "slug": "nips-proof-of-work",
+ "title": "Proof of Work",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "bbdd568f5a822f1c",
+ "watchedAt": "2026-12-25T20:18:06.870Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 8,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Ch 4 at 1:25 shows 'relay: 14 bits' and calls the 14-bit note heavy enough for the strict relay, but ch 4 opens at 0:00 with a relay that wants 20 bits. Ch 5 at 0:46 gives 20 bits as about 1 second a note, while ch 1 at 0:14 and ch 2 at 1:16 put a hash at about 2 µs, which makes 2^20 hashes about 2.1 s and the 10,000-note farm nearer six hours than three. The rest checks out against its quotes: the 36-zero spec id, the 002f trap at ten bits, 2^36 ≈ 69 billion, 2^36 / 2^14 ≈ four million, and the 59+33+16+5+2+2+0+3 = 120 histogram.",
+  "depth": "The mechanism is taught properly: bits rather than hex digits, the spec's 36-zero example, the geometric wait in ch 2 at 0:39, the delegated-PoW split in ch 4, and the committed target in ch 3. It stops short of what an expert would want next. The 2 µs figure is an old SHA-1 estimate on a 1 GHz machine, and later chapters use it for SHA-256 ids without the caveat. Nothing covers replay (a copied id proves work only for the same content) or how the cost shifts with hardware.",
+  "clarity": "Terms are defined before use (event, id, difficulty, nonce tag, aim, committed target), each beat carries one idea, and the large numbers are spoken plainly (ch1 1:14, 'sixty nine billion'). The gaps are relay and commitment, which appear with no sentence of definition (ch3 0:43 to 0:54, ch5 1:04).",
+  "story": "The arc works. The question planted at 0:11 in ch 1 ('how much does that id weigh?') is answered at 1:22, each chapter ends with a 'next' that the following chapter pays off, and ch 5 closes on 'honest speech pays it too, on fewer notes'. The 20-bit relay planted at ch 4 0:00 is dropped rather than paid off, so the outsourcing chapter leaves its own hook open.",
+  "visual": "The pictures carry the ideas: the bit grid with its first-1 marker (ch 1 at 0:27), the lucky coins bouncing off a 13-bit door (ch 3 at 1:08 to 1:21), and the log-scale bars in ch 2 at 1:24. The weak frames are the RECEIPT stamp, which covers the grid in ch 1 at 1:25 to 1:37, and the 'pays for 13' gauge in ch 3 at 1:28 to 1:37, which is an empty outline in every frame.",
+  "sync": "Labels land on their words, a median of 0.1 to 0.6 s after and never early, and the picture changes as each thing is named (ch1 0:13, ch2 0:54 nonce 52,665, ch4 0:14 twenty bits). Motion is rarely still for long, and playback stayed within 30 ms of the sound in every chapter. Nothing is cut off at the end of a chapter.",
+  "sound": "Pace sits in the band for most lines (ch1 149 to 172, ch4 125 to 173, ch5 104 to 172 wpm). Loudness is steady at -17.4 LUFS, there is no music to fight the voice, and the script is written to be heard ('Thirty six zeros in a row before the first one'). It is held back by two lines where speech-to-text returned nothing (ch2 0:54, ch3 1:08), and ch3 runs at about 172 wpm on its usual line pace, above the 170 ceiling.",
+  "curiosity": "Each chapter ends on a question the next one answers (ch 3 at 1:20: 'what if the device that wants to speak is too small to pay?'). The spec's own 36-zero example id is a strong hook, and the citations to the NIP-13 text and its committed-target rule make the viewer want to read the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "Chapter 1 promises that 'the next chapter earns one of these ids the honest way: by mining it'. Chapter 2 mines a 14-bit id (nonce 52,665) and only states that 36 bits costs about four million times more. The 36-zero id is never mined.",
+   "fix": "Change the promise to a 14-bit id, or show a 36-bit run, even a partial one, with a note that its full cost is about 38 hours.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The speech recognizer returned nothing at all for 'nonce fifty two thousand six hundred sixty five, fourteen zeros'. That is either an audio dropout or a recognizer failure, and this measurement cannot tell them apart.",
+   "fix": "Listen to 0:54-1:00. If the audio is missing or garbled, re-render the line; if the audio is clean, ignore the transcript.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The recognizer returned nothing for 'committed target six, required thirteen', the line that carries the chapter's key rule. Same question as ch2: a dropout or a recognizer failure.",
+   "fix": "Listen to 1:08-1:14. If the audio is missing or garbled, re-render the line; otherwise ignore the transcript.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "The chapter opens at 0:00 with 'say a relay wants 20' and '2^20 ≈ 1,048,576 hashes', but the note is mined to 14 bits, the stage shows 'relay: 14 bits', and the narration says it is 'heavy enough for the strict relay'. The viewer is shown a 14-bit note clearing a 20-bit relay.",
+   "fix": "Make the relay's number the same throughout. Either mine the note to 20 bits (about a million hashes, roughly two seconds at the chapter's own 2 µs estimate) or change the opening relay to 14 bits and say so.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "'≈ 1 second a note, Hashcash's estimate' for 20 bits conflicts with the 2 µs per hash used in ch 1 (0:14) and ch 2 (1:16). 2^20 × 2 µs ≈ 2.1 s, so the 10,000-note farm at '≈ 3 hours' should be nearer six hours.",
+   "fix": "Either state the per-note time from the 2 µs figure ('about two seconds a note') and recompute the farm to about six hours, or keep Hashcash's one-second figure and drop the 2 µs claim from the earlier chapters. Keep the attribution either way.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "'About one second a note' and 'about three hours' a day for 10,000 notes conflict with the book's own figure of 2 µs per hash (ch1 1:30, ch2 1:16). At 2 µs, 2^20 hashes take about 2.1 s, so 10,000 notes take about 5.8 hours.",
+   "fix": "Derive the 20-bit cost from the 2 µs figure (about 2 s a note, about 6 hours a day), or label the one-second figure as Hashcash's own estimate for different hardware and drop the three-hour claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "'At twenty bits, Hashcash reckons a second a note' conflicts with the chapter's own figures. 2^20 hashes at the 2 microseconds per hash used in ch1 and ch5 0:14 is about 2.1 seconds, and 10,000 notes would take about six hours, not three.",
+   "fix": "Use the two-microsecond figure consistently (about two seconds a note, about six hours a day), or say plainly that Hashcash's one-second estimate assumes a faster machine than the 1 GHz benchmark.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The 'ruinous for volume' argument rests on one 1 GHz CPU from an old SHA-1 benchmark. A modern GPU or ASIC does billions of hashes a second, so a relay's price is really a price in the hardware an attacker owns. The chapter never mentions this trade-off.",
+   "fix": "Add one line on hardware: the per-note price is fixed in hashes, but what it costs depends on the hardware, so a relay has to set its difficulty against current machines.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The event's own digest 'e c 9 a' (from ch 1 line 1) morphs into '0 0 9 a' and then '0 0 2 f' under the label 'an example digest, from the spec'. The viewer sees the event's digest rewritten, and '0 0 9 a' is on screen while 'two f' is being said (about 0:46).",
+   "fix": "Cut to a separate card for the spec's example rather than morphing the event's digest, and show that card's label before the digits change.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'Unfakeable' and 'the only way to hold an id like this is to have hashed' overclaim. A copied event carries its id with it, so the id proves work for that content but not freshness or who spent the work.",
+   "fix": "Say the id is unforgeable for a given event, and add one line that a copy of a mined event carries its work with it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'This ordinary id starts with almost none.' The digest shown begins 'ec9a', which is 1110 in binary, so it has no leading zero bits, not 'almost none'.",
+   "fix": "Change to 'starts with none'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "For about a second the header 'an example digest, from the spec' sits over '0 0 9 a', which is not the spec's digest (it starts 002f). The spec's digest appears only after the morph.",
+   "fix": "Morph straight to 0 0 2 f, or hold the header until the spec's digits are fully shown.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The grid header reads '36 zeros' while the counter climbs through 2, 7, 14 and 26 zeros.",
+   "fix": "Make the header track the counter, or keep it as '36 zeros (goal)' throughout.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The label 'digest, hashed just now' cannot be confirmed here: the source notes say the digest was 'not re-hashed here'. Chapter 2's recomputation is verified, but this one is not.",
+   "fix": "Verify the digest at load, as chapter 2 does, or drop 'hashed just now'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The check time of about two microseconds is Hashcash's SHA-1 figure on a 1 GHz machine, but the id is a SHA-256 hash. The on-screen label admits the SHA-1 source; the narration does not.",
+   "fix": "Say 'about two microseconds in Hashcash's old SHA-1 benchmark; SHA-256 is somewhat slower'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The narration says these are 'the actual nonces where this event's record improved', but the nonce tag sweeps through 7706, 21248, 35873 and 51975, which are not record nonces (the table lists 2, 26, 2020, 11929, 19450, 52665). The time is also held fixed, against the advice the chapter has just given. That is only noted in small type ('time kept fixed').",
+   "fix": "Show only the record nonces in the tag, or label the sweep as 'every nonce tried'. Say aloud that this run keeps the time fixed.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 2 µs per hash figure is Hashcash's SHA-1 estimate on a 1 GHz machine (ch 1 labels it so on screen). Ch 2 then uses it for SHA-256 nostr ids and for '38 hours' without the caveat.",
+   "fix": "Repeat the caveat once in ch 2 (an old SHA-1 estimate, so current hardware will differ) before the timings are used.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "Speech-to-text returned an empty transcript for 'Nonce fifty two thousand six hundred sixty five. Fourteen zeros.', so the 'no slips' claim for this line is unchecked.",
+   "fix": "Listen to the line. If it is clear, the empty transcript is a measurement artifact; if not, re-record it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The nonce-to-zeros table shows '? → 14' for the 14-bit hit, a question mark where a nonce belongs. A viewer reads it as a glitch until 52,665 appears two seconds later.",
+   "fix": "Show the nonce there, or hide that row until the 52,665 reveal.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The same concept is called 'aim' here, 'aimed', 'committed', and 'declares' in ch3, and 'target' in ch4-5. The spec's term 'target difficulty' is used once.",
+   "fix": "Define the target once in ch2 (the bits the miner promises to reach) and use that word in every chapter.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The 'pays for 13' gauge is an empty 13-segment outline in every frame, so the line 'then pays for thirteen' is never shown.",
+   "fix": "Fill the gauge segment by segment as the 'pays for 13' line is spoken, so the payment is visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "Speech-to-text returned an empty transcript for 'committed target six, required thirteen', so the audio of this line is unverified.",
+   "fix": "Listen to the line and re-record it if it is unclear.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The narration runs at about 172 wpm on its usual line pace, above the 170 ceiling of the rubric band.",
+   "fix": "Add a short pause after 'committed target' and the 'six < thirteen' line, or slow the read by a few percent.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The caption 'example notes, real hashes' sits under the 12 and 13 columns, so it reads as a label for those bins. 'Really mined, every one' (0:14) is also unverified: the 120-note table is precomputed.",
+   "fix": "Move the caption under the whole axis or drop 'example'. Verify the 120-note run, or soften 'really mined'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The nonce tag shows a letter 'n' in the counter slot, which reads as a placeholder right after chapter 2 taught that the slot holds a counter.",
+   "fix": "Show a counter value (for example 0 or a number) in that slot.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The caption 'example notes, real hashes' sits under the 12 and 13 columns, so it reads as a label for those two bars only, though all 120 notes are real.",
+   "fix": "Move the caption under the whole axis, or say 'all 120 notes are real hashes'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The chapter says the provider 'could not have impersonated the phone', but never says the phone checks the returned draft is unchanged before it signs. A provider could alter the words, and the on-screen 'same' ticks are the only hint of a check.",
+   "fix": "Add one clause: the phone compares the returned words with its draft before it signs.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The relay's price on the door is 30 (from the NIP-11 example), while the chart and the narration are about 20 bits. The chapter never says what 30 bits costs, which is about a billion hashes, roughly a thousand times the 20-bit bill.",
+   "fix": "Add one beat after the door: 'thirty bits: about a billion hashes, a thousand times the twenty-bit bill', with the door and the chart marker moved to 30.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The readout '10 bits · unnoticeable 1,024' stays on screen while the slider marker has moved to about 12 bits (frame at 21.9 s).",
+   "fix": "Move the callout with the marker, or fade it out while the slider is moving.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The chapter 5 cross-fade leaves the old chart's labels ('ruinous', 'spam farm: 10,000 notes', '1 second negligible') over the relay document for about a second.",
+   "fix": "Fade the old scene out before the new labels arrive.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The stack of ten outlined bars labelled 'spam pays for every note' is never explained, so the viewer can't tell it stands for notes or hashes.",
+   "fix": "Label the bars 'notes' or put a small note icon on each one.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:08 to 1:13: the lucky note's 'committed: 6' sits beside the strict client's 'required: 13', and the three coins bounce off the door under '6 < 13: rejected' in red. In one frame it shows why the miner's declared aim matters more than the luck of the hash.",
+ "confidence": "Medium-high. I read all 25 pages and the contact sheets for all five chapters, and used the stage text and timings. The numbers are medium confidence: the chapter 2 run nonces, the chapter 3 histogram and the chapter 2 14-bit check are 'computed offline' per the source notes, so I could not re-hash them. I could not judge whether the two empty transcripts hide a real dropout, whether the chapter 3 'pays for 13' bar fills (too small to read at this size), or the sound beyond the measured numbers.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Ch 4 at 1:25 shows 'relay: 14 bits' and calls the 14-bit note heavy enough for the strict relay, but ch 4 opens at 0:00 with a relay that wants 20 bits. Ch 5 at 0:46 gives 20 bits as about 1 second a note, while ch 1 at 0:14 and ch 2 at 1:16 put a hash at about 2 µs, which makes 2^20 hashes about 2.1 s and the 10,000-note farm nearer six hours than three. The rest checks out against its quotes: the 36-zero spec id, the 002f trap at ten bits, 2^36 ≈ 69 billion, 2^36 / 2^14 ≈ four million, and the 59+33+16+5+2+2+0+3 = 120 histogram.",
+   "depth": "The mechanism is taught properly: bits rather than hex digits, the spec's 36-zero example, the geometric wait in ch 2 at 0:39, the delegated-PoW split in ch 4, and the committed target in ch 3. It stops short of what an expert would want next. The 2 µs figure is an old SHA-1 estimate on a 1 GHz machine, and later chapters use it for SHA-256 ids without the caveat. Nothing covers replay (a copied id proves work only for the same content) or how the cost shifts with hardware.",
+   "clarity": "Terms are defined before use, and most beats carry one idea (ch 1 at 0:25 and 0:39, ch 3 at 0:13). It loses ground in ch 4, where a 20-bit relay becomes a 14-bit one, and in ch 5 at 1:04 to 1:16, where the door shows 30 while the chart is about 20 bits and the cost of 30 bits is never stated. In ch 1 at 0:43 to 0:50 the event's own digest 'ec9a' is morphed into the spec's '002f', which blurs two different digests.",
+   "story": "The arc works. The question planted at 0:11 in ch 1 ('how much does that id weigh?') is answered at 1:22, each chapter ends with a 'next' that the following chapter pays off, and ch 5 closes on 'honest speech pays it too, on fewer notes'. The 20-bit relay planted at ch 4 0:00 is dropped rather than paid off, so the outsourcing chapter leaves its own hook open.",
+   "visual": "The pictures carry the ideas: the bit grid with its first-1 marker (ch 1 at 0:27), the lucky coins bouncing off a 13-bit door (ch 3 at 1:08 to 1:21), and the log-scale bars in ch 2 at 1:24. The weak frames are the RECEIPT stamp, which covers the grid in ch 1 at 1:25 to 1:37, and the 'pays for 13' gauge in ch 3 at 1:28 to 1:37, which is an empty outline in every frame.",
+   "sync": "Labels arrive close to their words, with a median 0.1 to 0.6 s lag across chapters, no number early, and no still stretch longer than the narration allows (0% still in every chapter). Two exceptions: in ch 1 the digits change to '002f' before 'two f' is said (about 0:46), and in ch 2 the time is held fixed (0:27 to 1:37) while the narration talks about the actual record run and the refreshed timestamp.",
+   "sound": "Pace is 136 to 153 words a minute per chapter, with lines between 104 and 174, the level is steady at about -17 LUFS, pauses are at most 1.14 s, and there are no slips in the measured transcript. Numbers and identifiers are spoken for the ear ('thirty-six-bit note', 'two microseconds'). Two lines, ch 2 at 0:54 and ch 3 at 1:08, came back empty from speech-to-text. That may be a transcription fault rather than a voice fault, so they need a listen.",
+   "curiosity": "Each chapter ends on a question the next one answers (ch 3 at 1:20: 'what if the device that wants to speak is too small to pay?'). The spec's own 36-zero example id is a strong hook, and the citations to the NIP-13 text and its committed-target rule make the viewer want to read the code."
+  },
+  {
+   "accuracy": "Each sourced claim matches its quote, and the spec's example id (ch1 0:56, 36 zeros) and the powers of two are right. But the book contradicts its own speed: it gives one hash as about 2 µs (ch1 1:30, ch2 1:16), then says a 20-bit note is about one second and 10,000 notes take about three hours (ch5 0:46 to 1:04). At 2 µs, 2^20 hashes take about 2.1 s, so the farm's day is nearer six hours. The 120-note histogram (ch3 0:18) and the ch2 run nonces are precomputed and were not re-hashed here.",
+   "depth": "Good mechanisms with exact numbers: the hex-versus-bit trap (ch1 0:39), the doubling wall (ch2 0:39 to 0:53), the committed target as a check (ch3 1:00 to 1:08), and the unsigned id that lets work be outsourced (ch4 0:30 to 1:01). It is held back by what it names but does not explain: 'bearer proof' (ch2 1:16, ch5 1:16), and the effect of provider or hardware speed on the price (ch5 0:44).",
+   "clarity": "Terms are defined before use (event, id, difficulty, nonce tag, aim, committed target), each beat carries one idea, and the large numbers are spoken plainly (ch1 1:14, 'sixty nine billion'). The gaps are relay and commitment, which appear with no sentence of definition (ch3 0:43 to 0:54, ch5 1:04).",
+   "story": "Chapters hand over cleanly: 'Next: why the tag states your aim', 'Next: what if the device ... is too small to pay?', and 'Last chapter: what all this work buys'. The closing line, 'honest speech pays it too, on fewer notes' (ch5 1:41 to 1:48), is worth remembering. The planted promise is broken: ch1 1:22 says the next chapter 'earns one of these ids the honest way: by mining it', but ch2 mines a 14-bit id and only costs the 36-bit one.",
+   "visual": "The 256-bit grid, the coin flips, the 36-zero box, the lucky coins bouncing off the strict client's door (ch3 1:08 to 1:21), and the phone-provider split (ch4) carry the idea rather than repeat the narration. Frames are legible at stage size with clean last frames. The weak spots are the '36 zeros' header that stays while the counter climbs (ch1 1:11 to 1:19), a brief '0 0 9 a' under 'from the spec' (ch1 0:46), and the ch5 cross-fade where the old chart's labels sit under the relay document (ch5 1:04).",
+   "sync": "Labels land on their words, a median of 0.1 to 0.6 s after and never early, and the picture changes as each thing is named (ch1 0:13, ch2 0:54 nonce 52,665, ch4 0:14 twenty bits). Motion is rarely still for long, and playback stayed within 30 ms of the sound in every chapter. Nothing is cut off at the end of a chapter.",
+   "sound": "Pace sits in the band for most lines (ch1 149 to 172, ch4 125 to 173, ch5 104 to 172 wpm). Loudness is steady at -17.4 LUFS, there is no music to fight the voice, and the script is written to be heard ('Thirty six zeros in a row before the first one'). It is held back by two lines where speech-to-text returned nothing (ch2 0:54, ch3 1:08), and ch3 runs at about 172 wpm on its usual line pace, above the 170 ceiling.",
+   "curiosity": "Strong hooks: the question 'how much does that id weigh?' answered as a receipt, the split 'work is outsourceable, authorship is not', and a relay that publishes its price on the door (ch5 1:04). The sources are linked, so a curious viewer can read the NIP-13 rule for committed targets."
+  },
+  {
+   "accuracy": "Most figures check out: 2^36 is about 69 billion (ch1 1:14), 36 bits is nine hex zeros (ch1 0:56), 2^36 over 2^14 is about 4 million (ch2 1:23), the 120-note chart sums to 120 and 2^7 is 128 (ch3 0:33). The one that fails is ch5 0:44, where 'a second a note' at twenty bits (2^20 hashes) contradicts the 2 microseconds per hash used in ch1 1:22 and ch5 0:14, which gives about 2.1 seconds. The 'three hours' for 10,000 notes depends on that wrong figure. ch1 1:22 also applies Hashcash's SHA-1 timing to a SHA-256 id without saying so in the narration.",
+   "depth": "The mechanisms are real and concrete: the spec's own 36-bit example, the hex-versus-bit trap, the committed target quoted from the spec, and the signature left out of the id, which is what makes delegation work. Held back by the cost model. The 2-microsecond figure is one 1 GHz CPU benchmark, and ch5 1:00 calls the tax 'ruinous' without saying that a GPU or ASIC does far more hashes per second, which changes the economics. ch4 1:01 also never says the phone checks the returned draft before it signs.",
+   "clarity": "Terms are defined before use (digest, serialize, nonce, difficulty) and each beat carries one idea; the 2-to-the-difficulty bill is spoken plainly. The drift is in naming the target: 'aim' (ch2 0:08), 'aimed', 'committed' and 'declares' (ch3), then 'target' (ch4-5). One concept has four names, and the spec's term 'target difficulty' appears once. ch2 0:45 shows a '?' where a nonce belongs.",
+   "story": "A strong arc across five chapters. ch1 asks 'how much does that id weigh?' and gives the receipt. ch2 earns a 14-bit id. ch3 breaks the spam by making the miner commit. ch4 outsources the work and keeps the key. ch5 prices it, answers the opening question, and ends on 'honest speech pays it too, on fewer notes'. ch4's closing promise, 'what all this work buys the network', is paid off in ch5.",
+   "visual": "Bit grids, the log-scale bar charts, the receipt stamp, the red bar that stops the three lucky notes, and the relay door carry the ideas. Frames are legible, and nothing clips or runs off the stage. Held back by three weak spots: the '?' placeholder in the ch2 nonce table (0:45), the 'example notes, real hashes' caption sitting under the 12-13 columns as if it labelled only those bars (ch3 0:14), and the unlabelled stack of ten bars in ch5 1:41, which never shows what a note is.",
+   "sync": "Labels land about 0.1 to 0.6 s after the word they show, and no number appears before it is spoken. 'Judge the aim', '6 < 13: rejected', 'never had the key', 'one cheap signature' and the 36-zero box all arrive with their lines. Nothing sits still for long. Held back only by the small ch2 and ch3 issues below.",
+   "sound": "Pace is 136-152 words a minute per chapter, loudness is -17.4 LUFS throughout, and the pauses are about one second. Ch1, ch4 and ch5 have no slips. Held back by two lines the recognizer returned nothing for (ch2 0:54, ch3 1:08), which may be a dropout or a recognizer failure, and by one ch5 line that runs at 104 words a minute, under the 110 floor. I judged this from the measurements, not by listening.",
+   "curiosity": "The opening question and the receipt line make a viewer want the answer. The bit-counting trap and the spec's 36-zero id make a viewer want to check a real id. The closing model, that spam pays per note and honest speech pays for fewer notes, is sharp enough to repeat and to test against a relay."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 8,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

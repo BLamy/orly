@@ -1,338 +1,414 @@
-// Nostr Implementation Possibilities №6 — Proof of Work, chapter 4.
-// Delegated PoW. NIP-13: the NIP-01 id commits to [0, pubkey, created_at,
-// kind, tags, content] — the SIGNATURE is not in the preimage — so "PoW can
-// be outsourced to PoW providers, perhaps for a fee". The mined id shown is
-// chapter 2's real one (same serialization, re-verified at load).
+// Proof of Work, chapter 4: the note itself, one big card with an empty signature slot. It leaves the
+// phone unsigned, the provider grinds its nonce until its id has fourteen zero bits (the real chapter-2
+// hash), it comes back with the same author and words, and only the phone can sign it.
+import type { ReactNode } from 'react';
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import { sha256Hex } from '../../primitives';
+import recording from './chapter-4.voice.json';
 import {
-  CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import {
-  BitField, Connection, ServiceNode, hexToBits, leadingZeroBits, sha256Hex, shortHex,
-} from '../../primitives';
+  BAD, CREATED_AT, CONTENT, CastDefs, DIM, GOOD, Gate, ID, ID_LIT, INK, IdGrid, Key, MINER_LIT, MONO, NOTE, UI,
+  NOTE_LIT, NoteCard, Phone, Rack, SHEET, Tick, Txt, WIN_ID, WIN_NONCE, clamp, fmt, hexBits, lerp, minedSerial,
+  smooth, zeroRun,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const P = 'nips-proof-of-work-4';
 
-const PUBKEY = '8e0d3d3eb2881ec137a11debbcf7f9df8ea3401e976a8fb2ef9ee0e79a5e0ed7';
-const TARGET = 14;
-const WIN_NONCE = 52665;
-const MINED_ID = sha256Hex(
-  JSON.stringify([0, PUBKEY, 1700000000, 1, [['nonce', String(WIN_NONCE), String(TARGET)]], 'pow on nostr']),
-);
-if (leadingZeroBits(MINED_ID) !== TARGET) throw new Error('delegated-pow id must reproduce');
-const MINED_BITS = hexToBits(MINED_ID);
+// The same note as chapter 2, re-hashed here at load.
+if (sha256Hex(minedSerial(WIN_NONCE)) !== WIN_ID) throw new Error('nonce 52,665 must reproduce the chapter-2 id');
+const WIN_BITS = hexBits(WIN_ID);
+if (zeroRun(WIN_BITS) !== 14) throw new Error('the mined id must have 14 zero bits');
+const cache = new Map<number, number[]>();
+const bitsFor = (n: number): number[] => {
+  let b = cache.get(n);
+  if (!b) {
+    b = hexBits(sha256Hex(minedSerial(n)));
+    if (cache.size > 300) cache.clear();
+    cache.set(n, b);
+  }
+  return b;
+};
 
-// the serialization strip: what the id commits to — and what it doesn't
-const STRIP = [
-  { label: 'leading 0', w: 84 },
-  { label: 'pubkey', w: 96 },
-  { label: 'created_at', w: 110 },
-  { label: 'kind', w: 62 },
-  { label: 'tags ⟵ nonce', w: 128 },
-  { label: 'content', w: 96 },
-];
-const STRIP_Y = 150;
-const STRIP_TOTAL = STRIP.reduce((a, c) => a + c.w + 10, -10);
-// the strip plus the dashed sig slot, centred on the camera's x
-const STRIP_X = 640 - (STRIP_TOTAL + 110) / 2;
+// ---------------------------------------------------------------------------
+// Layout (card in its own coordinates: 380 wide, rows from y 22, 50 each)
+// ---------------------------------------------------------------------------
+const CW = 380;
+const ROWY = (i: number) => 22 + i * 50;
+const SIG_Y = 22 + 6 * 50 + 6;
+const CH = 22 + 6 * 50 + 60 + 16;
+const CARD_C = { x: 450, y: 84, k: 1 };
+const CARD_P = { x: 648, y: 128, k: 0.92 };
+const CARD_H = { x: 470, y: 128, k: 0.92 };
+const GRID_P = { x: 392, y: 178 };
+const GRID_H = { x: 206, y: 178 };
+const PITCH = 15;
+const GW = 15 * PITCH + PITCH * 0.86;
+const PHONE = { x: 112, y: 330 };
+const RACK = { x: 1010, y: 190, w: 210, h: 250 };
+const DOOR = { x: 1050, y: 200, w: 140, h: 260 };
+const CHIP_X = [118, 202, 306];
+const CHIP_W = [80, 98, 48];
 
-const PHONE = { x: 220, y: 400 };
-const PROVIDER = { x: 1010, y: 400 };
-const HALF_W = 84;
-const HALF_H = 28;
-
-const GRID = { x: PROVIDER.x - 100, y: 440, cell: 8.5, gap: 1.8 };
-const GRID_W = 16 * (GRID.cell + GRID.gap) - GRID.gap;
-
-const CAM_STRIP: CameraState = { x: 640, y: 270, k: 1.1 };
-const CAM_WIRE: CameraState = { x: 620, y: 400, k: 1.1 };
-
-interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  phoneU: ChannelRef<number>;
-  batteryU: ChannelRef<number>;
-  stripU: ChannelRef<number>;
-  sigGapU: ChannelRef<number>;
-  sendU: ChannelRef<number>;
-  grindU: ChannelRef<number>;
-  returnU: ChannelRef<number>;
-  signU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const phoneU = tl.channel('phoneU', 0);
-  const batteryU = tl.channel('batteryU', 0);
-  const stripU = tl.channel('stripU', 0);
-  const sigGapU = tl.channel('sigGapU', 0);
-  const sendU = tl.channel('sendU', 0);
-  const grindU = tl.channel('grindU', 0);
-  const returnU = tl.channel('returnU', 0);
-  const signU = tl.channel('signU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // Beat 1 — the small device.
-  tl.caption({
-    at: 0.5,
-    dur: 5.8,
-    text: 'Here is a problem the spec saw coming. A relay demands serious work — say twenty bits, a million hashes. And the thing that wants to speak is a phone, on a battery, in someone’s pocket.',
-  });
-  tl.tween(phoneU, 1, { at: 0.8, dur: 1.0, ease: ease.enter });
-  tl.tween(cam, CAM_WIRE, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.tween(batteryU, 1, { at: 2.6, dur: 1.6, ease: ease.move });
-  tl.hold(6.3, 0.7);
-
-  // Beat 2 — what the id commits to.
-  tl.caption({
-    at: 7.0,
-    dur: 6.4,
-    text: 'The escape hatch is hiding in the serialization. Look at the six things the id is hashed over: a zero, the author, the timestamp, the kind, the tags, the content. One thing is missing — the signature.',
-  });
-  tl.tween(cam, CAM_STRIP, { at: 7.2, dur: 1.4, ease: ease.move });
-  tl.tween(stripU, 1, { at: 7.8, dur: 2.6, ease: ease.linear });
-  tl.tween(sigGapU, 1, { at: 11.0, dur: 1.2, ease: ease.enter });
-  tl.hold(13.6, 0.7);
-
-  // Beat 3 — so the work can travel.
-  tl.caption({
-    at: 14.3,
-    dur: 5.8,
-    text: 'Which means the expensive part does not need the secret key at all. The phone drafts the note, leaves it unsigned, and ships the draft to a proof of work provider — perhaps for a fee, says the spec.',
-  });
-  tl.tween(cam, CAM_WIRE, { at: 14.5, dur: 1.4, ease: ease.move });
-  tl.tween(sendU, 1, { at: 15.4, dur: 2.0, ease: ease.linear });
-  tl.hold(20.3, 0.7);
-
-  // Beat 4 — the provider grinds.
-  tl.caption({
-    at: 21.0,
-    dur: 6.0,
-    text: 'The provider does the ugly part: spin the nonce, re-hash, repeat — datacenter electricity instead of pocket electricity. This is the same fourteen-bit id we mined in chapter two, reproduced at load.',
-  });
-  tl.tween(grindU, 1, { at: 21.6, dur: 3.4, ease: ease.linear });
-  tl.hold(27.2, 0.7);
-
-  // Beat 5 — the draft comes home.
-  tl.caption({
-    at: 27.9,
-    dur: 5.8,
-    text: 'Back comes the draft — same author, same words, now wearing a heavy id and its nonce tag. The provider could not have impersonated the phone: it never held the key.',
-  });
-  tl.tween(returnU, 1, { at: 28.6, dur: 2.0, ease: ease.linear });
-  tl.hold(33.9, 0.7);
-
-  // Beat 6 — the phone signs.
-  tl.caption({
-    at: 34.6,
-    dur: 5.8,
-    text: 'The phone does the one thing only it can do: sign. A single cheap signature over the mined id, and the note is ready — heavy enough for the strict relay, authored by the only key that matters.',
-  });
-  tl.tween(signU, 1, { at: 35.6, dur: 1.0, ease: ease.pop });
-  tl.hold(40.6, 0.7);
-
-  // Beat 7 — close.
-  tl.caption({
-    at: 41.3,
-    dur: 5.6,
-    text: 'Work is outsourceable. Authorship is not. That split — bought muscle, kept identity — falls straight out of what the id does and does not commit to. Last chapter: what all this work buys the network.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 41.5, dur: 1.4, ease: ease.move });
-  tl.tween(dimU, 1, { at: 41.7, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 42.7, dur: 1.0, ease: ease.enter });
-  tl.hold(46.9, 1.2);
-
-  return {
-    tl, cam, phoneU, batteryU, stripU, sigGapU, sendU, grindU,
-    returnU, signU, dimU, closeU,
+  const ch = (name: string) => tl.channel(name, 0);
+  const c = {
+    phoneIn: ch('phoneIn'), doorIn: ch('doorIn'), count: ch('count'), drain: ch('drain'), countMove: ch('countMove'),
+    cardIn: ch('cardIn'), rows: ch('rows'), bracket: ch('bracket'), sigPulse: ch('sigPulse'), doorOut: ch('doorOut'),
+    key: ch('key'), unsigned: ch('unsigned'), rackIn: ch('rackIn'), ship: ch('ship'), fee: ch('fee'),
+    spin: ch('spin'), heat: ch('heat'), gridIn: ch('gridIn'), power: ch('power'), landed: ch('landed'),
+    back: ch('back'), sameA: ch('sameA'), sameW: ch('sameW'), newId: ch('newId'), newTag: ch('newTag'),
+    noKey: ch('noKey'), l4Out: ch('l4Out'), turn: ch('turn'), stroke: ch('stroke'), sigLabel: ch('sigLabel'),
+    rackOut: ch('rackOut'), gateIn: ch('gateIn'), open: ch('open'), authored: ch('authored'), gateOut: ch('gateOut'),
+    rackBack: ch('rackBack'), work: ch('work'), author: ch('author'), feeOut: ch('feeOut'),
+    doorLabel: ch('doorLabel'), phoneLabel: ch('phoneLabel'), battLabel: ch('battLabel'), noteLabel: ch('noteLabel'),
+    labelsOut: ch('labelsOut'), doorLabelOut: ch('doorLabelOut'), readIt: ch('readIt'),
   };
-}
+  const v = voice;
 
+  // line 0 — a relay wants twenty bits; a phone on a battery
+  tl.tween(c.doorIn, 1, { at: 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(c.doorLabel, 1, { at: v.on(0, 'relay') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(c.phoneIn, 1, { at: 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(c.doorLabelOut, 1, { at: v.on(1, 'six things'), dur: 0.5, ease: ease.move });
+  tl.tween(c.phoneLabel, 1, { at: v.on(0, 'phone'), dur: 0.4, ease: ease.enter });
+  tl.tween(c.battLabel, 1, { at: v.on(0, 'battery'), dur: 0.4, ease: ease.enter });
+  tl.tween(c.noteLabel, 1, { at: v.on(2, 'note'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.noteLabel, 0, { at: v.on(3, 'spin'), dur: 0.5, ease: ease.move });
+  tl.tween(c.noteLabel, 1, { at: v.on(5, 'note'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.labelsOut, 1, { at: v.at(2), dur: 0.6, ease: ease.move });
+  tl.tween(c.count, 1, { at: v.on(0, 'twenty'), dur: 1.6, ease: ease.move });
+  tl.tween(c.drain, 1, { at: v.on(0, 'phone'), dur: 2.8, ease: ease.linear });
+
+  // line 1 — the six hashed fields; the signature is not one of them
+  tl.tween(c.countMove, 1, { at: v.at(1) - 0.3, dur: 0.9, ease: ease.move });
+  tl.tween(c.cardIn, 1, { at: v.on(1, 'escape'), dur: 0.9, ease: ease.move });
+  const rowWords = ['zero', 'author', 'timestamp', 'kind', 'tags', 'content'];
+  rowWords.forEach((w, i) => tl.tween(c.rows, i + 1, { at: v.on(1, w) - 0.05, dur: 0.3, ease: ease.enter }));
+  tl.tween(c.bracket, 1, { at: v.after(1, 'content'), dur: 0.6, ease: ease.draw });
+  tl.tween(c.sigPulse, 1, { at: v.on(1, 'missing'), dur: 0.6, ease: ease.enter });
+
+  // line 2 — unsigned draft shipped to a provider, key stays home
+  tl.tween(c.doorOut, 1, { at: v.on(1, 'six things'), dur: 0.5, ease: ease.move });
+  tl.tween(c.key, 1, { at: v.on(2, 'secret key'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.unsigned, 1, { at: v.on(2, 'unsigned'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.rackIn, 1, { at: v.on(2, 'ships') - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(c.ship, 1, { at: v.on(2, 'ships'), dur: 1.3, ease: ease.move });
+  tl.tween(c.fee, 1, { at: v.on(2, 'perhaps'), dur: 0.5, ease: ease.pop });
+
+  // line 3 — the provider grinds: nonce up to 52,665, fourteen zero bits
+  tl.tween(c.heat, 1, { at: v.on(3, 'spin'), dur: 0.8, ease: ease.enter });
+  tl.tween(c.gridIn, 1, { at: v.on(3, 'spin'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.spin, 1, { at: v.on(3, 'spin'), dur: v.on(3, 'fourteen-bit') - v.on(3, 'spin'), ease: ease.linear });
+  tl.tween(c.power, 1, { at: v.on(3, 'datacenter'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.landed, 1, { at: v.on(3, 'fourteen-bit'), dur: 0.6, ease: ease.pop });
+  tl.tween(c.heat, 0.25, { at: v.on(3, 'fourteen-bit') + 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(c.feeOut, 1, { at: v.at(3), dur: 0.5, ease: ease.move });
+
+  // line 4 — back comes the draft: same author, same words, new nonce tag and heavy id
+  tl.tween(c.back, 1, { at: v.on(4, 'back'), dur: 1.2, ease: ease.move });
+  tl.tween(c.sameA, 1, { at: v.on(4, 'same'), dur: 0.4, ease: ease.pop });
+  tl.tween(c.sameW, 1, { at: v.on(4, 'same#2'), dur: 0.4, ease: ease.pop });
+  tl.tween(c.newId, 1, { at: v.on(4, 'heavy'), dur: 0.4, ease: ease.pop });
+  tl.tween(c.newTag, 1, { at: v.on(4, 'nonce'), dur: 0.4, ease: ease.pop });
+  tl.tween(c.noKey, 1, { at: v.on(4, 'never'), dur: 0.6, ease: ease.move });
+  tl.tween(c.readIt, 1, { at: v.on(4, 'read'), dur: 0.5, ease: ease.enter });
+
+  // line 5 — the phone signs; a relay asking fourteen bits opens
+  tl.tween(c.l4Out, 1, { at: v.at(5), dur: 0.5, ease: ease.move });
+  tl.tween(c.rackOut, 1, { at: v.at(5), dur: 0.6, ease: ease.move });
+  tl.tween(c.turn, 1, { at: v.on(5, 'sign') - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(c.stroke, 1, { at: v.on(5, 'sign') + 0.4, dur: 1.4, ease: ease.move });
+  tl.tween(c.sigLabel, 1, { at: v.on(5, 'cheap'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.gateIn, 1, { at: v.on(5, 'heavy') - 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(c.open, 1, { at: v.on(5, 'strict'), dur: 0.7, ease: ease.move });
+  tl.tween(c.authored, 1, { at: v.on(5, 'authored'), dur: 0.5, ease: ease.enter });
+
+  // line 6 — work can be hired; authorship cannot
+  tl.tween(c.gateOut, 1, { at: v.at(6), dur: 0.5, ease: ease.move });
+  tl.tween(c.rackBack, 1, { at: v.at(6) + 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(c.work, 1, { at: v.on(6, 'work'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.author, 1, { at: v.on(6, 'authorship'), dur: 0.6, ease: ease.enter });
+  return { tl, cam, c };
+}
 const scene = buildScene();
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const phoneU = s.get(scene.phoneU);
-  const batteryU = s.get(scene.batteryU);
-  const stripU = s.get(scene.stripU);
-  const sigGapU = s.get(scene.sigGapU);
-  const sendU = s.get(scene.sendU);
-  const grindU = s.get(scene.grindU);
-  const returnU = s.get(scene.returnU);
-  const signU = s.get(scene.signU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+function Padlock({ x, y, s = 1, opacity = 1 }: { x: number; y: number; s?: number; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} opacity={opacity}>
+      <path d="M-9,-2 v-8 a9,9 0 0 1 18,0 v8" fill="none" stroke={NOTE_LIT} strokeWidth={3.5} />
+      <rect x={-13} y={-2} width={26} height={20} rx={4} fill={NOTE} />
+    </g>
+  );
+}
 
-  // the closing panel replaces the diagram: fade the diagram out under it
-  const mainOp = (1 - 0.85 * dimU) * (1 - closeU);
-  // the traveling draft chip
-  const outbound = clamp01(sendU);
-  const inbound = clamp01(returnU);
-  const draftX = PHONE.x + HALF_W + 40 + (PROVIDER.x - PHONE.x - 2 * HALF_W - 120) * (inbound > 0 ? 1 - inbound : outbound);
-  const draftVisible = (sendU > 0 && grindU < 1) || (returnU > 0 && returnU < 1);
-  // the check panel rises during the return leg, no timing of its own
-  const verifyU = clamp01((returnU - 0.4) * 2.5);
+export function Render({ s }: { s: SceneState }) {
+  const c = scene.c;
+  const g = (k: keyof typeof c) => s.get(c[k]);
+  const t = s.t;
+
+  // card placement
+  const ship = smooth(g('ship'));
+  const back = smooth(g('back'));
+  const cin = smooth(g('cardIn'));
+  const pos = {
+    x: lerp(lerp(CARD_C.x, CARD_P.x, ship), CARD_H.x, back),
+    y: lerp(lerp(CARD_C.y + 80 * (1 - cin), CARD_P.y, ship), CARD_H.y, back),
+    k: lerp(lerp(CARD_C.k, CARD_P.k, ship), CARD_H.k, back),
+  };
+  pos.y += 4 * Math.sin(t * 1.3);
+  const gridPos = { x: lerp(GRID_P.x, GRID_H.x, back), y: lerp(GRID_P.y, GRID_H.y, back) };
+
+  // the nonce while grinding
+  const spin = g('spin');
+  const nonce = spin <= 0 ? 0 : spin >= 1 ? WIN_NONCE : Math.round(spin * WIN_NONCE);
+  const bits = nonce === WIN_NONCE ? WIN_BITS : bitsFor(nonce);
+  const landed = g('landed');
+  const hasNonce = spin > 0;
+
+  const rows = g('rows');
+  const rowGlow = (i: number) => clamp(rows - i) * (1 - g('ship'));
+  const sigFilled = g('stroke') >= 1;
+  const sameA = g('sameA') * (1 - g('l4Out'));
+  const sameW = g('sameW') * (1 - g('l4Out'));
+  const work = g('work');
+  const author = g('author');
+  const authored = g('authored');
+
+  // the tags row's chips
+  const tagChips: ReactNode = (
+    <g opacity={hasNonce ? 1 : 0}>
+      {['nonce', String(nonce), '14'].map((v, i) => (
+        <g key={i}>
+          <rect x={CHIP_X[i]} y={ROWY(4) + 8} width={CHIP_W[i]} height={34} rx={6} fill={SHEET} stroke={i === 1 ? NOTE : i === 2 ? GOOD : ID} strokeWidth={1.5} />
+          <text x={CHIP_X[i] + CHIP_W[i] / 2} y={ROWY(4) + 33} textAnchor="middle" fontSize={22} fontFamily={MONO} fontWeight={700} fill={i === 1 ? NOTE_LIT : i === 2 ? GOOD : ID_LIT}>
+            {v}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+
+  const lo = 1 - g('labelsOut');
+  const cardRows = [
+    { label: '', value: '0', glow: rowGlow(0), glowColor: ID_LIT },
+    { label: 'author', value: '8e0d3d3e…', glow: Math.max(rowGlow(1), authored * (1 - author), author), glowColor: author > 0 ? GOOD : ID_LIT },
+    { label: 'time', value: String(CREATED_AT), glow: rowGlow(2), glowColor: ID_LIT, labelOpacity: lo },
+    { label: 'kind', value: '1', glow: rowGlow(3), glowColor: ID_LIT, labelOpacity: lo },
+    { label: 'tags', value: hasNonce ? '' : '[ ]', glow: Math.max(rowGlow(4), g('newTag') * (1 - g('l4Out')), work), glowColor: work > 0 ? MINER_LIT : g('newTag') > 0 ? NOTE_LIT : ID_LIT },
+    { label: 'content', value: CONTENT, color: NOTE_LIT, glow: rowGlow(5), glowColor: ID_LIT, labelOpacity: lo },
+  ];
+
+  // phone, battery, key
+  const battery = lerp(1, 0.15, g('drain'));
+  const keyTurn = g('turn');
+  const stroke = g('stroke');
+
+  // L0 counter
+  const count = g('count');
+  const countMove = smooth(g('countMove'));
+  const doorOp = g('doorIn') * (1 - g('doorOut'));
+  const rackOp = g('rackIn') * (1 - g('rackOut')) + g('rackBack');
+  const heat = g('heat');
 
   return (
-    <>
-      <Camera {...cam}>
-        <g opacity={mainOp}>
-          {/* serialization strip */}
-          {stripU > 0 && (
-            <g>
-              <text x={STRIP_X} y={STRIP_Y - 22} fill={colors.MUTED} fontSize={12} fontFamily="monospace" opacity={Math.min(1, stripU * 3)}>
-                what the id commits to
-              </text>
-              {STRIP.map((c, i) => {
-                const u = clamp01(stripU * STRIP.length - i);
-                if (u <= 0) return null;
-                const x = STRIP_X + STRIP.slice(0, i).reduce((a, p) => a + p.w + 10, 0);
-                return (
-                  <g key={c.label} opacity={u}>
-                    <rect x={x} y={STRIP_Y} width={c.w} height={38} rx={7} fill={colors.PANEL} stroke={colors.ACCENT} />
-                    <text x={x + c.w / 2} y={STRIP_Y + 24} textAnchor="middle" fill={colors.TEXT} fontSize={12} fontFamily="monospace">
-                      {c.label}
-                    </text>
-                  </g>
-                );
-              })}
-              {sigGapU > 0 && (
-                <g opacity={sigGapU}>
-                  <rect x={STRIP_X + STRIP_TOTAL + 24} y={STRIP_Y} width={86} height={38} rx={7} fill="none" stroke={colors.NEGATIVE} strokeDasharray="5 4" />
-                  <text x={STRIP_X + STRIP_TOTAL + 67} y={STRIP_Y + 24} textAnchor="middle" fill={colors.NEGATIVE} fontSize={13} fontFamily="monospace">
-                    sig
-                  </text>
-                  <text x={STRIP_X + STRIP_TOTAL + 67} y={STRIP_Y + 62} textAnchor="middle" fill={colors.NEGATIVE} fontSize={12}>
-                    not hashed
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
+    <Camera {...s.get(scene.cam)}>
+      <CastDefs p={P} />
 
-          {/* the two machines */}
-          {phoneU > 0 && (
-            <g>
-              <ServiceNode x={PHONE.x} y={PHONE.y} kind="mobile" label="phone" sublabel="holds nsec" u={phoneU} glow={signU} />
-              {batteryU > 0 && (
-                <g opacity={batteryU}>
-                  <rect x={PHONE.x - 44} y={PHONE.y + 44} width={88} height={14} rx={4} fill="none" stroke={colors.MUTED} />
-                  <rect x={PHONE.x - 42} y={PHONE.y + 46} width={84 * 0.18} height={10} rx={3} fill={colors.NEGATIVE} opacity={0.85} />
-                  <text x={PHONE.x} y={PHONE.y + 78} textAnchor="middle" fill={colors.TEXT} fontSize={13}>
-                    2²⁰ hashes? not on this battery
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-          {/* the relay that asks for the work; it hands over to the provider */}
-          {phoneU > 0 && sendU < 1 && (
-            <g opacity={phoneU * (1 - clamp01(sendU * 4))}>
-              <ServiceNode x={PROVIDER.x} y={PROVIDER.y} kind="server" label="relay" sublabel="asks 20 bits" u={1} />
-              <text x={PROVIDER.x} y={PROVIDER.y - 64} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                20 bits · ~1M hashes
-              </text>
-            </g>
-          )}
-          {sendU > 0 && (
-            <g>
-              <ServiceNode x={PROVIDER.x} y={PROVIDER.y} kind="server" label="pow provider" sublabel="sells hashes" u={Math.min(1, sendU * 2)} glow={grindU > 0 && grindU < 1 ? 0.8 : 0} />
-              <Connection
-                from={{ x: PHONE.x + HALF_W, y: PHONE.y - 20 }}
-                to={{ x: PROVIDER.x - HALF_W, y: PROVIDER.y - 20 }}
-                u={Math.min(1, sendU * 1.6)}
-                label="unsigned draft →"
-                color={colors.MUTED}
-              />
-            </g>
-          )}
-          {returnU > 0 && (
-            <Connection
-              from={{ x: PROVIDER.x - HALF_W, y: PROVIDER.y + 20 }}
-              to={{ x: PHONE.x + HALF_W, y: PHONE.y + 20 }}
-              u={Math.min(1, returnU * 1.6)}
-              label="← mined draft + nonce"
-              color={colors.WARM}
-            />
-          )}
-          {draftVisible && (
-            <g>
-              <rect x={draftX - 46} y={PHONE.y - 64} width={92} height={30} rx={7} fill={colors.PANEL} stroke={inbound > 0 ? colors.WARM : colors.MUTED} />
-              <text x={draftX} y={PHONE.y - 44} textAnchor="middle" fill={inbound > 0 ? colors.WARM : colors.MUTED} fontSize={12} fontFamily="monospace">
-                {inbound > 0 ? 'id: 0002e0…' : 'draft · no sig'}
-              </text>
-            </g>
-          )}
-
-          {/* provider's grind rig */}
-          {grindU > 0 && (
-            <g opacity={Math.min(1, grindU * 3) * (1 - 0.6 * clamp01(signU))}>
-              <BitField
-                bits={MINED_BITS}
-                x={GRID.x}
-                y={GRID.y}
-                cell={GRID.cell}
-                gap={GRID.gap}
-                reveal={1}
-                settle={grindU}
-                zeroRunU={grindU >= 1 ? 1 : 0}
-                onColor={colors.WARM}
-                seed={47}
-              />
-              {grindU >= 1 && (
-                <text x={GRID.x + GRID_W / 2} y={GRID.y + GRID_W + 20} textAnchor="middle" fill={colors.WARM} fontSize={12} fontFamily="monospace">
-                  {shortHex(MINED_ID, 10, 4)} · {TARGET} bits
-                </text>
-              )}
-            </g>
-          )}
-
-          {/* the phone checks the returned draft against what it sent */}
-          {verifyU > 0 && signU < 1 && (
-            <g opacity={verifyU * (1 - signU)}>
-              <rect x={PHONE.x - 100} y={PHONE.y + 96} width={200} height={52} rx={9} fill={colors.PANEL} stroke={colors.MUTED} />
-              <text x={PHONE.x} y={PHONE.y + 116} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-                check vs. the draft it sent
-              </text>
-              <text x={PHONE.x} y={PHONE.y + 136} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily="monospace">
-                author · words · tags ✓
-              </text>
-            </g>
-          )}
-
-          {/* the signature seal */}
-          {signU > 0 && (
-            <g opacity={signU}>
-              <rect x={PHONE.x - 74} y={PHONE.y + 96} width={148} height={40} rx={9} fill={colors.PANEL} stroke={colors.POSITIVE} />
-              <text x={PHONE.x} y={PHONE.y + 121} textAnchor="middle" fill={colors.POSITIVE} fontSize={13} fontFamily="monospace">
-                sig ← sign(id)
-              </text>
-              <circle cx={PHONE.x + 96} cy={PHONE.y + 116} r={13} fill="none" stroke={colors.POSITIVE} strokeWidth={2.2} />
-              <path d={`M${PHONE.x + 88} ${PHONE.y + 116} l5 5 l9 -10`} fill="none" stroke={colors.POSITIVE} strokeWidth={2.4} strokeLinecap="round" />
-            </g>
-          )}
-        </g>
-      </Camera>
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={220} y={230} width={840} height={190} rx={14} fill={colors.PANEL} opacity={0.96} stroke={colors.GRID} />
-          <text x={640} y={300} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            Work is outsourceable — authorship is not
-          </text>
-          <text x={640} y={344} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            the id never commits to the signature, so the grinding can be bought
-          </text>
-          <text x={640} y={384} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            NIP-13 · delegated proof of work
-          </text>
+      {/* ---- the phone ---- */}
+      <Phone x={PHONE.x} y={PHONE.y} s={1} battery={battery} opacity={g('phoneIn')} glow={keyTurn * (1 - stroke)} />
+      <Txt x={PHONE.x} y={PHONE.y - 108} size={26} color={MINER_LIT} opacity={g('phoneLabel') * (1 - work)}>
+        a phone
+      </Txt>
+      <Txt x={PHONE.x + 40} y={PHONE.y + 130} size={24} color={battery < 0.3 ? BAD : INK} weight={500} opacity={g('battLabel') * (1 - g('key'))}>
+        on a battery
+      </Txt>
+      {/* key, locked on the phone */}
+      {g('key') > 0.01 && (
+        <g opacity={g('key')}>
+          <Key x={PHONE.x - 6} y={PHONE.y + 132} s={1.1} turn={keyTurn} color={NOTE_LIT} />
+          <Padlock x={PHONE.x + 44} y={PHONE.y + 130} s={1} opacity={1 - keyTurn} />
+          <Txt x={PHONE.x + 10} y={PHONE.y + 182} size={22} weight={500} color={NOTE_LIT} opacity={1 - clamp(g('spin') * 20)}>
+            key stays here
+          </Txt>
         </g>
       )}
-    </>
+      {/* the signing stroke, phone → signature slot */}
+      {stroke > 0.01 && stroke < 1 && (
+        <circle
+          cx={lerp(PHONE.x + 40, pos.x + (CW / 2) * pos.k, smooth(stroke))}
+          cy={lerp(PHONE.y + 132, pos.y + (SIG_Y + 24) * pos.k, smooth(stroke)) - Math.sin(Math.PI * stroke) * 90}
+          r={9}
+          fill={GOOD}
+        />
+      )}
+
+      {/* ---- L0: the relay's demand ---- */}
+      {doorOp > 0.01 && (
+        <g>
+          <Gate p={P} x={DOOR.x} y={DOOR.y} w={DOOR.w} h={DOOR.h} price="20" priceSize={64} label={g('doorLabel') > 0.5 && g('doorLabelOut') < 0.5 ? 'say a relay wants 20' : undefined} opacity={doorOp} />
+        </g>
+      )}
+      {count > 0.01 && doorOp > 0.01 && (
+        <g opacity={doorOp}>
+          <Txt x={lerp(620, DOOR.x + DOOR.w / 2, countMove)} y={lerp(320, DOOR.y + DOOR.h + 50, countMove)} size={lerp(64, 26, countMove)} weight={800} mono color={INK}>
+            <tspan fill={ID_LIT}>2²⁰</tspan>
+            <tspan>{` ≈ ${fmt(count * 1048576)}`}</tspan>
+            <tspan x={lerp(620, DOOR.x + DOOR.w / 2, countMove)} dy={lerp(52, 30, countMove)} fontSize={lerp(32, 22, countMove)} fill={DIM} fontWeight={500} fontFamily={UI}>
+              hashes
+            </tspan>
+          </Txt>
+        </g>
+      )}
+
+      {/* ---- the provider ---- */}
+      {rackOp > 0.01 && (
+        <g opacity={Math.min(1, rackOp)}>
+          <Rack p={P} x={RACK.x} y={RACK.y} w={RACK.w} h={RACK.h} heat={heat} t={t} />
+          <Txt x={RACK.x + RACK.w / 2} y={RACK.y - 20} size={26} color={MINER_LIT}>
+            provider
+          </Txt>
+          {g('fee') > 0.01 && (
+            <g opacity={clamp(g('fee') - g('feeOut'))}>
+              <path d={`M${RACK.x + 10},${RACK.y - 96} h170 l16,20 l-16,20 h-170 Z`} fill={NOTE} opacity={0.92} />
+              <Txt x={RACK.x + 95} y={RACK.y - 68} size={22} color="#1a1206" halo={false} weight={700}>
+                perhaps for a fee
+              </Txt>
+            </g>
+          )}
+          <Txt x={RACK.x + RACK.w} y={RACK.y + RACK.h + 46} size={24} anchor="end" color={MINER_LIT} weight={600} opacity={g('power') * (1 - g('back'))}>
+            datacenter power
+          </Txt>
+          {/* no key here */}
+          {g('noKey') > 0.01 && (
+            <g opacity={g('noKey') * (1 - g('rackOut'))}>
+              <Key x={RACK.x + RACK.w / 2 + 8} y={RACK.y + RACK.h + 40} s={1.1} color={DIM} crossed={g('noKey')} />
+              <Txt x={RACK.x + RACK.w / 2} y={RACK.y + RACK.h + 96} size={24} color={BAD}>
+                never had the key
+              </Txt>
+            </g>
+          )}
+          {g('readIt') > 0.01 && (
+            <g opacity={g('readIt') * (1 - g('l4Out'))}>
+              <path d={`M${RACK.x - 22},${RACK.y - 66} Q${RACK.x - 4},${RACK.y - 84} ${RACK.x + 14},${RACK.y - 66} Q${RACK.x - 4},${RACK.y - 48} ${RACK.x - 22},${RACK.y - 66} Z`} fill="none" stroke={NOTE_LIT} strokeWidth={2.5} />
+              <circle cx={RACK.x - 4} cy={RACK.y - 66} r={5} fill={NOTE_LIT} />
+              <Txt x={RACK.x + 26} y={RACK.y - 58} size={24} anchor="start" color={NOTE_LIT}>
+                read the draft
+              </Txt>
+            </g>
+          )}
+          <Txt x={RACK.x + RACK.w / 2} y={RACK.y + RACK.h + 46} size={28} color={MINER_LIT} weight={700} opacity={work}>
+            work: can be hired
+          </Txt>
+        </g>
+      )}
+
+      {/* ---- the id grid (made at the provider) ---- */}
+      {g('gridIn') > 0.01 && (
+        <g>
+          <IdGrid p={P} x={gridPos.x} y={gridPos.y} pitch={PITCH} bits={bits} t={t} run={zeroRun(bits)} tone={landed > 0.5 ? 'good' : 'lit'} opacity={g('gridIn')} shine={t} />
+          <Txt x={gridPos.x + GW / 2} y={gridPos.y - 22} size={26} color={landed > 0.5 ? GOOD : ID_LIT} opacity={g('gridIn') * (1 - g('newId') * (1 - g('l4Out')))}>
+            {landed > 0.5 ? '14 zero bits' : 'the id'}
+          </Txt>
+          <Txt x={gridPos.x + GW / 2} y={gridPos.y + GW + 40} size={26} color={NOTE_LIT} weight={700} opacity={landed * (1 - g('l4Out')) * (1 - g('newId'))}>
+            {`nonce ${fmt(WIN_NONCE)}`}
+          </Txt>
+          {g('newId') > 0.01 && (
+            <g opacity={g('newId') * (1 - g('l4Out'))}>
+              <rect x={gridPos.x - 8} y={gridPos.y - 8} width={GW + 16} height={GW + 16} rx={8} fill="none" stroke={NOTE_LIT} strokeWidth={3} />
+              <rect x={gridPos.x + GW - 46} y={gridPos.y - 62} width={58} height={30} rx={8} fill={NOTE_LIT} />
+              <Txt x={gridPos.x + GW - 17} y={gridPos.y - 40} size={20} color="#1a1206" halo={false} weight={800}>
+                new
+              </Txt>
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* ---- the note ---- */}
+      {g('cardIn') > 0.01 && (
+        <g transform={`translate(${pos.x} ${pos.y}) scale(${pos.k})`} opacity={cin}>
+          <NoteCard
+            p={P}
+            x={0}
+            y={0}
+            w={CW}
+            labelW={104}
+            size={24}
+            rows={cardRows}
+            sig={sigFilled ? 'filled' : 'empty'}
+            sigGlow={g('sigPulse') * (0.6 + 0.4 * Math.sin(t * 4)) * (1 - g('ship'))}
+          />
+          {tagChips}
+          <Txt x={CW / 2} y={-22} size={30} color={NOTE} opacity={g('noteLabel')}>
+            the note
+          </Txt>
+          {/* the bracket over the six hashed rows */}
+          {g('bracket') > 0.01 && (
+            <g opacity={g('bracket') * (1 - g('ship'))}>
+              <path d={`M${CW + 14},${ROWY(0) + 4} h14 V${ROWY(6) - 6} h-14`} fill="none" stroke={ID_LIT} strokeWidth={3} />
+              <Txt x={CW + 44} y={ROWY(3) + 8} size={28} anchor="start" color={ID_LIT}>
+                hashed → id
+              </Txt>
+              <Txt x={CW + 44} y={SIG_Y + 32} size={26} anchor="start" color={BAD} opacity={g('sigPulse')}>
+                not in the hash
+              </Txt>
+            </g>
+          )}
+          {/* unsigned */}
+          <Txt x={CW / 2} y={CH + 40} size={26} color={BAD} weight={700} opacity={g('unsigned') * (1 - g('back'))}>
+            unsigned draft
+          </Txt>
+          {/* same / new marks */}
+          <Tick x={CW + 28} y={ROWY(1) + 25} s={0.8} opacity={sameA} />
+          <Tick x={CW + 28} y={ROWY(5) + 25} s={0.8} opacity={sameW} />
+          <Txt x={CW + 54} y={ROWY(1) + 34} size={26} anchor="start" color={GOOD} opacity={sameA}>
+            same
+          </Txt>
+          <g opacity={g('newTag') * (1 - g('l4Out'))}>
+            <rect x={CW + 14} y={ROWY(4) + 10} width={58} height={30} rx={8} fill={NOTE_LIT} />
+            <Txt x={CW + 43} y={ROWY(4) + 32} size={20} color="#1a1206" halo={false} weight={800}>
+              new
+            </Txt>
+          </g>
+          <Txt x={CW / 2} y={CH + 40} size={26} color={GOOD} weight={700} opacity={g('sigLabel') * (1 - author)}>
+            one cheap signature
+          </Txt>
+          <Txt x={CW / 2} y={CH + 40} size={28} color={GOOD} weight={700} opacity={author}>
+            authorship: cannot
+          </Txt>
+        </g>
+      )}
+
+      {/* ---- L5: a relay asking fourteen bits ---- */}
+      {g('gateIn') > 0.01 && (
+        <Gate p={P} x={DOOR.x} y={DOOR.y} w={DOOR.w} h={DOOR.h} price="14" priceSize={64} label="relay: 14 bits" open={g('open')} verdict={g('open')} opacity={g('gateIn') * (1 - g('gateOut'))} />
+      )}
+      {author > 0.01 && (
+        <path
+          d={`M${PHONE.x + 60},${PHONE.y + 132} Q${PHONE.x + 220},${PHONE.y + 190} ${pos.x + 30},${pos.y + (SIG_Y + 24) * pos.k}`}
+          fill="none"
+          stroke={GOOD}
+          strokeWidth={3}
+          strokeDasharray="7 6"
+          opacity={author}
+        />
+      )}
+      {work > 0.01 && (
+        <path
+          d={`M${RACK.x - 10},${RACK.y + 120} Q${(RACK.x + pos.x + CW * pos.k) / 2},${RACK.y + 160} ${pos.x + CW * pos.k + 8},${pos.y + (ROWY(4) + 25) * pos.k}`}
+          fill="none"
+          stroke={MINER_LIT}
+          strokeWidth={3}
+          strokeDasharray="7 6"
+          opacity={work}
+        />
+      )}
+    </Camera>
   );
 }
 

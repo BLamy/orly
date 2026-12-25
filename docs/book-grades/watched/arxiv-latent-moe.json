@@ -1,0 +1,459 @@
+{
+ "slug": "arxiv-latent-moe",
+ "title": "Experts in a Smaller Room",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "bc557b98ba60fe1b",
+ "watchedAt": "2026-12-25T19:42:48.165Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "The sourced core holds: the nine-times shipping ratio (ch1 1:06), +5.65 on MMLU-Pro (ch4 0:26), 5.62 vs 8.47B active (ch4 0:40), and the -6%/-12% throughput (ch5 0:05-0:10) match their quotes, and the 7- and 32-bit arithmetic (ch3 0:56-1:12) is right. Several lines run past their evidence: 'total math unchanged' (ch2 0:39) ignores the +9% projection cost, 'identical cost' (ch4 0:16) ignores the throughput loss, and 'works at three scales' (ch4 1:28) counts the projected 1T point as a result. The 1,418-token figure (ch1 0:29) and the degrade-then-recover claim (ch3 1:22) have no citation.",
+  "depth": "The mechanisms are real: bandwidth-bound experts (ch1 0:14), all-to-all dominating the layer (ch1 0:44), the K times m budget (ch3 0:30), and named costs with partial compression and untuned settings (ch5 0:25). It is held back by a counting argument presented as evidence for quality (ch3 0:56), and by never saying why four is the right ratio beyond 'the paper adopts four' (ch3 1:12).",
+  "clarity": "Chapter 1 is the clearest: the regime pictures and the 'width you pay for' hook are easy to follow, and the narration is short and speakable. Terms slip in undefined: 'expert' is never defined, 'router' (ch5 0:28) and 'concurrency' (ch5 0:05) appear without explanation, and K and m in 'K × m' (ch3 0:35) have no key on screen. Most beats carry one idea.",
+  "story": "The arc is tight. 'Is that width earning its keep?' is planted at ch1 1:28, answered as 'a quarter of the brain?' in ch2 1:24, tested in ch3, receipted in ch4, and the 'honest question' from ch4 1:28 is paid off by the ledger in ch5. The closing line is a verdict ('earns its place the way everything on this shelf must') more than an image worth remembering.",
+  "visual": "Several frames carry the idea without the caption: 'a quarter as wide, same height' (ch1 1:31–1:40), the 128→512 funnel (ch2 0:26–0:39), six big versus twenty-four small bars of equal height (ch2 0:50), the bit bars (ch3 1:01–1:12), and the 'squeeze alone' versus 'recommended' bars (ch2 1:09–1:21). The weak frames: ch1 shows 16 slabs for 128 throughout (labelled a stand-in), the dotted token arcs run through 'few tokens' and 'many tokens' (ch1 0:18–0:50), and ch3's quality bars are a sketch that the screen itself labels as one.",
+  "sync": "Labels land a median 0.3–0.5 s after the spoken word, and no number appears early. The toy bit bars and the cost bars arrive on the right words. Points are lost to three holds where the stage goes empty or stale mid-thought: ch4 1:17–1:22 (about 3 s blank before the Nemotron card), ch5 0:55–0:57 (about 3 s blank before 'accuracy at any price'), and ch4 0:46–0:50 (the previous chart stays up under the next question).",
+  "sound": "The recording sits in band: 135 to 152 words a minute per chapter, no slips, no music to fight the voice, about -17.4 LUFS, and no pause over two seconds. Numbers are spoken for the ear ('two hundred thirty five billion', 'four thousand ninety six'). Line rates run wider than the chapter averages (117 to 179 wpm), and three ch2 lines were time-stretched to 168 wpm, so the delivery is even but not uniform.",
+  "curiosity": "'Is that width earning its keep?' and 'the network, not the arithmetic, is the machine' give a viewer a model to carry away, and the 2-of-16 versus 8-of-64 bit count is memorable. Nothing points toward the code or toward the experiment a viewer would most want to see, the squeeze-without-experts control (ch3 1:22), which is only a sketch."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The 1,418 tokens-per-pass figure and 'a few hundred' for typical serving are on screen (0:34-0:43), but line 2 has no entry in the sources list, so neither number is traceable to the paper.",
+   "fix": "Add the paper's section or table for 1,418 and for typical batch sizes, or drop the exact figure and say what the source supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "'About fourteen hundred tokens per pass' and 'typical serving gives it a few hundred', with '1,418' on screen, have no source. Line 2 is absent from the sources list.",
+   "fix": "Cite the exact passage and figure that gives the crossover point and the typical batch, or remove the precise number.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "'About fourteen hundred tokens per pass' (1,418 on screen) and 'a few hundred' have no source line; the sources list skips this line. 'Bandwidth bound, always' overclaims.",
+   "fix": "Cite the section that gives 1,418 for GB200/FP4, or hedge the number. Change 'always' to 'in this regime'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The narration says total math per token is 'unchanged', but the red label at 0:51 reads 'projections: +9% at 1T', and chapter 5 says the latent projections add about 9% compute. The claim is true only for the routed expert math.",
+   "fix": "Say 'routed expert math stays the same', and add 'the projections add about nine percent at 1T, see chapter five'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The narrator says 'Total math per token — unchanged' while the screen shows 'projections: +9% at 1T' in red at the same moment. The line has no entry in the sources list, and ch5 later says the latent projections add about 9% compute.",
+   "fix": "Say the routed expert math is unchanged and that the latent projections add about 9%. Source the 6-to-24 routing claim and the unchanged-math claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The narration says 'Total math per token — unchanged', but the screen shows 'projections: +9% at 1T' in red at 0:51, and chapter 5 gives +9% compute. The line also has no source (six big → twenty-four small).",
+   "fix": "Say routed expert math is unchanged and that the latent projections add about 9% at 1T. Add a source for the six-to-twenty-four routing claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "Line 6 says shrinking the width without adding experts makes quality 'genuinely degrade', and adding experts back makes it 'recover'. The line has no citation, the chart beside it is labelled 'a sketch, not data', and the book's own source for expert scaling says it 'mitigates' the loss (ch2 Figure 4 caption), not that it recovers.",
+   "fix": "Cite the compression sweep or Figure 4 for this line, change 'recovers' to 'partly offsets', and either show the paper's numbers or drop the sketch bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "major",
+   "problem": "The 'theory answer' is presented as answering the compression objection: 'error falls as 1 / units' and 'wider or narrower input: same curve' (0:27). Independence from dimension is a rate for approximating a fixed target function; it does not show that a four-times-narrower input keeps that function, so the caption overstates it.",
+   "fix": "Say the theory bounds how many units a given target needs, then say the four-times claim rests on the ablation, not on the theorem.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "The narrator says quality 'genuinely degrades' and the control 'makes the story causal', but the bars are labelled 'a sketch, not data'. The chapter's sources list has no entry for this line. The only support in the book is the Figure 4 caption quoted under ch2, which is not cited here.",
+   "fix": "Cite Figure 4 for this line and plot its actual values, or label the picture as an illustration and drop 'genuinely' and 'makes the story causal'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "The narration says shrinking the width without adding experts 'genuinely degrades' quality and that adding experts back restores it 'with the original hyperparameters untouched'. This line has no source, and the screen calls the chart 'a sketch, not data'.",
+   "fix": "Cite the figure the book already quotes for this (the Figure 4 caption), show the measured values, or soften 'genuinely' to match the sketch label.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The '2 of 16 → 7 bits' and '8 of 64 → 32 bits, 37 million×' figures are the book's own counting. They sit under a 'verified' quote that only says combinations expand exponentially, and equating bits with expressiveness is a leap the chapter does not flag.",
+   "fix": "Say on screen and in speech that this is an illustrative count, not the paper's figure, and frame it as a count of expert combinations rather than capacity.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The summary card ticks 'works at three scales' for 95B, 73B and 1T. The 1T point is labelled 'a simulator projection, not a measurement' earlier in the same chapter (ch4 1:05), so the card counts a projection as a result.",
+   "fix": "Mark 1T as projected (for example a dashed pill) and write 'measured at two scales, projected at a third'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "'Identical cost' (0:16) and 'more accuracy, same cost' (1:28) are iso-FLOP and iso-parameter claims. Chapter 5 then reports per-GPU throughput down up to 6% at high concurrency and 12% at concurrency one (ch5 0:05-0:10), so 'same cost' misleads a viewer about serving.",
+   "fix": "Say 'same parameters and FLOPs' on the headline and the summary card, and put the serving cost (-6%/-12%) next to it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The closing 'works at three scales' ticks 95B, 73B and 1T. The 1T result is shown on screen as 'a simulator projection, not a measurement' (ch4 1:05–1:18), and the cited source calls it projected. The same '1T' chip repeats in the ch5 receipts step at 0:53.",
+   "fix": "Tick 95B and 73B as measured, mark 1T as projected, or drop the third tick. Make the narration say 'measured to 95B, projected to 1T'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "'The latent design wins every row' is overstated. On the replotted chart the Math and Commonsense bars are nearly level. The quoted sources give only the efficiency row (5.62B) and the baseline, not the LatentMoE accuracy row that the claim depends on.",
+   "fix": "Say 'wins or ties every row' or name the rows that are close. Quote the accuracy row's values so the claim can be checked.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The card 'works at three scales: 95B 73B 1T' puts a check beside 1T, but the 1T figure is only a simulator projection (shown as such at 1:05). The 73B model was trained on 1T tokens, so the pill also reads as a parameter scale.",
+   "fix": "Mark 1T as 'projected' or drop its checkmark, and label the 73B result as trained on 1T tokens.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "Line 4 has no citation and claims accuracy per unit of compute and per parameter held in memory are 'the axes a serving fleet actually bills you on'. The chapter's own finding, per-GPU throughput down 6-12%, is what a fleet bills on, and it points the other way. The checklist at 1:33 then calls the same FLOP and parameter axes 'what you actually pay'.",
+   "fix": "Cite the claim or soften it to 'FLOPs and memory are proxies for cost', and put throughput per GPU on the scoreboard beside accuracy.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The 'time per token' bars are sized by parameter count (LatentMoE 1T vs standard 1.35T), with the '1.24×–3.46× slower' extension stacked on the standard bar. A viewer reads bar length as time, which it is not.",
+   "fix": "Split this into two visuals: a parameter-count bar pair, and a time-per-token scale from 1× to 3.46×.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'keep hundreds of experts in memory', while the stage reads '128 experts held' for Qwen3-235B.",
+   "fix": "Say 'over a hundred experts'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narrator says 'keep hundreds of experts in memory' while the screen shows '128 experts held'. The on-screen wake count of 8 is never spoken.",
+   "fix": "Say '128 experts' to match the screen, and speak the 8 (or drop it from the screen).",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The dotted token arcs cross the 'few tokens' and 'many tokens' labels from 0:18 to 0:50, which hurts legibility.",
+   "fix": "Route the arc around the label or move the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The '9×' chart draws the shipping bar about 7× the expert-math bar (roughly 205 px against 28 px), so the picture disagrees with its caption.",
+   "fix": "Draw the bars to a 9× ratio, or label the chart as not to scale.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says the model keeps 'hundreds of experts in memory', but the stage shows 128.",
+   "fix": "Say '128 experts' to match the screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 'starving' label stays on screen into regime two, while the narration has moved on to 'fed'.",
+   "fix": "Clear the label when 'regime two' appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The '128' label is on screen from 0:27, but the narrator does not say 'one hundred twenty eight' until about 0:34-0:36. The '512' label appears about a second before 'five hundred twelve'.",
+   "fix": "Bring the 128 label in on the spoken word, or hold it until the narrator reaches it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The six-big-to-twenty-four-small routing has no source entry. The Table 2 quote cited for the 128 experts shows 128 in the latent column, so the 512 count is an inference that the quote does not show.",
+   "fix": "Quote the row or sentence that gives 512 (or 4 × 128), or label the 512 as derived from alpha = 4.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The right-hand box labelled 'full width' is never explained, and the narration does not name it. A viewer may take it for a second expert set. Chapter 5 makes it a router, but chapter 2 does not.",
+   "fix": "Label the box 'router' in chapter 2 as well, or remove it until it is explained.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The counting argument (2-of-16 vs 8-of-64, 'thirty seven million times the combinations') is arithmetically right, but it is presented as proof that more experts help. The paper makes this a heuristic claim, and more routing combinations do not by themselves mean better quality.",
+   "fix": "Attribute it ('the paper argues') and add a line saying combinations are not the same as quality.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The caption 'a quarter of the intelligence?' runs into the top of the ablation box on screen from about 0:10 to 0:15.",
+   "fix": "Move the caption up or left so it clears the box.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The toy example counts routing choices and presents the count as a quality reason. The arithmetic is right (120 ways, about 4.4 billion ways, about 37 million times), but a count of possibilities does not by itself show better quality.",
+   "fix": "Say the paper's claim is about expressiveness and that the toy shows only how many routings are possible.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'Budget K × m' appears on screen, but K (active experts) and m (inner width) are never defined.",
+   "fix": "Write 'K = active experts, m = inner width' on the first appearance.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The label 'a quarter of the intelligence?' runs into the 'ablation' box.",
+   "fix": "Move the question label clear of the box.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'the exact same parameter and compute budget', but the screen shows 94.4B vs 94.8B total and 8.47B vs 8.44B active. Line 0 also has no citation.",
+   "fix": "Say 'nearly the same budget', show the small difference, and cite the paper's table for the setup.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The 'same family: Nemotron 3 Ultra' tag implies Ultra also uses LatentMoE, which no source in the book says. The stage is also empty for about three seconds (1:19-1:22) before the card appears.",
+   "fix": "Cite the family claim or drop the Ultra tag, and bring the card in on 'ships'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "'The exact same parameter and compute budget' sits over 94.4B versus 94.8B total and 8.47B versus 8.44B active. Line 0 has no source, so the 300B-token figure is unsupported too.",
+   "fix": "Say 'a near-identical budget' and source the 300B-token training run.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'120B total · 12B active' and 'same family: Nemotron 3 Ultra' are on screen with no source. The cited page supports only that Nemotron 3 Super uses LatentMoE.",
+   "fix": "Cite the model card for the parameter counts and the family claim, or remove them.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The stage is empty for about 3 s (seconds sheet 80–82 s) while the narrator says 'this is not a lab curiosity'.",
+   "fix": "Bring the Nemotron card in at the start of the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 95B efficiency chart from the previous line stays up for about 4 s under 'Does it survive contact with other architectures?'.",
+   "fix": "Clear the previous chart at the line break.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The stage is empty for about five seconds after 'this is not a lab curiosity' starts, and the Nemotron card only arrives at 1:22, after the narration has moved on.",
+   "fix": "Bring the card in as the narration says 'ships inside a major production model family'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'120B total · 12B active' and 'Nemotron 3 Ultra — same family' are not in the cited quotes. 'LatentMoE 8.44B active' at 0:10 is not quoted either.",
+   "fix": "Cite the release page for these figures, or remove the ones it does not support.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "For about ten seconds the scoreboard shows empty axes with nothing plotted, so the 'accuracy per FLOP and per parameter' argument is never shown with numbers.",
+   "fix": "Plot the two designs on the axes, for example accuracy per active parameter from the paper's figures (34.91 over 8.44B vs 29.26 over 8.47B), or cut the axes.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The 'time per token' bars for LatentMoE 1T and standard 1.35T are sized by parameter count, not time, and the red 1.24-3.46× extension has no readable scale.",
+   "fix": "Draw two time-per-token bars on one scale, and label the slowdown range on that scale.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The stage is blank for about 3 s (seconds sheet 55–57 s) during 'The deeper move is the scoreboard change'.",
+   "fix": "Start the accuracy-per-FLOP and accuracy-per-parameter axes at the start of this line.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'Earlier on this shelf' is shown as five unlabelled coloured bars, so a viewer cannot tell which book is meant.",
+   "fix": "Name the earlier book on screen, or cut the reference.",
+   "grader": 2
+  },
+  {
+   "chapter": "2 (three lines, not identified in the evidence)",
+   "at": "not given",
+   "severity": "minor",
+   "problem": "Three lines were time-stretched to 168 wpm to fit their timing, which can sound unnatural to a listener.",
+   "fix": "Shorten those lines in the script rather than stretching the audio.",
+   "grader": 2
+  }
+ ],
+ "bestMoment": "Chapter 2 at 1:09–1:21: 'squeeze alone' shows two gauges both at a quarter, then 'recommended' shows the same gauges back at 'standard' with four times as many experts. It states the whole trade in two pictures and the narration says it as they appear.",
+ "confidence": "High on the visual, sync and recording measures: I read all 26 frame pages and the 11 per-second sheets, and recomputed the arithmetic. Medium on accuracy: I could check the quotes but not the paper itself, and I judged sound only from the measurements, not by listening. I did not open evidence.json or the grader-*.jsonl transcripts in the watched folder, since the brief already contained the evidence.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The sourced core holds: the nine-times shipping ratio (ch1 1:06), +5.65 on MMLU-Pro (ch4 0:26), 5.62 vs 8.47B active (ch4 0:40), and the -6%/-12% throughput (ch5 0:05-0:10) match their quotes, and the 7- and 32-bit arithmetic (ch3 0:56-1:12) is right. Several lines run past their evidence: 'total math unchanged' (ch2 0:39) ignores the +9% projection cost, 'identical cost' (ch4 0:16) ignores the throughput loss, and 'works at three scales' (ch4 1:28) counts the projected 1T point as a result. The 1,418-token figure (ch1 0:29) and the degrade-then-recover claim (ch3 1:22) have no citation.",
+   "depth": "The mechanisms are real: bandwidth-bound experts (ch1 0:14), all-to-all dominating the layer (ch1 0:44), the K times m budget (ch3 0:30), and named costs with partial compression and untuned settings (ch5 0:25). It is held back by a counting argument presented as evidence for quality (ch3 0:56), and by never saying why four is the right ratio beyond 'the paper adopts four' (ch3 1:12).",
+   "clarity": "Chapter 1 is the clearest: the regime pictures and the 'width you pay for' hook are easy to follow, and the narration is short and speakable. Terms slip in undefined: 'expert' is never defined, 'router' (ch5 0:28) and 'concurrency' (ch5 0:05) appear without explanation, and K and m in 'K × m' (ch3 0:35) have no key on screen. Most beats carry one idea.",
+   "story": "The arc is tight. 'Is that width earning its keep?' is planted at ch1 1:28, answered as 'a quarter of the brain?' in ch2 1:24, tested in ch3, receipted in ch4, and the 'honest question' from ch4 1:28 is paid off by the ledger in ch5. The closing line is a verdict ('earns its place the way everything on this shelf must') more than an image worth remembering.",
+   "visual": "Frames are clean and legible at stage size, and several pictures carry their idea without the caption: the funnel (ch2 0:26-0:39), the 1/units curve and bit counts (ch3 0:15, 0:57), and the nine-times bar (ch1 1:06). The weak spots are the scoreboard in ch5, which shows empty axes for about ten seconds (0:58-1:08), the 'time per token' bars in ch5 0:17, which are sized by parameter count under a time label, and the ch3 0:10 caption, which runs into the ablation box.",
+   "sync": "Most labels land on the spoken word: nine-times at ch1 1:06, 1,418 at ch1 0:34, the +4.57 and +2.01 pair at ch4 0:59-1:04, and the 'quality preserved up to 4×' cue at ch3 1:16. The '128' label is on screen in ch2 from 0:27, about seven seconds before the narrator says 'one hundred twenty eight', so the measured 'no number comes early' does not match the sheets; '34.91' also shows about 1.5 s before 'thirty five' (ch4 0:28). There are empty stretches of about three seconds at ch4 1:19 and ch5 0:55.",
+   "sound": "The recording sits in band: 135 to 152 words a minute per chapter, no slips, no music to fight the voice, about -17.4 LUFS, and no pause over two seconds. Numbers are spoken for the ear ('two hundred thirty five billion', 'four thousand ninety six'). Line rates run wider than the chapter averages (117 to 179 wpm), and three ch2 lines were time-stretched to 168 wpm, so the delivery is even but not uniform.",
+   "curiosity": "'Is that width earning its keep?' and 'the network, not the arithmetic, is the machine' give a viewer a model to carry away, and the 2-of-16 versus 8-of-64 bit count is memorable. Nothing points toward the code or toward the experiment a viewer would most want to see, the squeeze-without-experts control (ch3 1:22), which is only a sketch."
+  },
+  {
+   "accuracy": "Most measured figures check out against the quoted tables: the 9× (ch1 1:06), −6% and −12% (ch5 0:05–0:08, 1625.8/1725.9 and 181.6/206.6), +5.65 (ch4 0:25), +4.57 and +2.01 (ch4 0:59–1:04), and the toy counts in ch3 0:59–1:09 (C(16,2)=120, C(64,8)≈4.4 billion, ratio ≈3.7×10^7). Several claims have no source or a disclaimed one: the 1,418-token crossover (ch1 0:34), 'total math per token unchanged' against an on-screen '+9%' (ch2 0:50), the causal control (ch3 1:22), and 'works at three scales' with 1T shown as a projection (ch4 1:28). 'Wins every row' (ch4 0:14) overstates the near-ties in Math and Commonsense.",
+   "depth": "The mechanisms are real: bandwidth-bound expert loads (ch1 0:14), all-to-all twice per layer (ch1 0:44), a 1/u approximation rate (ch3 0:15), and a cost ledger that names the ~9% projection overhead and the partial compression (ch5 0:00–0:37). The combinatorial argument (ch3 0:42–1:12) is the weakest part: a count of routing choices is offered as a reason for quality, and the cost of splitting experts is not worked through. The task-dependence of the 4× limit is stated only in passing (ch3 1:51).",
+   "clarity": "Terms are mostly defined before use: 'all to all' is explained in plain words (ch1 0:44–0:57), 'a bit = one yes/no question' is on screen (ch3 1:01), and numbers are spoken as words ('four thousand ninety six', 'two hundred thirty five billion'). 'Bandwidth bound' (ch1 0:34) and 'active parameters' (ch4 0:30) get no plain gloss, and ch5's 'earlier on this shelf' assumes the viewer knows other books.",
+   "story": "The question planted in ch1 at 1:25 ('is that width earning its keep?') is answered in ch2 and ch3. 'What does it give up?' (ch4 1:28) is paid off in ch5's costs, and 'the receipts' returns in ch5 at 0:53. The closing line ('measured wins, named costs, and a scoreboard denominated in what you actually pay') is memorable. The one loose callback is the 'earlier on this shelf' reference, which names no book.",
+   "visual": "Several frames carry the idea without the caption: 'a quarter as wide, same height' (ch1 1:31–1:40), the 128→512 funnel (ch2 0:26–0:39), six big versus twenty-four small bars of equal height (ch2 0:50), the bit bars (ch3 1:01–1:12), and the 'squeeze alone' versus 'recommended' bars (ch2 1:09–1:21). The weak frames: ch1 shows 16 slabs for 128 throughout (labelled a stand-in), the dotted token arcs run through 'few tokens' and 'many tokens' (ch1 0:18–0:50), and ch3's quality bars are a sketch that the screen itself labels as one.",
+   "sync": "Labels land a median 0.3–0.5 s after the spoken word, and no number appears early. The toy bit bars and the cost bars arrive on the right words. Points are lost to three holds where the stage goes empty or stale mid-thought: ch4 1:17–1:22 (about 3 s blank before the Nemotron card), ch5 0:55–0:57 (about 3 s blank before 'accuracy at any price'), and ch4 0:46–0:50 (the previous chart stays up under the next question).",
+   "sound": "Pace is 135–152 wpm per chapter and 117–179 wpm per line, within the band. There are no slips, loudness is −17.4 LUFS with peaks near −1.7 dB, and the longest pause is 1.98 s. The script is written for the ear: '9×' is spoken as nine times and 'd = 4096' as four thousand ninety six. Three ch2 lines were time-stretched to 168 wpm, which a listener may hear as an unnatural change in tempo.",
+   "curiosity": "The 'what does it give up?' and 'is that width earning its keep?' questions each leave a clear hook. The bits-and-combinations reframing (ch3) is a usable mental model, and the 'compute, memory and network' frame (ch1) gives the viewer a test to apply elsewhere. It does not point to the code or the paper's tables, and the open limit beyond 4× (ch3 1:23) is not turned into a next question."
+  },
+  {
+   "accuracy": "Most numbers trace to the quoted tables and recompute correctly: 34.91 − 29.26 = 5.65, 52.87 − 48.30 = 4.57, 1.35T − 1T = 350B, C(16,2) = 120 ≈ 7 bits, C(64,8) ≈ 4.4 billion ≈ 32 bits. It is held back where a claim has no source line or the screen contradicts the narration: ch1 0:29 ('1,418' and 'a few hundred' have no source), ch2 0:39 ('total math unchanged' while the screen shows '+9%' at 0:51), ch3 1:22 (the 'genuinely degrades, then recovers' control is unsourced), and ch3 0:57 (the bit counts are the book's own arithmetic, filed under a 'verified' quote).",
+   "depth": "The mechanisms are real and specific: weight loading that starves the experts (ch1 0:14), all-to-all sent twice per layer with FP4/BF16 sizes, a 1/u approximation rate that does not depend on input width (ch3 0:15–0:30), and the honest cost figures of −6%, −12%, +9% and 1.24–3.46× (ch5). It stays shallow on how the down- and up-projections and the router are built, and it never says what the 1/u result implies for the choice of d.",
+   "clarity": "The funnel and the quarter-width gauges make the idea graspable without the paper (ch2 0:26–1:21). Held back by terms a newcomer cannot decode: 'K × m' is never defined on screen or in speech (ch3 0:35); the 'time per token' bars in ch5 0:17 are sized by parameter count; the unlabeled 'full width' box (ch2 0:59, ch5 0:27) is never explained; 'all-to-all' is only glossed as 'shipped across the machine'.",
+   "story": "The question planted in ch1 1:25 ('is that width earning its keep?') is answered in ch2 ('a quarter of the brain?'), tested in ch3, cashed in the ch4 receipts, and tied together in the ch5 'looking back' timeline. The ch4 'what does it give up?' hands off cleanly to ch5, and the closing line ('measured wins, named costs, and a scoreboard…') lands.",
+   "visual": "The book labels its evidence honestly: 'stand-in' slabs, 'a simulator projection, not a measurement', 'a sketch, not data', 'the paper's numbers, replotted'. The quarter-width-same-height picture (ch1 1:31, ch2 1:09) and the bits-as-bars comparison (ch3 1:01–1:12) carry the idea. Held back by a '9×' bar pair drawn at about 7× (ch1 1:06), a blank stage at ch4 1:17–1:22, a 'starving' label that lingers into regime two (ch1 0:46), and the ch3 0:10 question label running into the ablation box.",
+   "sync": "Labels land about 0.3–0.5 s after the word they show, no number appears before it is spoken, and the picture stays within 43 ms of the sound. The squeeze gauges reach '¼' with the narration and show 'back to standard' on the recommended design. Marks against it: ch4 1:17–1:22 is dead air after 'not a lab curiosity', and 'starving' is left on screen after regime two begins.",
+   "sound": "Pace is 152–179 wpm per line and 117–168 wpm per chapter, loudness is steady at about −17.4 LUFS, and the speech-to-text pass found no slips. Numbers are spoken for the ear ('one point two four to three point four six times slower', 'four thousand ninety six'). Held back by a few lines near or above 170 wpm, and by three ch2 lines that were slowed from a hurried read; those may sound stretched, which I could not hear to judge.",
+   "curiosity": "It leaves sharp open questions: what happens beyond 4× (ch3 1:21, 'beyond 4×: not stated') and what the design gives up (ch4 1:40, answered in ch5). The 'routing choices add expressiveness' model is memorable. It does not point to the router or shared-expert details, or to code, that would send a viewer to the paper."
+  }
+ ]
+}
