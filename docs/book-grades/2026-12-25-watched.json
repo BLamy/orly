@@ -6,9 +6,9 @@
  "read": {
   "date": "2026-10-15",
   "run": "2026-10-15-b-polish2-haiku.json",
-  "books": 144
+  "books": 139
  },
- "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Ten older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
+ "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Fifteen older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
  "books": [
   {
    "slug": "an-earned-pass",
@@ -2801,6 +2801,224 @@
    ]
   },
   {
+   "slug": "kt-amx-path",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "notes": {
+    "accuracy": "Most numbers trace to quoted sources: 21 TFLOPS and 35 TOPS (ch4 0:11), 347 tok/s (ch4 0:37), 32,768 ops in 16 cycles (ch2 0:45), and the 1 ns to 82.5 ns ladder (ch3 0:05). Held back by the 91 vs 418 tok/s pairing (ch4 0:45 to 1:18), the 'software, not silicon' verdict (ch4 0:25 to 0:37), 'every weight visits slow memory exactly once' (ch3 0:48 to 0:59), 'real accuracy' where the source says 'huge accuracy drop' (ch1 1:31 to 1:36), and the 2 to 4 card and 1.2 to 1.3 TB figures with no quoted source (ch4 1:30 to 1:42).",
+    "depth": "Ch2 gives the real mechanism: 8 tile registers, 16 × 64-byte tiles, one tile dot product doing 32,768 ops in 16 cycles, 2,048 per cycle. Ch3 adds L2 blocking, load-time layout, column tasks, fusion and work stealing. Ch1 names the accuracy cost of AMXINT4 but never says why it happens. Decode versus prefill gets one line, and there is nothing on error or on which precision produced each ch4 benchmark, so an expert would want more.",
+    "clarity": "The narration is short and speakable, and most terms are defined before use. Gaps: 'AMX formats' and 'AVX-512' appear at ch1 1:10, before ch2 expands AMX; 'heterogeneous bet' (ch4 1:17) is never defined; 'prefill' and 'decoding' are never defined; and at ch1 0:19 the slab goes from 'one expert' to '671 billion parameters' without saying that now means the whole model.",
+    "story": "The arc works. Ch1 plants 'fast, not just small', ch2 pays it off with the silicon, ch3 feeds the tiles, ch4 returns the bill, and the NEXT BOOK card flips the arrow. The ch2 '128 on paper' is called back at ch4 0:22 ('about ¼ of chapter 2's 128'). The planted 'cheaper bits are not free bits' (ch1 1:24) never returns, and the ch4 bench bars do not say which precision produced them.",
+    "visual": "The frames are clean and legible. The menu rows, the tile grids filling a result tile, the cache pyramid and the bill motif carry their ideas without the caption. The weak spots: at ch3 1:14–1:28 the vector-unit bar only goes a pale grey, so the mode switch is hard to see; at ch3 1:10 the work-stealing lanes are dim and tiny; at ch4 1:06 the 418 and 91 rows sit in one table with no metric labels.",
+    "sync": "Motion lands on the words in nearly every case I checked: the load and multiply in ch2 0:23–0:56, the pyramid arrows at ch3 0:05–0:11, the fusion bars at ch3 1:03, the 347 and 91 bars at ch4 0:39–0:45. The one miss is the ch3 1:14 mode switch, which shows up 1–2 s after 'switches itself to the vector unit' and only faintly. The tool's 'early' flags at ch3 0:44 and 0:50 are not borne out by the frames, which show the labels arriving with 'per core' and 'inputs'.",
+    "sound": "The recording is clean: 135–148 wpm over each chapter, −17.3 to −17.4 LUFS, no slips, and no music to fight the voice. Line-level pace reaches 177–179 wpm in ch1 and ch2, above the 170 band. The four hurried ch3 lines were slowed before timing, so the delivered audio may carry processing artefacts that were not measured. 'BF16' is never spelled out for the ear.",
+    "curiosity": "Strong hooks: 'cheaper bits are not free bits', 'fast, not just small', the strike-through on 'the CPU is the slow half' at ch2 1:15, and the NEXT BOOK card. Every number links to a source, so a curious viewer can go and read the code."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:31: 'Can cost real accuracy on some models' softens the source's 'May cause huge accuracy drop for some models'. The chapter calls itself honest about the fine print, yet understates the warning's degree.",
+     "fix": "Say the docs warn it may cause a huge accuracy drop on some models, on screen as well as in the voice."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:56: 'Every weight visits slow memory exactly once' and 'each weight: 1 trip'. The quoted source says the block stays in L2 'avoiding DRAM access'; it does not say each weight is read once.",
+     "fix": "Say the block stays in L2 so the pass avoids DRAM, or quote a source that states each weight is read once."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:14: The mode switch: the vector unit shows only as a pale grey bar about 1–2 s after the narrator says it switches, and the tile box stays lit. The chapter's last trick is the hardest thing on screen to see.",
+     "fix": "Light the vector-unit bar in full colour while 'switches itself to the vector unit' is spoken, then light the tile path for the long-prompt case."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:48: 'Every weight visits slow memory exactly once' goes beyond its quote, which says blocks stay within the L2 cache, avoiding DRAM access. 'Exactly once' is an absolute the source does not make.",
+     "fix": "Say the block stays in L2, so weights are not fetched from DRAM again, or cite a source for 'exactly once'."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:15: The one-token case is drawn into the tile box. From 1:15 to about 1:20 the token sits in 'a tile' under the kernel arrow; the vector unit lights only for about 2 s (around 1:21 to 1:23), and the tile box fills again at 1:24. A viewer sees decode going to the tile registers, the opposite of what the line says about the vector unit.",
+     "fix": "Route the one-token bar into the AVX-512 box and keep it lit while the narrator says 'switches itself to the vector unit'. Then show the long-prompt bar going into the tile box at 1:27, with the 4-token mark on it."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:06: 418 tok/s (DeepSeek-V3, end to end) sits in the same table as 91 tok/s (DeepSeek-V3 prefill, pre-AMX). Same model, different metric, so the eye reads 91 → 418 as a 4.6× gain that was never measured.",
+     "fix": "Separate end-to-end from prefill figures, label the metric and hardware on every row, or drop the row."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:27: 'The very same tiles' and 'PyTorch's general AMX kernel' are not in the cited quote, which says only 'about 4× faster than PyTorch'.",
+     "fix": "Cite a source that PyTorch uses AMX, or drop 'same tiles' and say 'a general-purpose PyTorch kernel'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:30: 'Two to four such cards' and 'about 1.2–1.3 TB of RAM' on the NEXT BOOK card do not appear in any quoted source; the quoted resource line gives only the 61-layer count.",
+     "fix": "Cite the guide's resource table for these figures, or soften them to what the quote supports."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:45: DeepSeek-V3 prefill, pre-AMX at 91 tok/s sits directly above DeepSeek-V3, CPU + GPU at 418 tok/s under the same model name. The sources give 91 as prefill (reading the prompt) and 418 as end-to-end throughput with CPU and GPU, so the pair reads as a 4.6x gain from AMX and the GPU, which the sources do not show.",
+     "fix": "Put the metric and hardware on screen for each number, or drop the 91 row from the bill."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:25: 'The software was the bottleneck, not the silicon' and 'old software, not silicon, held it back' are stated as fact, and the 1x bar is labelled PyTorch's general AMX kernel. The source says the project's kernel is about 4x PyTorch. The 'not yet optimized for AMX' quote sits in the same passage as the pre-AMX DeepSeek-V3 91 tok/s, so it describes the project's older path, not PyTorch.",
+     "fix": "State only the measured ratio ('about 4x PyTorch's general kernel on the same CPU'), attribute any cause to the authors, and relabel the baseline to match the source."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:20: '2 to 4 RTX 4090s' and 'about 1.2 to 1.3 TB of RAM' have no quoted source; the matched quote covers only the 671B model name. The RAM figure also sits beside ch1's 1,342 GB for BF16 weights with no explanation of what the RAM must hold.",
+     "fix": "Cite the fine-tuning guide's memory figure and say what is counted (for example, only routed experts on the CPU), or remove the number."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:37: The ledger sets unlike numbers side by side. 347 tok/s is Qwen3 prefill on a workstation, and 91 tok/s is DeepSeek-V3 prefill before AMX with no hardware named. At 1:08 the same DeepSeek-V3 is given 418 tok/s end to end on CPU plus GPU. The 'different models' label is small, and no row says prefill or end-to-end, so 91 to 418 reads as a gain of about 4.6×.",
+     "fix": "Label every row with its metric (prefill or end-to-end) and its hardware. Keep the pre-AMX 91 apart from the 418 end-to-end figure, with the caveat stated on screen."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:36: The next-book card says 'about 1.2–1.3 TB of RAM', and the narration gives no number. None of the quoted sources contains that figure; the cited guide line gives only the 61-layer count. The '2–4 RTX 4090s' claim is only partly quoted.",
+     "fix": "Quote the guide's memory estimate beside the card, or remove the figure. Check the full sentence in the guide for the card count."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:27: 'The processor earns its half of the heterogeneous bet' depends on a term never introduced. The CPU-plus-GPU split behind 418 tok/s appears only as a caption at 1:28 ('experts on the CPU, the rest on the GPU'). The RTX 4090 first appears at 0:55 with no explanation of how the work is divided, and that split is not in any quoted source.",
+     "fix": "Define 'heterogeneous' where it is first used. Show the CPU-GPU division before the 418 figure, and cite a source for the split."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:55: 'A fallback that reads community weights' has no quoted source.",
+     "fix": "Cite the llamafile backend or drop the phrase."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:24: The source says the AMXINT4 format 'may cause huge accuracy drop for some models'. The narration says 'real accuracy' and the stage says 'can cost accuracy', which understates it.",
+     "fix": "Match the source's strength, e.g. 'can cost a large amount of accuracy on some models'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:19: The slab goes from 'one expert' to '671 billion parameters' with no statement that this is the whole model, so the viewer may think one expert is 671B.",
+     "fix": "Add 'the whole model has 671 billion parameters' before the number."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:10: 'AMX formats' and 'AVX-512' are used before ch2 expands AMX, and 'BF16' is never spelled out for the ear.",
+     "fix": "Expand AMX at first use and say 'bfloat16' once, or spell 'B F sixteen' in the narration."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: Some lines run at 177–179 wpm in ch1 and ch2, above the 170 wpm band; the chapter-level pace is fine.",
+     "fix": "Slow those lines or split them into shorter sentences."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:55: 'A fallback that reads community weights' has no source line; the LLAMAFILE row supports only the AVX2 requirement.",
+     "fix": "Describe only what the menu row says, or add a source for the community-weights claim."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:04: A leftover sliver of the 4-bit ruler sits to the left of the AMXINT4 row for a frame while the menu draws.",
+     "fix": "Finish the ruler's exit before the menu rows draw."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:24: The source warns that AMXINT4 'may cause huge accuracy drop for some models'. The narration softens this to 'can cost real accuracy', so the book understates the warning it reports.",
+     "fix": "Say 'can cause a huge accuracy drop on some models' and keep the source's strength."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: 'One expert' and the '671 billion parameters' grid are the same picture at the same size, so an expert looks like the whole model.",
+     "fix": "Draw one expert as a small block and the whole model as many such blocks, scaled consistently across both shots."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:13: 'Next to a GPU, the CPU is the slow half' has no GPU figure on screen. The 32-core count is not in the quoted sources.",
+     "fix": "Cite the test CPU's core count and either show a GPU number or drop 'next to a GPU'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:07: 'With thirty two cores' and 'next to a GPU, the CPU is the slow half' rest on an unquoted 32-core count and an unvoiced GPU comparison. The 128 TOPS is a theoretical peak, flagged only as 'on paper'.",
+     "fix": "Source the core count, or say 'a 32-core chip would peak at 128 TOPS on paper' and drop the GPU line."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:17: The zoomed core panel runs off the right edge of the stage, so its border is cut for several seconds.",
+     "fix": "Pull the zoom back slightly so the core's right edge stays on the stage."
+    }
+   ],
+   "bestMoment": "Chapter 2, 0:45 to 1:07: the tile dot product's counter climbs to 32,768 multiply-adds in one instruction, the 16-cycle bar fills, 32,768 ÷ 16 = 2,048 per cycle appears, and the 8× bar against the wide vector unit shows what that means. Picture, sum and voice agree, so a friend can check it in their head as it plays.",
+   "confidence": "High on what is on screen and on timing: I read all 24 frame pages and the seven per-second sheets, and the measured sync is consistent with them. Medium on accuracy: I checked claims only against the quoted excerpts, not the full papers or code. I could not verify from these quotes the 32-core count, the 1.2–1.3 TB figure, the 2–4 card figure, or the CPU-GPU split. Sound is judged from the measurements; I did not hear the recording.",
+   "fingerprint": "cbd77d13e0c636db",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.19,
+     "scores": {
+      "accuracy": 5.5,
+      "depth": 6.5,
+      "clarity": 6.5,
+      "story": 8,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 8,
+      "curiosity": 7.5
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.38,
+     "scores": {
+      "accuracy": 6.5,
+      "depth": 7,
+      "clarity": 7,
+      "story": 7.5,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 7.5,
+      "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
    "slug": "kt-first-token",
    "evidence": "watched",
    "scores": {
@@ -2987,6 +3205,372 @@
      "by": "3 graders who had never seen it"
     }
    ]
+  },
+  {
+   "slug": "kt-tuning-home",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 6.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Most numbers trace to their quotes: 10.7 TB (16 bytes × 671B), the 70 GB measured peak with 'too huge to run' (ch1 1:01 to 1:12), 6.08 vs 32.12 GB (ch1 1:20 to 1:25), 203 s a step (ch4 0:10), and 58.33% vs 79.30% (ch4 1:05 to 1:12). Four claims are not backed by the evidence: 'nearly double the integer throughput' (ch3 0:31, no source, not on the stage); 'after a few hours of adapter training' (ch4 1:08, the source only says adaptation 'can be achieved within hours'); the stock 303.58 tok/s figure (ch4 0:46, only the KT column is quoted, and Unsloth at 455 is left out of the narration); and the GPT-3 350 GB to 35 MB figure placed beside this model's 'frozen giant' (ch4 0:26).",
+    "depth": "The chapters give concrete figures: the memory stack, the 70 GB peak, the 32 vs 6 GB comparison, and the tok/s and accuracy bars. The mechanisms stay thin. The 203 s step is given without its 8192-token size, the benchmark conditions (hardware, sequence length, batch, which backend and precision produced 530 tok/s) are missing, and the cost of INT8 is never quantified beyond 'a little precision'. The viewer learns what the engine swap looks like but not what it computes.",
+    "clarity": "Each chapter has one idea and the lines are speakable; 'frozen weights', 'rank 8' and 'sixteen bit' are defined on the spot. Several terms are never defined: AMX, tile backend, injection rules, mixture layers, forward and backward pass. The ch1 pill stack (precision, experts, split memory) appears at 0:46 and is not explained in ch1. 'The first three books' and 'book one' assume a series viewer.",
+    "story": "The arc holds: a problem stated in numbers (ch1), a planted question in ch2 ('what the transplanted engine computes in, and what your weights must look like first') paid off in ch3, and the loop closed in ch4 with 'runs where you live' (1:38). The callbacks to 'the first three books' and 'the door from book one' will not land for a standalone viewer, but they break nothing.",
+    "visual": "The stack, the belt and the circle carry their ideas, and the bar charts are legible with clean last frames. Three pictures contradict their narration: in ch2 at 1:05 the cuda:0 and cuda:1 brackets span the whole block including the experts, which line 4 says run on the processor; in ch1 at 1:12 the CPU RAM stays full of 671B offload blocks while the 15.7B V2-Lite comparison plays; and in ch4 at 0:26 the 350 GB GPT-3 box stands as the 'frozen giant' next to this run's adapter. The ch1 'TOO HUGE TO RUN' stamp also runs past the edge of its dashed bar.",
+    "sync": "Labels land a median 0.2-0.5 s after the word, and numbers never appear early. The cases where a name shows before its word (frozen weights, on disk, split rig) fall within what the rubric allows. Something moves in every second of all four chapters, and audio-picture offset stayed within 27-31 ms. The only real lead is the on-disk cylinder, which shows about 8 s before its line (ch3 0:45).",
+    "sound": "Average pace is 142 to 158 words a minute across the four chapters, with no slips in any chapter, steady loudness near -17.5 LUFS, and pauses of about 1 s. Docked for individual lines reaching 173 to 174 words a minute, the four ch3 lines that had to be time-stretched, and sentences that stack several numbers in one breath (ch1 1:12, ch2 0:47). The player adds no music, so nothing competes with the voice.",
+    "curiosity": "It ends on an open loop and a sticky phrase. 'The rule is plain text you can read' invites the viewer to open the YAML, and 'freeze the giant, train the sliver, split the memory' is a line a viewer will repeat. The open questions (why 203 s, which backend gave 530 tok/s) are the kind that send a curious viewer to the code, though the book never says where the answers live."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:12: The CPU RAM box stays full of 671B offload blocks while the 15.7B DeepSeek-V2-Lite comparison plays, which reads as the small model filling 1.2 TB of RAM.",
+     "fix": "Clear the 671B offload picture before line 6, or draw the V2-Lite footprint on its own."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:02: Line 5 draws the stock path as a dashed 1,400 GB bar ('in theory', labelled 'stock path'), but line 1 says full fine-tuning needs over 10.7 TB and that 1,400 GB is the weights alone. A viewer sees two different stock-path footprints.",
+     "fix": "Make the stock-path bar 10.7 TB, the full fine-tune figure line 1 derives, or keep 1,400 GB and label it weights-only beside the 10.7 TB bar."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:33: The LoRA picture draws A and B as the full 4096-long edges of the square, and the 'rank 8' label sits on A's edge. The two skinny matrices the narration describes never appear, so the picture reads as the square's own dimensions.",
+     "fix": "Draw A as an 8x4096 strip and B as a 4096x8 strip beside the frozen 4096x4096 block, and put 'rank 8' on the shared dimension."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:05: The cuda:0 and cuda:1 brackets span the whole stack, including the KTransformersExperts column, so the experts look like they sit on the cards. Line 4 says the experts run on the processor.",
+     "fix": "Bracket only the attention and router columns on the cards and draw the experts column on a CPU/processor block."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:05: The cuda:0 and cuda:1 brackets span the whole orange expert block, so the picture places the experts on the cards. Line 4 and the quoted rule say the expert module runs on the processor (KSFTExpertsCPU), and chapter 1 says mixture layers offload to processor memory.",
+     "fix": "Bracket only the attention and router blocks, and label the expert block 'processor' or leave it unbracketed."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:11: 'patched versions of the transformers and accelerate libraries' goes beyond the cited sft extra, which pins only transformers-kt. Nothing in the quotes shows accelerate being patched, and the kernel comes from the base package, not the extra.",
+     "fix": "Cite the accelerate pin, or limit the line to what the quotes show: a patched transformers and the kernel from the base install."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:31: 'Nearly double the integer throughput' is a numeric claim with no source in the list, and nothing on the stage shows it.",
+     "fix": "Cite the AMX INT8 versus BF16 throughput figure, or drop 'nearly double' and keep 'less precision, more speed'."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:31: Line 3 says the eight-bit branch trades a little precision for 'nearly double the integer throughput'. No source is listed for line 3, and no quote supports a throughput ratio. The stage shows only 'less precision, more speed'.",
+     "fix": "Cite a measured AMXInt8 vs AMXBF16 throughput figure, or drop 'nearly double' and say only that the eight-bit path is faster."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:08: Line 5 says the filename tells you 'how many cards'. The quoted name only says '-multi-gpu', which does not give a count. A viewer would learn a naming rule that the file does not follow.",
+     "fix": "Say the name indicates multi-GPU, or show where the card count is set in the rule file."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:31: 'nearly double the integer throughput' is a number with no source. Line 3 is absent from the sources list entirely, and the 'full fidelity' tile claim is unsourced too.",
+     "fix": "Cite the AMXInt8 throughput measurement and state the factor, or drop 'nearly double' and say 'faster' only where the source supports it."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:03: 'The filename tells you ... how many cards' is wrong: DeepSeek-V3-Chat-sft-amx-multi-gpu.yaml says 'multi-gpu', not a count. The 'cards' label on screen reinforces the overreach.",
+     "fix": "Say the filename tells you it spreads across several cards, and drop the claim that it gives the number."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:26: The 350 GB to 35 MB figure is from GPT-3 in the LoRA paper, but it sits beside the 'frozen giant' and this run's adapter.safetensors. The giant is drawn at 350 GB, not the 1,400 GB that ch1 used, and the narration never says the number is GPT-3's.",
+     "fix": "Name GPT-3 in the narration or remove the figure, and draw the frozen giant at the size ch1 established."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:08: 'After a few hours of adapter training' attaches a run time to the 79.30% result. The cited source only says adaptation 'can be achieved within hours' in general.",
+     "fix": "Cite this run's training time, or drop the time and keep 'after adapter training'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:46: 'Against three hundred for the stock stack' uses a stock figure (303.58) that the sources do not quote; only the KT 530.38 is cited. The stage also shows Unsloth at 455.37, which the narration leaves out.",
+     "fix": "Cite the stock row of the same table and mention Unsloth, or say the comparison is against stock and Unsloth."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:02: The 58.33% to 79.30% AfriMed-QA result is a single self-reported number from the project's own docs. The book does not say what the adapter was trained on, whether the test set was held out, or how many questions there were, and presents it as the effect of adaptation.",
+     "fix": "Attribute the figure to the project's docs, state the adapter's training data and whether the benchmark was held out, and say it is one benchmark."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:26: The '350 GB to 35 MB' card is the GPT-3 example from the LoRA paper. Narration never says so, and the card sits beside the 'frozen giant' and the DeepSeek adapter. Chapter 1 gives the same giant as 1,400 GB of weights, so a viewer would infer the wrong adapter size for the 671B model.",
+     "fix": "Say 'GPT-3 example' in narration, or replace the card with the DeepSeek adapter size if it was measured. Drop the 350 GB label from the frozen giant."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:32: The 'frozen giant' is drawn as the 350 GB box labelled 'GPT-3, LoRA paper', but the book's giant is the 671B model at 1,400 GB (ch1). A viewer can read the giant as a 350 GB model.",
+     "fix": "Draw the 671B giant with its 1,400 GB label, as in ch1. Keep the 350 GB to 35 MB comparison as a separate, clearly labelled aside."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:12: 'after a few hours of adapter training, seventy nine' ties the 79.30% result to a training time. The cited line says only that adaptation 'can be achieved within hours'; no quote gives the duration of that run.",
+     "fix": "Say 'the docs say adaptation can take hours' and drop the implied duration, or cite the run's training time."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:46: The 'precision', 'experts' and 'split memory' pills appear mid-chapter and are not explained in ch1; 'experts' is never spoken in chapter 1.",
+     "fix": "Drop the pills until they are narrated, or add a line that explains them."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:36: 'The first three books walk back in' assumes the viewer has seen the series; the same applies to 'book one' in ch4 at 0:34.",
+     "fix": "Name the earlier titles, or make the line stand alone."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:10: The 'TOO HUGE TO RUN' stamp runs past the right edge of the dashed stock-path bar.",
+     "fix": "Shrink or reposition the stamp so it sits inside the bar."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:20: Line 1 states as fact that the documentation's 1,400 GB 'is the weights alone'. The quoted doc calls it the FP16 full-parameter resident footprint, and 671B times 2 bytes is about 1,342 GB, not 1,400.",
+     "fix": "Say 'about the weights alone', or show the arithmetic."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:46: The labels 'precision', 'experts' and 'split memory' appear around the frozen weights. Only 'split' is narrated in chapter 1, and 'experts' and 'precision' are never explained there.",
+     "fix": "Hold the tags until they are named, or say them in the narration when they appear."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:12: The stack counts up through '50 billion', '430 billion' and '463 billion' before reaching 671 billion, so wrong figures are on screen for about 3 s.",
+     "fix": "Start the count at 671 billion, or count faster so the intermediate values pass quickly."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:12: The V2-Lite scene reuses the 671B diagram, with its full CPU RAM block and expert grid, which implies the same host-memory footprint for a 15.7B model.",
+     "fix": "Draw a smaller host-memory block for V2-Lite, or leave the grid out of that scene."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:36: 'This is where the first three books walk back in' assumes the earlier books. A standalone viewer gets no meaning from it.",
+     "fix": "Add one clause saying what those books covered, or drop the reference."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:47: 'Sends outputs back to the card' is not in either quoted line (prefill_op KExpertsTorch and generate_op KSFTExpertsCPU), yet the line is marked verified.",
+     "fix": "Quote the data-flow rule that shows the return to the card, or soften the claim."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:07: From 1:07 to 1:19 the stage barely changes apart from the command being typed, which leaves a long stretch with nothing new to see.",
+     "fix": "Add a visual beat for the training launch, such as the adapter or the loss starting to move."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:11: Line 1 says the fine-tune extra also patches accelerate. The quoted setup.py line shows only transformers-kt, so no quote supports the accelerate patch.",
+     "fix": "Cite the accelerate pin, or drop 'and accelerate'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:47: 'Generate mode forward pass' is never explained, and the 'prefill_op' on the stage (KExpertsTorch) is not explained at all. A newcomer cannot tell what mode means or why it matters.",
+     "fix": "Add one clause defining generate mode and contrasting it with prefill, or drop the phrase."
+    }
+   ],
+   "bestMoment": "Ch1 1:04-1:12: the measured 70 GB bar sits beside a dashed 1,400 GB 'in theory' column, and then the stock path is stamped TOO HUGE TO RUN. The number, the comparison and the verdict all land on the narration's words ('measured peak', 'too huge to run'), and the picture makes the case without the caption.",
+   "confidence": "High on the visual and sync judgments: I read all 24 pages and all 8 per-second sheets. Medium on accuracy: I checked claims against the quotes printed in the evidence, not the full sources. Sound is judged from the measured figures only; I did not listen to the recording. I did not open the grader-1/2/3.jsonl files in the chapter folder, so these scores come from the evidence alone.",
+   "fingerprint": "61a838a078339d6c",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
+   "slug": "limix-2-contextual-mechanism",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "notes": {
+    "accuracy": "Chapters 1 to 3 tie each claim to a quote or code line, and the numbers check out (d=256, column code d/4 = 64, 24 blocks, log(n/400), 5,000 bins, 32/32/8 pipelines). It is held back in chapter 4: at 1:18 the payoff answer of 40k for 'our masked cell' conflicts with the hidden value of 38k in chapter 1 and with the visible 41/Rome/38k in chapter 4's own support table, and that line (line 8) has no source. At 0:48 to 0:59 the classification bars (0.62/0.25/0.13 = 1.00) stay on screen under 'Regression', which the narration says does not produce that output. Smaller slips: 'early' at ch1 0:09 is not in the quoted source, and ch2 1:21 states the abstract's 'direct causal relationships' as fact.",
+    "depth": "Concrete mechanisms run through the book: the DFE width, the three mask families, the shallow-layer decoder, the 32/32/8 pipeline counts and the 5,000-bin expectation. An expert would respect the specifics but not get much further than a summary of attention. Attention is never explained (what queries, keys and values do, or why two axes), and the length scaling and the gated feed-forward each get one line with no trade-off or cost.",
+    "clarity": "Pacing and one-idea-per-beat work well in chapters 1 and 3. 'Query' means both query rows (the unknown samples) and attention queries in the same chapter (ch2 1:07 to 1:21), and the narration never separates them. 'Attention' is used at ch2 0:07 without a definition, 'class logits' at ch4 0:39 is never defined, and ch1 line 4 packs three ideas into one sentence.",
+    "story": "There is a clear arc: the blank in chapter 1 (0:31) is the planted question, the mask-as-question idea returns in chapter 3, and chapter 4 calls back to 'our masked cell' (1:18 to 1:31) and closes on 'model the dependencies first'. The callback is weakened because its number (40k) does not match the setup (38k).",
+    "visual": "Ch1 and ch2 build a clear picture: the 256-number waveform, the quarter-width code, permuted column badges, and arcs from one blank to every cell. Held back by ch4 clipping at the stage edges (0:00–0:08 and 0:12–0:30 on the right, 0:41–0:53 on the left), leftover classification and regression outputs during ch4 0:50–1:09, a blank drawn inside the context block in ch3 1:34–1:41, and a reconstructed patch in ch3 0:58 that vanishes after about two seconds.",
+    "sync": "Labels land about 0.2 to 0.6 s after their words, and most numbers match the speech. The counters lag: ch2 'twenty-four' shows 16 then 20 for about a second at 1:08, and ch4 'imputation has eight' shows 5 at 0:29 while the narrator says eight. The batch enter/leave claim at ch3 1:11 has no matching change on the stage.",
+    "sound": "The pace is 125, 121, 125 and 112 words a minute across the four chapters, loudness is steady at about -17.3 LUFS, no words are slipped, and the acronym DFE and the formula are spoken in plain words. A few lines run at 96 to 101 words a minute, just under the 110 band, in chapters 1, 3 and 4.",
+    "curiosity": "The chapter 3 image of a blank fanning out to every cell and the chapter 4 ending give a sharp new model: the table is a set of questions the model can answer. A reader would want to check the 24-block stack and the 5,000-bin expectation in the code, and the missing 38k-versus-40k answer leaves a clear question open."
+   },
+   "issues": [
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:12: 'Query' means both query rows (unknown samples in the table) and attention queries ('normalized queries and keys', 'a length-scaled query'), and the narration never separates the two, which costs clarity.",
+     "fix": "Say 'query rows' for the table samples and 'attention query vectors' for the mechanism, or define the second use once before it appears."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:34: In the closing 'a blank is a question' frames (about 1:34–1:41) the '?' sits in the fourth row of the teal context block, not a query row. This contradicts ch3 0:11–0:20, where context rows keep their observed values, and the answer '6' is shown inside a context row.",
+     "fix": "Move the blank into the query rows, or make clear that a context-row cell is being queried. Keep the arcs to the whole table."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:48: The three classification bars (0.62, 0.25, 0.13 = 1.00) stay on screen under the 'Regression' label until 0:59, so the regression branch appears to output a sum-to-one probability vector, which contradicts the narration.",
+     "fix": "Clear the classification bars before the regression scene, or give regression its own panel that shows only the 5,000-bin curve and the weighted answer."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:18: 'Our masked cell' is answered as 40k, but the chapter 1 cell was 38k, and chapter 4's own support table shows 41/Rome/38k. Line 8 also has no source, so the number is an unsourced illustration presented as the model's answer.",
+     "fix": "Make the example a cell that is not already visible in the support set, label the 40k as the model's estimate next to the true value, and add a source or remove the 'our masked cell' wording."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:50: The regression panel reuses the classification bars (0.62 / 0.25 / 0.13 = 1.00) under 'one raw scalar' and '5,000 ordered bins', so a viewer sees a three-way regression output that contradicts the narration.",
+     "fix": "Remove the three-bar readout from the regression branch and show only the 5,000-bin distribution with the weighted-centre marker."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:00: The LimiX-2 checkpoint stack is cut off at the right edge of the stage from 0:00 to 0:21 and at the left edge from 0:46 to 1:09, with the input grids clipped too.",
+     "fix": "Centre the checkpoint and its input grids inside the stage so no part leaves the frame."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:00: The LimiX checkpoint and the purple Classification arrow run past the right edge of the stage for the first 8 s (frames at 1.8, 4.4 and 7.2 s), and again at 0:12–0:30. At 0:41–0:53 and 1:01–1:09 the checkpoint stack and input tiles run past the left edge. The text measurement cannot catch this, because it is a diagram, not text.",
+     "fix": "Centre the composition within the stage, or if these are deliberate camera moves, keep the subject fully in frame while its line is spoken."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:50: The classification output (0.62 / 0.25 / 0.13 = 1.00) stays on screen while regression is explained (0:50–0:59), so regression seems to produce three probabilities, which contradicts the 5,000-bin point. The regression density also stays on screen during imputation (1:00–1:09).",
+     "fix": "Clear the previous line's output before each new output and show the regression density on its own."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:18: The line says 'our masked cell' is answered, but the masked cell from chapter 1 (income, row 2) is 38k in that table, and the stage then shows 40k tagged only 'an example'. The book never says whether the answer is right, so the chapter's payoff is left unresolved and inconsistent.",
+     "fix": "Show chapter 1's true value beside the prediction and say whether it matches, or stop calling this 'our masked cell'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:09: 'Compress a whole row early' adds 'early', which the quoted source ('collapse a whole row into a single vector') does not say.",
+     "fix": "Drop 'early', or add a source quote that supports the timing."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:17: 'The first invariant is simple' promises further invariants that never come.",
+     "fix": "Say 'The invariant is simple', or name and explain the second invariant later in the book."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:25: The context bar and the route arrows appear at about 1:25, roughly two seconds after 'route into context' is spoken, so the last invariant is pictured late.",
+     "fix": "Bring the arrows in on the word 'route'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:07: 'Attention' is used without any definition in the first chapter that depends on it.",
+     "fix": "Add a plain one-line gloss at first use, such as 'attention lets each row pull information from the rows or columns it is allowed to see'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:21: 'Feature attention encodes direct causal relationships' is the abstract's claim and is stated as fact, with no note that it is the authors' interpretation.",
+     "fix": "Attribute it ('the authors argue that...') or soften it to what the attention pattern can and cannot show."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:08: The block counter reads 16, then 20, while the narrator says 'twenty-four' at about 1:07 to 1:08, so the number on screen does not match the spoken one for about a second.",
+     "fix": "Start the count before the narrator reaches the number, or show 24 from the first frame of the line."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:07: The cells in chapters 2 and 3 are unlabeled waveform squiggles, so the picture does not show what a token holds, and the arrows at 0:50 are cluttered over the context rows.",
+     "fix": "Label one token with its column and value in the first frame, and thin the feature-to-target arrows so each one is readable."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:10: The block counter reads 16 and then 20 while the narrator says 'twenty-four'; it reaches 24 only at about 1:11.",
+     "fix": "Start the count earlier or land the counter on 24 as the word is spoken."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:07: 'Attention' is used throughout chapter 2 without a definition, which a newcomer cannot follow.",
+     "fix": "Add one spoken sentence before line 1, such as 'attention lets each cell gather information from the cells it is linked to'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The table changes from numbers in chapter 1 to waveform textures for values in chapters 2 and 3, and the book never says what a texture stands for.",
+     "fix": "Add a caption the first time textures appear, such as 'each value is now drawn as a signal'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:12: The claim that normalized queries and keys keep attention stable rests on a quote about controlling the magnitude of attention logits, which does not say the queries and keys are normalized.",
+     "fix": "Cite the passage that describes query-key normalization, or reword the line to match the quote."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:07: 'Normalized queries and keys keep attention scores stable' is marked verified, but the quoted source only says the logit magnitude is controlled in deep stacks. No quoted line supports query/key normalisation.",
+     "fix": "Add the quote that supports query/key normalisation, or cut the phrase."
+    }
+   ],
+   "bestMoment": "Chapter 3 at 1:33 to 1:41. As 'The mask is not damage' plays, lines fan out from every cell to a single '?' and that blank becomes '6'. The picture, the narration and the idea that a blank is a question all line up, and the frame needs no caption to make the point.",
+   "confidence": "High on the visual, sync and sound judgements, since I read every big page and the second-by-second sheets and used the measurements provided. Medium on accuracy: I checked claims against the quoted sources and the code lines given, not against the paper or the repository. The 'gated SwiGLU' detail in chapter 2 is labelled verified, but no quoted source in the evidence mentions SwiGLU, so I could not confirm it. I did not open the grader-*.jsonl transcripts in the folder, since they are not part of the evidence.",
+   "fingerprint": "4946f98c24d06db7",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
   },
   {
    "slug": "nine-to-six",
@@ -4484,6 +5068,144 @@
    "bestMoment": "Ch2 at 1:47: the $4 references in rows 6 and 7 arc back to the single written copy of {\"user\":\"seb\"} in row 4, under the label 'written once, referenced forever', and the arrows land as 'once' is said. The picture is the idea itself, that a shared object crosses only once.",
    "confidence": "Medium. I read all 35 pages and the frame timings agree with the measurements, so the visual and sync scores are firm. I could not hear the recording, so pace and slips rest on the measured numbers. Accuracy is judged from what I know of React's wire format, because the book cites nothing. I did not open evidence.json or the grader-*.jsonl files in the same folder, since they were not part of the brief.",
    "fingerprint": "5df101082a444d2c",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
+   "slug": "repo-to-skill",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Most numbers check out. Every bar length matches its value on its own scale (0–100 or 0–2), and the four relative gains (134.3, 34.4, 9.22, 14.0) recompute from the scores. Held back at ch4 0:47, where the narration calls PassNet a \"compiler pass benchmark\" but no quoted source says so, and at ch4 1:21, where \"18 of 20 tasks improve\" is inferred from \"two lower\" without ruling out ties.",
+    "depth": "The mechanisms are concrete: the three-layer skill, the evidence boundary, the verification gates, the lock-and-restore install, and per-row scales. The one real trade-off, tokens per task rising from 2.46M to 4.47M (ch1 1:01), is stated and never weighed against the gains. The two PaperBench losses (ch4 1:19) get only \"retrieval precision still matters\" with no mechanism behind them.",
+    "clarity": "Lines are speakable, each beat carries one idea, and K is defined well as capability plus policy (ch1 0:34–0:41). Held back by terms a newcomer can't use: \"backbone\" (ch1 1:14), FrontierCS and PassNet (ch4 0:36–0:58) are never explained on screen, \"Record R\" (ch2 1:21) has no gloss, and \"retrieval precision\" (ch4 1:25) is never explained.",
+    "story": "The four chapters run in order: the dead end and the missing layer (ch1), how skills are built (ch2), how they are routed (ch3), and the controlled test (ch4). The 'budget spent' planted in ch1 comes back as 'budget locked' in ch4, and ch4 1:31 retraces the mechanism before the closing line. It is held back by two titles the content doesn't deliver on: 'Four Gates' (ch2) and 'Only One Branch Opens' (ch3, where two branches light at 1:28).",
+    "visual": "The pictures carry the ideas. The evidence boundary crosses out build output, vendor, cache and internals (ch2 0:36), the router's beam narrows to two areas (ch3 0:27), and the lock frame reads \"changed: K only\" (ch1 1:20). Every last frame is clean and nothing clips. Held at 8 because \"rejected\" (ch3 0:48) and the rollback \"restore\" (ch3 1:20) exist only as words, and Record R is a checklist.",
+    "sync": "Strong: labels land about 0.1–0.2 s after their word, no number arrives early, and nothing sits still. Two small exceptions. \"4.47M\" is on screen only from 72.5 s to 74 s, and the stage is empty at 74.4 s as line 7 closes (ch1 1:12–1:14). The ch3 counter at 0:01–0:02 shows 3,102 and 4,859 while the voice already says \"more than five thousand\".",
+    "sound": "The recording is clean: no slips, loudness -17.3 to -17.4 LUFS, peaks -1.4 to -1.8 dB, and chapter pace 114–132 wpm. Held at 8 because ch2 0:18 runs at 85 wpm (15 words in 10.5 s), the slowest line in the book, and ch4 1:00 packs four percentages into one line.",
+    "curiosity": "The 2-of-20 result (ch4 1:19) and the \"spends more, not less\" cost (ch1 1:01) both raise real questions. Neither is pursued: the book doesn't say what the failing tasks share or whether the extra tokens pay off, and it points to no code that would answer either."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:01: The chapter says tokens per task rise from 2.46M to 4.47M, then at 1:14 to 1:24 it locks the 'budget' and says it is held steady. The budget is never defined, so a viewer sees the same budget alongside 82% more spend with nothing to reconcile them.",
+     "fix": "Define the budget on screen (for example a fixed step or time cap) and say that tokens still rise under the same cap."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:14: The stage shows 'budget locked' while line 7 (1:01-1:14) says tokens per task rise from 2.46M to 4.47M, so a viewer will take the budget to be held fixed in tokens, which the numbers contradict.",
+     "fix": "Say what the execution budget measures (the paper's definition) and state that tokens still rose, or drop 'budget' from the on-screen lock and narrate it as the run cap, not tokens."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:47: The narration calls PassNet a \"compiler pass benchmark\". The quoted line-5 sources don't say that, and the stage shows only \"PassNet, scale 0 to 2\", so a viewer can't tell what was measured.",
+     "fix": "Cite the paper's own description of PassNet in the sources and show it on stage (e.g. \"PassNet · compiler passes\"), or drop the descriptor."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:47: The narration says 'compiler pass benchmark' while the screen only says 'PassNet' and never connects them. The quoted lines for this claim give the score change but never describe PassNet as a compiler pass benchmark, so the naming is unsupported.",
+     "fix": "Say 'PassNet' in the narration and describe what it measures, or cite the paper passage that defines it as a compiler pass benchmark."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:36: '188 tasks' appears on screen and 'one hundred eighty-eight tasks' is spoken. The quoted lines for this claim do not contain the count, so it cannot be traced to the source.",
+     "fix": "Cite the table or appendix row that gives 188 tasks, or drop the count."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:10: Every row is drawn to the same width although the scales differ. PassNet (1.343 on a 0 to 2 scale) fills about 67% of its track beside FrontierCS at 70.63 of 100, which invites the cross-row comparison the chapter says is not valid.",
+     "fix": "Draw each row at its own scale with its own axis, or show fill as a percent of each row's labelled maximum."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:12: 4.47M is on screen for about 1.5 s. The chart is cleared at about 1:14.4, leaving an empty stage as the line that states the figure closes.",
+     "fix": "Hold the chart until the next line starts (about 1:14.6), or for about 2 s after 4.47M lands."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:14: \"Backbone\" is never defined, so a newcomer hearing \"hold the backbone\" has nothing to place it against.",
+     "fix": "Gloss it once, e.g. \"the model, the backbone\"."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:03: The chapter says the run reaches a 'verified result'. No quoted line says the result was verified; the quotes support only the higher score and the token counts.",
+     "fix": "Say 'a higher score', or cite the sentence that supports 'verified'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:14: The page frame at 74.4 s is an empty stage between the FrontierCS chart and the K diagram. The per-second sheet shows the chart still drawn at 73-74 s, so this may be a capture glitch, but if it is a real flash it breaks the frame.",
+     "fix": "Check the render at about 1:14 for a flicker or fade gap; if it is real, remove the transition gap."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:11: The three questions raised on stage (Which method? Which package and settings? How would it fail?) are never answered later, so the planted question is not paid off.",
+     "fix": "Return to the three questions in chapter 4 (for example, show which method, package and checks the routed skill supplied) or at the end of chapter 1."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:18: \"Next, ground those capabilities in admissible evidence...\" runs at 85 wpm (15 words in 10.5 s), the slowest line in the book.",
+     "fix": "Split the five-item list into two beats, or trim it, so the line reads at 110+ wpm."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The title 'Four Gates, One Skill Graph' promises four gates, but no gate is named or counted on screen. The diagram also shows a tree of skills rather than a graph.",
+     "fix": "Number the four gates in the narration and on screen, or retitle the chapter."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:21: The 'unresolved gaps' row of Record R is empty, so the viewer never sees what a recorded limitation looks like.",
+     "fix": "Put one concrete unresolved gap in that row."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: 'Creator mode' (ch2) and 'Researcher mode' (ch3 0:17) are named as if known, but neither is explained or contrasted with the other.",
+     "fix": "Add one sentence defining each mode and how they differ."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:21: The letters R and G appear on stage ('Record R', 'accepted graph G') but the narration never names G and does not introduce R beyond 'construction record R', so the viewer has to infer what they stand for.",
+     "fix": "Say 'the accepted graph, G' in the narration, or drop the letters from the stage."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The slowest chapter 2 line reads at 85 wpm, below the 110-170 band. The evidence does not identify which line it is.",
+     "fix": "Find the slow line in the timing data and tighten it, or add a clause so it is not stretched."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:01: The counter climbs through 3,102 (0:01) and 4,859 (0:02) while the voice already says \"more than five thousand\". Neither intermediate figure is in the sources.",
+     "fix": "Count up only to a value the narration already gives, or land on the sourced 5,353 and hold it."
+    }
+   ],
+   "bestMoment": "Chapter 4, 1:19–1:29: twenty upward arrows for the PaperBench tasks, two red arrows pointing down, and the caption \"retrieval precision still matters\". The book shows the result that goes against it, in the same picture and at the same scale as the wins, which is why a viewer would trust the rest.",
+   "confidence": "High on what the frames and measurements show: I read all 24 frame pages and the per-second sheets for every chapter. Medium on the content claims: I checked the numbers against the quotes given (the bars and gains recompute), but I can't verify the paper beyond those quotes, and the evidence doesn't say whether PassNet is a compiler-pass benchmark. I did not listen to the audio, so sound is judged from the measured figures and transcript. I did not open the grader-*.jsonl files in the folder, so these scores are independent of them.",
+   "fingerprint": "9bce02fef683c3a1",
    "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
   },
   {
@@ -7403,6 +8125,212 @@
       "sync": 8,
       "sound": 8,
       "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
+   "slug": "turbovla",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Most figures match their quotes and the arithmetic holds: ch1 238.8, 31.2, 0.2B and 0.9 GiB; ch2 96.8 and 97.2; ch3 96.8, 97.3, 97.6 and 96.7; ch4 97.0, 100, 98.2 and 95.2 average to 97.6, and the no-language row averages to 68.5. Held back by ch3 0:35 'bounded to the normalized action range by the final head', which the cited lines (normalization and clipping of training data) do not show; by ch2 0:53's 96.3% baseline, which has no quote; and by ch4 0:20 and 0:28 'smallest' and 'lowest' claims drawn from one table row.",
+    "depth": "The mechanisms are real: the residual update (ch2 0:37), one query decoder that reads the memory in a single call (ch3 0:25), the masked loss (ch4 0:59), and the horizon trade-off (ch3 1:07). Held back because ch2 0:53 to 1:08 presents 0.4 to 1.3 point gaps as meaningful with no seed count or spread, and because the book never says what the extra steps before the next look cost in error.",
+    "clarity": "Chapter 1 is easy to follow, and the token pills and stage text carry it. Chapter 2 is dense: 'attention', 'residual paths' and 'self-attention, then feed-forward' are never explained, and the narration says 'concatenation' while the bar reads 'glued together'. ch4 leads every chart with 'success' and never says what it means.",
+    "story": "A clear arc: ch1 poses the bottleneck (238.8 ms against 31.2 ms), ch2 and ch3 open the path, and ch4 tests the premise. The payoff is strong: ch1 says 'Remove the Language Model Bottleneck' and ch4 0:47 says 'This is not a language-free policy'. Chapters link through the token memory (ch1 to ch3) and the 12-step chunk (ch3 to ch4). The question ch4 answers is never planted in ch1, and the closing 'execution specialist' line is precise rather than memorable.",
+    "visual": "The Ch 1 and Ch 2 frames are clean: the language-model box cracks and leaves, the ablation bars rise, and labels sit beside what they name. The weaker frames are Ch 3 at 0:48 to 0:58, where seven unlabeled curves form a tangle, and Ch 4 at 0:21 to 0:37, where most bubbles are unnamed. Ch 2 at 0:56 starts the bar axis at 95%, which makes a 1.3-point gap look like a bar about twice the height.",
+    "sync": "Labels land 0.2 to 0.3 s after their words, none late, and bars and dots appear as they are named (ch4 0:38, Spatial 97.0 as 'seven' is spoken). It loses ground where counters run: ch1 0:46 to 0:50 reads 11.2 ms while the voice says 'thirty one point two', and ch2 0:45 shows 'x 1' at 'six'. Live playback stayed within 27 to 41 ms of the sound.",
+    "sound": "Pace is inside the 110 to 170 band in every chapter (125 to 134 wpm overall), the level is even at -17.4 LUFS, and there are no slips. The line-level range is wide (101 to 173 wpm in ch2, usually 148), so some lines feel rushed or dragged, and peaks at -1.7 to -1.8 dB leave little headroom. Identifiers are spoken well ('pi zero point five', 'V L A'). The ch2 0:56 list 'words to image ... image to words' and the long ch4 0:57 sentence are hard to follow by ear.",
+    "curiosity": "'Remove the language model' and 'not 12 rounds' are sharp hooks. The ch4 reversal leaves a real question: what does language do if the policy still reads the instruction? The cited code lines make you want to open the repository. The scatter's unnamed points pull the reader's attention to the wrong place."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:25: π0.5's 238.8 ms is set against TurboVLA's 31.2 ms 'policy time alone'. The quoted appendix says TurboVLA's figure excludes input preparation, transfer, communication and environment execution, and nothing shows π0.5's figure is measured the same way, so the speed gap may not be like for like.",
+     "fix": "Quote the latency protocol that covers π0.5's row, or state on screen that the two timings may not share a boundary, and soften 'before the first one finishes'."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:22: The π0.5 latency counter counts up from zero and resets. It reads 9.4 ms at 0:22.9 and about 119 ms at 0:24 while the narrator says 238.8 ms.",
+     "fix": "Count up once and hold 238.8 ms while the line names it, or do not reset the counter."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:53: The bars read 96.3%, 96.8%, 97.2% and 97.6%, but neither the stage nor the narration says what is measured or on which benchmark. The narration says 'concatenation' while the bar reads 'glued together', and the viewer is never told they are the same thing.",
+     "fix": "Put the metric on the y-axis (for example 'LIBERO average success, %') and say once that concatenation is the glued-together baseline."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:35: The mechanism is given in terms a newcomer cannot use: 'residual paths', 'attention updates', 'self-attention, then feed-forward' and 'text encoder layer' are never explained. The picture shows arrows and blocks but not what is added to what.",
+     "fix": "Add one plain sentence for each: a residual path adds the update to the old value; feed-forward is a small per-token network; self-attention lets each token look at the others."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:53: The concatenation bar and its narration (96.3%) are not supported by any source line; the sources quote only the 96.8 and 97.2 one-way results.",
+     "fix": "Quote the Table 5 concatenation row in the sources, or drop the 96.3% figure."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:35: Says each query is 'bounded to the normalized action range by the final head'. The cited lines describe preprocessing: the six arm values are min-max normalized and clipped to [-1, 1], and the gripper keeps its binary encoding. No cited line says the head bounds the output.",
+     "fix": "Say the training targets are normalized to [-1, 1] and clipped, or cite the head's output activation if it has one."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:48: Seven curves are drawn with no labels saying which is the gripper or which joint is which, and the only scale mark is at ±1, so the 'motion ribbon' reads as an unlabeled tangle and the seven-numbers-per-step idea is lost.",
+     "fix": "Label the gripper trace (step-like between ±1) and one arm joint by name, and label the scale."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:50: The ribbon shows twelve curves crossing. A viewer cannot count twelve separate moves or see the gripper, though the chapter's point is twelve moves in one pass.",
+     "fix": "Draw twelve discrete markers in order along the time axis, with a separate on/off strip for the gripper."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:09: About a dozen grey points are never named or cited, and only π0.5 and CogVLA are labelled. The narration then calls TurboVLA 'the smallest of the listed policies' (0:20) and says its memory is the lowest in Table 1 (0:28), but the cited row is only TurboVLA's own.",
+     "fix": "Name each compared policy or drop the unnamed points, and cite the row for every policy the smallest or lowest claim compares against."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:21: Most bubbles are unnamed. The largest one, near 200 ms and 76%, is never identified, and the TurboVLA label sits under a large unnamed bubble from 0:29 on, so 'stays smallest' can only be checked against the three named policies.",
+     "fix": "Name every plotted policy or remove the unnamed ones, and move the TurboVLA label clear of the bubbles."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:20: 'Smallest of the listed policies' (line 2) and 'lowest in Table 1' (line 3) are comparisons across all rows, but the quotes show only the TurboVLA row and the π0.5 row. Most dots are unlabelled on screen, so a viewer cannot check the claim.",
+     "fix": "Quote the other rows or label those dots, or narrow the claim to the two policies shown."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:59: The closing 0:59 to 1:21 section is word labels around a circle that repeat the narration, so it does not show what the recipe does.",
+     "fix": "Show the recipe working, for example a padded chunk with the masked steps greyed out and the loss counting only the real steps."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:46: The TurboVLA count-up reads 11.2 ms at 0:46 while the voice is saying 'thirty one point two', so the headline figure reaches 31.2 ms only after those words. The π0.5 counter at 0:22 and the 'x 1' counter in ch2 at 0:45 (narrated as 'six') do the same.",
+     "fix": "Start the count before the line, or show the final value at once and let only the bar move."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:56: The π0.5 figures on stage (3.4B parameters, 7.7 GiB) are never narrated and have no cited source in this chapter. The 96.9% π0.5 average on the ch4 scatter (0:13) is also uncited.",
+     "fix": "Cite the π0.5 row of Table 1 for 3.4B, 7.7 GiB and 96.9% in the chapter that shows them, or narrate them."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:28: 'Seven new ticks arrive' implies a control rate of about 30 ticks a second, but no cited source states a tick rate.",
+     "fix": "State the rate and its source, or drop the count."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:28: '7 new ticks arrive' implies an observation rate of about 30 Hz, which no source gives.",
+     "fix": "State the control rate on screen or drop the tick count."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:53: 'Base setup' appears on screen and in narration but is never defined; the source says it means the DINOv3 ViT-B configuration.",
+     "fix": "Say 'the smaller DINOv3 ViT-B configuration' at first use."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:14: The 'state' label crowds the 'action decoder' label under the decoder box while the decoder memory forms.",
+     "fix": "Move the 'state' label clear of the decoder label."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:46: The TurboVLA counter reads 11.2 ms at 0:46 and 28.6 ms at 0:47 while the narrator says 31.2 ms.",
+     "fix": "Hold 31.2 ms once the narrator says it, as with π0.5."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:17: The π0.5 figure of 238.8 ms is set beside TurboVLA's 31.2 ms, which excludes input preparation and transfer. The evidence does not show that the π0.5 figure uses the same scope.",
+     "fix": "Quote the paper's π0.5 latency protocol, or say that the two measurements may not cover the same steps."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:53: The 96.3% concatenation baseline has no quote in the sources; only the 96.8% and 97.2% figures are quoted.",
+     "fix": "Quote the paper's 96.3 figure, or the sentence that gives the baseline, alongside the others."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:56: The bars start at 95%, so a 1.3-point gap (96.3 to 97.6) looks like the bar has doubled. The 'axis starts at 95%' note does not offset that visual effect.",
+     "fix": "Use a zero-based axis, or keep the break and label each gap in points ('+1.3')."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:56: The bar axis starts at 95%, so the 1.3-point gap between 96.3% and 97.6% shows as bars about twice the height apart, which overstates it.",
+     "fix": "Start the axis at zero, or print the differences beside the bars."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:56: The 96.3% 'concatenation' bar is narrated and drawn, but no quoted source gives 96.3. The bar is labelled 'glued together' on screen while the narration says 'concatenation'.",
+     "fix": "Cite the row that gives 96.3 and use the paper's term on screen."
+    }
+   ],
+   "bestMoment": "Chapter 1 at 0:31. As the narration says 'Turbo V L A removes that central detour', the giant language-model block cracks and falls away, and the decoder takes its place on the same track. It shows the book's thesis as a picture, in the same frame the voice makes the claim.",
+   "confidence": "Medium. Visual, sync and sound judgments rest on the frames, the per-second sheets and the measured numbers; I did not hear the audio, so sound rests on the measurements. Accuracy is checked only against the quoted lines: I could not read the paper, so the π0.5 measurement protocol, the completeness of Table 1 and Table 5, and the 96.3% concatenation figure are unverified.",
+   "fingerprint": "3b471a0703db3cca",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.13,
+     "scores": {
+      "accuracy": 6,
+      "depth": 7,
+      "clarity": 6.5,
+      "story": 7,
+      "visual": 7,
+      "sync": 8,
+      "sound": 8,
+      "curiosity": 7.5
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.25,
+     "scores": {
+      "accuracy": 7,
+      "depth": 7,
+      "clarity": 7,
+      "story": 7.5,
+      "visual": 7,
+      "sync": 7.5,
+      "sound": 7.5,
+      "curiosity": 7.5
      },
      "by": "3 graders who had never seen it"
     }
@@ -16745,103 +17673,6 @@
    "evidence": "read"
   },
   {
-   "slug": "kt-amx-path",
-   "scores": {
-    "accuracy": 6,
-    "depth": 7.5,
-    "clarity": 7,
-    "story": 8,
-    "visual": 6.5,
-    "sync": 5.5,
-    "sound": 5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The chapter 4 prefill comparison puts DeepSeek-V3 at 91 tok/s 'before AMX' next to Qwen3 at 347 tok/s 'on a workstation', and the narration reads them as one model's before and after. The chart subtitle itself names two different models. Chart 4 also plots BF16 TFLOPS and Int8 TOPS on one axis, and ch3 says 'four or more tokens' while its on-screen label says 'more than 4'.",
-    "depth": "Chapters 2 and 3 carry real mechanism: 8 tiles of 16 by 64 bytes, 32,768 mul-adds in 16 cycles, 2048 ops per cycle, the L1/L2/L3/DRAM pyramid, 64-byte alignment, Gate+Up fusion into two tasks per layer, and a decode/prefill switch. Chapter 1 is mostly byte arithmetic, and chapter 4 gives the numbers without explaining why the tile path produces them.",
-    "clarity": "Terms are introduced before use: tiles, expert weights, the bit-width menu and the cache floors each get a visual before the narration names them. The narration is dense, though, with long numeric strings like 'thirty two thousand seven hundred sixty eight' and several clauses per sentence, which makes it harder to follow on one listen.",
-    "story": "The arc is clear: menu, then silicon, then feeding the silicon, then the bill. The chapter 1 'biggest number on the invoice' line pays off in chapter 4's 'the bill comes back', each chapter ends on a 'next chapter' hook, and the closing 'heterogeneous bet' line is memorable.",
-    "visual": "Chapter 1 frames 30.25, 37.25 and 44.5 have the timestamp badge sitting on top of the 'one expert weight' header text. Chapter 2 frames 23.25 and 30.25 clip the 'one CPU core' header behind the badge. Chapter 4's charts are small with faint gray labels and large empty areas, and the mixed-unit bars read as a like-for-like comparison. The ch2 '≈4 TOPS' callout sits on the panel border.",
-    "sync": "Stills cannot show motion, so I judged from caption windows. The narration is about 240-300 words per minute (for example, ch1 caption 0 has 33 words in 6.5 s, ch4 caption 6 has 32 words in 8.0 s), which is well above the 110-170 range and cannot fit the authored windows. The cues are placed correctly against the visuals, but the speech would overrun them.",
-    "sound": "Spoken numbers are expanded and 'Deepseek V three' is phonetic, which helps. But the authored pace is around 240-300 wpm, far above the 110-170 target, so narration would be rushed or would overrun its captions. Heavy numeric strings add to the load. I could not hear the audio or check whether music sits under the voice.",
-    "curiosity": "The 'four trillion ops per second per core' and 'eight times the vector unit' lines give a sharp mental model, and 'Tuning at home is next' leaves a pull. The chapter 3 'every weight visits slow memory exactly once' claim makes you want to open the kernel code."
-   },
-   "issues": [
-    {
-     "chapter": 4,
-     "severity": "critical",
-     "problem": "The prefill comparison presents DeepSeek-V3 (91 tok/s before AMX) and Qwen3 (347 tok/s on a workstation) as one before/after pair, which is a false like-for-like comparison. The chart subtitle names both models, and the narration says 'Deepseek V three prefill crawled at ninety one tokens per second. With it: three hundred forty seven'.",
-     "fix": "Show the two numbers as separate, model-labelled comparisons (DeepSeek-V3 before/after only if a DeepSeek-V3 AMX figure exists in the source; otherwise drop the 'before' bar) and rewrite the caption so it names Qwen3 for the 347 figure."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "The kernel bar chart plots BF16 TFLOPS and Int8 TOPS on one axis, so the 35 TOPS bar looks like a direct win over 21 TFLOPS when the units differ.",
-     "fix": "Split the kernel chart into two panels with their own units, or label the bars as different operation types, and state that the 4x claim is against the stock AMX kernel, not the BF16 bar."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The narration runs about 240-300 words per minute (e.g. caption 0 has 33 words in 6.5 s; caption 7 has 32 words in 8.0 s in ch4), far above the 110-170 wpm target, so the speech cannot fit its authored windows.",
-     "fix": "Cut words from each caption to fit 110-170 wpm at its authored duration, or lengthen the captions and shift the later cues to match; split the long sentences into shorter beats."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Caption 6 says one core gives four trillion integer ops per second and that 'multiply by sixty four cores' changes the picture, but the 64-core count is not shown in the source comment and is not on screen.",
-     "fix": "Cite the core count from the source or change the caption to 'multiply by the cores on the chip' with the number checked against the source."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 6 says the kernel switches to tiles when 'each expert [gets] four or more tokens', but the on-screen label says 'more than 4 tokens/expert on average'.",
-     "fix": "Make the narration and label agree on the threshold (four or more, or more than four) and check it against the source."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 0 says each cache floor is 'roughly ten times faster than the one below', a number that is not in the cited source comment or on screen.",
-     "fix": "Source the factor or drop it and say the floors get closer and faster without a number."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Caption 5 says the fallback 'runs on any processor from the past ten years', but the table row says 'any AVX2 CPU (2013+)', which is more than ten years old by 2026.",
-     "fix": "Change the caption to match the table, e.g. 'any processor with AVX2 from 2013 onward'."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The timestamp badge covers the 'one expert weight, one cell per bit' and '--kt-method' header text in the frames at about 30.25, 37.25 and 44.5 s.",
-     "fix": "Move the timestamp badge out of the header area or raise the header block so it does not sit under the badge."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The timestamp badge clips the 'one CPU core · Sapphire Rapids' header in the frames at about 23.25 and 30.25 s.",
-     "fix": "Shift the header right or move the badge so the header text reads in full."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "In the frame at about 43.75 s, the '≈4 TOPS per core' callout sits on the bottom border of the panel.",
-     "fix": "Move the callout inside the panel bounds or reduce its offset."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "Chart labels ('reported', axis captions, 'before AMX') are small gray text on dark, and the opening frame is mostly empty.",
-     "fix": "Enlarge the labels and tighten the chart area so the bars fill more of the frame."
-    }
-   ],
-   "bestMoment": "Chapter 2's 'Count what just happened: thirty two thousand seven hundred sixty eight multiply and add operations, in sixteen processor cycles' with the tile grids and the 32,768 mul-adds callout is the clearest pairing of narration and picture in the book.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 43114,
-   "evidence": "read"
-  },
-  {
    "slug": "kt-expert-shuffle",
    "scores": {
     "accuracy": 6.5,
@@ -16936,182 +17767,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 42762,
-   "evidence": "read"
-  },
-  {
-   "slug": "kt-tuning-home",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 6.5,
-    "clarity": 7,
-    "story": 7.5,
-    "visual": 6.5,
-    "sync": 7,
-    "sound": 5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The core numbers (1400 GB theoretical, 70 GB measured, 40.35 tok/s, 530.38 vs 303.58, 0.5833 to 0.7930) match the cited material. Ch1 shows a 'CPU RAM ~1.2–1.3 TB for 671B' figure that the scene header does not back, and ch4 adds 'after a few hours' of training, which is not sourced.",
-    "depth": "The book gives real mechanisms: the optimizer-state and gradient stack, the FP8-to-BF16 cast, the AMXInt8 online quantization, and the decoded optimize-rule filename. It stays shallow on trade-offs, such as what the CPU-side expert compute costs in latency, and on what rank 8 buys in quality.",
-    "clarity": "Each chapter follows one idea across a few beats, and the decoded-rule and boarding-pass callouts help a newcomer. Terms such as LoRA rank, safetensors, AMX and 'expert module' are used before they are explained.",
-    "story": "The arc runs from the 1400 GB hook (ch1) to the integration (ch2), the weight preparation (ch3) and the closed loop (ch4). The ch1 promise that 'the first three books walk back in' is paid off by the ch4 recap card, and the series-complete card is a satisfying close.",
-    "visual": "The diagrams are uncluttered and carry the ideas, but the closing cards in every chapter show faded remnants of the previous diagram behind them, so the last frame is not clean. Small labels (rule paths, 'generate_op', the decoded-rule fields, the 'DeepSeek-V2-Lite' note) are hard to read at sheet size, and a faded KTransformersExperts node straddles the panel edge at ch2 t=23.5.",
-    "sync": "Diagram builds land on the caption windows, and the closing cards arrive after the last caption. Ch2's launch-command bar names train_lora/qwen3_5moe_lora_sft_kt.yaml, but the YAML shown on screen is deepseek_v3_lora_sft_kt.yaml, so the on-screen config and the command disagree. I could not watch the motion, so this score is an estimate.",
-    "sound": "Counting words against the authored windows gives about 250–290 words per minute across the captions, far above the 110–170 wpm target. Ch1 caption 1 has 31 words in 6.5 s (about 286 wpm), and ch3 caption 3 has 30 words in 6.5 s (about 277 wpm). The narration cannot be spoken at the target pace inside these windows. Spoken forms such as 'fourteen hundred gigabytes' and 'K Transformers' are good, but 'Deepseek' and the stacked numbers are pronunciation risks. No music is indicated.",
-    "curiosity": "Each chapter ends on a hook: how the weights must look before training, what the transplanted engine computes in, and the closing line about a fine-tuning loop that runs where you live. The 'freeze the giant, train the sliver, split the memory' mental model is memorable."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "critical",
-     "problem": "Narration cannot fit its windows at the target pace. Caption 1 has about 31 words in 6.5 s (about 286 wpm), and caption 0 has 25 words in 6.0 s (about 250 wpm).",
-     "fix": "Lengthen the caption windows or cut the narration to about 110–170 wpm (roughly 12–17 words per 6 s), then re-record against the new timings."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The 'CPU RAM ~1.2–1.3 TB for 671B' figure on the layout frames is not in the chapter's cited material.",
-     "fix": "Source the figure to the user guide or cut it."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The closing card at t=56.35 has faded diagram remnants (CPU RAM and weights boxes) showing through behind it, so the last frame is not clean. The '~1400 GB theoretical' label also crowds the t=44.5 timestamp tag.",
-     "fix": "Fully clear the prior diagram before the closing card fades in, and move the label away from the timestamp."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "The launch command on screen names train_lora/qwen3_5moe_lora_sft_kt.yaml, but the YAML shown is deepseek_v3_lora_sft_kt.yaml with model DeepSeek-V3-bf16.",
-     "fix": "Make the displayed config filename and the accelerate launch target the same file, matching the source example."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Narration is too fast for its window. Caption 3 has about 32 words in 7 s (about 274 wpm), and caption 4 has about 30 words in 7 s.",
-     "fix": "Shorten the narration or extend the windows to bring it into the 110–170 wpm range."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "At t=23.5 the faded KTransformersExperts node straddles the loaded-model panel edge and overlaps the YAML card border, which reads as a broken frame.",
-     "fix": "Finish the node's fade-in inside the panel, or hold it until the transition completes."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Narration is too fast for its window. Caption 3 has about 30 words in 6.5 s (about 277 wpm), and caption 0 has about 27 words in 6 s.",
-     "fix": "Trim the narration or extend the windows to reach 110–170 wpm."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The 'nearly double the integer throughput' claim in caption 3 is not in the cited material. The decoded-rule labels and the 'SFT requires BF16' tag are very small, and the tag crowds the cast box at t=9.75.",
-     "fix": "Source the throughput claim or soften it, and enlarge the decoded-rule text and the red tag."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Narration is too fast for its window. Caption 7 has about 37 words in 8.5 s (about 260 wpm), and caption 4 has about 27 words in 6.5 s (about 250 wpm).",
-     "fix": "Split the long closing sentence and extend the windows, or cut the words, to reach 110–170 wpm."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "'After a few hours of adapter training' is not in the cited material. The series-complete card and chart footnotes use very small type that is hard to read at sheet size.",
-     "fix": "Remove the unsourced duration and enlarge the footnote and card text."
-    }
-   ],
-   "bestMoment": "Ch1 t=37.75: the '70 GB measured peak (all cards) vs 1400 GB theoretical — 20× less' callout sits directly under the rig with its ghosted stack, which makes the central contrast land in one frame.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 43162,
-   "evidence": "read"
-  },
-  {
-   "slug": "limix-2-contextual-mechanism",
-   "scores": {
-    "accuracy": 7,
-    "depth": 6.5,
-    "clarity": 6.5,
-    "story": 7.5,
-    "visual": 6.5,
-    "sync": 6.5,
-    "sound": 5.5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "Numbers stay consistent across the sheets (d=256, s=d/4=64, 24 blocks, 32 pipelines, 5000 bins), but ch2's feature-axis frame highlights a column, which reads as sample-axis, and ch3's likelihood equation appears twice. I could not check the paper itself, so the mechanism claims are unverified.",
-    "depth": "The sheets show real mechanism content: masks, a two-axis attention split, task slots, a frozen-weights note, and a 5000-bin regression head. Edge cases and trade-offs are thin, and most frames stay at overview level.",
-    "clarity": "Terms such as 'discriminative feature encoding', SwiGLU, 'ordered-bin probabilities' and 'normalized queries' arrive without a plain-language definition. Several captions are long, clause-heavy sentences that are hard to follow by ear.",
-    "story": "The chapter titles form a running arc ('every cell keeps its place', 'rows teach · columns explain', 'the blank is the question', 'model the mechanism first'). Ch4's 'Our masked cell' pays off the ch1 framing, and the ch1 question about which variable a cell belongs to is answered.",
-    "visual": "Most frames are clean and the grid captions are legible. Problems: the ch3 equation is duplicated, ch2 highlights a column for feature attention, many labels are very small (about 7-9px on a 1920px sheet), inactive legend items are low contrast, and ch4 has a faint ghost box and a near-invisible 'two axes' label.",
-    "sync": "Visual changes land on the caption midpoints and each card follows its chapter's last caption. Motion cannot be seen in still frames, so this is judged from the cue times only.",
-    "sound": "Captions authored at 5.5s hold 18-24 words, which works out to roughly 195-260 wpm against the 110-170 target. Identifiers are expanded for the ear in the captions, so the main issue is pace. Actual audio was not heard.",
-    "curiosity": "Hooks such as 'permute columns with their codes, and the identity travels with them' and 'the mask is a question about the joint mechanism' make the reader want the code. Ch4's closing line gives a clear mental model."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace is far above the target: captions 0, 1, 3 and 4 carry 20-26 words in 5.5s (about 220-260 wpm).",
-     "fix": "Lengthen each caption's dur or split the sentences so the narration runs at 110-170 wpm, then re-time the cue starts."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The likelihood formula on the mask-pattern frames (about 39-51s) repeats the same q_θ(x_{i,j} | …) term twice in a row, so the equation reads as a rendering error.",
-     "fix": "Render the formula once, with the intended conditional, and check the source string for a duplicated term."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "At about 21s the feature-axis caption ('moves across a row') is paired with a highlighted column (x1..x6,6), which reads as sample-axis attention and contradicts the caption.",
-     "fix": "Highlight a single row across the feature columns for the feature-axis beat, and keep the column highlight for the sample-axis beat."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 5 says feature reconstruction attaches 'at a shallow layer', but the frame only shows a patch of green cells with no layer cue.",
-     "fix": "Add a small depth marker on the backbone (for example 'shallow layer') at that beat."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "A faint empty dotted box sits beside the classification head around 27s, and the 'two axes' label on the dashed path is nearly invisible at about 45s.",
-     "fix": "Remove the ghost placeholder and raise the contrast of the path label."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Small labels such as 'u_j → E u_j column code' and 'cell-level representation · low-rank identity' are about 7-9px and low contrast, so they are hard to read at sheet scale.",
-     "fix": "Enlarge these labels and raise their contrast on the dark background."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "'discriminative feature encoding' appears in caption 4 with no definition, which hurts clarity for a newcomer.",
-     "fix": "Rephrase as 'feature encoding that adds identity separately' or define the term in the next sentence."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The feature-path labels ('features → task readout', 'SeparateXYFFN · X SwiGLU') are tiny and the orange dashed line runs through the readout label.",
-     "fix": "Move the label off the dashed line and enlarge it, or drop the internal class name in favour of a plain 'feature feed-forward' label."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The closing card reads 'model the mechanism first' while the caption says 'model the dependencies first', and the closing frame is a duplicate of the one before it.",
-     "fix": "Align the card title with the caption wording and drop or vary the duplicate hold frame."
-    }
-   ],
-   "bestMoment": "Chapter 1 at about 45s: the balance column is highlighted with the row-and-column overlay, showing one cell compared within its row and a column statistic, which makes the caption's two-axis idea concrete.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 45031,
    "evidence": "read"
   },
   {
@@ -19595,91 +20250,6 @@
    "evidence": "read"
   },
   {
-   "slug": "repo-to-skill",
-   "scores": {
-    "accuracy": 7,
-    "depth": 7.5,
-    "clarity": 6,
-    "story": 7.5,
-    "visual": 6,
-    "sync": 6.5,
-    "sound": 5.5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The bar values and relative gains check out against the captions: 31.11 to 72.89 is +134.3%, 29.45 to 39.59 is +34.4%, 70.63 to 77.14 is +9.22%, and 1.343 to 1.5313 is +14.0%. Ch2 narration says \"diagnosis\" but the tree shows \"recovery\", and the failed-sample drop from 14 to 5 in ch4 never appears on screen. I could not check any claim against the arXiv paper, only internal consistency.",
-    "depth": "The book gives concrete numbers, a fixed-variable test design, a verification gate with a usability case, a construction record for unresolved gaps, and a stated regression (2 of 20 PaperBench tasks). It does not show how evidence is retained or how the router's beam is scored, so an expert would want more mechanism.",
-    "clarity": "The on-screen equation z → Q → X → G̃ → (G, R) and the symbols Q, X, G̃, R are never defined in narration, so a newcomer cannot follow that frame. Several captions are long and clause-heavy, such as the ch3 caption about the stage/swap/restore lock, which is hard to follow on one listen.",
-    "story": "The question planted in ch1, \"what does the agent know before it starts?\", is answered by the ch4 closing card \"better context at the moment of action\". Each chapter hands off cleanly: the library stays closed in ch3 and the ch4 recap lists the mechanism steps in order. The closing lines are memorable.",
-    "visual": "Ch1 shows the formula printed twice side by side (\"A = (Mθ,H)A = (Mθ,H)\", and again with Ares in the later frames), which looks like a text-rendering bug. Ch3's repo-entry node has a dangling purple connector running into empty space. In ch4 the final \"verified G\" node is nearly invisible, and across ch2 the usability-case and construction-record labels are very small at contact-sheet scale.",
-    "sync": "Caption windows and visual reveals line up in most frames; the ch4 bars appear in step with their numeric captions. Ch2 caption 7 says the failing edge \"travels backward\" to its owner, but the drawn dashed edge points to the recovery node rather than back toward construction. The highlighted route also changes between frames while the caption says a single branch is taken. I judged this from still frames only, so it stays in the mid range.",
-    "sound": "Narration pace cannot be assessed from the audio, but the captions are dense for their windows. Ch1 caption 0 has about 23 words in 5.8 s (roughly 240 wpm). Ch4 caption 5 has about 30 words in 5.8 s (roughly 310 wpm), and ch4 caption 10 has about 26 words in 6.2 s (roughly 250 wpm). Most captions are above the 110-170 wpm target, and numbers spoken in full (\"one point five three one three\") make it worse.",
-    "curiosity": "Ch2's unresolved-limitation record and ch4's regression warning both leave open questions about retrieval precision. The closing claim that the measured variable is context makes the viewer want to check the code and the benchmark setup."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The equation in the upper-right is printed twice in a row (\"A = (Mθ,H)A = (Mθ,H)\" and \"Ares = (Mθ,H,K)Ares = (Mθ,H,K)\"), which looks like a text-rendering bug on every frame where the formula appears.",
-     "fix": "Render each equation once, as a single text node or a single KaTeX expression, and check the frame at t≈3s and t≈28s."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Narration pace is far above 170 wpm for several captions: caption 5 has about 30 words in 5.8 s, caption 2 about 23 words in 5.8 s, and caption 10 about 26 words in 6.2 s.",
-     "fix": "Split the numeric captions across two beats or extend each window so the recorded narration fits 110-170 wpm, and speak the numbers in shorter groups."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Captions 0-1 pack 19-23 words into 5.8 s windows (roughly 200-240 wpm), so the narration will sound rushed and sit outside the target pace.",
-     "fix": "Shorten the caption text or lengthen the dur so each caption lands in the 110-170 wpm range."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The on-screen equation z → Q → X → G̃ → (G, R) and its symbols are never defined in the narration or on screen, so a newcomer cannot follow what Q, X, G̃, R stand for.",
-     "fix": "Add a short caption or a label that defines each stage symbol the first time it appears."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Caption 5 says the entry skill routes to setup, evaluation, diagnosis, or repair, but the tree shows setup, evaluation, and recovery; diagnosis is never drawn.",
-     "fix": "Change the caption to say \"recovery\" or add a diagnosis node to the tree."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Caption 7 says the failing edge \"travels backward\", but the drawn dashed edge goes to the recovery node instead of back to the construction stage.",
-     "fix": "Draw the backward path from the failing edge to the construct stage, or reword the caption to match what is drawn."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "At t≈40s a purple connector from the repo-entry node runs into empty space and ends with no target, which reads as a broken edge.",
-     "fix": "End the connector on a node or fade it out before it leaves the diagram."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "In the closing mechanism frame the 'verified G' node and its connector are very low contrast, so the final step of the chain is nearly invisible.",
-     "fix": "Raise the contrast of the verified G node and its connector, or keep the final step fully lit."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "Caption 5 says failed samples fall from fourteen to five, but no frame shows the failed-sample count; the only visible number is the aggregate score.",
-     "fix": "Add a small failed-samples counter next to the compiler-pass row, or drop that clause from the caption."
-    }
-   ],
-   "bestMoment": "Ch4 around t≈46.7-52.9 s: the aligned bars each carry a +134.3% / +34.4% / +9.22% / +14.0% badge, and the red callout flags the 2-of-20 PaperBench regressions, so the numbers and the warning sit on one frame.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 45146,
-   "evidence": "read"
-  },
-  {
    "slug": "rr-dash",
    "scores": {
     "accuracy": 7.5,
@@ -21461,127 +22031,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 42016,
-   "evidence": "read"
-  },
-  {
-   "slug": "turbovla",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 7.5,
-    "clarity": 6.5,
-    "story": 7.5,
-    "visual": 6.5,
-    "sync": 6.5,
-    "sound": 4.5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "Chapter 1 caption 2 says the LLM route 'takes ninety three point six milliseconds', but the 93.6 ms figure is the illustrated pi-0.5 policy total, not the LLM stage alone. Chapter 2's attention grid is labelled 'attention weights' with no source, so the cell values read as real measurements rather than a schematic. The ablation numbers (95.2, 96.1, 96.5, 97.7) and the chapter 4 benchmark figures match their captions and the paper's reported values.",
-    "depth": "The book gives concrete numbers throughout: 31.2 ms, 0.2B parameters, 0.9 GB, a 12 x 7 action chunk, the four-way fusion ablation, a horizon sweep peaking at H=12, and the language-ablation drop to 70.8 average and 11.6 on goal. Mechanisms are thinner: residual paths and text feed-forward updates are narrated but not shown, and the reason bidirectional attention helps is asserted rather than explained.",
-    "clarity": "Captions are mostly speakable and 'Turbo V L A' is spaced for the ear. Several terms are used without being defined on screen or in narration: denormalization, residual path, feed-forward update, masked behavior-cloning loss. Several captions pack 20 to 26 words of numbers into one beat, which hurts a newcomer's ability to follow.",
-    "story": "The arc runs from the LLM bottleneck (ch1) through fusion (ch2) and the twelve-query decoder (ch3) to the benchmark (ch4). The chapter 4 caveat that removing language drops the goal suite to 11.6 pays off the 'not a language-free policy' framing, and the closing 'execution specialist' card lands the scope. The arc is clear, though each chapter ends on a summary card rather than a question that leads into the next.",
-    "visual": "Chapter 2's bowl-token highlight makes the instruction-to-visual arrow easy to read, and the fusion-layer pills light up in sequence. Frames are mostly legible at contact-sheet scale. The main problems are a clipped horizon-sweep panel in chapter 3, the 'working recipe' pill row sitting on top of the scatter plot's lower axis in chapter 4, and ghosted scene content behind the final end card in every chapter, so no last frame is clean.",
-    "sync": "From the caption times, each caption appears on a scene that matches its words, and the chapter 3 sweep and ribbon cues follow the 'peaks at twelve' and 'one pass' lines. The horizon-sweep panel is still entering mid-caption at about 47.9 s, so the chart is partly off-stage when its caption starts. I could not watch the motion, so this stays in the 6.5 to 7.5 range.",
-    "sound": "Caption word counts against authored durations imply narration well above the 110-170 wpm range. Chapter 4 caption 4 has 26 words in 5.9 s (about 265 wpm), chapter 1 caption 2 has 23 words in 5.8 s (about 238 wpm), and chapter 2 caption 6 has 24 words in 6.0 s (about 240 wpm). Many other captions also run above 190 wpm. Identifiers are spelled out for the ear, which is a strength, but the pace is a clear problem. I could not hear the audio, so this is based on the script timings.",
-    "curiosity": "The 'skip the giant model' framing and the 'one pass, twelve moves' idea leave a sharp mental model. The scatter plot gives a reason to look at the code. The chapter 4 close invites a question about what high-level planning would need on top of this policy."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Caption 2 attributes the whole 93.6 ms illustrated pi-0.5 latency to the LLM route ('that route takes ninety three point six milliseconds'), which overstates what the figure measures.",
-     "fix": "Reword to say a pi-0.5-style policy takes 93.6 ms in the paper's illustrated comparison, and keep the LLM-only share out of the claim."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Captions run far above the 110-170 wpm range: caption 4 is about 242 wpm and caption 2 about 238 wpm.",
-     "fix": "Split the long captions into shorter beats or extend their durations so the recorded narration lands at 110-170 wpm."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The final end card at t=48 and t=52 still shows the faded previous diagram behind the 'Vision + language -> action' card, so the last frame is not clean.",
-     "fix": "Fully clear the prior scene before the end card fades in, or hold the card on a plain background."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The attention-weight grid is labelled 'attention weights' with no note that the values are schematic, so it reads as real measured data.",
-     "fix": "Label the grid as an illustrative schematic, or cite the source of the values."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Captions run far above the 110-170 wpm range: caption 6 is about 240 wpm and caption 2 about 200 wpm.",
-     "fix": "Split the ablation caption into two beats and lengthen the durations so narration stays within 110-170 wpm."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The residual-path and text feed-forward ideas narrated in captions 4 and 5 are never shown on screen; the frames only show the attention grid and the fusion pills.",
-     "fix": "Add a brief visual beat for the residual add and the feed-forward step, or drop those claims from the narration."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The final 'Two streams, both changed' card at t=48 and t=52 shows the ablation bars and grid ghosted behind it, so the last frame is not clean.",
-     "fix": "Clear the underlying scene before the card appears."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "At t=47.9 the 'action horizon sweep' panel and the transformer decoder box are clipped at the left edge of the stage ('rmer decoder', 'ual_tokens' cut off), and the caption bar overlaps the pred_actions ribbon.",
-     "fix": "Lay the sweep panel inside the stage bounds and move the caption bar clear of the motion ribbon, or finish the panel's entrance before its caption starts."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The top half of the stage is empty for the first 10 seconds (t=3.4 and t=9.75), with the memory strip sitting alone near the bottom and no colour legend for grey, yellow, and green tokens.",
-     "fix": "Add a small legend for the three token colours and move the memory strip up or fill the empty area with the labelled inputs."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Captions use undefined terms such as 'denormalization' and 'residual' without a visual or spoken definition, and the caption pace is high (caption 3 about 196 wpm).",
-     "fix": "Define denormalization in one plain phrase and slow the caption pace to the 110-170 wpm range."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The final frames at t=54.6 and t=58.65 still show the earlier ribbon, decoder box, and sweep chart ghosted behind the 'One pass. Twelve moves.' card.",
-     "fix": "Clear the previous scene before the final card appears."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The 'working recipe' pill row at t=42 sits over the plot's lower-left area, covering the 80-85 y-axis region and the gridlines.",
-     "fix": "Move the recipe pills below the plot frame or into the right-hand panel column."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "At t=9.9 the plot axes and tick labels are missing, and the OpenVLA label sits detached at the bottom right, away from its point.",
-     "fix": "Hold the axes fully drawn before the points animate in, and keep each label next to its point."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Captions run far above the 110-170 wpm range: caption 4 has about 26 words in 5.9 s (about 265 wpm) and caption 5 about 244 wpm.",
-     "fix": "Split the benchmark caption into per-suite beats and extend durations so narration lands at 110-170 wpm."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The final 'An execution specialist' card at t=48.8 and t=52.95 has the scatter plot and LIBERO panels ghosted behind it.",
-     "fix": "Clear the underlying plot before the end card fades in."
-    }
-   ],
-   "bestMoment": "Chapter 2 around t=16 s: the bowls token highlights its patch column while the instruction-to-visual arrow lands on it, so the two-way attention idea reads at a glance.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 43431,
    "evidence": "read"
   },
   {

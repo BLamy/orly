@@ -1,337 +1,626 @@
-// The Loop Closes — train, load the adapter, talk to your own model.
-//
-// Backed by: doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md (Core
-// Feature 2: "llamafactory-cli chat examples/inference/qwen3_lora_sft.yaml"
-// with adapter_name_or_path: saves/Kllama_deepseekV3 and infer_backend:
-// ktransformers; measured: 671B step_time 203 s → 40.35 token/s, V2-Lite 36 s
-// → 227.6 token/s; backend table: KT 530.38 token/s vs HuggingFace 303.58 on
-// 14B; AfriMed-QA multiple choice V3 0.5833 → 0.7930 after KT-LoRA) and Core
-// Feature 3 (API_PORT=8000 llamafactory-cli api …).
-//
-// ONE machine: the loop itself, drawn as a circle — dataset → training rig →
-// adapter file → chat/api → back to data. Each quadrant activates in turn;
-// measured numbers and the before/after benchmark bars land as receipts; the
-// series recap closes the ring.
+// Tuning at Home, chapter 4: one ring with four stations (data, training rig, adapter, chat). A dot runs round it; the
+// ring steps aside while each station and its measured numbers are shown, then the loop turns again and closes.
+import type { ReactNode } from 'react';
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { ChannelRef, SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  ADAPTER_LIT,
+  BGHEX,
+  CARD,
+  CARD_LIT,
+  CPU,
+  CPU_LIT,
+  Card,
+  CastDefs,
+  CpuBar,
+  EXPERT,
+  Glow,
+  ICE,
+  INK,
+  Label,
+  Padlock,
+  SOFT,
+  Sliver,
+  StageLight,
+  TROUBLE,
+  WEIGHT_LIT,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  stag,
+  vis,
+} from './cast';
+import recording from './chapter-4.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const UID = 'kt-tuning-home-4';
+const PI = Math.PI;
 
-// ---------------------------------------------------------------------------
-// Layout — the ring and its four stations.
-// ---------------------------------------------------------------------------
-
-const RING = { cx: 400, cy: 330, r: 230 } as const;
-const angleOf = (k: number): number => -Math.PI / 2 + (k * Math.PI) / 2; // top, right, bottom, left
-const stationPos = (k: number): { x: number; y: number } => ({
-  x: RING.cx + Math.cos(angleOf(k)) * RING.r,
-  y: RING.cy + Math.sin(angleOf(k)) * RING.r,
+interface Ring {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  sc: number;
+}
+const BIG: Ring = { cx: 640, cy: 300, rx: 300, ry: 200, sc: 1 };
+const SMALL: Ring = { cx: 220, cy: 320, rx: 140, ry: 125, sc: 0.62 };
+const lerpRing = (a: Ring, b: Ring, t: number): Ring => ({
+  cx: lerp(a.cx, b.cx, t),
+  cy: lerp(a.cy, b.cy, t),
+  rx: lerp(a.rx, b.rx, t),
+  ry: lerp(a.ry, b.ry, t),
+  sc: lerp(a.sc, b.sc, t),
 });
-const STATIONS = [
-  { label: 'your data', sub: 'dataset: identity / yours', color: colors.SECONDARY },
-  { label: 'the training rig', sub: 'accelerate launch · use_kt', color: colors.ACCENT },
-  { label: 'the adapter', sub: 'saves/Kllama_deepseekV3', color: colors.WARM },
-  { label: 'chat · api', sub: 'infer_backend: ktransformers', color: colors.POSITIVE },
-] as const;
+const at = (r: Ring, a: number) => ({ x: r.cx + r.rx * Math.cos(a), y: r.cy + r.ry * Math.sin(a) });
+// stations: data top, rig right, adapter bottom, chat left
+const ANG = [-PI / 2, 0, PI / 2, PI];
+const NAMES = ['data', 'training rig', 'adapter', 'chat'];
 
-// benchmark bars (measured, from the user guide)
-const SPEED = [
-  { key: 'HuggingFace · 14B', val: 303.58, color: colors.MUTED },
-  { key: 'Unsloth · 14B', val: 455.37, color: colors.SECONDARY },
-  { key: 'KTransformers · 14B', val: 530.38, color: colors.POSITIVE },
-] as const;
-const BENCH = { x: 790, y: 170, w: 320 } as const;
-
-// Camera centers are chosen so the whole ring plus the bench column (x 20..1150,
-// y 50..592) stays inside the frame and nothing sits under the caption pill (y > 630).
-const CAM_RING: CameraState = { x: 606, y: 350, k: 1.05 };
-const CAM_BENCH: CameraState = { x: 606, y: 350, k: 1.1 };
-const CAM_WIDE: CameraState = { x: 606, y: 350, k: 1.05 };
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  ringU: ChannelRef<number>;
-  st: ChannelRef<number>[]; // station activations
-  arcU: ChannelRef<number>; // traveling pulse around the ring
-  stepU: ChannelRef<number>; // the 203s/40.35 t/s chip
-  speedU: ChannelRef<number>; // the backend bars
-  qualU: ChannelRef<number>; // the accuracy jump chip
-  loopU: ChannelRef<number>; // second lap (the loop keeps going)
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const ringU = tl.channel('ringU', 0);
-  const st = STATIONS.map((_, i) => tl.channel(`st${i}`, 0));
-  const arcU = tl.channel('arcU', 0);
-  const stepU = tl.channel('stepU', 0);
-  const speedU = tl.channel('speedU', 0);
-  const qualU = tl.channel('qualU', 0);
-  const loopU = tl.channel('loopU', 0);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
+  const ch = (name: string, at0: number, dur: number, e = ease.enter, to = 1) => {
+    const c = tl.channel(name, 0);
+    tl.tween(c, to, { at: at0, dur, ease: e });
+    return c;
+  };
+  const ring = tl.channel<Ring>('ring', BIG);
+  const dot = tl.channel('dot', -PI / 2);
+  const go = (to: number, t0: number, t1: number) => tl.tween(dot, to, { at: t0, dur: Math.max(0.2, t1 - t0), ease: ease.move });
 
-  // — Beat 1 · the ring —
-  tl.caption({
-    at: 0.5,
-    dur: 5.5,
-    text: 'Everything in this book bends into one circle: data goes in, an adapter comes out, and the adapter answers questions that produce better data.',
-  });
-  tl.tween(ringU, 1, { at: 0.7, dur: 1.8, ease: ease.draw });
-  tl.tween(cam, CAM_RING, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.tween(st[0], 1, { at: 2.2, dur: 0.8, ease: ease.enter });
-  tl.hold(6.0, 0.5);
+  // L0: the circle and one lap
+  const draw = ch('draw', 0.1, voice.after(0, 'circle') - 0.1, ease.draw);
+  const st = [
+    ch('st0', voice.on(0, 'data') - 0.15, 0.5, ease.pop),
+    ch('st1', voice.on(0, 'goes') + 0.2, 0.5, ease.pop),
+    ch('st2', voice.on(0, 'adapter') - 0.15, 0.5, ease.pop),
+    ch('st3', voice.on(0, 'answers') - 0.15, 0.5, ease.pop),
+  ];
+  const dotIn = ch('dotIn', voice.on(0, 'data') - 0.1, 0.4);
+  go(0, voice.on(0, 'goes'), voice.on(0, 'adapter') - 0.2);
+  go(PI / 2, voice.on(0, 'adapter') - 0.2, voice.on(0, 'comes'));
+  go(PI, voice.on(0, 'answers') - 0.4, voice.on(0, 'questions'));
+  go((3 * PI) / 2, voice.on(0, 'produce'), voice.after(0, 'better data'));
+  const better = ch('better', voice.on(0, 'better') - 0.1, 0.8, ease.linear);
 
-  // — Beat 2 · training —
-  tl.caption({
-    at: 6.5,
-    dur: 6.5,
-    text: 'Station one you have seen: the launch command from chapter two grinds through your dataset on the split rig. For the full six hundred seventy one billion, a step takes about two hundred three seconds.',
-  });
-  tl.tween(st[1], 1, { at: 6.9, dur: 0.8, ease: ease.enter });
-  tl.tween(arcU, 0.25, { at: 7.2, dur: 1.4, ease: ease.linear });
-  tl.tween(stepU, 1, { at: 9.4, dur: 0.7, ease: ease.pop });
-  tl.hold(13.0, 0.5);
+  // L1: station one, the rig
+  tl.tween(ring, SMALL, { at: voice.at(1), dur: 1.2, ease: ease.move });
+  go(2 * PI, voice.at(1), voice.at(1) + 0.9);
+  const rig = ch('rig', voice.on(1, 'Station one') + 0.2, 0.9, ease.move);
+  const cmd = ch('cmd', voice.on(1, 'launch command') - 0.1, 1.0, ease.linear);
+  const grind = ch('grind', voice.on(1, 'grinds') - 0.1, voice.after(1, 'rig') - voice.on(1, 'grinds') + 0.3, ease.linear);
+  const dial = ch('dial', voice.on(1, 'full six') - 0.1, 0.6, ease.move);
+  const sweep = ch('sweep', voice.on(1, 'two hundred') - 0.1, 1.2, ease.move);
 
-  // — Beat 3 · the artifact —
-  tl.caption({
-    at: 13.5,
-    dur: 6.0,
-    text: 'What falls out is small and portable: a safetensors adapter in your saves folder — the sliver you trained, separable from the frozen giant it steers.',
-  });
-  tl.tween(st[2], 1, { at: 13.9, dur: 0.8, ease: ease.enter });
-  tl.tween(arcU, 0.5, { at: 14.2, dur: 1.4, ease: ease.linear });
-  tl.hold(19.5, 0.5);
+  // L2: the adapter falls out
+  const out1 = ch('out1', voice.at(2), 0.5);
+  go(2 * PI + PI / 2, voice.at(2), voice.at(2) + 0.9);
+  const giant = ch('giant', voice.on(2, 'small') - 0.1, 0.8, ease.move);
+  const note = ch('note', voice.on(2, 'portable') - 0.1, 0.6);
+  const file = ch('file', voice.on(2, 'safetensors') - 0.3, 1.1, ease.move);
+  const saves = ch('saves', voice.on(2, 'saves') - 0.1, 0.5);
+  const sliverP = ch('sliverP', voice.on(2, 'sliver') - 0.1, 1.0, ease.linear);
+  const frozen = ch('frozen', voice.on(2, 'frozen giant') - 0.1, 0.5);
 
-  // — Beat 4 · loading it back —
-  tl.caption({
-    at: 20.0,
-    dur: 6.5,
-    text: 'Station three closes the circuit: the chat command loads base plus adapter with the same backend, or serves it as an interface any client can call — the door from book one.',
-  });
-  tl.tween(st[3], 1, { at: 20.4, dur: 0.8, ease: ease.enter });
-  tl.tween(arcU, 0.75, { at: 20.7, dur: 1.4, ease: ease.linear });
-  tl.hold(26.5, 0.5);
+  // L3: chat, base plus adapter, the API door
+  const out2 = ch('out2', voice.at(3), 0.6);
+  go(3 * PI, voice.at(3), voice.at(3) + 0.9);
+  const snap = ch('snap', voice.on(3, 'base plus') - 0.2, 0.8, ease.move);
+  const backend = ch('backend', voice.on(3, 'same backend') - 0.1, 0.5);
+  const chat = ch('chat', voice.on(3, 'chat command') - 0.1, 0.6, ease.pop);
+  const api = ch('api', voice.on(3, 'interface') - 0.1, 0.7, ease.move);
+  const anyc = ch('anyc', voice.on(3, 'any client') - 0.1, 0.5);
 
-  // — Beat 5 · the speed receipts —
-  tl.caption({
-    at: 27.0,
-    dur: 6.5,
-    text: 'The measured receipts: on a fourteen billion parameter mixture, this backend fine tunes at five hundred thirty tokens per second — against three hundred for the stock stack.',
-  });
-  tl.tween(cam, CAM_BENCH, { at: 27.2, dur: 1.4, ease: ease.move });
-  tl.tween(speedU, 1, { at: 27.8, dur: 2.2, ease: ease.move });
-  tl.hold(33.5, 0.5);
+  // L4: three bars, tokens per second
+  const out3 = ch('out3', voice.at(4), 0.6);
+  const head4 = ch('head4', voice.on(4, 'Deepseek') - 0.1, 0.5);
+  const kt = ch('kt', voice.on(4, 'fine tunes') - 0.1, voice.after(4, 'thirty') - voice.on(4, 'fine tunes'), ease.move);
+  const ktVal = ch('ktVal', voice.on(4, 'five hundred') - 0.1, 0.4);
+  const v2p = ch('v2p', voice.on(4, 'sixteen') - 0.1, 0.5);
+  const hUp = ch('hUp', voice.on(4, 'fine tunes') - 0.3, 0.9, ease.move);
+  const tps = ch('tps', voice.on(4, 'five hundred') - 0.1, 0.5);
+  const stock = ch('stock', voice.on(4, 'three hundred') - 0.1, 1.1, ease.move);
+  const uns = ch('uns', voice.on(4, 'stock') - 0.1, 1.0, ease.move);
 
-  // — Beat 6 · the quality receipts —
-  tl.caption({
-    at: 34.0,
-    dur: 6.5,
-    text: 'And it is not motion for its own sake. On a medical benchmark, the six hundred seventy one billion base scored fifty eight percent; after a few hours of adapter training, seventy nine.',
-  });
-  tl.tween(qualU, 1, { at: 34.8, dur: 1.2, ease: ease.move });
-  tl.hold(40.5, 0.5);
+  // L5: the medical benchmark
+  const drop4 = ch('drop4', voice.on(5, 'medical') - 0.2, 0.7, ease.move);
+  const head5 = ch('head5', voice.on(5, 'medical') - 0.1, 0.6);
+  const baseB = ch('baseB', voice.on(5, 'six hundred') - 0.1, voice.after(5, 'percent') - voice.on(5, 'six hundred'), ease.move);
+  const tuneB = ch('tuneB', voice.on(5, 'after') - 0.1, voice.after(5, 'seventy nine') - voice.on(5, 'after') + 0.1, ease.move);
 
-  // — Beat 7 · the loop spins —
-  tl.caption({
-    at: 41.0,
-    dur: 6.0,
-    text: 'Then the wheel keeps turning: chat with the tuned model, collect where it still stumbles, fold that back into the dataset, and train again. Local inference funds local learning.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 41.2, dur: 1.4, ease: ease.move });
-  tl.tween(loopU, 1, { at: 41.8, dur: 3.0, ease: ease.linear });
-  tl.tween(arcU, 1, { at: 41.8, dur: 3.0, ease: ease.linear });
-  tl.hold(47.0, 0.5);
+  // L6: the wheel turns again
+  const out5 = ch('out5', voice.at(6), 0.6);
+  tl.tween(ring, BIG, { at: voice.at(6), dur: 1.3, ease: ease.move });
+  const stumble = ch('stumble', voice.on(6, 'collect') - 0.1, voice.after(6, 'stumbles') - voice.on(6, 'collect') + 0.4, ease.linear);
+  const fold = ch('fold', voice.on(6, 'fold') - 0.1, voice.after(6, 'dataset') - voice.on(6, 'fold') + 0.2, ease.move);
+  go(3 * PI, voice.at(6), voice.on(6, 'chat'));
+  go(3.5 * PI, voice.on(6, 'fold') - 0.1, voice.after(6, 'dataset') + 0.1);
+  const again = ch('again', voice.on(6, 'train again') - 0.1, 2.6, ease.linear);
+  go(5.5 * PI, voice.on(6, 'train again') - 0.1, voice.on(6, 'train again') + 2.5);
+  const funds = ch('funds', voice.on(6, 'Local') - 0.1, 1.6, ease.linear);
 
-  // — Beat 8 · series recap —
-  tl.caption({
-    at: 47.5,
-    dur: 8.5,
-    text: 'And that is the whole series: a model split across two memories, experts shuffled to where they earn their keep, precision chosen like a budget, and now a fine tuning loop that runs where you live.',
-  });
-  tl.tween(closeU, 1, { at: 48.3, dur: 1.4, ease: ease.move });
-  tl.hold(56.0, 1.6);
+  // L7: the whole series around the ring
+  go(6.5 * PI, voice.at(7), voice.end(7) - 0.4);
+  const t1 = ch('t1', voice.on(7, 'two memories') - 0.1, 0.5, ease.pop);
+  const t2 = ch('t2', voice.on(7, 'experts') - 0.1, 0.5, ease.pop);
+  const t3 = ch('t3', voice.on(7, 'precision') - 0.1, 0.5, ease.pop);
+  const loop = ch('loop', voice.on(7, 'fine tuning loop') - 0.1, 1.0, ease.move);
+  const tagsOut = ch('tagsOut', voice.after(7, 'live') - 0.1, 0.8);
 
-  return { tl, cam, ringU, st, arcU, stepU, speedU, qualU, loopU, closeU };
+  return {
+    tl, ktVal, v2p, hUp, tps, life, ring, dot, draw, st, dotIn, better, rig, cmd, grind, dial, sweep, out1, giant, note, file, saves, sliverP, frozen,
+    out2, snap, backend, chat, api, anyc, out3, head4, kt, stock, uns, drop4, head5, baseB, tuneB, out5, stumble, fold, again,
+    funds, t1, t2, t3, loop, tagsOut,
+  };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
-
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const ringU = s.get(scene.ringU);
-  const st = scene.st.map((c) => s.get(c));
-  const arcU = s.get(scene.arcU);
-  const stepU = s.get(scene.stepU);
-  const speedU = s.get(scene.speedU);
-  const qualU = s.get(scene.qualU);
-  const loopU = s.get(scene.loopU);
-  const closeU = s.get(scene.closeU);
-
-  // the close fades the whole ring out so the recap panel stands alone
-  const dimAll = 1 - closeU;
-  // during the receipts the ring steps back: the training rig stays bright beside
-  // the bench, the other stations dim but stay on the ring until the loop beat
-  const recede = speedU * (1 - loopU);
-  // the station the narration is naming: the latest one that has entered
-  let lit = -1;
-  st.forEach((v, k) => {
-    if (v > 0.5) lit = k;
-  });
-  const focus = recede > 0.5 ? 1 : lit;
-  // the traveling pulse
-  const pulseA = angleOf(0) + arcU * Math.PI * 2;
-  const px = RING.cx + Math.cos(pulseA) * RING.r;
-  const py = RING.cy + Math.sin(pulseA) * RING.r;
-  const circumference = 2 * Math.PI * RING.r;
-
+function DataIcon({ x, y, s, glow = 0, grow = 0 }: { x: number; y: number; s: number; glow?: number; grow?: number }) {
+  const k = s * (1 + 0.15 * grow);
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={dimAll}>
-          {/* the ring */}
-          <circle
-            cx={RING.cx}
-            cy={RING.cy}
-            r={RING.r}
-            fill="none"
-            stroke={colors.GRID}
-            strokeWidth={2.2}
-            strokeDasharray={`${circumference * ringU} ${circumference}`}
-            transform={`rotate(-90 ${RING.cx} ${RING.cy})`}
-            opacity={0.85}
-          />
-          {/* second-lap glow */}
-          <circle cx={RING.cx} cy={RING.cy} r={RING.r} fill="none" stroke={colors.POSITIVE} strokeWidth={2.2} opacity={loopU * 0.5} />
-
-          {/* the pulse — under the cards so it never covers their text */}
-          {arcU > 0 && recede < 0.5 && <circle cx={px} cy={py} r={8} fill={colors.WARM} opacity={0.95} />}
-
-          {/* stations */}
-          {STATIONS.map((stn, k) => {
-            const p = stationPos(k);
-            const u = st[k] * (k === 1 ? 1 : 1 - recede * 0.75);
-            if (u <= 0.01) return null;
-            const isLit = k === focus;
-            return (
-              <g key={stn.label} opacity={u}>
-                <rect
-                  x={p.x - 124}
-                  y={p.y - 32}
-                  width={248}
-                  height={64}
-                  rx={11}
-                  fill={isLit ? colors.BG : colors.PANEL}
-                  stroke={stn.color}
-                  strokeWidth={isLit ? 3 : 1.5}
-                />
-                <text x={p.x} y={p.y - 4} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                  {stn.label}
-                </text>
-                <text x={p.x} y={p.y + 16} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily="ui-monospace, monospace">
-                  {stn.sub}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* step-time chip */}
-          <g opacity={stepU}>
-            <rect x={RING.cx - 104} y={RING.cy - 30} width={208} height={60} rx={11} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.3} />
-            <text x={RING.cx} y={RING.cy - 6} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-              671B · step_time 203 s
-            </text>
-            <text x={RING.cx} y={RING.cy + 16} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-              → 40.35 token/s (measured)
-            </text>
-          </g>
-
-          {/* speed bars */}
-          <g opacity={speedU}>
-            <text x={BENCH.x} y={BENCH.y - 14} fill={colors.TEXT} fontSize={14}>
-              LoRA fine-tune throughput · token/s
-            </text>
-            {SPEED.map((b, i) => {
-              const w = (b.val / 560) * BENCH.w * speedU;
-              return (
-                <g key={b.key}>
-                  <text x={BENCH.x} y={BENCH.y + 18 + i * 46} fill={colors.MUTED} fontSize={14}>
-                    {b.key}
-                  </text>
-                  <rect x={BENCH.x} y={BENCH.y + 24 + i * 46} width={w} height={15} rx={5} fill={b.color} opacity={0.88} />
-                  <text x={BENCH.x + w + 8} y={BENCH.y + 37 + i * 46} fill={b.color} fontSize={14} fontFamily="ui-monospace, monospace">
-                    {b.val}
-                  </text>
-                </g>
-              );
-            })}
-            <text x={BENCH.x} y={BENCH.y + 160} fill={colors.MUTED} fontSize={12}>
-              671B: HF cannot run · KT 40.35 (measured)
-            </text>
-          </g>
-
-          {/* quality chip */}
-          <g opacity={qualU}>
-            <rect x={BENCH.x} y={BENCH.y + 186} width={BENCH.w} height={70} rx={11} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.3} />
-            <text x={BENCH.x + BENCH.w / 2} y={BENCH.y + 212} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-              AfriMed multiple choice · V3
-            </text>
-            <text x={BENCH.x + BENCH.w / 2} y={BENCH.y + 238} textAnchor="middle" fill={colors.WARM} fontSize={16} fontFamily="ui-monospace, monospace">
-              0.5833 → 0.7930
-            </text>
-          </g>
+    <g transform={`translate(${x},${y}) scale(${k})`}>
+      {[2, 1, 0].map((i) => (
+        <g key={i} transform={`translate(${i * 8 - 8}, ${-i * 8 + 8})`}>
+          <rect x={-30} y={-38} width={60} height={76} rx={6} fill={mix('#1a2638', '#2b3f5c', glow)} stroke={mix('#9fb6d6', '#ffffff', glow)} strokeWidth={2.5} />
+          {i === 0 && [0, 1, 2, 3].map((l) => <rect key={l} x={-20} y={-24 + l * 14} width={l % 2 ? 26 : 40} height={5} rx={2.5} fill={WEIGHT_LIT} opacity={0.8} />)}
         </g>
-
-        {/* close — the series recap */}
-        <g opacity={closeU}>
-          <rect x={260} y={186} width={760} height={288} rx={16} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-          <text x={640} y={232} textAnchor="middle" fill={colors.TEXT} fontSize={20}>
-            the K Transformers series, complete
-          </text>
-          {[
-            ['№1', 'the split', 'hot path on the card,\nexperts beside the CPU', colors.ACCENT],
-            ['№2', 'the shuffle', 'budgets, strategies,\ndeferral, live updates', colors.SECONDARY],
-            ['№3', 'the tiles', 'precision menu +\nAMX arithmetic', colors.WARM],
-            ['№4', 'the loop', 'LoRA at home:\ntrain, load, chat', colors.POSITIVE],
-          ].map(([no, head, sub, c], i) => (
-            <g key={String(head)}>
-              <rect x={282 + i * 182} y={262} width={170} height={124} rx={10} fill={colors.BG} stroke={c} strokeWidth={1.4} />
-              <text x={367 + i * 182} y={288} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-                {no}
-              </text>
-              <text x={367 + i * 182} y={310} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                {head}
-              </text>
-              {String(sub).split('\n').map((line, k) => (
-                <text key={k} x={367 + i * 182} y={334 + k * 18} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-                  {line}
-                </text>
-              ))}
-            </g>
-          ))}
-          <text x={640} y={432} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily="ui-monospace, monospace">
-            kvcache-ai/ktransformers · kt run · sglang-kt · ktransformers[sft]
-          </text>
-        </g>
-      </Camera>
-    </>
+      ))}
+    </g>
+  );
+}
+function RigIcon({ uid, x, y, s, glow = 0, spin = 0 }: { uid: string; x: number; y: number; s: number; glow?: number; spin?: number }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <Card uid={uid} x={-46} y={-44} w={92} h={50} name="" glow={glow} spin={spin} />
+      <CpuBar uid={uid} x={-56} y={14} w={112} h={28} glow={glow} />
+    </g>
+  );
+}
+function ChatIcon({ x, y, s, glow = 0, typing = 0 }: { x: number; y: number; s: number; glow?: number; typing?: number }) {
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <path d="M-44,-30 h88 a10,10 0 0 1 10,10 v40 a10,10 0 0 1 -10,10 h-56 l-20,18 v-18 h-12 a10,10 0 0 1 -10,-10 v-40 a10,10 0 0 1 10,-10 Z" fill={mix('#1a2638', '#2b3f5c', glow)} stroke={mix('#e6edf6', '#ffffff', glow)} strokeWidth={3} />
+      {[0, 1, 2].map((i) => (
+        <circle key={i} cx={-20 + i * 20} cy={0} r={6} fill="#e6edf6" opacity={0.4 + 0.6 * bump(clamp01(typing * 3 - i * 0.5) % 1)} />
+      ))}
+    </g>
   );
 }
 
+export function Render({ s }: { s: SceneState }) {
+  const v = (c: ChannelRef<number>) => s.get(c);
+  const life = v(scene.life);
+  const ring = s.get(scene.ring);
+  const dotA = v(scene.dot);
+  const drawP = v(scene.draw);
+  const st = scene.st.map((c) => v(c));
+  const dotIn = v(scene.dotIn);
+  const better = v(scene.better);
+  const rig = v(scene.rig);
+  const cmd = v(scene.cmd);
+  const grind = v(scene.grind);
+  const dial = v(scene.dial);
+  const sweep = v(scene.sweep);
+  const out1 = v(scene.out1);
+  const giant = v(scene.giant);
+  const note = v(scene.note);
+  const file = v(scene.file);
+  const saves = v(scene.saves);
+  const sliverP = v(scene.sliverP);
+  const frozen = v(scene.frozen);
+  const out2 = v(scene.out2);
+  const snap = v(scene.snap);
+  const backend = v(scene.backend);
+  const chat = v(scene.chat);
+  const api = v(scene.api);
+  const anyc = v(scene.anyc);
+  const out3 = v(scene.out3);
+  const head4 = v(scene.head4);
+  const kt = v(scene.kt);
+  const stock = v(scene.stock);
+  const uns = v(scene.uns);
+  const drop4 = v(scene.drop4);
+  const head5 = v(scene.head5);
+  const baseB = v(scene.baseB);
+  const tuneB = v(scene.tuneB);
+  const out5 = v(scene.out5);
+  const stumble = v(scene.stumble);
+  const fold = v(scene.fold);
+  const again = v(scene.again);
+  const funds = v(scene.funds);
+  const tt = [v(scene.t1), v(scene.t2), v(scene.t3)];
+  const loop = v(scene.loop);
+  const tagsOut = v(scene.tagsOut);
+
+  const els: ReactNode[] = [];
+  const hud: ReactNode[] = [];
+  const spin = life * 0.3;
+  const small = clamp01((BIG.rx - ring.rx) / (BIG.rx - SMALL.rx));
+
+  // which station is in focus
+  const norm = (a: number) => ((a % (2 * PI)) + 2 * PI) % (2 * PI);
+  const dn = norm(dotA + PI / 2); // 0 at data
+  const near = (i: number) => {
+    const d = Math.abs(((dn - i * (PI / 2) + 3 * PI) % (2 * PI)) - PI);
+    return 1 - smooth(d, 0.05, 0.6);
+  };
+
+  // ── the ring ──
+  const N = 120;
+  const pts: string[] = [];
+  for (let i = 0; i <= N; i++) {
+    const a = -PI / 2 + (i / N) * 2 * PI;
+    const p = at(ring, a);
+    pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+  }
+  const len = Math.PI * (3 * (ring.rx + ring.ry) - Math.sqrt((3 * ring.rx + ring.ry) * (ring.rx + 3 * ring.ry)));
+  const lit = 0.25 + 0.75 * Math.max(loop, bump(funds) * 0.8);
+  const width = 10 * (0.6 + 0.4 * ring.sc);
+  els.push(
+    <g key="ring">
+      <polyline points={pts.join(' ')} fill="none" stroke={mix('#2a3a55', ADAPTER_LIT, 0.35 * lit)} strokeWidth={width + 10} opacity={0.35} strokeDasharray={len} strokeDashoffset={len * (1 - smooth(drawP))} />
+      <polyline points={pts.join(' ')} fill="none" stroke={mix('#4a6286', ADAPTER_LIT, lit * 0.8)} strokeWidth={width} strokeLinecap="round" strokeDasharray={len} strokeDashoffset={len * (1 - smooth(drawP))} />
+    </g>,
+  );
+  // flowing marks along the ring: always moving, clockwise
+  if (drawP > 0.6) {
+    const marks: ReactNode[] = [];
+    for (let i = 0; i < 24; i++) {
+      const a = -PI / 2 + ((i / 24 + life * 0.025) % 1) * 2 * PI;
+      const p = at(ring, a);
+      marks.push(<circle key={i} cx={p.x} cy={p.y} r={2.4 * (0.6 + 0.4 * ring.sc)} fill="#dbe7f6" opacity={0.55 * smooth(drawP, 0.6, 1)} />);
+    }
+    els.push(<g key="marks">{marks}</g>);
+    // direction chevrons between stations
+    [-PI / 4, PI / 4, (3 * PI) / 4, (5 * PI) / 4].forEach((a, i) => {
+      const p = at(ring, a);
+      const tx = -ring.rx * Math.sin(a);
+      const ty = ring.ry * Math.cos(a);
+      const ang = (Math.atan2(ty, tx) * 180) / PI;
+      const c = 9 * (0.6 + 0.4 * ring.sc);
+      els.push(<path key={`chev${i}`} d={`M${-c},${-c} L${c * 0.6},0 L${-c},${c}`} transform={`translate(${p.x},${p.y}) rotate(${ang})`} fill="none" stroke="#dbe7f6" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" opacity={0.8 * smooth(drawP, 0.8, 1)} />);
+    });
+  }
+  // lit trail for the second lap
+  if (again > 0 && again < 1) {
+    const a0 = 3.5 * PI;
+    const a1 = dotA;
+    const tp: string[] = [];
+    for (let i = 0; i <= 60; i++) {
+      const a = lerp(Math.max(a0, a1 - 2 * PI), a1, i / 60);
+      const p = at(ring, a);
+      tp.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+    }
+    els.push(<polyline key="trail" points={tp.join(' ')} fill="none" stroke={ADAPTER_LIT} strokeWidth={width} strokeLinecap="round" opacity={0.9 * (1 - smooth(again, 0.85, 1))} />);
+  }
+
+  // ── stations ──
+  const growData = smooth(fold, 0.7, 1);
+  ANG.forEach((a, i) => {
+    const p = at(ring, a);
+    const sp = smooth(st[i]);
+    if (sp < 0.01) return;
+    const focus = near(i) * (dotIn > 0.5 ? 1 : 0);
+    const s0 = ring.sc * (0.4 + 0.6 * sp);
+    els.push(<Glow key={`sg${i}`} uid={UID} kind={i === 2 ? 'glowLime' : i === 1 ? 'glowGreen' : 'glowWhite'} x={p.x} y={p.y} r={80 * ring.sc} opacity={0.15 + 0.5 * focus} />);
+    els.push(<circle key={`sb${i}`} cx={p.x} cy={p.y} r={58 * ring.sc} fill={BGHEX} stroke={mix('#4a6286', '#ffffff', focus)} strokeWidth={2.5} opacity={sp} />);
+    if (i === 0) els.push(<DataIcon key="i0" x={p.x} y={p.y} s={s0 * 0.75} glow={focus} grow={growData} />);
+    if (i === 1) els.push(<RigIcon key="i1" uid={UID} x={p.x} y={p.y} s={s0 * 0.78} glow={focus} spin={spin} />);
+    if (i === 2) els.push(<Sliver key="i2" uid={UID} x={p.x - 5 * s0} y={p.y - 34 * s0} w={10 * s0} h={68 * s0} glow={0.4 + 0.6 * focus} />);
+    if (i === 3) els.push(<ChatIcon key="i3" x={p.x} y={p.y - 4 * s0} s={s0 * 0.75} glow={focus} typing={life * 0.8} />);
+    // names
+    const lr = ring.sc;
+    const nameSize = lerp(30, 22, small);
+    let lx = p.x;
+    let ly = p.y;
+    let anchor: 'start' | 'middle' | 'end' = 'middle';
+    if (i === 0) {
+      lx = p.x + 72 * lr;
+      ly = p.y + 10;
+      anchor = 'start';
+    } else if (i === 1) {
+      lx = p.x + 70 * lr;
+      ly = p.y + 10;
+      anchor = 'start';
+    } else if (i === 2) {
+      lx = p.x + 72 * lr;
+      ly = p.y + 10;
+      anchor = 'start';
+    } else {
+      lx = lerp(p.x - 72, p.x, small);
+      ly = lerp(p.y + 10, p.y + 72, small);
+      anchor = small > 0.5 ? 'middle' : 'end';
+    }
+    const name = small > 0.5 && i === 1 ? 'rig' : NAMES[i];
+    hud.push(<Label key={`sn${i}`} x={lx} y={ly} text={name} size={nameSize} color={i === 2 ? ADAPTER_LIT : i === 1 ? CARD_LIT : INK} anchor={anchor} weight={700} opacity={sp * (0.75 + 0.25 * focus)} />);
+  });
+
+  // the dot
+  if (dotIn > 0.01) {
+    const p = at(ring, dotA);
+    els.push(
+      <g key="dot" opacity={dotIn}>
+        <Glow uid={UID} kind="glowWhite" x={p.x} y={p.y} r={36 * ring.sc + 8} />
+        <circle cx={p.x} cy={p.y} r={10 * ring.sc + 3} fill="#ffffff" />
+      </g>,
+    );
+  }
+  if (better > 0.01 && better < 1) {
+    hud.push(<Label key="better" x={BIG.cx - 230} y={BIG.cy - 150} text="better data" size={28} color={ADAPTER_LIT} weight={700} opacity={bump(better) * (1 - small)} />);
+  }
+
+  // ── L1: the rig up close ──
+  const o1 = 1 - out1;
+  if (rig > 0.01 && o1 > 0.01) {
+    const rp = smooth(rig);
+    const typed = 'accelerate launch …';
+    const c = typed.slice(0, Math.round(typed.length * cmd));
+    hud.push(
+      <g key="rig" opacity={rp * o1} transform={`translate(${(1 - rp) * 40}, 0)`}>
+        <rect x={500} y={90} width={430} height={54} rx={10} fill="#0b111d" stroke="#3d4d66" strokeWidth={2} opacity={smooth(cmd, 0, 0.1)} />
+        {cmd > 0.01 && <Label x={520} y={126} text={`$ ${c}`} size={24} color={INK} anchor="start" family={mono} weight={700} halo={false} />}
+        <Card uid={UID} x={530} y={200} w={140} h={84} name="" spin={spin} glow={0.3 + 0.4 * bump(grind)} />
+        <Card uid={UID} x={690} y={200} w={140} h={84} name="" spin={spin} glow={0.3 + 0.4 * bump(grind)} />
+        <CpuBar uid={UID} x={520} y={312} w={320} h={70} glow={0.3 + 0.4 * bump(grind)} />
+        <Label x={680} y={420} text="split rig" size={26} color={SOFT} />
+      </g>,
+    );
+    // the dataset flows in
+    if (grind > 0 && grind < 1) {
+      for (let i = 0; i < 6; i++) {
+        const t = (grind * 3 - i * 0.35) % 1;
+        if (t <= 0 || grind * 3 - i * 0.35 < 0) continue;
+        const from = at(ring, -PI / 2);
+        const x = lerp(from.x + 40, 680, t);
+        const y = lerp(from.y, 300, t) - Math.sin(PI * t) * 90;
+        hud.push(<rect key={`sheet${i}`} x={x - 10} y={y - 13} width={20} height={26} rx={3} fill="#dbe7f6" opacity={o1 * bump(t)} />);
+      }
+    }
+    // step clocks, both to one scale: a full turn is 240 s
+    if (dial > 0.01) {
+      const dp = smooth(dial);
+      const big = { x: 1010, y: 290, r: 128 };
+      const sm = { x: 1172, y: 452, r: 40 };
+      const arc = (cx: number, cy: number, r: number, f: number) => {
+        const a1 = -PI / 2 + 2 * PI * Math.min(f, 0.9999);
+        const large = f > 0.5 ? 1 : 0;
+        return `M${cx},${cy - r} A${r},${r} 0 ${large} 1 ${cx + r * Math.cos(a1)},${cy + r * Math.sin(a1)}`;
+      };
+      const sv = smooth(sweep);
+      const ticks: ReactNode[] = [];
+      for (let i = 0; i < 8; i++) {
+        const a = -PI / 2 + (i / 8) * 2 * PI;
+        ticks.push(<line key={i} x1={big.x + (big.r - 10) * Math.cos(a)} y1={big.y + (big.r - 10) * Math.sin(a)} x2={big.x + (big.r + 4) * Math.cos(a)} y2={big.y + (big.r + 4) * Math.sin(a)} stroke={SOFT} strokeWidth={2} opacity={0.6} />);
+      }
+      const hand = -PI / 2 + 2 * PI * (203 / 240) * sv;
+      hud.push(
+        <g key="dial" opacity={dp * o1}>
+          <circle cx={big.x} cy={big.y} r={big.r} fill="#0d1422" stroke="#33445f" strokeWidth={14} />
+          {sv > 0.001 && <path d={arc(big.x, big.y, big.r, (203 / 240) * sv)} fill="none" stroke={EXPERT} strokeWidth={14} strokeLinecap="round" />}
+          {ticks}
+          <line x1={big.x} y1={big.y} x2={big.x + (big.r - 26) * Math.cos(hand)} y2={big.y + (big.r - 26) * Math.sin(hand)} stroke="#ffffff" strokeWidth={3} strokeLinecap="round" opacity={0.5} />
+          <Label x={big.x} y={big.y + 22} text={`${Math.round(203 * sv)} s`} size={64} color={INK} weight={800} opacity={smooth(sweep, 0, 0.2)} />
+          <Label x={big.x} y={big.y + big.r + 44} text="one step, 671B" size={26} color={SOFT} />
+          <circle cx={sm.x} cy={sm.y} r={sm.r} fill="#0d1422" stroke="#33445f" strokeWidth={8} opacity={smooth(sweep, 0.5, 1)} />
+          {sv > 0.5 && <path d={arc(sm.x, sm.y, sm.r, (36 / 240) * smooth(sweep, 0.5, 1))} fill="none" stroke={CARD_LIT} strokeWidth={8} strokeLinecap="round" />}
+          <Label x={sm.x} y={sm.y + sm.r + 32} text="V2-Lite: 36 s" size={22} color={CARD_LIT} opacity={smooth(sweep, 0.6, 1)} />
+        </g>,
+      );
+    }
+  }
+  // the 203 s rides along with the rig station until line 2 is over
+  if (sweep > 0.5 && out2 < 1) {
+    const p = at(ring, 0);
+    hud.push(<Label key="203tag" x={p.x + 18} y={p.y + 46} text="203 s a step" size={22} color={EXPERT} anchor="start" weight={700} opacity={smooth(out1, 0.75, 1) * (1 - out2)} />);
+  }
+
+  // ── L2–L3: the adapter and the frozen giant ──
+  const o3 = 1 - out3;
+  const gp = smooth(giant);
+  const snapP = smooth(snap);
+  const G0 = { x: 830, y: 160, w: 330, h: 320 };
+  const G1 = { x: 540, y: 190, w: 230, h: 224 };
+  const G = { x: lerp(G0.x, G1.x, snapP), y: lerp(G0.y, G1.y, snapP), w: lerp(G0.w, G1.w, snapP), h: lerp(G0.h, G1.h, snapP) };
+  if (gp > 0.01 && o3 > 0.01) {
+    hud.push(
+      <g key="giant" opacity={gp * o3} transform={`translate(${(1 - gp) * 50}, 0)`}>
+        <Glow uid={UID} kind="glowBlue" x={G.x + G.w / 2} y={G.y + G.h / 2} r={G.w * 0.8} opacity={0.35} />
+        <path d={`M${G.x + G.w},${G.y} l26,-14 v${G.h} l-26,14 Z`} fill={mix(ICE, '#000000', 0.45)} />
+        <path d={`M${G.x},${G.y} l26,-14 h${G.w} l-26,14 Z`} fill={mix(ICE, '#ffffff', 0.3)} />
+        <rect x={G.x} y={G.y} width={G.w} height={G.h} fill={mix('#1f6fb2', ICE, 0.62)} />
+        <rect x={G.x} y={G.y} width={G.w} height={G.h} fill={`url(#${UID}-shadeX)`} />
+        <Padlock x={G.x + G.w / 2} y={G.y + G.h / 2 - 20} s={1.1} color="#0c2338" />
+        <Label x={G.x + G.w / 2} y={G.y + G.h / 2 + 46} text="frozen giant" size={30} color="#0c2338" weight={800} opacity={frozen * (1 - snapP)} halo={false} />
+      </g>,
+    );
+  }
+  if (note > 0.01 && out3 < 1) {
+    hud.push(
+      <g key="note" opacity={smooth(note) * (1 - out3)}>
+        <Label x={1200} y={84} text="350 GB → 35 MB" size={36} color={INK} anchor="end" weight={800} />
+        <Label x={1200} y={114} text="GPT-3, LoRA paper" size={22} color={SOFT} anchor="end" />
+      </g>,
+    );
+  }
+  // the folder
+  const fo = smooth(file, 0, 0.4) * (1 - smooth(out2));
+  if (fo > 0.01) {
+    const fx = 520;
+    const fy = 300;
+    hud.push(
+      <g key="folder" opacity={fo}>
+        <path d={`M${fx},${fy} h80 l16,18 h124 v140 h-220 Z`} fill="#2b3a52" stroke="#7d93b6" strokeWidth={2.5} />
+        <rect x={fx} y={fy + 28} width={240} height={130} rx={8} fill="#3a4d6b" stroke="#9fb6d6" strokeWidth={2.5} />
+        <Label x={fx + 120} y={fy + 140} text="saves" size={28} color="#ffffff" weight={700} opacity={saves} halo={false} />
+      </g>,
+    );
+  }
+  // the adapter file: falls out of the rig station into the folder, then snaps onto the giant
+  if (file > 0.01 && o3 > 0.01) {
+    const fp = smooth(file);
+    const from = at(ring, 0);
+    const inFolder = { x: 640, y: 330 };
+    let x = lerp(from.x, inFolder.x, fp);
+    let y = lerp(from.y, inFolder.y, fp) - Math.sin(PI * fp) * 120;
+    let w = 14;
+    let h = lerp(40, 96, fp);
+    let showFile = 1 - snapP;
+    if (snapP > 0) {
+      x = lerp(x, G.x + G.w + 34, snapP);
+      y = lerp(y, G.y + G.h / 2, snapP);
+      h = lerp(h, G.h, snapP);
+      w = lerp(w, 16, snapP);
+    }
+    const pulse = sliverP > 0 && sliverP < 1 ? bump(sliverP) : 0;
+    hud.push(<Sliver key="adapter" uid={UID} x={x - w / 2} y={y - h / 2} w={w} h={h} opacity={o3} glow={0.5 + 0.5 * pulse + 0.4 * bump(snap)} />);
+    hud.push(<Label key="fileL" x={640} y={262} text="adapter.safetensors" size={24} color={ADAPTER_LIT} family={mono} weight={700} opacity={smooth(file, 0.6, 1) * showFile * (1 - out2)} />);
+  }
+  // L3: chat, backend, API
+  if (snap > 0.01 && o3 > 0.01) {
+    hud.push(<Label key="bpa" x={G1.x + G1.w / 2 + 14} y={G1.y + G1.h + 50} text="base + adapter" size={30} color={INK} weight={700} opacity={smooth(snap, 0.5, 1) * o3} />);
+    hud.push(<Label key="ib" x={G1.x + G1.w / 2 + 14} y={G1.y - 40} text="infer_backend: ktransformers" size={22} color={CARD_LIT} family={mono} weight={700} opacity={backend * o3} />);
+  }
+  if (chat > 0.01 && o3 > 0.01) {
+    const cp = clamp01(chat);
+    hud.push(
+      <g key="bubble" opacity={cp * o3}>
+        <ChatIcon x={1040} y={220} s={1.6} glow={0.3} typing={life * 0.9} />
+      </g>,
+    );
+  }
+  if (api > 0.01 && o3 > 0.01) {
+    const ap = smooth(api);
+    const ax = 900;
+    const ay = 330;
+    hud.push(
+      <g key="api" opacity={ap * o3}>
+        <rect x={ax} y={ay} width={280} height={110} rx={16} fill="#121a2a" stroke={CPU_LIT} strokeWidth={3} />
+        <rect x={ax + 26} y={ay + 30} width={50} height={50} rx={8} fill={mix(CPU, '#0b0618', 0.4)} stroke={CPU_LIT} strokeWidth={2.5} />
+        <rect x={ax + 38} y={ay + 18} width={8} height={14} fill={CPU_LIT} />
+        <rect x={ax + 56} y={ay + 18} width={8} height={14} fill={CPU_LIT} />
+        <line x1={ax + 51} y1={ay + 80} x2={ax + 51} y2={ay + 96} stroke={CPU_LIT} strokeWidth={4} />
+        <Label x={ax + 170} y={ay + 68} text="API" size={40} color="#ffffff" weight={800} halo={false} />
+        <Label x={ax + 140} y={ay + 146} text="any client" size={26} color={SOFT} opacity={anyc} />
+      </g>,
+    );
+  }
+
+  // ── L4: tokens per second ──
+  const o5 = 1 - out5;
+  const base4 = 500;
+  if (head4 > 0.01 && o5 > 0.01) {
+    const show4 = 1 - smooth(drop4);
+    const hu = smooth(v(scene.hUp));
+    hud.push(<Label key="h4" x={860} y={lerp(270, 92, hu)} text="DeepSeek-V2-Lite" size={lerp(48, 32, hu)} color={INK} weight={800} opacity={head4 * show4} />);
+    hud.push(<Label key="h4p" x={860} y={lerp(318, 126, hu)} text={hu > 0.5 ? '15.7B · tokens per second' : '15.7B parameters'} size={lerp(30, 24, hu)} color={SOFT} opacity={v(scene.v2p) * show4 * (hu > 0.5 ? v(scene.tps) : 1) * (hu > 0.3 && hu < 0.7 ? 0 : 1)} />);
+    const px = 300 / 530.38;
+    const bars = [
+      { x: 560, v: 303.58, p: smooth(stock), name: 'stock', col: '#7d8aa0', vc: INK },
+      { x: 780, v: 455.37, p: smooth(uns), name: 'Unsloth', col: '#56657d', vc: SOFT },
+      { x: 1000, v: 530.38, p: smooth(kt), name: 'KTransformers', col: CARD, vc: CARD_LIT },
+    ];
+    bars.forEach((b, i) => {
+      if (b.p < 0.01) return;
+      const h = b.v * px * b.p * show4;
+      hud.push(
+        <g key={`b4${i}`} opacity={show4 > 0.02 ? 1 : 0}>
+          <rect x={b.x} y={base4 - h} width={140} height={h} fill={b.col} />
+          <rect x={b.x} y={base4 - h} width={140} height={h} fill={`url(#${UID}-shadeX)`} />
+          <Label x={b.x + 70} y={base4 - h - 14} text={b.v.toFixed(2)} size={i === 2 ? 44 : 36} color={b.vc} weight={800} opacity={(i === 2 ? v(scene.ktVal) : smooth(b.p, 0.6, 1)) * show4} />
+          <Label x={b.x + 70} y={base4 + 34} text={b.name} size={24} color={i === 2 ? CARD_LIT : SOFT} opacity={show4} />
+        </g>,
+      );
+    });
+    hud.push(<line key="base4" x1={530} y1={base4} x2={1180} y2={base4} stroke={SOFT} strokeWidth={2} opacity={smooth(kt, 0, 0.3) * show4} />);
+  }
+  // ── L5: the medical benchmark ──
+  if (head5 > 0.01 && o5 > 0.01) {
+    hud.push(<Label key="h5" x={860} y={92} text="AfriMed-QA, medical" size={32} color={INK} weight={700} opacity={head5 * o5} />);
+    hud.push(<Label key="h5b" x={860} y={126} text="multiple choice" size={24} color={SOFT} opacity={head5 * o5} />);
+    const px = 360 / 100;
+    const bars = [
+      { x: 620, v: 58.33, p: smooth(baseB), name: '671B base', col: mix('#1f6fb2', ICE, 0.5), vc: ICE },
+      { x: 920, v: 79.3, p: smooth(tuneB), name: 'with adapter', col: ADAPTER_LIT, vc: ADAPTER_LIT },
+    ];
+    bars.forEach((b, i) => {
+      if (b.p < 0.01) return;
+      const h = b.v * px * b.p;
+      hud.push(
+        <g key={`b5${i}`} opacity={o5}>
+          <rect x={b.x} y={base4 - h} width={170} height={h} fill={b.col} />
+          <rect x={b.x} y={base4 - h} width={170} height={h} fill={`url(#${UID}-shadeX)`} />
+          <Label x={b.x + 85} y={base4 - h - 16} text={`${(b.v * b.p).toFixed(2)}%`} size={52} color={b.vc} weight={800} opacity={smooth(b.p, 0.2, 0.5)} />
+          <Label x={b.x + 85} y={base4 + 34} text={b.name} size={26} color={b.vc} />
+        </g>,
+      );
+    });
+    hud.push(<line key="base5" x1={580} y1={base4} x2={1140} y2={base4} stroke={SOFT} strokeWidth={2} opacity={smooth(baseB, 0, 0.3) * o5} />);
+  }
+
+  // ── L6: stumbles fold back into the data ──
+  if (stumble > 0.01) {
+    const chatP = at(ring, PI);
+    const dataP = at(ring, -PI / 2);
+    const fp = smooth(fold);
+    for (let i = 0; i < 3; i++) {
+      const p = smooth(stag(stumble, i, 3, 1));
+      if (p < 0.01) continue;
+      const home = { x: chatP.x - 120 + i * 10, y: chatP.y + 80 + i * 44 };
+      // carried along the arc from chat to data
+      const a = lerp(PI, 1.5 * PI, fp);
+      const r = at(ring, a);
+      const x = lerp(home.x, r.x - 30 + i * 22, smooth(fp, 0, 0.3));
+      const y = lerp(home.y, r.y + 20 - i * 6, smooth(fp, 0, 0.3));
+      const xx = fp > 0.3 ? r.x - 30 + i * 22 : x;
+      const yy = fp > 0.3 ? r.y + 20 - i * 6 : y;
+      const op = p * (1 - smooth(fold, 0.85, 1));
+      hud.push(
+        <g key={`stm${i}`} opacity={op} transform={`translate(${xx}, ${yy}) rotate(${-8 + i * 7})`}>
+          <rect x={-40} y={-20} width={80} height={40} rx={6} fill={mix(TROUBLE, '#0a0e1a', 0.75)} stroke={TROUBLE} strokeWidth={2.5} />
+          <path d="M-10,-9 L10,9 M10,-9 L-10,9" stroke={TROUBLE} strokeWidth={4} strokeLinecap="round" />
+        </g>,
+      );
+    }
+    hud.push(<Label key="stumL" x={chatP.x - 60} y={chatP.y + 230} text="where it still stumbles" size={26} color={TROUBLE} weight={700} opacity={smooth(stumble, 0.2, 0.6) * (1 - smooth(fold, 0, 0.4))} />);
+    hud.push(<Label key="backL" x={dataP.x + 90} y={dataP.y - 36} text="back into the dataset" size={26} color={ADAPTER_LIT} anchor="start" weight={700} opacity={smooth(fold, 0.5, 1) * (1 - smooth(again, 0.6, 1))} />);
+  }
+
+  // ── L7: three tags and one phrase ──
+  const tags = [
+    { t: 'split memory', a: -PI / 4, c: CPU_LIT },
+    { t: 'experts', a: PI / 4, c: EXPERT },
+    { t: 'precision', a: (3 * PI) / 4, c: WEIGHT_LIT },
+  ];
+  tags.forEach((tg, i) => {
+    const p = smooth(tt[i]);
+    if (p < 0.01) return;
+    const q = at({ ...BIG, rx: BIG.rx * 1.4, ry: BIG.ry * 1.4 }, tg.a);
+    const w = tg.t.length * 15 + 40;
+    hud.push(
+      <g key={`tag${i}`} opacity={p * (1 - tagsOut)} transform={`translate(${q.x}, ${q.y}) scale(${0.8 + 0.2 * p})`}>
+        <rect x={-w / 2} y={-24} width={w} height={48} rx={24} fill={mix(tg.c, '#0a0e1a', 0.75)} stroke={tg.c} strokeWidth={2.5} />
+        <Label x={0} y={10} text={tg.t} size={28} color="#ffffff" weight={700} halo={false} />
+      </g>,
+    );
+  });
+  if (loop > 0.01) {
+    hud.push(<Label key="live" x={BIG.cx} y={BIG.cy + 14} text="runs where you live" size={44} color={ADAPTER_LIT} weight={800} opacity={smooth(loop)} />);
+  }
+
+  return (
+    <g>
+      <CastDefs uid={UID} />
+      <StageLight uid={UID} />
+      {els}
+      {hud}
+    </g>
+  );
+}
 export const vizScene = () => scene;

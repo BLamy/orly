@@ -1,0 +1,446 @@
+{
+ "slug": "kt-amx-path",
+ "title": "The AMX Path",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "cbd77d13e0c636db",
+ "watchedAt": "2026-12-25T18:06:15.122Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers trace to quoted sources: 21 TFLOPS and 35 TOPS (ch4 0:11), 347 tok/s (ch4 0:37), 32,768 ops in 16 cycles (ch2 0:45), and the 1 ns to 82.5 ns ladder (ch3 0:05). Held back by the 91 vs 418 tok/s pairing (ch4 0:45 to 1:18), the 'software, not silicon' verdict (ch4 0:25 to 0:37), 'every weight visits slow memory exactly once' (ch3 0:48 to 0:59), 'real accuracy' where the source says 'huge accuracy drop' (ch1 1:31 to 1:36), and the 2 to 4 card and 1.2 to 1.3 TB figures with no quoted source (ch4 1:30 to 1:42).",
+  "depth": "Ch2 gives the real mechanism: 8 tile registers, 16 × 64-byte tiles, one tile dot product doing 32,768 ops in 16 cycles, 2,048 per cycle. Ch3 adds L2 blocking, load-time layout, column tasks, fusion and work stealing. Ch1 names the accuracy cost of AMXINT4 but never says why it happens. Decode versus prefill gets one line, and there is nothing on error or on which precision produced each ch4 benchmark, so an expert would want more.",
+  "clarity": "The narration is short and speakable, and most terms are defined before use. Gaps: 'AMX formats' and 'AVX-512' appear at ch1 1:10, before ch2 expands AMX; 'heterogeneous bet' (ch4 1:17) is never defined; 'prefill' and 'decoding' are never defined; and at ch1 0:19 the slab goes from 'one expert' to '671 billion parameters' without saying that now means the whole model.",
+  "story": "The arc works. Ch1 plants 'fast, not just small', ch2 pays it off with the silicon, ch3 feeds the tiles, ch4 returns the bill, and the NEXT BOOK card flips the arrow. The ch2 '128 on paper' is called back at ch4 0:22 ('about ¼ of chapter 2's 128'). The planted 'cheaper bits are not free bits' (ch1 1:24) never returns, and the ch4 bench bars do not say which precision produced them.",
+  "visual": "The frames are clean and legible. The menu rows, the tile grids filling a result tile, the cache pyramid and the bill motif carry their ideas without the caption. The weak spots: at ch3 1:14–1:28 the vector-unit bar only goes a pale grey, so the mode switch is hard to see; at ch3 1:10 the work-stealing lanes are dim and tiny; at ch4 1:06 the 418 and 91 rows sit in one table with no metric labels.",
+  "sync": "Motion lands on the words in nearly every case I checked: the load and multiply in ch2 0:23–0:56, the pyramid arrows at ch3 0:05–0:11, the fusion bars at ch3 1:03, the 347 and 91 bars at ch4 0:39–0:45. The one miss is the ch3 1:14 mode switch, which shows up 1–2 s after 'switches itself to the vector unit' and only faintly. The tool's 'early' flags at ch3 0:44 and 0:50 are not borne out by the frames, which show the labels arriving with 'per core' and 'inputs'.",
+  "sound": "The recording is clean: 135–148 wpm over each chapter, −17.3 to −17.4 LUFS, no slips, and no music to fight the voice. Line-level pace reaches 177–179 wpm in ch1 and ch2, above the 170 band. The four hurried ch3 lines were slowed before timing, so the delivered audio may carry processing artefacts that were not measured. 'BF16' is never spelled out for the ear.",
+  "curiosity": "Strong hooks: 'cheaper bits are not free bits', 'fast, not just small', the strike-through on 'the CPU is the slow half' at ch2 1:15, and the NEXT BOOK card. Every number links to a source, so a curious viewer can go and read the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "'Can cost real accuracy on some models' softens the source's 'May cause huge accuracy drop for some models'. The chapter calls itself honest about the fine print, yet understates the warning's degree.",
+   "fix": "Say the docs warn it may cause a huge accuracy drop on some models, on screen as well as in the voice.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "'Every weight visits slow memory exactly once' and 'each weight: 1 trip'. The quoted source says the block stays in L2 'avoiding DRAM access'; it does not say each weight is read once.",
+   "fix": "Say the block stays in L2 so the pass avoids DRAM, or quote a source that states each weight is read once.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The mode switch: the vector unit shows only as a pale grey bar about 1–2 s after the narrator says it switches, and the tile box stays lit. The chapter's last trick is the hardest thing on screen to see.",
+   "fix": "Light the vector-unit bar in full colour while 'switches itself to the vector unit' is spoken, then light the tile path for the long-prompt case.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "'Every weight visits slow memory exactly once' goes beyond its quote, which says blocks stay within the L2 cache, avoiding DRAM access. 'Exactly once' is an absolute the source does not make.",
+   "fix": "Say the block stays in L2, so weights are not fetched from DRAM again, or cite a source for 'exactly once'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "The one-token case is drawn into the tile box. From 1:15 to about 1:20 the token sits in 'a tile' under the kernel arrow; the vector unit lights only for about 2 s (around 1:21 to 1:23), and the tile box fills again at 1:24. A viewer sees decode going to the tile registers, the opposite of what the line says about the vector unit.",
+   "fix": "Route the one-token bar into the AVX-512 box and keep it lit while the narrator says 'switches itself to the vector unit'. Then show the long-prompt bar going into the tile box at 1:27, with the 4-token mark on it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "418 tok/s (DeepSeek-V3, end to end) sits in the same table as 91 tok/s (DeepSeek-V3 prefill, pre-AMX). Same model, different metric, so the eye reads 91 → 418 as a 4.6× gain that was never measured.",
+   "fix": "Separate end-to-end from prefill figures, label the metric and hardware on every row, or drop the row.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "'The very same tiles' and 'PyTorch's general AMX kernel' are not in the cited quote, which says only 'about 4× faster than PyTorch'.",
+   "fix": "Cite a source that PyTorch uses AMX, or drop 'same tiles' and say 'a general-purpose PyTorch kernel'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "'Two to four such cards' and 'about 1.2–1.3 TB of RAM' on the NEXT BOOK card do not appear in any quoted source; the quoted resource line gives only the 61-layer count.",
+   "fix": "Cite the guide's resource table for these figures, or soften them to what the quote supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "DeepSeek-V3 prefill, pre-AMX at 91 tok/s sits directly above DeepSeek-V3, CPU + GPU at 418 tok/s under the same model name. The sources give 91 as prefill (reading the prompt) and 418 as end-to-end throughput with CPU and GPU, so the pair reads as a 4.6x gain from AMX and the GPU, which the sources do not show.",
+   "fix": "Put the metric and hardware on screen for each number, or drop the 91 row from the bill.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "'The software was the bottleneck, not the silicon' and 'old software, not silicon, held it back' are stated as fact, and the 1x bar is labelled PyTorch's general AMX kernel. The source says the project's kernel is about 4x PyTorch. The 'not yet optimized for AMX' quote sits in the same passage as the pre-AMX DeepSeek-V3 91 tok/s, so it describes the project's older path, not PyTorch.",
+   "fix": "State only the measured ratio ('about 4x PyTorch's general kernel on the same CPU'), attribute any cause to the authors, and relabel the baseline to match the source.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "'2 to 4 RTX 4090s' and 'about 1.2 to 1.3 TB of RAM' have no quoted source; the matched quote covers only the 671B model name. The RAM figure also sits beside ch1's 1,342 GB for BF16 weights with no explanation of what the RAM must hold.",
+   "fix": "Cite the fine-tuning guide's memory figure and say what is counted (for example, only routed experts on the CPU), or remove the number.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The ledger sets unlike numbers side by side. 347 tok/s is Qwen3 prefill on a workstation, and 91 tok/s is DeepSeek-V3 prefill before AMX with no hardware named. At 1:08 the same DeepSeek-V3 is given 418 tok/s end to end on CPU plus GPU. The 'different models' label is small, and no row says prefill or end-to-end, so 91 to 418 reads as a gain of about 4.6×.",
+   "fix": "Label every row with its metric (prefill or end-to-end) and its hardware. Keep the pre-AMX 91 apart from the 418 end-to-end figure, with the caveat stated on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The next-book card says 'about 1.2–1.3 TB of RAM', and the narration gives no number. None of the quoted sources contains that figure; the cited guide line gives only the 61-layer count. The '2–4 RTX 4090s' claim is only partly quoted.",
+   "fix": "Quote the guide's memory estimate beside the card, or remove the figure. Check the full sentence in the guide for the card count.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "'The processor earns its half of the heterogeneous bet' depends on a term never introduced. The CPU-plus-GPU split behind 418 tok/s appears only as a caption at 1:28 ('experts on the CPU, the rest on the GPU'). The RTX 4090 first appears at 0:55 with no explanation of how the work is divided, and that split is not in any quoted source.",
+   "fix": "Define 'heterogeneous' where it is first used. Show the CPU-GPU division before the 418 figure, and cite a source for the split.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'A fallback that reads community weights' has no quoted source.",
+   "fix": "Cite the llamafile backend or drop the phrase.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The source says the AMXINT4 format 'may cause huge accuracy drop for some models'. The narration says 'real accuracy' and the stage says 'can cost accuracy', which understates it.",
+   "fix": "Match the source's strength, e.g. 'can cost a large amount of accuracy on some models'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The slab goes from 'one expert' to '671 billion parameters' with no statement that this is the whole model, so the viewer may think one expert is 671B.",
+   "fix": "Add 'the whole model has 671 billion parameters' before the number.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'AMX formats' and 'AVX-512' are used before ch2 expands AMX, and 'BF16' is never spelled out for the ear.",
+   "fix": "Expand AMX at first use and say 'bfloat16' once, or spell 'B F sixteen' in the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Some lines run at 177–179 wpm in ch1 and ch2, above the 170 wpm band; the chapter-level pace is fine.",
+   "fix": "Slow those lines or split them into shorter sentences.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'A fallback that reads community weights' has no source line; the LLAMAFILE row supports only the AVX2 requirement.",
+   "fix": "Describe only what the menu row says, or add a source for the community-weights claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "A leftover sliver of the 4-bit ruler sits to the left of the AMXINT4 row for a frame while the menu draws.",
+   "fix": "Finish the ruler's exit before the menu rows draw.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The source warns that AMXINT4 'may cause huge accuracy drop for some models'. The narration softens this to 'can cost real accuracy', so the book understates the warning it reports.",
+   "fix": "Say 'can cause a huge accuracy drop on some models' and keep the source's strength.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'One expert' and the '671 billion parameters' grid are the same picture at the same size, so an expert looks like the whole model.",
+   "fix": "Draw one expert as a small block and the whole model as many such blocks, scaled consistently across both shots.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Next to a GPU, the CPU is the slow half' has no GPU figure on screen. The 32-core count is not in the quoted sources.",
+   "fix": "Cite the test CPU's core count and either show a GPU number or drop 'next to a GPU'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'With thirty two cores' and 'next to a GPU, the CPU is the slow half' rest on an unquoted 32-core count and an unvoiced GPU comparison. The 128 TOPS is a theoretical peak, flagged only as 'on paper'.",
+   "fix": "Source the core count, or say 'a 32-core chip would peak at 128 TOPS on paper' and drop the GPU line.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The zoomed core panel runs off the right edge of the stage, so its border is cut for several seconds.",
+   "fix": "Pull the zoom back slightly so the core's right edge stays on the stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'32 cores' and '128 TOPS on paper' rest on a core count that none of the quoted sources gives (only the 4 TOPS per core is quoted). 'Next to a GPU, the CPU is the slow half' is struck through with no GPU figure on screen, so the claim has nothing to compare against.",
+   "fix": "Cite the core count with its source, or name it as the test CPU's spec. Show the GPU number the claim depends on, or drop the GPU clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The work-stealing lanes are dim and tiny at the moment the narrator names them, so the idea is hard to read.",
+   "fix": "Brighten and enlarge the lanes.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'Gate and up projections' is never defined for a newcomer, and the on-screen 'prefill' (ch4 0:52) is undefined, though the narration describes the same step in plain words at ch4 0:37.",
+   "fix": "Say 'prefill, the step of reading the prompt' on first use, and give projection a short plain-language gloss.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'Every weight visits slow memory exactly once' is stronger than the quote, which supports only 'stay within L2 cache, avoiding DRAM access'. 'All fit in L2' is also unquantified.",
+   "fix": "Say each block is read from memory once and stays in L2, and cite the block sizing.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The narration's list says 'theft' while the screen says 'stealing' (the stage shows 'work stealing' from 1:10 and 'stealing' from 1:32). The viewer sees one word and hears another for the same idea.",
+   "fix": "Say 'stealing' in the narration to match the screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The '4 threads' bars have no axis, unit or label. A viewer cannot tell whether a bar is work, time or a thread, so the idle gaps behind 'fewer cores sit idle' are unexplained.",
+   "fix": "Label the bars 'work per thread', mark the idle gap, and keep the same labels when work is stolen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 91 tok/s figure has no hardware stated, and the 347 vs 91 bars invite a speed-up reading across different models.",
+   "fix": "State the hardware for 91 tok/s and show the two figures as separate facts.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The bench bars do not name the precision behind 347, 91 or 418, so the 'cheaper bits are not free bits' caveat from ch1 is never paid off.",
+   "fix": "State the precision on each bar, or return to the caveat in ch4.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Heterogeneous bet' is never defined, and the CPU/GPU split appears only as a caption ('experts on the CPU, the rest on the GPU').",
+   "fix": "Say the split in the narration and define the term where it is first used.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "347 tok/s (Qwen 3, on a workstation) is set against 91 tok/s (DeepSeek-V3, hardware not named). The 'different models' tag does not say the hardware differs too.",
+   "fix": "Name the hardware for both figures, or say plainly that the two are not comparable.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'The processor earns its half of the heterogeneous bet' and the on-screen 'experts on the CPU, the rest on the GPU' have no source line (the sources list skips line 6). 'Heterogeneous bet' is undefined.",
+   "fix": "Source the CPU-experts split or drop the on-screen claim, and define heterogeneous in a few words.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'About 1/4 of chapter 2's 128 on paper' sets a measured 35 TOPS against a theoretical peak built on an unsourced core count, for two seconds, unspoken.",
+   "fix": "Drop the label or mark it explicitly as a comparison with a theoretical peak.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "Chapter 1 makes precision the theme and says the cheap formats are fast, but the bill never names the precision behind 347, 91 or 418 tok/s and gives no 4-bit number. The receipts for the menu are missing.",
+   "fix": "Name the --kt-method behind each figure and add the AMXINT4 or RAWINT4 number, or state on screen that none was measured.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 0:45 to 1:07: the tile dot product's counter climbs to 32,768 multiply-adds in one instruction, the 16-cycle bar fills, 32,768 ÷ 16 = 2,048 per cycle appears, and the 8× bar against the wide vector unit shows what that means. Picture, sum and voice agree, so a friend can check it in their head as it plays.",
+ "confidence": "High on what is on screen and on timing: I read all 24 frame pages and the seven per-second sheets, and the measured sync is consistent with them. Medium on accuracy: I checked claims only against the quoted excerpts, not the full papers or code. I could not verify from these quotes the 32-core count, the 1.2–1.3 TB figure, the 2–4 card figure, or the CPU-GPU split. Sound is judged from the measurements; I did not hear the recording.",
+ "each": [
+  {
+   "accuracy": 6,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers check against their quotes: 671 × 2 bytes = 1,342 GB, 32,768 ÷ 16 = 2,048, the 1 / 3.5 / 11.75 / 82.5 ns ladder, 21 TFLOPS, 35 TOPS, 347, 91 and 418. Four claims go past their sources: ch3 0:56 'every weight visits slow memory exactly once' (the quote says only 'avoiding DRAM access'); ch4 0:27 'the very same tiles' and 'PyTorch's general AMX kernel' (the quote says only 'about 4× faster than PyTorch'); ch4 1:30 '2–4 cards' and '1.2–1.3 TB' (in no quoted line); ch1 0:55 'community weights' (unsourced).",
+   "depth": "Ch2 gives the real mechanism: 8 tile registers, 16 × 64-byte tiles, one tile dot product doing 32,768 ops in 16 cycles, 2,048 per cycle. Ch3 adds L2 blocking, load-time layout, column tasks, fusion and work stealing. Ch1 names the accuracy cost of AMXINT4 but never says why it happens. Decode versus prefill gets one line, and there is nothing on error or on which precision produced each ch4 benchmark, so an expert would want more.",
+   "clarity": "The narration is short and speakable, and most terms are defined before use. Gaps: 'AMX formats' and 'AVX-512' appear at ch1 1:10, before ch2 expands AMX; 'heterogeneous bet' (ch4 1:17) is never defined; 'prefill' and 'decoding' are never defined; and at ch1 0:19 the slab goes from 'one expert' to '671 billion parameters' without saying that now means the whole model.",
+   "story": "The arc works. Ch1 plants 'fast, not just small', ch2 pays it off with the silicon, ch3 feeds the tiles, ch4 returns the bill, and the NEXT BOOK card flips the arrow. The ch2 '128 on paper' is called back at ch4 0:22 ('about ¼ of chapter 2's 128'). The planted 'cheaper bits are not free bits' (ch1 1:24) never returns, and the ch4 bench bars do not say which precision produced them.",
+   "visual": "The frames are clean and legible. The menu rows, the tile grids filling a result tile, the cache pyramid and the bill motif carry their ideas without the caption. The weak spots: at ch3 1:14–1:28 the vector-unit bar only goes a pale grey, so the mode switch is hard to see; at ch3 1:10 the work-stealing lanes are dim and tiny; at ch4 1:06 the 418 and 91 rows sit in one table with no metric labels.",
+   "sync": "Motion lands on the words in nearly every case I checked: the load and multiply in ch2 0:23–0:56, the pyramid arrows at ch3 0:05–0:11, the fusion bars at ch3 1:03, the 347 and 91 bars at ch4 0:39–0:45. The one miss is the ch3 1:14 mode switch, which shows up 1–2 s after 'switches itself to the vector unit' and only faintly. The tool's 'early' flags at ch3 0:44 and 0:50 are not borne out by the frames, which show the labels arriving with 'per core' and 'inputs'.",
+   "sound": "The recording is clean: 135–148 wpm over each chapter, −17.3 to −17.4 LUFS, no slips, and no music to fight the voice. Line-level pace reaches 177–179 wpm in ch1 and ch2, above the 170 band. The four hurried ch3 lines were slowed before timing, so the delivered audio may carry processing artefacts that were not measured. 'BF16' is never spelled out for the ear.",
+   "curiosity": "Strong hooks: 'cheaper bits are not free bits', 'fast, not just small', the strike-through on 'the CPU is the slow half' at ch2 1:15, and the NEXT BOOK card. Every number links to a source, so a curious viewer can go and read the code."
+  },
+  {
+   "accuracy": "Most numbers trace to quoted sources: 21 TFLOPS and 35 TOPS (ch4 0:11), 347 tok/s (ch4 0:37), 32,768 ops in 16 cycles (ch2 0:45), and the 1 ns to 82.5 ns ladder (ch3 0:05). Held back by the 91 vs 418 tok/s pairing (ch4 0:45 to 1:18), the 'software, not silicon' verdict (ch4 0:25 to 0:37), 'every weight visits slow memory exactly once' (ch3 0:48 to 0:59), 'real accuracy' where the source says 'huge accuracy drop' (ch1 1:31 to 1:36), and the 2 to 4 card and 1.2 to 1.3 TB figures with no quoted source (ch4 1:30 to 1:42).",
+   "depth": "Real mechanisms are shown: one tile instruction doing 2,048 ops per cycle, 8x AVX-512 (ch2 0:45 to 1:07), the cache ladder with its 3 to 7x steps, column-to-task splitting with L2 blocks, gate and up fusion, work stealing, and the 4-token switch (ch3 0:35 to 1:20). It is held back by undefined prefill and decode terms, no account of why the 4-bit format loses accuracy (ch1 1:31), and no measured trade-off between the menu's formats.",
+   "clarity": "Lines are short and speakable, and most chapters carry one idea per beat; ch1 defines BF16 and FP8 before use. Undefined on screen or in the narration: prefill (ch4 0:52), TOPS against TFLOPS, gate and up projections (ch3 1:00), and heterogeneous bet (ch4 1:17). The 347 vs 91 tok/s pair (ch4 0:37 to 0:51) asks for a conclusion across two models and two hardware setups that the frame does not support.",
+   "story": "The arc is clear: the cost of bytes (ch1), the silicon (ch2), the memory path (ch3), then the receipts (ch4). Planted questions pay off on the next chapter's first frame: the '?' boxes at ch1 1:44 become 'next: the silicon', and 'if data arrives on time' (ch2 1:20) is answered in ch3. The bill motif from 'the biggest number on the invoice' (ch1 0:19) pays off in ch4, and the next-book card closes the series.",
+   "visual": "The strongest diagrams are the ruler halving 1,342 to 671 to 335 GB (ch1 0:21 to 0:56), the tile grids producing a result grid (ch2 0:35 to 0:50), and the column-to-task climb through the pyramid (ch3 0:35 to 0:59). Ch4 is mostly receipt cards and bar charts, which carry the numbers but not the idea. Small faults: a leftover sliver at ch1 1:04, and a zoomed core cut at the stage edge in ch2 0:17 to 0:23.",
+   "sync": "Labels land within about 0.5 s of their word (median), and the picture is never more than 32 ms from the sound. There are no still stretches. The tool flags 'a block moves up to L2' (ch3 0:44) and the full L2 list (ch3 0:50) as early, but on the frames both land within a second or two of their words. Its FP8 flag (ch1 1:01, 12 s early) is a false match, since the row appears as 'eight bit variants' is spoken.",
+   "sound": "Chapter pace is 135 to 148 wpm, and line by line it runs 111 to 179 wpm. Loudness is -17.3 to -17.4 LUFS, peaks are under -1.6 dB, the longest pause is 1.46 s, and there are no slips: every word was heard as written. Four ch3 lines had to be hurried and time-stretched back to 168 wpm, which may cost naturalness, and one ch3 sentence (line 5) is about 40 words and hard to say in one breath.",
+   "curiosity": "The book leaves usable mental models: the cache pyramid as a ladder of 3 to 7x steps, a matrix instruction as 2,048 operations per cycle, and 'cheaper bits are not free bits'. The next-book card gives a forward pull. It is held back by a closing bill whose numbers do not reconcile (1,342 GB of BF16 weights in ch1 vs 1.2 to 1.3 TB of RAM in ch4), and it gives no pointer to the code or docs where a viewer could check."
+  },
+  {
+   "accuracy": "Most lines trace to a quoted sentence, and the arithmetic holds: 671B × 2 bytes = 1,342 GB (ch1 0:21), 32,768 ÷ 16 = 2,048 (ch2 0:57), and the cache steps are about 3.5×, 3.4× and 7× (ch3 0:05). It is held back by the ch4 ledger at 0:37 and 1:08, which puts Qwen3 prefill on a workstation (347 tok/s), DeepSeek-V3 prefill with no hardware named (91 tok/s) and DeepSeek-V3 end to end on CPU plus GPU (418 tok/s) in one column, so 91 to 418 reads as a gain. The '1.2–1.3 TB of RAM' on the next-book card (1:36) is not in any quoted source.",
+   "depth": "The tile chapter does the real work: ch2 at 0:45 derives 32,768 operations, 2,048 per cycle and the 8× against AVX-512, and ch3 explains layout, L2 blocking, fusion and stealing as mechanisms. It stops short where the book raises a question. Ch1 names an accuracy drop for AMXINT4 but never shows its size, the ch4 throughput figures do not say which format produced them, and the CPU/GPU split behind 418 tok/s is never explained.",
+   "clarity": "Chapter 1 is very speakable, and terms are defined before use ('FP8, short for eight bit floating point'; 'a column = a task'). 'Heterogeneous bet' (ch4 1:27), 'prefill' and 'end-to-end' are used without definition. The ch3 one-token rule at 1:15 is drawn into the tile box, which muddies the decode rule the narrator states.",
+   "story": "A clear four-part arc: menu, tiles, feeding, bill. Callbacks work: 'the CPU is the slow half' (ch2 1:17, struck through) becomes 'the processor earns its half' (ch4 1:27). Each chapter's 'next' is paid off, and the close hands off to a concrete next book. It is held back by ch1's 'cheaper bits are not free bits' (1:34), which the ch4 bill never returns to with a 4-bit number.",
+   "visual": "Frames are clean and legible. The ruler, the bar menu, the tile grid, the cache pyramid and the ledger each carry their idea, and last frames settle. It is held back by ch3 1:15–1:28, where the one-token path is drawn into the tile box for most of its span and the vector unit lights only briefly; by the unlabeled 'four threads' bars at ch3 1:10; and by ch1 0:00 and 0:21, where one expert and the whole 671B model are the same picture.",
+   "sync": "Labels land on their words almost everywhere, mostly within half a second (ch2 2,048 at 0:57, ch4 418 at 0:57, menu rows at 1:00–1:24), and no number appears early. The live check held picture within 32 ms of voice. One word differs: ch3 at 1:29 says 'theft' where the screen says 'stealing'. The one-token route at ch3 1:15 times with its words but shows the wrong destination.",
+   "sound": "Pace is 135, 144, 148 and 138 words a minute across the four chapters, all inside the band, with most lines near 158. Loudness is steady at -17.3 to -17.4 LUFS, peaks are under -1.6 dB, the longest pause is 1.46 s, and no word was added, lost or garbled. Chapter 3 ran hurried: four lines were slowed to 168 wpm before timing, and the chapter sits near 167 wpm, the top of the band, so it will feel brisk. There is no music, so the voice is the whole soundtrack.",
+   "curiosity": "Concrete hooks: 'Cheaper bits are not free bits' (ch1 1:34), the question mark on 'next: the silicon', the 32,768 to 2,048 counter that sends you to the kernel code, and the NEXT BOOK card. It would sharpen if the book named the format behind the 347, 91 and 418 figures, since that is the question the precision menu raises."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.19,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 6.5,
+    "clarity": 6.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

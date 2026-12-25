@@ -1,0 +1,379 @@
+{
+ "slug": "limix-2-contextual-mechanism",
+ "title": "The Masked Mechanism",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "4946f98c24d06db7",
+ "watchedAt": "2026-12-25T18:07:51.898Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 8,
+  "sound": 8.5,
+  "curiosity": 8
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Chapters 1 to 3 tie each claim to a quote or code line, and the numbers check out (d=256, column code d/4 = 64, 24 blocks, log(n/400), 5,000 bins, 32/32/8 pipelines). It is held back in chapter 4: at 1:18 the payoff answer of 40k for 'our masked cell' conflicts with the hidden value of 38k in chapter 1 and with the visible 41/Rome/38k in chapter 4's own support table, and that line (line 8) has no source. At 0:48 to 0:59 the classification bars (0.62/0.25/0.13 = 1.00) stay on screen under 'Regression', which the narration says does not produce that output. Smaller slips: 'early' at ch1 0:09 is not in the quoted source, and ch2 1:21 states the abstract's 'direct causal relationships' as fact.",
+  "depth": "Concrete mechanisms run through the book: the DFE width, the three mask families, the shallow-layer decoder, the 32/32/8 pipeline counts and the 5,000-bin expectation. An expert would respect the specifics but not get much further than a summary of attention. Attention is never explained (what queries, keys and values do, or why two axes), and the length scaling and the gated feed-forward each get one line with no trade-off or cost.",
+  "clarity": "Pacing and one-idea-per-beat work well in chapters 1 and 3. 'Query' means both query rows (the unknown samples) and attention queries in the same chapter (ch2 1:07 to 1:21), and the narration never separates them. 'Attention' is used at ch2 0:07 without a definition, 'class logits' at ch4 0:39 is never defined, and ch1 line 4 packs three ideas into one sentence.",
+  "story": "There is a clear arc: the blank in chapter 1 (0:31) is the planted question, the mask-as-question idea returns in chapter 3, and chapter 4 calls back to 'our masked cell' (1:18 to 1:31) and closes on 'model the dependencies first'. The callback is weakened because its number (40k) does not match the setup (38k).",
+  "visual": "Ch1 and ch2 build a clear picture: the 256-number waveform, the quarter-width code, permuted column badges, and arcs from one blank to every cell. Held back by ch4 clipping at the stage edges (0:00–0:08 and 0:12–0:30 on the right, 0:41–0:53 on the left), leftover classification and regression outputs during ch4 0:50–1:09, a blank drawn inside the context block in ch3 1:34–1:41, and a reconstructed patch in ch3 0:58 that vanishes after about two seconds.",
+  "sync": "Labels land about 0.2 to 0.6 s after their words, and most numbers match the speech. The counters lag: ch2 'twenty-four' shows 16 then 20 for about a second at 1:08, and ch4 'imputation has eight' shows 5 at 0:29 while the narrator says eight. The batch enter/leave claim at ch3 1:11 has no matching change on the stage.",
+  "sound": "The pace is 125, 121, 125 and 112 words a minute across the four chapters, loudness is steady at about -17.3 LUFS, no words are slipped, and the acronym DFE and the formula are spoken in plain words. A few lines run at 96 to 101 words a minute, just under the 110 band, in chapters 1, 3 and 4.",
+  "curiosity": "The chapter 3 image of a blank fanning out to every cell and the chapter 4 ending give a sharp new model: the table is a set of questions the model can answer. A reader would want to check the 24-block stack and the 5,000-bin expectation in the code, and the missing 38k-versus-40k answer leaves a clear question open."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "'Query' means both query rows (unknown samples in the table) and attention queries ('normalized queries and keys', 'a length-scaled query'), and the narration never separates the two, which costs clarity.",
+   "fix": "Say 'query rows' for the table samples and 'attention query vectors' for the mechanism, or define the second use once before it appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "In the closing 'a blank is a question' frames (about 1:34–1:41) the '?' sits in the fourth row of the teal context block, not a query row. This contradicts ch3 0:11–0:20, where context rows keep their observed values, and the answer '6' is shown inside a context row.",
+   "fix": "Move the blank into the query rows, or make clear that a context-row cell is being queried. Keep the arcs to the whole table.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The three classification bars (0.62, 0.25, 0.13 = 1.00) stay on screen under the 'Regression' label until 0:59, so the regression branch appears to output a sum-to-one probability vector, which contradicts the narration.",
+   "fix": "Clear the classification bars before the regression scene, or give regression its own panel that shows only the 5,000-bin curve and the weighted answer.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "'Our masked cell' is answered as 40k, but the chapter 1 cell was 38k, and chapter 4's own support table shows 41/Rome/38k. Line 8 also has no source, so the number is an unsourced illustration presented as the model's answer.",
+   "fix": "Make the example a cell that is not already visible in the support set, label the 40k as the model's estimate next to the true value, and add a source or remove the 'our masked cell' wording.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The regression panel reuses the classification bars (0.62 / 0.25 / 0.13 = 1.00) under 'one raw scalar' and '5,000 ordered bins', so a viewer sees a three-way regression output that contradicts the narration.",
+   "fix": "Remove the three-bar readout from the regression branch and show only the 5,000-bin distribution with the weighted-centre marker.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The LimiX-2 checkpoint stack is cut off at the right edge of the stage from 0:00 to 0:21 and at the left edge from 0:46 to 1:09, with the input grids clipped too.",
+   "fix": "Centre the checkpoint and its input grids inside the stage so no part leaves the frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The LimiX checkpoint and the purple Classification arrow run past the right edge of the stage for the first 8 s (frames at 1.8, 4.4 and 7.2 s), and again at 0:12–0:30. At 0:41–0:53 and 1:01–1:09 the checkpoint stack and input tiles run past the left edge. The text measurement cannot catch this, because it is a diagram, not text.",
+   "fix": "Centre the composition within the stage, or if these are deliberate camera moves, keep the subject fully in frame while its line is spoken.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The classification output (0.62 / 0.25 / 0.13 = 1.00) stays on screen while regression is explained (0:50–0:59), so regression seems to produce three probabilities, which contradicts the 5,000-bin point. The regression density also stays on screen during imputation (1:00–1:09).",
+   "fix": "Clear the previous line's output before each new output and show the regression density on its own.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The line says 'our masked cell' is answered, but the masked cell from chapter 1 (income, row 2) is 38k in that table, and the stage then shows 40k tagged only 'an example'. The book never says whether the answer is right, so the chapter's payoff is left unresolved and inconsistent.",
+   "fix": "Show chapter 1's true value beside the prediction and say whether it matches, or stop calling this 'our masked cell'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'Compress a whole row early' adds 'early', which the quoted source ('collapse a whole row into a single vector') does not say.",
+   "fix": "Drop 'early', or add a source quote that supports the timing.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'The first invariant is simple' promises further invariants that never come.",
+   "fix": "Say 'The invariant is simple', or name and explain the second invariant later in the book.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The context bar and the route arrows appear at about 1:25, roughly two seconds after 'route into context' is spoken, so the last invariant is pictured late.",
+   "fix": "Bring the arrows in on the word 'route'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'Attention' is used without any definition in the first chapter that depends on it.",
+   "fix": "Add a plain one-line gloss at first use, such as 'attention lets each row pull information from the rows or columns it is allowed to see'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'Feature attention encodes direct causal relationships' is the abstract's claim and is stated as fact, with no note that it is the authors' interpretation.",
+   "fix": "Attribute it ('the authors argue that...') or soften it to what the attention pattern can and cannot show.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The block counter reads 16, then 20, while the narrator says 'twenty-four' at about 1:07 to 1:08, so the number on screen does not match the spoken one for about a second.",
+   "fix": "Start the count before the narrator reaches the number, or show 24 from the first frame of the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The cells in chapters 2 and 3 are unlabeled waveform squiggles, so the picture does not show what a token holds, and the arrows at 0:50 are cluttered over the context rows.",
+   "fix": "Label one token with its column and value in the first frame, and thin the feature-to-target arrows so each one is readable.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The block counter reads 16 and then 20 while the narrator says 'twenty-four'; it reaches 24 only at about 1:11.",
+   "fix": "Start the count earlier or land the counter on 24 as the word is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'Attention' is used throughout chapter 2 without a definition, which a newcomer cannot follow.",
+   "fix": "Add one spoken sentence before line 1, such as 'attention lets each cell gather information from the cells it is linked to'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The table changes from numbers in chapter 1 to waveform textures for values in chapters 2 and 3, and the book never says what a texture stands for.",
+   "fix": "Add a caption the first time textures appear, such as 'each value is now drawn as a signal'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The claim that normalized queries and keys keep attention stable rests on a quote about controlling the magnitude of attention logits, which does not say the queries and keys are normalized.",
+   "fix": "Cite the passage that describes query-key normalization, or reword the line to match the quote.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Normalized queries and keys keep attention scores stable' is marked verified, but the quoted source only says the logit magnitude is controlled in deep stacks. No quoted line supports query/key normalisation.",
+   "fix": "Add the quote that supports query/key normalisation, or cut the phrase.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'Feature attention encodes direct causal relationships' is the paper's abstract claim, stated in the narration as fact with no attribution.",
+   "fix": "Attribute it, for example 'the paper argues that feature attention encodes direct causal relationships'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "Sample-axis attention, one of the two core ideas, appears as faint teal dots on a few cells, which are hard to see at stage size. The context-to-context gate is drawn more clearly.",
+   "fix": "Draw the sample-axis links as visible arrows, as the gate scene does.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The line says 'unrelated queries enter or leave the batch', but the picture only shows the same answers (4, 9, 1) with the query-to-query block crossed out; no batch ever changes on screen.",
+   "fix": "Show one query row being removed and the remaining answers staying at 4, 9, 1, or drop 'enter or leave' from the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The target column and the blank target boxes disappear at about 1:11 without a transition, so the shot changes with no visible cause.",
+   "fix": "Fade the target column out, or keep it on screen in the query-invariance shot so the viewer can see what changed.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The numbers 4, 7, 2 (reconstruction) and later 4, 9, 1 (answers) appear with no label saying whether they are reconstructed values or predicted classes.",
+   "fix": "Label them 'reconstructed value' and 'predicted class' where they first appear.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The target column and the task-head labels vanish on the last frame of line 6 (71.5 s), so the answer heads are visible only from about 69 to 71 s.",
+   "fix": "Hold the task heads on screen until line 6 ends at 1:11.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The narration says mixed masks 'prevents the model from specializing'. The quoted source says mixing 'discourages specialization to a single reconstruction setting'. The narration overstates the paper.",
+   "fix": "Change 'prevents' to 'discourages'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The claim that a prediction 'stays unchanged when unrelated queries enter or leave the batch' is shown only as a check mark beside fixed answers 4, 9 and 1. Nothing enters or leaves, so the invariance is asserted rather than shown.",
+   "fix": "Animate extra query rows entering and leaving while the answers stay fixed.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The reconstructed patch (3 8 5 / 6 1 9) is visible only from about 0:58 to 1:00, then vanishes with no trace at the start of the target line. The 'coordinated patch' the narration describes is gone before it is discussed.",
+   "fix": "Hold the filled values in the masked cells through the target line, or fade them into the target block.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'no task-specific update' is set in dark green on a near-black background and is hard to read at stage size.",
+   "fix": "Raise the label's contrast or use the caption colour.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'Class logits' is used with no definition, and a newcomer cannot tell what the logits are before they become probabilities.",
+   "fix": "Say 'raw scores' and then 'turned into probabilities' in the same breath.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The imputation counter shows 5 while the narrator says 'imputation has eight' (it reaches 8 only at about 0:30).",
+   "fix": "Finish the count before the spoken number, or cut the counter to its final value.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The 'income 40k' answer appears at 1:28 on an unlabelled masked cell, with no true value or comparison, so the running example does not close and the viewer cannot judge it.",
+   "fix": "Label which cell is masked and show its true value next to the 40k answer, or say the answer is not checked.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Class logits' and 'ensemble' are never defined. Six logit bars then become three probability bars with no explanation of the change.",
+   "fix": "Add a short definition of logits and the ensemble, and show the averaging step as a visible change.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:33 to 1:41. As 'The mask is not damage' plays, lines fan out from every cell to a single '?' and that blank becomes '6'. The picture, the narration and the idea that a blank is a question all line up, and the frame needs no caption to make the point.",
+ "confidence": "High on the visual, sync and sound judgements, since I read every big page and the second-by-second sheets and used the measurements provided. Medium on accuracy: I checked claims against the quoted sources and the code lines given, not against the paper or the repository. The 'gated SwiGLU' detail in chapter 2 is labelled verified, but no quoted source in the evidence mentions SwiGLU, so I could not confirm it. I did not open the grader-*.jsonl transcripts in the folder, since they are not part of the evidence.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Chapters 1 to 3 tie each claim to a quote or code line, and the numbers check out (d=256, column code d/4 = 64, 24 blocks, log(n/400), 5,000 bins, 32/32/8 pipelines). It is held back in chapter 4: at 1:18 the payoff answer of 40k for 'our masked cell' conflicts with the hidden value of 38k in chapter 1 and with the visible 41/Rome/38k in chapter 4's own support table, and that line (line 8) has no source. At 0:48 to 0:59 the classification bars (0.62/0.25/0.13 = 1.00) stay on screen under 'Regression', which the narration says does not produce that output. Smaller slips: 'early' at ch1 0:09 is not in the quoted source, and ch2 1:21 states the abstract's 'direct causal relationships' as fact.",
+   "depth": "Concrete mechanisms run through the book: the DFE width, the three mask families, the shallow-layer decoder, the 32/32/8 pipeline counts and the 5,000-bin expectation. An expert would respect the specifics but not get much further than a summary of attention. Attention is never explained (what queries, keys and values do, or why two axes), and the length scaling and the gated feed-forward each get one line with no trade-off or cost.",
+   "clarity": "Pacing and one-idea-per-beat work well in chapters 1 and 3. 'Query' means both query rows (the unknown samples) and attention queries in the same chapter (ch2 1:07 to 1:21), and the narration never separates them. 'Attention' is used at ch2 0:07 without a definition, 'class logits' at ch4 0:39 is never defined, and ch1 line 4 packs three ideas into one sentence.",
+   "story": "There is a clear arc: the blank in chapter 1 (0:31) is the planted question, the mask-as-question idea returns in chapter 3, and chapter 4 calls back to 'our masked cell' (1:18 to 1:31) and closes on 'model the dependencies first'. The callback is weakened because its number (40k) does not match the setup (38k).",
+   "visual": "Chapter 1 is the strongest: the masked cell, the column badge, the 256-to-64 split and the column permutation each carry their idea without the caption. The cells in chapters 2 and 3 are unlabeled waveform squiggles that show nothing about values, the target column vanishes at ch3 1:11 without a transition, and at ch4 0:48 to 0:59 the classification bars are left under the Regression label.",
+   "sync": "Labels land about 0.2 to 0.6 s after their words, and most numbers match the speech. The counters lag: ch2 'twenty-four' shows 16 then 20 for about a second at 1:08, and ch4 'imputation has eight' shows 5 at 0:29 while the narrator says eight. The batch enter/leave claim at ch3 1:11 has no matching change on the stage.",
+   "sound": "The pace is 125, 121, 125 and 112 words a minute across the four chapters, loudness is steady at about -17.3 LUFS, no words are slipped, and the acronym DFE and the formula are spoken in plain words. A few lines run at 96 to 101 words a minute, just under the 110 band, in chapters 1, 3 and 4.",
+   "curiosity": "The chapter 3 image of a blank fanning out to every cell and the chapter 4 ending give a sharp new model: the table is a set of questions the model can answer. A reader would want to check the 24-block stack and the 5,000-bin expectation in the code, and the missing 38k-versus-40k answer leaves a clear question open."
+  },
+  {
+   "accuracy": "Most claims with a number or name match a quote or code line, and the stage agrees: 256 values per cell (ch1 0:20-0:49), a quarter-width column code of 64 numbers (ch1 0:43), 32/32/8 pipelines (ch4 0:20-0:30), 24 blocks (ch2 1:07), 5,000 bins (ch4 0:50). The clear fault is ch4 0:50-0:59: the regression panel still shows the classification bars 0.62 / 0.25 / 0.13 = 1.00 beside 'one raw scalar' and '5,000 ordered bins', so a viewer sees a three-way regression output. Ch2 1:12 'normalized queries and keys' rests on a quote about controlling logit magnitude, which does not say the queries and keys are normalized.",
+   "depth": "The mechanisms are concrete: the shared missing embedding, the quarter-width column code, the entry/column/block mask mix, the shallow feature decoder, the softmax expectation over 5,000 bins, and the log(n/400) query scale. Missing: why a quarter width, why 5,000 bins, what the design costs or where it fails, and no contested point (the sources are the paper alone). It is a careful overview of one architecture rather than an expert's account.",
+   "clarity": "Chapter 1 is easy to follow: each step is one visible action, and the terms are shown before they are used. 'Attention' is used from ch2 0:07 with no definition, and 'invariant', 'logits', 'ensemble' and 'checkpoint' arrive unexplained. Chapters 2 and 3 switch from numbers in ch1 to waveform textures for values (ch2 0:00, ch3 0:00) without saying what a texture means. Most sentences are speakable; ch2 line 4 and ch4 line 8 pack several clauses into one sentence.",
+   "story": "The arc is clear: cell identity (ch1), two neighbourhoods (ch2), the mask as a question (ch3), one checkpoint with three readouts (ch4). The ch4 closing line, 'model the dependencies first, then let prediction, regression, or reconstruction choose what to ask', pays off ch3's 'a blank is a question'. Two promises are not kept: ch1 1:17 'The first invariant is simple' never gets a second, and the ch4 'income 40k' answer (1:18-1:28) is not tied to a labelled masked cell, so the running example does not close.",
+   "visual": "Chapter 1 is clean: the table, the column badge and the 256-number waveform read at a glance, and at 1:02-1:04 the column permutation shows identity moving with its column. In chapter 4 the checkpoint stack and the input grids run off the stage edge in many frames: the right edge at 0:00-0:21 and the left edge at 0:46-1:09. Chapters 2 and 3 use small textured cells and thin arrows that are hard to read at a glance.",
+   "sync": "Labels land close to their words (median 0.6 s after in ch1, 0.3 s in ch3, 0.2 s in ch4), and no number arrives early. The mask appears with 'hide one entry' in ch3 0:20-0:30, and the decoder arrow in ch4 lands on 'decoder'. Small slips: ch2 1:10, the block counter reads 16 and then 20 while the narrator says 'twenty-four' and reaches 24 at 1:11; ch3 1:11, the target column and task heads vanish on the last frame of line 6 (71.5 s), just before the next line.",
+   "sound": "The narration is evenly paced: 112-125 words a minute over each chapter, about -17 LUFS, no slips in any chapter, and a longest pause of 1.59 s. Individual lines range from 96 to 168 words a minute in chapters 1 and 3, which is wider than the band. Numbers and acronyms are spelled out for the ear ('two-hundred-fifty-six-dimensional', 'discriminative feature encoding'), and the lack of music suits a voice-only book.",
+   "curiosity": "'A blank is a question' is a sharp new mental model, and the closing line of ch4 leaves a usable one: a single model answering different conditional questions. The source links at the foot point the reader to the predictor, transformer and layer code. The book ends without an open question, which would have pushed the reader further."
+  },
+  {
+   "accuracy": "Almost every line is backed by a quote or code line that supports it. Ch4 0:20 (32/32/8 pipelines) and ch4 0:50 (5,000 bins, softmax-weighted centre) are confirmed. Held back by ch3 0:45, where 'prevents the model from specializing' overstates the source's 'discourages specialization'; by ch2 1:07, where 'normalized queries and keys' is not in any quoted line; and by ch2 1:24, where the abstract's causal claim is stated as fact rather than attributed.",
+   "depth": "Real numbers and mechanisms: 256-dim tokens, a 64-number column code (ch1 0:38), four task slots (ch2 0:34), 24 blocks, log(n/400) query scaling (ch2 1:07), and 32/32/8 pipelines. Held back by never saying what masked reconstruction is trained to minimise, why the code is a quarter of the width, what SwiGLU does, or what the model gets wrong. No trade-offs are given.",
+   "clarity": "Each beat carries one idea and the labels name the parts ('context rows', 'query rows', 'an ID badge for the column'). Held back by 'ensemble' (ch4 0:10) and 'class logits' (ch4 0:44), which are never defined, and by SwiGLU appearing only on screen (ch2 0:59). The ch2 0:34 sentence about joining task slots into one vector is dense for a listener.",
+   "story": "Clear four-part arc: a table, then two axes, then a mask as a question, then one model with three answers. Ch1's 'every cell keeps its place' returns in ch4 1:18, and ch3's 'a question' closing is picked up by ch4 1:28. Held back by the payoff of 'our masked cell' (ch4 1:18): the ch1 cell the book hid was income 38k, and the stage later shows 40k with no reconciliation.",
+   "visual": "Ch1 and ch2 build a clear picture: the 256-number waveform, the quarter-width code, permuted column badges, and arcs from one blank to every cell. Held back by ch4 clipping at the stage edges (0:00–0:08 and 0:12–0:30 on the right, 0:41–0:53 on the left), leftover classification and regression outputs during ch4 0:50–1:09, a blank drawn inside the context block in ch3 1:34–1:41, and a reconstructed patch in ch3 0:58 that vanishes after about two seconds.",
+   "sync": "Labels land 0.2–0.6 s after their words (ch1 median 0.6 s, ch4 0.2 s), no number appears early, and the motion follows the narration. Held back by ch1 1:25, where the context bar and arrows appear about two seconds after 'route', and by ch3 1:15, where 'unrelated queries enter or leave' is never shown moving; only a check mark appears.",
+   "sound": "Measured pace is 112–125 wpm per chapter, with lines between 96 and 168 wpm. There are no slips, loudness is steady at -17.3 to -17.4 LUFS, pauses stay under 1.6 s, and there is no music. The script reads well aloud. Some lines fall to 96 wpm and the ch1 0:36 line is noun-heavy, so they are harder to follow by ear.",
+   "curiosity": "Source links point to exact code lines, so a curious viewer can go and read the model. 'A blank is a question' and 'model the dependencies first' give a sharp mental model. Why 5,000 bins, and why a quarter-width code, are open questions a viewer will want answered. Held back by no open question about the model's limits."
+  }
+ ]
+}

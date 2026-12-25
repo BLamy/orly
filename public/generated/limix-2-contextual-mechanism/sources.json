@@ -1,0 +1,798 @@
+{
+ "version": 1,
+ "slug": "limix-2-contextual-mechanism",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Every Cell Keeps Its Place",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Each cell keeps its own representation, and its column identity is supplied separately from its value.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Every cell must keep its own representation"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "column identity is provided separately by discriminative feature encoding (DFE)"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Cell-level representations preserve fine structure that a single whole-row vector collapses.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "collapse a whole row into a single vector"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Each observed value is mapped to a 256-dimensional token.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "LimiX-2 extends the embedding dimension to $d=256$"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A missing cell takes one shared learned embedding, and column identity is not part of it.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Missing cells share a single learnable embedding"
+      },
+      {
+       "label": "missing-value encoder",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/encoders.py",
+       "lines": "239",
+       "quote": "mask_vec = self.mask_embedding.weight[0]"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The column code has width d/4 and a learned linear map projects it into the d-dimensional embedding space.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "where $s=d/4$ by default"
+      },
+      {
+       "label": "FeaturesTransformer.__init__",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "197",
+       "quote": "self.feature_positional_embedding = nn.Linear(self.embed_dim // 4, self.embed_dim)"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A masked cell's value is replaced by the shared missing embedding and then gets its column code added, so it has a place before its value is known.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "the value embedding is replaced by the shared missing-value embedding"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "added to the DFE column code"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Column codes identify columns without implying an order, so when columns move together with their codes, attention does not depend on column order.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "distinguish the columns without encoding sequential proximity"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "when columns are permuted together with their codes, attention should not depend on an accidental order"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Within-row relations are modelled from the cells of a row, and column statistics are derived from the same cells in context.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Local relations among features within a row can therefore be modeled directly, while dataset-level statistics can be derived from the corresponding cells in context"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Each cell keeps its value token, its column identity, and its attention route to context rows.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Every cell must keep its own representation"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "The sample-axis attention components propagate information across samples on each feature position as well as target position."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Across Rows, Then Columns",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The backbone has two attention axes: feature-axis attention relates variables within rows, and sample-axis attention uses context samples.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "the feature-axis blocks models variable relations within rows, and the sample-axis blocks use context samples to form a prior for the current table"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Sample-axis attention carries information across samples on each feature, so query rows draw on the context distribution.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "The sample-axis attention components propagate information across samples on each feature position as well as target position."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Context rows attend to each other, while query rows attend only to context rows and never to other query rows.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "In the attention component, context rows are visible to each other, while query rows can only attend to context."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Feature-axis attention relates variables within each row.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "the feature-axis blocks models variable relations within rows"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The target is not one overloaded token. Version two splits it into four task slots, joined into one vector in every block for sample attention and the task network.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "LimiX-2 firstly concatenates the task embeddings into a unified one before feeding into attention process"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "the FFNs of target representations operates on the concatenated slot space"
+      },
+      {
+       "label": "target FFN inside a block",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/layer.py",
+       "lines": "154",
+       "quote": "y_tokens = x[..., -self.num_y_tokens:, :].reshape(*x.shape[:2], -1)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Target slots take keys and values from features, and their projections are separate from those of feature columns.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Feature representations may attend to the target and other feature representations, while target representations can only attend to features representations."
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "The Q/K/V mapping functions for feature and target representation attention are not shared"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Features and targets each have their own gated SwiGLU feed-forward network, and the task pathway is widened rather than every width.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "The shared MLP is replaced by a gated FFN"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "The extra capacity is not applied as a uniform width multiplier."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "This sequence repeats through twenty-four dual-axis blocks. Normalized queries and keys keep attention scores stable through depth. A length-scaled query handles longer context.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "The blocks are stacked $M=24$ layers deep."
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "to control the magnitude of the attention logits in deep stacks"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Queries are then rescaled per head by a length-dependent factor"
+      },
+      {
+       "label": "SoftmaxScalingMLP",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/softmax_scaling_mlp.py",
+       "lines": "46",
+       "quote": "# Merged layer: log(n/400) -> H"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Context rows supply the evidence that forms a prior for the table, and feature attention encodes direct causal relationships.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "the sample-axis blocks use context samples to form a prior for the current table"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "its feature attention encodes direct causal relationships"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A Mask Becomes a Question",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Standard PFN predictors approximate only the label given the features, while context-conditional masked modeling trains on many conditional targets.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "In their standard supervised formulation, PFNs approximate"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Whereas standard supervised objectives in PFNs including TabPFN and TabICL"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each pretraining episode splits the table into disjoint context rows, which keep their observations, and query rows to infer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Each pretraining episode partitions a table into disjoint context"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "available observations, providing evidence about the table"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A masked entry's value is replaced by the shared missing embedding, and its column code is kept.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "the value embedding is replaced by the shared missing-value embedding"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Masked and naturally missing cells thus share a missingness encoding while retaining column identity."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Masks can cover selected query columns, and the reconstruction uses the remaining observed features and the context set.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Masks are applied to individual entries, selected columns across query rows, or blocks of entries"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "all conditioned on the remaining observations and the context set"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Mixing entry, column and block masks stops the model from specializing to one reconstruction pattern.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "discourages specialization to a single reconstruction setting"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Feature reconstruction reads a shallow layer that keeps local detail, and the decoder fills the masked entries of the feature tensor.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Masked-feature reconstruction needs local details of data and the corresponding prediction head is attached to the shallow depth representations"
+      },
+      {
+       "label": "decoder_for_feature_reconstruct",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "875",
+       "quote": "feature_pred[group_mask] = filled"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Target prediction uses the final task slots. Classification and regression both mask the query target. A task tag and its own head choose the answer.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "FeaturesTransformer._encoder",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "399",
+       "quote": "y[\"data\"][:, eval_pos:] = torch.nan"
+      },
+      {
+       "label": "y_encode",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "686",
+       "quote": "cls_y_mask = (y_type == 0)"
+      },
+      {
+       "label": "y_encode",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "696",
+       "quote": "reg_y_mask = (y_type == 1)"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "is added to each of the four task embeddings"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "is predicted from the same conditioning"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "For a fixed context, each query row's prediction depends only on its own features and the context, because query rows cannot attend to each other and preprocessing is fit on context rows only.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "therefore invariant to query-batch composition."
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "This prevents both direct and context-mediated information exchange"
+      },
+      {
+       "label": "RebalanceFeatureDistribution.fit_transform",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/preprocess.py",
+       "lines": "1931",
+       "quote": "fit on train only, transform each side, then concatenate"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "One pretrained model supports classification, regression and missing-value imputation without task-specific parameter updates.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "a single pretrained LimiX-2 model supports classification, regression, and missing-value imputation"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "and masked-feature reconstruction without task-specific parameter updates."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The model learns the joint structure that generated the table, and a mask is a conditional question about that structure.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "a context-dependent representation of the joint structure underlying data generation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Three Answers, One Model",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The public predictor takes training features, training targets, query features and a task name.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "LimiXPredictor.predict",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "2403",
+       "quote": "x_train: Train features. ndarray or pandas.DataFrame, shape (n_train, n_features)."
+      },
+      {
+       "label": "LimiXPredictor.predict",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "2408",
+       "quote": "task_type: 'Classification' (default), 'Regression', or 'Feature_imputation'."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each configured pipeline rebalances feature distributions, encodes categorical features and shuffles feature order before the model sees the table.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "build_preprocess_pipeline",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "1620",
+       "quote": "if 'RebalanceFeatureDistribution' in inference_config_item:"
+      },
+      {
+       "label": "build_preprocess_pipeline",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "1625",
+       "quote": "if 'CategoricalFeatureEncoder' in inference_config_item:"
+      },
+      {
+       "label": "build_preprocess_pipeline",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "1629",
+       "quote": "if 'FeatureShuffler' in inference_config_item:"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The default version-two classification configuration contains thirty-two such pipelines. Regression also has thirty-two; imputation has eight.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "pipelines (classification, 32 entries)",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/config/cls_default_noretrieval_v2.json",
+       "lines": "31",
+       "quote": "\"FeatureShuffler\": {"
+      },
+      {
+       "label": "pipelines (regression, 32 entries)",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/config/reg_default_noretrieval_v2.json",
+       "lines": "25",
+       "quote": "\"FeatureShuffler\": {"
+      },
+      {
+       "label": "pipelines (imputation, 8 entries)",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/config/reg_default_noretrieval_MVI_v2.json",
+       "lines": "16",
+       "quote": "\"FeatureShuffler\": {"
+      },
+      {
+       "label": "demo config",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "examples/demo_regression.py",
+       "lines": "35",
+       "quote": "\"reg_default_noretrieval_v2.json\""
+      },
+      {
+       "label": "LimiXPredictor.__init__",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "493",
+       "quote": "self.n_estimators = len(self.inference_pipeline_config)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Every pipeline's transformed table goes to the same checkpoint model, loaded once.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "LimiXPredictor.__init__",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "553",
+       "quote": "self.model, self.model_config = _load_model_for_predictor("
+      },
+      {
+       "label": "_predict_noretrieval_in_batches",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "1194",
+       "quote": "model_output = self.model("
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Classification reads the final-layer task slots into class logits, and the predictor averages softmaxed ensemble members into rows that sum to one.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "Final-layer task embeddings are used for both classification and regression tasks."
+      },
+      {
+       "label": "FeaturesTransformer.forward",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "564",
+       "quote": "cls_y_emb = cls_y_emb[:, eval_pos:, -self.y_token_k:, :]"
+      },
+      {
+       "label": "decoder_for_clasification_task",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "833",
+       "quote": "return {'cls_output': output}"
+      },
+      {
+       "label": "_ensemble_cls_outputs",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "950",
+       "quote": "output = torch.stack(outputs).mean(dim=0)"
+      },
+      {
+       "label": "_ensemble_cls_outputs",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "952",
+       "quote": "return output / output.sum(axis=1, keepdims=True)"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Regression predicts probabilities over 5000 ordered bins and returns the softmax-weighted expectation of the bin centres.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "partitions the target range into $B=5000$ ordered bins"
+      },
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "is the center value of the $i^{th}$ bin."
+      },
+      {
+       "label": "predict_mean_from_logits",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/inference_utils.py",
+       "lines": "293",
+       "quote": "Softmax-weighted expectation of bucket centers."
+      },
+      {
+       "label": "predict_mean_from_logits",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/inference_utils.py",
+       "lines": "304",
+       "quote": "return torch.sum(probs * centers, dim=-1)"
+      },
+      {
+       "label": "make_regression_y_decoder",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "332",
+       "quote": "output_dim_size=self.num_buckets,"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Imputation reads a shallow feature decoder, not the target slots.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "the corresponding prediction head is attached to the shallow depth representations"
+      },
+      {
+       "label": "FeaturesTransformer.forward",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "556",
+       "quote": "feature_emb = encoder_out_total[3]"
+      },
+      {
+       "label": "decoder_for_feature_reconstruct",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/model/v2_0/transformer.py",
+       "lines": "873",
+       "quote": "masked_pred = self.feature_decoder(encoder_out[group_mask]).to(real_x.dtype)"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The predictor runs the frozen checkpoint in inference mode, with no parameter update for any task.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "and masked-feature reconstruction without task-specific parameter updates."
+      },
+      {
+       "label": "_predict_noretrieval_in_batches",
+       "repo": "limix-ldm-ai/LimiX@2fb28fb727859f3f3e558e6632c068491e9097b8",
+       "path": "ldm_limix/inference/v2_0/predictor.py",
+       "lines": "1192",
+       "quote": "torch.inference_mode(),"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The model shifts its focus from one designated target to the system of predictive dependencies among variables, and then answers any conditional question.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.17488",
+       "quote": "shifts the modeling focus from a designated target to the system of predictive dependencies among variables"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

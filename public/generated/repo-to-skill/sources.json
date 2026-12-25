@@ -1,0 +1,778 @@
+{
+ "version": 1,
+ "slug": "repo-to-skill",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Missing Layer",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Research agents rest on two modules: a model that supplies reasoning and planning, and a harness that supplies orchestration, memory and verification, and controls tool use.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "these research agents rest on two modules: a model that supplies understanding, reasoning, planning, and execution, and a harness that supplies orchestration, memory, verification, and iterative refinement"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "the harness continues to control planning, action selection, tool use, and observation"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "An agent given an unfamiliar dataset must decide which method suits the problem, which package implements it, how the data is laid out, which configurations fit, and which pitfalls can invalidate a run.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "must decide which method suits the problem, which package implements it"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Without operational knowledge the agent learns package behaviour by trial and error, and its mistakes show up only after budget has been spent on misconfigured runs.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Within a task, it must infer package behavior through trial and error, and mistakes surface only after budgets have been spent on misconfigured runs"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The paper names the missing layer operational knowledge, and defines it as the step that turns declarative facts into task-level actions.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "We call this missing layer operational knowledge"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Declarative knowledge states what holds, while operational knowledge translates those facts into task-level actions"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "K is the operational knowledge made available to the agent as operating context, and it carries both capability and a usage policy for that capability.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, Eq. 4",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "is the operational knowledge made available to the agent as explicit operating context"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The second turns capability into usage policy"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A skill has a SKILL.md entry point, references/ loaded only when needed, and scripts/ the agent invokes, and so packages knowledge in a portable form.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "It serves as the entry point"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "that is loaded only when needed"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "loads only the skills, references, or scripts needed as operating context"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "With the same model and harness, skills determine what the agent knows when research begins, so they turn unguided trial and error into guided execution.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "skills determine what it knows when research begins"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "skills turn unguided trial and error into guided execution"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The run reaches a verified result with a higher score. It spends more, not less: on FrontierCS, tokens per task rise from 2.46 million to 4.47 million.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Skills also lead to more active search overall, increasing tokens, steps, and tool calls"
+      },
+      {
+       "label": "Section 5.4, Table 3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "| Codex | GPT-5.5 | 70.63 | 55.9 | 64.7 | 2.46M |"
+      },
+      {
+       "label": "Section 5.4",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Codex + AREX-Skill uses 4.47M tokens per task"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The paper holds the backbone, the harness and the downstream execution budget fixed, so skills are the only variable at run time.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "holding the GPT-5.5 backbone, research harness, and downstream execution budget fixed"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "so skills are the only variable at run time"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Four Gates, One Skill Graph",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Creator mode starts from an anchor: either a source distilled ahead of time, or a task whose missing capabilities are sought on demand.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "the source material is not given in advance but actively sought"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "the capabilities the agent cannot already supply are isolated"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Scoping decides which capabilities are worth exposing, and the skill split follows likely future agent tasks rather than source directory names.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "then decide which of its capabilities are worth exposing"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The split is determined by likely future agent tasks rather than source directory names alone"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The evidence boundary includes repository source, documentation, examples, tests, scripts and configuration.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The evidence boundary includes repository source, documentation, examples, tests, scripts, and configuration"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Generated output, vendored dependencies, caches, and unrelated internals stay outside the evidence boundary, unless the workflow needs them.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Generated files, build outputs, vendored dependencies, local environments, caches, large artifacts, and unrelated development internals are excluded unless they are needed for the requested repository workflow"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Construction packages the retained evidence into three layers, and the three layers are then assembled into a connected graph.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "the three layers are then assembled into a connected graph"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "a skill is organized in three layers"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A repository's entry skill is kept router-like and routes to component skills, for one source that holds more knowledge than one skill should.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "an entry skill can route to component skills for setup, evaluation, diagnosis, or repair"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "A single source often contains more operational knowledge than one skill should hold"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "This entry skill is kept router-like"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Verification combines usability cases, safe native checks and static checks, and the static gates cover metadata, links, self-containment and provenance.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Verification combines usability cases, safe native checks, and static checks"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Static gates check metadata, link integrity, self-containment"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A check that finds a skill gap triggers a localized repair to the responsible skill, reference, script or route, and the relevant checks are then rerun.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "A skill gap triggers a localized repair to the responsible skill, reference, script, or route"
+      },
+      {
+       "label": "Appendix A.2.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Repairs are localized to the implicated nodes or links"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The accepted graph comes with a construction record R that keeps the evidence, the checks, and any unresolved gaps.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "that retains the evidence used, the checks performed, and any unresolved gaps"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Verification is what separates distillation from summarization, and only the accepted graph is deposited in the library.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "verification is what separates distillation from summarization"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "then deposits the accepted graph"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Only One Branch Opens",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The library's repository snapshot holds more than five thousand verified skills, 5,353 in all, distilled from 1,000 ML repositories.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "5,000+ verified skills distilled from 1,000 widely used ML repositories"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The repository snapshot contains 5,353 skills across 1,000 repository graphs"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The repositories are organized by a two-level capability taxonomy of 20 areas and 178 capability families, and the taxonomy is fixed before assignment.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Repository graphs are organized with a two-level capability taxonomy"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "organized into 20 areas and 178 capability families"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The repository taxonomy is fixed before final assignment"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Researcher mode never places the whole library in context; a request narrows from area to family to a repository graph.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The full library is never placed into context"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "researcher mode narrows the request from area to family"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The router reads one or two likely area pages, compares the relevant family pages, and compares candidate repositories by capability, task surface, format and runtime intent.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "repo-skills-router SKILL.md, routing procedure",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/disco/skills/repo-skills-router/SKILL.md",
+       "lines": "25",
+       "quote": "Read only the one or two most likely area pages"
+      },
+      {
+       "label": "repo-skills-router SKILL.md, routing procedure",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/disco/skills/repo-skills-router/SKILL.md",
+       "lines": "26",
+       "quote": "Compare the relevant family pages"
+      },
+      {
+       "label": "repo-skills-router SKILL.md, description",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/disco/skills/repo-skills-router/SKILL.md",
+       "lines": "3",
+       "quote": "compare candidates by capability, task surface, model/data format"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Classification happens after a graph passes verification, and every assignment needs repository evidence, a rationale and a confidence level.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "After a graph passes verification, DisCo classifies the original repository"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Every assignment requires an assignment-specific rationale, confidence, and non-generated repository evidence"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A repository may hold several exact routes, but keyword-only, dependency-only, optional-integration and example-only matches are rejected.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Keyword-only, dependency-only, optional-integration, and example-only matches are rejected"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A selected family leads to one repository root whose entry skill routes on to only the sub-skills, references and scripts the task needs.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "repo-skills-router SKILL.md, routing procedure",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/disco/skills/repo-skills-router/SKILL.md",
+       "lines": "29",
+       "quote": "then read only its relevant sub-skills"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The graph contains an entry skill that states the source scope"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The updater builds the area and family pages from the taxonomy and the repository and assignment indexes, and nobody edits those pages by hand.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "update_repo_skills_router.mjs, header",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/disco/skills/verify-repo-skill/scripts/update_repo_skills_router.mjs",
+       "lines": "8",
+       "quote": "they are never edited by hand as part of an import"
+      },
+      {
+       "label": "repo-skills-router SKILL.md, maintenance",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/disco/skills/repo-skills-router/SKILL.md",
+       "lines": "51",
+       "quote": "Do not hand-edit area or family pages"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "compiled into a router from repository and assignment indexes"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The library manager stages the skill tree and the router together, runs the install under a directory lock, and renames the prior tree back into place if the swap fails.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "repo-skills-library-manager.ts, installSnapshot",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/core/repo-skills-library-manager.ts",
+       "lines": "1324",
+       "quote": "const stagedRouter = join(stagedSkillsRoot, ROUTER_ID);"
+      },
+      {
+       "label": "repo-skills-library-manager.ts, installSnapshot",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/core/repo-skills-library-manager.ts",
+       "lines": "1434",
+       "quote": "return withDirectoryLock(this.liveLockPath, async () => {"
+      },
+      {
+       "label": "repo-skills-library-manager.ts, swapLiveTree rollback",
+       "repo": "VectorSpaceLab/AREX-Skill@ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6",
+       "path": "cli/packages/coding-agent/src/core/repo-skills-library-manager.ts",
+       "lines": "1396",
+       "quote": "renameSync(backupPath, livePath);"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Progressive disclosure is the trick: one request opens only the routed branches it needs, and the rest of the library stays closed.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "It can open several graphs when they provide distinct capabilities"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The full library is never placed into context"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Hold Everything Else Still",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The paper fixes the GPT-5.5 backbone, the research harness and the downstream execution budget across the compared conditions.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "holding the GPT-5.5 backbone, research harness, and downstream execution budget fixed"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "keep the GPT-5.5 backbone with xhigh reasoning effort fixed across conditions"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Skill construction is completed before downstream execution begins, so the downstream comparison changes only the access to skills.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Skill construction is completed before downstream execution begins"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "On MLE-bench the Any Medal score rises from 31.11% to 72.89% with skills, and MLE-bench is a machine learning engineering benchmark.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "raises the overall Any-Medal score from 31.11% to 72.89%"
+      },
+      {
+       "label": "References, Chan et al. 2025",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "evaluating machine learning agents on machine learning engineering"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "On PaperBench, the average replication score rises from 29.45% to 39.59% with skills.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "raises the average replication score from 29.45% to 39.59%"
+      },
+      {
+       "label": "Section 6.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "paper reproduction"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On the FrontierCS agent track, the score rises from seventy point six three to seventy-seven point one four across one hundred eighty-eight tasks.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "increases its Score from 70.63 to 77.14"
+      },
+      {
+       "label": "Appendix A.2.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "covering exact-solution, heuristic, interactive, and online settings"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On PassNet the AS Score rises from 1.343 to 1.5313 and failed samples fall from 14 to 5 with skills.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "raises AS Score from 1.343 to 1.5313"
+      },
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "fails on 14 samples, whereas Codex with AREX-Skill fails on only 5"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The relative gains are up one hundred thirty-four point three percent, thirty-four point four percent, nine point two two percent, and fourteen percent.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "a gain of 41.78 percentage points and a 134.3% relative improvement"
+      },
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "a 34.4% relative improvement"
+      },
+      {
+       "label": "Section 5.4",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "a relative improvement of 9.22%"
+      },
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "a 14.0% relative improvement over the no-skill Codex baseline"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Each benchmark table reports its own metric (Any Medal, replication score, Score, AS Score), so the with- and without-skills rows are compared within each benchmark.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.2, Table 1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Any Medal (%) across the Low, Medium, High, and full 75-task splits"
+      },
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "AS Score is the primary benchmark score"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Two of the 20 PaperBench tasks score lower with skills, which the paper reads as a possible retrieval-precision failure.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Two tasks score lower with skills than without"
+      },
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "suggesting a possible retrieval-precision failure"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The method runs anchor, evidence, graph and verification in four stages, and the researcher then routes one branch and executes with it.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "Every run, regardless of what triggers it, follows the same four-stage process"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "retains the evidence used"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The only controlled factor is whether the agent has the distilled skills, so the changed variable is the operating context and not the backbone or harness.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "The only controlled factor is whether the agent is equipped with"
+      },
+      {
+       "label": "Section 7",
+       "url": "https://arxiv.org/abs/2609.02749",
+       "quote": "distilled skills specialize what it knows to consider when research begins"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

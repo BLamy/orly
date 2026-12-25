@@ -7,7 +7,66 @@
   "paper": {
     "title": "LimiX-2: A Contextual Mechanism Network Towards General Structured-Data Intelligence",
     "authors": [
-      "Xingxuan Zhang", "Gang Ren", "Hao Yuan", "Hao Zou", "Hongze Tan", "Hui Wang", "Jianhao Song", "Jiansheng Li", "Jiayao Zhang", "Jinghan Zhang", "Kaifang Li", "Lang Mo", "Li Mao", "Mingchao Hao", "Nuo Xu", "Rui Ding", "Ruiji Zhang", "Shuyang Li", "Siyu Mei", "Tianyang Zhang", "Weiyang Mu", "Yancheng Dong", "Yongxian Wei", "Yuan Xue", "Yuanrui Wang", "Yue He", "Zijia Yang", "Ziyun Li", "Dongzhe Li", "Fuqiang Wang", "Jiandong Liu", "Jiawei Chen", "Jiaxin Du", "Kaijie Cheng", "Kehan Li", "Lei Sun", "Linjun Zhou", "Ningbo Dai", "Qi Wang", "Renzhe Xu", "Shaoxing Du", "Shumeng Yang", "Wang Lu", "Wenjing Chu", "Xiannan Huang", "Xiaoyu Lin", "Xing Ai", "Xinyan Han", "Xuanyue Li", "Xuanyue Su", "Xukun Zhang", "Yan Lu", "Yaxin Zhang", "Yi Qin", "Yifei Huang", "Yihan Xu", "Yongle Lv", "Yuanyuan Jiang", "Yushan Han", "Peng Cui"
+      "Xingxuan Zhang",
+      "Gang Ren",
+      "Hao Yuan",
+      "Hao Zou",
+      "Hongze Tan",
+      "Hui Wang",
+      "Jianhao Song",
+      "Jiansheng Li",
+      "Jiayao Zhang",
+      "Jinghan Zhang",
+      "Kaifang Li",
+      "Lang Mo",
+      "Li Mao",
+      "Mingchao Hao",
+      "Nuo Xu",
+      "Rui Ding",
+      "Ruiji Zhang",
+      "Shuyang Li",
+      "Siyu Mei",
+      "Tianyang Zhang",
+      "Weiyang Mu",
+      "Yancheng Dong",
+      "Yongxian Wei",
+      "Yuan Xue",
+      "Yuanrui Wang",
+      "Yue He",
+      "Zijia Yang",
+      "Ziyun Li",
+      "Dongzhe Li",
+      "Fuqiang Wang",
+      "Jiandong Liu",
+      "Jiawei Chen",
+      "Jiaxin Du",
+      "Kaijie Cheng",
+      "Kehan Li",
+      "Lei Sun",
+      "Linjun Zhou",
+      "Ningbo Dai",
+      "Qi Wang",
+      "Renzhe Xu",
+      "Shaoxing Du",
+      "Shumeng Yang",
+      "Wang Lu",
+      "Wenjing Chu",
+      "Xiannan Huang",
+      "Xiaoyu Lin",
+      "Xing Ai",
+      "Xinyan Han",
+      "Xuanyue Li",
+      "Xuanyue Su",
+      "Xukun Zhang",
+      "Yan Lu",
+      "Yaxin Zhang",
+      "Yi Qin",
+      "Yifei Huang",
+      "Yihan Xu",
+      "Yongle Lv",
+      "Yuanyuan Jiang",
+      "Yushan Han",
+      "Peng Cui"
     ],
     "identifier": "arXiv:2609.17488",
     "doi": "10.48550/arXiv.2609.17488",
@@ -22,6 +81,35 @@
   },
   "animal": "animal.webp",
   "accent": "#d6202b",
+  "renewed": {
+    "on": "2026-12-25",
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -31,16 +119,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.663,
-        16.463,
-        22.721,
-        30.407,
-        40.972,
-        48.147,
-        57.331,
-        64.912
+        9.588,
+        19.743,
+        28.051,
+        36.897,
+        48.907,
+        57.192,
+        67.72,
+        77.339
       ],
-      "duration": 73.004
+      "duration": 86.968
     },
     {
       "number": 2,
@@ -50,16 +138,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        6.513,
-        13.932,
-        23.336,
-        29.431,
-        38.742,
-        47.682,
-        57.713,
-        66.838
+        7.939,
+        16.352,
+        26.775,
+        34.177,
+        46.221,
+        56.477,
+        67.911,
+        81.558
       ],
-      "duration": 75.604
+      "duration": 91.818
     },
     {
       "number": 3,
@@ -69,17 +157,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        10.298,
-        18.75,
-        27.272,
-        36.409,
-        45.883,
-        54.381,
-        63.773,
-        73.502,
-        83.185
+        11.553,
+        20.963,
+        30.591,
+        40.778,
+        51.141,
+        60.811,
+        71.741,
+        82.736,
+        93.725
       ],
-      "duration": 89.164
+      "duration": 101.969
     },
     {
       "number": 4,
@@ -89,17 +177,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        9.276,
-        17.741,
-        27.063,
-        35.109,
-        44.234,
-        52.837,
-        61.393,
-        69.59,
-        78.018
+        10.449,
+        20.134,
+        30.598,
+        39.771,
+        50.045,
+        59.601,
+        69.609,
+        78.892,
+        88.271
       ],
-      "duration": 87.306
+      "duration": 100.579
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

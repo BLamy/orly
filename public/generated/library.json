@@ -2593,22 +2593,22 @@
         {
           "number": 1,
           "title": "Every Cell Keeps Its Place",
-          "duration": 73.004
+          "duration": 86.968
         },
         {
           "number": 2,
           "title": "Across Rows, Then Columns",
-          "duration": 75.604
+          "duration": 91.818
         },
         {
           "number": 3,
           "title": "A Mask Becomes a Question",
-          "duration": 89.164
+          "duration": 101.969
         },
         {
           "number": 4,
           "title": "Three Answers, One Model",
-          "duration": 87.306
+          "duration": 100.579
         }
       ],
       "createdAt": "2026-09-18T17:37:41.373Z"
@@ -2858,22 +2858,22 @@
         {
           "number": 1,
           "title": "The Missing Layer",
-          "duration": 64.69
+          "duration": 84.44
         },
         {
           "number": 2,
           "title": "Four Gates, One Skill Graph",
-          "duration": 77.136
+          "duration": 94.563
         },
         {
           "number": 3,
           "title": "Only One Branch Opens",
-          "duration": 75.696
+          "duration": 93.255
         },
         {
           "number": 4,
           "title": "Hold Everything Else Still",
-          "duration": 92.926
+          "duration": 110.712
         }
       ],
       "createdAt": "2026-09-04T11:05:35.026Z"
@@ -3880,22 +3880,22 @@
         {
           "number": 1,
           "title": "Remove the Language Model Bottleneck",
-          "duration": 67.244
+          "duration": 85.028
         },
         {
           "number": 2,
           "title": "Make the Tokens Look at Each Other",
-          "duration": 60.093
+          "duration": 78.431
         },
         {
           "number": 3,
           "title": "Ask for Twelve Moves at Once",
-          "duration": 68.778
+          "duration": 89.73
         },
         {
           "number": 4,
           "title": "Put Speed on the Same Plot as Success",
-          "duration": 64.365
+          "duration": 81.482
         }
       ],
       "createdAt": "2026-07-31T10:31:37.728Z"
@@ -4750,22 +4750,22 @@
         {
           "number": 1,
           "title": "The Fine-Tune You Couldn't Afford",
-          "duration": 87.956
+          "duration": 98.203
         },
         {
           "number": 2,
           "title": "One Config, New Engine",
-          "duration": 82.895
+          "duration": 91.941
         },
         {
           "number": 3,
           "title": "Weights Before Training",
-          "duration": 82.245
+          "duration": 93.511
         },
         {
           "number": 4,
           "title": "The Loop Closes",
-          "duration": 89.768
+          "duration": 101.472
         }
       ],
       "createdAt": "2026-07-17T20:58:52.719Z"
@@ -4785,22 +4785,22 @@
         {
           "number": 1,
           "title": "The Precision Menu",
-          "duration": 79.784
+          "duration": 109.109
         },
         {
           "number": 2,
           "title": "Tiles That Multiply",
-          "duration": 78.576
+          "duration": 88.421
         },
         {
           "number": 3,
           "title": "Feeding the Tiles",
-          "duration": 87.958
+          "duration": 101.048
         },
         {
           "number": 4,
           "title": "The Bill Comes Back",
-          "duration": 86.146
+          "duration": 103.133
         }
       ],
       "createdAt": "2026-07-17T20:55:29.913Z"

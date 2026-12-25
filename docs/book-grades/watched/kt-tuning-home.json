@@ -1,0 +1,491 @@
+{
+ "slug": "kt-tuning-home",
+ "title": "Tuning at Home",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "61a838a078339d6c",
+ "watchedAt": "2026-12-25T18:14:47.456Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 6.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.31,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers trace to their quotes: 10.7 TB (16 bytes × 671B), the 70 GB measured peak with 'too huge to run' (ch1 1:01 to 1:12), 6.08 vs 32.12 GB (ch1 1:20 to 1:25), 203 s a step (ch4 0:10), and 58.33% vs 79.30% (ch4 1:05 to 1:12). Four claims are not backed by the evidence: 'nearly double the integer throughput' (ch3 0:31, no source, not on the stage); 'after a few hours of adapter training' (ch4 1:08, the source only says adaptation 'can be achieved within hours'); the stock 303.58 tok/s figure (ch4 0:46, only the KT column is quoted, and Unsloth at 455 is left out of the narration); and the GPT-3 350 GB to 35 MB figure placed beside this model's 'frozen giant' (ch4 0:26).",
+  "depth": "The chapters give concrete figures: the memory stack, the 70 GB peak, the 32 vs 6 GB comparison, and the tok/s and accuracy bars. The mechanisms stay thin. The 203 s step is given without its 8192-token size, the benchmark conditions (hardware, sequence length, batch, which backend and precision produced 530 tok/s) are missing, and the cost of INT8 is never quantified beyond 'a little precision'. The viewer learns what the engine swap looks like but not what it computes.",
+  "clarity": "Each chapter has one idea and the lines are speakable; 'frozen weights', 'rank 8' and 'sixteen bit' are defined on the spot. Several terms are never defined: AMX, tile backend, injection rules, mixture layers, forward and backward pass. The ch1 pill stack (precision, experts, split memory) appears at 0:46 and is not explained in ch1. 'The first three books' and 'book one' assume a series viewer.",
+  "story": "The arc holds: a problem stated in numbers (ch1), a planted question in ch2 ('what the transplanted engine computes in, and what your weights must look like first') paid off in ch3, and the loop closed in ch4 with 'runs where you live' (1:38). The callbacks to 'the first three books' and 'the door from book one' will not land for a standalone viewer, but they break nothing.",
+  "visual": "The stack, the belt and the circle carry their ideas, and the bar charts are legible with clean last frames. Three pictures contradict their narration: in ch2 at 1:05 the cuda:0 and cuda:1 brackets span the whole block including the experts, which line 4 says run on the processor; in ch1 at 1:12 the CPU RAM stays full of 671B offload blocks while the 15.7B V2-Lite comparison plays; and in ch4 at 0:26 the 350 GB GPT-3 box stands as the 'frozen giant' next to this run's adapter. The ch1 'TOO HUGE TO RUN' stamp also runs past the edge of its dashed bar.",
+  "sync": "Labels land a median 0.2-0.5 s after the word, and numbers never appear early. The cases where a name shows before its word (frozen weights, on disk, split rig) fall within what the rubric allows. Something moves in every second of all four chapters, and audio-picture offset stayed within 27-31 ms. The only real lead is the on-disk cylinder, which shows about 8 s before its line (ch3 0:45).",
+  "sound": "Average pace is 142 to 158 words a minute across the four chapters, with no slips in any chapter, steady loudness near -17.5 LUFS, and pauses of about 1 s. Docked for individual lines reaching 173 to 174 words a minute, the four ch3 lines that had to be time-stretched, and sentences that stack several numbers in one breath (ch1 1:12, ch2 0:47). The player adds no music, so nothing competes with the voice.",
+  "curiosity": "It ends on an open loop and a sticky phrase. 'The rule is plain text you can read' invites the viewer to open the YAML, and 'freeze the giant, train the sliver, split the memory' is a line a viewer will repeat. The open questions (why 203 s, which backend gave 530 tok/s) are the kind that send a curious viewer to the code, though the book never says where the answers live."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The CPU RAM box stays full of 671B offload blocks while the 15.7B DeepSeek-V2-Lite comparison plays, which reads as the small model filling 1.2 TB of RAM.",
+   "fix": "Clear the 671B offload picture before line 6, or draw the V2-Lite footprint on its own.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "Line 5 draws the stock path as a dashed 1,400 GB bar ('in theory', labelled 'stock path'), but line 1 says full fine-tuning needs over 10.7 TB and that 1,400 GB is the weights alone. A viewer sees two different stock-path footprints.",
+   "fix": "Make the stock-path bar 10.7 TB, the full fine-tune figure line 1 derives, or keep 1,400 GB and label it weights-only beside the 10.7 TB bar.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The LoRA picture draws A and B as the full 4096-long edges of the square, and the 'rank 8' label sits on A's edge. The two skinny matrices the narration describes never appear, so the picture reads as the square's own dimensions.",
+   "fix": "Draw A as an 8x4096 strip and B as a 4096x8 strip beside the frozen 4096x4096 block, and put 'rank 8' on the shared dimension.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "The cuda:0 and cuda:1 brackets span the whole stack, including the KTransformersExperts column, so the experts look like they sit on the cards. Line 4 says the experts run on the processor.",
+   "fix": "Bracket only the attention and router columns on the cards and draw the experts column on a CPU/processor block.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "The cuda:0 and cuda:1 brackets span the whole orange expert block, so the picture places the experts on the cards. Line 4 and the quoted rule say the expert module runs on the processor (KSFTExpertsCPU), and chapter 1 says mixture layers offload to processor memory.",
+   "fix": "Bracket only the attention and router blocks, and label the expert block 'processor' or leave it unbracketed.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "'patched versions of the transformers and accelerate libraries' goes beyond the cited sft extra, which pins only transformers-kt. Nothing in the quotes shows accelerate being patched, and the kernel comes from the base package, not the extra.",
+   "fix": "Cite the accelerate pin, or limit the line to what the quotes show: a patched transformers and the kernel from the base install.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "'Nearly double the integer throughput' is a numeric claim with no source in the list, and nothing on the stage shows it.",
+   "fix": "Cite the AMX INT8 versus BF16 throughput figure, or drop 'nearly double' and keep 'less precision, more speed'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "Line 3 says the eight-bit branch trades a little precision for 'nearly double the integer throughput'. No source is listed for line 3, and no quote supports a throughput ratio. The stage shows only 'less precision, more speed'.",
+   "fix": "Cite a measured AMXInt8 vs AMXBF16 throughput figure, or drop 'nearly double' and say only that the eight-bit path is faster.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "Line 5 says the filename tells you 'how many cards'. The quoted name only says '-multi-gpu', which does not give a count. A viewer would learn a naming rule that the file does not follow.",
+   "fix": "Say the name indicates multi-GPU, or show where the card count is set in the rule file.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "'nearly double the integer throughput' is a number with no source. Line 3 is absent from the sources list entirely, and the 'full fidelity' tile claim is unsourced too.",
+   "fix": "Cite the AMXInt8 throughput measurement and state the factor, or drop 'nearly double' and say 'faster' only where the source supports it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "'The filename tells you ... how many cards' is wrong: DeepSeek-V3-Chat-sft-amx-multi-gpu.yaml says 'multi-gpu', not a count. The 'cards' label on screen reinforces the overreach.",
+   "fix": "Say the filename tells you it spreads across several cards, and drop the claim that it gives the number.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The 350 GB to 35 MB figure is from GPT-3 in the LoRA paper, but it sits beside the 'frozen giant' and this run's adapter.safetensors. The giant is drawn at 350 GB, not the 1,400 GB that ch1 used, and the narration never says the number is GPT-3's.",
+   "fix": "Name GPT-3 in the narration or remove the figure, and draw the frozen giant at the size ch1 established.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "'After a few hours of adapter training' attaches a run time to the 79.30% result. The cited source only says adaptation 'can be achieved within hours' in general.",
+   "fix": "Cite this run's training time, or drop the time and keep 'after adapter training'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "'Against three hundred for the stock stack' uses a stock figure (303.58) that the sources do not quote; only the KT 530.38 is cited. The stage also shows Unsloth at 455.37, which the narration leaves out.",
+   "fix": "Cite the stock row of the same table and mention Unsloth, or say the comparison is against stock and Unsloth.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The 58.33% to 79.30% AfriMed-QA result is a single self-reported number from the project's own docs. The book does not say what the adapter was trained on, whether the test set was held out, or how many questions there were, and presents it as the effect of adaptation.",
+   "fix": "Attribute the figure to the project's docs, state the adapter's training data and whether the benchmark was held out, and say it is one benchmark.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The '350 GB to 35 MB' card is the GPT-3 example from the LoRA paper. Narration never says so, and the card sits beside the 'frozen giant' and the DeepSeek adapter. Chapter 1 gives the same giant as 1,400 GB of weights, so a viewer would infer the wrong adapter size for the 671B model.",
+   "fix": "Say 'GPT-3 example' in narration, or replace the card with the DeepSeek adapter size if it was measured. Drop the 350 GB label from the frozen giant.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "major",
+   "problem": "The 'frozen giant' is drawn as the 350 GB box labelled 'GPT-3, LoRA paper', but the book's giant is the 671B model at 1,400 GB (ch1). A viewer can read the giant as a 350 GB model.",
+   "fix": "Draw the 671B giant with its 1,400 GB label, as in ch1. Keep the 350 GB to 35 MB comparison as a separate, clearly labelled aside.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "'after a few hours of adapter training, seventy nine' ties the 79.30% result to a training time. The cited line says only that adaptation 'can be achieved within hours'; no quote gives the duration of that run.",
+   "fix": "Say 'the docs say adaptation can take hours' and drop the implied duration, or cite the run's training time.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 'precision', 'experts' and 'split memory' pills appear mid-chapter and are not explained in ch1; 'experts' is never spoken in chapter 1.",
+   "fix": "Drop the pills until they are narrated, or add a line that explains them.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'The first three books walk back in' assumes the viewer has seen the series; the same applies to 'book one' in ch4 at 0:34.",
+   "fix": "Name the earlier titles, or make the line stand alone.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The 'TOO HUGE TO RUN' stamp runs past the right edge of the dashed stock-path bar.",
+   "fix": "Shrink or reposition the stamp so it sits inside the bar.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "Line 1 states as fact that the documentation's 1,400 GB 'is the weights alone'. The quoted doc calls it the FP16 full-parameter resident footprint, and 671B times 2 bytes is about 1,342 GB, not 1,400.",
+   "fix": "Say 'about the weights alone', or show the arithmetic.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The labels 'precision', 'experts' and 'split memory' appear around the frozen weights. Only 'split' is narrated in chapter 1, and 'experts' and 'precision' are never explained there.",
+   "fix": "Hold the tags until they are named, or say them in the narration when they appear.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The stack counts up through '50 billion', '430 billion' and '463 billion' before reaching 671 billion, so wrong figures are on screen for about 3 s.",
+   "fix": "Start the count at 671 billion, or count faster so the intermediate values pass quickly.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The V2-Lite scene reuses the 671B diagram, with its full CPU RAM block and expert grid, which implies the same host-memory footprint for a 15.7B model.",
+   "fix": "Draw a smaller host-memory block for V2-Lite, or leave the grid out of that scene.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'This is where the first three books walk back in' assumes the earlier books. A standalone viewer gets no meaning from it.",
+   "fix": "Add one clause saying what those books covered, or drop the reference.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'Sends outputs back to the card' is not in either quoted line (prefill_op KExpertsTorch and generate_op KSFTExpertsCPU), yet the line is marked verified.",
+   "fix": "Quote the data-flow rule that shows the return to the card, or soften the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "From 1:07 to 1:19 the stage barely changes apart from the command being typed, which leaves a long stretch with nothing new to see.",
+   "fix": "Add a visual beat for the training launch, such as the adapter or the loss starting to move.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "Line 1 says the fine-tune extra also patches accelerate. The quoted setup.py line shows only transformers-kt, so no quote supports the accelerate patch.",
+   "fix": "Cite the accelerate pin, or drop 'and accelerate'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'Generate mode forward pass' is never explained, and the 'prefill_op' on the stage (KExpertsTorch) is not explained at all. A newcomer cannot tell what mode means or why it matters.",
+   "fix": "Add one clause defining generate mode and contrasting it with prefill, or drop the phrase.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'Two honest lines' uses 'honest' in a way that carries no meaning, which weakens the chapter's closing line.",
+   "fix": "Say 'two lines'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'runs their generate mode forward pass on the processor, and sends outputs back to the card': the quote gives only generate_op, the prefill_op on the same screen is never explained, and the return-to-card path is not cited. A viewer can't tell which mode training's forward pass uses.",
+   "fix": "Say which op the training forward pass uses and why, cite the return path, or drop the claim.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The cuda:0 and cuda:1 brackets span the whole expert column, so a viewer can't tell which card holds attention and which holds the router.",
+   "fix": "Label attention and the router with the card each sits on, and draw the brackets only around those columns.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The cited kernel sets its output dtype to torch's default dtype. The quote does not show that the converted weights are BF16.",
+   "fix": "Cite the conversion script's bf16 setting.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The narration says the filename tells you 'how many cards', but '-multi-gpu' gives no count. The backend line also has a third option (llamafile, the default) that the stage leaves out.",
+   "fix": "Say 'whether it runs on several cards', and mention the llamafile default.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The line 'the engine is transplanted' has no engine on the stage, and the 'adapter, waiting' bar fills and empties with no stated meaning.",
+   "fix": "Draw the engine swap, or label the bar with what it measures.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Four lines are too dense for their scene time and had to be sped up to 168 wpm. Several lines across the book run 170 to 174 wpm.",
+   "fix": "Cut words from the dense lines so they can be spoken at their natural pace.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "AMX, 'tiles', AMXBF16 and AMXInt8 appear without definition. Line 3 introduces them on the stage at 0:35 and 0:39 before anything explains them.",
+   "fix": "Define AMX once, for example 'the processor's matrix units', and BF16 and INT8 as number formats.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The stage shows FP8 weights being 'stopped' at the loader, but no quoted source says the loader refuses FP8. The quote only says the fine-tune path requires a BF16 model.",
+   "fix": "Cite the loader's check, or soften to 'needs' a sixteen-bit model.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'widens every eight bit weight to sixteen bit brain float': the cited kernel converts to float32 and writes the default dtype. 'Brain float' appears in no quote.",
+   "fix": "Cite the BF16 setting in the conversion script, or drop 'brain float' and say 'sixteen bit'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The green 'adapter, waiting' bar carries no meaning, and the 'transplanted engine' the line names is not shown in the final frame.",
+   "fix": "Show the adapter as a small matrix pair attaching to the staged INT8 weights, and label it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The stage shows 'V2-Lite: 36 s' beside the 203 s dial. The narration does not mention it and no source is listed for it.",
+   "fix": "Narrate and source the 36 s figure, or remove it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The 'V2-Lite: 36 s' gauge on the stage has no quote in the evidence and no narration. The 203 s step is also given without its 8192-token batch size.",
+   "fix": "Source the 36 s figure or remove it, and state the 8192-token step in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The loop claim (collect where it still stumbles, fold back into the dataset, train again) has no source. It is presented as what the stack supports.",
+   "fix": "Cite a workflow source, or frame it explicitly as a suggested way to use the stack.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'Experts shuffled to where they earn their keep' is the book's closing claim, but nothing earlier in this book explains expert placement.",
+   "fix": "Add one sentence explaining expert placement in chapter 2 or chapter 4.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'a step takes about two hundred three seconds' drops the context the source attaches: an optimizer step of 8,192 tokens. Without it the number can't be compared with anything.",
+   "fix": "Say 'a step of 8,192 tokens takes about 203 seconds'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The Unsloth bar (455.37) appears with no narration and no explanation of what Unsloth is.",
+   "fix": "Narrate it in a few words, or remove the bar.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'the door from book one' is another series callback with no context for a standalone viewer.",
+   "fix": "Name the thing the door is, for example 'the local API from the first book', or drop the callback.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The narration says 'a medical benchmark' and the screen says 'AfriMed-QA', but the benchmark is never explained.",
+   "fix": "Say 'a medical multiple-choice benchmark called AfriMed-QA' once, and explain it in a few words.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch1 1:04-1:12: the measured 70 GB bar sits beside a dashed 1,400 GB 'in theory' column, and then the stock path is stamped TOO HUGE TO RUN. The number, the comparison and the verdict all land on the narration's words ('measured peak', 'too huge to run'), and the picture makes the case without the caption.",
+ "confidence": "High on the visual and sync judgments: I read all 24 pages and all 8 per-second sheets. Medium on accuracy: I checked claims against the quotes printed in the evidence, not the full sources. Sound is judged from the measured figures only; I did not listen to the recording. I did not open the grader-1/2/3.jsonl files in the chapter folder, so these scores come from the evidence alone.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 6.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers trace to their quotes: 10.7 TB (16 bytes × 671B), the 70 GB measured peak with 'too huge to run' (ch1 1:01 to 1:12), 6.08 vs 32.12 GB (ch1 1:20 to 1:25), 203 s a step (ch4 0:10), and 58.33% vs 79.30% (ch4 1:05 to 1:12). Four claims are not backed by the evidence: 'nearly double the integer throughput' (ch3 0:31, no source, not on the stage); 'after a few hours of adapter training' (ch4 1:08, the source only says adaptation 'can be achieved within hours'); the stock 303.58 tok/s figure (ch4 0:46, only the KT column is quoted, and Unsloth at 455 is left out of the narration); and the GPT-3 350 GB to 35 MB figure placed beside this model's 'frozen giant' (ch4 0:26).",
+   "depth": "The chapters give concrete figures: the memory stack, the 70 GB peak, the 32 vs 6 GB comparison, and the tok/s and accuracy bars. The mechanisms stay thin. The 203 s step is given without its 8192-token size, the benchmark conditions (hardware, sequence length, batch, which backend and precision produced 530 tok/s) are missing, and the cost of INT8 is never quantified beyond 'a little precision'. The viewer learns what the engine swap looks like but not what it computes.",
+   "clarity": "Each chapter has one idea and the lines are speakable; 'frozen weights', 'rank 8' and 'sixteen bit' are defined on the spot. Several terms are never defined: AMX, tile backend, injection rules, mixture layers, forward and backward pass. The ch1 pill stack (precision, experts, split memory) appears at 0:46 and is not explained in ch1. 'The first three books' and 'book one' assume a series viewer.",
+   "story": "The arc is clear: the cost of training, how to wire it in, prepare the weights, then close the loop. 'Frozen giant' and 'sliver' carry from ch1 through ch4, and the close, 'runs where you live', echoes the title and 'local inference funds local learning'. The planted question, which precision the benchmark runs used, is never paid off, even though ch3 spends a chapter on the choice and ch4 ends by naming 'precision chosen like a budget'.",
+   "visual": "The stack, the belt and the circle carry their ideas, and the bar charts are legible with clean last frames. Three pictures contradict their narration: in ch2 at 1:05 the cuda:0 and cuda:1 brackets span the whole block including the experts, which line 4 says run on the processor; in ch1 at 1:12 the CPU RAM stays full of 671B offload blocks while the 15.7B V2-Lite comparison plays; and in ch4 at 0:26 the 350 GB GPT-3 box stands as the 'frozen giant' next to this run's adapter. The ch1 'TOO HUGE TO RUN' stamp also runs past the edge of its dashed bar.",
+   "sync": "Labels land about 0.2 to 0.5 s after the word they name, and the numbers count up to the spoken value (671 billion, 203 s). The bars in ch4 rise as they are narrated, and no figure appears before its line. The exceptions are small: the ch1 pills appear about 2 s before anything names them, the V2-Lite '36 s' in ch4 at 0:22 is never narrated, and ch2 from 1:07 to 1:19 changes only by typing.",
+   "sound": "The recording is clean: no slips, loudness -17.5 LUFS with a -1.7 dB peak, pauses no longer than 1.14 s, and chapter pace of 142 to 148 wpm. The script is written for the ear ('ten terabytes', 'Deepseek V two Lite'). Deductions: several lines run 170 to 174 wpm, and four ch3 lines were too dense for their scene and had to be sped up to 168 wpm before timing.",
+   "curiosity": "It ends on an open loop and a sticky phrase. 'The rule is plain text you can read' invites the viewer to open the YAML, and 'freeze the giant, train the sliver, split the memory' is a line a viewer will repeat. The open questions (why 203 s, which backend gave 530 tok/s) are the kind that send a curious viewer to the code, though the book never says where the answers live."
+  },
+  {
+   "accuracy": "Most headline numbers trace to quotes that support them: 10.7 TB (ch1 0:11), 70 GB measured (ch1 1:01), 6.08 vs 32.12 GB (ch1 1:12), 203 s per step (ch4 0:10), 530.38 vs 303.58 tokens/s (ch4 0:46), 58.33% vs 79.30% (ch4 0:59). It is held back by an unsourced comparison ('nearly double the integer throughput', ch3 0:31, where line 3 has no source at all), a filename claim that overreaches ('how many cards', ch3 1:08), a GPT-3 stat shown on the DeepSeek scene (ch4 0:26), and one self-reported benchmark stated without caveat (ch4 1:02).",
+   "depth": "The mechanisms are real: which of the 16 bytes per parameter is optimizer state (ch1 0:00), why LoRA's frozen weights still occupy memory in the forward pass (ch1 0:36), block-scaled FP8 to BF16 widening (ch3 0:20), INT8 quantized at load so only one BF16 copy sits on disk (ch3 0:44), and injection by module name (ch2 0:35). It stops short of trade-offs: the only precision cost is the unsourced 'nearly double', nothing explains what dominates the 203 s step, and the medical result has no caveats.",
+   "clarity": "Chapter 1 is easy to follow for a newcomer, and its terms are defined before use. Chapters 2 and 3 lean on undefined terms: 'generate mode' and 'prefill' (ch2 0:47), AMX, 'tiles', AMXBF16 and AMXInt8 (ch3 0:31), and 'adapter', used in ch3 1:21 before ch4 defines it. Ch1's dashed 1,400 GB 'stock path' bar (1:02) also contradicts the 10.7 TB full fine-tune figure the same chapter gives.",
+   "story": "The arc holds: a problem stated in numbers (ch1), a planted question in ch2 ('what the transplanted engine computes in, and what your weights must look like first') paid off in ch3, and the loop closed in ch4 with 'runs where you live' (1:38). The callbacks to 'the first three books' and 'the door from book one' will not land for a standalone viewer, but they break nothing.",
+   "visual": "Most frames carry the idea: the LoRA A and B bars on a 4096 block (ch1 0:28 to 0:36), the precision fork (ch3 0:31), and the 1,400 vs 70 GB comparison. It is held back by brackets that put the expert block on the cards (ch2 1:05 to 1:19), a stock bar that contradicts the 10.7 TB figure (ch1 1:02), and a GPT-3 350 GB card beside the 671B scene (ch4 0:26). The V2-Lite frames reuse the 671B host-memory graphic.",
+   "sync": "Labels land on their words: in ch1 the eight timed labels appear a median 0.4 s after the word, none late, and no number appears early. The expert swap happens as 'replace it with the K Transformers expert engine' is said (ch2 0:43 to 0:47), and the 203 s, 530.38 and 79.30% figures appear on cue in ch4. Drift is limited to pre-naming ('on disk' in ch3 about 8 s early) and count-up animations that show transient values (ch1 0:12, ch4 1:06). Nothing sits still for a whole chapter.",
+   "sound": "Average pace is 142 to 158 words a minute across the four chapters, with no slips in any chapter, steady loudness near -17.5 LUFS, and pauses of about 1 s. Docked for individual lines reaching 173 to 174 words a minute, the four ch3 lines that had to be time-stretched, and sentences that stack several numbers in one breath (ch1 1:12, ch2 0:47). The player adds no music, so nothing competes with the voice.",
+   "curiosity": "The yaml filename and the 'two lines changed' frame (ch2 1:19) make you want to open the real rule file, and the frozen-giant-plus-adapter picture gives a clean mental model. The closing loop raises a real question, what the loop costs to run, that the book does not answer. 'Local inference funds local learning' is a slogan rather than a result."
+  },
+  {
+   "accuracy": "Most numbers trace to the quotes: the 16-byte arithmetic and 10.7 TB (ch1 0:17), 70 GB measured against 'too huge to run' (ch1 1:04-1:12), 530.38 vs 303.58 tokens/s (ch4 0:54-0:58), and 58.33% vs 79.30% (ch4 1:08-1:12). Held back by a numeric claim with no source at all, 'nearly double the integer throughput' (ch3 0:31; line 3 has no sources), by 'how many cards' read from a filename that only says multi-gpu (ch3 1:03), and by 'after a few hours' tied to the 79.30% run (ch4 1:12). The 'accelerate' patch (ch2 0:11) and 'sends outputs back to the card' (ch2 0:47) are not in the cited quotes.",
+   "depth": "The mechanisms are real: 2 + 2 + 12 bytes per parameter, LoRA's frozen forward pass, rule-based placement, and the FP8-to-BF16 cast followed by load-time INT8 quantization. But the book never quantifies what the lower precision costs (ch3 0:39 'less precision, more speed' is unmeasured). It omits the 8,192-token batch behind the 203 s step (ch4 0:10), and it doesn't say why training's forward pass is called 'generate mode' (ch2 0:47). The trade-offs stay at one line each.",
+   "clarity": "Sentences are short and speakable, and the 'bet' opener and 'two skinny matrices' are plain. 'K Transformers', 'generate mode' and 'processor tile backend' (ch3 1:06) go undefined, and 'a medical benchmark' (ch4 1:02) is never named. The LoRA square's labels contradict 'skinny' (ch1 0:33), and a 350 GB GPT-3 cube stands for the 671B 'frozen giant' (ch4 0:32). Callbacks to 'the first three books' (ch1 0:36) and 'the door from book one' (ch4 0:34) assume the other books.",
+   "story": "The arc is clear: the memory wall (ch1), where the engine goes (ch2), what the weights must be (ch3), and the loop closing on measured results (ch4). Each chapter ends on a hook that the next one pays off, and ch2's 'what your weights must look like first' is answered at ch3 1:21. The close returns to the opening circle with 'runs where you live'. The ch4 recap at 1:26 runs a little long.",
+   "visual": "The strongest frames are the stack that builds from 2 to 16 bytes (ch1 0:00-0:20), the measured 70 GB bar beside the dashed 1,400 GB column with the TOO HUGE TO RUN stamp (ch1 1:04-1:12), the belt fork and the on-disk vs in-memory INT8 picture (ch3 0:31-0:57), and the loop (ch4). Held back by the LoRA square, whose A and B are drawn as full 4096-long edges (ch1 0:33-0:36), by the GPT-3 cube standing in for the giant (ch4 0:32-0:46), by a generic 'the model' grid and ambiguous cuda brackets in ch2 (ch2 1:05), and by an unlabeled green 'adapter, waiting' bar (ch3 1:25-1:33). Captions and labels are legible and nothing clips.",
+   "sync": "Labels land a median 0.2-0.5 s after the word, and numbers never appear early. The cases where a name shows before its word (frozen weights, on disk, split rig) fall within what the rubric allows. Something moves in every second of all four chapters, and audio-picture offset stayed within 27-31 ms. The only real lead is the on-disk cylinder, which shows about 8 s before its line (ch3 0:45).",
+   "sound": "Pace runs 141-174 wpm by line and 142-148 per chapter, with no slips, pauses near one second, and loudness of -17.5 LUFS. Identifiers are spoken as words ('Deepseek V two Lite', 'sixteen bit brain float', 'fine-tune' for use_kt). Ch3 runs at the top of the band (usually 168), and four of its lines were time-stretched to hold that; I can't tell from the measures whether the stretch sounds natural.",
+   "curiosity": "'The rule is plain text you can read' (ch2 0:47) and 'the integer weights exist only in memory' (ch3 0:53) invite a look at the actual file. The 'where it still stumbles' loop (ch4 1:17) gives a concrete model to carry away. The book leaves open what the lower precision costs, which is the sharpest question it raises. The closing recap works against that somewhat."
+  }
+ ]
+}
