@@ -1,0 +1,529 @@
+{
+ "version": 1,
+ "slug": "explained-synthetic-data",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Training on Yourself",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Large language models were trained on scrapes of much of the internet, so the internet has been read.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "trained using scrapes of much of the Internet"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A fitted Gaussian model generates data by sampling from the fitted normal distribution; the true world in the toy is a normal curve with mean zero and spread one.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, single dimensional Gaussian",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "the functional approximation step simply corresponds to considering a normal distribution with these parameters"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "For a normal curve about 4.55% of draws fall beyond two spreads (100 minus 95.45), so fifty draws should give about 2.3 there. The scene's seeded draw of fifty has none. Zero beyond two spreads has a chance of about one in ten (0.9545 to the 50th power is about 0.10), so the seed's result is ordinary chance, not a law.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Lead section",
+       "url": "https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule",
+       "quote": "within two standard deviations account for about 95%"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Now retrain: fit a fresh curve to those fifty points. Here the refit is narrower: spread zero point eight nine, center zero point one eight. This sample has thin tails, and the fit trusts it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, single dimensional Gaussian",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "If we have full faith in the data we observe"
+      },
+      {
+       "label": "Section 4.2, single dimensional Gaussian",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "we would instead arrive at a biased variance estimator"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "which first starts with tails disappearing"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "One lap, one visible loss. The next lap starts from the narrowed curve, so rare events get rarer over time.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "models start forgetting improbable events over time"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "When sampling loses information about the true distribution, the tails are lost first.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "which first starts with tails disappearing"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The published name for this degeneration is model collapse.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "We refer to this effect as model collapse"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Model Collapse",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "Generation one: the tails thin at once. Fifty draws usually put about two samples past two spreads. This seed put none, so the tails shrink.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lead section",
+       "url": "https://en.wikipedia.org/wiki/68%E2%80%9395%E2%80%9399.7_rule",
+       "quote": "within two standard deviations account for about 95%"
+      },
+      {
+       "label": "Section 4.2, single dimensional Gaussian",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "the functional approximation step simply corresponds to considering a normal distribution with these parameters"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Refitting by maximum likelihood to a finite sample shrinks the spread a little each generation. The scene's seeded run reaches spread 0.73 at generation five and 0.54 at generation ten.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.2, single dimensional Gaussian",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "we would instead arrive at a biased variance estimator"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each generation's mean comes from a fresh sample, so the mean takes a random step each lap rather than returning to the truth. The seeded run ends at mean +0.46 (scene output).",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.2, single dimensional Gaussian",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "each generation ends up corresponding to a new step in a random walk of model parameters"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Here is the whole run: spread against generation. In this one seed it ends at zero point two four, a quarter of where it began. Nothing crashed. Every step was the usual best fit to its samples.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, single dimensional Gaussian",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "we would instead arrive at a biased variance estimator"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "That is the mechanism behind the published collapse results, shown in a toy: recursion plus finite sampling is enough. No bad objective, no bug — just a copy of a copy of a copy.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "this process is inevitable, even for cases with almost ideal conditions for long-term learning"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "no function estimation error"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Collapse follows when models learn from model output without access to the original distribution; the paper calls that access crucial.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "access to the original data distribution is crucial"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "one needs access to real human-produced data"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "What Filtering Saves",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The collapse has a root cause we can fix: nothing in the loop consulted reality. So add one part — a filter between generate and retrain. A sample enters the training set only if a real-world check accepts it.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "access to the original data distribution is crucial"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Watch it work on examples. Samples the model over-produces, crowding its narrow center, get rejected more often. Samples reality likes get through. The filter is a thumb on the scale, pressing data to the truth.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction and algorithm",
+       "url": "https://en.wikipedia.org/wiki/Rejection_sampling",
+       "quote": "generate a sample value from f by instead sampling from g"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Now the filtered run, where the filter reads the true curve, which real pipelines do not have. The spread wobbles, dipping to zero point six eight, but the filter drags the distribution back toward reality.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction and algorithm",
+       "url": "https://en.wikipedia.org/wiki/Rejection_sampling",
+       "quote": "generate a sample value from f by instead sampling from g"
+      },
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "the distribution parameters to jump around quite significantly"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Side by side: the starved unfiltered spike, and the filtered curve near the truth, because the filter was given the true density.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction and algorithm",
+       "url": "https://en.wikipedia.org/wiki/Rejection_sampling",
+       "quote": "by instead sampling from g and accepting the sample from f"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Recognize the idea: a check that consults reality. In the toy it reads the true density; in reasoning training it keeps only work that reaches the correct answer.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "we filter the generated rationales to include only the ones which result in the correct answer"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Synthetic data fails when nothing separates good samples from bad. Next: a loop that keeps only verified reasoning, and in experiments gets better.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "significantly improves performance on multiple datasets"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Curriculum and Bootstrapping",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Here is a loop that improved reasoning, from the self-taught reasoner line of work: sample reasoning chains, keep only the ones a verifier confirms, train on the keepers, and go again.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "try again to generate a rationale given the correct answer; fine-tune on all the rationales that ultimately yielded correct answers; repeat"
+      },
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "we filter the generated rationales to include only the ones which result in the correct answer"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The toy's 300 problems get per-attempt chances from four bands: 20% at 60 to 90%, 35% at 25 to 60%, 30% at 5 to 25%, and 15% at 0.5 to 1.5%. Their average is the starting accuracy, 36.6% for this seed (the band average alone is about 34.5%).",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "we filter the generated rationales to include only the ones which result in the correct answer"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Round one of a simulation: four attempts per problem, keep every verified success, fine-tune. Sixty eight percent of problems yield a keeper, and each keeper drags its problem toward mastery. Watch the grid warm up.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Method",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "we filter the generated rationales to include only the ones which result in the correct answer"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each kept chain raises its problem's chance by 0.35 of the remaining gap, so problems at the edge become keepable in the next round and the frontier moves outward.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "fine-tune on all the rationales that ultimately yielded correct answers"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Averaged over the 300 chances, accuracy rises from 36.6% to 82.7% after six rounds (scene output). No new data is added; only the kept chains feed the next round.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "significantly improves performance on multiple datasets"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The self-taught reasoner paper adds a hint step for problems the model fails; the toy leaves it out.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction (rationalization)",
+       "url": "https://arxiv.org/abs/2203.14465",
+       "quote": "for each problem that the model fails to answer correctly, we generate a new rationale by providing the model with the correct answer"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Data Wall",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "Zero point three trillion tokens in twenty twenty. One point four trillion two years later. Fifteen trillion by twenty twenty four: fifty times more in four years, mostly written by people.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2.1 caption",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "All models were trained for a total of 300 billion tokens"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2203.15556",
+       "quote": "a more compute-optimal 70B model, called Chinchilla , on 1.4 trillion tokens"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2407.21783",
+       "quote": "We pre-train Llama 3 on a corpus of about 15T multilingual tokens"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "were trained on predominantly human-generated text"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Epoch AI and Villalobos et al. estimate the effective stock of human-generated public text at about 300 trillion tokens, with a 90% range of 100T to 1000T. The stock grows at 0 to 10% a year, tied to how much text people produce.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Our estimate",
+       "url": "https://epoch.ai/data/will-we-run-out-of-data",
+       "quote": "the total effective stock of human-generated public text data is on the order of 300 trillion tokens"
+      },
+      {
+       "label": "Section 2, stock growth",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "we settle on a confidence interval between 0% and 10% a year"
+      },
+      {
+       "label": "Section 2, stock growth",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "we estimate the amount of internet text generated each year based on the world population"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A least-squares line through the four reported runs (0.3T in 2020, 1.4T in 2022, 2T in 2023, 15T in 2024) rises about 2.5 times a year and reaches 300T in about 2027.9, so about 2028. The paper's median exhaustion year is also 2028, with a range of 2026 to 2032.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "models will be trained on datasets roughly equal in size to the available stock of public human text data between 2026 and 2032"
+      },
+      {
+       "label": "Section 2.5",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "The median exhaustion year is 2028"
+      },
+      {
+       "label": "Pretraining",
+       "url": "https://arxiv.org/abs/2307.09288",
+       "quote": "Llama 2 was pretrained on 2 trillion tokens of data from publicly available sources"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The estimate has a wide 90% range, 100T to 1000T. The paper says demand for public human text is likely to keep growing, while the supply is finite.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Our estimate",
+       "url": "https://epoch.ai/data/will-we-run-out-of-data",
+       "quote": "with a 90% confidence interval of 100T to 1000T"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "The demand for public human text data is likely to continue growing"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "finite supply of public human text data"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A kept sample has passed a check the generator alone does not have. The sources say access to real data matters, and that synthetic data is promising where outputs are easy to verify; the 'bit of information' wording is this book's reading of that.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2305.17493",
+       "quote": "one needs access to real human-produced data"
+      },
+      {
+       "label": "Synthetic data",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "training on synthetic data has shown much promise in domains where model outputs are relatively easy to verify, such as mathematics, programming, and games"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "This book's view: pipelines that survive the wall rhyme — verified reasoning chains, filtered corpora, checked code with its tests. The bottleneck becomes how much verification you can afford.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Synthetic data",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "training on synthetic data has shown much promise in domains where model outputs are relatively easy to verify, such as mathematics, programming, and games"
+      },
+      {
+       "label": "Data quality",
+       "url": "https://arxiv.org/abs/2211.04325",
+       "quote": "Since web data contains many low-quality segments of text that do not contribute to model performance"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

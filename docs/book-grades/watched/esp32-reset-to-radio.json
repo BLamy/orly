@@ -1,0 +1,339 @@
+{
+ "slug": "esp32-reset-to-radio",
+ "title": "From Reset to Radio",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "e6790429474a3838",
+ "watchedAt": "2026-12-25T18:56:52.416Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines paraphrase the quoted ESP-IDF text without overreach: the MMU mapping and image check (ch1 0:42-0:53), the APP CPU held in reset (ch2 0:08-0:17), and the pbuf path to low_level_output (ch4 0:34-0:50). The weak spot is ch2 0:30-1:09, where the stage pins the event loop to CPU 1 and moves the timer between cores. None of the cited sources establishes that placement. ch4 1:03 calls the recap 'verified flash', which is only the image check from ch1.",
+  "depth": "The mechanisms are real and specific: the partition layout and otadata choice (ch1 0:24-0:41), the ISR's acknowledge, drain, record, leave sequence (ch3 0:28-0:38), and the pbuf handoff (ch4 0:34-0:50). Trade-offs and edge cases are mostly absent. Overflow appears as a label (ch3 0:12, 'full before read = overflow') and is never explained. The book does not say why a threshold is used or what preemption costs, so an expert gets the outline without the decisions behind it.",
+  "clarity": "Most terms are defined on screen or in the line: 'FIFO = first in, first out' (ch3 0:08), 'station = a Wi-Fi client' (ch4 0:05), and 'MMU' expanded in the narration (ch1 0:48). Sentences are speakable. Two gaps: the byte values in ch3 0:03-0:05 (45 53 50 33 32 0A) are never explained as hex, and the grey 'idle' blocks in ch2 0:52-1:05 have no label until 1:06.",
+  "story": "Four chapters climb from reset to radio, and ch4 closes on the 'From reset to radio' card over the stack, a memorable last frame. The planted question 'What sits under one packet?' is on every frame but is answered only by an inventory in ch4 1:00. Ch3 (serial bytes) never returns to the packet and rejoins the story only through the event loop.",
+  "visual": "In chapters 1-3 the diagrams carry the idea: the partition strip with the chosen slot (ch1 0:25-0:41), the per-core scheduler bars with preemption (ch2 0:30-0:44), and the FIFO draining into the ring buffer (ch3 0:34-0:44). Chapter 4 leans on labelled boxes: the stack is mostly words in boxes with one moving pill. Small collisions the measured check missed: the 'drain the FIFO' label is crossed by bytes (ch3 0:35), and tokens sit on the 'event queue' text (ch4 0:12-0:22). Frames are clean and legible, and the last frames are settled.",
+  "sync": "Labels land about 0.2-0.4 s after their word (median), and no number appears early. The got-IP boundary line (ch4 0:28-0:34) arrives with its sentence, and the packet drawing matches its line in ch4 0:34-0:43. The exceptions are small: the 'scheduler: on' toggle (ch2 0:30) comes two to three seconds after 'starts the scheduler' (ch2 0:27), and 'just enough setup' (ch1 0:19-0:21) trails its line by a second or two.",
+  "sound": "Pace is in band across each chapter (122, 133, 127 and 118 wpm), loudness is even at -17.3 to -17.5 LUFS, and no word was slipped. Pauses run 1.07 to 1.58 s, which suits a narrated explainer. Line pace ranges from 98 to 180 wpm, so some lines sit outside the 110 to 170 band (ch3 at the slow end, ch2 at the fast end). That spread is the first thing to listen to again.",
+  "curiosity": "On-screen source file names (cpu_start.c, uart.c, tasks.c) and the sources panel make you want to open the code. 'The event loop runs handlers later, not now' (ch3 0:53) gives a usable mental model. The book closes on a recap rather than an open question, so nothing is left to pull you into the code after the last frame."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "Line 7 says reset 'has become a trustworthy stream of instructions', and line 5 says the loader 'checks the whole image'. The only quote behind them says the second-stage bootloader 'verifies the integrity of the application'. An integrity check is not a trust guarantee, so a viewer learns a security claim the source does not make.",
+   "fix": "Say the loader checks the image's integrity before jumping to it, and drop 'trustworthy'. If the trust claim stays, cite a secure-boot source for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The header 'What sits under one packet?' is on every frame of all four chapters. Its only answer is an inventory in the closing line of chapter 4 (1:00), and chapter 1 never mentions a packet, so the header reads as a leftover from another piece.",
+   "fix": "Answer the question explicitly in the chapter 4 closing (for example 'Under one packet: everything from reset to radio'), or replace the header with the book's subject.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The stage pins the event loop to 'CPU 1 only' and moves the timer task between CPU 0 and CPU 1 (timer on CPU 0 at 0:35, on CPU 1 at 0:52). None of the cited sources establishes these placements, and a viewer will take them as how ESP-IDF runs by default.",
+   "fix": "Show the placement the sources support, or label it as configurable (name the affinity setting) and keep the timer on one core throughout.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "'full before read = overflow' is on screen for about two seconds, but the chapter never says what is lost when the FIFO fills, or how the threshold interrupt at 0:22 prevents it. The one failure case the chapter raises is named and not explained.",
+   "fix": "Add one beat saying what is lost on overflow and that the threshold interrupt makes the driver drain the FIFO before it fills.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "The picture sets the 'threshold' bell on the sixth byte, the 0A newline, so a viewer learns that the UART interrupt fires after six bytes or on a newline. The cited uart.c also enables UART_INTR_RXFIFO_TOUT, the receive-timeout interrupt that delivers a short burst once the line goes quiet, and the chapter never mentions it. In the default driver the full threshold is a large configured fill level (from memory, about 120 of a 128-byte FIFO), not six bytes.",
+   "fix": "Label the threshold as a configured level ('threshold: set in config') that a short burst does not reach. Add the timeout path: when the line goes quiet, the timeout interrupt fires and drains the bytes. Remove the newline as a trigger.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The closing line says the packet rides on verified flash, scheduled tasks, short interrupts and queued events. The path drawn from 0:34 to 0:59 never passes an interrupt or a task switch, and the narration never names one, so the recap is asserted rather than traced.",
+   "fix": "Either show the handoff the packet actually makes (for example the transmit-done interrupt or the Wi-Fi task) with its source, or reword the line to say what the stack is built on, without saying the packet rides on each piece.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The 'just enough setup' toggles appear one to two seconds after the narration says 'just enough hardware'.",
+   "fix": "Start the toggles on the word 'initializes' at 0:18.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The header 'What sits under one packet?' runs on every chapter, but packets appear only in chapter 4. Chapters 1-3 read as off-topic to the question.",
+   "fix": "Either tie chapters 1-3 to the packet in one line each, or change the header to a per-chapter question.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "From about 0:64 to 0:68 the stage holds one small block for about four seconds while line 7 is spoken. The picture is nearly still during a long line.",
+   "fix": "Animate the blocks into the running stream during line 7 so the stage keeps moving.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Update metadata' is spoken at 0:24 and 0:34, while the stage shows 'update info' and 'otadata' for the same partition.",
+   "fix": "Pick one name, show it on the stage, and gloss it once, for example 'otadata, the update metadata'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "'cache = recent reads, kept fast' is on the stage for about one second (0:15 to 0:16), and 'app core: waiting' for three. In chapter 2, 'event loop' (0:35) shows for under a second.",
+   "fix": "Hold each explanatory label for at least two seconds, or cut the ones the viewer does not need.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The closing picture is a dashed red stream out of ota_0 under the title 'Reset → a checked program, running'. Nothing in the stream says 'checked' or 'instruction', so the words carry the idea.",
+   "fix": "Carry the check mark from 0:51 into the stream, or label the dashes as instructions as they leave the image.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'scheduler: on' appears at 0:30, two or three seconds after the narration says 'starts the scheduler' (about 0:27).",
+   "fix": "Flip the toggle on when the phrase 'starts the scheduler' is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The grey blocks on the CPU bars are not labelled until 'idle' appears at 1:06, so the colour key is missing when they first appear.",
+   "fix": "Label the grey blocks 'idle' the first time they show, or introduce the colour key before 0:52.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The stage labels the event loop 'CPU 1 only' from 0:29 to the end. No cited line says where the event loop task is pinned, and line 2 says tasks are pinned by configuration. This reads as a fixed fact that may not hold, and I could not verify it from the quotes.",
+   "fix": "Cite the default core for the event loop task, or label it as set by configuration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The '2 drain the FIFO' label is crossed by the bytes leaving the FIFO and collides with the 'FIFO' label. The overlap check reported none.",
+   "fix": "Move the label above the FIFO, or route the leaving bytes below it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "The byte values 45, 53, 50, 33, 32, 0A are shown with no note that they are hex for 'ESP32' and a newline. A newcomer sees numbers with no key.",
+   "fix": "Add one line on screen or in the narration: '45 is E in hex, and 0A is the newline'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "Bytes 50 and 33 move across the 'FIFO' and '2 drain the FIFO' labels during the drain step. The settled frame at 0:38 is clean, so this is only a mid-motion overlap.",
+   "fix": "Keep bytes off the labels during the drain, or fade the labels while bytes move.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 'handlers' box in the event loop is an empty outline, so it reads as a placeholder.",
+   "fix": "Put a handler name in the box, such as the UART event handler, or remove the box.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "The FIFO shows 45, 53, 50, 33, 32 and 0A, the hex codes for 'ESP32' and a newline, but nothing on the stage says hex, so a viewer may read them as decimal numbers.",
+   "fix": "Write 'hex' in the caption ('bytes, hex: 45 53 50 33 32 0A') or spell the characters out.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'handlers' box in the event-loop frames is an empty outline with a 'later' clock. The handler call that the narration names is never drawn.",
+   "fix": "Show the registered handler running inside the box when the loop task takes the event.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The recap says 'verified flash', but the cited code checks the application image, not the flash as a whole. A viewer could take it as a claim about all of flash.",
+   "fix": "Change the label to 'verified image' to match the ch1 check.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'joined Wi-Fi network' is drawn on the got-address boundary, but association happened earlier at WIFI_EVENT_STA_CONNECTED (0:19). The picture suggests joining happens at address assignment.",
+   "fix": "Attach 'joined' to the CONNECTED event at 0:19 and keep the boundary line at GOT_IP.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The received frame climbs only to esp-netif. The narration says it is fed to the stack input function, but lwIP never receives it on screen.",
+   "fix": "Carry the frame up into lwIP as the 'netif->input()' label appears, or narrate the step only as far as the frame goes.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The packet keeps moving past the Wi-Fi driver into the radio row, while the narration says the bytes are handed to the Wi-Fi driver.",
+   "fix": "Stop the packet at the Wi-Fi driver, or change the line to match the radio step.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The moving event token sits on top of the 'event queue' pill text for several seconds, and at 0:25 the dashed DHCP path cuts through 'DHCP: asking for an address'.",
+   "fix": "Draw the token behind the pill text, and route the dashed path around the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The closing line is a list of five nouns, so it does not land. The book's last spoken line is the least memorable one in the chapter.",
+   "fix": "End on one sentence that says what the viewer can now trace, and keep the list on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The 'radio driver' label sits beside the 'Wi-Fi driver' box, while a separate 'radio' box sits below it. The picture shows two driver layers, and the narration names only one.",
+   "fix": "Label the lower box 'radio' and the Wi-Fi driver box 'Wi-Fi driver', or drop the 'radio driver' label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The outbound packet reaches the Wi-Fi driver row at 0:49, then moves on into the radio row at 0:51 with radio waves, so the picture ends at the radio although the words name the driver. The received frame stops at esp-netif at 0:57 to 0:59, while the words say it feeds the stack input function, a layer (lwIP) that is never drawn.",
+   "fix": "Hold the outbound packet in the Wi-Fi driver row until the line ends. Carry the received frame up to lwIP before 0:59.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "One layer has three names: 'station interface' (0:05), 'network interface' (0:18 and 0:51) and 'wireless interface' (0:43). The stage labels it esp-netif. A newcomer cannot tell whether these are one thing or three.",
+   "fix": "Name the layer once, define it at its first mention, and use that word in every line and on the stage.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 0:40, 'main: paused, not finished'. The Wi-Fi work block takes CPU 0 from the main task, which sits paused and resumes after it (0:40-0:44). The preemption rule is shown as a picture, so a viewer keeps the idea and not just the sentence.",
+ "confidence": "High on the visuals, sync and on-screen text: I read every frame page and the per-second sheets for all four chapters. Medium on accuracy: I checked each quote against its line, but I did not open the ESP-IDF sources, so the core placement in chapter 2 is unverified. I could not judge the audio beyond the measured figures (pace, loudness, slips), and I did not listen to it.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines paraphrase the quoted ESP-IDF text without overreach: the MMU mapping and image check (ch1 0:42-0:53), the APP CPU held in reset (ch2 0:08-0:17), and the pbuf path to low_level_output (ch4 0:34-0:50). The weak spot is ch2 0:30-1:09, where the stage pins the event loop to CPU 1 and moves the timer between cores. None of the cited sources establishes that placement. ch4 1:03 calls the recap 'verified flash', which is only the image check from ch1.",
+   "depth": "The mechanisms are real and specific: the partition layout and otadata choice (ch1 0:24-0:41), the ISR's acknowledge, drain, record, leave sequence (ch3 0:28-0:38), and the pbuf handoff (ch4 0:34-0:50). Trade-offs and edge cases are mostly absent. Overflow appears as a label (ch3 0:12, 'full before read = overflow') and is never explained. The book does not say why a threshold is used or what preemption costs, so an expert gets the outline without the decisions behind it.",
+   "clarity": "Most terms are defined on screen or in the line: 'FIFO = first in, first out' (ch3 0:08), 'station = a Wi-Fi client' (ch4 0:05), and 'MMU' expanded in the narration (ch1 0:48). Sentences are speakable. Two gaps: the byte values in ch3 0:03-0:05 (45 53 50 33 32 0A) are never explained as hex, and the grey 'idle' blocks in ch2 0:52-1:05 have no label until 1:06.",
+   "story": "The bookends work: 'Reset does not begin in your program' (ch1 0:00) and 'From reset to radio' (ch4 1:09). The chapters hand over to each other: the scheduler's event loop (ch2) comes back as the Wi-Fi event loop (ch4), and the ISR-to-queue pattern of ch3 is reused. The planted question 'What sits under one packet?' runs on every chapter, but chapters 1-3 never touch a packet, and the answer in ch4 1:00 is a list, not a payoff.",
+   "visual": "In chapters 1-3 the diagrams carry the idea: the partition strip with the chosen slot (ch1 0:25-0:41), the per-core scheduler bars with preemption (ch2 0:30-0:44), and the FIFO draining into the ring buffer (ch3 0:34-0:44). Chapter 4 leans on labelled boxes: the stack is mostly words in boxes with one moving pill. Small collisions the measured check missed: the 'drain the FIFO' label is crossed by bytes (ch3 0:35), and tokens sit on the 'event queue' text (ch4 0:12-0:22). Frames are clean and legible, and the last frames are settled.",
+   "sync": "Labels land about 0.2-0.4 s after their word (median), and no number appears early. The got-IP boundary line (ch4 0:28-0:34) arrives with its sentence, and the packet drawing matches its line in ch4 0:34-0:43. The exceptions are small: the 'scheduler: on' toggle (ch2 0:30) comes two to three seconds after 'starts the scheduler' (ch2 0:27), and 'just enough setup' (ch1 0:19-0:21) trails its line by a second or two.",
+   "sound": "The recording is even: -17.3 to -17.5 LUFS, no slips, pauses under 1.6 s, and chapter pace of 118-133 wpm inside the band. Line pace runs from 98 to 180 wpm across the chapters, so some lines sit outside 110-170 at both ends. Identifiers are handled for the ear (the spaced 'Free R T O S', 'memory management unit', 'interrupt service routine'). A few lines are dense to hear, such as ch2 0:17 ('pinned according to configuration, before either core begins ordinary scheduling') and ch4 0:51.",
+   "curiosity": "On-screen source file names (cpu_start.c, uart.c, tasks.c) and the sources panel make you want to open the code. 'The event loop runs handlers later, not now' (ch3 0:53) gives a usable mental model. The book closes on a recap rather than an open question, so nothing is left to pull you into the code after the last frame."
+  },
+  {
+   "accuracy": "Most lines trace to a quoted sentence in the cited source, and the on-stage bytes are right: 45 53 50 33 32 0A is 'ESP32' plus a newline (ch3 0:03 to 0:24). Two claims go past their sources. Ch1 1:03 calls the reset result 'a trustworthy stream of instructions', but the only quote behind it says the bootloader 'verifies the integrity' of the image. Ch2 0:29 pins the event loop to 'CPU 1 only' with no cited line behind it. Ch4 0:25 'usable networking' is marked inferred and holds up.",
+   "depth": "The chapters give real mechanisms in order: mask ROM and the partition table (ch1), per-core startup and preemption (ch2), esp_intr_alloc, the interrupt matrix and the four ISR steps (ch3), and the pbuf path through low_level_output and wlanif_input (ch4). It stays at 7 because it has no numbers, no failure case and no trade-off. Ch3 0:12 names 'overflow' and never says what is lost. Ch3 0:15 says 'pick a free line' and never says what happens when none is free.",
+   "clarity": "Terms are mostly defined on screen before the voice uses them: 'mask ROM' is 'fixed at the factory', 'MMU' is 'a window onto flash', 'pbuf: the packet's bytes'. The narration spells out identifiers ('memory management unit', 'packet buffer'). It drops below 8 in dense sentences: ch1 0:42 packs three actions into one line, and ch4 0:51 'driver callback enters the network interface' asks a newcomer to hold a chain of layers in mind. 'Radio association' (ch4 0:25) is never defined.",
+   "story": "The chapters run in one direction: power-on, then scheduling, then interrupts, then the packet's path. Each hands off to the next: ch1 1:03 'running program' leads into the ch2 scheduler, and ch3 0:48 applies the ch3 handoff idea to the event loop. The planted question 'What sits under one packet?' pays off at ch4 1:03 with a four-item legend (verified flash, scheduled tasks, short interrupts, queued events). The closing 'From reset to radio' card echoes the ch1 title. It stays at 8 because the question sits unanswered on screen through chapters 1 to 3.",
+   "visual": "Most frames carry the idea without the caption: per-core bars with shared-setup and waiting states (ch2 0:04 to 0:17), a FIFO with bytes and a ring buffer that takes them (ch3 0:03 to 0:48), and a layered stack with a pbuf pill moving down and back up (ch4 0:34 to 0:59). Frames are clean and the colour coding is consistent across chapters. It stays at 8 because of small faults: the 'radio driver' label sits beside the Wi-Fi driver box while 'radio' is a separate layer (ch4 0:07), the 'handlers' box is an empty outline (ch3 0:55), and bytes drift over the FIFO label (ch3 0:35).",
+   "sync": "Measured labels appear 0.1 to 0.4 s after their word, none early, and the picture stays within 27 to 30 ms of the sound. The frames agree: the bootloader appears as the voice reaches 'external flash' (ch1 0:11), 'otadata says: ota_0' lands on 'metadata' (ch1 0:34), and 'threshold reached' follows 'threshold' (ch3 0:24). It falls short only where nothing much moves: ch1 0:64 to 0:68 holds one small block for about four seconds while line 7 is spoken.",
+   "sound": "Pace is in band across each chapter (122, 133, 127 and 118 wpm), loudness is even at -17.3 to -17.5 LUFS, and no word was slipped. Pauses run 1.07 to 1.58 s, which suits a narrated explainer. Line pace ranges from 98 to 180 wpm, so some lines sit outside the 110 to 170 band (ch3 at the slow end, ch2 at the fast end). That spread is the first thing to listen to again.",
+   "curiosity": "The handoff model ('Capture now. Work later.'), and the path pbuf, low_level_output, wlanif_input, give the viewer concrete things to look up, and the linked source list leads into the code. It stops short of a sharp open question. The ending is a summary card rather than a pointer to what the viewer would meet next, such as what happens when the FIFO fills or the ring buffer is full."
+  },
+  {
+   "accuracy": "Most lines trace to quoted code, and the frames match it: ch1 0:44 to 0:53 (segments copied, MMU window, image check), ch2 0:14 (call_start_cpu1), ch4 0:18 to 0:34 (connected event, got-address event). Two claims do not hold. Ch3 0:22 shows the RX threshold tripping on the sixth byte, a newline, which teaches the wrong trigger; ch4 1:00 says the packet rides on interrupts and scheduled tasks that its drawn path never touches. Both hold the score below 8.",
+   "depth": "The mechanisms are right in outline: boot chain, core handoff, preemption, ISR then queue, event posting. There are no numbers at all (no FIFO size, threshold, clock or timing), the only edge case is 'if app_main returns' in ch2 0:56, and the only trade-off named is overflow in ch3 0:12. It reads as an overview of the sources, not as an expert's walk-through.",
+   "clarity": "Terms are defined on screen as they arrive (FIFO, station = a Wi-Fi client, pbuf, MMU as 'a window onto flash'), and the sentences are short and speakable. Held at 7 by naming drift: ch1 0:24 says 'update metadata' while the stage shows 'update info' and 'otadata'; ch4 uses 'station interface' (0:05), 'network interface' (0:18, 0:51) and 'wireless interface' (0:43) for the same layer.",
+   "story": "Four chapters climb from reset to radio, and ch4 closes on the 'From reset to radio' card over the stack, a memorable last frame. The planted question 'What sits under one packet?' is on every frame but is answered only by an inventory in ch4 1:00. Ch3 (serial bytes) never returns to the packet and rejoins the story only through the event loop.",
+   "visual": "Frames are clean and legible at stage size. The CPU bars (ch2 0:35 to 0:44) and the partition strip (ch1 0:26 to 0:53) carry their ideas without the captions. Held back by a few abstract or sparse pictures: the dashed 'stream' in ch1 1:08, the empty handlers box in ch3 1:00, and tiny labels such as 'pbuf' (ch4 0:39) and 'CPU 1 only' (ch2 0:29), which are much smaller than the 22 px captions.",
+   "sync": "Labels land 0.1 to 0.4 s after their words (measured medians), and the frames agree: ch2 0:30 'scheduler: on', ch2 0:56 'if it returns', ch3 0:22 'threshold'. The slips are small: ch4 0:49 to 0:59, where the outbound packet ends in the radio and the received frame stops at esp-netif, and ch1 1:03 to 1:08, where the stream starts about three seconds after 'running program' is spoken.",
+   "sound": "The recording is even (-17.3 to -17.5 LUFS, peaks -1.7 to -1.8 dB), with no slips in any line. Identifiers stay off the ear ('pbuf' is spoken as 'packet buffer', 'MMU' as 'memory management unit'). Chapter averages of 118 to 133 wpm are in band, though individual lines run from 98 to 180 wpm. Lists of four or five items (ch1 0:24, ch4 1:00) are heavy to hear.",
+   "curiosity": "Each chapter ends on a line that makes you want the next mechanism, and the links to cpu_start.c, uart.c and wlanif.c invite a look at the code. No open question is sharp enough to carry into the next watch. The ch3 'Capture now. Work later.' card is the best new mental model in the book."
+  }
+ ]
+}

@@ -1,70 +1,710 @@
-// From Reset to Radio — chapter 3: The Interrupt Handoff.
-// Grounded in esp-idf 08e0d30a: components/esp_hw_support/intr_alloc.c,
-// components/esp_driver_uart/src/uart.c, and components/esp_event/esp_event.c.
-import { CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease } from '../../core';
+// From Reset to Radio, chapter 3: a hardware FIFO catches serial bytes; a short interrupt hands them to a ring buffer and wakes a task.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, colors, ease, mulberry32, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
-const BYTES = [0x45, 0x53, 0x50, 0x33, 0x32, 0x0a];
-// The interrupt route as wire segments: FIFO out, matrix crossing, ISR in.
-const ROUTE: [number, number][] = [[505, 340], [635, 340], [635, 394], [807, 394]];
-function routeAt(f: number): [number, number] {
-  const lens = ROUTE.slice(1).map((p, i) => Math.hypot(p[0] - ROUTE[i][0], p[1] - ROUTE[i][1]));
-  let d = clamp01(f) * lens.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < lens.length; i++) {
-    if (d <= lens[i] || i === lens.length - 1) {
-      const u = clamp01(d / lens[i]), a = ROUTE[i], b = ROUTE[i + 1];
-      return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-    }
-    d -= lens[i];
+import { ByteSquare, CRIMSON, CRIMSON_DEEP, EventToken, F, GREY, LANE, LANE_EDGE, Label, QuestionTag, RIGHT, TASK, TROUBLE, clamp, lerp, smooth } from './cast';
+import recording from './chapter-3.voice.json';
+
+const voice = voiceTrack(recording);
+const ID = 'esp32-reset-to-radio-3';
+
+// Example bytes (hex) from the old scene: 45 53 50 33 32 0A = "ESP32" and a newline.
+const BYTES = ['45', '53', '50', '33', '32', '0A'];
+
+// ---- Geometry ----
+const FIFO = { x0: 360, x1: 1060, y0: 340, y1: 430 };
+const SLOTS = 7;
+const SLOT_W = (FIFO.x1 - FIFO.x0) / SLOTS;
+const slotX = (i: number) => FIFO.x0 + SLOT_W * (i + 0.5);
+const FIFO_MID = (FIFO.y0 + FIFO.y1) / 2;
+const THRESH_X = FIFO.x0 + SLOT_W * 6;
+const WIRE_X = 1240;
+
+const RING = { cx: 196, cy: 388, r0: 62, r1: 106, cells: 10 };
+const ringAngle = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / RING.cells;
+const ringPos = (i: number) => {
+  const r = (RING.r0 + RING.r1) / 2;
+  return { x: RING.cx + r * Math.cos(ringAngle(i)), y: RING.cy + r * Math.sin(ringAngle(i)) };
+};
+
+const CPU = [
+  { name: 'CPU 0: busy', x0: 450, x1: 770 },
+  { name: 'CPU 1: busy', x0: 860, x1: 1180 },
+];
+const RAIL_Y = 96;
+const RAIL_H = 36;
+const PXS = 40; // px per second on the core rails
+
+const HOOK_Y = 168;
+const hookX = (i: number) => 474 + i * 48;
+const HOOKS = 7;
+const TAKEN = new Set([0, 1, 3, 6]);
+const CHOSEN = 4;
+
+const GRID = { x0: 450, x1: 770, y0: 196, y1: 300 };
+
+// Row A (UART queue) and row B (event loop queue).
+const ROW_A = 196;
+const ROW_B = 262;
+const TUBE = { x0: 560, x1: 880, h: 40 };
+
+const T = {
+  serial: voice.on(0, 'serial'),
+  busy: voice.on(0, 'both'),
+  hardware: voice.on(1, 'hardware'),
+  burst: voice.on(1, 'burst'),
+  pocket: voice.on(1, 'small'),
+  allocator: voice.on(2, 'allocator'),
+  chooses: voice.on(2, 'chooses'),
+  compatible: voice.on(2, 'compatible'),
+  reserves: voice.on(2, 'reserves'),
+  source2: voice.on(2, 'this source'),
+  receive: voice.on(3, 'receive-buffer'),
+  threshold: voice.on(3, 'threshold'),
+  trips: voice.on(3, 'trips'),
+  matrix: voice.on(3, 'interrupt matrix'),
+  chosen: voice.on(3, 'chosen'),
+  isr: voice.on(4, 'interrupt'),
+  runs: voice.on(4, 'runs'),
+  short: voice.on(4, 'short'),
+  ack: voice.on(4, 'acknowledge'),
+  drain: voice.on(4, 'drain'),
+  record: voice.on(4, 'record'),
+  leave: voice.on(4, 'leave'),
+  copies: voice.on(5, 'copies'),
+  ring: voice.on(5, 'ring'),
+  small5: voice.on(5, 'small'),
+  queue5: voice.on(5, 'queue'),
+  wakes: voice.on(5, 'wakes'),
+  same: voice.on(6, 'same'),
+  posting: voice.on(6, 'posting'),
+  queue6: voice.on(6, 'queue'),
+  loopTask: voice.on(6, 'loop task'),
+  later: voice.on(6, 'later'),
+  capture: voice.on(7, 'capture'),
+  spend: voice.on(7, 'spend'),
+  handoff: voice.on(7, 'handoff'),
+  responsive: voice.on(7, 'keeps'),
+};
+
+const ISR_START = T.chosen + 0.3;
+const ISR_END = T.leave + 0.35;
+const FROZEN = ISR_END - ISR_START;
+const WAKE = T.wakes + 0.2;
+
+// "Busy" task stripes on the core rails (a sketch of activity, not data).
+type Kind = 'main' | 'loop' | 'timer' | 'wifi' | 'idle';
+const KINDS: Kind[] = ['loop', 'main', 'timer', 'wifi', 'main', 'loop'];
+const KIND_FILL: Record<Kind, string> = { main: '#d93a60', loop: TASK.loop, timer: TASK.timer, wifi: TASK.wifi, idle: TASK.idle };
+function stripes(seed: number) {
+  const rand = mulberry32(seed);
+  const out: { t0: number; t1: number; kind: Kind }[] = [];
+  let t = -12;
+  let k = Math.floor(rand() * KINDS.length);
+  while (t < 90) {
+    const d = 0.8 + rand() * 1.6;
+    out.push({ t0: t, t1: t + d, kind: KINDS[k % KINDS.length] });
+    k += 1 + Math.floor(rand() * 2);
+    t += d;
+  }
+  return out;
+}
+const STRIPES = [stripes(3), stripes(11)];
+const C0_ISR = ISR_START;
+const C0_WAKE = WAKE - FROZEN;
+
+function buildScene() {
+  const tl = new Timeline();
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  const c0 = tl.channel('c0', 0);
+  const c1 = tl.channel('c1', 0);
+  tl.tween(c1, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  tl.tween(c0, ISR_START, { at: 0, dur: ISR_START, ease: ease.linear });
+  tl.tween(c0, voice.duration - FROZEN, { at: ISR_END, dur: voice.duration - ISR_END, ease: ease.linear });
+  const ch = (name: string) => tl.channel(name, 0);
+
+  const stage = ch('stage');
+  const bytesIn = ch('bytesIn');
+  const madeUp = ch('madeUp');
+  const nl = ch('nl');
+  const unlinked = ch('unlinked');
+  const named = ch('named');
+  const fifoNote = ch('fifoNote');
+  const overflow = ch('overflow');
+  const pocket = ch('pocket');
+  const hooks = ch('hooks');
+  const hand = ch('hand');
+  const reserve = ch('reserve');
+  const uartTag = ch('uartTag');
+  const allocLbl = ch('allocLbl');
+  const thresh = ch('thresh');
+  const bell = ch('bell');
+  const pulse = ch('pulse');
+  const matrixLbl = ch('matrixLbl');
+  const isr = ch('isr');
+  const ack = ch('ack');
+  const drain = ch('drain');
+  const record = ch('record');
+  const leave = ch('leave');
+  const steps = ch('steps');
+  const gridOut = ch('gridOut');
+  const rowA = ch('rowA');
+  const token = ch('token');
+  const wake = ch('wake');
+  const stay = ch('stay');
+  const rowB = ch('rowB');
+  const copyB = ch('copyB');
+  const tokenB = ch('tokenB');
+  const handlers = ch('handlers');
+  const loopIn = ch('loopIn');
+  const fold = ch('fold');
+  const sliver = ch('sliver');
+  const bar = ch('bar');
+  const arrow = ch('arrow');
+  const finale = ch('finale');
+
+  // 0
+  tl.tween(stage, 1, { at: 0, dur: 0.45, ease: ease.enter });
+  tl.tween(unlinked, 1, { at: voice.on(0, 'wait') - 0.1, dur: 0.6, ease: ease.draw });
+  tl.tween(bytesIn, 5, { at: T.serial - 0.1, dur: 3.0, ease: ease.linear });
+  tl.tween(madeUp, 1, { at: T.serial + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(unlinked, 0, { at: voice.at(1), dur: 0.5, ease: ease.move });
+  // 1
+  tl.tween(named, 1, { at: T.hardware - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(fifoNote, 1, { at: voice.on(1, 'first-in') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(pocket, 1, { at: T.pocket - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(overflow, 1, { at: T.pocket + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(fifoNote, 0, { at: voice.at(2), dur: 0.4, ease: ease.move });
+  tl.tween(overflow, 0, { at: voice.at(2), dur: 0.4, ease: ease.move });
+  tl.tween(pocket, 0, { at: voice.at(2), dur: 0.4, ease: ease.move });
+  // 2
+  tl.tween(hooks, 1, { at: T.allocator - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(allocLbl, 1, { at: T.allocator, dur: 0.5, ease: ease.enter });
+  tl.tween(hand, 1, { at: T.chooses, dur: 1.9, ease: ease.move });
+  tl.tween(reserve, 1, { at: T.reserves - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(uartTag, 1, { at: T.source2 - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(allocLbl, 0, { at: voice.at(3), dur: 0.4, ease: ease.move });
+  // 3
+  tl.tween(thresh, 1, { at: T.receive - 0.1, dur: 0.6, ease: ease.draw });
+  tl.tween(nl, 1, { at: T.threshold - 0.4, dur: 0.9, ease: ease.move });
+  tl.tween(bell, 1, { at: T.trips, dur: 0.3, ease: ease.pop });
+  tl.tween(pulse, 1, { at: T.matrix - 0.1, dur: ISR_START - T.matrix + 0.1, ease: ease.linear });
+  tl.tween(matrixLbl, 1, { at: T.matrix, dur: 0.5, ease: ease.enter });
+  tl.tween(matrixLbl, 0, { at: voice.at(4), dur: 0.4, ease: ease.move });
+  // 4
+  tl.tween(isr, 1, { at: ISR_START, dur: 0.3, ease: ease.enter });
+  tl.tween(steps, 1, { at: T.ack - 0.1, dur: 0.01 });
+  tl.tween(ack, 1, { at: T.ack - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(drain, 1, { at: T.drain - 0.1, dur: 1.3, ease: ease.linear });
+  tl.tween(record, 1, { at: T.record - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(leave, 1, { at: T.leave - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(isr, 0, { at: ISR_END, dur: 0.3, ease: ease.move });
+  tl.tween(steps, 0, { at: voice.at(5) - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(gridOut, 1, { at: voice.at(5) - 0.1, dur: 0.5, ease: ease.move });
+  // 5
+  tl.tween(stay, 1, { at: T.ring - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rowA, 1, { at: T.small5 - 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(token, 1, { at: T.small5 - 0.1, dur: WAKE - T.small5 + 0.1, ease: ease.linear });
+  tl.tween(wake, 1, { at: T.wakes, dur: 0.5, ease: ease.pop });
+  // 6
+  tl.tween(rowB, 1, { at: voice.at(6), dur: 0.6, ease: ease.move });
+  tl.tween(copyB, 1, { at: T.posting, dur: 0.6, ease: ease.move });
+  tl.tween(tokenB, 1, { at: voice.on(6, 'into') - 0.1, dur: T.loopTask - voice.on(6, 'into') + 0.3, ease: ease.linear });
+  tl.tween(loopIn, 1, { at: T.loopTask - 0.15, dur: 0.4, ease: ease.pop });
+  tl.tween(handlers, 1, { at: T.later - 0.5, dur: 0.7, ease: ease.move });
+  // 7
+  tl.tween(fold, 1, { at: voice.at(7) - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(sliver, 1, { at: T.capture - 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(bar, 1, { at: T.spend - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(arrow, 1, { at: T.handoff - 0.1, dur: 0.6, ease: ease.draw });
+  tl.tween(finale, 1, { at: T.responsive - 0.1, dur: 0.6, ease: ease.enter });
+
+  return {
+    tl, cam, life, c0, c1, stage, bytesIn, madeUp, nl, unlinked, named, fifoNote, overflow, pocket, hooks, hand, reserve, uartTag,
+    allocLbl, thresh, bell, pulse, matrixLbl, isr, ack, drain, record, leave, steps, gridOut, rowA, token, wake, stay, rowB,
+    copyB, tokenB, handlers, loopIn, fold, sliver, bar, arrow, finale,
+  };
+}
+const scene = buildScene();
+
+// The pulse's route: threshold → interrupt matrix → the reserved hook of CPU 0.
+const ROUTE = [
+  { x: THRESH_X, y: FIFO.y0 - 4 },
+  { x: THRESH_X, y: 274 },
+  { x: hookX(CHOSEN), y: 274 },
+  { x: hookX(CHOSEN), y: HOOK_Y + 14 },
+];
+const ROUTE_LEN = ROUTE.slice(1).reduce((a, p, i) => a + Math.hypot(p.x - ROUTE[i].x, p.y - ROUTE[i].y), 0);
+function along(u: number) {
+  let d = u * ROUTE_LEN;
+  for (let i = 1; i < ROUTE.length; i++) {
+    const a = ROUTE[i - 1];
+    const b = ROUTE[i];
+    const l = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d <= l) return { x: lerp(a.x, b.x, d / l), y: lerp(a.y, b.y, d / l) };
+    d -= l;
   }
   return ROUTE[ROUTE.length - 1];
 }
 
-export function buildScene() {
-  const tl = new Timeline(); const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const uartU = tl.channel('uartU', 0), bytesU = tl.channel('bytesU', 0), fifoU = tl.channel('fifoU', 0);
-  const allocU = tl.channel('allocU', 0), routeU = tl.channel('routeU', 0), isrU = tl.channel('isrU', 0);
-  const drainU = tl.channel('drainU', 0), queueU = tl.channel('queueU', 0), taskU = tl.channel('taskU', 0);
-  const eventU = tl.channel('eventU', 0), dimU = tl.channel('dimU', 0), endU = tl.channel('endU', 0);
-  tl.caption({ at: 0.4, dur: 5.5, text: 'Peripherals do not wait for your loop. Serial bytes can arrive while both cores are busy elsewhere.' });
-  tl.tween(uartU, 1, { at: 0.8, dur: 0.7, ease: ease.enter }); tl.tween(bytesU, 1, { at: 1.5, dur: 3.0, ease: ease.linear }); tl.hold(5.9, 0.7);
-  tl.caption({ at: 6.6, dur: 5.2, text: 'A hardware first-in, first-out buffer catches the burst, buying software a small pocket of time.' });
-  tl.tween(fifoU, 1, { at: 7.0, dur: 1.4, ease: ease.draw }); tl.tween(cam, { x: 420, y: 340, k: 1.08 }, { at: 7.8, dur: 1.3, ease: ease.move }); tl.hold(11.8, 0.7);
-  tl.caption({ at: 12.5, dur: 5.5, text: 'The interrupt allocator chooses a compatible processor interrupt and reserves the route for this source.' });
-  tl.tween(allocU, 1, { at: 13.0, dur: 1.4, ease: ease.enter }); tl.tween(cam, CAMERA_HOME, { at: 13.8, dur: 1.3, ease: ease.move }); tl.hold(18.0, 0.7);
-  tl.caption({ at: 18.7, dur: 5.4, text: 'When the receive-buffer threshold trips, the interrupt matrix carries that source to the chosen core.' });
-  tl.tween(routeU, 1, { at: 19.2, dur: 2.4, ease: ease.linear }); tl.hold(24.1, 0.7);
-  tl.caption({ at: 24.8, dur: 5.4, text: 'The interrupt service routine runs immediately, but it stays short: acknowledge, drain, record, leave.' });
-  tl.tween(isrU, 1, { at: 25.3, dur: 0.6, ease: ease.pop }); tl.tween(drainU, 1, { at: 26.0, dur: 2.0, ease: ease.linear });
-  tl.tween(cam, { x: 650, y: 340, k: 1.05 }, { at: 25.8, dur: 1.3, ease: ease.move }); tl.hold(30.2, 0.7);
-  tl.caption({ at: 30.9, dur: 5.5, text: 'A queue carries the heavier work out of interrupt context and wakes a blocked consumer task.' });
-  tl.tween(queueU, 1, { at: 31.4, dur: 1.4, ease: ease.draw }); tl.tween(taskU, 1, { at: 32.4, dur: 1.0, ease: ease.pop }); tl.hold(36.4, 0.7);
-  tl.caption({ at: 37.1, dur: 5.4, text: 'The event loop uses the same idea: posting copies an event into a queue; the loop task dispatches handlers later.' });
-  tl.tween(eventU, 1, { at: 37.6, dur: 2.2, ease: ease.move }); tl.tween(cam, CAMERA_HOME, { at: 38.5, dur: 1.3, ease: ease.move }); tl.hold(42.5, 0.7);
-  tl.caption({ at: 43.2, dur: 6.0, text: 'Fast interrupts capture the moment. Scheduled tasks spend the time. That handoff keeps the chip responsive.' });
-  tl.tween(dimU, 1, { at: 43.8, dur: 1.0, ease: ease.move }); tl.tween(endU, 1, { at: 44.5, dur: 0.7, ease: ease.enter }); tl.hold(49.2, 1.0);
-  return { tl, cam, uartU, bytesU, fifoU, allocU, routeU, isrU, drainU, queueU, taskU, eventU, dimU, endU };
-}
-const scene = buildScene();
-
-function Box({ x, y, w, label, color, u }: { x: number; y: number; w: number; label: string; color: string; u: number }) { const p = clamp01(u); return <g opacity={p} transform={`translate(${x} ${y}) scale(${0.84 + 0.16 * p})`}><rect x={-w / 2} y={-34} width={w} height={68} rx={15} fill={colors.PANEL} stroke={color} strokeWidth={2.5} /><text y={5} textAnchor="middle" fill={color} fontFamily={MONO} fontSize={14}>{label}</text></g>; }
 export function Render({ s }: { s: SceneState }) {
-  const main = 1 - s.get(scene.dimU), bytes = s.get(scene.bytesU), drain = s.get(scene.drainU), route = s.get(scene.routeU);
-  return <><rect width={1280} height={720} fill={colors.BG} /><g opacity={main}><text x={640} y={54} textAnchor="middle" fill={colors.TEXT} fontSize={30} fontWeight={800}>The interrupt handoff</text><text x={640} y={80} textAnchor="middle" fill={colors.MUTED} fontFamily={MONO} fontSize={14}>peripheral → ISR → queue → task</text></g><Camera {...s.get(scene.cam)}><g opacity={main}>
-    <Box x={145} y={340} w={170} label="UART peripheral" color={colors.ACCENT} u={s.get(scene.uartU)} />
-    <g opacity={s.get(scene.uartU)}><rect x={60} y={430} width={190} height={44} rx={12} fill={colors.PANEL} stroke={colors.GRID} /><text x={155} y={458} textAnchor="middle" fill={colors.TEXT} fontFamily={MONO} fontSize={14}>core 0 · busy</text><rect x={60} y={490} width={190} height={44} rx={12} fill={colors.PANEL} stroke={colors.GRID} /><text x={155} y={518} textAnchor="middle" fill={colors.TEXT} fontFamily={MONO} fontSize={14}>core 1 · busy</text></g>
-    <g opacity={s.get(scene.fifoU)}><rect x={255} y={292} width={250} height={96} rx={16} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={2.5} /><text x={380} y={278} textAnchor="middle" fill={colors.WARM} fontFamily={MONO} fontSize={14}>RX FIFO</text></g>
-    {BYTES.map((b, i) => { const raw = clamp01(bytes * BYTES.length - i); return <g key={i} opacity={raw * (1 - drain)} transform={`translate(${283 + i * 38} 340)`}><rect x={-15} y={-22} width={30} height={44} rx={6} fill={colors.BG} stroke={colors.ACCENT} /><text y={5} textAnchor="middle" fill={colors.ACCENT} fontFamily={MONO} fontSize={12}>{b.toString(16).toUpperCase()}</text></g>; })}
-    <Box x={635} y={205} w={210} label="esp_intr_alloc()" color={colors.SECONDARY} u={s.get(scene.allocU)} />
-    <line x1={635} y1={239} x2={635} y2={288} stroke={colors.SECONDARY} strokeWidth={2} strokeDasharray="6 5" opacity={s.get(scene.allocU)} />
-    <g opacity={s.get(scene.allocU)}><rect x={560} y={290} width={150} height={200} rx={18} fill={colors.PANEL} stroke={colors.GRID} /><text x={635} y={318} textAnchor="middle" fill={colors.MUTED} fontFamily={MONO} fontSize={14}>interrupt matrix</text>{[340, 394, 448].map(y => <line key={y} x1={580} y1={y} x2={690} y2={y} stroke={colors.MUTED} strokeOpacity={0.5} strokeWidth={2} />)}{[605, 635, 665].map(x => <line key={x} x1={x} y1={330} x2={x} y2={458} stroke={colors.MUTED} strokeOpacity={0.5} strokeWidth={2} />)}{[340, 394, 448].map(y => [605, 635, 665].map(x => <circle key={`${x}-${y}`} cx={x} cy={y} r={3} fill={colors.MUTED} />))}</g>
-    {route > 0 && <g><path d="M505 340 H635 V394 H807" fill="none" stroke={colors.SECONDARY} strokeWidth={4} /><circle cx={635} cy={340} r={6} fill={colors.SECONDARY} /><circle cx={635} cy={394} r={6} fill={colors.SECONDARY} /><circle cx={routeAt(route)[0]} cy={routeAt(route)[1]} r={10} fill={colors.SECONDARY} /></g>}
-    <Box x={885} y={394} w={155} label="UART ISR" color={colors.NEGATIVE} u={s.get(scene.isrU)} />
-    <g opacity={s.get(scene.isrU)}><text x={885} y={350} textAnchor="middle" fill={colors.MUTED} fontFamily={MONO} fontSize={14}>chosen core</text></g>
-    <g opacity={s.get(scene.queueU)}><path d="M962 394 H1080 V450" fill="none" stroke={colors.POSITIVE} strokeWidth={4} strokeDasharray="8 6" /><rect x={1010} y={450} width={140} height={56} rx={14} fill={colors.PANEL} stroke={colors.POSITIVE} /><text x={1080} y={484} textAnchor="middle" fill={colors.POSITIVE} fontFamily={MONO} fontSize={14}>UART queue</text><path d="M1080 506 V532" fill="none" stroke={colors.POSITIVE} strokeWidth={4} strokeDasharray="8 6" /></g>
-    <Box x={1080} y={566} w={180} label="consumer task" color={colors.POSITIVE} u={s.get(scene.taskU)} />
-    {s.get(scene.eventU) > 0 && <g opacity={s.get(scene.eventU)}><path d="M850 205 H1075" stroke={colors.WARM} strokeWidth={4} strokeDasharray="8 6" /><circle cx={850 + 210 * s.get(scene.eventU)} cy={205} r={10} fill={colors.WARM} /><text x={955} y={184} textAnchor="middle" fill={colors.WARM} fontFamily={MONO} fontSize={14}>esp_event_post_to()</text><rect x={1075} y={185} width={160} height={40} rx={12} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={2.5} /><text x={1155} y={210} textAnchor="middle" fill={colors.WARM} fontFamily={MONO} fontSize={14}>event queue</text></g>}
-  </g></Camera>{s.get(scene.endU) > 0 && <g opacity={s.get(scene.endU)}><rect x={205} y={238} width={870} height={190} rx={26} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={3} /><text x={640} y={305} textAnchor="middle" fill={colors.TEXT} fontSize={36} fontWeight={820}>Capture now. Work later.</text><text x={640} y={355} textAnchor="middle" fill={colors.POSITIVE} fontSize={21}>Interrupts preserve the instant; queues preserve the work.</text><text x={640} y={397} textAnchor="middle" fill={colors.MUTED} fontFamily={MONO} fontSize={15}>ISR → xQueueSendFromISR() → ready task</text></g>}</>;
+  const n = (c: { key: string }) => s.get(c as never) as number;
+  const life = n(scene.life);
+  const stage = n(scene.stage);
+  const fold = n(scene.fold);
+  const keepUp = 1 - fold; // things that fold away at the end
+  const drain = n(scene.drain);
+  const bytesIn = n(scene.bytesIn);
+  const nl = n(scene.nl);
+  const gridOut = n(scene.gridOut);
+  const isr = n(scene.isr);
+  const bell = n(scene.bell);
+  const ack = n(scene.ack);
+  const bellOn = bell * (1 - ack);
+  const arriving = (bytesIn > 0 && bytesIn < 5) || (nl > 0 && nl < 1);
+
+  // byte i: where it is
+  const bytePos = (i: number) => {
+    const inU = i < 5 ? smooth(clamp(bytesIn - i)) : smooth(nl);
+    const x = lerp(WIRE_X - 20, slotX(i), inU);
+    const du = clamp(drain * 1.9 - i * 0.18);
+    const e = smooth(du);
+    const rp = ringPos(i);
+    return {
+      x: lerp(x, rp.x, e),
+      y: lerp(FIFO_MID, rp.y, e) - Math.sin(e * Math.PI) * 70,
+      size: lerp(66, 44, e),
+      vis: clamp(inU * 6),
+      inRing: e,
+    };
+  };
+
+  return (
+    <Camera {...(s.get(scene.cam) as CameraState)}>
+      <defs>
+        <linearGradient id={`${ID}-fifo`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#252e45" />
+          <stop offset="1" stopColor="#111624" />
+        </linearGradient>
+        <radialGradient id={`${ID}-glow`}>
+          <stop offset="0" stopColor={CRIMSON} stopOpacity="0.6" />
+          <stop offset="1" stopColor={CRIMSON} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${ID}-green`}>
+          <stop offset="0" stopColor={RIGHT} stopOpacity="0.45" />
+          <stop offset="1" stopColor={RIGHT} stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`${ID}-r0`}>
+          <rect x={CPU[0].x0} y={RAIL_Y} width={CPU[0].x1 - CPU[0].x0} height={RAIL_H} rx={8} />
+        </clipPath>
+        <clipPath id={`${ID}-r1`}>
+          <rect x={CPU[1].x0} y={RAIL_Y} width={CPU[1].x1 - CPU[1].x0} height={RAIL_H} rx={8} />
+        </clipPath>
+      </defs>
+
+      <QuestionTag opacity={stage} />
+
+      {/* ---- Core rails ---- */}
+      <g opacity={stage * keepUp}>
+        {CPU.map((c, ci) => {
+          const clock = ci === 0 ? n(scene.c0) : n(scene.c1);
+          const win = (c.x1 - c.x0) / PXS;
+          const xOf = (tt: number) => c.x1 - (clock - tt) * PXS;
+          const segs = STRIPES[ci].filter((g) => g.t1 > clock - win && g.t0 < clock);
+          const away = ci === 1 ? n(scene.rowA) : 0;
+          if (away >= 0.999) return null;
+          return (
+            <g key={c.name} opacity={1 - away}>
+              <Label x={c.x0} y={76} anchor="start" size={26} weight={700} color={colors.TEXT}>
+                {c.name}
+              </Label>
+              <rect x={c.x0} y={RAIL_Y} width={c.x1 - c.x0} height={RAIL_H} rx={8} fill={LANE} stroke={LANE_EDGE} strokeWidth={1.5} />
+              <g clipPath={`url(#${ID}-r${ci})`}>
+                {segs.map((g, j) => {
+                  if (ci === 0 && g.t1 > C0_ISR && g.t0 < C0_ISR) {
+                    // the stripe the interrupt cut through, split around the sliver
+                    return null;
+                  }
+                  if (ci === 0 && g.t0 >= C0_WAKE) return null;
+                  const t1 = ci === 0 ? Math.min(g.t1, C0_WAKE) : g.t1;
+                  const a = xOf(g.t0);
+                  const b = xOf(Math.min(t1, clock));
+                  if (b - a < 3) return null;
+                  return <rect key={j} x={a + 1} y={RAIL_Y + 4} width={b - a - 2} height={RAIL_H - 8} rx={4} fill={KIND_FILL[g.kind]} />;
+                })}
+                {ci === 0 && (() => {
+                  const cut = STRIPES[0].find((g) => g.t1 > C0_ISR && g.t0 < C0_ISR);
+                  const els = [];
+                  if (cut) {
+                    const a = xOf(cut.t0);
+                    const m = xOf(C0_ISR);
+                    els.push(<rect key="ca" x={a + 1} y={RAIL_Y + 4} width={Math.max(0, Math.min(m, c.x1) - a - 2)} height={RAIL_H - 8} rx={4} fill={KIND_FILL[cut.kind]} />);
+                    if (clock > C0_ISR) {
+                      const b = xOf(Math.min(cut.t1, clock));
+                      if (b > m + 10) els.push(<rect key="cb" x={m + 9} y={RAIL_Y + 4} width={b - m - 10} height={RAIL_H - 8} rx={4} fill={KIND_FILL[cut.kind]} />);
+                    }
+                  }
+                  if (clock >= C0_ISR) {
+                    const m = xOf(C0_ISR);
+                    els.push(<rect key="isr" x={m} y={RAIL_Y + 2} width={8} height={RAIL_H - 4} rx={2} fill={CRIMSON} />);
+                  }
+                  if (clock > C0_WAKE) {
+                    const a = xOf(C0_WAKE);
+                    els.push(<rect key="cons" x={a + 1} y={RAIL_Y + 4} width={Math.max(0, c.x1 - a - 2)} height={RAIL_H - 8} rx={4} fill={RIGHT} />);
+                  }
+                  return els;
+                })()}
+              </g>
+              <line x1={c.x1} y1={RAIL_Y - 8} x2={c.x1} y2={RAIL_Y + RAIL_H + 8} stroke={CRIMSON} strokeWidth={3} strokeLinecap="round" />
+            </g>
+          );
+        })}
+        {/* ISR label */}
+        {isr > 0.001 && (
+          <g opacity={isr}>
+            <circle cx={CPU[0].x1 - 4} cy={RAIL_Y + RAIL_H / 2} r={26} fill={`url(#${ID}-glow)`} />
+            <Label x={CPU[0].x1 - 14} y={76} anchor="end" size={24} color={CRIMSON} opacity={1 - n(scene.leave)}>
+              ISR
+            </Label>
+          </g>
+        )}
+      </g>
+
+      {/* the line toward the cores, unconnected */}
+      {n(scene.unlinked) > 0.001 && (
+        <g opacity={Math.min(1, n(scene.unlinked))}>
+          <line x1={600} y1={FIFO.y0 - 8} x2={600} y2={lerp(FIFO.y0 - 8, 176, n(scene.unlinked))} stroke={GREY} strokeWidth={3} strokeDasharray="8 8" />
+          <circle cx={600} cy={164} r={8} fill="none" stroke={GREY} strokeWidth={2.5} opacity={n(scene.unlinked)} />
+        </g>
+      )}
+
+      {/* ---- Interrupt hooks and matrix ---- */}
+      {n(scene.hooks) * (1 - gridOut) > 0.001 && (() => {
+        const hk = n(scene.hooks) * (1 - gridOut);
+        const hand = n(scene.hand);
+        const handX = lerp(hookX(0), hookX(CHOSEN), hand);
+        const res = n(scene.reserve);
+        return (
+          <g opacity={hk}>
+            {Array.from({ length: HOOKS }, (_, i) => {
+              const x = hookX(i);
+              const taken = TAKEN.has(i);
+              const chosen = i === CHOSEN;
+              return (
+                <g key={i}>
+                  <line x1={x} y1={RAIL_Y + RAIL_H} x2={x} y2={HOOK_Y - 13} stroke={chosen && res > 0.5 ? CRIMSON : '#46516b'} strokeWidth={2.5} />
+                  <circle cx={x} cy={HOOK_Y} r={13} fill={taken ? '#5b6680' : chosen && res > 0 ? CRIMSON : '#0b0f19'} stroke={chosen && res > 0 ? '#ffd1dc' : taken ? '#5b6680' : '#c5cede'} strokeWidth={2.5} />
+                </g>
+              );
+            })}
+            {hand > 0.001 && res < 1 && (
+              <g opacity={Math.min(1, hand * 4) * (1 - res)}>
+                <path d={`M${handX - 10} ${HOOK_Y + 22} L${handX + 10} ${HOOK_Y + 22} L${handX} ${HOOK_Y + 8} Z`} fill="#ffffff" />
+              </g>
+            )}
+          </g>
+        );
+      })()}
+      <g opacity={n(scene.allocLbl)}>
+        <Label x={792} y={HOOK_Y} anchor="start" size={24}>
+          esp_intr_alloc: pick a free line
+        </Label>
+      </g>
+      <Label x={792} y={HOOK_Y + 36} anchor="start" size={24} color={CRIMSON} opacity={n(scene.uartTag) * (1 - gridOut)}>
+        UART receive → reserved
+      </Label>
+
+      {/* matrix grid, drawn with the pulse that crosses it */}
+      {n(scene.thresh) * (1 - gridOut) > 0.001 && (
+        <g opacity={(1 - gridOut) * clamp(n(scene.pulse) * 6)}>
+          {[0, 1, 2, 3].map((r) => (
+            <line key={`h${r}`} x1={GRID.x0} y1={GRID.y0 + 14 + r * 26} x2={GRID.x1} y2={GRID.y0 + 14 + r * 26} stroke="#3b4661" strokeWidth={2} />
+          ))}
+          {Array.from({ length: HOOKS }, (_, i) => (
+            <line key={`v${i}`} x1={hookX(i)} y1={GRID.y0} x2={hookX(i)} y2={GRID.y1 - 12} stroke="#3b4661" strokeWidth={2} />
+          ))}
+          {[0, 1, 2, 3].map((r) => Array.from({ length: HOOKS }, (_, i) => <circle key={`d${r}-${i}`} cx={hookX(i)} cy={GRID.y0 + 14 + r * 26} r={3} fill="#5b6680" />))}
+        </g>
+      )}
+      <Label x={792} y={240} anchor="start" size={24} opacity={n(scene.matrixLbl)}>
+        interrupt matrix: source → core
+      </Label>
+      {n(scene.pulse) > 0.001 && n(scene.pulse) < 1 + 1e-6 && gridOut < 1 && (() => {
+        const u = n(scene.pulse);
+        const pts = [ROUTE[0]];
+        let d = 0;
+        for (let i = 1; i < ROUTE.length; i++) {
+          const l = Math.hypot(ROUTE[i].x - ROUTE[i - 1].x, ROUTE[i].y - ROUTE[i - 1].y);
+          if (d + l <= u * ROUTE_LEN) pts.push(ROUTE[i]);
+          d += l;
+        }
+        const head = along(u);
+        pts.push(head);
+        return (
+          <g opacity={1 - gridOut}>
+            <polyline points={pts.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={CRIMSON} strokeWidth={4} strokeLinejoin="round" />
+            {u < 1 && <circle cx={head.x} cy={head.y} r={16} fill={`url(#${ID}-glow)`} />}
+            {u < 1 && <circle cx={head.x} cy={head.y} r={6} fill="#ffffff" />}
+          </g>
+        );
+      })()}
+
+      {/* ---- Serial wire ---- */}
+      <g opacity={stage}>
+        <line x1={FIFO.x1} y1={FIFO_MID} x2={WIRE_X} y2={FIFO_MID} stroke="#5b6680" strokeWidth={4} />
+        {arriving &&
+          Array.from({ length: 5 }, (_, i) => {
+            const x = WIRE_X - ((life * 160 + i * 36) % 180);
+            return <rect key={i} x={x} y={FIFO_MID - 9} width={14} height={9} fill="#e2e8f0" opacity={0.85} />;
+          })}
+        <Label x={1150} y={FIFO_MID - 34} size={22} color={colors.MUTED} weight={500} opacity={1 - n(scene.steps) - n(scene.gridOut)}>
+          serial wire
+        </Label>
+      </g>
+
+      {/* ---- The FIFO ---- */}
+      <g opacity={stage}>
+        <rect x={FIFO.x0 - 8} y={FIFO.y0 - 8} width={FIFO.x1 - FIFO.x0 + 16} height={FIFO.y1 - FIFO.y0 + 16} rx={16} fill={CRIMSON} opacity={0.07 + 0.08 * n(scene.named)} />
+        <rect x={FIFO.x0} y={FIFO.y0} width={FIFO.x1 - FIFO.x0} height={FIFO.y1 - FIFO.y0} rx={12} fill={`url(#${ID}-fifo)`} stroke={n(scene.named) > 0.5 ? CRIMSON : CRIMSON_DEEP} strokeWidth={2.5} />
+        {Array.from({ length: SLOTS - 1 }, (_, i) => (
+          <line key={i} x1={FIFO.x0 + SLOT_W * (i + 1)} y1={FIFO.y0 + 10} x2={FIFO.x0 + SLOT_W * (i + 1)} y2={FIFO.y1 - 10} stroke="#3a4560" strokeWidth={2} />
+        ))}
+        <line x1={FIFO.x0 + 6} y1={FIFO.y0 + 2} x2={FIFO.x1 - 6} y2={FIFO.y0 + 2} stroke="#ffffff" strokeOpacity={0.12} strokeWidth={2} />
+        {/* exit arrow at the left: first out */}
+        <path d={`M${FIFO.x0 - 14} ${FIFO_MID - 12} L${FIFO.x0 - 30} ${FIFO_MID} L${FIFO.x0 - 14} ${FIFO_MID + 12}`} fill="none" stroke={colors.MUTED} strokeWidth={3} opacity={n(scene.named)} />
+      </g>
+      {/* the pocket of time: the slots still free */}
+      {n(scene.pocket) > 0.001 && (
+        <g opacity={n(scene.pocket)}>
+          <rect x={FIFO.x0 + SLOT_W * 5 + 6} y={FIFO.y0 + 8} width={SLOT_W * 2 - 12} height={FIFO.y1 - FIFO.y0 - 16} rx={8} fill={RIGHT} opacity={0.12 + 0.06 * Math.sin(life * 4)} />
+          <rect x={FIFO.x1 - 4} y={FIFO.y0 - 6} width={8} height={FIFO.y1 - FIFO.y0 + 12} rx={3} fill={TROUBLE} opacity={n(scene.overflow)} />
+        </g>
+      )}
+      <Label x={FIFO.x0} y={318} anchor="start" size={28} weight={700} opacity={n(scene.named) * stage * (1 - n(scene.rowB) * keepUp)}>
+        FIFO
+      </Label>
+      <Label x={FIFO.x0 + 78} y={318} anchor="start" size={26} color={colors.MUTED} opacity={n(scene.fifoNote)}>
+        first in, first out
+      </Label>
+      <Label x={FIFO.x1} y={318} anchor="end" size={24} color={RIGHT} opacity={n(scene.pocket) * (1 - n(scene.thresh))}>
+        the hardware's waiting room
+      </Label>
+      <Label x={FIFO.x1} y={460} anchor="end" size={24} color={TROUBLE} opacity={n(scene.overflow)}>
+        full before read = overflow
+      </Label>
+      <Label x={FIFO.x0} y={460} anchor="start" size={22} color={colors.MUTED} weight={500} opacity={n(scene.madeUp)}>
+        made-up bytes: 'ESP32' + newline
+      </Label>
+
+      {/* threshold and bell */}
+      {n(scene.thresh) > 0.001 && (
+        <g opacity={n(scene.thresh) * (1 - n(scene.steps) * 0) * (1 - gridOut)}>
+          <line x1={THRESH_X} y1={FIFO.y0 - 6} x2={THRESH_X} y2={lerp(FIFO.y0 - 6, FIFO.y1 + 6, n(scene.thresh))} stroke="#ffffff" strokeWidth={3} strokeDasharray="8 6" />
+          <Label x={THRESH_X - 26} y={318} anchor="end" size={24} color={colors.TEXT} opacity={bell * (1 - n(scene.steps))}>
+            threshold reached
+          </Label>
+          <Label x={THRESH_X - 26} y={318} anchor="end" size={24} color={colors.TEXT} opacity={(1 - bell) * (1 - n(scene.steps))}>
+            threshold
+          </Label>
+          {/* bell */}
+          <g transform={`translate(${THRESH_X} ${FIFO.y0 - 22}) rotate(${bellOn * 18 * Math.sin(life * 30)})`}>
+            {bellOn > 0 && <circle r={26} fill={colors.WARM} opacity={0.25 * bellOn} />}
+            <path d="M-11 4 Q-11 -14 0 -14 Q11 -14 11 4 L14 8 L-14 8 Z" fill={bellOn > 0.2 ? colors.WARM : '#5b6680'} />
+            <circle cy={11} r={3} fill={bellOn > 0.2 ? colors.WARM : '#5b6680'} />
+          </g>
+        </g>
+      )}
+
+      {/* ---- Ring buffer ---- */}
+      {drain > 0.001 && (() => {
+        const rec = n(scene.record);
+        const cells = Array.from({ length: RING.cells }, (_, i) => {
+          const a0 = ringAngle(i) - Math.PI / RING.cells + 0.03;
+          const a1 = ringAngle(i) + Math.PI / RING.cells - 0.03;
+          const p = (r: number, a: number) => `${RING.cx + r * Math.cos(a)} ${RING.cy + r * Math.sin(a)}`;
+          const d = `M${p(RING.r1, a0)} A${RING.r1} ${RING.r1} 0 0 1 ${p(RING.r1, a1)} L${p(RING.r0, a1)} A${RING.r0} ${RING.r0} 0 0 0 ${p(RING.r0, a0)} Z`;
+          const filled = i < 6 && clamp(drain * 1.9 - i * 0.18) >= 1;
+          return <path key={i} d={d} fill={filled ? '#2a1420' : LANE} stroke={filled && rec > 0.5 ? CRIMSON : LANE_EDGE} strokeWidth={2} />;
+        });
+        return (
+          <g opacity={clamp(drain * 5)}>
+            <circle cx={RING.cx} cy={RING.cy} r={RING.r1 + 18} fill={`url(#${ID}-glow)`} opacity={0.4 * rec} />
+            {cells}
+            <Label x={RING.cx} y={RING.cy - 12} size={22} color={colors.MUTED} weight={600}>
+              ring
+            </Label>
+            <Label x={RING.cx} y={RING.cy + 14} size={22} color={colors.MUTED} weight={600}>
+              buffer
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* ---- Bytes ---- */}
+      {BYTES.map((hex, i) => {
+        const p = bytePos(i);
+        if (p.vis <= 0) return null;
+        return <ByteSquare key={i} x={p.x} y={p.y} hex={hex} size={p.size} opacity={p.vis} color={p.inRing > 0.99 && n(scene.record) > 0.5 ? '#ffe4ea' : '#f1f5f9'} />;
+      })}
+
+      {/* ---- The four steps of the ISR ---- */}
+      <g opacity={n(scene.steps)}>
+        <Label x={THRESH_X - 26} y={318} anchor="end" size={24} color={colors.WARM} opacity={n(scene.ack)}>
+          1 acknowledge
+        </Label>
+        <Label x={FIFO.x0 + 84} y={318} anchor="start" size={24} color={colors.TEXT} opacity={clamp(drain * 4)}>
+          2 drain the FIFO
+        </Label>
+        <Label x={RING.cx} y={258} size={24} color={CRIMSON} opacity={n(scene.record)}>
+          3 record
+        </Label>
+        <Label x={CPU[0].x1 - 14} y={76} anchor="end" size={24} color={colors.TEXT} opacity={n(scene.leave)}>
+          4 leave
+        </Label>
+      </g>
+      <Label x={RING.cx} y={258} size={22} color={colors.TEXT} opacity={n(scene.stay) * (1 - n(scene.rowB))}>
+        bytes stay here
+      </Label>
+
+      {/* ---- Row A: token → queue → consumer task ---- */}
+      {n(scene.rowA) * keepUp > 0.001 && (() => {
+        const a = n(scene.rowA) * keepUp;
+        const tk = n(scene.token);
+        const wk = n(scene.wake);
+        // token path: ISR on CPU 0 → down into the tube → along to the task
+        const startX = CPU[0].x1 - 4;
+        const pt = tk < 0.25
+          ? { x: lerp(startX, TUBE.x0 + 30, smooth(tk / 0.25)), y: lerp(RAIL_Y + RAIL_H + 8, ROW_A, smooth(tk / 0.25)) }
+          : { x: lerp(TUBE.x0 + 30, TUBE.x1 + 30, (tk - 0.25) / 0.75), y: ROW_A };
+        return (
+          <g opacity={a}>
+            <rect x={TUBE.x0} y={ROW_A - TUBE.h / 2} width={TUBE.x1 - TUBE.x0} height={TUBE.h} rx={TUBE.h / 2} fill={LANE} stroke={LANE_EDGE} strokeWidth={2} />
+            <Label x={(TUBE.x0 + TUBE.x1) / 2} y={ROW_A} size={22} color={colors.MUTED} weight={600} halo={false}>
+              queue
+            </Label>
+            <g>
+              <rect x={910} y={ROW_A - 26} width={250} height={52} rx={12} fill={wk > 0.5 ? RIGHT : '#2a3245'} stroke={wk > 0.5 ? '#bbf7d0' : GREY} strokeWidth={2} />
+              <text x={1035} y={ROW_A + 1} textAnchor="middle" dominantBaseline="central" fontFamily={F.ui} fontWeight={700} fontSize={24} fill={wk > 0.5 ? '#04140d' : '#c5cede'}>
+                consumer task
+              </text>
+              {wk < 1 && (
+                <text x={1170} y={ROW_A - 30 - (life * 8) % 10} fontFamily={F.ui} fontWeight={700} fontSize={22} fill={colors.MUTED} opacity={1 - wk}>
+                  Zzz
+                </text>
+              )}
+            </g>
+            {tk > 0 && tk < 1 && (
+              <g>
+                <EventToken x={pt.x} y={pt.y} r={12} />
+                <Label x={pt.x} y={pt.y - 32} size={20} color={colors.WARM}>
+                  bytes ready
+                </Label>
+              </g>
+            )}
+            <Label x={1035} y={ROW_A + 46} size={22} color={RIGHT} opacity={wk * (1 - n(scene.rowB))}>
+              the token wakes the task
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* ---- Row B: the event loop, the same pattern ---- */}
+      {n(scene.rowB) * keepUp > 0.001 && (() => {
+        const b = n(scene.rowB) * keepUp;
+        const cp = n(scene.copyB);
+        const tk = n(scene.tokenB);
+        const hd = n(scene.handlers);
+        const slide = (1 - n(scene.rowB)) * 200;
+        const tx = tk > 0 ? lerp(TUBE.x0 + 30, TUBE.x1 + 30, tk) : lerp(500, TUBE.x0 + 30, smooth(cp));
+        return (
+          <g opacity={b} transform={`translate(${slide} 0)`}>
+            <EventToken x={500} y={ROW_B} r={12} />
+            <rect x={TUBE.x0} y={ROW_B - TUBE.h / 2} width={TUBE.x1 - TUBE.x0} height={TUBE.h} rx={TUBE.h / 2} fill={LANE} stroke={LANE_EDGE} strokeWidth={2} />
+            <Label x={(TUBE.x0 + TUBE.x1) / 2} y={ROW_B} size={22} color={colors.MUTED} weight={600} halo={false}>
+              event loop queue
+            </Label>
+            {cp > 0 && tk < 1 && <EventToken x={tx} y={ROW_B} r={12} />}
+            <g opacity={n(scene.loopIn)}>
+              <rect x={910} y={ROW_B - 24} width={130} height={48} rx={10} fill={TASK.loop} />
+              <text x={975} y={ROW_B + 1} textAnchor="middle" dominantBaseline="central" fontFamily={F.ui} fontWeight={700} fontSize={22} fill="#1c1404">
+                loop task
+              </text>
+            </g>
+            {[0, 1].map((i) => (
+              <g key={i} opacity={clamp(hd * 2 - i)}>
+                <rect x={1058} y={ROW_B - 30 + i * 32} width={122} height={28} rx={8} fill="#2a3245" stroke={colors.WARM} strokeWidth={2} />
+                {i === 1 && (
+                  <text x={1119} y={ROW_B - 16 + i * 32 + 1} textAnchor="middle" dominantBaseline="central" fontFamily={F.ui} fontWeight={600} fontSize={20} fill={colors.TEXT}>
+                    handlers
+                  </text>
+                )}
+              </g>
+            ))}
+            <Label x={700} y={318} size={24} color={colors.WARM}>
+              same pattern
+            </Label>
+            <g opacity={hd}>
+              <circle cx={1066} cy={318} r={11} fill="none" stroke={colors.WARM} strokeWidth={2.5} />
+              <line x1={1066} y1={318} x2={1066} y2={311} stroke={colors.WARM} strokeWidth={2.5} />
+              <line x1={1066} y1={318} x2={1072} y2={321} stroke={colors.WARM} strokeWidth={2.5} />
+              <Label x={1086} y={318} anchor="start" size={22} color={colors.WARM}>
+                later
+              </Label>
+            </g>
+          </g>
+        );
+      })()}
+
+      {/* ---- The fold: a thin sliver and a long bar ---- */}
+      {fold > 0.001 && (() => {
+        const sl = n(scene.sliver);
+        const br = n(scene.bar);
+        const ar = n(scene.arrow);
+        const BY = 214;
+        const BH = 60;
+        const sx = lerp(CPU[0].x1 - 60, 400, smooth(sl));
+        const sy = lerp(RAIL_Y, BY, smooth(sl));
+        const barX0 = 470;
+        const barX1 = 1180;
+        return (
+          <g>
+            <rect x={380} y={BY} width={barX1 - 380} height={BH} rx={12} fill={LANE} stroke={LANE_EDGE} strokeWidth={2} opacity={fold} />
+            {sl > 0.001 && (
+              <g>
+                <circle cx={sx + 5} cy={sy + BH / 2} r={34} fill={`url(#${ID}-glow)`} opacity={sl} />
+                <rect x={sx} y={sy + 4} width={10} height={lerp(RAIL_H, BH, sl) - 8} rx={3} fill={CRIMSON} opacity={clamp(sl * 3)} />
+                <Label x={366} y={BY + BH / 2} anchor="end" size={26} color={CRIMSON} opacity={clamp(sl * 2 - 1)}>
+                  interrupt
+                </Label>
+              </g>
+            )}
+            {br > 0.001 && (
+              <g>
+                <rect x={barX0} y={BY + 4} width={(barX1 - barX0 - 4) * br} height={BH - 8} rx={8} fill={RIGHT} />
+                <rect x={barX0 + 4} y={BY + 8} width={Math.max(0, (barX1 - barX0 - 12) * br)} height={12} rx={5} fill="#fff" opacity={0.25} />
+                <text x={barX0 + ((barX1 - barX0) * br) / 2} y={BY + BH / 2 + 1} textAnchor="middle" dominantBaseline="central" fontFamily={F.ui} fontWeight={700} fontSize={26} fill="#04140d" opacity={clamp(br * 3 - 1)}>
+                  task
+                </text>
+              </g>
+            )}
+            {ar > 0.001 && (
+              <g opacity={Math.min(1, ar * 2)}>
+                <path d={`M412 ${BY - 8} Q ${lerp(412, 450, ar)} ${BY - 44} ${lerp(412, 486, ar)} ${BY - 10}`} fill="none" stroke="#ffffff" strokeWidth={3} />
+                {ar > 0.9 && <path d={`M478 ${BY - 20} L490 ${BY - 6} L494 ${BY - 24} Z`} fill="#ffffff" />}
+                <Label x={512} y={BY - 30} anchor="start" size={26} color={colors.TEXT}>
+                  handoff
+                </Label>
+              </g>
+            )}
+          </g>
+        );
+      })()}
+      <Label x={640} y={116} size={42} weight={700} opacity={n(scene.finale)}>
+        Capture now. Work later.
+      </Label>
+    </Camera>
+  );
 }
 export const vizScene = () => scene;

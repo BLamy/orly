@@ -1,0 +1,510 @@
+{
+ "slug": "the-world-compiler",
+ "title": "The World Compiler",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "f9931d5fbd86a3af",
+ "watchedAt": "2026-12-25T19:15:05.913Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 6.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 7
+ },
+ "mean": 7.13,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines trace to a quote, and the on-stage numbers match the table quotes (0.8197 / 0.7934 / 0.7652, 0.25→0.75, +0.79% / +9.96% / +48.43%). Held back by two unsourced claims about the book's own release check (ch4 0:06–0:17 counts, ch4 0:51–1:01 scope line), by the ch2 1:04–1:11 best-of-eight headline presented as the win while the eight-seed mean for that benchmark never appears, and by the 640-plan grid at ch4 0:27–0:34 implying all plans passed, which the quoted sentence does not say.",
+  "depth": "Real mechanisms are shown: the gated reward (ch2 0:43–0:57), the typed step tuple (ch3 0:07–0:17), and the repair link (ch3 0:46–0:52). An expert would still ask for variance across the eight seeds, the mean on the scene benchmark, and what 'quality' means. The 0.026 gap between Full RLHEV and engine-only (ch2 1:18–1:26) is stated with no spread, and the only trade-off discussed is the cost term.",
+  "clarity": "The narration is speakable and each chapter builds one idea. Terms a newcomer needs are left undefined: 'held-out', 'transfer', 'embodied', 'AI judge', 'primary score', 'scene benchmark'. Ch2 1:06 to 1:11 and ch4 0:34 to 0:45 pack several numbers and conditions into one sentence. 'Seed' is defined only in passing (ch2 0:58).",
+  "story": "The arc runs executable world → gate and two judges → keep the repair → audit, with callbacks ('THIS WORLD RUNS', 'two judges', 'keep the repair') that tie the chapters. The hook 'a wall you can walk through' (ch1 0:00) is not revisited, and the close (ch4 1:01–1:11) is a four-part recap rather than a line that lands.",
+  "visual": "Chapters 1–3 carry their ideas in pictures: the booth hitting the cabinet and the planter sliding off the edge (ch1 0:37–0:51), the gate and judge stamp (ch2), and the film-strip repair trace (ch3 0:46–0:52). Chapter 4 is a status board of text and ticks. Its gauges have no scale, and the 'mean over eight seeds' gauge at 0:18–0:27 shows dots with no value.",
+  "sync": "Motion lands on the words: the scan bar on 'the phone booth collides', the stamp on 'REJECTED', the arc on 'caused by', and the bars on '720 training examples'. Labels appear 0.1 to 0.4 s after their words and nothing sits long still, so the timing is close to ideal. Two small lapses: the eight-seed balls overlap two labels in a crossfade near ch2 1:01, and the ch1 planter's 'off the edge' label is not tied to any named check.",
+  "sound": "Single voice, no music, loudness steady at -17.3 to -17.4 LUFS, pauses under 1.7 s, and every word heard as written. Chapter pace is 123 to 141 wpm, inside the band. Some lines run to 175 wpm (ch2), and six ch1 lines were time-stretched to 168, which can colour the voice. Acronyms are spelled out for the ear, and numbers appear on stage rather than being read.",
+  "curiosity": "'Two judges beat one', 'an executable specification', and the closing 'publish enough evidence' line make a viewer want the paper or the code. Ch4 leaves no open question, and its only pointer is a release check that is itself unsourced."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "The line 'A plan that exits with code 0 is a world the engine can execute' overstates the source. Exit code 0 means the plan ran; the chapter's own collision failure at 0:33–0:57 shows that an executed scene can still be broken.",
+   "fix": "Say that exit code 0 means the plan ran to completion, and that whether the world holds up is decided by the checks that follow.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The headline 0.681 'best of eight' and the '0.098 ahead of the next method' are a maximum over eight runs, presented as the chapter's win. The mean for the same scene benchmark never appears, so the contested point is not shown as contested.",
+   "fix": "Show the eight-seed mean beside best-of-eight, or say in narration that 0.098 is a best-run gap, and show the spread across seeds.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The headline 'highest best-of-eight primary score, 0.098 ahead of the next method' rests on a picked top run, and ch4 0:19 admits this later. The 0.681 shown on screen is not quoted in any source, the next method's score is never shown, and the mean is not given beside it.",
+   "fix": "Say plainly that the comparison uses each method's best of eight, show the mean next to it, and cite the figure value that supports 0.681 and the 0.098 gap.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The 33-word sentence 'Across eight seeds, each a separate training run, the full method has the highest best-of-eight primary score on the scene benchmark, 0.098 ahead of the next method' is hard to follow by ear. 'Seed' and 'primary score' are never defined.",
+   "fix": "Split it into two or three short sentences and define seed and primary score in a few words.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The headline 0.681 and the 0.098 lead are best-of-eight maxima. On the main benchmark, the mean over eight seeds appears only as eight dots with no value (also ch4 0:21 to 0:27), so the number an audit needs never appears.",
+   "fix": "Show the mean value beside 0.681 and say the 0.098 gap is a max-versus-max comparison, or give the gap in means if the paper reports it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The line 'the public package keeps sanitized metrics, manifests, and provenance, while deliberately excluding raw prompts and reviewer traces' has no source at all, although it is a specific claim about what is released.",
+   "fix": "Add the release section that lists the public package contents and the exclusions, and quote it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:06",
+   "severity": "major",
+   "problem": "The release-check counts (52 file hashes, 10 Python scripts, 1 shell script, no private traces) have no source in the evidence, so the one chapter about checking claims makes an uncheckable claim about its own tooling.",
+   "fix": "Cite the verifier's output or release manifest, or show the command or file that produces each count.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "The chapter's main point is separating the eight-seed mean from the best run, yet the mean gauge shows dots with no number, so the separation is never visible.",
+   "fix": "Print the mean value next to the 0.681 best-of-eight figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "The 640-plan grid turns fully green. The quoted source says the plans are labelled with Unity exit code 0, not that all 640 passed, so a viewer would likely conclude that every plan ran.",
+   "fix": "Show the pass count or rate, or label the grid as 640 plans labelled by exit code, not as all passing.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The chapter is a dashboard of text, ticks and gauges; no picture shows what an audit is. The gauges have no scale, and R2R, MuJoCo, D4RL and 'embodied' are never explained.",
+   "fix": "Show one claim-to-table-to-script-to-hash chain as a picture, define the three embodied benchmarks in a few words, and replace the gauges with labelled bars like the transfer chart.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The release-check counts (52 file hashes, 10 Python scripts, 1 shell script, no private traces) are stated as fact with no source in the evidence, and the chapter gives no pointer to where they come from.",
+   "fix": "Cite the release manifest or verifier that produces these counts, with the exact line or file.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "The transfer figures on screen (0.25→0.75, 0.25→0.35, 0.15→0.35, 3×) and the embodied gains (+0.79%, +9.96%, +48.43%) have no quoted source. The sources quote only the metric names and the judge definition, not the table values.",
+   "fix": "Quote the Table 4 and Table 6 rows that contain these values, and state which baseline each gain is relative to.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "R2R, MuJoCo, D4RL and 'embodied' appear on screen but are never spoken or explained. A newcomer cannot tell what the gauges measure or why they matter.",
+   "fix": "Name the three benchmarks in the narration and give one plain sentence on what each metric measures.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The embodied gauges have no scale or labelled zero, so the needle positions for +0.79%, +9.96% and +48.43% cannot be read. The chapter is mostly text cards, and the picture does not carry the numbers.",
+   "fix": "Replace the gauges with a bar per benchmark on a labelled axis, with the baseline and the reported gain on the bar.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The snapshot legend (booth, cabinet, planter) has sliders with no values, so the viewer cannot see what the snapshot recorded.",
+   "fix": "Show the recorded value for each object, such as its position or pass/fail.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'A plan that exits with code 0 is a world the engine can execute' goes beyond the source: exit code 0 shows that the plan ran, not that the world is executable in general.",
+   "fix": "Say 'a plan that runs to exit code 0 has executed in Unity'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The collision and 'off the edge' verdicts are illustrative, drawn from an invented example scene, but they look like real engine output. The only disclosure is a small 'an example scene' tag.",
+   "fix": "Label the verdicts as illustrative output, or show a real run's log next to them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "During the collision, the zoomed scene is clipped at the left edge of the stage, so the roof and light cone are cut off.",
+   "fix": "Zoom so the whole platform fits, or pan before the zoom starts.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The repair 'moves those objects' happens during a camera change. The motion is brief, and the move arrows appear only briefly, so the viewer may not see the objects move.",
+   "fix": "Hold the camera still and animate the booth and planter sliding into place.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'A wall you can walk through' is shown as a dashed red line that the figure walks past. The walking-through itself is not shown.",
+   "fix": "Animate the figure passing through the dashed wall region.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "Line 2 is marked 'verified' but its quote supports only 'imported into Unity, rendered, checked'. The claims about placing objects from the plan and assembling a rail platform have no quote.",
+   "fix": "Quote the sentence that describes placement from the plan, or downgrade the line to 'paraphrase'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The 'wall you can walk through' hook is drawn as a dashed pink outline beside the planter, which does not read as a wall. The figure appears to walk past it rather than through anything solid.",
+   "fix": "Draw a solid wall the figure visibly walks into, and make the failure visible in the same frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The planter is tagged 'off the edge' and the booth 'collision', but the narration credits the engine's checks for both. 'Off the edge' is not one of the four named checks, so the viewer cannot tell which check caught the planter.",
+   "fix": "Label the planter's failure with the check that flagged it, or say in the narration that a boundary check caught it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The recording was time-stretched in six lines, and one ch2 line runs to 175 wpm. A listener may hear the voice as unnaturally sped up or slowed.",
+   "fix": "Re-generate the rushed lines at the target pace rather than time-stretching them, and trim the fastest ch2 line.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The 'ACCEPT' label appears about 1 s before the narration says 'accept'.",
+   "fix": "Delay the label until the word is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'eight seeds' and 'eight separate runs' overlap during the crossfade, so the two labels are briefly unreadable.",
+   "fix": "Finish the first label before the second starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The formula's 0.65 and 0.35 weights appear on screen but are never explained, and the cost clause is one dense sentence.",
+   "fix": "Say in one clause what the weights mean, and split the cost sentence in two.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'Engine-only training misses design intent' is a stretch. The cited sentence says the engine cannot decide whether a cutscene has the right mood, not that it misses design intent.",
+   "fix": "Use the source's own wording (mood, usefulness) or cite a sentence that actually says intent.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Cost' is never defined, and 'the main result sets it to zero unless a required gate rejects the candidate' is hard to follow without that definition.",
+   "fix": "Define cost in one clause (an optional risk penalty) and say that the gate is the structural check from the first beat.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The fresh-generation bar chart holds an empty stage for about four seconds before the first bar appears, while the narration is still setting up.",
+   "fix": "Reveal the axis and bars in step with '720 training examples', or shorten the hold.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'lighting' diagnostic is not among the engine checks in ch1 (collision, physics, path, playtest) and is not backed by a quoted source line.",
+   "fix": "Name the lighting check in ch1 or cite the paper's list of engine diagnostics that includes it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "On a failed gate the reward meter reads 0, but the cited objective gives minus the cost term, which is negative when the cost is on. A viewer sees 0 where the source implies a negative value.",
+   "fix": "Show the reward going below zero on a failed gate, or note that it is zero only when the cost term is off.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "In a crossfade the labels 'eight seeds' and 'eight separate runs' overlap for about a second, contrary to the measured 'no overlapping text'.",
+   "fix": "Hold one label until the other has faded out, rather than crossfading them.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first six seconds hold one film frame with a caption and very little movement.",
+   "fix": "Start the repair trace sooner, or add a small change in the first seconds.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The 'screenshots alone' label is small and dim, and it is hard to read against the background.",
+   "fix": "Raise its contrast and size, or drop it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The 'negative signal' minus sign is not connected to the REJECTED trace that supplies it, so the diagram does not show where the signal comes from.",
+   "fix": "Draw an arrow from the REJECTED trace into the minus sign.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "Line 7 (the public package keeps sanitized metrics, manifests and provenance and excludes raw prompts and reviewer traces) has no source line.",
+   "fix": "Cite the release manifest or the paper section on what is released.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The narration lists 'intent, state, action, evidence, and review', but the stage shows eight fields with 'engine result' and 'picture' in place of 'evidence'.",
+   "fix": "Use the stage's own labels in the narration, or say 'engine result and picture' where the narration says 'evidence'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The same four-film-strip motif fills most of the 70 seconds, so the chapter's frames look alike and the visual progression is weak.",
+   "fix": "Vary the picture: show one real before-and-after with the repair in close-up, rather than re-slicing the same strip.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The scope line 'does not rerun the full graphics engines or the original training jobs' has no source; it describes the book's own verifier, not the paper.",
+   "fix": "Cite the verifier script that shows what it does and does not run.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 'graphics engines' label appears about 1.4 s before the narrator says the words.",
+   "fix": "Time the label to the spoken word.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The closing line recaps the four chapters rather than making one memorable point.",
+   "fix": "End on a single claim or question, such as what a viewer should check first.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The 'mean over eight seeds' pill shows no value, so the separation of mean from best that the line describes is never shown. Only 0.681 appears.",
+   "fix": "Put the mean value in the pill next to 0.681.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The limitation line 'does not rerun the full graphics engines or the original training jobs' has no source.",
+   "fix": "Cite the verifier's own README or documentation that states this limit.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "Line 1 (52 file hashes, 10 Python scripts, 1 shell script, no private traces) and line 6 (the verifier does not rerun the engines or training) carry no source, so the audit's own scope is unverifiable from the book.",
+   "fix": "Cite the release verifier file and the exact check it runs, or the paper section that states the scope limit.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "Terms such as 'held-out', 'transfer', 'embodied', 'AI judge' and 'primary score' are used without definition, so a newcomer cannot follow the ch4 numbers.",
+   "fix": "Define each term once in the narration the first time it is used.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The closing line restates the chapter and the series as a summary, with no sharp idea to leave the viewer with.",
+   "fix": "End on the sharpest result, such as the mean gap, or a question the book leaves open.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 0:47 to 0:52. The rejected frame's 'caused by' arc points back to the booth in the first frame, and a 'repair' arc leads to the fixed frame marked 'collision: pass'. Within seconds the picture shows the whole idea: the failure is tied to the object that caused it, and the repair is tied to the next state. It is the clearest picture in the book of why keeping the repair matters.",
+ "confidence": "medium. High on visual, sync and sound: I read all 28 frame pages and per-second sheets, and judged sound from the measurements, not by listening. Medium on accuracy: I checked numbers and claims against the quotes given in the evidence, but did not open the paper or repo. I could not verify the Table 3 budget ordering (that 720 is the largest budget), the release verifier counts, or the scene coordinates. I did not open evidence.json or the grader-*.jsonl files in the watched folder, and graded only from the pages and the evidence in the brief.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6,
+   "depth": 5.5,
+   "clarity": 6,
+   "story": 6.5,
+   "visual": 5.5,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 6.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines trace to a quote, and the on-stage numbers match the table quotes (0.8197 / 0.7934 / 0.7652, 0.25→0.75, +0.79% / +9.96% / +48.43%). Held back by two unsourced claims about the book's own release check (ch4 0:06–0:17 counts, ch4 0:51–1:01 scope line), by the ch2 1:04–1:11 best-of-eight headline presented as the win while the eight-seed mean for that benchmark never appears, and by the 640-plan grid at ch4 0:27–0:34 implying all plans passed, which the quoted sentence does not say.",
+   "depth": "Real mechanisms are shown: the gated reward (ch2 0:43–0:57), the typed step tuple (ch3 0:07–0:17), and the repair link (ch3 0:46–0:52). An expert would still ask for variance across the eight seeds, the mean on the scene benchmark, and what 'quality' means. The 0.026 gap between Full RLHEV and engine-only (ch2 1:18–1:26) is stated with no spread, and the only trade-off discussed is the cost term.",
+   "clarity": "Chapters 1–3 introduce each term on screen before using it (gate, reward, judge stamp, film frame), and RLHEV is spelled out in full. In ch4, 'embodied', 'diagnostics', R2R, MuJoCo and D4RL are never explained, and ch2 0:43–0:57 packs the cost clause into one dense sentence.",
+   "story": "The arc runs executable world → gate and two judges → keep the repair → audit, with callbacks ('THIS WORLD RUNS', 'two judges', 'keep the repair') that tie the chapters. The hook 'a wall you can walk through' (ch1 0:00) is not revisited, and the close (ch4 1:01–1:11) is a four-part recap rather than a line that lands.",
+   "visual": "Chapters 1–3 carry their ideas in pictures: the booth hitting the cabinet and the planter sliding off the edge (ch1 0:37–0:51), the gate and judge stamp (ch2), and the film-strip repair trace (ch3 0:46–0:52). Chapter 4 is a status board of text and ticks. Its gauges have no scale, and the 'mean over eight seeds' gauge at 0:18–0:27 shows dots with no value.",
+   "sync": "Labels land 0.1–0.4 s after their words, no number appears early, and the motion follows the narration. Exceptions: 'ACCEPT' shows about 1 s before 'accept' is said (ch2 0:29), and the 'graphics engines' label appears about 1.4 s before the word (ch4 0:56). Chapter 3 is mostly still for its first six seconds.",
+   "sound": "Overall pace is 141, 124, 123 and 127 wpm, inside the 110–170 band. Pauses stay under 1.7 s, loudness holds at −17.3 to −17.4 LUFS, and no chapter has a slip. One ch2 line runs at 175 wpm. Ch1 lines were hurried and then slowed to 168 wpm, which may change how the voice sounds; I could not hear that.",
+   "curiosity": "'Two judges beat one', 'an executable specification', and the closing 'publish enough evidence' line make a viewer want the paper or the code. Ch4 leaves no open question, and its only pointer is a release check that is itself unsourced."
+  },
+  {
+   "accuracy": "Most lines trace to a quote, and the 0.098 margin, 0.8197/0.7934/0.7652 and 720-example values match Table 3 and the discussion. Against that, ch1 0:07 says exit code 0 means the world is executable, which the chapter's own collision failure at 0:33–0:57 contradicts. The headline 0.681 (ch2 1:04, ch4 0:23) is never quoted, and it is a picked best run that ch4 0:19 admits only later. The ch4 release counts (0:08–0:27), the transfer and embodied figures (0:34–0:51) and the ch3 1:03 public-package claim have no quoted source.",
+   "depth": "The chapters name mechanisms (the eight-field step tuple, the gate × (0.65 human + 0.35 engine) reward, stable object IDs, the repair link), but almost none is explained beyond its box. Seeds, the gate's checks, what counts as human acceptance and the trade-offs are not given, and ch4 is mostly a list of counts. An expert would respect the framing but find little to test.",
+   "clarity": "Ch1 is easy to follow: one scene, one idea per beat, and speakable sentences. Ch2 is harder: 'cost', 'primary score' and 'seed' are never defined, and the 0:58 sentence runs to 33 words. Ch4 drops R2R, MuJoCo, D4RL and 'embodied' on screen without saying what they measure.",
+   "story": "The arc is clear and connected: make it executable, two judges at the gate, keep the repair, audit the claim. Ch2 asks 'worth keeping?' and ch3 asks why the decisions are lost, and both are answered. The ending is a checklist, though, and 'publish enough evidence to audit the claim' is not a line a viewer will remember.",
+   "visual": "Ch1 is the strongest: the booth overlapping the cabinet and the planter past the platform edge show a failed check directly. Ch2's gate, judge and reward metaphors read, but the bar chart waits about four seconds on an empty stage. Ch3's film strips and tuple are clear but abstract. Ch4 is mostly boxes and numbers that repeat the narration, so it is not a picture of the idea.",
+   "sync": "Labels land within about 0.1–0.4 s of their words, and no number is spoken before it appears. Motion mostly lands on the words. The holds are the drag: an empty chart in ch2 at 1:12–1:18, empty transfer and fresh-generation panels in ch4 at 0:28–0:39, and a repair in ch1 at 0:51–0:54 whose motion is hidden by a camera change.",
+   "sound": "Pace is 124–141 wpm per chapter with no slips, loudness is consistent at about -17.4 LUFS, and pauses are fine. Some lines reach 175 wpm, above the 170 band, and ch2's longest sentences are dense for the ear. Acronyms that are on screen are never spoken, so the audio does not prepare the viewer for them.",
+   "curiosity": "The opening hook ('a wall you can walk through') and the idea that rejected traces are kept as training signal both make a viewer want to look further. The 'two judges' result is hedged to 'on this test', which leaves a real question open. Nothing shows the code, and ch4 gives no concrete example to inspect."
+  },
+  {
+   "accuracy": "Most numbers match their quotes: 52, 640, 720, 0.8197/0.7934/0.7652, 0.098, 3x (0.25 to 0.75), and the +0.79/+9.96/+48.43% gains. The headline 0.681 and 0.098 are best-of-eight maxima (ch2 1:01 to 1:11, ch4 0:18 to 0:27), and the mean is never given a value on stage. Several claims have no source: ch4 1 and 6 (verifier counts and the 'does not rerun' scope), ch3 7 (public package contents), and ch2 0. The ch2 2 'lighting' check appears nowhere in ch1's list of checks or in its quotes.",
+   "depth": "The formula gate x (0.65 human + 0.35 engine) minus an optional cost, the 8-field trace tuple, and the sparse-versus-dense signal argument give real mechanism. Numbers are given, but the book does not say how the 0.65/0.35 weights were chosen, what the 'primary score' is, or what 'MLLM-as-a-judge' means. The best-of-eight versus mean distinction, which an expert would probe first, is handled only by a label. Ch4 'embodied' metrics get no explanation.",
+   "clarity": "The narration is speakable and each chapter builds one idea. Terms a newcomer needs are left undefined: 'held-out', 'transfer', 'embodied', 'AI judge', 'primary score', 'scene benchmark'. Ch2 1:06 to 1:11 and ch4 0:34 to 0:45 pack several numbers and conditions into one sentence. 'Seed' is defined only in passing (ch2 0:58).",
+   "story": "A clear arc: execution (ch1), gate and judges (ch2), keep the rejection (ch3), audit (ch4). Motifs pay off: 'looks right' versus 'not a real score', 'worth keeping?' answered in ch2, 'the why is lost' answered by the tuple in ch3, and REJECTED/THIS WORLD RUNS stamps. Ch4 is mostly recap of earlier cards, and its closing line summarizes rather than lands.",
+   "visual": "Ch1 and ch2 show the idea: the booth overlapping the cabinet, the planter over the edge, the moved objects, the gate, the reward flow, and the bar chart. Ch3 reuses one four-frame strip for about 70 seconds. Ch4 is mostly text cards, and its gauges have no scale, so their needles carry numbers no viewer can read. The ch1 'wall you can walk through' is a dashed pink outline that does not read as a wall.",
+   "sync": "Motion lands on the words: the scan bar on 'the phone booth collides', the stamp on 'REJECTED', the arc on 'caused by', and the bars on '720 training examples'. Labels appear 0.1 to 0.4 s after their words and nothing sits long still, so the timing is close to ideal. Two small lapses: the eight-seed balls overlap two labels in a crossfade near ch2 1:01, and the ch1 planter's 'off the edge' label is not tied to any named check.",
+   "sound": "Single voice, no music, loudness steady at -17.3 to -17.4 LUFS, pauses under 1.7 s, and every word heard as written. Chapter pace is 123 to 141 wpm, inside the band. Some lines run to 175 wpm (ch2), and six ch1 lines were time-stretched to 168, which can colour the voice. Acronyms are spelled out for the ear, and numbers appear on stage rather than being read.",
+   "curiosity": "The reward formula and the repair-link trace are good mental models, and 'two judges beat one, on this test' invites a follow-up. The sharpest question the book raises is one it does not answer: what is the mean gap on the main benchmark, given that the headline is a best-of-eight maximum? That question would make a viewer open the paper. The ending is more tidy than provocative."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 6.94,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6,
+    "clarity": 6.5,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.13,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

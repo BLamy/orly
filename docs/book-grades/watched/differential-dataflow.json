@@ -1,0 +1,363 @@
+{
+ "slug": "differential-dataflow",
+ "title": "Differential Dataflow",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "7d30be69b42f2fb5",
+ "watchedAt": "2026-12-25T19:11:17.029Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 8,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.88,
+ "pass": false,
+ "notes": {
+  "accuracy": "The stage agrees with the arithmetic. Ch2: six edges give degrees 2 and 2 for A and D, and after B→D the distribution reads 2→1 and 2→3. Ch3: eight updates consolidate to A+1, B+1, C+2. Ch5: laps of 3, 4, 2, 0 match the graph. Deductions: ch5 0:10 says 'joins' where the code and the stage say semijoin, and ch3 1:09 says 'a few' for what is a logarithmic number of batches.",
+  "depth": "The mechanisms are real: diffs and multisets, compaction and consolidation, batches sealed at the frontier, shared traces, frontiers as antichains, and iterate running to a fixed point. Costs and trade-offs are thin: nothing on the memory cost of keeping history, nothing on what a slow reader does to compaction, and the geometric merge at ch3 1:07 is asserted rather than explained, so an expert gets the shape but not the costs.",
+  "clarity": "Most narration is speakable, and most beats carry one idea. 'Frontier' is used in ch3 at 0:29 and 0:49 before ch4 defines it at 0:27. 'Semijoin', 'concat' and 'distinct' appear on the stage in ch5 at 0:18–0:24 with no gloss, and 'history runs backwards' (ch1 1:08) is a vague phrase for reading an earlier time.",
+  "story": "Clear arc from ledger to operators to arrangement to frontier to loop, with callbacks ('states, then differences', 'not one replay', 'one difference at a time'). Ch2 closes on an output stamped t3, which ch4 opens on, and the frontier answers ch4's 'could another still arrive?' by about 0:38. The ch5 recap at 1:35 is a list of words and the weakest beat.",
+  "visual": "Most frames carry the idea: the ledger bars tick with the cursor (ch1 0:58–1:08), the degree distribution shifts (ch2 1:32–1:34), batches lock and the frontier wave sweeps (ch3, ch4). The score is held back by the ch5 recap at 1:35–1:57, which is about 20 seconds of labelled circles repeating the narration, by an empty ring at ch5 0:23–0:30, and by a ch1 round-2 frame where the graph still shows 1→2 that the table has already dropped.",
+  "sync": "Picture and sound stay within 27 to 31 ms, and stage labels land about 0.5 s after their word. Cues match the words in most places, such as 'one in, two out' at ch2 1:17–1:18 and the probe at ch4 0:49. The holds are ch5 0:23–0:30, where 'what circulates around this ring' plays over an empty ring for about six seconds, and ch1 round 2, which lags its narration.",
+  "sound": "Overall pace is 136–145 wpm, loudness is steady at -17.3 to -17.5 LUFS, and no word was slipped. Several lines run past the 170 band: ch2 reads at 180, ch4 at 176, ch3 at 174, and ch1 and ch5 at 173. Three ch3 lines had to be slowed from above the band, and I can't judge the artifacts that time-stretching may leave. Pauses up to 1.94 s are fine.",
+  "curiosity": "The closing hooks are strong: 'one lookup, not one replay' (ch3 1:50–1:54), 'the fixed point simply absorbed the change' (ch5 1:19), and 'so you can trust an answer you never recomputed' (ch4 1:39). The sources link to the real code, which invites a look."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:39",
+   "severity": "major",
+   "problem": "The narration says the work 'was proportional to the change, one edge, not to the size of the graph', and the counter shows 'work: 1 edge'. The book's own source for line 11 says operators replay a key's history per key, so a count's cost follows the size of the touched key's history, not the one edge. The counter is an illustration, not a measurement, and a viewer would take it as a general law.",
+   "fix": "Say the work follows the keys the change touches (here B's count and the two degree rows), state the per-key replay cost in the same breath, and drop 'work: 1 edge' or label it as illustrative.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "'The input frontier' is used in the narration and on the stage ('frontier moves 0 → 2') before chapter 4 defines a frontier, and this chapter depends on it.",
+   "fix": "Gloss it on first use, for example 'the input frontier: the time below which no more updates will come (chapter four)', or add a one-line label on the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "The recap shows 'ledgers', 'operators', 'arrangements', 'frontiers' and 'loops' as labelled circles around a '0' for about 20 seconds. The labels repeat the narration and nothing changes on screen.",
+   "fix": "Replay one small example that uses each piece (one ledger row enters, an operator emits, the arrangement stores it, the frontier commits, the loop goes quiet), or cut the recap to about 8 seconds and let the earlier pictures carry it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "The only payoff number, 12 batch nodes vs 2 differential nodes, is a hand-picked count on a made-up graph. Nothing measures work, so 'work proportional to the change' is illustrated rather than shown, and the book never says what the arrangement or the loop costs.",
+   "fix": "Label the figures as nodes touched in this example, and add one real cost or trade-off: what an arrangement keeps in memory, or how many laps a real iterate run takes.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "The round-2 graph is still mid-change for about two seconds: 1→2 is still drawn and 2→3 is only a stub. The round-2 table at 0:16 lists no 1→2 and does list 2→3 and 3→2. The red removal tick does not appear until about 0:08.",
+   "fix": "Hold a settled round-2 graph that matches the round-2 table for about one second before round 3 starts.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'And history runs backwards, too' is a vague image for reading the collection at an earlier time by summing fewer entries.",
+   "fix": "Say it directly: 'You can also look back: sum only the entries up to an earlier time.'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The source for the naive-copy claim is a cursors.rs quote about deleting one edge, which describes the round schedule and does not say that snapshots store repeated rows.",
+   "fix": "Cite a source that describes storing full snapshots, or label the three-tables framing as the book's own illustration.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Draw one bar per edge' is narrated over an empty chart at 0:50 and flat bars at 0:56; settled bars appear only at t1.",
+   "fix": "Let each edge's summed multiplicity rise as a bar during 0:50–0:56, so the instruction is visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'Compaction' (1:08) and 'consolidation' (1:19) are used before anything explains them.",
+   "fix": "Give each a one-line gloss on first use, for example 'compaction merges old times that nobody can tell apart'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'Each one stores some rows of the one before all over again' is labelled verified against cursors.rs, but that quote describes the edits between rounds, not the copies. The duplication claim is the book's own illustration.",
+   "fix": "Cite a source for the copy cost or relabel the line as an illustration.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "Value labels appear on only some bars. At t1 the 1→2 bar is as tall as 2→1 but shows no '1'. At t2 the 2→1, 2→3 and 3→2 bars show no value, though the narration says each bar ticks up or down by its count.",
+   "fix": "Print the value on every non-zero bar, or on none.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The round-2 graph still draws 1→2 for the first seconds, while the round-2 table lists only 2→1, 2→3 and 3→2. A red mark at about 8 s removes the edge with no narration or caption about it.",
+   "fix": "Remove 1→2 before the round-2 label appears, or caption the removal.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "line-level",
+   "severity": "minor",
+   "problem": "One line reads at 180 words a minute, above the 110–170 band (the chapter typically reads at 155).",
+   "fix": "Split the line or trim a clause so it reads under 170 words a minute.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The dashed 'gap: refused' box runs off the right edge of the stage and its label is clipped to 'gap: refus'.",
+   "fix": "Move the box inside the stage or shorten the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "'History compacts; the index stays small' names the condition (every reader has advanced) but not the cost, which is the history kept in memory until the slowest reader moves on.",
+   "fix": "Add one sentence on what waiting costs, for example that old history stays in memory until the slowest reader advances.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'gap: refused' box runs past the right edge of the stage for about two seconds.",
+   "fix": "Place the box inside the stage, or shorten the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'1,000 batches → a few' suggests the batch count shrinks to a handful, but the trace keeps a logarithmic count, about ten for 1,000.",
+   "fix": "Say 'about ten' or 'logarithmic', or show the count.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'The full history of the collection, in committed order' is contradicted at 1:32, where compaction merges old times because the trace forgets historical distinctions.",
+   "fix": "Say 'the history the trace still keeps, in committed order'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'1,000 batches become a few' understates the geometric merge. The source says the number of batches stays logarithmic, so a thousand batches leave on the order of ten, and the picture shows about a dozen blocks.",
+   "fix": "Say 'about ten' or 'a logarithmic handful', and make the picture match the count.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'The input frontier' is used before the frontier is explained; chapter 4 at 0:27 is the first definition.",
+   "fix": "Add a short gloss at first use, for example 'the input frontier, the time before which no more updates will come'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'gap: refused' box is pushed against the stage's right edge, and in the frame at 1:00 its label reads 'gap: refus' and is cut off. The measurement pass did not flag it.",
+   "fix": "Move the box inside the stage or shorten the label so it stays fully visible while it is on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Three lines were time-stretched to about 168 wpm to fit the picture. Stretched speech can sound smeared, and the evidence does not say whether the stretch is audible.",
+   "fix": "Re-record those lines at a natural pace, or shorten the picture's hold so no stretch is needed.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter opens 'Chapter two ended with an output difference stamped time three' straight after chapter three. The back-reference skips the chapter just watched and reads as a jump.",
+   "fix": "Say 'Back in chapter two' explicitly, or refer to the batch that ended chapter three.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "line-level",
+   "severity": "minor",
+   "problem": "One line reads at 176 words a minute, above the band.",
+   "fix": "Trim the line or leave more room after it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The held-back out t2 chip vanishes at about 0:48 instead of moving downstream, and the 'commits downstream' tag sits on the t3 output that was already on screen. The narration says both counts commit, but only t3 is drawn.",
+   "fix": "Animate the t2 chip passing the frontier into the downstream output, then tick it the way t3 is ticked.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The frontier wave crosses the probe code line 'while probe.less_than(time) { worker.step(); }' for most of the probe beat.",
+   "fix": "Move the code line clear of the wave, or draw the wave behind the text.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'committed' and 'final' labels collide with the lock icons and the axis at 0:36–0:38.",
+   "fix": "Stagger the two labels above the lock icons.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'committed' and 'final' labels crowd the axis near the 1 tick, and at 0:42 the frontier line runs straight through the 'out t2 +1' pill.",
+   "fix": "Put the labels above their lock icons and draw the frontier behind the pills.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The narrator says 'what circulates around this ring ... the differences' while the ring is empty for about six seconds. The first +1 chips arrive at 0:30.",
+   "fix": "Start the first +1 chips on 'circulates around this ring', so the thing being named is on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "'Semijoin', 'concat' and 'distinct' appear on the stage with no gloss, and the narrator only says 'joins with the edges'.",
+   "fix": "Gloss each in a few words: 'semijoin edges: keep the edges that start at a node already reached', 'concat: add the new nodes', 'distinct: drop duplicates'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The iterate ring is panned off the right edge while the new edge e→u is drawn, so the loop under discussion is partly cut off.",
+   "fix": "Pan less or zoom out so the ring stays in frame through the edge addition.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The narration says the reached set 'joins with the edges', but the stage reads 'semijoin edges' and the README uses semijoin.",
+   "fix": "Say 'matches against the edges' or 'semijoins with the edges'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "'Batch: 12 nodes' against 'differential: 2 nodes' is presented as a count of what each system touched, but it is a hand-drawn comparison on a made-up graph. The source for this line is marked 'inferred'.",
+   "fix": "Frame it as 'in this made-up graph' and name the nodes the change reaches (u, then v).",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 1:07–1:16: 'B: degree 1' changes to 'B: degree 2', and the chips (B,1) −1 and (B,2) +1 appear beside the count with 'retract the old answer' and 'assert the new one'. One update goes in and two come out, and the book's whole mechanism is in one picture. This is the moment to show a friend.",
+ "confidence": "High on the visual and arithmetic checks: I read all 37 pages and all 13 sheets, and checked the degree counts, trace consolidation, reachability laps and sync frames against them. Medium on the source claims, which I took from the quotes as supplied and did not check against the repository. I could not listen, so the sound scores rest on the measured figures and the time-stretch note. I did not open the grader-*.jsonl files in the watched folder, because they are not part of the evidence.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The on-stage counts hold up: six edges give degrees 2, 1, 1, 2, and B→D moves the distribution to 2→1 and 2→3 (ch2 1:32–1:34). Eight updates consolidate to A+1, B+1, C+2 (ch3 1:39–1:44). Reachability laps read 3, 4, 2, 0 and the twelve-versus-two comparison holds on the made-up graph (ch5 0:23–1:35). The weakest source is ch1 0:09, where a cursors.rs quote about deleting one edge is cited for the claim that naive snapshots store repeated rows; the quote does not say that.",
+   "depth": "The mechanisms are real and named: consolidation and compaction (ch1 1:19–1:31), geometric merging (ch3 1:09–1:18), product order and antichains (ch4 1:16–1:36), and fixed point (ch5 0:45–0:55). It is still one example per chapter, and it never names a cost or trade-off. ch3 1:32 says compaction keeps the index small but not what holds old times back, such as the slowest reader.",
+   "clarity": "Most narration is speakable, and most beats carry one idea. 'Frontier' is used in ch3 at 0:29 and 0:49 before ch4 defines it at 0:27. 'Semijoin', 'concat' and 'distinct' appear on the stage in ch5 at 0:18–0:24 with no gloss, and 'history runs backwards' (ch1 1:08) is a vague phrase for reading an earlier time.",
+   "story": "The arc is clear: ch1's 'a collection that will not sit still' is answered by ch5's 'work proportional to the change', and ledger, index, frontier and loop each build on the last. ch4 asks 'could another still arrive?' and pays it off with the frontier. Weak spots: ch4 0:00 jumps back to 'chapter two' over the chapter just watched, and the ch5 recap is a list of earlier nouns.",
+   "visual": "Most frames carry the idea: the ledger bars tick with the cursor (ch1 0:58–1:08), the degree distribution shifts (ch2 1:32–1:34), batches lock and the frontier wave sweeps (ch3, ch4). The score is held back by the ch5 recap at 1:35–1:57, which is about 20 seconds of labelled circles repeating the narration, by an empty ring at ch5 0:23–0:30, and by a ch1 round-2 frame where the graph still shows 1→2 that the table has already dropped.",
+   "sync": "Picture and sound stay within 27 to 31 ms, and stage labels land about 0.5 s after their word. Cues match the words in most places, such as 'one in, two out' at ch2 1:17–1:18 and the probe at ch4 0:49. The holds are ch5 0:23–0:30, where 'what circulates around this ring' plays over an empty ring for about six seconds, and ch1 round 2, which lags its narration.",
+   "sound": "Overall pace is 136–145 wpm, loudness is steady at -17.3 to -17.5 LUFS, and no word was slipped. Several lines run past the 170 band: ch2 reads at 180, ch4 at 176, ch3 at 174, and ch1 and ch5 at 173. Three ch3 lines had to be slowed from above the band, and I can't judge the artifacts that time-stretching may leave. Pauses up to 1.94 s are fine.",
+   "curiosity": "The closing hooks are strong: 'one lookup, not one replay' (ch3 1:50–1:54), 'the fixed point simply absorbed the change' (ch5 1:19), and 'so you can trust an answer you never recomputed' (ch4 1:39). The sources link to the real code, which invites a look."
+  },
+  {
+   "accuracy": "The stage agrees with the arithmetic. Ch2: six edges give degrees 2 and 2 for A and D, and after B→D the distribution reads 2→1 and 2→3. Ch3: eight updates consolidate to A+1, B+1, C+2. Ch5: laps of 3, 4, 2, 0 match the graph. Deductions: ch5 0:10 says 'joins' where the code and the stage say semijoin, and ch3 1:09 says 'a few' for what is a logarithmic number of batches.",
+   "depth": "The mechanisms are right: count retracts and asserts, sealed batches, a frontier that is an antichain, iterate to a fixed point. Each stays at the level of a picture, though, and no cost or limit is given: what an arrangement holds in memory, when compaction pays, how many laps a real graph takes. The only quantity is the hand-drawn 12 vs 2 at ch5 1:23.",
+   "clarity": "Lines are short, each beat carries one idea, and each picture comes before its term, so a newcomer can follow every chapter. Held back by 'compaction' and 'consolidation' in ch1 1:08–1:25, which are used before anything glosses them, and by 'trace agent' in ch3 1:18, which has no gloss.",
+   "story": "Clear arc from ledger to operators to arrangement to frontier to loop, with callbacks ('states, then differences', 'not one replay', 'one difference at a time'). Ch2 closes on an output stamped t3, which ch4 opens on, and the frontier answers ch4's 'could another still arrive?' by about 0:38. The ch5 recap at 1:35 is a list of words and the weakest beat.",
+   "visual": "The frames carry the ideas: the diff table, the bar sweep, sealed batches with lock icons, the staircase, the loop and its laps. Deductions for the 'gap: refused' label cut at the stage edge (ch3 0:58), the frontier wave through the probe code (ch4 0:54), the loop ring panned off stage (ch5 1:00–1:08), and the flat multiset bars (ch1 0:50–0:56). The last frame of each chapter is clean.",
+   "sync": "Motion lands on its words: the arrange box appears on 'arrange' (ch3 0:23), the frontier moves on 'advance', and the probe turns teal on 'says yes' (ch4 0:56). Labels come within about half a second of their word, and no number is early. Held back a little at ch4 0:47, where 'commits downstream' is narrated for two counts but only one is drawn leaving.",
+   "sound": "Clean recording: no slips, about -17 LUFS, peak -1.8 dB, no music, 136–145 wpm overall, and the script is written for the ear. Deductions: individual lines run from 124 to 180 wpm, a few above 170, and three ch3 lines were time-stretched to 168 wpm, so the voice itself is altered. I could not listen to judge how that sounds.",
+   "curiosity": "Each chapter ends on a question or a new model ('could another still arrive?', 'work proportional to the change'), and the links to the README and iterate.rs let a viewer go and check. Held back because each mechanism is sketched rather than left for the viewer to test."
+  },
+  {
+   "accuracy": "Most claims carry a quote that supports them: the multiset bar arithmetic (ch1 0:58–1:08), the lap counts 3, 4, 2, 0 in ch5 (0:31–0:55) and the batch-sealing rules in ch3 all check out. The weak points are the cost claim at ch2 1:39, 'work proportional to the change, one edge', which the book's own per-key replay source (line 11) does not support, and ch3 1:00, 'the full history of the collection', which compaction at 1:32 contradicts.",
+   "depth": "The mechanisms are real: diffs and multisets, compaction and consolidation, batches sealed at the frontier, shared traces, frontiers as antichains, and iterate running to a fixed point. Costs and trade-offs are thin: nothing on the memory cost of keeping history, nothing on what a slow reader does to compaction, and the geometric merge at ch3 1:07 is asserted rather than explained, so an expert gets the shape but not the costs.",
+   "clarity": "The narration is clean with one idea per beat, and ch2 and ch4 are especially easy to follow. 'Frontier' is used at ch3 0:29 before ch4 defines it at 0:27, and 'compaction' (ch1 1:08) and 'consolidation' (ch1 1:19) are shown on screen but never glossed in the narration.",
+   "story": "The arc is strong: ch1 asks how to track a changing collection, ch2 ships only the change, ch3 indexes it, ch4 asks 'could another still arrive?' and answers it with the frontier, and ch5 absorbs one edge into a settled loop. The ch2 'one new edge' is paid off by the ch5 'one edge is added', and 'retrace the whole machine' ties the parts together with a memorable close.",
+   "visual": "Most frames carry their idea: the bar chart rebuilding from ledger rows (ch1 0:58–1:16), the seal-and-file batch (ch3 0:23–0:40), and the staircase frontier with settled and molten regions (ch4 1:23–1:36). It is held back by value labels on some bars only (ch1 0:58), a round-2 graph that still draws 1→2 when the table omits it (ch1 0:08), a clipped 'gap: refused' box (ch3 0:58), and a '1,000 batches' picture that shows about a dozen blocks.",
+   "sync": "Motion lands on the words: the B→D edge appears as it is named (ch2 0:27–0:33), 'degree one' and 'degree two' flip with the narration (ch2 1:05–1:16), the probe lights on 'yes' (ch4 0:49–1:00), and the lap counts change as they are spoken (ch5 0:31–0:55). Labels trail their words by about 0.5 s, no number comes early, and nothing sits still for long.",
+   "sound": "Pace is in band overall (137–145 wpm, most lines 135–175) with no slips, steady loudness at -17.3 to -17.5 LUFS, and sensible pauses. The script is written for the ear: '1 → 2' is spoken as 'one to two' and 'B→D' as 'node B to node D'. It is held back by three ch3 lines that were time-stretched to about 168 wpm, which can smear speech, and by long sentences such as ch1 1:19, 'Once compaction puts both at one time, plus one and minus one cancel, and consolidation can drop the pair.'",
+   "curiosity": "Each chapter leaves a usable model: a collection is the running sum of its changes, a batch is an index, a frontier is a set of incomparable times, and loops run until the differences dissipate. The sources invite a look at arrangement.rs and iterate.rs, though the book shows little code beyond the README snippet and the probe loop."
+  }
+ ]
+}

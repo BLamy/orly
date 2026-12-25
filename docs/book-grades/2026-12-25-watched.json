@@ -6,9 +6,9 @@
  "read": {
   "date": "2026-10-15",
   "run": "2026-10-15-b-polish2-haiku.json",
-  "books": 139
+  "books": 133
  },
- "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Fifteen older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
+ "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Twenty-one older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
  "books": [
   {
    "slug": "an-earned-pass",
@@ -914,6 +914,132 @@
    ]
   },
   {
+   "slug": "differential-dataflow",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 8,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "notes": {
+    "accuracy": "The stage agrees with the arithmetic. Ch2: six edges give degrees 2 and 2 for A and D, and after B→D the distribution reads 2→1 and 2→3. Ch3: eight updates consolidate to A+1, B+1, C+2. Ch5: laps of 3, 4, 2, 0 match the graph. Deductions: ch5 0:10 says 'joins' where the code and the stage say semijoin, and ch3 1:09 says 'a few' for what is a logarithmic number of batches.",
+    "depth": "The mechanisms are real: diffs and multisets, compaction and consolidation, batches sealed at the frontier, shared traces, frontiers as antichains, and iterate running to a fixed point. Costs and trade-offs are thin: nothing on the memory cost of keeping history, nothing on what a slow reader does to compaction, and the geometric merge at ch3 1:07 is asserted rather than explained, so an expert gets the shape but not the costs.",
+    "clarity": "Most narration is speakable, and most beats carry one idea. 'Frontier' is used in ch3 at 0:29 and 0:49 before ch4 defines it at 0:27. 'Semijoin', 'concat' and 'distinct' appear on the stage in ch5 at 0:18–0:24 with no gloss, and 'history runs backwards' (ch1 1:08) is a vague phrase for reading an earlier time.",
+    "story": "Clear arc from ledger to operators to arrangement to frontier to loop, with callbacks ('states, then differences', 'not one replay', 'one difference at a time'). Ch2 closes on an output stamped t3, which ch4 opens on, and the frontier answers ch4's 'could another still arrive?' by about 0:38. The ch5 recap at 1:35 is a list of words and the weakest beat.",
+    "visual": "Most frames carry the idea: the ledger bars tick with the cursor (ch1 0:58–1:08), the degree distribution shifts (ch2 1:32–1:34), batches lock and the frontier wave sweeps (ch3, ch4). The score is held back by the ch5 recap at 1:35–1:57, which is about 20 seconds of labelled circles repeating the narration, by an empty ring at ch5 0:23–0:30, and by a ch1 round-2 frame where the graph still shows 1→2 that the table has already dropped.",
+    "sync": "Picture and sound stay within 27 to 31 ms, and stage labels land about 0.5 s after their word. Cues match the words in most places, such as 'one in, two out' at ch2 1:17–1:18 and the probe at ch4 0:49. The holds are ch5 0:23–0:30, where 'what circulates around this ring' plays over an empty ring for about six seconds, and ch1 round 2, which lags its narration.",
+    "sound": "Overall pace is 136–145 wpm, loudness is steady at -17.3 to -17.5 LUFS, and no word was slipped. Several lines run past the 170 band: ch2 reads at 180, ch4 at 176, ch3 at 174, and ch1 and ch5 at 173. Three ch3 lines had to be slowed from above the band, and I can't judge the artifacts that time-stretching may leave. Pauses up to 1.94 s are fine.",
+    "curiosity": "The closing hooks are strong: 'one lookup, not one replay' (ch3 1:50–1:54), 'the fixed point simply absorbed the change' (ch5 1:19), and 'so you can trust an answer you never recomputed' (ch4 1:39). The sources link to the real code, which invites a look."
+   },
+   "issues": [
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:39: The narration says the work 'was proportional to the change, one edge, not to the size of the graph', and the counter shows 'work: 1 edge'. The book's own source for line 11 says operators replay a key's history per key, so a count's cost follows the size of the touched key's history, not the one edge. The counter is an illustration, not a measurement, and a viewer would take it as a general law.",
+     "fix": "Say the work follows the keys the change touches (here B's count and the two degree rows), state the per-key replay cost in the same breath, and drop 'work: 1 edge' or label it as illustrative."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:29: 'The input frontier' is used in the narration and on the stage ('frontier moves 0 → 2') before chapter 4 defines a frontier, and this chapter depends on it.",
+     "fix": "Gloss it on first use, for example 'the input frontier: the time below which no more updates will come (chapter four)', or add a one-line label on the stage."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:35: The recap shows 'ledgers', 'operators', 'arrangements', 'frontiers' and 'loops' as labelled circles around a '0' for about 20 seconds. The labels repeat the narration and nothing changes on screen.",
+     "fix": "Replay one small example that uses each piece (one ledger row enters, an operator emits, the arrangement stores it, the frontier commits, the loop goes quiet), or cut the recap to about 8 seconds and let the earlier pictures carry it."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:23: The only payoff number, 12 batch nodes vs 2 differential nodes, is a hand-picked count on a made-up graph. Nothing measures work, so 'work proportional to the change' is illustrated rather than shown, and the book never says what the arrangement or the loop costs.",
+     "fix": "Label the figures as nodes touched in this example, and add one real cost or trade-off: what an arrangement keeps in memory, or how many laps a real iterate run takes."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:06: The round-2 graph is still mid-change for about two seconds: 1→2 is still drawn and 2→3 is only a stub. The round-2 table at 0:16 lists no 1→2 and does list 2→3 and 3→2. The red removal tick does not appear until about 0:08.",
+     "fix": "Hold a settled round-2 graph that matches the round-2 table for about one second before round 3 starts."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:08: 'And history runs backwards, too' is a vague image for reading the collection at an earlier time by summing fewer entries.",
+     "fix": "Say it directly: 'You can also look back: sum only the entries up to an earlier time.'"
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:09: The source for the naive-copy claim is a cursors.rs quote about deleting one edge, which describes the round schedule and does not say that snapshots store repeated rows.",
+     "fix": "Cite a source that describes storing full snapshots, or label the three-tables framing as the book's own illustration."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:50: 'Draw one bar per edge' is narrated over an empty chart at 0:50 and flat bars at 0:56; settled bars appear only at t1.",
+     "fix": "Let each edge's summed multiplicity rise as a bar during 0:50–0:56, so the instruction is visible."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:08: 'Compaction' (1:08) and 'consolidation' (1:19) are used before anything explains them.",
+     "fix": "Give each a one-line gloss on first use, for example 'compaction merges old times that nobody can tell apart'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:09: 'Each one stores some rows of the one before all over again' is labelled verified against cursors.rs, but that quote describes the edits between rounds, not the copies. The duplication claim is the book's own illustration.",
+     "fix": "Cite a source for the copy cost or relabel the line as an illustration."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:58: Value labels appear on only some bars. At t1 the 1→2 bar is as tall as 2→1 but shows no '1'. At t2 the 2→1, 2→3 and 3→2 bars show no value, though the narration says each bar ticks up or down by its count.",
+     "fix": "Print the value on every non-zero bar, or on none."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:08: The round-2 graph still draws 1→2 for the first seconds, while the round-2 table lists only 2→1, 2→3 and 3→2. A red mark at about 8 s removes the edge with no narration or caption about it.",
+     "fix": "Remove 1→2 before the round-2 label appears, or caption the removal."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "line-level: One line reads at 180 words a minute, above the 110–170 band (the chapter typically reads at 155).",
+     "fix": "Split the line or trim a clause so it reads under 170 words a minute."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:00: The dashed 'gap: refused' box runs off the right edge of the stage and its label is clipped to 'gap: refus'.",
+     "fix": "Move the box inside the stage or shorten the label."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:32: 'History compacts; the index stays small' names the condition (every reader has advanced) but not the cost, which is the history kept in memory until the slowest reader moves on.",
+     "fix": "Add one sentence on what waiting costs, for example that old history stays in memory until the slowest reader advances."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:58: The 'gap: refused' box runs past the right edge of the stage for about two seconds.",
+     "fix": "Place the box inside the stage, or shorten the label."
+    }
+   ],
+   "bestMoment": "Chapter 2, 1:07–1:16: 'B: degree 1' changes to 'B: degree 2', and the chips (B,1) −1 and (B,2) +1 appear beside the count with 'retract the old answer' and 'assert the new one'. One update goes in and two come out, and the book's whole mechanism is in one picture. This is the moment to show a friend.",
+   "confidence": "High on the visual and arithmetic checks: I read all 37 pages and all 13 sheets, and checked the degree counts, trace consolidation, reachability laps and sync frames against them. Medium on the source claims, which I took from the quotes as supplied and did not check against the repository. I could not listen, so the sound scores rest on the measured figures and the time-stretch note. I did not open the grader-*.jsonl files in the watched folder, because they are not part of the evidence.",
+   "fingerprint": "7d30be69b42f2fb5",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
    "slug": "dropped-bottle",
    "evidence": "watched",
    "scores": {
@@ -1705,6 +1831,306 @@
    "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
   },
   {
+   "slug": "esp32-reset-to-radio",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Most lines paraphrase the quoted ESP-IDF text without overreach: the MMU mapping and image check (ch1 0:42-0:53), the APP CPU held in reset (ch2 0:08-0:17), and the pbuf path to low_level_output (ch4 0:34-0:50). The weak spot is ch2 0:30-1:09, where the stage pins the event loop to CPU 1 and moves the timer between cores. None of the cited sources establishes that placement. ch4 1:03 calls the recap 'verified flash', which is only the image check from ch1.",
+    "depth": "The mechanisms are real and specific: the partition layout and otadata choice (ch1 0:24-0:41), the ISR's acknowledge, drain, record, leave sequence (ch3 0:28-0:38), and the pbuf handoff (ch4 0:34-0:50). Trade-offs and edge cases are mostly absent. Overflow appears as a label (ch3 0:12, 'full before read = overflow') and is never explained. The book does not say why a threshold is used or what preemption costs, so an expert gets the outline without the decisions behind it.",
+    "clarity": "Most terms are defined on screen or in the line: 'FIFO = first in, first out' (ch3 0:08), 'station = a Wi-Fi client' (ch4 0:05), and 'MMU' expanded in the narration (ch1 0:48). Sentences are speakable. Two gaps: the byte values in ch3 0:03-0:05 (45 53 50 33 32 0A) are never explained as hex, and the grey 'idle' blocks in ch2 0:52-1:05 have no label until 1:06.",
+    "story": "Four chapters climb from reset to radio, and ch4 closes on the 'From reset to radio' card over the stack, a memorable last frame. The planted question 'What sits under one packet?' is on every frame but is answered only by an inventory in ch4 1:00. Ch3 (serial bytes) never returns to the packet and rejoins the story only through the event loop.",
+    "visual": "In chapters 1-3 the diagrams carry the idea: the partition strip with the chosen slot (ch1 0:25-0:41), the per-core scheduler bars with preemption (ch2 0:30-0:44), and the FIFO draining into the ring buffer (ch3 0:34-0:44). Chapter 4 leans on labelled boxes: the stack is mostly words in boxes with one moving pill. Small collisions the measured check missed: the 'drain the FIFO' label is crossed by bytes (ch3 0:35), and tokens sit on the 'event queue' text (ch4 0:12-0:22). Frames are clean and legible, and the last frames are settled.",
+    "sync": "Labels land about 0.2-0.4 s after their word (median), and no number appears early. The got-IP boundary line (ch4 0:28-0:34) arrives with its sentence, and the packet drawing matches its line in ch4 0:34-0:43. The exceptions are small: the 'scheduler: on' toggle (ch2 0:30) comes two to three seconds after 'starts the scheduler' (ch2 0:27), and 'just enough setup' (ch1 0:19-0:21) trails its line by a second or two.",
+    "sound": "Pace is in band across each chapter (122, 133, 127 and 118 wpm), loudness is even at -17.3 to -17.5 LUFS, and no word was slipped. Pauses run 1.07 to 1.58 s, which suits a narrated explainer. Line pace ranges from 98 to 180 wpm, so some lines sit outside the 110 to 170 band (ch3 at the slow end, ch2 at the fast end). That spread is the first thing to listen to again.",
+    "curiosity": "On-screen source file names (cpu_start.c, uart.c, tasks.c) and the sources panel make you want to open the code. 'The event loop runs handlers later, not now' (ch3 0:53) gives a usable mental model. The book closes on a recap rather than an open question, so nothing is left to pull you into the code after the last frame."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:03: Line 7 says reset 'has become a trustworthy stream of instructions', and line 5 says the loader 'checks the whole image'. The only quote behind them says the second-stage bootloader 'verifies the integrity of the application'. An integrity check is not a trust guarantee, so a viewer learns a security claim the source does not make.",
+     "fix": "Say the loader checks the image's integrity before jumping to it, and drop 'trustworthy'. If the trust claim stays, cite a secure-boot source for it."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:00: The header 'What sits under one packet?' is on every frame of all four chapters. Its only answer is an inventory in the closing line of chapter 4 (1:00), and chapter 1 never mentions a packet, so the header reads as a leftover from another piece.",
+     "fix": "Answer the question explicitly in the chapter 4 closing (for example 'Under one packet: everything from reset to radio'), or replace the header with the book's subject."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:30: The stage pins the event loop to 'CPU 1 only' and moves the timer task between CPU 0 and CPU 1 (timer on CPU 0 at 0:35, on CPU 1 at 0:52). None of the cited sources establishes these placements, and a viewer will take them as how ESP-IDF runs by default.",
+     "fix": "Show the placement the sources support, or label it as configurable (name the affinity setting) and keep the timer on one core throughout."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:12: 'full before read = overflow' is on screen for about two seconds, but the chapter never says what is lost when the FIFO fills, or how the threshold interrupt at 0:22 prevents it. The one failure case the chapter raises is named and not explained.",
+     "fix": "Add one beat saying what is lost on overflow and that the threshold interrupt makes the driver drain the FIFO before it fills."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:22: The picture sets the 'threshold' bell on the sixth byte, the 0A newline, so a viewer learns that the UART interrupt fires after six bytes or on a newline. The cited uart.c also enables UART_INTR_RXFIFO_TOUT, the receive-timeout interrupt that delivers a short burst once the line goes quiet, and the chapter never mentions it. In the default driver the full threshold is a large configured fill level (from memory, about 120 of a 128-byte FIFO), not six bytes.",
+     "fix": "Label the threshold as a configured level ('threshold: set in config') that a short burst does not reach. Add the timeout path: when the line goes quiet, the timeout interrupt fires and drains the bytes. Remove the newline as a trigger."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:00: The closing line says the packet rides on verified flash, scheduled tasks, short interrupts and queued events. The path drawn from 0:34 to 0:59 never passes an interrupt or a task switch, and the narration never names one, so the recap is asserted rather than traced.",
+     "fix": "Either show the handoff the packet actually makes (for example the transmit-done interrupt or the Wi-Fi task) with its source, or reword the line to say what the stack is built on, without saying the packet rides on each piece."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:19: The 'just enough setup' toggles appear one to two seconds after the narration says 'just enough hardware'.",
+     "fix": "Start the toggles on the word 'initializes' at 0:18."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: The header 'What sits under one packet?' runs on every chapter, but packets appear only in chapter 4. Chapters 1-3 read as off-topic to the question.",
+     "fix": "Either tie chapters 1-3 to the packet in one line each, or change the header to a per-chapter question."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:04: From about 0:64 to 0:68 the stage holds one small block for about four seconds while line 7 is spoken. The picture is nearly still during a long line.",
+     "fix": "Animate the blocks into the running stream during line 7 so the stage keeps moving."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:24: 'Update metadata' is spoken at 0:24 and 0:34, while the stage shows 'update info' and 'otadata' for the same partition.",
+     "fix": "Pick one name, show it on the stage, and gloss it once, for example 'otadata, the update metadata'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:15: 'cache = recent reads, kept fast' is on the stage for about one second (0:15 to 0:16), and 'app core: waiting' for three. In chapter 2, 'event loop' (0:35) shows for under a second.",
+     "fix": "Hold each explanatory label for at least two seconds, or cut the ones the viewer does not need."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:08: The closing picture is a dashed red stream out of ota_0 under the title 'Reset → a checked program, running'. Nothing in the stream says 'checked' or 'instruction', so the words carry the idea.",
+     "fix": "Carry the check mark from 0:51 into the stream, or label the dashes as instructions as they leave the image."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:30: 'scheduler: on' appears at 0:30, two or three seconds after the narration says 'starts the scheduler' (about 0:27).",
+     "fix": "Flip the toggle on when the phrase 'starts the scheduler' is spoken."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:52: The grey blocks on the CPU bars are not labelled until 'idle' appears at 1:06, so the colour key is missing when they first appear.",
+     "fix": "Label the grey blocks 'idle' the first time they show, or introduce the colour key before 0:52."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:29: The stage labels the event loop 'CPU 1 only' from 0:29 to the end. No cited line says where the event loop task is pinned, and line 2 says tasks are pinned by configuration. This reads as a fixed fact that may not hold, and I could not verify it from the quotes.",
+     "fix": "Cite the default core for the event loop task, or label it as set by configuration."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:35: The '2 drain the FIFO' label is crossed by the bytes leaving the FIFO and collides with the 'FIFO' label. The overlap check reported none.",
+     "fix": "Move the label above the FIFO, or route the leaving bytes below it."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:03: The byte values 45, 53, 50, 33, 32, 0A are shown with no note that they are hex for 'ESP32' and a newline. A newcomer sees numbers with no key.",
+     "fix": "Add one line on screen or in the narration: '45 is E in hex, and 0A is the newline'."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:35: Bytes 50 and 33 move across the 'FIFO' and '2 drain the FIFO' labels during the drain step. The settled frame at 0:38 is clean, so this is only a mid-motion overlap.",
+     "fix": "Keep bytes off the labels during the drain, or fade the labels while bytes move."
+    }
+   ],
+   "bestMoment": "Chapter 2 at 0:40, 'main: paused, not finished'. The Wi-Fi work block takes CPU 0 from the main task, which sits paused and resumes after it (0:40-0:44). The preemption rule is shown as a picture, so a viewer keeps the idea and not just the sentence.",
+   "confidence": "High on the visuals, sync and on-screen text: I read every frame page and the per-second sheets for all four chapters. Medium on accuracy: I checked each quote against its line, but I did not open the ESP-IDF sources, so the core placement in chapter 2 is unverified. I could not judge the audio beyond the measured figures (pace, loudness, slips), and I did not listen to it.",
+   "fingerprint": "e6790429474a3838",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
+   "slug": "explained-fine-tuning",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Chapter 1 at 1:39 says a 48 GB GPU can personalize a 65B model \"that is why\" of the 0.4% adapter count. The cited QLoRA source gets there by quantizing the frozen base, which the stage never shows, so a viewer would learn the wrong cause. Chapter 2 at 1:14 says wolf and toaster end up \"equally wrong\" over bars that look unequal. Most numbers check out: I reproduced 77% at T=1 and 34/22/20/11/8/6% at T=4 from the on-screen logits, and chapter 3's 0.011 and chapter 4's 0.0002 to 3.4 match. Chapter 3 at 0:36 calls 0.003 \"about half a percent\" of 0.5, which is 0.6%.",
+    "depth": "The mechanisms are real: rank truncation, temperature inside the softmax, a per-tensor scale stretched by one outlier, and shared units reused during forgetting. The treatment stays at the surface. LoRA's zero-initialised B and its scaling are absent, and QLoRA's 4-bit base is never explained. Distillation is a six-class toy with no mention of the temperature-squared scaling of the loss. The replay toy (ch4 1:18–1:44) never shows the cost to task B, which rises from 0.001 to 0.006.",
+    "clarity": "Terms are defined on screen before use: 'logits = raw scores' and 'softmax = scores into %' (ch2 0:14–0:19), codes (ch3 0:03–0:26), and rank as one direction each (ch1 0:53–0:57). Most lines are short and speakable. Two things cost points: 'loss' is never defined (ch4 0:20 and 1:00), and the ch2 1:24 bar that holds the 74-error soft-target result is labelled 'labels only with teacher', which reads like the control.",
+    "story": "The arc is clear. Ch1's bet, that the change lives in a thin slice, is paid off by 'freeze most + a low-rank nudge' (ch4 1:53–2:02), which ties the book together. The ch3 closer, 'the craft is where the comb is fine', lands. Ch2 and ch3 are compression methods and connect to fine-tuning only loosely. The obvious link is missed: quantization, the subject of ch3, is what lets the 65B model fit in ch1 at 1:37.",
+    "visual": "The pictures are legible at stage size and carry the idea: the comb, the stacked bars, the strip chart, and the lock, basket and spring icons, which are real pictures and not restated words. Overlaps cost points. The 4096 grid runs under the caption at 1:25 (ch1, about 85 s). The 75% label is covered by the 4.68 chip at 0:15 (ch2). The wolf-shaped-dog arrow crosses the 'dark knowledge' label at 0:37 (ch2). The curve crosses 'task A' at 0:43–0:51 (ch4).",
+    "sync": "Labels appear within about half a second of the words they show, and numbers never come early. Nothing sits still for long: 0% in every chapter. The one weak cue is in ch4: the step counter reads 3,000 through the 'train on B only' label from 0:31 and only restarts at about 0:39. 'task A' stands beside its object 14.5 s before it is said, which is acceptable.",
+    "sound": "The recording runs at 142 to 145 wpm overall with line-by-line rates of 116 to 173, and no slips. The narration is speakable, with numbers written to be heard, and SVD, the \"four times smaller\" phrasing and the outlier sentences all land. Two lines peak at 172 to 173 wpm, and \"int8\" and \"MNIST\" are not expanded for the ear. I judged this from the measured report, not by listening.",
+    "curiosity": "'The bet', 'dark knowledge' and 'one number more than triples the error' are sharp mental models, and each chapter closes on a question or a turn. The book stops short of making the viewer want to open the code: no code, no SVD or Jacobi detail beyond one phrase, and no pointer to what to check next."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:37: 'That is why one graphics card can personalize a model that took a datacenter' credits freezing and LoRA alone with a 48 GB card. Fitting a 65B model on one 48 GB card also needs the frozen base in 4-bit (QLoRA), which is chapter 3's quantization. The 0.4% figure is for one 4096 layer and does not show the 65B fit.",
+     "fix": "Say that the frozen base is also stored in 4-bit, which is quantization from chapter 3, and cite QLoRA's quantization explicitly. Or narrow the claim to storage per layer."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:39: \"That is why one graphics card can personalize a model that took a datacenter to train\" attributes the 48 GB GPU feasibility to the 0.4% adapter count. The quoted source (QLoRA, 2305.14314) gets there by quantizing the frozen base to 4 bits, and the stage shows the frozen weights at full size next to the GPU. A viewer would learn that LoRA alone makes a 65B model fit a 48 GB card, which is false.",
+     "fix": "Cite QLoRA for the 48 GB claim, state that its frozen base is 4-bit quantized, and drop \"that is why\". Make clear the 0.4% figure counts adapter parameters for one matrix, not the memory of the whole model."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:03: \"Rank one misses forty percent\", \"nine percent\" and \"under seven percent error\" are never defined. The viewer cannot tell whether this is relative norm error, fraction of entries, or something else, so the headline \"7% missed\" is uncheckable.",
+     "fix": "Show the formula once on screen at rank one, for example the relative Frobenius error of (update minus B·A), and use the same definition for every rank and for the final 7%."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:37: 'One 48 GB GPU' sits beside a frozen 4096 layer with 'you freeze the mountain'. The cited QLoRA result (65B on 48 GB) depends on a 4-bit frozen base, which the book never mentions, so a viewer would take plain LoRA to be what makes it fit.",
+     "fix": "Say the frozen base is quantized to 4 bits (QLoRA), cite that, or drop the 48 GB comparison and claim only the memory saved on the update."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:04: The control callout says 'wolf = toaster' and the narration says the two end up 'equally wrong, which is to say equally invisible'. In the label-only frames at 1:14–1:19 the wolf bar looks taller than the toaster bar. The equality also depends on equal starting logits, which the stage never says, so the claim is an artifact of the setup presented as a general result.",
+     "fix": "State the starting condition on screen ('both start at the same score'), or show a random start and drop 'equally'. Check the bar heights at 1:14–1:19 against the callout."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:14: The narration and the \"wolf = toaster\" bracket say wolf and toaster end up equally wrong, but in the settled frames (74 to 79 s) the wolf bar is visibly taller than the toaster bar. The cited support, \"both start level\", is the book's own inference and is not shown on screen. Medium confidence: judged from the reduced page, I could not crop it.",
+     "fix": "Make the two student logits start equal in the run and show the two bars at the same height, or print both values on screen. If they differ, change the line to say both are pushed to the floor, with the numbers shown."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:14: The narration (1:04) says the label-only control 'converges too, to a spike' with wolf and toaster 'equally wrong', but at step 400 the dog bar reaches about a third of the 100% outline and the wolf bar is about four times the toaster bar, under a 'wolf = toaster' bracket.",
+     "fix": "Either run the control until it really is a spike with wolf and toaster at equal height, or change the narration and bracket to match the bars; check the step-400 frame against the line before shipping."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:44: The block-by-block fix is the chapter's payoff, but the picture never shows the outlier in the block rows, and the 0.003 to 0.011 bar stays on screen with no after-value. The fix is asserted, not shown.",
+     "fix": "Show the outlier (5.0) in its own block and give the error of the other 255 after the change as a second bar, so the reduction appears in the picture."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:44: The toolkit close (\"the whole toolkit exists to win task B\") lists replay, a spring to the old weights, and freezing with a low-rank nudge, but never ties back to distillation or quantization, which carry chapters 2 and 3. The title \"Fine-Tuning\" covers compression methods the book only loosely links to fine-tuning, so the arc across chapters is weaker than the individual chapters.",
+     "fix": "Add one line in chapter 4 or in the chapter 2 and 3 openings that connects distillation and quantization to the fine-tuning question, or retitle the book to match what it covers."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:44: The closing toolkit (replay, spring, freeze plus low-rank nudge) leaves out distillation and quantization, the subjects of ch2 and ch3, which never link back to fine-tuning. The story has two disconnected halves.",
+     "fix": "Add a line that ties them in, such as quantizing the frozen base or distilling the tuned model, or scope the title and ch2-3 to compression."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:25: The 4096 × 4096 grid expands down into the caption area for about a second at 85 s, so the caption sits on top of the grid.",
+     "fix": "Keep the grid above the caption band during the grow, or fade the caption while the grid is large."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:18: The source list for the replay line (line 6) includes the Goodfellow abstract quote \"it is always best to train using the dropout algorithm\", which says nothing about replay. Support for \"replay is a simple fix\" rests on the CLEAR quote alone.",
+     "fix": "Replace the dropout quote with a quote about rehearsal or replay, or drop it from the source list."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:24: \"Really run it, this one converged in a few Jacobi sweeps\" uses jargon a newcomer cannot parse, and the source note says the sweep count is not checked against the scene.",
+     "fix": "Say what a Jacobi sweep is in a few words, or cut the detail; if kept, verify the sweep count in the scene first."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:17: The red and blue cells in the 16 by 16 grids are never explained, so the picture does not say what the colors encode.",
+     "fix": "Add a small legend on the first grid, for example \"red = negative, blue = positive\", and keep it on screen through the rank steps."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:24: 'Converged in a few Jacobi sweeps' is spoken and not visible on stage, and the sources note says the sweep count was not checked.",
+     "fix": "Drop the claim, or show the sweep count next to the SVD bars."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:29: The 'full update' counter shows 1,577,426 while the narration is saying 'sixteen point eight million', so the wrong number is on screen for about a second.",
+     "fix": "Finish the count before the number is said, or count faster."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:24: The bar holding the 74-error soft-target result is labelled 'labels only with teacher', which reads like the label-only control rather than the soft-target run.",
+     "fix": "Relabel it 'soft targets from teacher' or 'with teacher's soft targets'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:15: The 75% label is hidden under the 4.68 logit chip while the temperature is still moving.",
+     "fix": "Move the chips above the label or hold the chips until the temperature settles."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:37: The 'wolf-shaped dog' arrow passes through the 'dark knowledge' label.",
+     "fix": "Move the 'dark knowledge' bracket label above the arrow's path."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:53: \"Matches the teacher to three decimal places on every class\" is shown only for toaster (0.059) and checkmarks on car and toaster. The other classes are not printed, so \"every class\" is not on screen.",
+     "fix": "Print the teacher and student values for all six classes, or say \"on the toaster, to three decimals\"."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The teacher's probabilities (77%, and 34/22/20/11/8/6% at T=4) come from made-up logits, but the narration says \"a big model looks at a photo\" and the teacher is not labeled illustrative. Only the student is called a toy.",
+     "fix": "Label the teacher numbers as illustrative on screen, for example \"made-up logits\", or name the model they come from."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:26: The bar labeled \"labels only with teacher\" (74 errors) reads as if the teacher and labels were combined in a way the paper does not describe, and MNIST is never expanded for a newcomer.",
+     "fix": "Label the bars \"hard labels\" and \"soft targets\", and say once that MNIST is handwritten-digit recognition."
+    }
+   ],
+   "bestMoment": "Chapter 3 at 1:20–1:37: one weight set to 5 stretches the comb across the whole line, and the 'error of the other 255' bar grows from 0.003 to 0.011 as the narrator says 'more than three times'. The picture makes the trade-off visible, and the number lands on the word. It is the most memorable beat in the book, and it is a clear mental model of why outliers matter.",
+   "confidence": "High on the numbers and the sync: I checked the arithmetic (logits to softmax, rank parameter counts, int8/int4 error from range) and the label timings against the captions. Medium on the ch2 1:14–1:19 bar heights, which I read from downscaled frames. I could not judge the audio beyond the measured statistics, and I did not check the Jacobi sweep count or the paper quotes beyond what the sources themselves show.",
+   "fingerprint": "0723a9b43c890846",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
    "slug": "explained-inference",
    "evidence": "watched",
    "scores": {
@@ -1887,6 +2313,212 @@
       "visual": 8,
       "sync": 8,
       "sound": 7.5,
+      "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
+   "slug": "explained-synthetic-data",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "notes": {
+    "accuracy": "Most quotes match and the numbers check out: the 2.5x-a-year fit crosses about 2028 (ch5 at 0:46), and the ch1 arithmetic at 0:45 (2.3 expected draws beyond two spreads, about one-in-ten for none) is right. Held back by three overclaims: the ch4 headline climb from 36.6% to 82.7% rests on a 0.35-of-the-gap rule that appears only in the sources panel, not in the narration (0:45 to 0:58); ch2 at 1:15 calls the finite-sampling toy 'the mechanism behind the published collapse results'; and ch5 at 1:17 treats any verifier as 'a bit of information from reality' without marking it as contested.",
+    "depth": "The toy shows the mechanisms well: the two-spread tail boxes, the ratcheting spread, the drift, and the rejection gate. The mechanism that matters most is asserted rather than shown. At ch1 0:57 to 1:13 the fit 'trusts' 50 points, but nothing says why a fitted spread tends to come out small, and the source's own 'biased variance estimator' line never reaches the screen. Ch2 at 1:15 presents recursion plus finite sampling as the mechanism without saying that outcomes change when real data accumulates alongside synthetic data.",
+    "clarity": "The narration is speakable and mostly one idea per beat, and the captions and labels back it up. 'Trillions of tokens' is used from ch5 0:00 without saying what a token is, and 'bootstrapping' (in the ch4 title and at 1:14) is never defined. 'Spread' is used throughout but never tied to standard deviation. Ch5 at 0:14 stacks six numbers into one line, which is hard for a newcomer to follow by ear.",
+    "story": "A clear arc: ch1 plants 'what survives each lap' and the tails, ch2 pays off the tails and the collapse, ch3 adds the filter, ch4 turns verified wins into curriculum, and ch5 brings the data wall. The closing line, 'Data was never the resource. Checked data is.', is worth remembering, and each chapter ends by pointing at the next.",
+    "visual": "Bell curves, spread charts, the filter bar, the 300-square grid and the ch5 chart carry the ideas, and the final frames are clean. Held back by small collisions: the 'copy of a copy' label sits across the spike at ch2 1:28, the ch4 1:45 overlay prints over the faded 82.7%, and the Chinchilla and Llama 2 labels crowd each other at ch5 0:23 to 0:27.",
+    "sync": "Labels land within about half a second of their words, measured median 0.4 s, and frames confirm this at ch1 0:40, ch3 0:19, and ch5 0:57. No number appears early. Ch4 rounds 4 to 6 flash past in about four seconds (0:59 to 1:04). The ch4 closing image gets no hold after its word (1:55 to 1:56).",
+    "sound": "Pace is 134 to 142 words a minute over each chapter, with lines between 119 and 173, inside the 110 to 170 band. Loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and pauses run 1.1 to 1.5 s. The script is mostly written for the ear. This is judged from the measurements, not by listening.",
+    "curiosity": "The '29 of 300 stuck' tail, the 'some ways to push the frontier' list, and 'Checked data is the resource' each leave a specific question: what makes a verifier cheap, and what happens to the stuck tail. The book points to no code, data or next reading, so the viewer has no obvious next step."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:16: 'Every synthetic data pipeline is some version of this ring' has no source and overgeneralises. Distillation, simulators and program-generated data do not fit a model-retrains-on-its-own-samples loop.",
+     "fix": "Say 'many synthetic-data pipelines are some version of this ring' and attach a source."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:57: The refit's spread shrinkage, which drives the whole chapter, is asserted ('the fit trusts it') and never explained. The 'biased variance estimator' source quote is not used on screen.",
+     "fix": "Add one sentence and a visual: over many draws of 50 points, the fitted spread comes out small on average compared with the true spread of 1."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:15: 'That is the mechanism behind the published collapse results... recursion plus finite sampling is enough' is presented without saying that outcomes change when fresh real data is mixed in each generation. That is a live dispute in the literature. It is outside this evidence packet: I believe it is Gerstgrasser et al., 2024 (arXiv 2404.01413), so check it before citing.",
+     "fix": "Add one line on replacement versus accumulation of data, and mark the collapse result as the replacement case."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:15: The finite-sampling toy is called 'the mechanism behind the published collapse results'. The toy has only the sampling error; the paper distinguishes several error sources, so the single-cause story overstates it.",
+     "fix": "Say the toy isolates one of the paper's mechanisms, finite sampling, and name the others."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:26: 'Shrinks a little each generation' is followed at once by a 27% drop to 0.73 in five laps, and the 0.24 quarter at 1:00 is one seed. The typical run is never shown. My rough estimate, not run: with 50 points the variance estimate loses about 2% per lap, so a median run sits near 0.9 at generation five and near 0.55 at thirty, which would make 0.73 and 0.24 the lower tail.",
+     "fix": "Show spread across many seeds as a band, and say in the narration that the quarter is one unlucky seed."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:22: 'Samples... get rejected more often' is never drawn as rejection. The failed samples never leave the line; the only evidence is a highlight ring and the 'center: ~78% pass' text. The central mechanism of the chapter is therefore not seen.",
+     "fix": "Fade or drop rejected samples below the bar, and count them per bin as they go."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:01: 'One veto made the difference between decay and stability' rests on one seed, and the filter reads the true curve, which the chapter itself admits at 0:48 real pipelines do not have. The dip to 0.68 also undercuts 'stability'.",
+     "fix": "Say 'in one seed, with a filter that knows the truth', and show a run with a noisy filter or a second seed."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:45: The curriculum effect and the 36.6% to 82.7% climb come from a rule the narration never states: each kept chain closes 0.35 of the remaining gap. The chances are called made-up only in a small label, so the climb reads as an effect rather than an assumption.",
+     "fix": "Say in the narration that each keeper closes 35% of the gap by assumption, and that 82.7% is what that rule produces, not a measurement of any model."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:58: The 36.6%→82.7% climb is the output of an invented rule (each kept chain closes 0.35 of the remaining gap). That rule appears only in the source notes, not on screen or in narration, so the six-round curve reads as a measured result.",
+     "fix": "Show the rule on screen and in the narration ('each kept chain closes 35% of the gap, an assumption'), or present the curve as an illustration of the mechanism rather than a finding."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:58: 'No new human data anywhere, just the model's own verified successes' is misleading. The verifier checks answers against a key written for the 300 problems, which is human-made, and this contradicts the chapter's own point (and ch5's thesis) that the check brings in outside information.",
+     "fix": "Say that the only outside input is the answer key written with the problems, and that the model never generates it."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:17: 'Every kept sample carries a bit of information the check extracted from reality' treats any verifier as contact with reality. The ch3 check reads the true density, which is oracle access, and the reasoning example checks arithmetic. The chapter does not say this is contested.",
+     "fix": "Separate oracle access to the true distribution from rule checks such as arithmetic or tests, and mark the claim as this book's view on screen."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:17: 'Every kept sample carries a bit of information the check extracted from reality' overreaches. The sources say real data matters and that verifiable domains work well; they do not say each passed sample adds information. A verifier that passes samples the model would produce anyway adds little.",
+     "fix": "Say that a check against outside truth can add information and that passed samples are where it enters. Drop 'every'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:45: 'Notice what does not land: not one of the fifty falls beyond two spreads' invites reading the zero as a pattern. The sources put the chance of zero at about 1 in 10, so this is one seed's luck.",
+     "fix": "Say that about two would be typical and that this seed has none, rather than asking the viewer to notice it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:30: 'Spread' (a standard deviation) and 'tails' are never defined in the narration. 'Tokens' goes unglossed at ch5 0:00, and 'verifier' at ch4 0:00.",
+     "fix": "Gloss each term once, in words, on first use."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:45: 'Not one of the fifty falls beyond two spreads... notice what does not land' treats one seed's empty tail as a finding. The 1-in-10 odds appear only in the notes; ch2 later says 'this seed', but ch1 never does.",
+     "fix": "Add 'in this seed; fifty draws usually put about two there' to line 3 and on screen."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:21: Two narration lines (ch1 and ch2) run at about 173 wpm, slightly above the 170 band.",
+     "fix": "Trim a few words from the fastest line in each chapter."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:44: 'The mean random-walks' is shown only as a static '+0.46' offset that is already in place by generation 12. No path of the mean is drawn.",
+     "fix": "Leave a trail of the mean centre, one dot per generation, so the wander is visible."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:28: 'Copy of a copy' is drawn over the peak of the spike and is partly hidden.",
+     "fix": "Move the label clear of the curve."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:19: 'Center ~78% pass' and 'flanks 100% pass' are exact-looking figures on the stage with no acceptance rule, derivation or source.",
+     "fix": "State the acceptance rule and where the percentages come from, or drop them."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:14: 'One seed of a toy' is printed over 'same seed · 50 kept each generation' for a few frames.",
+     "fix": "Finish the fade before the next caption appears."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:15: The on-stage labels 'center: ~78% pass' and 'flanks: 100% pass' are unexplained numbers. Neither the narration nor a source gives them, so a viewer may take them as measured.",
+     "fix": "Label them as an illustrative choice, or remove them."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:19: The narration says 'Side by side', but the stage overlays the unfiltered and filtered curves on one set of axes.",
+     "fix": "Say 'Overlaid', or draw two panels."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:13: The 'one seed of a toy' label and the 'same seed · 50 kept each generation' caption overlap during the switch.",
+     "fix": "Hard-cut the caption instead of cross-fading it."
+    },
+    {
+     "chapter": 4,
+     "severity": "minor",
+     "problem": "0:59: Rounds 4 to 6 flash past in about four seconds, so the frontier's last steps are barely visible.",
+     "fix": "Hold each late round for about two seconds, or step through them with the grid visibly changing."
+    }
+   ],
+   "bestMoment": "Chapter 3 at 1:01 to 1:09: the two runs side by side. The unfiltered red curve narrows to a spike at 0.24, while the filtered purple curve wobbles, dips to 0.68 and climbs back to 0.96 beside the dashed truth. The same seed with one check added separates decay from stability, and the picture shows it in a few seconds.",
+   "confidence": "High on what the frames show and on timing: I read all 29 pages and the 14 per-second sheets and checked them against the text lists. Medium on sound, which I judged from measured pace, loudness, slips and pauses rather than by listening. The chapter 2 magnitude point is my estimate, not a run, because the shell refused both an inline script and a scratch file. I checked quotes against the supplied text only, not the papers, and I did not open the grader-*.jsonl files in the folder.",
+   "fingerprint": "134e1a5fd169360b",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.69,
+     "scores": {
+      "accuracy": 6,
+      "depth": 7,
+      "clarity": 7.5,
+      "story": 8.5,
+      "visual": 7.5,
+      "sync": 8.5,
+      "sound": 8.5,
+      "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.5,
+     "scores": {
+      "accuracy": 6.5,
+      "depth": 6.5,
+      "clarity": 7.5,
+      "story": 8,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 8,
       "curiosity": 8
      },
      "by": "3 graders who had never seen it"
@@ -5071,6 +5703,224 @@
    "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
   },
   {
+   "slug": "replay-qa-week",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6,
+    "depth": 4.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 6.5,
+    "curiosity": 6.5
+   },
+   "notes": {
+    "accuracy": "Most lines trace to a quote that supports them. Held back by ch2 0:42-0:49, where 'The tape is the reproduction' treats a replay of one captured run as reproducing the bug in the live app; the cited quote only says recordings replay identically. ch4 0:10-0:18 says a new version is recorded when the request opens, while the cited source ties it to a push. The ranking claim at ch2 0:07 and 'signing in, searching, paying' at ch5 0:07 have no source, and ch5 0:00 cites a GitHub-trigger quote that does not back it.",
+    "depth": "This is a product tour. It never says what a journey, an exploration or a recording contains, how the agent decides a page 'broke' (ch2 0:49), or what a deterministic replay is. The only numbers are illustrative (ch3 'about twenty minutes', ch5 'week three'), and the only stated trade-off is the 'honest note' at ch5 0:47-0:58. An expert would learn the vocabulary, not the mechanism.",
+    "clarity": "A newcomer can follow the field, trail and tape metaphors because they are built up in order and labelled. 'Journey' and 'exploration' first appear in ch5 (0:18-0:30) without a definition. The ch3 1:00-1:07 line 'fixed is the expensive kind of sentence' is unclear, and the $ tag at 1:03 does not explain it.",
+    "story": "A clear arc from Monday's setup through Tuesday's bug, Wednesday's fix and Thursday's pull request to a month later. Ch1's dark dots (0:21-1:08) pay off in ch5 (0:47-0:57), 'shop.example.com' bookends ch1 and ch5, and 'You hired a witness' is worth remembering. Loose ends: 'Search flashes empty' and 'Photo never saves' (ch2 0:00) are never revisited, and the pull request's bug is never named.",
+    "visual": "In most frames the picture carries the idea without its caption. The red step-4 marker on the tape (ch2 0:26-0:45) and the side-by-side Tuesday and today tapes (ch3 0:27-1:26) are clear and legible. It is held back by ch5 weeks 3-4 (0:39-0:47): the map saturates into a green mass, so the dark dots promised at 0:47 disappear, and at 1:06 the lit dots become overlapping circles. Ch1's field stays abstract until its labels arrive at 0:21.",
+    "sync": "Labels land 0.1-0.6 s after the word, and motion follows the narration. The 'Something went wrong' error at ch2 0:35 matches 'the page giving up', the green 'fixed: rerun passed' at ch3 0:54 matches 'only now does the bug turn green', and 'caught on its preview' at ch4 1:04 matches its line. The slips are ch2 0:45-0:48, where 'replays the same every time' is on screen with no narration to match, and ch5 0:57, where the map jumps from dim to bright while the 'lit = the last walk worked' label is still fading.",
+    "sound": "A steady, unshowy voice with no slips, at about -17 LUFS and 142-149 wpm across the chapters, inside the band. Held back by hurried lines: ch2 0:21 ('And it comes with a movie') at 246 wpm and ch5 1:15 ('A month ago') at 226 wpm, both above 170. There is no audio cue at the click, pause or error in ch2 0:33-0:36, so the one moment that needs punctuation is silent.",
+    "curiosity": "The chapter ends on a clean hook, 'You hired a witness', and the dark dots that might still break leave a question open. The lit-dot and tape models are new to a viewer. No code or specific mechanism is shown, so there is little for a curious viewer to go and look at."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:00: Most lines run at 165 to 183 wpm (usually 176), above the 110 to 170 band for the whole chapter. The 146 wpm chapter figure, which includes pauses, hides how rushed the narration is.",
+     "fix": "Read the chapter at about 150 to 160 wpm with a short beat after each sentence."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:42: Says 'The tape is the reproduction. Nobody argues about what the tester meant', with 'replays the same every time' on screen. The source says only that a recorded session replays identically; it does not say a recording reproduces a bug in the app, so a viewer may learn that the tape settles every bug dispute.",
+     "fix": "Say the tape shows exactly what happened, cite the deterministic-replay line, and drop 'the tape is the reproduction'."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:20: 'And it comes with a movie...' reads at 246 wpm, and ch5 1:15 at 226 wpm. Five to seven lines per chapter in ch2 to ch5 were hurried enough to need slowing, so the script is crowded for its time slots.",
+     "fix": "Trim the hurried lines to fit their slots, starting with ch2 0:20 and ch5 1:15, or lengthen the slots."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:42: 'The tape is the reproduction. Nobody argues about what the tester meant.' A replay re-runs one captured session; it does not show the bug re-triggering in the live app, and the cited determinism quote does not say it does. The claim is stated as settled.",
+     "fix": "Say the tape is proof that the failure happened, and that reproducing it on purpose takes a rerun (which ch3 shows). Drop 'nobody argues'."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:49: 'When it says a page broke, you don't have to trust it' rests on the detection step, which is never explained. A viewer cannot tell what counts as broken: an error page, a failed request, a stuck spinner.",
+     "fix": "Add one beat naming the signals the agent checks (error page, failed request, stalled step), so the 'you can just look' promise has a mechanism behind it."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:44: 'The tape is the reproduction. Nobody argues about what the tester meant.' presents the vendor's determinism claim as settled. A replay shows the recorded session; it does not show that the fault reproduces in a fresh build, and the chapter never acknowledges that limit.",
+     "fix": "Say what the tape proves and what it does not, for example 'The tape shows the failure as it happened, and that exact session can be replayed.'"
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:07: 'Each one is ranked by how much it hurts' shows critical, high, medium and low pills, but nothing says what sets the severity. A viewer cannot tell what 'hurts' means here.",
+     "fix": "Add one line naming the rule, for example that a blocked checkout ranks above a cosmetic glitch."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:20: Line 3 is read at 246 wpm and four other lines were hurried, all time-stretched to 168 wpm before measuring. Stretched speech can sound unnatural, and the same is true of 23 lines across chapters 2 to 5.",
+     "fix": "Re-record the hurried lines at about 170 wpm, or shorten them, rather than stretching the audio."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:17: 'green here is never a mood ... it's a fact, with a film behind it' presents one passing rerun as fact, yet chapter 5 says a run can end blocked or incomplete. The book contradicts itself about what green means.",
+     "fix": "Say what green covers, for example 'green means the rerun passed for that path', and drop 'fact' or add the blocked case."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:47: One beat of about 40 words carries three ideas: a bug makes the check fail, green means a clean walk with require approval on, and a required check makes merge wait. 'Require approval' is never explained, so a newcomer loses the thread.",
+     "fix": "Split it into three beats ('A bug makes the check fail.' 'Green means a clean walk.' 'Make it a required check and merging waits for green.') and cut or define 'require approval'."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:39: At weeks 3 and 4 the map saturates into one green mass. The dark dots that ch1 taught as 'not walked yet' are gone, and at 1:06 the lit dots overlap into circles, so the 'dark corners are the exception' picture is hard to read.",
+     "fix": "Fade older trails, or show only the new week's trails and keep some dark patches visible at week 3. Or zoom into one patch for the week-3 line."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:18: 'Journey' and 'exploration' are used as settled vocabulary for the first time, with no definition, and the whole chapter's argument depends on them.",
+     "fix": "Define both in one line before first use, e.g. 'each exploration is one walk; a journey is a path it has saved to walk again.'"
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:47: 'Lit' meant 'walked' in ch1 (0:43) but here means 'the last walk worked'. The honest note shows only a warning glyph and never a failed walk, so the viewer cannot see what an unlit or failing dot looks like.",
+     "fix": "Show one dot going red or dark on a failed walk, and say explicitly that lit now means the last walk passed."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:53: 'Lit = the last walk worked' goes beyond the source, which says a run can end 'blocked or incomplete for reasons outside the app'. A viewer comes away believing a lit dot is a passing check.",
+     "fix": "Say what lit means ('a path has been walked and recorded') and keep 'worked' for a clean run."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:30: The agent's 'curious first-time visitor' manner, and that it 'tries to check out', have no source.",
+     "fix": "Cite a source for the behaviour, or soften the wording."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:35: The 'fills in forms' label overlaps the 'agent' label from 0:35 to 0:37 and reads as one garbled string.",
+     "fix": "Offset one of the two labels so they do not share a line of pixels."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:07: 'Each one is ranked by how much it hurts' has no source. The stage shows grouping by severity.",
+     "fix": "Cite the bug-report doc, or say 'grouped by severity', which is what appears on screen."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: 'Search flashes empty' and 'Photo never saves' are listed as confirmed problems and never come back.",
+     "fix": "Resolve one of them in ch3 or ch5, or drop them from the list."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:45: 'replays the same every time' appears on screen with no narration to match it.",
+     "fix": "Narrate it, or remove the label."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:07: 'Each one is ranked by how much it hurts, so the worst thing is always on top' has no source in the evidence list (lines 0, 1 and 5 of ch2 are unsourced).",
+     "fix": "Add a source for the severity ranking, or narrow the line to what the frame shows: 'grouped by severity'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:21: 'And it comes with a movie, a full tape of the run where things went wrong' is delivered at 246 wpm (4.3 syllables a second), well above the 110-170 band.",
+     "fix": "Split the line in two, or cut 'a full tape of the run'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:36: 'Jira' is a known pronunciation trap (JEE-ra or JIR-uh) and the narration does not handle it.",
+     "fix": "Say 'the Jira issue tracker' once, or add a pronunciation-safe phrase."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:06: 'Took about twenty minutes' has no source. The stage tag says 'an example', but the narration does not, so the number reads as fact.",
+     "fix": "Say 'In our example, the fix took about twenty minutes', or drop the figure."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:00: 'Fixed is the expensive kind of sentence' is unclear. The $ tag at 1:03 does not explain it.",
+     "fix": "Say 'But fixed is a bigger claim, so the new movie has to check it'."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:18: 'For the path it reran, it's a fact' treats one passing run as a fact, which sits against ch5's 'not a promise nothing can break'. A single green run is evidence, not a fact.",
+     "fix": "Say 'it's a passing run, with a film behind it'."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:03: An unlabelled dollar or price-tag icon appears beside 'it's fixed' (1:03-1:07), and the reopened card gets an unexplained red bar (1:10-1:17). Neither is in the narration.",
+     "fix": "Remove them, or label what they mean."
+    }
+   ],
+   "bestMoment": "Ch3 at 0:40 to 0:52: the same checkout moment on Tuesday's tape (the page fell over) and then on today's tape (the order goes through), with the labels and the caption landing on each word. It shows the book's central claim as a picture rather than a slogan.",
+   "confidence": "High on visuals and sync, since I read all 30 pages and all 10 seconds sheets. Medium on accuracy: the sources are the vendor's own docs, and I could not check how the product behaves. Sound rests on the measured figures; I could not hear the recording, so the time-stretch artefacts are inferred from the measurements, not heard.",
+   "fingerprint": "d5d25d9c82ff696f",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 6.81,
+     "scores": {
+      "accuracy": 5.5,
+      "depth": 5.5,
+      "clarity": 6.5,
+      "story": 8,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 7,
+      "curiosity": 6.5
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 6.88,
+     "scores": {
+      "accuracy": 6,
+      "depth": 4.5,
+      "clarity": 7.5,
+      "story": 8,
+      "visual": 7.5,
+      "sync": 8.5,
+      "sound": 6.5,
+      "curiosity": 6.5
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
    "slug": "repo-to-skill",
    "evidence": "watched",
    "scores": {
@@ -7898,6 +8748,224 @@
       "sync": 8.5,
       "sound": 8,
       "curiosity": 7.5
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
+   "slug": "the-world-compiler",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "notes": {
+    "accuracy": "Most lines trace to a quote, and the on-stage numbers match the table quotes (0.8197 / 0.7934 / 0.7652, 0.25→0.75, +0.79% / +9.96% / +48.43%). Held back by two unsourced claims about the book's own release check (ch4 0:06–0:17 counts, ch4 0:51–1:01 scope line), by the ch2 1:04–1:11 best-of-eight headline presented as the win while the eight-seed mean for that benchmark never appears, and by the 640-plan grid at ch4 0:27–0:34 implying all plans passed, which the quoted sentence does not say.",
+    "depth": "Real mechanisms are shown: the gated reward (ch2 0:43–0:57), the typed step tuple (ch3 0:07–0:17), and the repair link (ch3 0:46–0:52). An expert would still ask for variance across the eight seeds, the mean on the scene benchmark, and what 'quality' means. The 0.026 gap between Full RLHEV and engine-only (ch2 1:18–1:26) is stated with no spread, and the only trade-off discussed is the cost term.",
+    "clarity": "The narration is speakable and each chapter builds one idea. Terms a newcomer needs are left undefined: 'held-out', 'transfer', 'embodied', 'AI judge', 'primary score', 'scene benchmark'. Ch2 1:06 to 1:11 and ch4 0:34 to 0:45 pack several numbers and conditions into one sentence. 'Seed' is defined only in passing (ch2 0:58).",
+    "story": "The arc runs executable world → gate and two judges → keep the repair → audit, with callbacks ('THIS WORLD RUNS', 'two judges', 'keep the repair') that tie the chapters. The hook 'a wall you can walk through' (ch1 0:00) is not revisited, and the close (ch4 1:01–1:11) is a four-part recap rather than a line that lands.",
+    "visual": "Chapters 1–3 carry their ideas in pictures: the booth hitting the cabinet and the planter sliding off the edge (ch1 0:37–0:51), the gate and judge stamp (ch2), and the film-strip repair trace (ch3 0:46–0:52). Chapter 4 is a status board of text and ticks. Its gauges have no scale, and the 'mean over eight seeds' gauge at 0:18–0:27 shows dots with no value.",
+    "sync": "Motion lands on the words: the scan bar on 'the phone booth collides', the stamp on 'REJECTED', the arc on 'caused by', and the bars on '720 training examples'. Labels appear 0.1 to 0.4 s after their words and nothing sits long still, so the timing is close to ideal. Two small lapses: the eight-seed balls overlap two labels in a crossfade near ch2 1:01, and the ch1 planter's 'off the edge' label is not tied to any named check.",
+    "sound": "Single voice, no music, loudness steady at -17.3 to -17.4 LUFS, pauses under 1.7 s, and every word heard as written. Chapter pace is 123 to 141 wpm, inside the band. Some lines run to 175 wpm (ch2), and six ch1 lines were time-stretched to 168, which can colour the voice. Acronyms are spelled out for the ear, and numbers appear on stage rather than being read.",
+    "curiosity": "'Two judges beat one', 'an executable specification', and the closing 'publish enough evidence' line make a viewer want the paper or the code. Ch4 leaves no open question, and its only pointer is a release check that is itself unsourced."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:07: The line 'A plan that exits with code 0 is a world the engine can execute' overstates the source. Exit code 0 means the plan ran; the chapter's own collision failure at 0:33–0:57 shows that an executed scene can still be broken.",
+     "fix": "Say that exit code 0 means the plan ran to completion, and that whether the world holds up is decided by the checks that follow."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:04: The headline 0.681 'best of eight' and the '0.098 ahead of the next method' are a maximum over eight runs, presented as the chapter's win. The mean for the same scene benchmark never appears, so the contested point is not shown as contested.",
+     "fix": "Show the eight-seed mean beside best-of-eight, or say in narration that 0.098 is a best-run gap, and show the spread across seeds."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:04: The headline 'highest best-of-eight primary score, 0.098 ahead of the next method' rests on a picked top run, and ch4 0:19 admits this later. The 0.681 shown on screen is not quoted in any source, the next method's score is never shown, and the mean is not given beside it.",
+     "fix": "Say plainly that the comparison uses each method's best of eight, show the mean next to it, and cite the figure value that supports 0.681 and the 0.098 gap."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:58: The 33-word sentence 'Across eight seeds, each a separate training run, the full method has the highest best-of-eight primary score on the scene benchmark, 0.098 ahead of the next method' is hard to follow by ear. 'Seed' and 'primary score' are never defined.",
+     "fix": "Split it into two or three short sentences and define seed and primary score in a few words."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:01: The headline 0.681 and the 0.098 lead are best-of-eight maxima. On the main benchmark, the mean over eight seeds appears only as eight dots with no value (also ch4 0:21 to 0:27), so the number an audit needs never appears.",
+     "fix": "Show the mean value beside 0.681 and say the 0.098 gap is a max-versus-max comparison, or give the gap in means if the paper reports it."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:03: The line 'the public package keeps sanitized metrics, manifests, and provenance, while deliberately excluding raw prompts and reviewer traces' has no source at all, although it is a specific claim about what is released.",
+     "fix": "Add the release section that lists the public package contents and the exclusions, and quote it."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:06: The release-check counts (52 file hashes, 10 Python scripts, 1 shell script, no private traces) have no source in the evidence, so the one chapter about checking claims makes an uncheckable claim about its own tooling.",
+     "fix": "Cite the verifier's output or release manifest, or show the command or file that produces each count."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:18: The chapter's main point is separating the eight-seed mean from the best run, yet the mean gauge shows dots with no number, so the separation is never visible.",
+     "fix": "Print the mean value next to the 0.681 best-of-eight figure."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:27: The 640-plan grid turns fully green. The quoted source says the plans are labelled with Unity exit code 0, not that all 640 passed, so a viewer would likely conclude that every plan ran.",
+     "fix": "Show the pass count or rate, or label the grid as 640 plans labelled by exit code, not as all passing."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:45: The chapter is a dashboard of text, ticks and gauges; no picture shows what an audit is. The gauges have no scale, and R2R, MuJoCo, D4RL and 'embodied' are never explained.",
+     "fix": "Show one claim-to-table-to-script-to-hash chain as a picture, define the three embodied benchmarks in a few words, and replace the gauges with labelled bars like the transfer chart."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:08: The release-check counts (52 file hashes, 10 Python scripts, 1 shell script, no private traces) are stated as fact with no source in the evidence, and the chapter gives no pointer to where they come from.",
+     "fix": "Cite the release manifest or verifier that produces these counts, with the exact line or file."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:34: The transfer figures on screen (0.25→0.75, 0.25→0.35, 0.15→0.35, 3×) and the embodied gains (+0.79%, +9.96%, +48.43%) have no quoted source. The sources quote only the metric names and the judge definition, not the table values.",
+     "fix": "Quote the Table 4 and Table 6 rows that contain these values, and state which baseline each gain is relative to."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:46: R2R, MuJoCo, D4RL and 'embodied' appear on screen but are never spoken or explained. A newcomer cannot tell what the gauges measure or why they matter.",
+     "fix": "Name the three benchmarks in the narration and give one plain sentence on what each metric measures."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:46: The embodied gauges have no scale or labelled zero, so the needle positions for +0.79%, +9.96% and +48.43% cannot be read. The chapter is mostly text cards, and the picture does not carry the numbers.",
+     "fix": "Replace the gauges with a bar per benchmark on a labelled axis, with the baseline and the reported gain on the bar."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:28: The snapshot legend (booth, cabinet, planter) has sliders with no values, so the viewer cannot see what the snapshot recorded.",
+     "fix": "Show the recorded value for each object, such as its position or pass/fail."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:07: 'A plan that exits with code 0 is a world the engine can execute' goes beyond the source: exit code 0 shows that the plan ran, not that the world is executable in general.",
+     "fix": "Say 'a plan that runs to exit code 0 has executed in Unity'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:19: The collision and 'off the edge' verdicts are illustrative, drawn from an invented example scene, but they look like real engine output. The only disclosure is a small 'an example scene' tag.",
+     "fix": "Label the verdicts as illustrative output, or show a real run's log next to them."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:43: During the collision, the zoomed scene is clipped at the left edge of the stage, so the roof and light cone are cut off.",
+     "fix": "Zoom so the whole platform fits, or pan before the zoom starts."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:51: The repair 'moves those objects' happens during a camera change. The motion is brief, and the move arrows appear only briefly, so the viewer may not see the objects move.",
+     "fix": "Hold the camera still and animate the booth and planter sliding into place."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: 'A wall you can walk through' is shown as a dashed red line that the figure walks past. The walking-through itself is not shown.",
+     "fix": "Animate the figure passing through the dashed wall region."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:02: Line 2 is marked 'verified' but its quote supports only 'imported into Unity, rendered, checked'. The claims about placing objects from the plan and assembling a rail platform have no quote.",
+     "fix": "Quote the sentence that describes placement from the plan, or downgrade the line to 'paraphrase'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:01: The 'wall you can walk through' hook is drawn as a dashed pink outline beside the planter, which does not read as a wall. The figure appears to walk past it rather than through anything solid.",
+     "fix": "Draw a solid wall the figure visibly walks into, and make the failure visible in the same frame."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:49: The planter is tagged 'off the edge' and the booth 'collision', but the narration credits the engine's checks for both. 'Off the edge' is not one of the four named checks, so the viewer cannot tell which check caught the planter.",
+     "fix": "Label the planter's failure with the check that flagged it, or say in the narration that a boundary check caught it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:43: The recording was time-stretched in six lines, and one ch2 line runs to 175 wpm. A listener may hear the voice as unnaturally sped up or slowed.",
+     "fix": "Re-generate the rushed lines at the target pace rather than time-stretching them, and trim the fastest ch2 line."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:29: The 'ACCEPT' label appears about 1 s before the narration says 'accept'.",
+     "fix": "Delay the label until the word is spoken."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:01: 'eight seeds' and 'eight separate runs' overlap during the crossfade, so the two labels are briefly unreadable.",
+     "fix": "Finish the first label before the second starts."
+    }
+   ],
+   "bestMoment": "Chapter 3 at 0:47 to 0:52. The rejected frame's 'caused by' arc points back to the booth in the first frame, and a 'repair' arc leads to the fixed frame marked 'collision: pass'. Within seconds the picture shows the whole idea: the failure is tied to the object that caused it, and the repair is tied to the next state. It is the clearest picture in the book of why keeping the repair matters.",
+   "confidence": "medium. High on visual, sync and sound: I read all 28 frame pages and per-second sheets, and judged sound from the measurements, not by listening. Medium on accuracy: I checked numbers and claims against the quotes given in the evidence, but did not open the paper or repo. I could not verify the Table 3 budget ordering (that 720 is the largest budget), the release verifier counts, or the scene coordinates. I did not open evidence.json or the grader-*.jsonl files in the watched folder, and graded only from the pages and the evidence in the brief.",
+   "fingerprint": "f9931d5fbd86a3af",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 6.94,
+     "scores": {
+      "accuracy": 6,
+      "depth": 6,
+      "clarity": 6.5,
+      "story": 7.5,
+      "visual": 6.5,
+      "sync": 8,
+      "sound": 8,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.13,
+     "scores": {
+      "accuracy": 6.5,
+      "depth": 6.5,
+      "clarity": 7,
+      "story": 7.5,
+      "visual": 6.5,
+      "sync": 8,
+      "sound": 8,
+      "curiosity": 7
      },
      "by": "3 graders who had never seen it"
     }
@@ -12258,115 +13326,6 @@
    "evidence": "read"
   },
   {
-   "slug": "differential-dataflow",
-   "scores": {
-    "accuracy": 7.5,
-    "depth": 6.5,
-    "clarity": 7,
-    "story": 8,
-    "visual": 6.5,
-    "sync": 6,
-    "sound": 5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The on-screen mechanics mostly match the narration: ch1's ledger and bars, ch2's degree counts (A2 B1 C1 D2 E0 at the start), ch3's merged batch arithmetic (a2+a1=a3, b1+b2=b3, c1+c1=c2), and ch5's lap counts. Two points are loose: ch5 says the reached set 'joins' the edges where the code is a semijoin, and ch4 opens on an output 'stamped time three' that ch2's frames never label with a time.",
-    "depth": "The book shows real mechanisms: the consolidation cancel at t=53, batch sealing with the assert on upper==lower, compaction to 't = old', the frontier antichain staircase, and the fixed-point lap counts. The examples are small (five to six nodes, two to three keys), though, and the count operator's two output differences are never written out as tokens, so the central 'retract and assert' idea stays implied.",
-    "clarity": "Each chapter moves one idea per beat and defines its terms before use (ledger, multiset, batch, frontier). The narration is dense, though: the captions run at roughly 185 to 300 words per minute, and on-screen labels such as the ledger chips, legends and code boxes are very small in the tiles.",
-    "story": "The arc is clear: a changing collection, then operators shipping differences, then arrangements, then frontiers, then loops. The planted question ('could another update still be on its way?') is answered in ch4, and ch5 closes on 'one difference at a time' after an end-to-end card that recaps the machine.",
-    "visual": "The palette is consistent and the frames are mostly uncluttered. Ch2 frames 3.8 and 10.3 show only the pipeline row over an empty stage for about nine seconds, and the outro cards in ch2 and ch3 let ghosted bars, lines and boxes show behind or above their borders. Small labels and the near-invisible top strip in ch3 also cost legibility.",
-    "sync": "Most captions land on their frames, but ch3's second batch is narrated as sealing around 35 to 41 seconds while the frame at 38.1 still shows updates arriving; the batch appears at 44.5. In ch5 the lap-one bar appears about four seconds after the narration says 'three plus ones'. These are timing observations from stills only, so I cannot confirm motion.",
-    "sound": "I cannot hear the narration, but the caption text and durations show a clear pace problem. Ch1 caption 2 has 25 words in 6.4 seconds (about 234 wpm), ch1 caption 0 has 24 words in 5.6 seconds (about 257 wpm), and ch2 caption 7 has 36 words in 7.2 seconds (about 300 wpm). The narration is well outside the 110 to 170 wpm band throughout. Identifiers are kept out of the spoken captions, which helps.",
-    "curiosity": "The ending ('Differences in, differences out') and the frontier question leave a sharp mental model, and the code snippets (the README degree query, the reachability loop) make the reader want to open the repository. The 'retract and assert' move is the most intriguing idea and is under-illustrated."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace is far above 170 wpm: caption 0 is 24 words in 5.6 s (about 257 wpm) and caption 2 is 25 words in 6.4 s (about 234 wpm). Every caption in the chapter runs in the 220 to 260 range.",
-     "fix": "Re-time each caption to 110 to 170 wpm (duration of roughly words × 0.35 to 0.55 s), or cut words and re-record. Expect the chapter to run about 40 to 60 percent longer."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Frames at 3.8 s and 10.3 s show only the pipeline row above an empty stage for about nine seconds, while captions 0 and 1 narrate the query and the extraction and counting steps. The graph does not appear until 16.6 s.",
-     "fix": "Show the six-edge graph and the source-extraction step during caption 1, so the stage is not empty while the narration explains the pipeline."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "The central claim, that the count ships two differences (retract the old degree, assert the new one), is never shown as tokens. The count stage (48.2 to 68.4 s) only changes a bar's colour, so the 'move that makes everything work' is implied rather than pictured.",
-     "fix": "At the count node, show the two chips '(B, deg1, -1)' and '(B, deg2, +1)' while caption 7 is spoken, then show the nodes-per-degree bars consuming them."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Narration pace is about 185 to 300 wpm; caption 7 has 36 words in 7.2 s (about 300 wpm).",
-     "fix": "Re-time captions to 110 to 170 wpm, or split caption 7 into two beats."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "In the outro (75.7 s and 80.15 s) faded graph and bar ghosts and stray connector lines sit behind and under the card, which reads as clutter.",
-     "fix": "Fade the ghost layer to near zero or remove it under the card, and keep the card on a clean background."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 5 narrates a second batch sealing (about 34.8 to 41.4 s), but the frame at 38.1 s still shows updates arriving; the [2,4) batch first appears at 44.5 s, about four seconds late.",
-     "fix": "Move the second batch's appearance into caption 5's window, or shorten caption 5 so the seal lands on its words."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "In the outro (73.9 s and 78.35 s) ghosted join, count and distinct boxes peek out above the card's top border, which is a small clipping and overlap problem.",
-     "fix": "Hide the ghost layer behind the card or crop it so nothing sits above the card border."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The top 'the entire input stream, so far' strip at 3.7 s is almost invisible against the background, so the caption's idea of re-reading the whole stream is weak in the frame.",
-     "fix": "Raise the contrast of the stream tiles or label them with their count."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "Captions run at about 220 to 275 wpm, for example caption 5 with about 32 words in 7.0 s. The legend ('molten', 'committed') and the partial-order text on the time grid at 53.7 s and 61.3 s are very small.",
-     "fix": "Re-time captions to the 110 to 170 wpm band, and enlarge the legend and partial-order text."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "Caption 2 says 'three new nodes, three plus ones' (15.4 to 22.0 s), but the lap-one bar does not appear until 26.1 s, about four seconds late. Caption 4 is also about 260 wpm.",
-     "fix": "Draw the lap-one bar as the narration says 'three plus ones', and re-time the captions to the 110 to 170 wpm band."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "Caption 1 says the reached set 'joins with the edges', but the code is edges.enter(scope).semijoin(reach), followed by concat and distinct.",
-     "fix": "Change 'joins' to 'semijoins' in the narration, or name the semijoin explicitly on screen."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The ledger chips and the '+1 appeared / -1 went away' legend are very small in the tiles, and the ledger row at 17.6 sits high, leaving the lower half of the frame empty.",
-     "fix": "Enlarge the chips and legend, and centre the ledger row vertically or fill the space with the running sum."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "Caption 0 opens on 'chapter two ended with an output difference stamped time three', but no chapter 2 frame labels an output timestamp as 3; ch2 uses a generic 't'.",
-     "fix": "Label the ch2 output differences with t=3 so the hand-off between the chapters matches."
-    }
-   ],
-   "bestMoment": "Ch5 at 57.1 s: the split counter ('batch: re-flood all 12 nodes' against 'differential: 2 touched, 2 laps') turns the claim that incremental beats batch into one readable frame.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 52595,
-   "evidence": "read"
-  },
-  {
    "slug": "dp-harness-handbook",
    "scores": {
     "accuracy": 7,
@@ -13219,97 +14178,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 50298,
-   "evidence": "read"
-  },
-  {
-   "slug": "esp32-reset-to-radio",
-   "scores": {
-    "accuracy": 7,
-    "depth": 7,
-    "clarity": 7,
-    "story": 7,
-    "visual": 6.5,
-    "sync": 6.5,
-    "sound": 5.5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The chain of claims (mask ROM, then bootloader, then OTA selection, then per-core FreeRTOS, then UART FIFO, ISR, queue, and the Wi-Fi/netif/driver stack) matches the esp-idf names shown on screen. Ch2 caption 4 says Wi-Fi 'preempts', but no preemption moment is drawn, and ch4 caption 6 describes a receive path whose functions are never labelled.",
-    "depth": "The frames name real functions and mechanisms (esp_intr_alloc, TX pbuf, RX frame, IP_EVENT_STA_GOT_IP, the .text/.rodata/.data segment fan-out) and show a few numbers. Edge cases and trade-offs (priority ties, affinity, queue-full behaviour, flash cache limits) are mostly absent, so it reads as a good overview rather than a deep dive.",
-    "clarity": "Each chapter has one idea and a clear diagram progression, and the captions are short sentences that a newcomer can follow. Ch2 is harder: rails are unlabelled timelines with no time axis, so three tasks on CPU0 at t=28 read as simultaneous, and the 'main' chip moves in and out without explanation.",
-    "story": "The four chapters form a clear arc from boot to scheduler to interrupt to packet, and the chapter 4 closer ('That packet rides on everything we built') pays off the earlier chapters. No question is planted early and answered later, so the arc relies on the topic order more than on narrative tension.",
-    "visual": "The diagrams are uncluttered and the colour coding is consistent across chapters. Visual problems: partition and stack labels are very small on the sheet, the '.data' label in ch1 collides with the dashed route and the 'selected' marker, ch4's last frame (t=52.05) is a cross-fade that leaves stack text ghosted behind the title card, and ch2 and ch3 end on near-duplicate title cards with no new content.",
-    "sync": "Caption windows are non-overlapping and cover each chapter without gaps, and the visuals change on the caption beats. From stills alone I cannot see motion, so the timing is judged from the cue times; ch2's 'preempts' beat has no matching visual change.",
-    "sound": "Each caption window is short for its text: for example, 20 words in 5.6 s (about 215 wpm) in ch1 caption 0, and about 210 wpm in ch2 caption 0. Most captions run around 180-230 wpm, above the 110-170 target. Identifiers such as 'Free R T O S' are spelled out for the ear, which is good, but the pace is a clear problem.",
-    "curiosity": "Lines like 'Reset has become a trustworthy stream of instructions' and 'Capture now. Work later.' give the reader a usable mental model, and the chapter 4 closer makes you want to look at the code. It does not pose a sharp open question."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace is too fast: caption 0 has 20 words in 5.6 s (about 215 wpm), caption 1 has 21 words in 5.5 s (about 230 wpm), and caption 3 has 17 words in 5.8 s (about 175 wpm), all above the 110-170 wpm target.",
-     "fix": "Lengthen the caption windows or cut words so each caption runs at 110-170 wpm, e.g. split caption 1 into two beats."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The '.data' segment label collides with the dashed route and the 'selected' marker in the t=40.4 frame, and the partition labels are very small.",
-     "fix": "Offset the '.data' label away from the route and enlarge the partition-table labels."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Caption 4 says urgent Wi-Fi work preempts lower-priority work, but the frames only show the wifi chip moving between cores; there is no preemption moment, and the CPU rails have no time axis or priority cue.",
-     "fix": "Draw an explicit preemption beat (e.g. the main chip being pushed off CPU0 when wifi becomes ready) and label the rails with a time axis."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Narration is too fast for the caption windows: caption 0 has 20 words in 5.7 s (about 210 wpm) and caption 4 runs about 200 wpm.",
-     "fix": "Extend the windows or shorten the captions to the 110-170 wpm range."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The t=46.85 and t=50.95 frames are near-identical title cards, and the legend text is tiny.",
-     "fix": "Shorten the closing card hold and enlarge the legend labels."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 6 mentions a loop task dispatching handlers, but no loop task is drawn; the event queue only shows a dot and the esp_event_post_to() label.",
-     "fix": "Draw the loop task that pulls from the event queue and calls handlers."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The t=50.15 frame is a duplicate of the t=46.2 title card with no new content.",
-     "fix": "Drop the duplicate frame or replace it with a final diagram state."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "The last frame (t=52.05) is a cross-fade that leaves the stack diagram and its labels ghosted behind the 'From reset to radio' card, so the closing frame is not clean.",
-     "fix": "Hold a fully opaque title card for the final frames."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Narration is too fast: caption 7 has 21 words in 6.8 s (about 185 wpm), and captions 0, 1 and 2 run at about 180-200 wpm.",
-     "fix": "Lengthen the caption windows or cut words to bring the pace into 110-170 wpm."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "In the t=40.75 frame the TX pbuf chip is still in the Wi-Fi driver while an RX frame is in the network interface, and the receive path has no labelled function names, so caption 6 is not supported visually.",
-     "fix": "Clear the TX pbuf before the RX frame appears and label the receive-path functions (driver callback, netif input) on the stack."
-    }
-   ],
-   "bestMoment": "Chapter 3 at t=33.65: the RX FIFO empties while the UART ISR hands the work to the UART queue and then the consumer task, which turns the handoff idea into a visible picture.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 41147,
    "evidence": "read"
   },
   {
@@ -14274,103 +15142,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 45384,
-   "evidence": "read"
-  },
-  {
-   "slug": "explained-fine-tuning",
-   "scores": {
-    "accuracy": 6,
-    "depth": 7,
-    "clarity": 6.5,
-    "story": 7.5,
-    "visual": 5.5,
-    "sync": 7,
-    "sound": 6.5,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "Chapter 4's narration says task A holds at zero point one and task B at zero point zero six with replay, but the on-screen table reads 0.009 and 0.006, a tenfold mismatch on the chapter's headline result. Chapter 1's 'a four hundredth' does not match the on-screen 0.4% at rank 8, and 'the oldest fix is also the most effective' is stated as settled. The chapter 2 teacher is a fixed six-class distribution, so the 'real' claims are not shown.",
-    "depth": "Chapter 1 gives rank, storage and error trade-offs with correct arithmetic (32, 64, 128 numbers against 256; 65,536 against 16,777,216), and chapter 3 gives the int8 versus int4 error ratio and the outlier scale penalty. Chapter 2 skips why the temperature scaling matters for gradients, and chapter 4 never shows a regularization alternative beyond a passing mention.",
-    "clarity": "The flow is easy to follow, with one idea per chapter and plain-language glosses like 'the directions of the update, by strength'. Terms such as logits, softmax, loss, MLP and Jacobi sweeps appear without definition, and chapter 3's captions pack several numbers into one sentence.",
-    "story": "There is a clear arc: chapter 1 plants 'how much structure is hiding in there?' and answers it, chapter 2 turns the dark knowledge into a payoff, chapter 3 sets up the outlier trap and its bargain, and chapter 4 ends on 'unless the old one keeps voting'. The closing line 'learn only the nudge' pays off chapter 1's 'nudges' opening.",
-    "visual": "Every closing card and the chapter 2 header show the math twice, with a garbled plain-text fallback beside the rendered formula (for example 'r << dWnew = W + BA, r << d'). Chapter 3's comb axis labels sit on the stage edges and the 0 label collides with the highlighted bar. Labels such as the 'ΔWΔW' tag and the A and B matrix labels are tiny and crowded in chapter 1.",
-    "sync": "There are no timing cues in the materials, so this is judged from the on-screen subtitles and the frames. Frame states match their captions, for example 41.3% at 27.6s, 8.9% at 33.3s, 0.4% at 44.5s and 0.0108 against 0.0032 at 44.4s. The mid-animation label 'temperature 3.9' at 9.6s is a small lag behind the caption's 'four'.",
-    "sound": "I could not hear the narration. Identifiers such as int8, int4 and KL are written as code tokens and will likely be read awkwardly unless expanded. Caption lengths look dense in chapters 2 and 3 but are plausible for 110-170 wpm. The narration track is absent from the materials, so this score stays in the judged range.",
-    "curiosity": "The chapters end on sharp questions and mental models: why the update lives in a thin slice of weight space, why a teacher's wrong answers carry information, why one outlier triples the error, and whether the shared neurons are voting. Each one makes the viewer want to open the code."
-   },
-   "issues": [
-    {
-     "chapter": 4,
-     "severity": "critical",
-     "problem": "Narration says task A holds at zero point one and task B reaches zero point zero six with replay, but the on-screen table shows 0.009 and 0.006, so both spoken figures are 10x too large.",
-     "fix": "Correct the caption to 'zero point zero one' and 'zero point zero zero six' (or whatever the run produced), and re-record the narration against the corrected text."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "The top-right formula renders with a duplicated plain-text fallback that is garbled ('p_i = ... pi = Σj ezj/T ezi/T') on every frame from 9.6s to 39.1s, and the closing card repeats it ('L = KL(...)L = KL(pteacher(T) ıpstudent(T))').",
-     "fix": "Render each formula once, remove the fallback text node, and check the closing-card LaTeX source."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "The closing card shows the formula twice, garbled ('W_new = W + BA, r ≪ dWnew = W + BA, r ≪ d') at 58.3s and 62.45s, and the header row repeats 'Wnew = W + BA' next to the rendered form.",
-     "fix": "Fix the formula rendering so it appears once and drop the plain-text Wnew fallback from the header."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The closing card at 52.7s and 56.95s garbles the quantization formula, with overlapping text ('round(w · max|w| 127) · 127max|w|') beside the rendered version.",
-     "fix": "Use one clean LaTeX render of the quantization formula and remove the fallback text."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The comb's -1 and 1 axis labels sit on the stage edges at 14.9s and 20.2s, the 0 label is covered by the highlighted bar at 20.2s, and the callout boxes overlap the dot cloud at 20.2s and 38.5s.",
-     "fix": "Pad the axis inside the stage, move the callouts off the dot field, and shift the highlight so the 0 label stays visible."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The 'ΔWΔW' tag overlaps the corner of the matrix in every frame, and the small A and B labels are hard to read.",
-     "fix": "Place the tag clear of the matrix and enlarge the matrix-role labels."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The narration's 'for a four hundredth' does not match the on-screen 0.4% at rank 8, and rank 4 at d=4096 is not one four-hundredth of the storage either.",
-     "fix": "Say the figure that is on screen (0.4%, or one two-hundred-and-fiftieth) and state the scale precisely."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The narration claims the student matches the teacher 'to three decimal places', but the display shows one decimal place of percent.",
-     "fix": "Show three decimals in the bars or soften the claim to 'to a tenth of a percent'."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "'Logits' and 'softmax' are used in the first narration before anything defines them, which a newcomer will not follow.",
-     "fix": "Add one sentence defining logits as the raw scores before the softmax turns them into probabilities."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "'The oldest fix is also the most effective' is an unqualified comparative claim with no source or caveat on screen.",
-     "fix": "Attribute the claim, or say 'among the most effective' and note the cost trade-off."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "int8, int4 and KL appear as code-style identifiers in the captions, which a narrator will likely read awkwardly.",
-     "fix": "Write them for the ear, for example 'int eight' and 'int four', and expand 'KL' as 'the KL divergence' on first use."
-    }
-   ],
-   "bestMoment": "Chapter 1 at 27.6s to 33.3s: the rank-one reconstruction next to the truth misses 41.3%, and at rank two the miss drops to 8.9% while the reconstruction visibly sharpens, so the picture carries the idea.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 42419,
    "evidence": "read"
   },
   {
@@ -16335,91 +17106,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 47188,
-   "evidence": "read"
-  },
-  {
-   "slug": "explained-synthetic-data",
-   "scores": {
-    "accuracy": 7,
-    "depth": 7.5,
-    "clarity": 6.5,
-    "story": 8,
-    "visual": 6.5,
-    "sync": 5.5,
-    "sound": 4.5,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "The chart numbers match the title cards and headers (σ 1.00→0.24, μ drift +0.46, 0.24 vs 0.96 at gen 30, 36.6%→82.7%, 29 never move, ~300T stock). Problems: the ch5 caption at 8.7s reads 'One point four two years later', which garbles the 1.4T/2T points, and the ch2 caption says spread 0.73 at generation 5 where the chart shows 0.71. The ch3 filter is an idealized oracle tied to the true distribution, but it is presented as a real-world check without saying so.",
-    "depth": "Real mechanisms are shown with measured numbers: tails dying, the mean random-walking, the refit narrowing, keepers per round, and the verifier veto. The trade-offs are there (finite samples under-represent tails, bootstrapping cannot create what you never solve). It stops short of the verifier's real-world limits and of the wall's error bars, which the caption mentions but the chart does not show.",
-    "clarity": "Each chapter has one idea and a clear visual loop. Several phrases will lose a newcomer when spoken: 'maximum likelihood fit', 'RLVR', 'gene pool', and the dense 35-45-word captions, which need terms defined before use.",
-    "story": "The arc holds across all five chapters: a perpetual-motion ring, then collapse, then the filter that saves it, then bootstrapping, then the wall. The ch1 question 'what survives each lap' is paid off in ch3, and the closing line 'Data was never the resource. Checked data is.' is memorable.",
-    "visual": "The frames are mostly legible and the title cards are clean. Charts are small in ch2 t=3.1 and ch3 t=3.2 with lots of empty dark space. The ch4 heatmap has no legend and low contrast between its blue and grey tiles. The purple 'RLVR' note in ch3 t=38.8 is tiny and low-contrast. Diagram node text in ch1 is very small.",
-    "sync": "Caption midpoints sit about 5.5-6.5 s apart while each caption carries roughly 25-45 words. At 110-170 wpm the narration would need about 2-3x that time, so either the picture cuts before the voice finishes or the narration overruns. In ch2 the caption 'Generation one' appears over a chart reading 'generation 2' at 9s. The narration cue data is marked '(none)', so this is inferred from on-screen caption text and midpoints.",
-    "sound": "Inferred pace from the on-screen script is roughly 250-420 wpm, far above the 110-170 wpm target, and the ch5 caption 'Now the ceiling' (about 44 words in about 6 s) is the worst case. The materials provide no narration audio or cue durations, so this cannot be checked against the recording. Pronunciation risks include 'O'RLY'-style terms, 'σ' and 'μ', and '300T', none of which are expanded for the ear.",
-    "curiosity": "'A perpetual motion machine for intelligence, if it works' and 'a copy of a copy' pull the viewer forward. The question 'when does it work' and the ch5 wall make a sharp next question, and the charts invite a look at the underlying code."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration density is about 2-3x what the caption timing allows. Captions of 25-45 words sit on about 5.5-6.5 s midpoint gaps, implying roughly 250-420 wpm against a 110-170 wpm target. The same pattern runs through every chapter.",
-     "fix": "Rescript each beat to about 12-20 words, or stretch each beat's dur to 2.5-3x and re-time the visual beats to match, then re-record and check the cue durations."
-    },
-    {
-     "chapter": 5,
-     "severity": "major",
-     "problem": "The caption at 8.7s reads 'One point four two years later', which garbles the Chinchilla 1.4T (2022) and Llama 2 2T (2023) points; the caption at 14.9s has the unsupported 'It grows as fast as people type'.",
-     "fix": "Rewrite as 'One point four trillion in twenty twenty-two, two trillion in twenty twenty-three', and either cite the growth rate or drop the 'as fast as people type' line."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The filter is presented as 'a check grounded in the real world' and 'plausibility in reality', but the toy verifier is effectively an oracle on the true distribution. The book never says the verifier is idealized, which overstates what the result shows.",
-     "fix": "Add one beat stating the toy verifier knows the true distribution, and that real verifiers are noisy and only approximate reality."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The caption at 9s says 'Generation one' while the chart label reads 'generation 2 · spread 0.91'. The caption at 15.2s says spread 0.73 at generation five, but the chart shows 0.71.",
-     "fix": "Align the caption's generation numbers and spread values with the chart labels for the same frame, or re-time the caption to the frame it describes."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "In the t=3.1s frame the chart is small and sits in the centre with large empty dark areas, and the axis and 'the truth' labels are tiny.",
-     "fix": "Scale the chart up to about 70% of the frame width and raise the label size."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The purple 'the same verifier doctrine as RLVR' note in the t=38.8 frame is tiny and low contrast against the dark background.",
-     "fix": "Raise the font size and the contrast of that note, or move it into the caption."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The heatmap has no legend: 'cold blue means almost never, warm means usually' is shown only as tiny header text, and the blue and grey tiles are low contrast. The '68.0%' point at round 3 also reuses the '68%' from round 1 under a different metric, which is confusing.",
-     "fix": "Add a small colour-scale legend, raise the contrast of the tile palette, and label the chart's y-axis metric explicitly so it does not reuse the 'kept last round' figure."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The caption 'the exact year is debatable and the estimate has real error bars' is spoken over a chart with no visible error bars. The caption 'every one of those tokens was written by a person' is an overstatement.",
-     "fix": "Draw the error bars on the projection, or drop the claim; soften 'every one ... by a person' to 'almost all of those tokens were human-written, per the reported estimates'."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Node labels in the ring diagram ('the current fit', 'fit to the samples') are very small, and the orange traveling dot is hard to see.",
-     "fix": "Increase node label size and make the traveling dot larger or higher contrast."
-    }
-   ],
-   "bestMoment": "Chapter 3 at 32.6s: the side-by-side frame shows the starved unfiltered spike next to the filtered curve still hugging the truth, with the caption 'one veto made the difference'. It is the clearest picture of the book's central idea.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 42864,
    "evidence": "read"
   },
   {
@@ -20062,109 +20748,6 @@
    "evidence": "read"
   },
   {
-   "slug": "replay-qa-week",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 6,
-    "clarity": 7,
-    "story": 7.5,
-    "visual": 6.5,
-    "sync": 7,
-    "sound": 5.5,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The Tuesday card says '6 steps', but its steps list shows four items and the tape shows five nodes. The Thursday card flips from 'caught on preview' in red to 'Replay QA — passed' in green without saying why.",
-    "depth": "The mechanisms are shown as diagrams: a tape with a break marker, a branch railway, and a coverage field. Numbers are thin (6 paths, twenty minutes, four weeks), and there are few edge cases beyond the 'fix didn't take' card, so it reads as an overview.",
-    "clarity": "Captions are short and plain, and 'tape', 'movie' and 'field' are defined on screen before they are reused. Several captions in chapters 3 to 5 are long, multi-clause sentences that a listener would have to hold in mind.",
-    "story": "The arc runs setup, bug, fix, pull request, then a month later, and it calls back to earlier beats ('paste a link', the 'cannot reproduce' stamp). The chapter 4 red-then-green card muddies the thread, and the closing lines land.",
-    "visual": "The palette is consistent and most frames read cleanly, but there are several overlaps and clips at the frame edge (listed as issues). The opening frames of chapter 5 are nearly invisible.",
-    "sync": "Chapters 3 to 5 show 'at: t' placeholders in the materials, so the authored times can't be checked against the captions. From the contact-sheet times, the card state changes roughly follow their captions; this is judged from the sheets only, not from watching the motion.",
-    "sound": "Several captions carry far more words than their slot allows (about 230 to 335 words per minute), so the narration would be rushed or overrun the next cue. Chapter 1 pacing is in range. Music and pronunciation can't be judged from these materials.",
-    "curiosity": "The closing 'you hired a witness' and the planted 'what if it still breaks' card leave a clear mental model and a reason to open the code. The weakest point is that the chapter 4 card contradicts itself."
-   },
-   "issues": [
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Narration density is far above the 110-170 wpm range: caption 7 is 37 words in 6.6s (about 335 wpm), caption 4 is 27 words in 5.6s (about 290 wpm), and captions 8, 1 and 0 run 200 to 270 wpm.",
-     "fix": "Split or trim these captions, or lengthen their dur to fit the word count at 150 wpm."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Narration density is far above the range: captions 0, 5 and 6 carry 25 to 28 words in 5.5s (about 270 to 305 wpm), and captions 1 and 8 run about 260 wpm.",
-     "fix": "Shorten each sentence to about 14 words or give each caption roughly 10 seconds."
-    },
-    {
-     "chapter": 5,
-     "severity": "major",
-     "problem": "Narration density is far above the range: captions 1, 2, 5 and 7 carry 25 to 29 words in 5.8 to 6.8s (about 250 to 270 wpm).",
-     "fix": "Trim these to two short sentences each, or extend the cue durations."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "The bug card says '6 steps', the steps-taken list shows 4 items (open the store, add a jacket, go to checkout, pay), and the tape shows 5 nodes, so the counts disagree.",
-     "fix": "Make the card count, the list and the tape nodes match, or label the list as a summary."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "The pull request card shows 'caught on preview — see movie' in red around 40s, but 'Replay QA — passed' in green at 34s and at the end, with no explanation of the change between runs.",
-     "fix": "Show the red result as an earlier run and label the fixed re-run, or drop the red state from this card."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The top-left 't=' timestamp HUD overlaps the day/night counter text in most frames (for example at 24.4s, 31.05s and 57.1s), so both are hard to read.",
-     "fix": "Move the counter to a separate corner or remove the timestamp from the frame."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The two tape rows run off the right edge of the stage at 34.4s and 40.6s and are clipped at the frame boundary.",
-     "fix": "Scale the tape to fit the stage during the dive or fade the cropped cells out."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "At 36.4s the zoomed tape's leftmost cells are cut off by the left edge of the stage.",
-     "fix": "Clamp the camera so the tape is not cropped, or fade the edge cells."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "At 46.55s the top of the preview card is cropped at the frame top, and the branch lines at 33.75s and 40.15s run off the left edge.",
-     "fix": "Add margin to the stage so the preview card and the branch railway stay inside the frame."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The final frame (63.85s) still shows faded ghost tapes and a dim bug card, so the last frame is not clean.",
-     "fix": "Fade the tapes fully out before the closing caption."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The opening frames (3.2s and 9.5s) show a nearly invisible dot field with very small week-strip labels, and at 34.3s the caption sits over the lower dots.",
-     "fix": "Raise the field's base brightness and enlarge the week labels, and move the caption clear of the field."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The 'a page broke' card is repeated in three consecutive tiles (56.7s, 63.3s, 67.65s), and the 'ALWAYS REPRODUCIBLE' stamp at 49.85s is never narrated.",
-     "fix": "Shorten the repeated card hold, or add a caption for the reproducible stamp."
-    }
-   ],
-   "bestMoment": "Chapter 5's end card, 'You didn't hire a tester. You hired a witness.', turns the month-long coverage map into a callback to the first chapter's paste-a-link.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 50884,
-   "evidence": "read"
-  },
-  {
    "slug": "replay-qa",
    "scores": {
     "accuracy": 6.5,
@@ -21940,97 +22523,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 47223,
-   "evidence": "read"
-  },
-  {
-   "slug": "the-world-compiler",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 7,
-    "clarity": 6.5,
-    "story": 7.5,
-    "visual": 6.5,
-    "sync": 7,
-    "sound": 5.5,
-    "curiosity": 7
-   },
-   "notes": {
-    "accuracy": "Chapter 1's six-check list matches the on-screen labels (overlap, off-platform, narrow platform, under-lit, camera, occlusion), and the Chapter 4 figures (52 files, 10 Python plus 1 shell, 0.5589 ± 0.0727, 0.7934/0.9375 vs 0.8197/0.9688, 0.25→0.75 = 3×) agree with each other. Chapter 2's on-screen bar chart shows Fuzzy proxies at 0.5825, above Full RLHEV at 0.5589, which contradicts the narration's 'full method has the highest primary mean' unless the claim is restricted to trained methods.",
-    "depth": "The book gives real mechanisms: a gate that zeroes reward on failed execution, a per-step tuple u_t, a repair link from failure to object, a public-release keep/exclude split, and a verifier that is explicit about what it does not rerun. Chapter 2's trade-off (action cost λ) and the transfer and embodied tables add numbers an expert would check, though the formula and several metrics are too small to read.",
-    "clarity": "The scene-building and verifier chapters are easy to follow, with plain labels like 'hidden wall' and 'no positive reward'. The tuple symbols (b, o_t, s_t, a_t, g_t, v_t, h_t, ρ_t) appear on screen without definitions, and the narration packs 20 to 24 words into roughly 6 seconds per caption, which makes the spoken version hard for a newcomer to follow.",
-    "story": "The four chapters form a clear arc: a plausible video hides a broken wall, then an executable gate, then a trajectory that keeps the failure, then a claim verified by its own evidence. The hidden-wall planted in Chapter 1 is paid off by the collision and off-platform repairs, and each chapter ends on a closing card that restates the thesis.",
-    "visual": "The pictures carry the ideas well: the hidden wall, the gate with 'no positive reward', the dashed repair arc, and the 'keep the repair' end card. Visual problems are the tiny formula at Chapter 2 t≈34 that cannot be read, the Chapter 1 t≈16 scene panel running to the right edge of the frame, the Chapter 4 t≈35 left-hand boxes sitting flush against the frame edge (possibly a sheet crop), and small labels across the tuple and metrics panels. Contact-sheet scale limits how far I can judge legibility.",
-    "sync": "Caption start times and tile times line up in all four chapters, and each chapter's final caption ends about 50 s, with the last frame at 51 s, so nothing is cut off on paper. I could not see the motion, so this is judged from cue times alone.",
-    "sound": "By word count, many captions run far above the 110–170 wpm target: Chapter 1 captions 1, 4 and 7 run about 200–215 wpm, Chapter 2 captions 5–7 about 200–220, Chapter 3 captions 1 and 5 about 190–210, and Chapter 4 captions 1, 4, 6 and 7 about 195–215. The identifiers are spelled out, and I could not hear the audio, so the music and pronunciation are unjudged.",
-    "curiosity": "The closing lines are sharp and quotable, such as 'failure is training data when identity and provenance survive' and 'the claim is strongest where every arrow leaves evidence'. They make a reader want to inspect the released scripts and manifests."
-   },
-   "issues": [
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "On-screen bar chart shows Fuzzy proxies (0.5825) above Full RLHEV (0.5589), which contradicts caption 6's claim that the full method has the highest primary mean.",
-     "fix": "Scope the claim to trained methods (e.g., 'highest primary mean of the trained methods') or label the fuzzy-proxy row as a non-method baseline on screen and in the narration."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace is far above 170 wpm: caption 1 (21 words in 6.2 s, ~200 wpm), caption 4 (21 words in 6.3 s, ~200 wpm), and caption 7 (23 words in 6.4 s, ~215 wpm).",
-     "fix": "Shorten these captions to about 11–17 words per 6 s, or split them across two beats so the spoken pace falls in 110–170 wpm."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Narration pace is far above 170 wpm: caption 5 (~200 wpm), caption 6 (22 words in 6.2 s, ~213 wpm), and caption 7 (24 words in 6.5 s, ~221 wpm).",
-     "fix": "Cut each caption to what the frame shows, or give the long claims their own beat; keep the spoken line near 150 wpm."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Narration pace is far above 170 wpm: caption 1 (~190 wpm) and caption 5 (22 words in 6.3 s, ~209 wpm).",
-     "fix": "Trim the tuple sentence to the four named parts (intent, state, action, evidence) and shorten the repair-link sentence so each lands at 150 wpm or below."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Narration pace is far above 170 wpm: caption 1 (~194 wpm), caption 4 (22 words in 6.3 s, ~209 wpm), caption 6 (22 words in 6.2 s, ~213 wpm), and caption 7 (~203 wpm).",
-     "fix": "Split the long verifier sentences into two beats, or move the count details onto the frame and keep the spoken line near 150 wpm."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The tuple symbols (b, o_t, s_t, a_t, g_t, v_t, h_t, ρ_t) are shown on screen without definitions, so a newcomer cannot map them to the narration.",
-     "fix": "Add a one-line legend or a short on-screen gloss for each symbol when the tuple first appears."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The formula at t≈34 and the legend text (h human · e engine · c cost · g gate) are too small to read, so the λ-cost idea is not legible.",
-     "fix": "Enlarge the formula or drop it from the frame and keep only the readable structure labels."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "At t≈16 the scene panel runs to the right edge of the frame and the flower_planter_trio label sits against the edge.",
-     "fix": "Shrink or re-center the scene panel so it keeps a margin from the frame edge."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "At t≈35 the FILE_MANIFEST and syntax boxes sit flush against the left edge of the frame, which looks clipped.",
-     "fix": "Add left padding to the left column so the boxes are not cut by the frame edge (or confirm this is a contact-sheet crop)."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The embodied-diagnostics metrics (R2R success, MuJoCo return, D4RL score) are too small to read, so the before/after numbers the narration points to cannot be checked from the frame.",
-     "fix": "Increase the font size of the metric rows or show only the key figure for each benchmark."
-    }
-   ],
-   "bestMoment": "Chapter 3 at t≈51.55: the 'keep the repair' end card, where the dashed repair arc returns from repair back to failure, carries the chapter's idea in one frame.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 42016,
    "evidence": "read"
   },
   {

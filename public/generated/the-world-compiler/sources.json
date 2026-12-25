@@ -1,0 +1,499 @@
+{
+ "version": 1,
+ "slug": "the-world-compiler",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Make the World Executable",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Visual plausibility is not executable correctness, and fuzzy proxies such as CLIP scores are noisy, biased and gameable.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§7 Structured and executable 3D generation",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "visual plausibility is not the same as executable correctness"
+      },
+      {
+       "label": "§1 Introduction",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "These proxies are noisy, biased, and gameable"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Each fresh generated Unity plan is run by Unity and labelled with its exit code, and exit code 0 marks a plan that executed.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2, evaluation protocol",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "produces 640 fresh Unity plans and labels with Unity exit code 0"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Unity imports the objects, places them from the plan, and assembles one concrete rail platform, here just an example.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.1, UnitySceneBench data",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "imported into Unity, rendered, checked by the engine harness"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The engine run records a snapshot and rendered evidence alongside its checks, tying the screenshot to the generated state.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.1 / UWDP collection algorithm, step 3",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "record the engine snapshot, rendered evidence, and harness checks"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The engine can check collision, physics, navigability and bounded playability.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "the engine can efficiently check collision, physics, navigability and bounded playability"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "By the scene's own coordinates the phone booth (x 476 to 552) overlaps the cabinet (x 523 to 609), and the planter (x 1008 to 1124) runs past the platform's right edge (x 1104); the engine's collision checks catch overlaps like these.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "the engine can efficiently check collision, physics, navigability and bounded playability"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "After a repair the engine runs its checks again, and the trace records the failing result before the repair and the passing result after it.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§4 UWDP collection algorithm, step 5",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "iterate until the engine test pass and reviewer return accept"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Collision fail before repair; navmesh pass after repair"
+      },
+      {
+       "label": "Appendix A.1, execution loop",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "The agent can then issue a repair action, such as moving an object"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The accepted scene is an executable world specification, and its trace records what failed and the repair that fixed it.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "A scene encoded by a game engine is an executable world specification"
+      },
+      {
+       "label": "Appendix A.1, trace design",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Stable identifiers let the model connect a failed check to the object or region that caused it and to the repair that fixed it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Two Judges at the Gate",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "A failed engine gate sets the indicator to zero, so the reward is minus the cost term, which is never positive; no positive reward can be collected.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix A.1, RLHEV objective",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "are required hard gates from the engine runtime, where"
+      },
+      {
+       "label": "Appendix A.1, RLHEV objective",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "engine gates applied before the human-engine combination"
+      },
+      {
+       "label": "Appendix A.1, RLHEV objective",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "is an optional cost or risk penalty"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Engine checks are cheap to run and their failures can be localized.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§2 What an engine checks cheaply",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "They are cheap relative to manual annotation"
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "their failures are localizable and testable"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The developer's signal is sparse and global: it accepts or rejects the result, and the loop stops when the reviewer accepts, rejects, or requests further revision.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§3 Why Current Spatial Data Fails",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "developer feedback provides sparse but highly aligned judgments on acceptance"
+      },
+      {
+       "label": "Appendix A.1, execution loop",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "the loop stops when the reviewer accepts, rejects, or requests further revision"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Engine-only training uses no human acceptance, and human-only training uses no engine reward, so each leaves out the signal the other supplies.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix B.2, Table 2",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Offline RL using only engine-verification reward, without the human-review reward"
+      },
+      {
+       "label": "Appendix B.2, Table 2",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Offline RL using only the human-review reward, without engine reward"
+      },
+      {
+       "label": "§4 Game Development as Human-Engine Verification",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Human judgments preserve authority for usefulness"
+      },
+      {
+       "label": "§2 Human-engine verification",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "it cannot decide by itself whether a generated cutscene has the right mood"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "In the main result the per-action cost weight is zero, unless a required gate rejects the candidate.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1, RLHEV objective",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "In the UnitySceneBench main result, $\\alpha=0.65$ , $\\beta=0.35$ , and $\\lambda_{c}=0$ unless a candidate is rejected by a required gate."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "In the best-of-eight view, Full RLHEV beats the strongest non-full baseline by 0.098 primary score.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5 Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "beating the strongest non-full baseline by $+0.098$ primary score"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "At 720 training examples, mean generation quality over eight seeds is 0.8197 for Full RLHEV, 0.7934 for engine-only training and 0.7652 for human-only training.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2, Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Values are mean quality over eight seeds per method for each training budget."
+      },
+      {
+       "label": "Appendix B.2, Table 3",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "| Full RLHEV | 0.8002 | 0.7833 | 0.7821 | 0.7936 | 0.8106 | 0.8197 |"
+      },
+      {
+       "label": "Appendix B.2, Table 3",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "| Engine-based RLVR | 0.7430 | 0.7165 | 0.7137 | 0.7550 | 0.7904 | 0.7934 |"
+      },
+      {
+       "label": "Appendix B.2, Table 3",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "| Offline RLHF | 0.7735 | 0.7558 | 0.7449 | 0.7515 | 0.7589 | 0.7652 |"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Keep the Repair",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A final scene records only the terminal state, and a trace also records intent, failed checks and repairs, so training on the accepted screenshot loses why the edits were made.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.3, Figure 7 caption",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "A final scene records only the terminal state, whereas a trace records intent"
+      },
+      {
+       "label": "§4 UWDP",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "They also lose the reason an edit was accepted or rejected"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "UWDP is a typed multimodal protocol that stores each development step as a tuple of intent, object id, state, action, engine output, rendered evidence, human review and repair link.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§4 UWDP",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "a typed multimodal protocol that turns ordinary game-development work into state-action-check-review traces"
+      },
+      {
+       "label": "§4 UWDP, equation 4",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "A compact UWDP instance is"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The protocol's object field is a stable identifier of an object, relation or region, which lets a failed check be linked to the same object across states.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "§4 UWDP, equation 4",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "is a stable object, relation, or scene-region identifier"
+      },
+      {
+       "label": "Appendix A.1, trace design",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Stable identifiers let the model connect a failed check"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Each trace stores verifier outputs and rendered evidence together with the intent, state and action of the same step, and rendered evidence is reviewer-visible.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.1, trace design",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "A trace contains the design intent, stable object identifiers, intermediate scene states, actions, verifier outputs, rendered evidence, human decisions, repair links"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Provides reviewer-visible evidence"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Rejected traces are kept in the dataset, where they supply the negative half of the acceptance signal.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.1, from traces to training data",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Rejected traces are kept as well: they supply the negative half of the acceptance signal that final-artifact corpora usually lose"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The repair link connects a failed check to the object that caused it and to the repair action that fixed it.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.1, trace design",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Stable identifiers let the model connect a failed check to the object or region that caused it and to the repair that fixed it"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Link from failed collision to repair action"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Accepted terminal states become generation targets, failed checks paired with repairs become repair-prediction pairs, and rejected traces supply the negative signal.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.1, from traces to training data",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "failed checks paired with their repair actions become next-edit and repair-prediction pairs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Audit the Claim",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The paper says its experimental claims are made auditable, and its artifacts are released for reproduction, so result tables, scripts and provenance can be checked together.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix B.1 intro",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "while making the experimental claims auditable"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Agentic artifacts are released for reproduction"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Figure 4 shows each method's best run out of eight, not a seed average.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2, evaluation protocol",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "The figure reports the best observed full-budget test performance for each method across these eight runs"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Fresh Unity generation yields 640 plans labelled with Unity exit code 0.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2, evaluation protocol",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "produces 640 fresh Unity plans and labels with Unity exit code 0"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The transfer rows are scored by an AI judge (MLLM-as-a-judge), not by a human reviewer.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "§5.4 Generalization evaluation",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "The main score is the normalized MLLM-as-a-judge score in $[0,1]$"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Each embodied benchmark keeps its own metric: success rate, rollout return and normalized score, with gains of 0.79%, 9.96% and 48.43%.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.5, metrics",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "R2R uses success rate, Gymnasium MuJoCo uses rollout return, and D4RL Gym-MuJoCo uses the D4RL normalized score"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The paper's loop executes the scene, combines engine and human signals, keeps the repair trace, and releases its artifacts for reproduction.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "combines dense engine signals with implicit human acceptance feedback from the development process"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.25518",
+       "quote": "Agentic artifacts are released for reproduction"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

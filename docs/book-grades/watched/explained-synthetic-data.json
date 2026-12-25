@@ -1,0 +1,422 @@
+{
+ "slug": "explained-synthetic-data",
+ "title": "Synthetic Data",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "134e1a5fd169360b",
+ "watchedAt": "2026-12-25T18:50:14.485Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most quotes match and the numbers check out: the 2.5x-a-year fit crosses about 2028 (ch5 at 0:46), and the ch1 arithmetic at 0:45 (2.3 expected draws beyond two spreads, about one-in-ten for none) is right. Held back by three overclaims: the ch4 headline climb from 36.6% to 82.7% rests on a 0.35-of-the-gap rule that appears only in the sources panel, not in the narration (0:45 to 0:58); ch2 at 1:15 calls the finite-sampling toy 'the mechanism behind the published collapse results'; and ch5 at 1:17 treats any verifier as 'a bit of information from reality' without marking it as contested.",
+  "depth": "The toy shows the mechanisms well: the two-spread tail boxes, the ratcheting spread, the drift, and the rejection gate. The mechanism that matters most is asserted rather than shown. At ch1 0:57 to 1:13 the fit 'trusts' 50 points, but nothing says why a fitted spread tends to come out small, and the source's own 'biased variance estimator' line never reaches the screen. Ch2 at 1:15 presents recursion plus finite sampling as the mechanism without saying that outcomes change when real data accumulates alongside synthetic data.",
+  "clarity": "The narration is speakable and mostly one idea per beat, and the captions and labels back it up. 'Trillions of tokens' is used from ch5 0:00 without saying what a token is, and 'bootstrapping' (in the ch4 title and at 1:14) is never defined. 'Spread' is used throughout but never tied to standard deviation. Ch5 at 0:14 stacks six numbers into one line, which is hard for a newcomer to follow by ear.",
+  "story": "A clear arc: ch1 plants 'what survives each lap' and the tails, ch2 pays off the tails and the collapse, ch3 adds the filter, ch4 turns verified wins into curriculum, and ch5 brings the data wall. The closing line, 'Data was never the resource. Checked data is.', is worth remembering, and each chapter ends by pointing at the next.",
+  "visual": "Bell curves, spread charts, the filter bar, the 300-square grid and the ch5 chart carry the ideas, and the final frames are clean. Held back by small collisions: the 'copy of a copy' label sits across the spike at ch2 1:28, the ch4 1:45 overlay prints over the faded 82.7%, and the Chinchilla and Llama 2 labels crowd each other at ch5 0:23 to 0:27.",
+  "sync": "Labels land within about half a second of their words, measured median 0.4 s, and frames confirm this at ch1 0:40, ch3 0:19, and ch5 0:57. No number appears early. Ch4 rounds 4 to 6 flash past in about four seconds (0:59 to 1:04). The ch4 closing image gets no hold after its word (1:55 to 1:56).",
+  "sound": "Pace is 134 to 142 words a minute over each chapter, with lines between 119 and 173, inside the 110 to 170 band. Loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and pauses run 1.1 to 1.5 s. The script is mostly written for the ear. This is judged from the measurements, not by listening.",
+  "curiosity": "The '29 of 300 stuck' tail, the 'some ways to push the frontier' list, and 'Checked data is the resource' each leave a specific question: what makes a verifier cheap, and what happens to the stuck tail. The book points to no code, data or next reading, so the viewer has no obvious next step."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "'Every synthetic data pipeline is some version of this ring' has no source and overgeneralises. Distillation, simulators and program-generated data do not fit a model-retrains-on-its-own-samples loop.",
+   "fix": "Say 'many synthetic-data pipelines are some version of this ring' and attach a source.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The refit's spread shrinkage, which drives the whole chapter, is asserted ('the fit trusts it') and never explained. The 'biased variance estimator' source quote is not used on screen.",
+   "fix": "Add one sentence and a visual: over many draws of 50 points, the fitted spread comes out small on average compared with the true spread of 1.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "'That is the mechanism behind the published collapse results... recursion plus finite sampling is enough' is presented without saying that outcomes change when fresh real data is mixed in each generation. That is a live dispute in the literature. It is outside this evidence packet: I believe it is Gerstgrasser et al., 2024 (arXiv 2404.01413), so check it before citing.",
+   "fix": "Add one line on replacement versus accumulation of data, and mark the collapse result as the replacement case.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "The finite-sampling toy is called 'the mechanism behind the published collapse results'. The toy has only the sampling error; the paper distinguishes several error sources, so the single-cause story overstates it.",
+   "fix": "Say the toy isolates one of the paper's mechanisms, finite sampling, and name the others.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "'Shrinks a little each generation' is followed at once by a 27% drop to 0.73 in five laps, and the 0.24 quarter at 1:00 is one seed. The typical run is never shown. My rough estimate, not run: with 50 points the variance estimate loses about 2% per lap, so a median run sits near 0.9 at generation five and near 0.55 at thirty, which would make 0.73 and 0.24 the lower tail.",
+   "fix": "Show spread across many seeds as a band, and say in the narration that the quarter is one unlucky seed.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "'Samples... get rejected more often' is never drawn as rejection. The failed samples never leave the line; the only evidence is a highlight ring and the 'center: ~78% pass' text. The central mechanism of the chapter is therefore not seen.",
+   "fix": "Fade or drop rejected samples below the bar, and count them per bin as they go.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "'One veto made the difference between decay and stability' rests on one seed, and the filter reads the true curve, which the chapter itself admits at 0:48 real pipelines do not have. The dip to 0.68 also undercuts 'stability'.",
+   "fix": "Say 'in one seed, with a filter that knows the truth', and show a run with a noisy filter or a second seed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The curriculum effect and the 36.6% to 82.7% climb come from a rule the narration never states: each kept chain closes 0.35 of the remaining gap. The chances are called made-up only in a small label, so the climb reads as an effect rather than an assumption.",
+   "fix": "Say in the narration that each keeper closes 35% of the gap by assumption, and that 82.7% is what that rule produces, not a measurement of any model.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The 36.6%→82.7% climb is the output of an invented rule (each kept chain closes 0.35 of the remaining gap). That rule appears only in the source notes, not on screen or in narration, so the six-round curve reads as a measured result.",
+   "fix": "Show the rule on screen and in the narration ('each kept chain closes 35% of the gap, an assumption'), or present the curve as an illustration of the mechanism rather than a finding.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "'No new human data anywhere, just the model's own verified successes' is misleading. The verifier checks answers against a key written for the 300 problems, which is human-made, and this contradicts the chapter's own point (and ch5's thesis) that the check brings in outside information.",
+   "fix": "Say that the only outside input is the answer key written with the problems, and that the model never generates it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'Every kept sample carries a bit of information the check extracted from reality' treats any verifier as contact with reality. The ch3 check reads the true density, which is oracle access, and the reasoning example checks arithmetic. The chapter does not say this is contested.",
+   "fix": "Separate oracle access to the true distribution from rule checks such as arithmetic or tests, and mark the claim as this book's view on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'Every kept sample carries a bit of information the check extracted from reality' overreaches. The sources say real data matters and that verifiable domains work well; they do not say each passed sample adds information. A verifier that passes samples the model would produce anyway adds little.",
+   "fix": "Say that a check against outside truth can add information and that passed samples are where it enters. Drop 'every'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Notice what does not land: not one of the fifty falls beyond two spreads' invites reading the zero as a pattern. The sources put the chance of zero at about 1 in 10, so this is one seed's luck.",
+   "fix": "Say that about two would be typical and that this seed has none, rather than asking the viewer to notice it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'Spread' (a standard deviation) and 'tails' are never defined in the narration. 'Tokens' goes unglossed at ch5 0:00, and 'verifier' at ch4 0:00.",
+   "fix": "Gloss each term once, in words, on first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Not one of the fifty falls beyond two spreads... notice what does not land' treats one seed's empty tail as a finding. The 1-in-10 odds appear only in the notes; ch2 later says 'this seed', but ch1 never does.",
+   "fix": "Add 'in this seed; fifty draws usually put about two there' to line 3 and on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "Two narration lines (ch1 and ch2) run at about 173 wpm, slightly above the 170 band.",
+   "fix": "Trim a few words from the fastest line in each chapter.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'The mean random-walks' is shown only as a static '+0.46' offset that is already in place by generation 12. No path of the mean is drawn.",
+   "fix": "Leave a trail of the mean centre, one dot per generation, so the wander is visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "'Copy of a copy' is drawn over the peak of the spike and is partly hidden.",
+   "fix": "Move the label clear of the curve.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Center ~78% pass' and 'flanks 100% pass' are exact-looking figures on the stage with no acceptance rule, derivation or source.",
+   "fix": "State the acceptance rule and where the percentages come from, or drop them.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'One seed of a toy' is printed over 'same seed · 50 kept each generation' for a few frames.",
+   "fix": "Finish the fade before the next caption appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The on-stage labels 'center: ~78% pass' and 'flanks: 100% pass' are unexplained numbers. Neither the narration nor a source gives them, so a viewer may take them as measured.",
+   "fix": "Label them as an illustrative choice, or remove them.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The narration says 'Side by side', but the stage overlays the unfiltered and filtered curves on one set of axes.",
+   "fix": "Say 'Overlaid', or draw two panels.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 'one seed of a toy' label and the 'same seed · 50 kept each generation' caption overlap during the switch.",
+   "fix": "Hard-cut the caption instead of cross-fading it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "Rounds 4 to 6 flash past in about four seconds, so the frontier's last steps are barely visible.",
+   "fix": "Hold each late round for about two seconds, or step through them with the grid visibly changing.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:55",
+   "severity": "minor",
+   "problem": "'The answer is a wall made of text' appears on screen for about one second, and the chapter ends as the voice finishes, so the closing image gets no hold.",
+   "fix": "Hold the wall image two to three seconds after the word 'text'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Bootstrapping' is in the chapter title and in the fine-print caption, and is never defined.",
+   "fix": "Define it once on first use, for example 'bootstrapping: each round trains on its own verified wins'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The round-2 readout is 53.4% at 51.2 s and 59.8% at 54.7 s, while the stage text says 59.6%. Rounds 4 and 5 (71.4%, 74.7%) show for about a second each while the count-up runs on.",
+   "fix": "Hold each round's value for about 1.5 s before the next count-up starts.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The 'generate / verify / keep / retrain' overlay prints over the faded 82.7%.",
+   "fix": "Clear the accuracy figure before the loop text appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "'Fresh problems', the third example, is on screen for about a second before the panel fades.",
+   "fix": "Keep the list up until the narration ends.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'The frontier eats its way outward' is said while the grid only warms in colour. The boundary between solved and unsolved problems is never drawn, so the moving frontier is not seen.",
+   "fix": "Outline the solved/unsolved boundary and move it outward each round.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The closing image is a document labelled 'text' going through a gate. The 'wall made of text' the narration names never appears, so the final picture does not show the idea it ends on.",
+   "fix": "Show a stack of text blocks building a wall toward the 300T line, then the gate.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Trillions of tokens' is the axis unit, and 'token' is never explained for a newcomer.",
+   "fix": "Add a short clause at first use, such as 'a token is a word or word-piece'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "'Every kept sample carries a bit of information the check extracted from reality' is stated as fact. The source file labels it this book's own reading.",
+   "fix": "Say 'can carry' or attribute it explicitly as the book's reading.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "2024's 15T tokens are described as 'mostly written by people', and the 50x bracket is labeled 'by people'. The cited sources cover older models, not the Llama 3 corpus.",
+   "fix": "Drop 'mostly', or cite a source for the Llama 3 mix.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'Grows 0 to 10% a year' is shown as a sliver of the teal line widening at the right edge. A viewer cannot see a rate.",
+   "fix": "Draw a band that visibly widens over time between the 0% and 10% bounds, or annotate the 2028 position with them.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The Chinchilla and Llama 2 labels crowd their markers and each other around 2022–2023.",
+   "fix": "Offset those labels to the right of their markers.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 1:01 to 1:09: the two runs side by side. The unfiltered red curve narrows to a spike at 0.24, while the filtered purple curve wobbles, dips to 0.68 and climbs back to 0.96 beside the dashed truth. The same seed with one check added separates decay from stability, and the picture shows it in a few seconds.",
+ "confidence": "High on what the frames show and on timing: I read all 29 pages and the 14 per-second sheets and checked them against the text lists. Medium on sound, which I judged from measured pace, loudness, slips and pauses rather than by listening. The chapter 2 magnitude point is my estimate, not a run, because the shell refused both an inline script and a scratch file. I checked quotes against the supplied text only, not the papers, and I did not open the grader-*.jsonl files in the folder.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most stated figures hold up. I recomputed the ch5 fit at 0:46 to 0:57: about 2.5x a year, crossing 300T in about 2027.9, so 'about 2028' is right. The reported sizes and the 2026 to 2032 range are sourced, and the 100T to 1000T band is shown. Held back by ch1 at 0:16, where 'every synthetic data pipeline is some version of this ring' is unsourced and overbroad; by ch3 at 1:01, where 'one veto made the difference between decay and stability' rests on one seed run with a filter that reads the true curve (admitted at 0:48); and by ch1 at 0:45, which stages a roughly 1-in-10 chance result as something to notice.",
+   "depth": "The toy shows the mechanisms well: the two-spread tail boxes, the ratcheting spread, the drift, and the rejection gate. The mechanism that matters most is asserted rather than shown. At ch1 0:57 to 1:13 the fit 'trusts' 50 points, but nothing says why a fitted spread tends to come out small, and the source's own 'biased variance estimator' line never reaches the screen. Ch2 at 1:15 presents recursion plus finite sampling as the mechanism without saying that outcomes change when real data accumulates alongside synthetic data.",
+   "clarity": "The narration is speakable and mostly one idea per beat, and the captions and labels back it up. 'Trillions of tokens' is used from ch5 0:00 without saying what a token is, and 'bootstrapping' (in the ch4 title and at 1:14) is never defined. 'Spread' is used throughout but never tied to standard deviation. Ch5 at 0:14 stacks six numbers into one line, which is hard for a newcomer to follow by ear.",
+   "story": "Strong arc. Ch1 plants 'what survives each lap' and 'This book asks when it does' at 0:00. Ch2 to ch4 each answer a piece: collapse, the filter, verified bootstrapping. Ch5 closes on the wall and 'Checked data is the resource', which pays off the opening. The line 'collapse becomes curriculum' at ch4 1:40 equates two different processes and is a little glib.",
+   "visual": "Clean, consistent palette (red model, teal truth, purple filter, green keep) and legible labels. Strong frames include ch1 0:54 with empty tail boxes, the ch4 grid warming toward the frontier, and the ch5 log chart with the 300T line. The weakest point is ch3 at 0:22: 'get rejected more often' is never drawn as rejection, because failed samples never leave the line and the only evidence is a ring and the '78% pass' text. Ch2 at 0:44 shows 'the mean random-walks' only as a static +0.46 offset, with no path. The ch4 closing 'wall made of text' is on screen for about one second.",
+   "sync": "Labels land within about half a second of their words, measured median 0.4 s, and frames confirm this at ch1 0:40, ch3 0:19, and ch5 0:57. No number appears early. Ch4 rounds 4 to 6 flash past in about four seconds (0:59 to 1:04). The ch4 closing image gets no hold after its word (1:55 to 1:56).",
+   "sound": "Chapter rates are 134 to 142 wpm, lines run 121 to 173 (one line just above the band), loudness is even at about -17 LUFS, and there are no slips. Numbers are spelled out for the ear, for example 'zero point eight nine'. This is judged from the measured recording, not by ear. No music is used, so there is nothing to hold back.",
+   "curiosity": "The '29 of 300 stuck' tail, the 'some ways to push the frontier' list, and 'Checked data is the resource' each leave a specific question: what makes a verifier cheap, and what happens to the stuck tail. The book points to no code, data or next reading, so the viewer has no obvious next step."
+  },
+  {
+   "accuracy": "Most quotes match and the numbers check out: the 2.5x-a-year fit crosses about 2028 (ch5 at 0:46), and the ch1 arithmetic at 0:45 (2.3 expected draws beyond two spreads, about one-in-ten for none) is right. Held back by three overclaims: the ch4 headline climb from 36.6% to 82.7% rests on a 0.35-of-the-gap rule that appears only in the sources panel, not in the narration (0:45 to 0:58); ch2 at 1:15 calls the finite-sampling toy 'the mechanism behind the published collapse results'; and ch5 at 1:17 treats any verifier as 'a bit of information from reality' without marking it as contested.",
+   "depth": "Real mechanisms in small form: tail loss in ch1, the refit drift in ch2 (with the mean random walk to +0.46), rejection sampling in ch3, and the ch5 extrapolation with its 2026 to 2032 published range and 100T to 1000T stock range. Held back by staying with one-dimensional toys: it never says the paper distinguishes several error sources, and it never raises the point that accumulating real data alongside synthetic data changes whether collapse happens. An expert would respect the toy caveats but want the boundary stated.",
+   "clarity": "Lines are short and speakable, numbers are spelled out for the ear, and the ch1 ring is easy to follow. Held back by terms used before they are defined: 'spread' (a standard deviation) is never named in the narration at ch1 0:30, 'tokens' goes unglossed at ch5 0:00, and 'verifier' appears without a gloss at ch4 0:00.",
+   "story": "A clear arc: ch1 plants 'what survives each lap' and the tails, ch2 pays off the tails and the collapse, ch3 adds the filter, ch4 turns verified wins into curriculum, and ch5 brings the data wall. The closing line, 'Data was never the resource. Checked data is.', is worth remembering, and each chapter ends by pointing at the next.",
+   "visual": "Bell curves, spread charts, the filter bar, the 300-square grid and the ch5 chart carry the ideas, and the final frames are clean. Held back by small collisions: the 'copy of a copy' label sits across the spike at ch2 1:28, the ch4 1:45 overlay prints over the faded 82.7%, and the Chinchilla and Llama 2 labels crowd each other at ch5 0:23 to 0:27.",
+   "sync": "Labels land on their words (median about 0.4 s in most chapters), and the per-second sheets show motion arriving with the narration, including the ch3 side-by-side at 1:01. Held back a little by the ch4 count-up: rounds 4 and 5 are readable for about a second each, and the round-2 figure differs between the stage text (59.6%) and the frames (59.8%).",
+   "sound": "Pace is 134 to 142 words a minute over each chapter, with lines between 119 and 173, inside the 110 to 170 band. Loudness is steady at -17.3 to -17.4 LUFS, there are no slips, and pauses run 1.1 to 1.5 s. The script is mostly written for the ear. This is judged from the measurements, not by listening.",
+   "curiosity": "Each chapter ends on a question the next one answers, and 'checked data is the resource' gives a usable mental model. Held back because the book points at sources but never shows code or a real-model result, so a curious viewer has nothing to test the toy against."
+  },
+  {
+   "accuracy": "The numbers that can be checked hold up. Fifty draws from a normal curve expect about 2.3 points past two spreads, and the 1-in-10 odds for an empty tail are right (ch1 0:45, ch2 0:15). The 50× (0.3T to 15T) and the ≈2028 crossing (a least-squares fit gives about 2027.9) are correct (ch5 0:27, 0:46). The weak spots are: ch4 0:58–1:16, where 36.6%→82.7% comes from an invented rule (0.35 of the remaining gap per kept chain) that appears only in the source notes, not on screen or in narration; ch4 0:58, 'no new human data', when the verifier needs a human-written answer key; and ch5 1:17, 'every kept sample carries a bit of information', which goes beyond what the sources say.",
+   "depth": "Ch2 0:26–1:00 shows the mechanism (a finite-sample refit shrinks the spread, and the mean random-walks to +0.46), and ch3 explains why a filter helps. But the argument rests on one seed of a one-dimensional Gaussian and an invented update rule. Verifier error, the cost of sampling, and how the 0.35 rate would change under noise are never shown. Ch5 1:36 names the cost of checking as the bottleneck but does not show it.",
+   "clarity": "Terms are shown before they are used (spread and tails in ch1, filter in ch3, verifier in ch4), and the narration is speakable: numbers are spelled out ('zero point eight nine'), and each line carries one idea. Less clear: ch3 1:19 says 'side by side' over an overlay, and 'bootstrapping' in ch4 is named but not defined.",
+   "story": "The question is planted at ch1 0:00 ('This book asks when it does') and paid off at ch2 1:30 ('Doomed?'). Ch3 answers that the filter works, ch4 raises 'why the field needs this at all' (1:40), and ch5 answers it with the wall (1:52–2:11). The closing line, 'Data was never the resource. Checked data is.', is memorable.",
+   "visual": "Most frames carry the idea without the captions: the refit curve, the spread trace falling to 0.24 while the filtered one reaches 0.96, the 300-problem heat map, and the log chart with the 50× bracket and the ≈300T line. Weakest: ch4 1:40–1:56, where a document labelled 'text' goes through a gate and the 'wall made of text' never appears; ch3 0:15–0:31, an abstract filter bar with unexplained 78%/100% labels; ch5 0:46, where the 0–10% growth band is barely visible.",
+   "sync": "Labels land a median 0.4–0.5 s after the word and none appear early. The refit, the dip-0.68 callout, the 0.96 and the 0.24 all arrive on their words. Mismatches: ch3 1:19 ('side by side' over an overlay); ch4 0:45 (the frontier is described but the boundary is never drawn); ch5 0:46 (the growth rate has no visible picture).",
+   "sound": "Typical pace is 134–158 wpm, with per-line range 119–173. Two lines run above 170 (ch1 and ch2). Nothing slipped, loudness is steady at -17.3 to -17.4 LUFS, and pauses stay under 1.5 s. The script is written for the ear: numbers are spoken, identifiers are not used, and sentences are short. ch3 0:00 and ch5 1:50 are dense, though.",
+   "curiosity": "'Model collapse' gives a sharp mental model (a ring plus a check), and the 'why does the field need this at all' hook leads into the wall in ch5. Sources are linked for each claim, so a viewer would want to read the papers, especially the collapse paper and the data-stock estimate."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -2,26 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Player } from '../../core';
 import { Render, vizScene } from './chapter-1';
 
-/**
- * Monday: Paste a Link — setup is one action; while you work, an agent
- * wanders your app like a curious first-time visitor and the dark field of
- * moments lights up trail by trail.
- */
-function Chapter1() {
-  const scene = vizScene();
+function Chapter() {
   return (
     <div style={{ padding: '4vh 4vw' }}>
-      <Player timeline={scene.tl} loop>
-        {(s) => <Render s={s} />}
-      </Player>
+      <Player timeline={vizScene().tl} loop>{(s) => <Render s={s} />}</Player>
     </div>
   );
 }
 
-const meta: Meta<typeof Chapter1> = {
-  title: 'Books/A Week With Replay QA/Chapter 1',
-  component: Chapter1,
-};
+const meta: Meta<typeof Chapter> = { title: "Books/A Week With Replay QA/Chapter 1", component: Chapter };
 export default meta;
-
-export const Scene: StoryObj<typeof Chapter1> = {};
+export const Scene: StoryObj<typeof Chapter> = {};

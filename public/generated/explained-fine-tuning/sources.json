@@ -1,0 +1,468 @@
+{
+ "version": 1,
+ "slug": "explained-fine-tuning",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Low-Rank Updates",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Adapting a pretrained matrix keeps W0 and adds an update: the new weights are W0 plus ΔW, so the update is new minus old.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, low-rank update of a weight matrix",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "we constrain its update by representing the latter with a low-rank decomposition $W_{0}+\\Delta W=W_{0}+BA$"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A singular value decomposition splits a matrix into orthonormal directions, each with a singular value as its strength. The sweep count of the scene's Jacobi solver is not checked here.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lead",
+       "url": "https://en.wikipedia.org/wiki/Singular_value_decomposition",
+       "quote": "is a factorization of a real or complex matrix into a rotation, followed by a scaling, followed by another rotation"
+      },
+      {
+       "label": "Compact SVD, orthonormal bases",
+       "url": "https://en.wikipedia.org/wiki/Singular_value_decomposition",
+       "quote": "The columns of U and V are orthonormal bases"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Two bars tower over the rest. The bet behind low rank adaptation: a task's change points in a few strong directions, the rest much weaker.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "We hypothesize that the change in weights during model adaptation also has a low “intrinsic rank”"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "LoRA writes the update as B times A, with B of size d by r (tall and thin) and A of size r by k (short and wide), where r is much smaller than d.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, low-rank update of a weight matrix",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "$B\\in\\mathbb{R}^{d\\times r},A\\in\\mathbb{R}^{r\\times k}$"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Two matrices of sizes 16 by 4 and 4 by 16 hold 2 × 16 × 4 = 128 numbers, half of the 256 in the full 16 by 16 update.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4, parameter count",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "$|\\Theta|=2\\times\\hat{L}_{LoRA}\\times d_{model}\\times r$"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Now scale to a real transformer layer, four thousand ninety six wide. The full update is sixteen point eight million numbers. Rank eight stores about sixty five thousand: four tenths of a percent.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, parameter count",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "$|\\Theta|=2\\times\\hat{L}_{LoRA}\\times d_{model}\\times r$"
+      },
+      {
+       "label": "Table 2.1, model sizes",
+       "url": "https://arxiv.org/abs/2005.14165",
+       "quote": "| GPT-3 6.7B | 6.7B | 32 | 4096 | 32 | 128 | 2M"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A single 48GB GPU can fine-tune a 65B model while the pretrained weights stay frozen and only small adapters are trained.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2305.14314",
+       "quote": "finetune a 65B parameter model on a single 48GB GPU"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "which freezes the pre-trained model weights and injects trainable rank decomposition matrices"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Low rank adaptation is a bet about geometry: the change a task needs lives in a thin slice of weight space. On this matrix: seven percent error for half the storage. At scale, four tenths of a percent.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "We hypothesize that the change in weights during model adaptation also has a low “intrinsic rank”"
+      },
+      {
+       "label": "Section 4, parameter count",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "$|\\Theta|=2\\times\\hat{L}_{LoRA}\\times d_{model}\\times r$"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Distillation",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A big model looks at a photo of a dog and answers with a distribution. At normal temperature the answer looks like certainty: dog, seventy seven percent, everything else crumbs.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, equation 1",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "$q_{i}=\\frac{exp(z_{i}/T)}{\\sum_{j}exp(z_{j}/T)}$"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "where $T$ is a temperature that is normally set to $1$"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "At temperature 4 the same logits give wolf 21.7%, coyote 19.7% and toaster 5.9% (e^(z/4) over the sum of e^(z/4)), so 22, 20 and 6 percent are right.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, equation 1",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "$q_{i}=\\frac{exp(z_{i}/T)}{\\sum_{j}exp(z_{j}/T)}$"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "raise the temperature of the final softmax until the cumbersome model"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The relative probabilities a teacher gives to wrong answers show how it generalizes: which classes resemble the photo and which do not.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "The relative probabilities of incorrect answers tell us a lot about how the cumbersome model"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Distillation trains a small student to match those soft probabilities. Here is a toy student. In four hundred steps of gradient descent, its distribution walks onto the teacher and locks.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "probabilities produced by the cumbersome model as “soft targets” for training the small model."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A one-hot label gives wolf and toaster the same zero target. Both start level, so their updates are identical and they end equally small.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "they provide much more information per training case than hard targets"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Soft targets carry more information per case than hard labels. In the paper's MNIST run, a small net trained on labels alone made 146 errors and one trained on soft targets made 74.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "they provide much more information per training case than hard targets"
+      },
+      {
+       "label": "Section 3, MNIST",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "no regularization achieved 146 errors"
+      },
+      {
+       "label": "Section 3, MNIST",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "it achieved 74 test errors"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Distillation compresses a model by teaching, not copying. Raise the temperature until the teacher thinks out loud, then train the student on that, and often on the true labels too.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "encourages the small model to predict the true targets as well as matching the soft"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "raise the temperature of the final softmax until the cumbersome model"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Quantization",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "Each weight is rounded to the nearest allowed value, so the error per weight is at most half a step.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, quantization scheme",
+       "url": "https://arxiv.org/abs/1712.05877",
+       "quote": "$\\lfloor\\cdot\\rceil$ denotes rounding to the nearest integer"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In large transformers, outlier features with large magnitudes make regular quantization fail, so the quantization scale has to cover them.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2208.07339",
+       "quote": "We can see once systematic outliers occur at a scale of 6.7B parameters, regular quantization methods fail"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Block-wise quantization isolates outliers, and keeping outliers in higher precision preserves them. The 0.0032 to 0.0108 rise is a ratio of 3.4, so one outlier more than triples the others' error.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2110.02861",
+       "quote": "Block-wise quantization splits input tensors into blocks and performs quantization on each block independently."
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2110.02861",
+       "quote": "block-wise quantization that isolates outliers and distributes the error more equally over all bits"
+      },
+      {
+       "label": "Section 4, mixed-precision decomposition",
+       "url": "https://arxiv.org/abs/2208.07339",
+       "quote": "This separation into 8-bit and 16-bit allows for high-precision multiplication of outliers"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Quantization is a bargain: four times smaller than thirty two bit, about twice as fast on large matrix multiplications, paid in rounding noise you can measure. The craft is where the comb is fine.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2110.02861",
+       "quote": "For 32-bit states, Momentum and Adam consume 4 and 8 bytes per parameter."
+      },
+      {
+       "label": "Runtime results",
+       "url": "https://arxiv.org/abs/2208.07339",
+       "quote": "run times is about two times faster for large matrix multiplications"
+      },
+      {
+       "label": "Section 4, object detection latency",
+       "url": "https://arxiv.org/abs/1712.05877",
+       "quote": "close to a $2\\times$ latency reduction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Catastrophic Forgetting",
+   "claims": [
+    {
+     "id": "c4-2",
+     "claim": "Fine-tuning means continuing to train the pretrained model on the new task's data, which is what full fine-tuning does.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "full fine-tuning, which retrains all model parameters"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A network trained on a second task can forget the first, even though the first task's data is no longer used in training.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1312.6211",
+       "quote": "When trained on one task, then trained on a second task, many machine learning models “forget”"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Training on a second task can erase a network's performance on the first, which is the forgetting Goodfellow et al. describe. The loss numbers are the book's own run.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1312.6211",
+       "quote": "When trained on one task, then trained on a second task, many machine learning models “forget”"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Catastrophic forgetting when training on a new task is widely believed to be a serious problem for neural networks. Calling it the central hazard is the book's judgment.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1312.6211",
+       "quote": "This is widely believed to be a serious problem for neural networks."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "One simple fix is replay. Rewind to the pretrained model and fine-tune again, but mix one old example into every few new ones. Same steps, same learning rate.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Related work",
+       "url": "https://arxiv.org/abs/1811.11682",
+       "quote": "rehearsing past data can be a satisfactory antidote for some purposes"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/1312.6211",
+       "quote": "it is always best to train using the dropout algorithm"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1811.11682",
+       "quote": "CLEAR performs better than state-of-the-art (Elastic Weight Consolidation, Progress & Compress), almost eliminating catastrophic forgetting."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "In Rolnick et al.'s runs, a 75-25 new-to-replay mix scores almost as well as 50-50 (30.28 against 31.40 on the first column) and far better than sequential training with no replay (17.99). A quarter replay share keeps most of the benefit.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Table, CLEAR mixture ratios",
+       "url": "https://arxiv.org/abs/1811.11682",
+       "quote": "| CLEAR, 75-25 new-replay | 30.28 | 7.83 | 17.86 |"
+      },
+      {
+       "label": "Table, CLEAR mixture ratios",
+       "url": "https://arxiv.org/abs/1811.11682",
+       "quote": "| CLEAR (50-50 new-replay) | 31.40 | 8.00 | 18.13 |"
+      },
+      {
+       "label": "Table, sequential baseline",
+       "url": "https://arxiv.org/abs/1811.11682",
+       "quote": "| Sequential (no CLEAR) | 17.99 | 5.01 | 10.87 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The known fixes are replay, a quadratic penalty that anchors weights to their old values, and freezing pretrained weights while training low-rank updates.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Related work",
+       "url": "https://arxiv.org/abs/1811.11682",
+       "quote": "rehearsing past data can be a satisfactory antidote for some purposes"
+      },
+      {
+       "label": "Section 2, elastic weight consolidation",
+       "url": "https://arxiv.org/abs/1612.00796",
+       "quote": "This constraint is implemented as a quadratic penalty,"
+      },
+      {
+       "label": "Section 2, elastic weight consolidation",
+       "url": "https://arxiv.org/abs/1612.00796",
+       "quote": "can therefore be imagined as a spring anchoring the parameters to"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "while keeping the pre-trained weights frozen"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
