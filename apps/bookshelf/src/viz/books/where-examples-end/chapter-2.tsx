@@ -139,6 +139,8 @@ function buildScene() {
   const ansBox = tl.channel('ansBox', 0);
   const ansLabel = tl.channel('ansLabel', 0);
   const boardBack = tl.channel('boardBack', 0);
+  const tagNew = tl.channel('tagNew', 0);
+  const tagBack = tl.channel('tagBack', 0);
   const word = tl.channel('word', 0);
   const guesses = tl.channel('guesses', 0);
   const idea = tl.channel('idea', 0);
@@ -208,6 +210,7 @@ function buildScene() {
   tl.tween(slabX, SLAB_X1, { at: L3, dur: 1.2, ease: ease.move });
   tl.tween(boardIn, 1, { at: voice.on(3, 'new'), dur: 1.1, ease: ease.move });
   tl.tween(ansBox, 1, { at: voice.on(3, 'new'), dur: 1.1, ease: ease.move });
+  tl.tween(tagNew, 1, { at: voice.on(3, 'new'), dur: 0.6, ease: ease.enter });
   tl.tween(barsIn, 1, { at: voice.on(3, 'in numbers'), dur: 0.8, ease: ease.enter });
   tl.tween(pass, 2, { at: voice.on(3, 'in numbers'), dur: 4, ease: ease.linear });
   tl.tween(noWords, 1, { at: voice.on(3, 'words'), dur: 0.5, ease: ease.enter });
@@ -243,6 +246,7 @@ function buildScene() {
   tl.tween(ansIn, 1, { at: voice.on(5, 'turn') + 0.5, dur: 0.7, ease: ease.enter });
   tl.tween(boardBack, 1, { at: voice.on(5, 'that'), dur: 0.7, ease: ease.enter });
   tl.tween(ansLabel, 1, { at: voice.on(5, 'answer'), dur: 0.5, ease: ease.enter });
+  tl.tween(tagBack, 1, { at: voice.on(5, 'answer'), dur: 0.5, ease: ease.enter });
 
   // 6 — the authors' idea: a list holds several half-built guesses at once; a word is one choice
   const L6 = voice.at(6);
@@ -287,7 +291,7 @@ function buildScene() {
   return {
     tl, life, name, slabIn, slabX, written, pulse, dock, ghost, step, slide, lblOld, lblNext, box, boxLabel, cards, cardsOp,
     sameLabel, memWho, boardIn, barsIn, listLabel, noWords, melt, pass, loop, loopLabel, thread, settle,
-    unfold, ansIn, ansBox, ansLabel, boardBack, word, guesses, idea, compact, params, drift, graded, wall, feed,
+    unfold, ansIn, ansBox, ansLabel, boardBack, tagNew, tagBack, word, guesses, idea, compact, params, drift, graded, wall, feed,
     finalBoard, harder, exDim,
   };
 }
@@ -547,7 +551,7 @@ export function Render({ s }: { s: SceneState }) {
         BDH-CQ's memory:
       </Label>
       <Label x={slabCx} y={memY + 28} size={26} color={MEMORY} opacity={v(scene.sameLabel)}>
-        same size
+        doesn't grow
       </Label>
 
       {/* same height: two ticks */}
@@ -570,14 +574,14 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      <Label x={BX} y={110} size={28} anchor="start" color={WORDS} opacity={v(scene.noWords)}>
+      <Label x={BAR_CX + BAR_W / 2 + 28} y={BAR_BASE - 24} size={28} anchor="start" color={WORDS} opacity={v(scene.noWords)}>
         no words
       </Label>
 
       {/* the new puzzle board */}
       <PuzzleBoard x={bx} y={BY} s={S} pair={QUERY} id={ID} opacity={Math.max(boardOp, boardBack * 0.85)} />
-      <Label x={bx + 7 * S} y={BY - 14} size={22} anchor="end" color={SOFT} opacity={Math.max(boardOp, boardBack * 0.85) * (1 - v(scene.noWords))}>
-        an example
+      <Label x={bx + 7 * S} y={BY - 14} size={22} anchor="end" color={SOFT} opacity={Math.max(boardOp * v(scene.tagNew), boardBack * 0.85 * v(scene.tagBack))}>
+        new puzzle: a toy sketch
       </Label>
       {meltCells}
       <AnswerBoard x={AX + (1 - smooth(v(scene.ansBox))) * 700 * (1 - boardBack)} y={BY} s={S} bits={ANS} id={ID} lit={v(scene.ansIn)} opacity={smooth(v(scene.ansBox))} />
@@ -642,6 +646,11 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={BAR_CX - BAR_W / 2 - 18} y={CAND_BASES[2] - CAND_H - 16} width={BAR_W + 36} height={BAR_BASE - CAND_BASES[2] + CAND_H + 30} rx={12} fill="none" stroke={THINK} strokeOpacity={0.35} strokeWidth={1.5} />
           {CANDIDATES.map((c, j) => (
             <ThinkingBars key={j} cx={BAR_CX} base={CAND_BASES[j]} width={BAR_W} maxH={CAND_H} heights={c} id={ID} color={CAND_TINTS[j]} grow={clamp(guesses * 1.6 - j * 0.3)} />
+          ))}
+          {CANDIDATES.map((_, j) => (
+            <Label key={j} x={BAR_CX - BAR_W / 2 - 34} y={CAND_BASES[j] - CAND_H / 2 + 8} size={22} anchor="end" color={SOFT} opacity={clamp(guesses * 1.6 - j * 0.3)}>
+              guess {3 - j}
+            </Label>
           ))}
         </g>
       )}

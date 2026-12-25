@@ -497,7 +497,8 @@ export function Render({ s }: { s: SceneState }) {
       {showCt && (
         <RunTree nodes={CT} c={CT_C} life={life} births={ctBirth} litOf={ctLit} waitOf={() => 0} fold={ctFold} r={13} />
       )}
-      <Label x={1065} y={200} text="Ctags" size={36} weight={700} color={QUIET} opacity={s.get(scene.ctName)} />
+      <Label x={1065} y={174} text="Ctags:" size={36} weight={700} color={INK} opacity={s.get(scene.ctName)} />
+      <Label x={1065} y={214} text="a tool that indexes code" size={26} weight={600} color={QUIET} opacity={s.get(scene.ctName)} />
       <Label x={1065} y={318} text={String(active)} size={130} weight={800} color={AMBER} opacity={s.get(scene.ctName)} />
       <Label x={1065} y={428} text="19 → 5" size={36} weight={600} opacity={s.get(scene.arrow) * s.get(scene.ctName)} />
 

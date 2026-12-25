@@ -11,7 +11,9 @@ import {
   FAKE,
   INK,
   Label,
+  MistakeTag,
   Passes,
+  REAL,
   RING,
   Ribbon,
   Ring,
@@ -57,7 +59,8 @@ const HOME: (number | null)[] = Array.from({ length: SLOTS }, (_, k) => {
   if (k < 27) return 8;
   if (k < 33) return 3; // GAN vocoders
   if (k < 36) return 7; // flow vocoders
-  if (k < 40) return 11;
+  if (k < 39) return 11; // diffusion vocoders
+  if (k < 40) return 9; // autoregressive vocoders
   return null;
 });
 const GAN = [27, 28, 29, 30, 31, 32];
@@ -66,6 +69,22 @@ const VOICE = [12, 13, 14];
 const GAP = 22;
 const NEW_MAKER = 10;
 const FILLED = HOME.map((m, k) => (m === null ? -1 : k)).filter((k) => k >= 0);
+// line 7: on "new kinds" fresh swatches light up in the wall's empty slots (and stay: the wall is full from then on)
+const EXTRA = [15, 16, 17, 40, 41];
+const EXTRA_MAKER: Record<number, number> = { 15: 10, 16: 0, 17: 2, 40: 9, 41: 9 };
+const ALL = [...FILLED, ...EXTRA];
+// line 8: GAN clues that carry over, to a flow, a diffusion and an autoregressive vocoder swatch. Those three are
+// lifted out of the wall to a row on the right, each under its own arrow, coloured, with its error under it
+const ARROW_FROM = [32, 30, 28];
+// each arrow's level as it passes over the nearer swatches (the flow arrow goes straight in)
+const RAIL = [0, 334, 318];
+const ARROW_TO = [34, 37, 39];
+const TRANSFER = [
+  { name: 'flow', value: '8.7%', color: '#a78bfa', x: 885, maker: 7 },
+  { name: 'diffusion', value: '13%', color: '#60a5fa', x: 1030, maker: 11 },
+  { name: 'AR', value: '14% error', color: '#fde68a', x: 1170, maker: 9 },
+];
+const ROW_SW_Y = 372;
 // where each swatch sat before the sort: a shuffle of the wall
 const SHUFFLE = (() => {
   const rand = mulberry32(303);
@@ -77,9 +96,9 @@ const SHUFFLE = (() => {
   return slots;
 })();
 // where each swatch pours in from, in coverage
-const POUR_FROM = FILLED.map((k, i) => {
-  const a = (i / FILLED.length) * Math.PI * 2 + 0.4;
-  return [Math.cos(a) * 640 - 0 * k, Math.sin(a) * 420] as [number, number];
+const POUR_FROM = ALL.map((_, i) => {
+  const a = (i / ALL.length) * Math.PI * 2 + 0.4;
+  return [Math.cos(a) * 640, Math.sin(a) * 420] as [number, number];
 });
 
 // ── right column ──
@@ -92,21 +111,43 @@ const CL = { x: CXR, y: 300 };
 const FORGER = { x: CXR - 120, y: 300 };
 const CRITIC = { x: CXR + 120, y: 300 };
 
+// line 9: where "a maker it never met" sits, to the left of the ring and below the ribbon's path
+const NEVER = { x: 250, y: 430 };
+
 // ── clips ──
+// the clips of lines 3 and 5 run below the bay labels ("changes voice", "codec"), clear of them, not across them
+const LOW = 80;
 const tGan = voice.on(3, 'held out');
 const WAIT_X = 150;
 const tSeen = voice.on(3, 'Vocoder');
 const tFlowGan = voice.on(4, 'GANs');
 const vcAt = [voice.on(5, 'Hold'), voice.on(5, 'Hold') + 1.15, voice.on(5, 'Hold') + 2.3];
 const PASSES: Pass[] = [
-  { t: tSeen + 0.4, kind: 7, verdict: 'fake', w: 230, to: RX + 200, seed: 61 },
-  { t: tSeen + 1.3, kind: 11, verdict: 'fake', w: 230, to: RX + 200, seed: 62 },
-  { t: tSeen + 2.2, kind: 7, verdict: 'fake', w: 230, to: RX + 200, seed: 63 },
+  // seen clips: the ring flashes "fake" (right) as each passes; no word is left over the ring once they have gone
+  { t: tSeen + 0.4, kind: 7, verdict: 'fake', w: 230, to: RX + 200, seed: 61, y: LOW, quiet: true },
+  { t: tSeen + 1.3, kind: 11, verdict: 'fake', w: 230, to: RX + 200, seed: 62, y: LOW, quiet: true },
+  { t: tSeen + 2.2, kind: 7, verdict: 'fake', w: 230, to: RX + 200, seed: 63, y: LOW, quiet: true },
   { t: tFlowGan, kind: 3, verdict: 'real', wrong: true, w: 230, to: RX + 200, seed: 64 },
-  ...VOICE.map((k, i) => ({ t: vcAt[i] + 0.55, kind: HOME[k] ?? 2, verdict: 'real' as const, wrong: true, w: 220, speed: 420, to: RX + 200, seed: 70 + i })),
+  ...VOICE.map((k, i) => ({ t: vcAt[i] + 0.55, kind: HOME[k] ?? 2, verdict: 'real' as const, wrong: true, w: 220, speed: 420, to: RX + 200, seed: 70 + i, y: LOW })),
 ];
-// the held-out GAN clip that waits at the left and then slips through
-const GAN_CLIP: Pass = { t: tGan, kind: 3, verdict: 'real', wrong: true, seed: 66 };
+// the held-out GAN clip that waits at the left and then slips through. It slows to a near stop inside the ring on
+// "held out", and its tag ("fake called real", drawn below, not by the ring's own verdict) is up only while it is there
+const GAN_CLIP: Pass = { t: tGan, kind: 3, verdict: 'real', wrong: true, seed: 66, quiet: true };
+const GAN_DWELL = 1.3;
+const GAN_V = 330;
+/** where the held-out GAN clip is: steady from the left, slowing over the last 0.5 s, nearly still, then away */
+function ganClipX(t: number): number {
+  const t0 = tGan - 0.5;
+  const t1 = tGan + GAN_DWELL;
+  if (t < t0) return Math.max(WAIT_X, RX - 90 + (t - t0) * GAN_V);
+  if (t < tGan) {
+    const d = t - t0;
+    return RX - 90 + GAN_V * d - 300 * d * d;
+  }
+  if (t < t1) return RX + 30 * (t - tGan);
+  const d = t - t1;
+  return RX + 30 * GAN_DWELL + 30 * d + 300 * d * d;
+}
 const VERDICTS = [...PASSES, GAN_CLIP];
 
 // ── more audio: a chart beside the ring, audio across (10% to 100%), error rate up, to scale ──
@@ -118,15 +159,16 @@ const X1 = 1010;
 const audX = (p: number) => X0 + ((p - 10) / 90) * (X1 - X0);
 const errY = (v: number) => 380 - 19 * v;
 const AXIS_Y = errY(0);
-// the pooled line (6.87% → 6.09%), then the tests it splits into: the two with the most varied fakes kept
-// improving; the easy sets are a sketch, flat near the bottom
+// line 6: the pooled line (6.87% → 6.09%)
 const POOLED = [6.87, 6.09] as const;
-const TESTS: { a: number; b: number; varied: boolean }[] = [
-  { a: 14.0, b: 10.7, varied: true },
-  { a: 1.5, b: 0.16, varied: true },
-  { a: 0.95, b: 0.95, varied: false },
-  { a: 0.3, b: 0.3, varied: false },
+// line 7: two small panels, each on its own scale, both measured (Table 13): 10% of the audio to all of it
+const PANEL_TOP = 178;
+const PANEL_BOT = 382;
+const PANELS = [
+  { title: 'ASVspoof 5: 14.0 → 10.7%', x0: 636, x1: 870, max: 15, a: 14.0, b: 10.7, aTxt: '14.0', bTxt: '10.7', top: '15%', first: true },
+  { title: 'SONAR: 1.5 → 0.16%', x0: 985, x1: 1175, max: 2, a: 1.49, b: 0.16, aTxt: '1.5', bTxt: '0.16', top: '2%', first: false },
 ];
+const panelY = (pn: (typeof PANELS)[number], v: number) => PANEL_BOT - (v / pn.max) * (PANEL_BOT - PANEL_TOP);
 
 function buildScene() {
   const tl = new Timeline();
@@ -163,6 +205,8 @@ function buildScene() {
   tl.tween(restGlow, 1, { at: voice.on(1, 'every other') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(restGlow, 0, { at: voice.on(1, 'every other') + 1.4, dur: 0.8, ease: ease.enter });
   tl.tween(waitIn, 1, { at: voice.on(1, 'never saw') - 0.3, dur: 0.9, ease: ease.enter });
+  const detTag = ch('detTag');
+  tl.tween(detTag, 1, { at: voice.on(1, 'the detector trains') - 0.05, dur: 0.6, ease: ease.enter });
 
   // 2 — the GAN: a forger and a critic
   const vocEmph = ch('vocEmph');
@@ -176,7 +220,22 @@ function buildScene() {
   tl.tween(ganLbl, 1, { at: voice.on(2, 'GAN') - 0.05, dur: 0.6, ease: ease.move });
   tl.tween(forger, 1, { at: voice.on(2, 'forger') - 0.05, dur: 0.5, ease: ease.pop });
   tl.tween(critic, 1, { at: voice.on(2, 'critic') - 0.05, dur: 0.5, ease: ease.pop });
-  tl.tween(duel, 1, { at: voice.on(2, 'trained') - 0.1, dur: voice.end(2) - voice.on(2, 'trained') + 0.5, ease: ease.linear });
+  tl.tween(duel, 1, { at: voice.on(2, 'trained') - 0.1, dur: 0.5, ease: ease.enter });
+  // forger → critic ("fake"), back to the forger, forger → critic again ("passes"); the ribbon ends smooth
+  const trip = ch('trip');
+  const smoothen = ch('smoothen');
+  const markFake = ch('markFake');
+  const markPass = ch('markPass');
+  const atCritic1 = voice.on(2, 'each other') + 0.1;
+  const atForger = voice.on(2, 'to improve');
+  const atCritic2 = voice.end(2) + 0.1;
+  tl.tween(trip, 1, { at: voice.on(2, 'push') - 0.05, dur: atCritic1 - voice.on(2, 'push') + 0.05, ease: ease.move });
+  tl.tween(markFake, 1, { at: atCritic1 - 0.05, dur: 0.2, ease: ease.enter });
+  tl.tween(trip, 0, { at: atCritic1 + 0.02, dur: atForger - atCritic1, ease: ease.move });
+  tl.tween(markFake, 0, { at: atForger, dur: 0.25, ease: ease.enter });
+  tl.tween(smoothen, 1, { at: atForger - 0.1, dur: atCritic2 - atForger + 0.1, ease: ease.linear });
+  tl.tween(trip, 1, { at: atForger + 0.02, dur: atCritic2 - atForger, ease: ease.move });
+  tl.tween(markPass, 1, { at: atCritic2 - 0.05, dur: 0.25, ease: ease.enter });
 
   // 3 — seen: at most 4%; GANs held out: 38%
   const clear2 = ch('clear2');
@@ -191,6 +250,8 @@ function buildScene() {
   tl.tween(gShown, 1, { at: tSeen, dur: voice.on(3, '4') - tSeen, ease: ease.linear });
   tl.tween(gRed, 4, { at: voice.on(3, '4') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(nSeen, 1, { at: voice.on(3, '4') - 0.05, dur: 0.5, ease: ease.pop });
+  const balanced = ch('balanced');
+  tl.tween(balanced, 1, { at: voice.on(3, '4') + 0.2, dur: 0.5, ease: ease.enter });
   const blank1 = voice.on(3, 'With');
   tl.tween(up1, 1, { at: blank1, dur: 0.8, ease: ease.move });
   tl.tween(gShown, 0, { at: blank1, dur: 0.35, ease: ease.enter });
@@ -212,7 +273,14 @@ function buildScene() {
   tl.tween(flowOnly, 1, { at: voice.on(4, 'only') - 0.05, dur: 0.9, ease: ease.move });
   tl.tween(flowLbl, 1, { at: voice.on(4, 'flow') - 0.05, dur: 0.5, ease: ease.enter });
   const rival = ch('rival');
-  tl.tween(rival, 1, { at: voice.on(4, 'rival') - 0.05, dur: 0.5, ease: ease.enter });
+  // a key, in the paper's own words: its four vocoder classes on "only on flow vocoders", then what GAN and flow are
+  // on "a rival design"; it stays to the end of the line. The "same detector" note on the left makes room for it.
+  tl.tween(rival, 1, { at: voice.on(4, 'a rival') - 0.05, dur: 0.5, ease: ease.enter });
+  const vkey = ch('vkey');
+  tl.tween(vkey, 1, { at: voice.on(4, 'only on flow vocoders') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(detTag, 0, { at: voice.on(4, 'only on flow vocoders') - 0.3, dur: 0.3, ease: ease.enter });
+  const chance = ch('chance');
+  tl.tween(chance, 1, { at: voice.on(4, 'coin') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(gShown, 1, { at: tFlowGan - 0.4, dur: voice.on(4, '45') - tFlowGan + 0.4, ease: ease.linear });
   tl.tween(gRed, 45, { at: voice.on(4, '45') - 0.05, dur: 0.7, ease: ease.move });
   tl.tween(nFlow, 1, { at: voice.on(4, '45') - 0.05, dur: 0.5, ease: ease.pop });
@@ -260,19 +328,18 @@ function buildScene() {
   tl.tween(under, 1, { at: voice.on(6, 'under one point') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(model, 1, { at: voice.on(6, 'partly') - 0.05, dur: 0.6, ease: ease.enter });
 
-  // 7 — the pooled line splits into the tests: the most varied kept improving; new kinds fill the gap
-  const fan = ch('fan');
+  // 7 — the pooled chart slides aside; two measured panels (the most varied sets) take its place; the easy sets
+  // in one grey line; new kinds light up in the wall
+  const slide = ch('slide');
+  const panels = ch('panels');
   const creep = ch('creep');
-  const variedLbl = ch('variedLbl');
-  const hoursPulse = ch('hoursPulse');
+  const easy = ch('easy');
   const gapOpen = ch('gapOpen');
   const gapFill = ch('gapFill');
-  tl.tween(under, 0, { at: voice.on(7, 'tests') - 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(model, 0, { at: voice.on(7, 'tests') - 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(fan, 1, { at: voice.on(7, 'tests') - 0.05, dur: 0.9, ease: ease.move });
-  tl.tween(creep, 1, { at: voice.on(7, 'kept improving') - 0.05, dur: 2.4, ease: ease.move });
-  tl.tween(variedLbl, 1, { at: voice.on(7, 'kept improving') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(hoursPulse, 1, { at: voice.on(7, 'Hours') - 0.05, dur: 2.6, ease: ease.linear });
+  tl.tween(slide, 1, { at: voice.on(7, 'tests') - 0.05, dur: 0.55, ease: ease.move });
+  tl.tween(panels, 1, { at: voice.on(7, 'kept improving') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(creep, 1, { at: voice.on(7, 'kept improving') + 0.2, dur: 2.2, ease: ease.draw });
+  tl.tween(easy, 1, { at: voice.on(7, 'Hours') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(gapOpen, 1, { at: voice.on(7, 'Hours') - 0.05, dur: 0.6, ease: ease.enter });
   tl.tween(gapFill, 1, { at: voice.on(7, 'new kinds') - 0.05, dur: 0.6, ease: ease.pop });
 
@@ -287,7 +354,13 @@ function buildScene() {
   tl.tween(empty, 1, { at: voice.at(8), dur: 0.5, ease: ease.enter });
   tl.tween(cover, 1, { at: voice.on(8, 'coverage') - 0.05, dur: 0.6, ease: ease.pop });
   tl.tween(pour, 1, { at: voice.on(8, 'as many') - 0.1, dur: 1.8, ease: ease.move });
-  tl.tween(transfer, 1, { at: voice.on(8, 'still work') - 0.05, dur: 0.6, ease: ease.enter });
+  // the flow, diffusion and AR swatches are lifted out to a row on the right on "favour the kinds"; on "still work"
+  // the GAN swatches glow and three arrows, one colour each, draw from them to the three
+  const lift = ch('lift');
+  tl.tween(lift, 1, { at: voice.on(8, 'favour') - 0.05, dur: 0.9, ease: ease.move });
+  tl.tween(transfer, 1, { at: voice.on(8, 'still work') - 0.05, dur: 1.0, ease: ease.linear });
+  const clues = ch('clues');
+  tl.tween(clues, 1, { at: voice.on(8, 'clues') - 0.05, dur: 0.5, ease: ease.enter });
 
   // 9 — one gap left; a clip from a maker nobody trained on
   const transferOut = ch('transferOut');
@@ -297,16 +370,25 @@ function buildScene() {
   const stranger = ch('stranger');
   tl.tween(transferOut, 1, { at: voice.at(9), dur: 0.7, ease: ease.enter });
   tl.tween(coverOut, 1, { at: voice.at(9), dur: 0.5, ease: ease.enter });
+  const baysOut = ch('baysOut');
+  const neverLbl = ch('neverLbl');
+  const slotIn = ch('slotIn');
+  tl.tween(clues, 0, { at: voice.at(9), dur: 0.5, ease: ease.enter });
+  tl.tween(baysOut, 1, { at: voice.at(9), dur: 0.5, ease: ease.enter });
   tl.tween(worth, 1, { at: voice.on(9, 'worth') - 0.05, dur: 0.6, ease: ease.enter });
-  tl.tween(stranger, 1, { at: voice.on(9, 'you have') - 0.1, dur: 1.8, ease: ease.move });
-  tl.tween(lastGap, 1, { at: voice.on(9, 'nobody') - 0.05, dur: 0.7, ease: ease.move });
+  // the one slot left empty is there from the start of the line; the ribbon drifts toward it and slides in
+  tl.tween(lastGap, 1, { at: voice.at(9) + 0.2, dur: 0.7, ease: ease.move });
+  tl.tween(stranger, 1, { at: voice.at(9), dur: voice.on(9, 'nobody') - voice.at(9), ease: ease.linear });
+  tl.tween(neverLbl, 1, { at: voice.on(9, 'makers') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(slotIn, 1, { at: voice.on(9, 'nobody') - 0.05, dur: 0.9, ease: ease.move });
 
   return {
-    tl, clock, sort, bayLbl, vocGlow, sketch, toAudio, sketchOut, ganOut, heldLbl, restGlow, waitIn,
-    vocEmph, common, ganLbl, forger, critic, duel, clear2, gShown, gRed, gRange, nSeen, up1, nGan,
-    flowOnly, flowLbl, rival, up2, nFlow, coin, restore, vcLbl, up3, vcOut, nVc, thin,
-    clear5, chart, axis, b1, bAll, drop, under, model, fan, creep, variedLbl, hoursPulse, gapOpen, gapFill,
-    clear7, empty, cover, pour, transfer, transferOut, coverOut, worth, lastGap, stranger,
+    tl, clock, sort, bayLbl, vocGlow, sketch, toAudio, sketchOut, ganOut, heldLbl, restGlow, waitIn, detTag,
+    vocEmph, common, ganLbl, forger, critic, duel, trip, smoothen, markFake, markPass, clear2, gShown, gRed, gRange,
+    nSeen, balanced, up1, nGan, flowOnly, flowLbl, rival, vkey, chance, up2, nFlow, coin, restore, vcLbl, up3, vcOut,
+    nVc, thin, clear5, chart, axis, b1, bAll, drop, under, model, slide, panels, creep, easy, gapOpen, gapFill,
+    clear7, empty, cover, pour, transfer, lift, clues, transferOut, coverOut, worth, lastGap, stranger, baysOut, neverLbl,
+    slotIn,
   };
 }
 const scene = buildScene();
@@ -357,13 +439,14 @@ export function Render({ s }: { s: SceneState }) {
   const lastGap = v(S.lastGap);
 
   const tiles: Tile[] = [];
-  FILLED.forEach((k, i) => {
-    const maker = k === GAP && gapFill > 0.5 ? NEW_MAKER : (HOME[k] as number);
+  ALL.forEach((k, i) => {
+    const extra = i >= FILLED.length;
+    const maker = extra ? EXTRA_MAKER[k] : k === GAP && gapFill > 0.5 ? NEW_MAKER : (HOME[k] as number);
     const isGan = GAN.includes(k);
     const isFlow = FLOW.includes(k);
     const isVoc = k >= 27;
-    let a = 1;
-    let lit = 0.12;
+    let a = extra ? smooth(stag(gapFill, EXTRA.indexOf(k), EXTRA.length, 2)) : 1;
+    let lit = extra && gapFill > 0 ? 0.9 * (1 - span(clock, voice.on(7, 'new kinds') + 1, voice.on(7, 'new kinds') + 3)) + 0.12 : 0.12;
     let hole = 0;
     let dx = 0;
     let dy = 0;
@@ -389,18 +472,28 @@ export function Render({ s }: { s: SceneState }) {
       a *= 1 - lastGap;
       hole = Math.max(hole, lastGap);
     }
-    // coverage: empty the wall, then pour every swatch back in from all sides
+    // coverage: the wall dims (never bare), then every swatch pours in fresh from all sides
     if (empty > 0) {
-      const u = smooth(stag(pour, i, FILLED.length, 10));
-      a *= lerp(1 - empty, 1, u > 0 ? 1 : 0) * (pour > 0 ? Math.min(1, u * 2) : 1);
-      if (pour > 0 && u < 1) {
+      const u = smooth(stag(pour, i, ALL.length, 10));
+      if (pour > 0 && u > 0) {
+        a = (k === GAP ? 1 - lastGap : 1) * Math.min(1, u * 2);
         dx += POUR_FROM[i][0] * (1 - u);
         dy += POUR_FROM[i][1] * (1 - u);
-      }
+      } else a *= lerp(1, 0.3, empty);
     }
     if (isVoc) lit = Math.max(lit, vocGlow * 0.8, isGan ? 0 : restGlow * 0.8);
-    if (transfer > 0 && (isGan || k < 12)) lit = Math.max(lit, transfer * (0.75 + 0.25 * Math.sin(clock * 4 + k)));
-    tiles.push({ k, maker, a, lit, hole: k === GAP || isGan || vi >= 0 ? hole : 0, from: SHUFFLE[i], move: smooth(stag(sort, i, FILLED.length, 14)), dx, dy });
+    if (transfer > 0 && isGan) lit = Math.max(lit, transfer * (0.85 + 0.15 * Math.sin(clock * 4 + k)));
+    tiles.push({
+      k,
+      maker,
+      a,
+      lit,
+      hole: k === GAP || isGan || vi >= 0 ? hole : 0,
+      from: extra ? undefined : SHUFFLE[i],
+      move: extra ? undefined : smooth(stag(sort, i, FILLED.length, 14)),
+      dx,
+      dy,
+    });
   });
 
   const sepOn = smooth(span(sort, 0.6, 1));
@@ -411,19 +504,11 @@ export function Render({ s }: { s: SceneState }) {
         const [x1, y1] = bandPoint(g, rowPhi(b.r0), g.L);
         return <line key={b.name} x1={x0} y1={y0} x2={x1} y2={y1} stroke={RING} strokeOpacity={0.55} strokeWidth={2} />;
       })}
-      {transfer > 0.01 &&
-        [...GAN, 1, 4, 7, 10].map((k) => {
-          const [cx, cy] = slotCenter(g, k);
-          return [-1, 1].map((dir) => {
-            const [nx, ny] = slotCenter(g, Math.max(0, Math.min(SLOTS - 1, k + dir * 3)));
-            return <line key={`${k}${dir}`} x1={cx} y1={cy} x2={lerp(cx, nx, 0.9 * transfer)} y2={lerp(cy, ny, 0.9 * transfer)} stroke="#fff1dc" strokeWidth={2} opacity={0.8 * transfer} strokeLinecap="round" />;
-          });
-        })}
     </g>
   );
 
   // bay labels
-  const bayFade = (1 - flowOnly) * (1 - empty * (1 - smooth(pour))) * (1 - chartU);
+  const bayFade = (1 - flowOnly) * (1 - empty * (1 - smooth(pour))) * (1 - chartU) * (1 - v(S.baysOut));
   const vocEmph = v(S.vocEmph);
   const bayLabel = (b: (typeof BAYS)[number], i: number) => {
     const [x, y] = rowLeft(geo, (b.r0 + b.r1) / 2);
@@ -468,11 +553,15 @@ export function Render({ s }: { s: SceneState }) {
     );
   });
   const duel = v(S.duel);
-  const duelX = CL.x + 50 * Math.sin(duel * Math.PI * 5);
+  // the clip travels between the forger and the critic, losing its grain as the forger improves
+  const duelX = lerp(lerp(CL.x, FORGER.x + 76, duel), CRITIC.x - 76, v(S.trip));
+  const smoothen = v(S.smoothen);
 
   // the clip that waits on the left and slips through on "held out"
   const waitIn = v(S.waitIn);
-  const ganX = clock < tGan - (RX - WAIT_X) / 330 ? WAIT_X : RX + (clock - tGan) * 330;
+  const ganX = ganClipX(clock);
+  const ganGone = span(ganX, RX + 80, RX + 200);
+  const ganTag = waitIn > 0 ? clamp((clock - tGan + 0.06) / 0.15) * (1 - ganGone) : 0;
 
   // the grid's readings
   const clear5 = 1 - v(S.clear5);
@@ -482,13 +571,18 @@ export function Render({ s }: { s: SceneState }) {
   const coin = v(S.coin);
   const coinOn = coin > 0 ? 1 - v(S.restore) : 0;
 
-  // stack of audio and the error axis
+  // stack of audio and the error axis (line 6), then the two panels (line 7)
   const axis = v(S.axis) * (1 - v(S.clear7));
   const b1 = v(S.b1);
   const bAll = v(S.bAll);
-  const hoursPulse = v(S.hoursPulse);
-  const fan = smooth(v(S.fan));
+  const slide = smooth(v(S.slide));
+  const panelsOn = v(S.panels) * (1 - v(S.clear7));
   const creep = v(S.creep);
+  // line 9: the stranger's ribbon drifts in from the left, then slides into the one empty slot
+  const [slotX, slotY] = slotCenter(geo, GAP);
+  const slotIn = smooth(v(S.slotIn));
+  const strangerX = lerp(lerp(-160, 230, smooth(v(S.stranger))), RX + slotX, slotIn);
+  const strangerY = lerp(RY + Math.sin(clock * 1.3) * 5, RY + slotY, slotIn);
 
   return (
     <g>
@@ -498,13 +592,32 @@ export function Render({ s }: { s: SceneState }) {
           <Passes passes={PASSES} clock={clock} ringX={RX} phase={phase} />
         </g>
         {waitIn > 0 && ganX < RX + 200 && (
-          <Ribbon x={ganX} y={RY + (ganX === WAIT_X ? Math.sin(clock * 1.5) * 5 : 0)} w={200} kind={3} seed={66} phase={phase} opacity={waitIn * (1 - span(ganX, RX + 80, RX + 200))} />
+          <Ribbon x={ganX} y={RY + LOW + (ganX === WAIT_X ? Math.sin(clock * 1.5) * 5 : 0)} w={200} kind={3} seed={66} phase={phase} opacity={waitIn * (1 - ganGone)} />
         )}
         {v(S.stranger) > 0 && (
-          <Ribbon x={lerp(-160, 165, smooth(v(S.stranger)))} y={RY + Math.sin(clock * 1.3) * 5} w={200} kind={NEW_MAKER} seed={88} phase={phase} grainGlow={0.4} opacity={clamp(v(S.stranger) * 2)} />
+          <Ribbon
+            x={strangerX}
+            y={strangerY}
+            w={lerp(200, 40, slotIn)}
+            h={lerp(62, 12, slotIn)}
+            kind={NEW_MAKER}
+            seed={88}
+            phase={phase}
+            grainGlow={0.4}
+            opacity={clamp(v(S.stranger) * 4)}
+          />
         )}
       </Ring>
       <VerdictTag v={verdict} x={RX} y={verdictY(RY)} />
+      {/* line 3: the held-out GAN clip's tag, up only while that clip is inside the ring */}
+      {ganTag > 0.001 && <MistakeTag x={RX} y={verdictY(RY)} kind="fake called real" opacity={ganTag} />}
+      {/* the same detector in every run of the chapter */}
+      <Label x={60} y={56} size={21} anchor="start" color={DIM} weight={500} opacity={v(S.detTag)}>
+        same detector every run:
+      </Label>
+      <Label x={60} y={80} size={21} anchor="start" color={DIM} weight={500} opacity={v(S.detTag)}>
+        AASIST4 back-end
+      </Label>
 
       {BAYS.map(bayLabel)}
       {/* flow: the only vocoders it trained on */}
@@ -515,8 +628,14 @@ export function Render({ s }: { s: SceneState }) {
             <Label x={RX + x - 22} y={RY + y + 10} size={30} anchor="end" color={FAKE} opacity={v(S.flowLbl) * flowOnly}>
               flow vocoders only
             </Label>
-            <Label x={RX + x - 22} y={RY + y + 42} size={24} anchor="end" color={INK} weight={500} opacity={v(S.rival) * flowOnly}>
-              a rival design
+            <Label x={48} y={108} size={22} anchor="start" color={INK} weight={600} opacity={v(S.vkey) * clamp(flowOnly * 2 - 1)}>
+              4 classes: AR, GAN, diffusion, flow
+            </Label>
+            <Label x={48} y={138} size={22} anchor="start" color={INK} weight={500} opacity={v(S.rival) * flowOnly}>
+              GAN: HiFi-GAN, MelGAN, BigVGAN
+            </Label>
+            <Label x={48} y={166} size={22} anchor="start" color={INK} weight={500} opacity={v(S.rival) * flowOnly}>
+              flow: WaveGlow, another class from GAN
             </Label>
           </>
         );
@@ -573,11 +692,22 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       {ganLbl > 0.3 && (
-        <Ribbon x={duelX} y={CL.y} w={80} h={20} kind={3} seed={67} phase={phase} grain={1 - duel} opacity={clamp((ganLbl - 0.3) * 2) * clear2} />
+        <Ribbon x={duelX} y={CL.y} w={80} h={20} kind={3} seed={67} phase={phase} grain={1 - smoothen} opacity={clamp((ganLbl - 0.3) * 2) * clear2} />
       )}
+      {/* the critic's call on each trip */}
+      <Label x={CRITIC.x} y={CRITIC.y - 46} size={26} color={FAKE} weight={700} opacity={v(S.markFake) * clear2}>
+        fake
+      </Label>
+      <Label x={CRITIC.x} y={CRITIC.y - 46} size={26} color={REAL} weight={700} opacity={v(S.markPass) * clear2}>
+        passes
+      </Label>
 
       {/* lines 3–5: the grid and its readings */}
       <DotGrid x={GX} y={GY} gap={20} r={6.5} shown={v(S.gShown)} red={v(S.gRed)} range={v(S.gRange)} opacity={clear5} />
+      {/* under the grid through lines 3 to 5 */}
+      <Label x={CXR} y={GY + 222} size={22} color={DIM} weight={500} opacity={v(S.balanced) * clear5}>
+        error rate at the balanced cutoff
+      </Label>
       <Reading n="4%" label="seen, at most" up={v(S.up1)} row={0} color={INK} opacity={v(S.nSeen) * (1 - v(S.restore))} />
       <Reading n="38%" label="GAN held out" up={v(S.up2)} row={1} color={BAD} opacity={v(S.nGan) * (1 - v(S.restore))} />
       <Reading n="45%" label="flow → GAN" up={up3} row={0} color={BAD} opacity={v(S.nFlow) * clear5} />
@@ -590,115 +720,210 @@ export function Render({ s }: { s: SceneState }) {
       {coinOn > 0.001 && (
         <g opacity={coinOn}>
           <line x1={GX - 12} y1={GY + 90} x2={lerp(GX - 12, GX + 192, smooth(Math.min(1, coin * 2)))} y2={GY + 90} stroke={INK} strokeWidth={3} strokeDasharray="8 6" />
-          <Label x={GX - 22} y={GY + 99} size={26} anchor="end" color={INK} opacity={clamp(coin * 3)}>
+          <Label x={GX - 17} y={GY + 98} size={26} anchor="end" color={INK} opacity={clamp(coin * 3)}>
             coin flip
+          </Label>
+          <Label x={GX - 17} y={GY + 150} size={20} anchor="end" color={DIM} weight={500} opacity={v(S.chance)}>
+            chance is 50%
           </Label>
         </g>
       )}
 
-      {/* lines 6–7: ten times the audio, and the error rate, to scale */}
-      {axis > 0.001 && (
-        <g opacity={Math.min(1, axis * 2)}>
+      {/* line 6: ten times the audio, and the pooled error rate, to scale; it slides aside in line 7 */}
+      {axis > 0.001 && slide < 1 && (
+        <g opacity={Math.min(1, axis * 2) * (1 - slide)} transform={`translate(${(260 * slide).toFixed(1)},0)`}>
           <line x1={X0} y1={AXIS_Y} x2={lerp(X0, X1, v(S.axis))} y2={AXIS_Y} stroke={RING} strokeOpacity={0.45} strokeWidth={2} />
-          {/* the training audio, a bar along the axis that grows tenfold */}
           {(() => {
             const reach = lerp(10, 100, smooth(bAll));
-            const pulse = hoursPulse > 0 && hoursPulse < 1 ? 0.5 + 0.5 * Math.sin(hoursPulse * Math.PI * 6) : 0;
+            const endPooled = lerp(POOLED[0], POOLED[1], smooth(v(S.drop)));
+            const t = (reach - 10) / 90;
+            const y0 = errY(POOLED[0]);
+            const y1 = lerp(y0, errY(endPooled), t);
             return (
               <g opacity={smooth(b1)}>
-                <rect x={X0 - 6} y={AXIS_Y + 8} width={audX(reach) - X0 + 12} height={12} rx={6} fill={mix('#3b4a5e', '#7a8ca6', pulse)} opacity={0.9} />
+                {/* the training audio, a bar along the axis that grows tenfold */}
+                <rect x={X0 - 6} y={AXIS_Y + 8} width={audX(reach) - X0 + 12} height={12} rx={6} fill="#3b4a5e" opacity={0.9} />
                 <Label x={X0 - 6} y={AXIS_Y + 48} size={22} anchor="start" color={DIM} weight={500}>
                   10% of the audio
                 </Label>
                 <Label x={X1 + 6} y={AXIS_Y + 48} size={22} anchor="end" color={DIM} weight={500} opacity={smooth(span(bAll, 0.7, 1))}>
                   100%
                 </Label>
+                <line x1={X0} y1={y0} x2={audX(reach)} y2={y1} stroke={RING} strokeWidth={4.5} strokeLinecap="round" />
+                <circle cx={X0} cy={y0} r={5.5} fill={RING} />
+                <circle cx={audX(reach)} cy={y1} r={5.5} fill={RING} />
+                <Label x={(X0 + X1) / 2} y={y0 - 22} size={24} color={INK}>
+                  all tests, pooled
+                </Label>
+                <Label x={X0 - 14} y={y0 + 9} size={26} anchor="end" weight={700}>
+                  6.87%
+                </Label>
+                <Label x={X1 + 16} y={errY(endPooled) + 9} size={26} anchor="start" weight={700} opacity={smooth(span(bAll, 0.7, 1)) * smooth(v(S.drop))}>
+                  6.09%
+                </Label>
+                <Label x={X1 + 16} y={errY(POOLED[1]) + 42} size={24} anchor="start" color={INK} opacity={v(S.under)}>
+                  under one point
+                </Label>
+                <Label x={X1} y={errY(POOLED[1]) + 46} size={22} anchor="end" color={DIM} weight={500} opacity={v(S.model)}>
+                  part: how layers are combined,
+                </Label>
+                <Label x={X1} y={errY(POOLED[1]) + 72} size={22} anchor="end" color={DIM} weight={500} opacity={v(S.model)}>
+                  not data
+                </Label>
+                {/* which run this is: not the AASIST4 of the rest of the chapter */}
+                <Label x={(X0 + X1) / 2} y={AXIS_Y + 86} size={22} color={INK} weight={500}>
+                  XLS-R 300M model, not AASIST4 (4.05%)
+                </Label>
               </g>
-            );
-          })()}
-          {(() => {
-            const reach = lerp(10, 100, smooth(bAll));
-            const endPooled = lerp(POOLED[0], POOLED[1], smooth(v(S.drop)));
-            const pooledOn = 1 - fan;
-            const t = (reach - 10) / 90;
-            return (
-              <>
-                {/* the pooled line, which splits into the separate tests */}
-                {TESTS.map((ts, j) => {
-                  const a0 = lerp(POOLED[0], ts.a, fan);
-                  const bEnd = ts.varied ? lerp(ts.a, ts.b, creep) : ts.b;
-                  const a1 = lerp(endPooled, bEnd, fan);
-                  const o = j === 0 ? 1 : fan;
-                  if (o <= 0.001 || b1 <= 0.001) return null;
-                  const color = ts.varied && fan > 0.5 ? FAKE : RING;
-                  const y0 = errY(a0);
-                  const y1 = lerp(errY(a0), errY(a1), t);
-                  return (
-                    <g key={j} opacity={o * smooth(b1)}>
-                      <line x1={X0} y1={y0} x2={audX(reach)} y2={y1} stroke={color} strokeWidth={j === 0 && fan < 0.5 ? 4.5 : ts.varied ? 3 : 2} strokeLinecap="round" strokeOpacity={!ts.varied && fan > 0.5 ? 0.7 : 1} strokeDasharray={!ts.varied && fan > 0.5 ? '10 9' : undefined} />
-                      <circle cx={X0} cy={y0} r={5.5} fill={color} />
-                      <circle cx={audX(reach)} cy={y1} r={5.5} fill={color} />
-                    </g>
-                  );
-                })}
-                <g opacity={pooledOn}>
-                  <Label x={(X0 + X1) / 2} y={errY(POOLED[0]) - 22} size={24} color={INK} opacity={smooth(b1)}>
-                    all tests, pooled
-                  </Label>
-                  <Label x={X0 - 14} y={errY(POOLED[0]) + 9} size={26} anchor="end" weight={700} opacity={smooth(b1)}>
-                    6.87%
-                  </Label>
-                  <Label x={X1 + 16} y={errY(endPooled) + 9} size={26} anchor="start" weight={700} opacity={smooth(span(bAll, 0.7, 1)) * smooth(v(S.drop))}>
-                    6.09%
-                  </Label>
-                  <Label x={X1 + 16} y={errY(POOLED[1]) + 42} size={24} anchor="start" color={INK} opacity={v(S.under)}>
-                    under one point
-                  </Label>
-                  <Label x={X1} y={errY(POOLED[1]) + 46} size={22} anchor="end" color={DIM} weight={500} opacity={v(S.model)}>
-                    part of this is a model change,
-                  </Label>
-                  <Label x={X1} y={errY(POOLED[1]) + 72} size={22} anchor="end" color={DIM} weight={500} opacity={v(S.model)}>
-                    not data
-                  </Label>
-                </g>
-                {/* the tests, named */}
-                <g opacity={fan}>
-                  <Label x={X0} y={72} size={28} anchor="start" weight={700} color={FAKE} opacity={v(S.variedLbl)}>
-                    kept improving
-                  </Label>
-                  <Label x={X0} y={errY(TESTS[0].a) - 14} size={24} anchor="start" color={FAKE}>
-                    ASVspoof 5: 14.0 → 10.7%
-                  </Label>
-                  <Label x={X0} y={errY(TESTS[1].a) - 16} size={24} anchor="start" color={FAKE}>
-                    SONAR: 1.5 → 0.16%
-                  </Label>
-                  <Label x={X1} y={AXIS_Y + 82} size={22} anchor="end" color={INK} weight={500}>
-                    easy sets: solved with 5–10% of the audio
-                  </Label>
-                  <Label x={X1} y={AXIS_Y + 106} size={20} anchor="end" color={DIM} weight={500}>
-                    dashed: a sketch, not data
-                  </Label>
-                </g>
-              </>
             );
           })()}
         </g>
       )}
 
+      {/* line 7: the most varied sets, each on its own scale, from 10% of the audio to all of it (measured) */}
+      {panelsOn > 0.001 && (
+        <g opacity={panelsOn}>
+          <Label x={(PANELS[0].x0 + PANELS[1].x1) / 2} y={84} size={25} color={FAKE} weight={700}>
+            most varied attacks and channel conditions
+          </Label>
+          {PANELS.map((pn) => {
+            const ya = panelY(pn, pn.a);
+            const yb = panelY(pn, pn.b);
+            const xe = lerp(pn.x0, pn.x1, creep);
+            const ye = lerp(ya, yb, creep);
+            return (
+              <g key={pn.title}>
+                <Label x={(pn.x0 + pn.x1) / 2} y={134} size={22} color={INK}>
+                  {pn.title}
+                </Label>
+                {/* the value axis, in per cent error, and the audio axis */}
+                <line x1={pn.x0} y1={PANEL_TOP} x2={pn.x0} y2={PANEL_BOT} stroke={RING} strokeOpacity={0.4} strokeWidth={1.6} />
+                <line x1={pn.x0} y1={PANEL_BOT} x2={pn.x1} y2={PANEL_BOT} stroke={RING} strokeOpacity={0.4} strokeWidth={1.6} />
+                <line x1={pn.x0 - 6} y1={PANEL_TOP} x2={pn.x0} y2={PANEL_TOP} stroke={RING} strokeOpacity={0.5} strokeWidth={1.6} />
+                <Label x={pn.x0 - 10} y={PANEL_TOP + 7} size={20} anchor="end" color={DIM} weight={500}>
+                  {pn.top}
+                </Label>
+                <Label x={pn.x0 - 10} y={PANEL_BOT + 7} size={20} anchor="end" color={DIM} weight={500}>
+                  0
+                </Label>
+                <Label x={pn.x0} y={PANEL_BOT + 28} size={20} anchor="start" color={DIM} weight={500}>
+                  {pn.first ? '10% of the audio' : '10%'}
+                </Label>
+                <Label x={pn.x1} y={PANEL_BOT + 28} size={20} anchor="end" color={DIM} weight={500}>
+                  100%
+                </Label>
+                <line x1={pn.x0} y1={ya} x2={xe} y2={ye} stroke={FAKE} strokeWidth={4} strokeLinecap="round" />
+                <circle cx={pn.x0} cy={ya} r={6} fill={FAKE} />
+                <Label x={pn.x0 + 10} y={ya - 14} size={22} anchor="start" weight={700} color={FAKE}>
+                  {pn.aTxt}
+                </Label>
+                {creep > 0.98 && (
+                  <>
+                    <circle cx={pn.x1} cy={yb} r={6} fill={FAKE} />
+                    <Label x={pn.x1 + 10} y={yb + 8} size={22} anchor="start" weight={700} color={FAKE}>
+                      {pn.bTxt}
+                    </Label>
+                  </>
+                )}
+              </g>
+            );
+          })}
+          <Label x={(PANELS[0].x0 + PANELS[1].x1) / 2} y={PANEL_BOT + 80} size={24} color={INK} weight={500} opacity={v(S.easy)}>
+            5 sets solved early: 0–1.4% at 5% of audio
+          </Label>
+        </g>
+      )}
+
       {/* lines 8–9 */}
-      <Label x={CXR + 20} y={300} size={72} weight={700} color={FAKE} opacity={v(S.cover) * (1 - v(S.coverOut))}>
+      <Label x={CXR + 20} y={184} size={72} weight={700} color={FAKE} opacity={v(S.cover) * (1 - v(S.coverOut))}>
         coverage
       </Label>
+      <Label x={CXR + 20} y={228} size={24} color={DIM} weight={500} opacity={v(S.clues) * (1 - v(S.coverOut))}>
+        clues = marks that carry over
+      </Label>
+      {/* line 8: trained on GAN vocoders, tested on flow, diffusion and AR: three arrows, three lifted swatches */}
+      {v(S.lift) > 0.001 &&
+        (() => {
+          const lift = v(S.lift);
+          const lu = smooth(lift);
+          const out = 1 - v(S.transferOut);
+          if (out <= 0.001) return null;
+          return (
+            <g opacity={out}>
+              {/* the header in two lines, so it stays clear of the ring's edge */}
+              <Label x={TRANSFER[1].x} y={ROW_SW_Y - 106} size={24} color={INK} weight={600} opacity={clamp(lift * 2)}>
+                trained on GAN vocoders,
+              </Label>
+              <Label x={TRANSFER[1].x} y={ROW_SW_Y - 80} size={24} color={INK} weight={600} opacity={clamp(lift * 2)}>
+                tested on:
+              </Label>
+              {TRANSFER.map((t, j) => {
+                const [fx, fy] = slotCenter(geo, ARROW_TO[j]);
+                const x = lerp(RX + fx, t.x, lu);
+                const y = lerp(RY + fy, ROW_SW_Y, lu);
+                // the arrow: from a GAN swatch in the wall, along its own level over the nearer swatches, then into the
+                // left side of its own swatch
+                const [ax0, ay0] = slotCenter(geo, ARROW_FROM[j]);
+                const ax = RX + ax0;
+                const ay = RY + ay0;
+                const ex = t.x - 28;
+                const ey = ROW_SW_Y;
+                let d: string;
+                let ang = 0;
+                if (j === 0) {
+                  const cx = (ax + ex) / 2;
+                  const cy = Math.min(ay, ey) - 24;
+                  d = `M${ax},${ay}Q${cx},${cy} ${ex},${ey}`;
+                  ang = Math.atan2(ey - cy, ex - cx);
+                } else {
+                  const r = RAIL[j];
+                  const gx = ex - 22;
+                  d = `M${ax},${ay}Q${ax + 110},${r} ${ax + 230},${r}L${gx - 18},${r}Q${gx},${r} ${gx},${(r + ey) / 2}Q${gx},${ey} ${ex},${ey}`;
+                }
+                const u = smooth(stag(transfer, j, 3, 1.2));
+                const h = 12;
+                return (
+                  <g key={t.name}>
+                    <Swatch id={ID} x={x} y={y} size={lerp(26, 46, lu)} maker={t.maker} lit={0.4 + 0.5 * u} opacity={clamp(lift * 3)} />
+                    {u > 0.001 && (
+                      <g stroke={t.color} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={d} strokeOpacity={0.95} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - u} />
+                        {u > 0.97 && (
+                          <path d={`M${ex - h * Math.cos(ang - 0.5)},${ey - h * Math.sin(ang - 0.5)}L${ex},${ey}L${ex - h * Math.cos(ang + 0.5)},${ey - h * Math.sin(ang + 0.5)}`} />
+                        )}
+                      </g>
+                    )}
+                    <Label x={t.x} y={ROW_SW_Y + 54} size={22} color={t.color} weight={700} opacity={clamp((u - 0.7) * 4)}>
+                      {t.name}
+                    </Label>
+                    <Label x={t.x} y={ROW_SW_Y + 80} size={22} color={t.color} weight={700} opacity={clamp((u - 0.7) * 4)}>
+                      {t.value}
+                    </Label>
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })()}
       <Label x={CXR + 20} y={190} size={40} weight={600} opacity={v(S.worth)}>
         worth testing
       </Label>
-      {lastGap > 0.001 &&
+      {v(S.neverLbl) > 0.001 &&
         (() => {
           const [gx, gy] = slotCenter(geo, GAP);
+          const [lx, ly] = rowLeft(geo, 7.5);
+          // the leader comes in from the left, over the band's edge, not across the ring's opening
           return (
-            <g opacity={smooth(lastGap)}>
-              <line x1={878} y1={RY + 52} x2={RX + gx + 16} y2={RY + gy} stroke={INK} strokeOpacity={0.55} strokeWidth={1.6} strokeDasharray="4 4" />
-              <Label x={888} y={RY + 60} size={28} anchor="start" color={INK}>
+            <g opacity={v(S.neverLbl)}>
+              <path
+                d={`M${NEVER.x + 8},${NEVER.y - 30}L${RX + lx - 6},${RY + ly}L${RX + gx - 18},${RY + gy}`}
+                fill="none"
+                stroke={INK}
+                strokeOpacity={0.6}
+                strokeWidth={1.6}
+                strokeDasharray="4 4"
+              />
+              <Label x={NEVER.x} y={NEVER.y} size={28} color={INK}>
                 a maker it never met
               </Label>
             </g>

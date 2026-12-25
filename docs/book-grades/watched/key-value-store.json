@@ -2,554 +2,586 @@
  "slug": "key-value-store",
  "title": "The Key-Value Store",
  "gradedAt": "2026-12-25",
- "fingerprint": "2094388083ea95bd",
- "watchedAt": "2026-12-25T05:47:49.537Z",
+ "fingerprint": "9b595e87a391d8bc",
+ "watchedAt": "2026-12-25T07:29:59.943Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
  "scores": {
   "accuracy": 5.5,
-  "depth": 6.5,
-  "clarity": 7,
+  "depth": 6,
+  "clarity": 7.5,
   "story": 8,
-  "visual": 6.5,
+  "visual": 7,
   "sync": 7,
-  "sound": 7.5,
+  "sound": 7,
   "curiosity": 7
  },
  "mean": 6.88,
  "pass": false,
  "notes": {
-  "accuracy": "Ch5 at 0:20 to 0:41 teaches that one dead node out of three makes a W=2 write fail. B and D are still alive, so the strict quorum succeeds, and D's ack is never drawn (acks stay at 1/2 until E answers at 1:00). Ch4 at 0:54 calls W+R>N 'the entire guarantee', and ch5 at 1:33 calls it 'the overlap guarantee' while ch5 itself bends it with sloppy quorums. The ring, the quorum arithmetic, the 9-nines sum and the Dynamo terms (sloppy quorum, hinted handoff) are correct, but every quoted source is untraced.",
-  "depth": "The book covers the ring, replication, quorum overlap, sloppy quorums, hinted handoff and a CAP framing, which is a real mechanism-level path. It omits virtual nodes (the ch2 ring visibly has uneven arcs at 0:36), conflict handling for concurrent writes (ch4 at 0:34), and anti-entropy. The CAP segment at ch4 1:41 has no partition on screen, so the trade-off is asserted, not shown.",
-  "clarity": "Terms are mostly defined before use and the narration is speakable: 'hash table', 'replica', and W and R are all explained before they're used, and the 2^32 line is written for the ear. Weak spots: 'the primer' is referred to in ch3 0:07, ch4 1:10 and ch5 0:30 and never introduced; the formula's 'A' collides with ring node A (ch3 0:47); node E appears in ch3 with no explanation until ch5; 'C-A-P' is used in ch4 1:41 before it is defined.",
-  "story": "A strong arc. 'Next in line' (ch2 1:07) pays off as the preference list in ch3. 'Who is right?' (ch3 1:16) is the question quorums answer in ch4. 'Eventual' (ch4 1:29) returns as 'eventual consistency' in ch5 1:17. The closing line 'partition, replicate, tune, survive' lands. Deducted slightly because the D 'v1 ?' card at ch3 1:16 contradicts the fan-out narrated at ch3 0:26, and nothing explains it until ch4.",
-  "visual": "Ch2 is the strongest picture: keys on a line bend into the ring, and arcs coloured by owner make ownership and the 'walk clockwise' rule visible. Ch1's bucket table and rising request counter work. Ch4 drops the ring for a list of replica bars with v1/v2 pills, and ch5's 'fail the write / sloppy quorum' cards and closing recap are boxes whose words repeat the narration. Several labels are 14 to 17 px: 'coordinator W = 2', 'acks 1/2', and the 'tune the dials' subtitle at 2:00.",
-  "sync": "Picture within 70 ms of the sound. Most labels land on their words: 'user:42 home: B' at ch2 1:02, 'v2 > v1' at ch4 0:40, the ring morph at ch2 0:28. Late or unclear: 'hinted handoff' is named only at ch5 1:35 though said at 1:17; the 'node C dies' X lands about 2 s after its word; and ch5 holds two static cards for about 16 s at 0:22 to 0:41 while Dynamo is explained. D's copy and acknowledgement are never drawn in ch5, so 'every replica agrees again' at 1:17 is asserted, not shown.",
-  "sound": "Pace is 159, 168, 177, 166 and 157 wpm: four chapters are in range and ch3 at 177 is over. Loudness is -22 to -23 LUFS with peaks under -3.4 dB, and the longest pause is 1.92 s. The script is written for the ear ('zero to two to the thirty-second power', 'W plus R, greater than N', 'user forty-two'). The six 'write' to 'right' hearings in ch3-5 look like speech-to-text homophone errors, not voice faults; the real slips are ch3's added 'base in' and ch4's dropped 'of one'.",
-  "curiosity": "Ends on a clear model (a ring, two dials, one overlap rule) and a challenge, 'now go design a key-value store'. It points at hash_map.py and the primer, but gives no open question to take away. The stale-D card and the unexplained 'why skip D' are the sharpest hooks, and neither is followed up."
+  "accuracy": "Ch2 0:08 and 0:14 say redoing the mod arithmetic from 3 to 4 nodes moves '8 of 12' keys. For keys 0 to 11, only 0, 1 and 2 keep their node, so 9 of 12 move, which is three quarters in general. Ch2 0:49 '6 of 40 moved' is one draw presented as the rule; a fourth node on a three-node ring takes about a quarter of the keys (about 10 of 40). Ch3 0:45 to 0:56 'nine nines' and 'a rounding error' assume independent failures, which is never stated. Ch4 0:54 'That's the entire guarantee' overclaims W+R>N, and ch5 bends it. Ch4 0:34 'version numbers break the tie' holds only for a single writer. The book has no sources file, so the README quotes on stage (ch3 0:08, 0:47; ch4 1:11, 1:37, 1:43) and the primer and Dynamo references cannot be checked. Correct: three nines is about 8.8 hours of downtime a year, 2^32 positions, constant-time hash lookup, and only the arc moves on a ring.",
+  "depth": "The trade-offs are real: the sloppy-quorum bargain in ch5 (0:23–0:43) and the W/R dials, which trade latency against staleness. It stops before the expert questions. There are no virtual nodes (ch2 gives each node a single arc). Concurrent versions are handled only by 'version numbers break the tie' (ch4, 0:34). No read repair or anti-entropy explains the 'eventual' claim (ch4, 1:29).",
+  "clarity": "Mostly speakable, with terms defined in use: preference list (ch3 0:37), coordinator, stale, hint. Lapses: ch2 0:18 'zero to two to the thirty-second power' is hard for the ear. Ch2 names nodes 1 to 4 in the mod example and A to D on the ring. E appears in ch3 without being named, and C-A-P is used in ch4 and ch5 without being explained. Ch4 0:16 says the new value 'goes out to all three replicas', but no send is drawn to D before D 'never got the update'.",
+  "story": "Strong arc: partition, replicate, tune, survive. One key (user:42) runs throughout. The callbacks work: 'Hold that thought' (ch2, 1:07) pays off in ch3, and 'the interviewer will ask it' (ch5, 0:00) pays off the whole series. The closing line 'now go design a key-value store' lands. It loses only a little for the ch3 closing card, which contradicts the chapter's three-copies story.",
+  "visual": "Strong frames: the ring and its arcs (ch2 0:36 to 0:58), the replica arcs with the preference list (ch3 0:26 to 0:45), the write and read sets with C in both (ch4 0:47), and the copy walking past D to E with the 'hint: for C' note (ch5 0:42 to 0:57). Weak: three unlabeled dots orbit a circle for about 8 seconds (ch1 1:19 to 1:29); 'single point of failure' is shown only by a red outline (ch1 1:00); the CAP section never draws a partition (ch4 1:41); the dials and set outlines are too small or faint to read; the ch5 recap text is 14 to 15px.",
+  "sync": "Most motion lands on its words: the ring arcs for 'walks clockwise' (ch2 0:58 to 1:07), the replica arcs as 'C and D' is said (ch3 0:30 to 0:37), and 'zero copies' with B's cross at ch3 0:18. Off: the R dial turns to one at ch4 1:03, seven seconds before 'reads relax to R of one' at 1:10, and ch2 is nearly blank from 0:20 to 0:30. Long stills: ch4 27.5s for 8s, 72.5s for 8.5s, 105s for 8s; ch5 24.5s for 8.5s.",
+  "sound": "A clean recording: about -22 to -24 LUFS, no music, pauses at most 1.9 s, and almost every word heard as written. It is held back by pace. Typical lines run 171–179 wpm in ch2, ch3 and ch5, above the 110–170 band, and the fastest line is 214 wpm (ch5, 0:00). There are two slips: an extra 'base in' (ch3, 0:37) and 'of one' lost (ch4, 1:10).",
+  "curiosity": "'Who is right?' (ch3, 1:19) and 'Hold that thought' (ch2, 1:07) leave real questions, and the hinted-handoff story gives a model worth keeping. It is held back because the answer to 'who is right' is only 'version numbers' (ch4, 0:34), and no code is shown beyond the opening hash table, so there is little pull to go and read the code."
  },
  "issues": [
-  {
-   "chapter": 5,
-   "at": "0:41",
-   "severity": "critical",
-   "problem": "Says the dying copy walks 'past the dead machine, to the next healthy node on the ring: node E'. D is alive and sits between C and E on the drawn ring, so the next healthy node is D. The true rule is that D already holds a copy, so the walk skips to the next healthy node outside the preference list (E). The picture contradicts the narration as written.",
-   "fix": "Narrate the skip: 'it walks past C, past D, which already holds a copy, to the next healthy node outside the list: E.' Draw D lit as already holding the copy.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "0:20",
-   "severity": "critical",
-   "problem": "The scenario teaches that one dead node out of three makes a W=2 write fail. B and D are still alive, so a strict quorum succeeds. The stage never draws D's ack; 'acks 1/2' stays until E answers at 1:00. A viewer learns a false reason for sloppy quorums.",
-   "fix": "Take out two of the three preference-list nodes (C and D) so B alone cannot reach W=2, then show hints for both going to E. Or keep one failure, draw D's ack, and explain why the strict quorum still holds.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "1:33",
-   "severity": "critical",
-   "problem": "The recap calls W+R>N 'the overlap guarantee', and ch4 0:54 called it 'the entire guarantee'. Ch5 0:30-0:41 bends the quorum: the write sits on B and E, outside the C/D read set, so a read that lands on C and D misses it until the hint is delivered at 1:08. The book never says the overlap fails during the failure it just showed.",
-   "fix": "In ch4, say the overlap holds for strict quorums with no failures. In ch5, say a sloppy quorum gives up that overlap until the hint is handed off, and change the recap card to 'overlap, when quorums are strict'.",
-   "grader": 3
-  },
   {
    "chapter": 1,
    "at": "0:08",
    "severity": "major",
-   "problem": "'The primer', 'the solutions folder' and the README cards are cited across the book (ch1 0:08, ch3 0:08 and 0:47, ch4 1:10, ch5 0:30) and never identified. The book has no sources file, so a viewer cannot check any claim, and the quotes cannot be traced.",
-   "fix": "Name each source on first use (for example, 'Dynamo, DeCandia et al., 2007') and add a sources file so every number and quote can be checked.",
+   "problem": "The book relies on 'the primer', 'the solutions folder' and README cards (ch3 0:07–0:16, ch4 1:11–1:53), but ships no sources file. None of these claims can be traced, and a viewer does not have the documents.",
+   "fix": "Add a sources file with the quoted lines, or name each source in full on first mention (for example, the Dynamo paper).",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The memory bar rises together with the requests-per-second counter (133 to 47,773), so the picture implies that traffic fills memory. Memory is bounded by the data kept, not by the request rate, and the narration's 'thousands' understates the counter.",
+   "fix": "Drive the memory bar from the number of keys, show request rate as a separate meter, and say 'keys' when memory fills.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:14",
-   "severity": "major",
-   "problem": "States that redoing the arithmetic from 3 to 4 nodes moves '8 of 12 keys'. For keys 0 to 11, x mod 3 and x mod 4 differ for 9 of 12 (only 0, 1 and 2 stay), so the figure is wrong, and the stage's red count of 8 matches the wrong figure.",
-   "fix": "Say that about three in four keys move (9 of 12 for keys 0 to 11), and make the stage show 9 of 12 with the same key set.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "major",
-   "problem": "Calls the failure chance 'a rounding error' after computing 1-(1-0.999)^3 = 99.9999999%. That formula assumes independent failures. Copies on different machines in the same rack or zone are not independent, and the narration never says so.",
-   "fix": "Add the assumption: 'a rounding error, if the three copies fail independently. Copies on one rack or one power feed do not.'",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
    "at": "0:08",
    "severity": "major",
-   "problem": "The book says it has no sources file and every chapter says 'Sources: none', yet the stage shows README quotes (ch3 0:08, ch4 1:11, 1:37, 1:43) and the narration leans on 'the primer' and 'Dynamo'. None of these can be traced to a document in the book, so the concrete claims are unsourced.",
-   "fix": "Ship the sources file with the quoted lines and the primer and Dynamo references, or remove the README cards and cite the paper in the narration.",
+   "problem": "The narration says redoing the mod arithmetic from 3 to 4 nodes 'moves 8 of 12 keys', and the stage repeats it at 0:14. For keys 0 to 11 only 0, 1 and 2 keep their node, so 9 of 12 move; in general mod-N moves three quarters of keys. A viewer learns a false rate.",
+   "fix": "Say 9 of 12 (three quarters), and show which keys stay put so the count can be checked.",
    "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "1:16",
+   "chapter": 2,
+   "at": "0:49",
    "severity": "major",
-   "problem": "The closing card shows D holding 'v1 ?' after the chapter narrated the write reaching C and D. The viewer is given no reason for D to be stale, which reads as a contradiction.",
-   "fix": "Show the write to D failing or arriving late before the card, or tell the viewer that D missed the write, which ch4 then explains.",
+   "problem": "'6 of 40 keys moved, and the other 34 never noticed' is one draw presented as the rule. A fourth node on a three-node ring takes about a quarter of the keys, about 10 of 40, and virtual nodes are not mentioned.",
+   "fix": "Use the expected figure (about 10 of 40), or label 6 as this draw, and mention virtual nodes that even out the arcs.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "major",
+   "problem": "The arc D claims is drawn in the same green as C, so the keys that move to D look like C's. The 'only the keys inside that arc move' point loses its colour coding.",
+   "fix": "Give D its own colour, colour the moved arc in D's colour, and label it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "The final card shows D as 'v1 ?' after the chapter wrote to C and D (0:26 to 0:37) and never says D missed the write. The picture contradicts the chapter's own events.",
+   "fix": "Draw the copy to D being dropped during the write, or show a disagreement with a different cause, and narrate it.",
    "grader": 1
   },
   {
    "chapter": 3,
    "at": "0:45",
    "severity": "major",
-   "problem": "Nine nines assumes each copy fails independently and that one reachable copy is enough. Writes need W of them, and copies on the same rack, zone or deploy fail together. The caveat 'as long as the copies live on different machines' misses this.",
-   "fix": "State the assumptions (independent failures, one reachable copy) and name shared racks, zones and bad deploys as what breaks them.",
+   "problem": "'Three nines in parallel... nine nines... failure drops to a rounding error' assumes failures are independent, and this is never said. Correlated failures, such as one rack, zone or bad deploy, are how copies usually die together.",
+   "fix": "Say 'if failures are independent' in narration and on screen, and name one correlated failure.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The book has no sources file, and every chapter says 'none'. The README quotes on stage (ch3 0:08 to 0:16 and 0:47; ch4 1:11, 1:37 and 1:43), the 'primer' references and the Dynamo references cannot be checked here. Under the rubric, any claim without a source costs accuracy.",
+   "fix": "Add a sources file with the exact quoted lines and where they come from, and run the same word-match check on it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "'Nine nines… failure drops to a rounding error' rests on A = 1 − (1 − 0.999)³ = 99.9999999%, which assumes the three failures are independent. The card shows the figure as fact. Correlated failures (same rack or zone, a bad deploy, a partition) dominate in practice.",
+   "fix": "Put 'if the three failures are independent' on the card and in the narration, and say that correlated failure is the real limit.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "1:19",
    "severity": "major",
-   "problem": "Ch3 says the write was handed to C and D (0:26 to 0:37), then shows D holding v1 with a question mark and never explains it. The v1/v2 labels first appear in this beat.",
-   "fix": "Show D's copy failing or arriving late during the write, or introduce the version labels earlier and frame the disagreement as a deliberate scenario.",
+   "problem": "The closing card shows B and C as v2 and D as 'v1 ?', yet the chapter has just given all three copies the write. v1 and v2 are never introduced, and nothing shows why D missed it.",
+   "fix": "Introduce v1 and v2 when they first appear, and show the cause (a missed copy) before the card.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:08",
    "severity": "major",
-   "problem": "On-screen citations ('README · Availability patterns', 'the formula is in the primer', and later 'Dynamo, the paper the primer points to') name documents the book does not ship. Nothing is traced, so the quotes and numbers cannot be checked.",
-   "fix": "Ship a sources file with the exact quoted passages, or cite the Dynamo paper inline with its title and section.",
-   "grader": 2
+   "problem": "The on-stage README quotes (availability patterns, availability in parallel, strong and eventual consistency, CAP) are the only citations, but the book has no sources file, so neither the quotes nor the formulas can be checked against the primer.",
+   "fix": "Add a sources file with the exact quoted lines and their locations, matched by program as in the other books.",
+   "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:47",
+   "at": "0:54",
    "severity": "major",
-   "problem": "Nine nines comes from 1 − (1 − 0.999)³, which assumes the three failures are independent. The only caveat is 'as long as the copies live on different machines', which does not cover shared rack, power or a bad deploy. The narration says failure drops to 'a rounding error', overstating what three copies buy in practice.",
-   "fix": "Put 'if failures are independent' on the card and add one line that correlated failures cap the real figure, or cut the nine-nines line.",
+   "problem": "'Nine nines' is presented as what three copies give a key. The formula 1-(1-0.999)^3 is the chance that at least one of three replicas is up, which fits a read that accepts any one replica, and it assumes independent failures. A write that needs W=3 is up only when all three are up: 0.999^3, about 99.7%, or roughly 26 hours of downtime a year. Shared racks, zones and bad deploys break the independence the formula needs.",
+   "fix": "State what the formula measures (reads with R=1, independent failures), show the W=3 write case at about 99.7%, and say that correlated failures dominate in practice.",
    "grader": 3
   },
   {
    "chapter": 4,
    "at": "0:54",
    "severity": "major",
-   "problem": "Calls W+R>N 'the entire guarantee'. The overlap holds only for a fixed strict quorum; ch5 bends it with a sloppy quorum (0:20 to 0:41), and the ch5 recap (1:33) labels W+R>N 'the overlap guarantee' with no caveat. A viewer leaves thinking the overlap is always guaranteed.",
-   "fix": "In ch4, say the overlap holds for a strict quorum with no failures. In ch5, state that a sloppy quorum gives up that overlap, and change the recap label to 'overlap, when strict'.",
+   "problem": "'That's the entire guarantee... W plus R, greater than N' overclaims. Overlap protects a read of a successful write only when quorums are strict and writes do not run concurrently. Ch5 then says sloppy quorums bend the quorum, and ch4 never mentions the condition.",
+   "fix": "Present W+R>N as the overlap condition under strict quorums, name the assumption here, and point forward to the sloppy quorum in ch5.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "0:34",
    "severity": "major",
-   "problem": "Says 'version numbers break the tie'. A single version counter settles a read only when writes come from one writer. Concurrent writes need vector clocks or sibling versions, so the claim is an oversimplification a practitioner would reject.",
-   "fix": "Say 'the higher version wins here, because one writer made v2 after v1', and add one line that concurrent writes need more (vector clocks).",
+   "problem": "'Version numbers break the tie' works when one writer made both versions. Concurrent writes need vector clocks or client-side reconciliation, which the Dynamo design uses, and the book does not mention them.",
+   "fix": "Say the higher version wins for a single writer, and add one sentence on the concurrent case.",
    "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:54",
-   "severity": "major",
-   "problem": "'That's the entire guarantee' overstates W+R>N. It guarantees overlap only under strict quorums with no failures. Ch5 at 1:33 recasts the same rule as 'the overlap guarantee' and then bends it with sloppy quorums, which the book never reconciles.",
-   "fix": "Say W+R>N gives overlap under strict quorums without failures. Add a beat in ch5 that sloppy quorums can read stale until hints are delivered.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:34",
-   "severity": "major",
-   "problem": "'Version numbers break the tie' implies a single total order. Leaderless stores see concurrent writes that neither version dominates, which is why Dynamo uses vector clocks and can keep siblings. The book never mentions conflicts.",
-   "fix": "Add a beat with two coordinators writing concurrently, then name the cost (siblings or last-write-wins) and how the store resolves it.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:24",
-   "severity": "major",
-   "problem": "Narration says the write 'goes out to all three replicas' (0:16), then says D 'never got the update' (0:24). The stage shows D stuck at v1 with no delay drawn. The real cause is a slow or unawaited ack, not a skipped send.",
-   "fix": "Say D received the write late or that its ack was not waited for, and draw D's copy in flight arriving after the count is met.",
-   "grader": 2
   },
   {
    "chapter": 4,
    "at": "1:41",
    "severity": "major",
-   "problem": "The CAP segment shows dials and latency bars, never a partition. 'The dials let you choose your loss' blurs the normal-case latency-versus-staleness trade-off with CAP's choice during a partition. The chapter's most-cited idea has no picture.",
-   "fix": "Draw the ring split in two during a partition and show which side answers under strict and sloppy quorums. Say that CAP applies only during partitions.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:10",
-   "severity": "major",
-   "problem": "The recording loses 'of one' from 'reads relax to R of one', a key sentence. The slip list reads the word as empty.",
-   "fix": "Re-render line 8 and check that take. If the TTS dropped the words, regenerate the line.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "1:03",
-   "severity": "major",
-   "problem": "W is set to three and the write is said to reach every replica, but D still shows v1 tagged 'stale — allowed' from 1:03 through the end of the W=3 section (1:21 and beyond). The narration at 1:10 says a read with R of one returns a fresh value from any single replica, and the picture shows the R=1 read set (D) still holding the old value.",
-   "fix": "Send the W=3 write to D and show D turn v2 before the 1:10 line; drop the 'stale — allowed' tag in that section.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "1:43",
-   "severity": "major",
-   "problem": "CAP is presented as the choice the dials make ('the dials let you choose your loss'). CAP is about behaviour during a partition. W and R also trade latency for staleness when nothing is broken, and the book's own availability-first design (ch5, sloppy quorum) is never tied back to the dials.",
-   "fix": "Show a partition: a strict quorum refuses the read or write, a sloppy quorum answers. Then say the dials set how strict the quorum is.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "1:17",
-   "severity": "major",
-   "problem": "Says 'every replica of our key agrees again', but the only acknowledgements shown are from B and E (count 1/2 from 0:11 until E's ack at 1:02). D's copy and ack are never drawn, so the claim that all replicas agree is asserted, not shown.",
-   "fix": "Draw D receiving and acknowledging v2 during the write, or say on screen why D's ack is missing and that it catches up later.",
+   "problem": "The dial demo is tied to CAP, but CAP is about behaviour during a partition. No partition appears on screen, and the W/R trade-off also applies in healthy operation. 'Reads will eventually see it' (1:29 to 1:37) has no repair mechanism shown.",
+   "fix": "Cut a link on screen during the CAP line, or drop the CAP label from this demo, and name the repair path (read repair or hinted handoff) behind 'eventually'.",
    "grader": 1
   },
   {
-   "chapter": 5,
+   "chapter": 4,
    "at": "0:16",
    "severity": "major",
-   "problem": "The copy aimed at C stops at the centre of the ring at 0:16 and hangs there until 0:43 instead of hitting C and timing out. The coordinator sits at 'acks 1/2' from 0:11 to 1:03, and the stage is still for 0:22-0:41 while the narration argues the choice; the strict-versus-sloppy comparison is just two cards lighting up.",
-   "fix": "Show the copy hitting C's ✕ and a timeout, play the two branches as motion (error returned versus hint sent to E), and shorten the wait.",
+   "problem": "The narration says the write 'goes out to all three replicas' and then that D 'never got the update'. The stage keeps D on v1 for the whole write with no write in flight, so a viewer learns that D was never sent the write, which contradicts the line before.",
+   "fix": "Say 'the write goes to all three, but the coordinator waits for only two. D's copy is still on its way; nobody waited for it.' Animate D's v2 arriving late.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "'That's the entire guarantee' presents W+R>N as sufficient for 'after a write, reads will see it'. Overlap is necessary but not sufficient: concurrent writes, a write that fails partway, and the sloppy quorums of ch5 all break it.",
+   "fix": "Say that W+R>N makes every read set overlap every write set, which is the condition for a read to see the latest write, provided no write fails partway and no two writes race. Name the cases that real systems add versioning and repair for.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "'That's the entire guarantee' overstates W+R>N. It guarantees that the write and read sets overlap. A fresh read also needs a successful write and version comparison, and the overlap does not hold under sloppy quorums, which ch5 introduces, or with concurrent writers.",
+   "fix": "Say 'it guarantees overlap; versions do the rest', and note that sloppy quorums give up the overlap.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Typical narration runs 171–179 wpm in ch2, ch3 and ch5, above the 110–170 band. The fastest line, line 0, runs at 214 wpm.",
+   "fix": "Trim the script, or add pauses, to bring typical lines to about 150–165 wpm.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "Hinted handoff is named as the courier that makes replicas agree. It only repairs writes that a down node missed. The stale replica D from ch4 was never down, and the book never heals it, so the claim overgeneralises.",
+   "fix": "Narrate hinted handoff as the repair for a node that was down, and name read repair or anti-entropy for skipped replicas, or show D catching up.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "Agreement is shown as three dots near B, C and D with no version labels, while ch3 and ch4 showed v1 and v2 on each replica. The viewer cannot see that the values now match, which is the payoff of the chapter.",
+   "fix": "Show the write's version on B, C and D turning to the same state, as ch4 does with its pills.",
    "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:44",
+   "at": "1:19",
    "severity": "minor",
-   "problem": "The narration says 'thousands of requests a second', while the counter on the stage climbs to 47,773.",
-   "fix": "Say 'tens of thousands', or let the counter stop near the spoken figure.",
+   "problem": "Three unlabeled dots orbit a dashed circle for about 8 seconds. Nothing says what they are, so the frame does not carry the idea.",
+   "fix": "Label them as the replicas or cut the orbit.",
    "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:20",
+   "at": "1:00",
    "severity": "minor",
-   "problem": "The stage computes hash % 8 and places user:42 in bucket six. Python's str hash is salted per process, so the real solutions class would not reliably put this key in bucket six.",
-   "fix": "Say bucket six is illustrative, or use a fixed hash function in the example.",
-   "grader": 2
+   "problem": "'Single point of failure... the day it dies' is shown only by a red outline. Nothing fails on screen.",
+   "fix": "Make the box go dark and its keys unreachable at about 1:06.",
+   "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:44",
+   "at": "0:35",
    "severity": "minor",
-   "problem": "The narration says 'millions of keys', but the stage shows about 25 dots. The counter reaches 47,773 requests a second, more than 'thousands' implies.",
-   "fix": "Show scale as a count, or change the words to 'tens of thousands'.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "Bucket indices ([0] to [7], 16 px), the hash_map.py tag (15 px) and user:42 labels (14 to 16 px) are small for a stage meant for playback.",
-   "fix": "Raise labels to at least 18 px.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "The narration says 'millions of keys, thousands of requests a second', but the counter reads 47,773 requests/second and no key count appears anywhere. The spoken number understates what is on screen.",
-   "fix": "Say 'tens of thousands' or show the key count.",
-   "grader": 3
+   "problem": "Bucket labels are 16px, and 'O(1)' stays on screen through 1:11 after the lookup has ended.",
+   "fix": "Set bucket labels to 18px or more, and fade O(1) out at about 0:50.",
+   "grader": 1
   },
   {
    "chapter": 1,
    "at": "0:22",
    "severity": "minor",
-   "problem": "'hash % 8 → [6]' and 'user forty-two lands in bucket six' read as fixed facts, but the code on screen is hash(key) % self.size, and Python randomises string hashes per process, so bucket six is not stable across runs.",
-   "fix": "Say the bucket is for this run, or use a stable hash in the code shown.",
+   "problem": "'hash % 8 → [6]' is labelled as the result for user:42 about 5 s before 'bucket six' is spoken. Python's string hash changes between runs, so the code shown would not produce [6].",
+   "fix": "Use a fixed hash function, say 'for example', or time the label to the word.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The narrator says 'thousands of requests a second' while the on-stage counter climbs to 47,773 requests per second.",
+   "fix": "Say 'tens of thousands', or stop the counter in the thousands.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'User forty-two lands in bucket six' presents a fixed result. Python salts string hashes per process, so the bucket the shown code would return is not 6.",
+   "fix": "Say 'in this example', or use an integer key or a fixed hash so the bucket is reproducible.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "From 1:12 to 1:29 the chapter holds two cards and an unlabelled three-dot ring for about 12 seconds. It reads like a loading spinner and never shows 'the split' it describes.",
+   "fix": "Show the ring cut into labelled arcs or a single partition, or shorten the hold to a few seconds.",
    "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:49",
+   "at": "0:01",
    "severity": "minor",
-   "problem": "'6 of 40 moved' is presented as the cost of growth. A new node on a ring of three takes about a quarter of the keys on average, roughly 10 of 40, so 6 is low. The claim is a sample, presented as if typical.",
-   "fix": "Say 'about a quarter of keys move' or label the count as one run of this key set.",
+   "problem": "The mod example names nodes 1 to 4 and the ring names A to D. E appears in ch3 without a name in the narration.",
+   "fix": "Use one naming scheme in both, and introduce E when it first appears.",
    "grader": 1
   },
   {
    "chapter": 2,
-   "at": "0:36",
+   "at": "0:20",
    "severity": "minor",
-   "problem": "Shows uneven arcs on a ring of three or four nodes and never mentions virtual nodes, the standard fix for uneven load. An expert would see the omission as a depth gap.",
-   "fix": "Add one line: 'real systems give each node many points on the ring, so arcs even out.'",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:41",
-   "severity": "minor",
-   "problem": "C and D are drawn in nearly the same green, so the arc each one owns is hard to tell apart when D joins.",
-   "fix": "Give D a distinct hue or outline it when it joins.",
+   "problem": "About 10 seconds of near-empty stage while 'one fixed space' is narrated.",
+   "fix": "Let keys land on the line during 0:20 to 0:30.",
    "grader": 1
   },
   {
    "chapter": 2,
    "at": "0:50",
    "severity": "minor",
-   "problem": "'6 of 40' (ring) and '8 of 12' (mod N) sit side by side with different sample sizes. The expected share is about 3/4 of keys for mod N going from 3 to 4, and about 1/4 for the ring. The 8-of-12 figure is one draw.",
-   "fix": "Use the same key count for both and state the expected fractions.",
+   "problem": "'6 of 40' and '8 of 12' compare different samples and are single examples, not averages. For 3→4 nodes, about three in four keys move under mod N and about one in four under the ring.",
+   "fix": "Show both on the same 40 keys and say 'about' or 'on average'.",
    "grader": 2
   },
   {
    "chapter": 2,
-   "at": "0:36",
+   "at": "0:20",
    "severity": "minor",
-   "problem": "Each node is placed at one point, so the arcs are visibly uneven (B's arc and A's arc differ), and the book never mentions virtual nodes or load skew.",
-   "fix": "Add one sentence or beat: several points per node even out the arcs.",
+   "problem": "From 20.5 to 30.5 s, about 10 s of narration plays over a single line, a few dots and small labels.",
+   "fix": "Build the ring during the narration, or show a key landing on it.",
    "grader": 2
   },
   {
    "chapter": 2,
-   "at": "0:14",
+   "at": "0:41",
    "severity": "minor",
-   "problem": "The pitch sets 'ring: 6 of 40 moved' against 'mod N: 8 of 12', which differ in key count and sample. For mod hashing going from 3 to 4 nodes, about 3 in 4 keys move (9 of 12 on average), and for the ring about 1 in 4, so the 8-of-12 figure is one sample and the comparison is not like-for-like.",
-   "fix": "Use the same key count for both and state the expected fractions: about 1/(N+1) for the ring and N/(N+1) for mod.",
+   "problem": "The ring has four nodes at fixed points and no virtual nodes, so the arcs are uneven. The 'only the keys inside that arc move' picture hides the resulting load skew, which is the main practical problem with plain consistent hashing.",
+   "fix": "Add one line on virtual nodes, or show a node owning several small arcs.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'6 of 40 keys moved' and '8 of 12' are single runs presented as the typical cost. With the cluster going from 3 to 4 nodes, the expected share that moves is about a quarter of keys.",
+   "fix": "Say 'in this run', or state the expected share (about one in N+1).",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:00",
+   "at": "0:37",
    "severity": "minor",
-   "problem": "Node E is drawn from the first frame of ch3 and is never mentioned until ch5. Viewers see five nodes while the text talks about three replicas.",
-   "fix": "Name E in ch3 as the spare node beyond the preference list, which sets up ch5.",
+   "problem": "Slip: the voice adds 'base in' on line 5. The chapter runs at 177 words a minute, above the 170 ceiling (usual 176).",
+   "fix": "Re-record line 5 and cut about 5% of the words in lines 6 to 9.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Reads simply route to the survivors' is narrated over a frame with no read drawn.",
+   "fix": "Draw a read from the client to C or D.",
    "grader": 1
   },
   {
    "chapter": 3,
    "at": "0:07",
    "severity": "minor",
-   "problem": "'The primer' is referred to in ch3, ch4 and ch5 and never introduced, so a listener has no idea what it is.",
-   "fix": "Define it once on first use, for example 'the availability section of the primer'.",
-   "grader": 1
+   "problem": "The narration says 'that data is simply gone', but the quoted README says 'potential for loss of data if the active system fails before newly written data can be replicated'. The narration hardens a possibility into a certainty.",
+   "fix": "Say 'then that write can be lost'.",
+   "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:00",
+   "at": "0:18",
    "severity": "minor",
-   "problem": "Narration pace is 177 wpm, above the 170 ceiling for this chapter. Other chapters sit at 157 to 168.",
-   "fix": "Re-read ch3 at about 165 wpm, or cut a sentence to ease the pace.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:15",
-   "severity": "minor",
-   "problem": "'zero copies' appears about 4 s before 'zero' is spoken, and B's X appears about 2.5 s after 'die'.",
-   "fix": "Hold the tag until 'zero' and put the X on 'die'.",
+   "problem": "'zero copies' appears about 5 s before the narrator says 'zero'.",
+   "fix": "Time the label to the word.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:00",
    "severity": "minor",
-   "problem": "Pace is 177 wpm, above the 110 to 170 band. The other chapters run 157 to 168.",
-   "fix": "Trim a clause from line 4 or 6, or add a pause after the formula.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "E is drawn from the first frame and never named in the narration. It matters first in ch5.",
-   "fix": "Name E in a clause here, or leave it out until ch5.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:26",
-   "severity": "minor",
-   "problem": "N means node count in ch2 ('mod N', 3 to 4) and replica count here ('N=3', 'That's N'). The same symbol carries two meanings.",
-   "fix": "Call the replicas R or 'replication factor' here, or define N explicitly in ch3.",
+   "problem": "Nodes A and E appear on the ring without explanation. E is later 'the next healthy node' in ch5, but it is never introduced.",
+   "fix": "Label the five nodes, or say in one line why E is there.",
    "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:37",
    "severity": "minor",
-   "problem": "The narration says 'the nodes just past your home node are the preference list', but the chip lists B, C, D. The home node is the first entry; only C and D are 'just past' it.",
-   "fix": "Say the preference list starts at the home node and walks clockwise: B, C, D.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "1:19",
-   "severity": "minor",
-   "problem": "The tease shows D as 'v1 ?' even though the same chapter just wrote copies to C and D (0:26-0:37). Viewers will wonder why the write did not reach D, and chapter 4 explains it only later.",
-   "fix": "Label the card as the state before handoff, or show D as v2 and make the disagreement about timing.",
-   "grader": 3
+   "problem": "The recording adds an extra 'base in' on line 5.",
+   "fix": "Re-record the line.",
+   "grader": 2
   },
   {
    "chapter": 3,
    "at": "0:00",
    "severity": "minor",
-   "problem": "Narration runs at 177 wpm, above the 110-170 range. The other four chapters are at 157-168.",
-   "fix": "Cut about 5% from chapter 3's narration (for example, the second sentence of line 6) and re-time its cues.",
+   "problem": "Node E appears on the ring with no narration. The v1, v2 and 'v1 ?' pills appear at 1:19 before ch4 explains versions.",
+   "fix": "Introduce E in the narration, say what v1 and v2 are, or move the three-copies card to ch4.",
    "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "0:00",
+   "chapter": 3,
+   "at": "0:07",
    "severity": "minor",
-   "problem": "The ring from ch2 and ch3 disappears. Replicas become a list of bars with v1/v2 pills, so the picture loses the link to the ring the viewer just learned.",
-   "fix": "Keep the ring and show the write and read sets as arcs on it.",
-   "grader": 1
+   "problem": "The narration turns the README's 'potential for loss of data' into 'that data is simply gone', which states as certain what the quote calls a potential.",
+   "fix": "Say 'can be lost', or narrate the card's own words.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The recording has an extra 'base in' in line 5 that is not in the script.",
+   "fix": "Check the take and re-record the line if the extra words are really there.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "Line 10 is spoken at 210 wpm and the whole chapter runs at 177 wpm, above the 110 to 170 range.",
+   "fix": "Put a pause after 'three copies of the truth' and trim the line to bring the chapter near 165 wpm.",
+   "grader": 3
   },
   {
    "chapter": 4,
    "at": "1:10",
    "severity": "minor",
-   "problem": "The recording drops 'of one' from 'reads relax to R of one', the one phrase that carries the claim that R of one is enough.",
-   "fix": "Re-record the line.",
+   "problem": "Slip: 'of one' is dropped from line 8, the phrase that defines strong consistency.",
+   "fix": "Re-record line 8.",
    "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:03",
    "severity": "minor",
-   "problem": "The R dial turns to 1 and the latency bars change at 1:03, about 7 s before 'reads relax to R of one' is said at 1:10.",
-   "fix": "Move the R change to the narration beat.",
+   "problem": "The R dial turns to one at 1:03, about seven seconds before the line that explains it ('reads relax to R of one', 1:10).",
+   "fix": "Turn R to one at 1:10.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The narration says the new value 'goes out to all three replicas', but no send is drawn to D before 'D never got the update'.",
+   "fix": "Draw the send to D and show it dropped.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The write-set and read-set outlines are faint, so the overlap at C is hard to see.",
+   "fix": "Use a stronger outline around C in both sets, and enlarge the dials' labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "'The C-A-P theorem with knobs on… the dials let you choose your loss' suggests the dials pick a CAP trade-off. CAP applies only during a partition, and W and R trade latency against staleness even when there is no partition.",
+   "fix": "Say that the dials trade latency against staleness at all times, and that CAP is the constraint that bites during a partition.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "2:02",
+   "at": "0:34",
    "severity": "minor",
-   "problem": "In the last sampled frame (122.4 s) 'with.' is not yet lit, and the chapter ends at 2:02. Ch5's last word 'store.' is also unlit at its final frame (110.4 s). The last word may be cut off.",
-   "fix": "Check the final half second of audio and add a short hold after the last word.",
+   "problem": "'Version numbers break the tie' is the only conflict rule given. The chapter does not say that concurrent versions cannot always be ordered by one number, nor how replicas catch up, which is what makes 'eventually' true.",
+   "fix": "Add one sentence on read repair or vector clocks.",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:08",
+   "at": "1:10",
    "severity": "minor",
-   "problem": "'The new value goes out to all three replicas' is said at 0:16, but no message leaves for D; only acks from B and C appear. The stale replica is then explained as one nobody waited for, which the stage never shows being sent.",
-   "fix": "Animate the send to D (slow or in flight) so 'nobody waited for it' is visible.",
-   "grader": 3
+   "problem": "On line 8, 'of one' is dropped from 'reads relax to R of one'.",
+   "fix": "Re-record the line.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:29",
+   "at": "1:07",
    "severity": "minor",
-   "problem": "'Reads will eventually see it' is said at 1:41, but D stays v1 to the end of the chapter (2:02). Nothing converges on screen.",
-   "fix": "After the miss, deliver v3 to D on screen after a short delay and label it 'eventual'.",
+   "problem": "The latency panel shows a full write bar and a short read bar with no numbers and no before-and-after, so 'write latency stretches out' is not visible.",
+   "fix": "Show the W=2 bar, then a longer W=3 bar, with a millisecond label on each.",
    "grader": 3
   },
   {
    "chapter": 4,
    "at": "1:10",
    "severity": "minor",
-   "problem": "Two genuine recording slips: ch4 line 8 drops 'of one' (R of one is heard as nothing), and ch3 line 5 gains an extra 'base in' that the script does not have.",
-   "fix": "Re-render those two lines and check them against the script.",
+   "problem": "'Reads relax to R of one' came out as an empty string in the transcript. The words may have been dropped on the recording rather than misheard.",
+   "fix": "Listen to the take and re-record if 'of one' is missing.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The stale answer appears only as a 'v1 — stale' label for about a second. No client receives anything, although the narration says 'the customer sees yesterday's value'.",
+   "fix": "Add a client box that receives v1 and holds it on screen for about two seconds.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The CAP line says 'the dials let you choose your loss'. CAP concerns behaviour during a partition, while W and R mostly trade latency against staleness in normal running.",
+   "fix": "Say the dials trade latency and staleness every day, and that CAP's choice bites only during a partition.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:20",
+   "at": "1:18",
    "severity": "minor",
-   "problem": "Two stacked text cards ('fail the write', 'sloppy quorum') sit still for about 16 s while Dynamo is explained (static 23.5 to 31.5 s and 33.5 to 41.5 s). Long stretches with nothing moving count against sync and visual.",
-   "fix": "Animate the two paths (the strict path failing, the sloppy path walking to E) or shorten the static run to match the narration.",
+   "problem": "'Every replica agrees again' is said while the replicas carry no version labels, so the agreement is asserted, not shown.",
+   "fix": "Label each replica with its version at the end of the chapter.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "1:35",
+   "at": "1:31",
    "severity": "minor",
-   "problem": "The mechanism is named 'hinted handoff' only in the closing recap, 10 s after the narration first says it at 1:17. The side pocket is shown from 0:54 with no name attached.",
-   "fix": "Label the side pocket 'hinted handoff' the first time it appears at 0:54.",
+   "problem": "The recap text is 14 to 15px on the stage, the smallest readable text in the book.",
+   "fix": "Enlarge the recap text to 18px or more.",
    "grader": 1
   },
   {
    "chapter": 5,
-   "at": "1:26",
+   "at": "1:20",
    "severity": "minor",
-   "problem": "The closing recap is five boxes whose words repeat the narration, with subtitles about 14 px. The picture does not show the idea, it lists it.",
-   "fix": "Replace the boxes with one picture of the chain: the ring, the three copies, the hint walking home.",
-   "grader": 1
-  },
-  {
-   "chapter": 5,
-   "at": "1:17",
-   "severity": "minor",
-   "problem": "'Every replica agrees again' is shown as unlabeled yellow dots beside B, C and D. The stage never shows a version, so agreement is asserted rather than seen.",
-   "fix": "Label B, C and D with v2 at that beat.",
+   "problem": "'Every replica agrees again' is shown as unlabelled dots on B, C and D. ch3 and ch4 used version labels for the same idea.",
+   "fix": "Show v2 on B, C and D at the moment the narration says 'agrees'.",
    "grader": 2
   },
   {
    "chapter": 5,
-   "at": "0:51",
+   "at": "1:18",
    "severity": "minor",
-   "problem": "The 'hint: for C' tag covers D's diamond and label between 51.9 s and 54.4 s.",
-   "fix": "Move the tag above E or shift it clear of D.",
+   "problem": "'Hinted handoff' is spoken at 1:18 but first shown on screen at 1:36. The mechanism itself is only labelled 'hint: for C' and 'side pocket'.",
+   "fix": "Label the side-pocket panel 'hinted handoff' when the hint is written (0:54).",
    "grader": 2
   },
   {
    "chapter": 5,
-   "at": "1:26",
+   "at": "0:35",
    "severity": "minor",
-   "problem": "The closing recap is five labelled boxes in 10 to 12 px type that restate the narration. It is the weakest picture in the book.",
-   "fix": "Show the single ring with user:42 walking the path, and reduce the five labels to small captions.",
-   "grader": 2
-  },
-  {
-   "chapter": 5,
-   "at": "1:17",
-   "severity": "minor",
-   "problem": "'Every replica of our key agrees again' is shown with unlabeled yellow dots on B, C and D. Chapter 4's version labels are gone, so agreement is asserted, not seen.",
-   "fix": "Show v2 on each replica, as chapter 4 does.",
+   "problem": "The sloppy-quorum card holds for about 8 seconds with the coordinator unchanged and only a checkmark, so the key idea is spoken over a still screen.",
+   "fix": "Show the substitute write being sent to E at this point, or cut the hold.",
    "grader": 3
   },
   {
    "chapter": 5,
-   "at": "0:51",
+   "at": "1:31",
    "severity": "minor",
-   "problem": "The 'hint: for C' pill covers node D's diamond and label from 0:51 to 0:54.",
-   "fix": "Move the pill above the ring or offset it away from D.",
-   "grader": 3
-  },
-  {
-   "chapter": 5,
-   "at": "0:22",
-   "severity": "minor",
-   "problem": "Card text 'fail the write', 'consistency kept' and 'sloppy quorum' is 14-15px, and several stage labels across chapters are 14-17px. On a phone or a small window the labels are hard to read.",
-   "fix": "Set a floor of 18px for stage labels and card text.",
+   "problem": "The recap cards use 14 to 15 px dim text, and the top line 'partition → replicate → W + R > N → survive' is never explained. The cards are hard to read on the stage.",
+   "fix": "Set the card text at 18 px or larger, brighten the cards, and bring them up before the voice reads them.",
    "grader": 3
   }
  ],
- "bestMoment": "Chapter 2, 0:28 to 0:36: the keys and nodes on the straight line bend round into the hash ring, with the owner arcs appearing. It is the book's clearest picture, the narration's 'glue the ends together' lands on the image, and the chapter's whole idea (keys walk clockwise to the first node) is readable from one frame.",
- "confidence": "High on visuals and sync: I read all 35 frame pages at the stated times. Medium on sound: I had only the measured figures and the transcript, not the audio. Accuracy was checked by arithmetic and against general knowledge of Dynamo and CAP; no sources file was supplied, so the primer and paper quotes are unverified. I did not open the grader-*.jsonl files in the watched folder, so this grade rests on the evidence alone.",
+ "bestMoment": "Chapter 4 at 0:47–0:54: the write-set box (B, C) and the read-set box (C, D) overlap on C while the narrator says 'Touch two replicas writing and two reading, out of three total'. It is the one frame that shows W+R>N as overlap, which is the chapter's whole point, and it works at a glance.",
+ "confidence": "High on what was on the stage and when, from the frames and the label timings; medium on the external claims (Dynamo's sloppy quorum and hinted handoff, CAP, the primer and README quotes), which I judged from general knowledge because the book ships no sources file. I could not hear the audio, so the sound scores rest on the measurements alone.",
  "each": [
-  {
-   "accuracy": 5,
-   "depth": 6,
-   "clarity": 7,
-   "story": 8,
-   "visual": 6.5,
-   "sync": 7,
-   "sound": 8,
-   "curiosity": 7
-  },
   {
    "accuracy": 5.5,
    "depth": 6.5,
-   "clarity": 7,
-   "story": 8.5,
+   "clarity": 7.5,
+   "story": 7.5,
    "visual": 7,
-   "sync": 7.5,
-   "sound": 7,
+   "sync": 7,
+   "sound": 7.5,
    "curiosity": 7.5
   },
   {
-   "accuracy": 5.5,
-   "depth": 6.5,
+   "accuracy": 6,
+   "depth": 6,
    "clarity": 7,
-   "story": 7.5,
-   "visual": 6.5,
-   "sync": 6.5,
-   "sound": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7,
    "curiosity": 7
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 6.5,
+   "sync": 7,
+   "sound": 7,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Ch2 0:08 and 0:14 say redoing the mod arithmetic from 3 to 4 nodes moves '8 of 12' keys. For keys 0 to 11, only 0, 1 and 2 keep their node, so 9 of 12 move, which is three quarters in general. Ch2 0:49 '6 of 40 moved' is one draw presented as the rule; a fourth node on a three-node ring takes about a quarter of the keys (about 10 of 40). Ch3 0:45 to 0:56 'nine nines' and 'a rounding error' assume independent failures, which is never stated. Ch4 0:54 'That's the entire guarantee' overclaims W+R>N, and ch5 bends it. Ch4 0:34 'version numbers break the tie' holds only for a single writer. The book has no sources file, so the README quotes on stage (ch3 0:08, 0:47; ch4 1:11, 1:37, 1:43) and the primer and Dynamo references cannot be checked. Correct: three nines is about 8.8 hours of downtime a year, 2^32 positions, constant-time hash lookup, and only the arc moves on a ring.",
+   "depth": "Ch1 to ch5 give real mechanisms: the mod-N reshuffle, ring arcs, preference lists, quorum overlap, sloppy quorum and hinted handoff, and the 99.9% arithmetic. Held back by what is missing: virtual nodes (ch2 draws one point per node, so the arcs are uneven and the 6-of-40 figure depends on this), conflict handling for concurrent writes (ch4), the repair path behind 'eventually' (ch4 1:29 to 1:37), and the W+R>N caveats for concurrent or failed writes. The CAP section in ch4 gives a quote but no tradeoff mechanism.",
+   "clarity": "Mostly speakable, with terms defined in use: preference list (ch3 0:37), coordinator, stale, hint. Lapses: ch2 0:18 'zero to two to the thirty-second power' is hard for the ear. Ch2 names nodes 1 to 4 in the mod example and A to D on the ring. E appears in ch3 without being named, and C-A-P is used in ch4 and ch5 without being explained. Ch4 0:16 says the new value 'goes out to all three replicas', but no send is drawn to D before D 'never got the update'.",
+   "story": "A good arc on one running key, user:42. Ch1's buckets lead to ch2's ring with 'Hold that thought', which ch3 pays off with 'the next two nodes'. Ch3's 'who is right?' is answered by version numbers in ch4, and ch5 reruns the write with a failure and ends on a recap with a closing line. Deductions: ch3's final card shows D stale after the chapter wrote to D, and ch4's 'entire guarantee' is walked back in ch5 without saying so.",
+   "visual": "Strong frames: the ring and its arcs (ch2 0:36 to 0:58), the replica arcs with the preference list (ch3 0:26 to 0:45), the write and read sets with C in both (ch4 0:47), and the copy walking past D to E with the 'hint: for C' note (ch5 0:42 to 0:57). Weak: three unlabeled dots orbit a circle for about 8 seconds (ch1 1:19 to 1:29); 'single point of failure' is shown only by a red outline (ch1 1:00); the CAP section never draws a partition (ch4 1:41); the dials and set outlines are too small or faint to read; the ch5 recap text is 14 to 15px.",
+   "sync": "Most motion lands on its words: the ring arcs for 'walks clockwise' (ch2 0:58 to 1:07), the replica arcs as 'C and D' is said (ch3 0:30 to 0:37), and 'zero copies' with B's cross at ch3 0:18. Off: the R dial turns to one at ch4 1:03, seven seconds before 'reads relax to R of one' at 1:10, and ch2 is nearly blank from 0:20 to 0:30. Long stills: ch4 27.5s for 8s, 72.5s for 8.5s, 105s for 8s; ch5 24.5s for 8.5s.",
+   "sound": "Pace by chapter is 159, 168, 177, 166 and 167 words a minute. Ch3 is over the 170 ceiling. Loudness holds near -23 LUFS with peaks under -3.5 dB, and there is no music. Two slips: ch3 0:37 adds 'base in', and ch4 1:10 drops 'of one', the key phrase of the strong-consistency line. 'Zero to two to the thirty-second power' is awkward to say.",
+   "curiosity": "The hooks work: 'Hold that thought', 'who is right?', 'choose your loss', and a closing invitation to go design one. Ch1 points at hash_map.py, but the code never appears again. The book ends on a framework rather than an open question, so nothing is left to chase."
+  },
+  {
+   "accuracy": "The core mechanisms are right: the ring and successor rule (ch2), W+R>N as read/write overlap (ch4), and Dynamo's sloppy quorum and hinted handoff (ch5). Several claims overreach. 'That's the entire guarantee' (ch4, 0:54) ignores races and partial writes. 'Nine nines… a rounding error' (ch3, 0:54) assumes independent failures without saying so. 'That data is simply gone' (ch3, 0:07) hardens the quote's 'potential for loss'. The book ships no sources file, so the primer and README citations cannot be checked.",
+   "depth": "The trade-offs are real: the sloppy-quorum bargain in ch5 (0:23–0:43) and the W/R dials, which trade latency against staleness. It stops before the expert questions. There are no virtual nodes (ch2 gives each node a single arc). Concurrent versions are handled only by 'version numbers break the tie' (ch4, 0:34). No read repair or anti-entropy explains the 'eventual' claim (ch4, 1:29).",
+   "clarity": "Narration beats are short, speakable, and carry one idea each. It is held back by 'the new value goes out to all three' followed by 'D never got the update' (ch4, 0:16–0:24), and by a closing card showing D as 'v1 ?' before versions are introduced (ch3, 1:19). 'The primer', 'the solutions folder', nodes A and E, and the word 'quorum' are never explained.",
+   "story": "Strong arc: partition, replicate, tune, survive. One key (user:42) runs throughout. The callbacks work: 'Hold that thought' (ch2, 1:07) pays off in ch3, and 'the interviewer will ask it' (ch5, 0:00) pays off the whole series. The closing line 'now go design a key-value store' lands. It loses only a little for the ch3 closing card, which contradicts the chapter's three-copies story.",
+   "visual": "The ring (ch2), the arcs from B to C and D (ch3), and the write-set/read-set overlap on C (ch4, 0:47) carry the ideas, not just the captions. Held back by: C and D arcs in the same green, so the moved keys read as C's (ch2, 0:41–0:49); a near-empty stage for about 10 s while the ring builds (ch2, 0:20); unlabelled dots at the agreement moment (ch5, 1:20); and many labels at 14–17 px on a 1280 px stage.",
+   "sync": "Picture and sound stay within about 30 ms, and most labels land on their words. Some results arrive early: 'hash % 8 → [6]' about 5 s before 'bucket six' (ch1, 0:22); 'zero copies' about 5 s before 'zero' (ch3, 0:18); the formula card before 'three nines' (ch3, 0:47). 'Hinted handoff' is spoken at 1:18 in ch5 but first labelled at 1:36.",
+   "sound": "A clean recording: about -22 to -24 LUFS, no music, pauses at most 1.9 s, and almost every word heard as written. It is held back by pace. Typical lines run 171–179 wpm in ch2, ch3 and ch5, above the 110–170 band, and the fastest line is 214 wpm (ch5, 0:00). There are two slips: an extra 'base in' (ch3, 0:37) and 'of one' lost (ch4, 1:10).",
+   "curiosity": "'Who is right?' (ch3, 1:19) and 'Hold that thought' (ch2, 1:07) leave real questions, and the hinted-handoff story gives a model worth keeping. It is held back because the answer to 'who is right' is only 'version numbers' (ch4, 0:34), and no code is shown beyond the opening hash table, so there is little pull to go and read the code."
+  },
+  {
+   "accuracy": "The core facts hold: the hash ring, the W+R>N overlap, the sloppy quorum and hinted handoff all match Dynamo and standard consistent hashing. But ch3 0:54 presents 'nine nines' as what three copies give a key, which is a formula for reads that accept any one replica and assumes independent failures. ch4 0:54 calls W+R>N 'the entire guarantee', and ch5 1:18 makes hinted handoff the courier of eventual consistency even though ch4's stale replica D was never down and never heals. The book has no sources file, so none of its quotes or numbers can be traced.",
+   "depth": "The mechanisms are right and the trade-offs are named (strict vs sloppy, latency vs staleness), but nothing goes below tutorial level. ch2 0:41 has no virtual nodes, there is no read repair or anti-entropy to heal skipped replicas, concurrent writes are not treated, and ch4 1:03 gives no latency numbers for 'the slowest machine'. 'Version numbers break the tie' (ch4 0:45) stops where an expert would begin.",
+   "clarity": "A newcomer can follow it. W and R are each defined in one sentence (ch4 0:00 to 0:16), the preference list is explained (ch3 0:37), and the lines are short and speakable. Density slips in the ch5 recap, where the card 'overlap, while quorums are strict' (1:35) is cryptic, and ch3 uses node E and v1/v2 (0:00, 1:19) before anyone explains them.",
+   "story": "The strongest dimension. ch2's 'hold that thought' (1:07) pays off as ch3's preference list; ch3's 'who is right?' is answered by ch4's version numbers; ch4's 'every team dials in the loss' leads into ch5's failure; and the close calls back to ch1's partition-and-replicate split. The loose ends are ch4's stale D, which is never repaired, and node E, which is introduced silently.",
+   "visual": "The ring morph (ch2 0:29 to 0:36), the quorum panel and the fan-out arcs (ch3 0:26 to 0:41) carry their ideas well. The weak frames are ch1 0:56, where the memory bar rises with the requests-per-second counter, implying that traffic fills memory; ch5 1:18, where agreement is shown as dots with no version labels after ch3 and ch4 used version pills; the ch5 recap cards at 1:31, set in 14 to 15 px dim grey; and ch1 1:20 to 1:29, which holds two cards and an unlabelled three-dot ring.",
+   "sync": "The live play never had the picture more than 35 ms from the sound, and labels mostly arrive with their words. Named-before-said labels (stale, allowed at ch4 0:26; side pocket at ch5 0:57) are acceptable. Stillness counts against it: 8-second holds at ch4 0:27 and ch5 0:35, and ch5's 'node C dies' lands about 3 seconds after the words (ch5 0:15 to 0:19).",
+   "sound": "Loudness is consistent at -22.4 to -23.7 LUFS with clear peaks, there is no music, and the longest pause is 1.9 s. Pace is acceptable on average, but ch3 runs at 177 wpm across the chapter, above the 170 ceiling, with bursts to 210 (ch3 1:16). Slips are rare: an extra 'base in' in ch3 0:37, and 'of one' lost in ch4 1:10, which may be a dropped word on the recording rather than a transcription miss.",
+   "curiosity": "Each chapter ends on a question the next one answers, and 'hold that thought' and 'who is right?' are good hooks. The naming of the solutions file (hash_map.py, ch1 0:11) gives a path to the code. But the book closes its own questions neatly: nothing is left open about ring skew, read repair or coordinator failure, so the viewer has little reason to dig further."
   }
  ]
 }

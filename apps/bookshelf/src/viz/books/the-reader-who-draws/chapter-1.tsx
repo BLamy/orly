@@ -69,6 +69,9 @@ const BR0: [number, number] = [SX + 40, TOP - 16];
 const BR1: [number, number] = [SX + 165, TOP - 50];
 // the plates that dim further when the cost is named (several, never all)
 const COST_PLATES = new Set([2, 3, 6, 9, 10]);
+// the chips under the card row: centred on the row; HallusionBench's line sits under its card, kept off the edge
+const CHIP_X = (cardX(0) + cardX(5)) / 2;
+const HB_WHAT_X = 1030;
 
 function buildScene() {
   const tl = new Timeline();
@@ -158,8 +161,17 @@ function buildScene() {
   const dim = ch('dim');
   tl.tween(sink, 1, { at: V.on(5, 'lower'), dur: 0.9, ease: ease.move });
   tl.tween(dim, 0.25, { at: V.on(5, 'lower'), dur: 1.0, ease: ease.move });
+  // when they were measured and on what scale, as one line
   const stepsTag = ch('stepsTag');
   tl.tween(stepsTag, 1, { at: V.on(5, 'after 10,000'), dur: 0.5, ease: ease.enter });
+  // what the six tests are; "one model" has done its work and makes room
+  const testsChip = ch('testsChip');
+  tl.tween(testsChip, 1, { at: V.on(5, 'six reading tests'), dur: 0.5, ease: ease.enter });
+  tl.tween(brushL, 0, { at: V.on(5, 'six reading tests'), dur: 0.5, ease: ease.enter });
+  // the chip makes way for the key to the dashes and red bands, which come in with them; the key stays until Beers
+  const key = ch('key');
+  tl.tween(testsChip, 0, { at: V.on(5, 'lower') - 0.1, dur: 0.35, ease: ease.enter });
+  tl.tween(key, 1, { at: V.on(5, 'lower') + 0.1, dur: 0.5, ease: ease.enter });
 
   // 6 — the biggest drop lifts out: HallusionBench, 0.39 → 0.21
   const lift = ch('lift');
@@ -171,6 +183,11 @@ function buildScene() {
   tl.tween(hbVal, READ6[HB6], { at: V.on(6, '0.39'), dur: 0.4, ease: ease.move });
   tl.tween(hbVal, DRAW6[HB6], { at: V.on(6, 'to') + 0.05, dur: 0.9, ease: ease.move });
   tl.tween(n21, 1, { at: V.on(6, '0.21'), dur: 0.45, ease: ease.enter });
+  // what HallusionBench tests, in the place the general chip held
+  const hbWhat = ch('hbWhat');
+  // the steps line makes room for what HallusionBench tests, in the same row
+  tl.tween(stepsTag, 0, { at: V.on(6, 'biggest'), dur: 0.5, ease: ease.enter });
+  tl.tween(hbWhat, 1, { at: V.on(6, 'HallusionBench'), dur: 0.5, ease: ease.enter });
 
   // 7 — the six pour into one average: 0.60 → 0.53; several plates dim
   const merge = ch('merge');
@@ -180,6 +197,7 @@ function buildScene() {
   tl.tween(lift, 0, { at: V.at(7), dur: 0.6, ease: ease.move });
   tl.tween(n39, 0, { at: V.at(7), dur: 0.3, ease: ease.enter });
   tl.tween(n21, 0, { at: V.at(7), dur: 0.3, ease: ease.enter });
+  tl.tween(hbWhat, 0, { at: V.at(7), dur: 0.3, ease: ease.enter });
   tl.tween(merge, 1, { at: V.on(7, 'average'), dur: 1.1, ease: ease.move });
   tl.tween(n60, 1, { at: V.on(7, '0.60'), dur: 0.4, ease: ease.enter });
   tl.tween(n53, 1, { at: V.on(7, '0.53'), dur: 0.45, ease: ease.enter });
@@ -190,8 +208,11 @@ function buildScene() {
   const baidu = ch('baidu');
   const beers = ch('beers');
   tl.tween(barOut, 1, { at: V.at(8) - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(key, 0, { at: V.at(8) - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(baidu, 1, { at: V.on(8, 'Baidu'), dur: 0.6, ease: ease.enter });
   tl.tween(beers, 1, { at: V.on(8, 'Beers'), dur: 0.6, ease: ease.pop });
+  const paperTitle = ch('paperTitle');
+  tl.tween(paperTitle, 1, { at: V.on(8, 'Beers') + 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(brush, 0, { at: V.on(8, 'keep#2'), dur: 0.8, ease: ease.move });
   tl.tween(brushL, 0, { at: V.on(8, 'keep#2'), dur: 0.4, ease: ease.enter });
   tl.tween(dim, 0, { at: V.on(8, 'keep#2'), dur: 1.6, ease: ease.move });
@@ -202,7 +223,7 @@ function buildScene() {
   return {
     tl, life, rise, photoIn, ask, pulse, bubble, readerLbl, photoGone, frame, search, machine, clampOn, painterL, guide,
     strokes, sharp, clear, drop, q, brush, brushL, stroke, park, cards, sink, dim, lift, hbVal, n39, n21, merge, n60, n53,
-    dim2, barOut, baidu, beers, stepsTag,
+    dim2, barOut, baidu, beers, stepsTag, testsChip, key, hbWhat, paperTitle,
   };
 }
 const scene = buildScene();
@@ -469,17 +490,49 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={TANK.x + TANK.w + 30} y={tankY(AVG_DRAW) + 88} size={96} anchor="start" weight={800} color={BAD} opacity={n53}>
             0.53
           </Label>
-          <Label x={TANK.x + TANK.w + 34} y={tankY(AVG_DRAW) + 140} size={30} anchor="start" weight={500} color={DIM}>
-            average
+          <Label x={TANK.x + TANK.w + 34} y={tankY(AVG_DRAW) + 136} size={24} anchor="start" weight={500} color={DIM}>
+            average of
+          </Label>
+          <Label x={TANK.x + TANK.w + 34} y={tankY(AVG_DRAW) + 166} size={24} anchor="start" weight={500} color={DIM}>
+            the six tests
           </Label>
         </g>
       )}
 
-      {/* when the six were measured: after 10,000 training steps */}
+      {/* what the six are (then what HallusionBench is), when they were measured, and their scale */}
       {cardsP > 0 && (
-        <Label x={(cardX(0) + cardX(5)) / 2} y={CARD.base + 98} size={24} weight={500} color={DIM} opacity={g(scene.stepsTag) * (1 - span(merge, 0, 0.45))}>
-          after 10,000 steps
-        </Label>
+        <g opacity={1 - span(merge, 0, 0.45)}>
+          {g(scene.testsChip) > 0.001 && (
+            <g opacity={g(scene.testsChip)}>
+              <rect x={CHIP_X - 222} y={CARD.base + 74} width={444} height={36} rx={18} fill="#16202c" stroke={DIM} strokeOpacity={0.5} strokeWidth={1.5} />
+              <Label x={CHIP_X} y={CARD.base + 99} size={21} weight={600} color={INK}>
+                6 reading tests: questions about pictures
+              </Label>
+            </g>
+          )}
+          <Label x={HB_WHAT_X} y={CARD.base + 140} size={22} weight={500} color={DIM} opacity={g(scene.hbWhat) * lift}>
+            tests for made-up details and illusions
+          </Label>
+          <Label x={CHIP_X} y={CARD.base + 140} size={22} weight={500} color={DIM} opacity={g(scene.stepsTag)}>
+            after 10,000 steps
+          </Label>
+        </g>
+      )}
+      {/* the key to the dashes and red bands, on the cards and then on the tank, until Beers */}
+      {g(scene.key) > 0.001 && (
+        <g opacity={g(scene.key)}>
+          <line x1={CHIP_X - 292} x2={CHIP_X - 260} y1={CARD.base + 92} y2={CARD.base + 92} stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" opacity={0.85} />
+          <Label x={CHIP_X - 250} y={CARD.base + 100} size={24} anchor="start" weight={600} color={INK}>
+            dashed: reading only
+          </Label>
+          <Label x={CHIP_X + 18} y={CARD.base + 100} size={24} weight={600} color={DIM}>
+            ·
+          </Label>
+          <rect x={CHIP_X + 38} y={CARD.base + 80} width={22} height={24} rx={3} fill={BAD} opacity={0.55} />
+          <Label x={CHIP_X + 68} y={CARD.base + 100} size={24} anchor="start" weight={600} color={INK}>
+            red: lost to drawing
+          </Label>
+        </g>
       )}
 
       {/* Beers */}
@@ -492,6 +545,13 @@ export function Render({ s }: { s: SceneState }) {
       </Label>
       <Label x={850} y={432} size={22} weight={500} color={DIM} opacity={g(scene.baidu)}>
         arXiv 2612.03216
+      </Label>
+      {/* the paper's title, so "Beers" reads as the name of a paper */}
+      <Label x={850} y={486} size={22} weight={600} color={INK} opacity={g(scene.paperTitle)}>
+        Beers: Unlocking Pixel-Space Generation
+      </Label>
+      <Label x={850} y={516} size={22} weight={600} color={INK} opacity={g(scene.paperTitle)}>
+        in Pretrained Vision-Language Model
       </Label>
     </g>
   );

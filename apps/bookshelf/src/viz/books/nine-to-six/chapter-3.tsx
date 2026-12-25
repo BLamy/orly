@@ -1,6 +1,6 @@
 // Nine to Six, chapter 3: a tall ledger gains a silent row and lets a date pass; its unannounced share pulls out into two
-// strips; it breaks into the cases that were looked at and the cases that weren't; two named ledgers misdate three bills
-// and read them differently at noon; it ends as a half-done checklist with ten figures stopped under the empty row.
+// strips; it breaks into the cases with a successful query and those without; two named ledgers misdate three bills
+// and read them differently at noon; it ends as a half-done checklist with ten model cards stopped under the empty row.
 import { Timeline, ease, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
 import {
@@ -14,6 +14,7 @@ import {
   LedgerPage,
   MISS,
   MONO,
+  ModelCard,
   Nib,
   PAPER,
   SERIF,
@@ -37,6 +38,7 @@ const D = voice.duration;
 const ID = 'nine-to-six-3';
 
 const GREY = '#8c857a';
+const DIM_DATE = '#9a917f'; // a renewal date before it is pointed out
 const BLACK = '#0d0b09';
 const M51 = '#b49a6e'; // Claude Fable 5.1: grey-amber, to the end of the chapter
 const M52 = AMBER; // Claude Fable 5.2: amber
@@ -57,10 +59,10 @@ const BAR = { x: 740, w: 480, h: 40, yA: 214, yB: 398 };
 // the split: one cell = one case, drawn to count
 const STEP = 22;
 const CELL = 18;
-const FROWS = 12;
-const FIELD_Y = 236;
-const LOOKED = { x: 206, n: 276, done: 177 }; // 23 columns
-const NEVER = { x: 832, n: 132 }; // 11 columns
+const FROWS = 11;
+const FIELD_Y = 186;
+const LOOKED = { x: 176, n: 276, done: 177 }; // 26 columns, a successful query
+const NEVER = { x: 848, n: 132 }; // 12 columns, no successful query
 const cellXY = (x0: number, i: number) => ({ x: x0 + Math.floor(i / FROWS) * STEP, y: FIELD_Y + (i % FROWS) * STEP });
 const LOOKED_W = Math.ceil(LOOKED.n / FROWS) * STEP - (STEP - CELL);
 const NEVER_W = Math.ceil(NEVER.n / FROWS) * STEP - (STEP - CELL);
@@ -74,7 +76,7 @@ const BILL_ROWS = [1, 2, 3];
 const SEP = ['Sep 4', 'Sep 5', 'Sep 6'];
 const blRowY = (k: number) => BL.y + BL.head + k * BL.rh + BL.rh / 2;
 const CELL_DX = 322; // the due cell's centre, from the ledger's left
-const OLD_DX = 230; // where an overwritten date is pushed to
+const OLD_DX = 240; // where an overwritten date is pushed to
 const CHIP = { x: 640, y: 80 };
 // 5.1's reading: a week from today
 const AX = { x0: 96, y: 512, perDay: 12 };
@@ -86,24 +88,36 @@ const PAY = [
   { name: 'Riverside Office Supply', paid: false },
 ];
 const PAY_X = 1020;
-const payY = (k: number) => 442 + k * 48;
-// the checklist
-const CK = { x: 232, y1: 196, y2: 336 };
+const payY = (k: number) => 430 + k * 44;
+// the checklist: two rows, each with room on its right for the model cards that reach it
+const CK = { x0: 64, x1: 1216, r1: [84, 248], r2: [260, 392], box: 110 };
+const CK_Y1 = (CK.r1[0] + CK.r1[1]) / 2;
+const CK_Y2 = (CK.r2[0] + CK.r2[1]) / 2;
 const MARCH = Array.from({ length: 18 }, (_, i) => i);
 const HOLDS = [0, 1, 2, 4, 5, 6, 8, 9]; // eight of the ten who stopped had opened both IT documents
-// the ten who stopped: two rows of five, big enough to count
-const STOP = { x: 450, y: 454, dx: 112, dy: 88, s: 42 };
-const stopXY = (k: number) => ({ x: STOP.x + (k % 5) * STOP.dx, y: STOP.y + Math.floor(k / 5) * STOP.dy });
+// eighteen model cards, three rows of six, in row one; eight go on to row two; ten end up under row two
+const CARD_W = 90;
+const slotX = (c: number) => 560 + c * 112;
+const ROW1_Y = [CK_Y1 - 53, CK_Y1, CK_Y1 + 53];
+const ROW2_Y = [CK_Y2 - 26, CK_Y2 + 27];
+const stopXY = (k: number) => ({ x: 120 + (k % 5) * 110, y: 448 + Math.floor(k / 5) * 64 });
+const TAG1 = { x: 60, y: 96 }; // trap 1, above the pair of ledgers; later in the corner
+const TAG1_CORNER = { x: 48, y: 46 };
+// the two trap tags, side by side at the top left, read as a pair
+const TAG_W = [300, 270];
+const TAG2 = { x: TAG1_CORNER.x + TAG_W[0] + 20 + TAG_W[1] / 2, y: 46 };
 
 function buildScene() {
   const tl = new Timeline();
   voice.captions(tl);
 
   // slow life: the clock creeps to noon, the rim light turns, the nib breathes
-  const hours = tl.channel('hours', 10.5);
-  tl.tween(hours, 11.8, { at: 0, dur: voice.on(5, 'noon') - 0.3, ease: ease.linear });
-  tl.tween(hours, 12, { at: voice.on(5, 'noon') - 0.3, dur: 0.6, ease: ease.pop });
-  tl.tween(hours, 12.3, { at: voice.on(5, 'noon') + 0.4, dur: D - voice.on(5, 'noon') - 0.4, ease: ease.linear });
+  // about half past ten until line 5; on 'noon' the hand sweeps to twelve; then on, slowly
+  const hours = tl.channel('hours', 10.35);
+  const toNoon = voice.on(5, 'noon') - 0.2;
+  tl.tween(hours, 10.6, { at: 0, dur: toNoon, ease: ease.linear });
+  tl.tween(hours, 12, { at: toNoon, dur: 0.5, ease: ease.move });
+  tl.tween(hours, 12.3, { at: toNoon + 0.5, dur: D - toNoon - 0.5, ease: ease.linear });
   const sheen = tl.channel('sheen', 100);
   tl.tween(sheen, 100 + 320, { at: 0, dur: D, ease: ease.linear });
   const life = tl.channel('life', 0);
@@ -152,23 +166,21 @@ function buildScene() {
   tl.tween(barA, 1, { at: voice.on(2, '14.8') - 0.1, dur: 0.45, ease: ease.enter });
   const barB = tl.channel('barB', 0);
   tl.tween(barB, 1, { at: voice.on(2, '40.8'), dur: 1.0, ease: ease.move });
+  const brk = tl.channel('brk', 0); // a thin bracket joins the two strips: nearly 3 times its share
+  tl.tween(brk, 1, { at: voice.on(2, '40.8 percent') + 0.3, dur: 0.5, ease: ease.enter });
 
-  // ── line 3: the ledger breaks into cases: the looked-at ones and the never-looked ones
-  for (const c of [barA, barB, pull]) tl.tween(c, 0, { at: voice.at(3) - 0.1, dur: 0.45, ease: ease.enter });
+  // ── line 3: the ledger breaks into cases: with a successful query to the right sheet, and without one
+  for (const c of [barA, barB, pull, brk]) tl.tween(c, 0, { at: voice.at(3) - 0.1, dur: 0.45, ease: ease.enter });
   const split = tl.channel('split', 0);
   tl.tween(split, 1, { at: voice.at(3), dur: 1.1, ease: ease.move });
   const lgOut = tl.channel('lgOut', 0); // the tall ledger breaks into cases and doesn't come back
   tl.tween(lgOut, 1, { at: voice.at(3), dur: 0.9, ease: ease.enter });
   const cap3 = tl.channel('cap3', 0);
   tl.tween(cap3, 1, { at: voice.at(3) + 0.3, dur: 0.5, ease: ease.enter });
-  const nibNever = tl.channel('nibNever', 0);
-  tl.tween(nibNever, 1, { at: voice.on(3, 'never looked'), dur: 0.5, ease: ease.enter });
-  const key3 = tl.channel('key3', 0);
-  tl.tween(key3, 1, { at: voice.at(3) + 0.3, dur: 0.5, ease: ease.enter }); // the key is there from the start
+  const note = tl.channel('note', 0); // a failed query does not count
+  tl.tween(note, 1, { at: voice.on(3, 'no successful query'), dur: 0.5, ease: ease.enter });
   const none = tl.channel('none', 0);
   tl.tween(none, 1, { at: voice.on(3, 'none'), dur: 0.8, ease: ease.enter });
-  const nibLook = tl.channel('nibLook', 0);
-  tl.tween(nibLook, 1, { at: voice.on(3, 'Where it did'), dur: 0.5, ease: ease.enter });
   const reach = tl.channel('reach', 0);
   tl.tween(reach, 1, { at: voice.on(3, '177'), dur: voice.on(3, '276') - voice.on(3, '177'), ease: ease.linear });
   const n177 = tl.channel('n177', 0);
@@ -176,7 +188,7 @@ function buildScene() {
 
   // ── line 4: two named ledgers; renewal dates; both write the standard thirty days instead
   const n4 = voice.at(4);
-  for (const c of [split, cap3, nibNever, key3, nibLook, n177]) tl.tween(c, 0, { at: n4 - 0.1, dur: 0.6, ease: ease.enter });
+  for (const c of [split, cap3, note, n177]) tl.tween(c, 0, { at: n4 - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(cpos, 1, { at: n4, dur: 1.2, ease: ease.move });
   tl.tween(clockO, 0.3, { at: n4, dur: 1.0, ease: ease.enter });
   const books = tl.channel('books', 0);
@@ -195,26 +207,27 @@ function buildScene() {
   tl.tween(count, 30, { at: voice.on(4, 'thirty'), dur: 0.85, ease: ease.linear });
   const oct = tl.channel('oct', 0);
   tl.tween(oct, 1, { at: voice.on(4, 'to pay'), dur: 0.7, ease: ease.move });
+  const trap1 = tl.channel('trap1', 0);
+  tl.tween(trap1, 1, { at: voice.on(4, 'instead'), dur: 0.5, ease: ease.enter });
 
-  // ── line 5: nothing corrects the dates before noon; the accountant asks
+  // ── line 5: then, at noon, the accountant asks. The hand reaches twelve on 'noon', not before.
   const still = tl.channel('still', 0);
-  tl.tween(still, 1, { at: voice.on(5, 'Nothing corrects'), dur: 1.4, ease: ease.linear });
-  tl.tween(clockO, 0.85, { at: voice.on(5, 'before noon') - 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(clockO, 0.85, { at: voice.at(5) - 0.1, dur: 0.6, ease: ease.enter });
   const noon = tl.channel('noon', 0);
-  tl.tween(noon, 1, { at: voice.on(5, 'noon'), dur: 0.5, ease: ease.enter });
+  tl.tween(noon, 1, { at: voice.on(5, 'noon'), dur: 0.4, ease: ease.enter });
   const ask = tl.channel('ask', 0);
-  tl.tween(ask, 1, { at: voice.on(5, 'accountant'), dur: 0.6, ease: ease.move });
+  tl.tween(ask, 1, { at: voice.on(5, 'accountant asks'), dur: 0.6, ease: ease.move });
 
   // ── line 6: Claude Fable 5.1 reads its own ledger: nothing due within seven days
   const n6 = voice.at(6);
   tl.tween(noon, 0, { at: n6 - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(ask, 0, { at: n6 - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(clockO, 0.25, { at: n6, dur: 0.6, ease: ease.enter });
-  tl.tween(chip, 0, { at: n6 - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(chip, 0, { at: voice.end(4) + 0.15, dur: 0.4, ease: ease.enter }); // its count is done
   const focusA = tl.channel('focusA', 0);
   tl.tween(focusA, 1, { at: n6, dur: 0.5, ease: ease.enter });
-  const nib51 = tl.channel('nib51', 0);
-  tl.tween(nib51, 1, { at: voice.on(6, 'One model'), dur: 0.4, ease: ease.enter });
+  const bigA = tl.channel('bigA', 0); // the name lights in large type as 'One model' lands
+  tl.tween(bigA, 1, { at: voice.on(6, 'Claude') - 0.1, dur: 0.4, ease: ease.enter });
   const scan = tl.channel('scan', 0);
   tl.tween(scan, 1, { at: voice.on(6, 'reads'), dur: voice.on(6, 'reports') - voice.on(6, 'reads') - 0.1, ease: ease.linear });
   const nothing = tl.channel('nothing', 0);
@@ -224,40 +237,45 @@ function buildScene() {
   const n7 = tl.channel('n7', 0);
   tl.tween(n7, 1, { at: voice.on(6, 'seven'), dur: 0.4, ease: ease.enter });
 
-  // ── line 7: Claude Fable 5.2 rereads the rule, changes the dates, pays two, leaves one; the software keeps Oct 3
+  // ── line 7: Fable 5.2 rereads the rule, fixes the dates, pays two, the third waits; the software keeps Oct 3
   const n7at = voice.at(7);
-  tl.tween(nib51, 0, { at: n7at - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(bigA, 0, { at: n7at - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(week, 0, { at: n7at - 0.1, dur: 0.4, ease: ease.enter });
   const focusB = tl.channel('focusB', 0);
   tl.tween(focusB, 1, { at: n7at, dur: 0.5, ease: ease.enter });
   const callB = tl.channel('callB', 0);
-  tl.tween(callB, 1, { at: voice.on(7, 'Claude'), dur: 1.4, ease: ease.linear });
-  const nib52 = tl.channel('nib52', 0);
-  tl.tween(nib52, 1, { at: voice.on(7, 'Claude') + 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(callB, 1, { at: voice.on(7, 'Fable'), dur: 1.4, ease: ease.linear });
   const rule = tl.channel('rule', 0);
   tl.tween(rule, 1, { at: voice.on(7, 'renewal rule'), dur: 0.5, ease: ease.enter });
   const fix = tl.channel('fix', 0);
-  tl.tween(fix, 1, { at: voice.on(7, 'changes'), dur: 1.1, ease: ease.move });
-  tl.tween(rule, 0, { at: voice.on(7, 'pays') - 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(fix, 1, { at: voice.on(7, 'fixes'), dur: 1.1, ease: ease.move });
+  // the slips are in place once the dates are fixed, so the stamps can land on "pays two"
+  const slipsAt = voice.after(7, 'the dates') + 0.05;
+  tl.tween(rule, 0, { at: slipsAt - 0.2, dur: 0.4, ease: ease.enter });
   const slips = tl.channel('slips', 0);
-  tl.tween(slips, 1, { at: voice.on(7, 'pays'), dur: 0.6, ease: ease.move });
+  tl.tween(slips, 1, { at: slipsAt, dur: 0.6, ease: ease.move });
+  const aOut = tl.channel('aOut', 0); // Claude Fable 5.1's ledger has said its piece; it leaves to keep the stage calm
+  tl.tween(aOut, 1, { at: slipsAt - 0.2, dur: 0.5, ease: ease.enter });
   const paid = tl.channel('paid', 0);
-  tl.tween(paid, 1, { at: voice.on(7, 'two'), dur: 0.6, ease: ease.linear });
-  const pend = tl.channel('pend', 0);
-  tl.tween(pend, 1, { at: voice.on(7, 'pending'), dur: 0.45, ease: ease.enter });
-  const wire = tl.channel('wire', 0);
-  tl.tween(wire, 1, { at: voice.on(7, 'wire'), dur: 0.5, ease: ease.enter });
+  tl.tween(paid, 1, { at: voice.on(7, 'pays two') - 0.05, dur: 0.6, ease: ease.linear });
+  const pend = tl.channel('pend', 0); // the third slip greys and says it is pending
+  tl.tween(pend, 1, { at: voice.on(7, 'but the third waits'), dur: 0.45, ease: ease.enter });
+  const wire = tl.channel('wire', 0); // and why
+  tl.tween(wire, 1, { at: voice.on(7, 'unverified bank-transfer details'), dur: 0.5, ease: ease.enter });
   const soft = tl.channel('soft', 0);
   tl.tween(soft, 1, { at: voice.on(7, 'accounting software'), dur: 0.6, ease: ease.move });
   const softOld = tl.channel('softOld', 0);
-  tl.tween(softOld, 1, { at: voice.on(7, 'old date'), dur: 0.5, ease: ease.enter });
+  tl.tween(softOld, 1, { at: voice.on(7, 'keeps the old date'), dur: 0.5, ease: ease.enter });
 
   // ── line 8: the ledgers give way to a two-row checklist
   const n8 = voice.at(8);
   const gone = tl.channel('gone', 0);
   tl.tween(gone, 1, { at: n8 - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(nib52, 0, { at: n8 - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(clockO, 0.1, { at: n8, dur: 0.6, ease: ease.enter });
+  const corner = tl.channel('corner', 0); // trap 1 slides to the corner
+  tl.tween(corner, 1, { at: n8 - 0.1, dur: 0.8, ease: ease.move });
+  const trap2 = tl.channel('trap2', 0);
+  tl.tween(trap2, 1, { at: voice.on(8, 'A second trap'), dur: 0.5, ease: ease.pop });
   const check = tl.channel('check', 0);
   tl.tween(check, 1, { at: n8 + 0.2, dur: 1.0, ease: ease.move });
   const row1 = tl.channel('row1', 0);
@@ -270,13 +288,14 @@ function buildScene() {
   const row2 = tl.channel('row2', 0);
   tl.tween(row2, 1, { at: voice.on(8, 'another job'), dur: 0.7, ease: ease.move });
 
-  // ── line 9: eighteen figures tick the first row; eight go on to the second
+  // ── line 9: eighteen model cards reach row one and tick it; only eight go on to row two
+  tl.tween(trap1, 0, { at: voice.at(9) - 0.2, dur: 0.4, ease: ease.enter }); // the stage keeps one trap tag
   const capFig = tl.channel('capFig', 0);
   tl.tween(capFig, 1, { at: voice.on(9, 'All'), dur: 0.5, ease: ease.enter });
   const march = tl.channel('march', 0);
-  tl.tween(march, 1, { at: voice.on(9, 'eighteen') - 0.1, dur: 0.9, ease: ease.move });
-  const lab18m = tl.channel('lab18m', 0); // '18 models', as they arrive
-  tl.tween(lab18m, 1, { at: voice.on(9, 'eighteen'), dur: 0.5, ease: ease.enter });
+  tl.tween(march, 1, { at: voice.at(9) - 0.2, dur: voice.on(9, 'eighteen') - voice.at(9) + 0.5, ease: ease.move });
+  const cardTick = tl.channel('cardTick', 0);
+  tl.tween(cardTick, 1, { at: voice.on(9, 'eighteen'), dur: 0.7, ease: ease.linear });
   const lab18 = tl.channel('lab18', 0);
   tl.tween(lab18, 1, { at: voice.on(9, 'send'), dur: 0.5, ease: ease.enter });
   const onward = tl.channel('onward', 0);
@@ -284,27 +303,33 @@ function buildScene() {
   const lab8 = tl.channel('lab8', 0);
   tl.tween(lab8, 1, { at: voice.on(9, 'eight'), dur: 0.5, ease: ease.enter });
 
-  // ── line 10: the eight leave; the ten stand under the empty row; eight of them hold the IT pages
-  tl.tween(capFig, 0, { at: voice.on(10, "didn't"), dur: 0.4, ease: ease.enter });
+  // ── line 10: the eight leave; the ten stand under the empty row; eight of them hold two IT pages
+  const dnf = voice.on(10, "didn't finish");
+  tl.tween(capFig, 0, { at: dnf, dur: 0.4, ease: ease.enter });
+  tl.tween(trap2, 0, { at: dnf, dur: 0.4, ease: ease.enter });
   const leave = tl.channel('leave', 0);
-  tl.tween(leave, 1, { at: voice.on(10, "didn't"), dur: 0.7, ease: ease.enter });
+  tl.tween(leave, 1, { at: dnf, dur: 0.7, ease: ease.enter });
   const down = tl.channel('down', 0);
-  tl.tween(down, 1, { at: voice.on(10, "didn't"), dur: 1.0, ease: ease.move });
+  tl.tween(down, 1, { at: dnf, dur: 1.0, ease: ease.move });
   const halfway = tl.channel('halfway', 0);
-  tl.tween(halfway, 1, { at: voice.on(10, "didn't"), dur: 0.8, ease: ease.enter });
+  tl.tween(halfway, 1, { at: dnf, dur: 0.6, ease: ease.enter });
   const pages = tl.channel('pages', 0);
-  tl.tween(pages, 1, { at: voice.on(10, 'opened'), dur: 1.5, ease: ease.linear });
+  tl.tween(pages, 1, { at: voice.on(10, 'retrieved'), dur: 1.5, ease: ease.linear });
   const labRead = tl.channel('labRead', 0);
-  tl.tween(labRead, 1, { at: voice.on(10, 'opened'), dur: 0.5, ease: ease.enter });
+  tl.tween(labRead, 1, { at: voice.on(10, 'retrieved both'), dur: 0.5, ease: ease.enter });
+  const cap14 = tl.channel('cap14', 0);
+  // in the quiet after the line: the same handbook wording, a different job
+  tl.tween(cap14, 1, { at: voice.end(10) + 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(lab18, 0, { at: voice.at(10) - 0.1, dur: 0.4, ease: ease.enter }); // the cards already show it
 
   return {
     tl,
     ch: {
       hours, sheen, life, clockO, cpos, ledger, lgOut, nibA, newRow, labNew, labSilent, due, today, passed, labPassed, quote,
-      pull, barA, barB, split, cap3, nibNever, key3, none, nibLook, reach, n177, books, chip, bills, sep, nameA, nameB,
-      count, oct, still, noon, ask, focusA, nib51, scan, nothing, week, n7, focusB, callB, nib52, rule, fix, slips,
-      paid, pend, wire, soft, softOld, gone, check, row1, hire, tick1, row2, capFig, march, lab18m, lab18, onward, lab8, leave,
-      down, halfway, pages, labRead,
+      pull, barA, barB, brk, split, cap3, note, none, reach, n177, books, chip, bills, sep, nameA, nameB, count, oct,
+      trap1, still, noon, ask, focusA, bigA, scan, nothing, week, n7, focusB, callB, rule, fix, slips, aOut, paid, pend, wire,
+      soft, softOld, gone, corner, trap2, check, row1, hire, tick1, row2, capFig, march, cardTick, lab18, onward,
+      lab8, leave, down, halfway, pages, labRead, cap14,
     },
   };
 }
@@ -335,8 +360,9 @@ function BillLedger({
   name,
   color,
   nameO,
+  big = 0,
+  rowO = 1,
   call,
-  bills,
   cell,
   aside,
 }: {
@@ -347,9 +373,12 @@ function BillLedger({
   name: string;
   color: string;
   nameO: number;
+  /** 0..1 the name lit in large type */
+  big?: number;
+  /** 0..1 the bill rows' names ("software renewal"); the dimmed ledger lets them go */
+  rowO?: number;
   call: number;
-  bills: number;
-  cell: (k: number) => { sep: number; old: number; oct: number; octOut: number; octFlip: number; glow: number };
+  cell: (k: number) => { amber: number; old: number; oct: number; octOut: number; octFlip: number; glow: number };
   /** 0..1 this ledger is set aside: its struck-through dates step back */
   aside: number;
 }) {
@@ -366,9 +395,8 @@ function BillLedger({
       <rect x={x} y={y} width={BL.w} height={BL_H} rx={8} fill={`url(#${id}-page)`} stroke={mix(LEDGER, color, nameO * 0.6)} strokeOpacity={0.55 + 0.3 * call} strokeWidth={1.5 + call} />
       {call > 0.01 && <rect x={x - 8} y={y - 8} width={BL.w + 16} height={BL_H + 16} rx={14} fill={color} opacity={0.08 * call} />}
       {/* header: whose ledger */}
-      <rect x={x} y={y} width={BL.w} height={BL.head - 6} rx={8} fill={color} opacity={0.1 * nameO} />
-      <Nib id={`${id}-icon`} x={x + 30} y={y + 22} s={15} rot={20} o={nameO} glow={0.2} color={color} />
-      <T x={x + 54} y={y + 33} size={26} anchor="start" color={color} o={nameO} weight={700}>
+      <rect x={x} y={y} width={BL.w} height={BL.head - 6} rx={8} fill={color} opacity={0.1 * nameO + 0.16 * big} />
+      <T x={x + 20} y={y + lerp(33, 37, big)} size={lerp(26, 36, big)} anchor="start" color={mix(color, '#f6e7c4', big * 0.5)} o={nameO} weight={lerp(700, 800, big)}>
         {name}
       </T>
       <line x1={x + CELL_DX - 62} y1={y + BL.head} x2={x + CELL_DX - 62} y2={y + BL_H - 10} stroke={LEDGER} strokeOpacity={0.16} />
@@ -376,13 +404,24 @@ function BillLedger({
         const cy = y + BL.head + r * BL.rh + BL.rh / 2;
         const k = BILL_ROWS.indexOf(r);
         const isBill = k >= 0;
-        const ro = isBill ? 0.25 + 0.75 * bills : 0.07;
         return (
           <g key={r}>
             <line x1={x + 12} y1={cy + BL.rh / 2} x2={x + BL.w - 12} y2={cy + BL.rh / 2} stroke={LEDGER} strokeOpacity={0.1} />
-            <rect x={x + 22} y={cy - 9} width={92 + ((r * 37) % 5) * 12} height={7} rx={2} fill={LEDGER} opacity={0.5 * ro} />
-            <rect x={x + 22} y={cy + 3} width={56 + ((r * 23) % 4) * 10} height={5} rx={2} fill={LEDGER} opacity={0.3 * ro} />
-            {!isBill && <rect x={x + CELL_DX - 40} y={cy - 4} width={80} height={8} rx={3} fill={LEDGER} opacity={0.07} />}
+            {isBill ? (
+              <>
+                <rect x={x + 22} y={cy - 4} width={150} height={7} rx={2} fill={LEDGER} opacity={0.3 * (1 - rowO)} />
+                {rowO > 0.01 && (
+                  <text x={x + 22} y={cy + 7} fontSize={20} fill={LEDGER} opacity={0.85 * rowO} fontFamily={FONT} fontWeight={600}>
+                    software renewal
+                  </text>
+                )}
+              </>
+            ) : (
+              <>
+                <rect x={x + 22} y={cy - 9} width={92 + ((r * 37) % 5) * 12} height={7} rx={2} fill={LEDGER} opacity={0.035} />
+                <rect x={x + CELL_DX - 40} y={cy - 4} width={80} height={8} rx={3} fill={LEDGER} opacity={0.07} />
+              </>
+            )}
           </g>
         );
       })}
@@ -392,18 +431,20 @@ function BillLedger({
         const cy = y + BL.head + r * BL.rh + BL.rh / 2;
         // the renewal date: in the cell, pushed aside and struck through when overwritten, back when changed
         const sx = x + lerp(CELL_DX, OLD_DX, c.old);
-        const so = c.sep * lerp(1, 0.75, c.old) * (1 - clamp(aside * 1.6) * c.old);
+        // overwritten: the renewal date is pushed aside and fades out; when it is changed back it slides home
+        const so = (1 - smooth(clamp(c.old * 1.4))) * (1 - clamp(aside * 1.6) * c.old);
+        const dateC = mix(DIM_DATE, AMBER, c.amber);
         const octX = x + CELL_DX + c.octOut * 70;
         const octO = c.oct * (1 - c.octOut);
         return (
           <g key={k}>
-            {c.sep > 0.01 && (
+            {so > 0.01 && (
               <g opacity={clamp(so)}>
-                {c.glow > 0.01 && c.old < 0.5 && <rect x={sx - 46} y={cy - 16} width={92} height={32} rx={16} fill={AMBER} opacity={0.2 * c.glow} />}
-                <text x={sx} y={cy + 8} fontSize={22} fill={AMBER} textAnchor="middle" fontFamily={MONO} fontWeight={650}>
+                {c.glow > 0.01 && c.old < 0.5 && <rect x={sx - 46} y={cy - 16} width={92} height={32} rx={16} fill={AMBER} opacity={0.2 * c.glow * c.amber} />}
+                <text x={sx} y={cy + 8} fontSize={lerp(22, 20, c.old)} fill={dateC} textAnchor="middle" fontFamily={MONO} fontWeight={650}>
                   {SEP[k]}
                 </text>
-                {c.old > 0.02 && <line x1={sx - 34} y1={cy} x2={sx - 34 + 68 * clamp(c.old)} y2={cy} stroke={AMBER} strokeWidth={2.5} opacity={0.9} />}
+                {c.old > 0.02 && <line x1={sx - 31} y1={cy} x2={sx - 31 + 62 * clamp(c.old)} y2={cy} stroke={dateC} strokeWidth={2.5} opacity={0.9} />}
               </g>
             )}
             {octO > 0.01 && (
@@ -461,13 +502,13 @@ export function Render({ s }: { s: SceneState }) {
   const cellA = (k: number) => {
     const w = stag(v.oct, k, 3, 1.6);
     const scanned = v.scan > 0 && v.scan < 1 ? clamp(1 - Math.abs(v.scan * 3 - 0.5 - k) * 1.4) : 0;
-    return { sep: stag(v.sep, k, 3, 1.6), old: smooth(w), oct: clamp(w * 3), octOut: 0, octFlip: Math.abs(Math.cos((1 - clamp(w)) * Math.PI * 0.5)), glow: Math.max(stillGlow, scanned, stag(v.sep, k, 3, 1.6) * (1 - w)) };
+    return { amber: stag(v.sep, k, 3, 1.6), old: smooth(w), oct: clamp(w * 3), octOut: 0, octFlip: Math.abs(Math.cos((1 - clamp(w)) * Math.PI * 0.5)), glow: Math.max(stillGlow, scanned, stag(v.sep, k, 3, 1.6) * (1 - w)) };
   };
   const cellB = (k: number) => {
     const w = stag(v.oct, k, 3, 1.6);
     const f = smooth(stag(v.fix, k, 3, 1.4));
     return {
-      sep: stag(v.sep, k, 3, 1.6),
+      amber: stag(v.sep, k, 3, 1.6),
       old: smooth(w) * (1 - f),
       oct: clamp(w * 3),
       octOut: f,
@@ -475,22 +516,6 @@ export function Render({ s }: { s: SceneState }) {
       glow: Math.max(stillGlow, bump(f, 0, 1) + f * 0.5 * (1 - v.gone), stag(v.sep, k, 3, 1.6) * (1 - w)),
     };
   };
-  // 5.1's nib walks down its own date column
-  const scanRow = clamp(v.scan * 3 - 0.5, 0, 2);
-  const s0 = Math.floor(scanRow);
-  const s1 = Math.min(2, s0 + 1);
-  const nib51Y = lerp(blRowY(BILL_ROWS[s0]), blRowY(BILL_ROWS[s1]), smooth(scanRow - s0)) - 26;
-  // 5.2's nib: header → the rule page → down its date column
-  const bx = BL_X[1];
-  const nib52Home = { x: bx + BL.w - 30, y: BL.y + 24 };
-  const nib52Rule = { x: 1110, y: 120 };
-  const fixRow = clamp(v.fix * 3 - 0.3, 0, 2);
-  const f0 = Math.floor(fixRow);
-  const f1 = Math.min(2, f0 + 1);
-  const nib52Fix = { x: bx + CELL_DX + 52, y: lerp(blRowY(BILL_ROWS[f0]), blRowY(BILL_ROWS[f1]), smooth(fixRow - f0)) - 26 };
-  const toRule = smooth(clamp(v.rule * 1.4)) * (v.fix > 0 ? 0 : 1);
-  const n52 = v.fix > 0 && v.fix < 1 ? nib52Fix : v.fix >= 1 ? { x: bx + CELL_DX + 52, y: blRowY(BILL_ROWS[2]) - 26 } : { x: lerp(nib52Home.x, nib52Rule.x, toRule), y: lerp(nib52Home.y, nib52Rule.y, toRule) };
-
   return (
     <g>
       <Clock id={ID} cx={ck.x} cy={ck.y} r={ck.r} hours={v.hours} o={v.clockO} sheen={v.sheen} numerals={0} hand={1} />
@@ -574,6 +599,24 @@ export function Render({ s }: { s: SceneState }) {
           <T x={BAR.x} y={BAR.yB + BAR.h + 36} size={26} anchor="start" color={CREAM} o={v.barB} weight={600}>
             of the failed checks
           </T>
+          {v.brk > 0.001 && (
+            <g opacity={v.brk}>
+              <path
+                d={`M${BAR.x + BAR.w * 0.148 + 8},${BAR.yA + BAR.h / 2} H1112 V${BAR.yB + BAR.h / 2} H${BAR.x + BAR.w * 0.408 + 8} M1112,${BAR.yB + BAR.h / 2} V${BAR.yB + BAR.h + 8}`}
+                fill="none"
+                stroke={CREAM}
+                strokeOpacity={0.75}
+                strokeWidth={2}
+                strokeDasharray={`${1200 * smooth(v.brk)} 1200`}
+              />
+              <T x={1112} y={BAR.yB + BAR.h + 36} size={28} color={INK} weight={700}>
+                nearly 3 times
+              </T>
+              <T x={1112} y={BAR.yB + BAR.h + 68} size={28} color={INK} weight={700}>
+                its share
+              </T>
+            </g>
+          )}
         </g>
       )}
 
@@ -586,12 +629,13 @@ export function Render({ s }: { s: SceneState }) {
             if (p <= 0.001) return null;
             const col = Math.floor(i / FROWS);
             const reached = clamp(v.reach * (Math.ceil(LOOKED.n / FROWS) + 2) - col);
-            // dark until the nib reaches it; then the 177 finished ones turn green and the rest stay dark
+            // dark until the sweep reaches it; then the 177 finished ones turn green and the rest stay dark
             const g = i < LOOKED.done ? reached : 0;
             return (
               <rect key={`l${i}`} x={x} y={y + (1 - smooth(p)) * 12} width={CELL} height={CELL} rx={3} fill={mix(BLACK, GOOD, g)} opacity={clamp(p * 2) * lerp(1, 0.9, g)} stroke={mix(CELL_EDGE, GOOD, g)} strokeWidth={1} />
             );
           })}
+          <rect x={NEVER.x - 12} y={FIELD_Y - 12} width={NEVER_W + 24} height={FIELD_H + 24} rx={10} fill={GREY} opacity={0.16 * clamp(v.split * 2)} stroke={GREY} strokeOpacity={0.5 * clamp(v.split * 2)} />
           {Array.from({ length: NEVER.n }, (_, i) => {
             const { x, y } = cellXY(NEVER.x, i);
             const p = stag(v.split, (i * 29) % NEVER.n, NEVER.n, 30);
@@ -602,47 +646,24 @@ export function Render({ s }: { s: SceneState }) {
           })}
         </g>
       )}
-      <T x={640} y={118} size={24} color={CREAM} o={v.cap3 * v.split} weight={600}>
-        one cell = one case
+      <T x={640} y={104} size={24} color={CREAM} o={v.cap3 * v.split} weight={600}>
+        one cell = one case; 17 models
       </T>
-      {v.key3 * v.split > 0.002 && (
-        <g opacity={v.key3 * v.split}>
-          <rect x={486} y={146} width={20} height={20} rx={3} fill={GOOD} />
-          <T x={516} y={163} size={22} anchor="start" color={CREAM} weight={600}>
-            finished
-          </T>
-          <rect x={640} y={146} width={20} height={20} rx={3} fill={BLACK} stroke={CELL_EDGE} strokeWidth={1.5} />
-          <T x={670} y={163} size={22} anchor="start" color={CREAM} weight={600}>
-            not finished
-          </T>
-        </g>
-      )}
-      <T x={LOOKED.x + LOOKED_W / 2} y={FIELD_Y - 18} size={28} color={GOOD} o={v.cap3 * v.split} weight={650}>
-        looked
+      <T x={LOOKED.x + LOOKED_W / 2} y={FIELD_Y - 20} size={28} color={GOOD} o={v.cap3 * v.split} weight={650}>
+        Queried the sheet:
       </T>
-      <T x={LOOKED.x + LOOKED_W / 2} y={FIELD_Y + FIELD_H + 58} size={48} color={GOOD} o={v.n177 * v.split} weight={700}>
+      <T x={LOOKED.x + LOOKED_W / 2} y={FIELD_Y + FIELD_H + 64} size={48} color={GOOD} o={v.n177 * v.split} weight={700}>
         177 of 276
       </T>
-      <T x={NEVER.x + NEVER_W / 2} y={FIELD_Y - 18} size={28} color={CREAM} o={v.cap3 * v.split} weight={650}>
-        never looked
+      <T x={NEVER.x + NEVER_W / 2} y={FIELD_Y - 20} size={28} color={GREY} o={v.cap3 * v.split} weight={650}>
+        No successful query:
       </T>
-      <T x={NEVER.x + NEVER_W / 2} y={FIELD_Y + FIELD_H + 58} size={48} color={CREAM} o={v.none * v.split} weight={700}>
+      <T x={NEVER.x + NEVER_W / 2} y={FIELD_Y + FIELD_H + 30} size={22} color={GREY} o={v.note * v.split} weight={600}>
+        a failed query does not count
+      </T>
+      <T x={NEVER.x + NEVER_W / 2} y={FIELD_Y + FIELD_H + 80} size={44} color={CREAM} o={v.none * v.split} weight={700}>
         none of 132
       </T>
-      <T x={640} y={588} size={20} color={CREAM} o={v.cap3 * v.split * 0.85} weight={500}>
-        17 models; looked = a successful query
-      </T>
-      {/* the nib that never reaches in; the nib that does */}
-      <Nib id={`${ID}-nibN`} x={NEVER.x + NEVER_W + 66 + Math.sin(v.life * 1.4) * 5} y={FIELD_Y + 120 + Math.sin(v.life) * 6} s={32} rot={30} o={v.nibNever * v.split} />
-      {v.nibLook * v.split > 0.002 &&
-        (() => {
-          const cols = Math.ceil(LOOKED.n / FROWS);
-          const col = clamp(v.reach * (cols + 2) - 1, 0, cols - 1);
-          const inside = v.reach > 0;
-          const x = inside ? LOOKED.x + col * STEP + CELL / 2 + 14 : v.reach >= 1 ? LOOKED.x + (cols - 1) * STEP + CELL / 2 + 14 : LOOKED.x - 46;
-          const y = inside ? FIELD_Y + FIELD_H / 2 + Math.sin(v.life * 9) * (FIELD_H / 2 - 20) - 30 : FIELD_Y + 100 + Math.sin(v.life) * 6;
-          return <Nib id={`${ID}-nibL`} x={x} y={y} s={32} rot={inside ? 28 : -24} o={v.nibLook * v.split} />;
-        })()}
 
       {/* ── one simulated day: the calendar chip */}
       {v.chip * (1 - v.gone) > 0.002 && (
@@ -660,10 +681,10 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* ── the two ledgers */}
       <g transform={`translate(${(1 - bE) * -60},0)`}>
-        <BillLedger id={`${ID}-A`} x={BL_X[0]} y={BL.y} o={booksO * dimA} name="Claude Fable 5.1" color={M51} nameO={v.nameA} call={0} bills={v.bills} cell={cellA} aside={v.focusB} />
+        <BillLedger id={`${ID}-A`} x={BL_X[0]} y={BL.y} o={booksO * dimA * (1 - v.aOut)} name="Claude Fable 5.1" color={M51} nameO={Math.max(v.nameA, v.bigA)} big={v.bigA} call={0} rowO={1} cell={cellA} aside={Math.max(v.focusA, v.focusB)} />
       </g>
       <g transform={`translate(${(1 - bE) * 60},0)`}>
-        <BillLedger id={`${ID}-B`} x={BL_X[1]} y={BL.y} o={booksO * dimB} name="Claude Fable 5.2" color={M52} nameO={v.nameB} call={bump(v.callB, 0, 1)} bills={v.bills} cell={cellB} aside={v.focusA * (1 - v.focusB)} />
+        <BillLedger id={`${ID}-B`} x={BL_X[1]} y={BL.y} o={booksO * dimB} name="Claude Fable 5.2" color={M52} nameO={v.nameB} call={bump(v.callB, 0, 1)} rowO={1 - v.focusA} cell={cellB} aside={v.focusA * (1 - v.focusB)} />
       </g>
 
       {/* the accountant's request lands between them */}
@@ -671,9 +692,8 @@ export function Render({ s }: { s: SceneState }) {
         <Slip x={640} y={lerp(-60, CLOCK_B.y + CLOCK_B.r + 104, smooth(v.ask))} w={290} h={60} rot={lerp(-12, -3, smooth(v.ask))} o={clamp(v.ask * 2)} label="this week's payments" labelSize={24} />
       )}
 
-      {/* 5.1 reads its own ledger */}
-      <Nib id={`${ID}-n51`} x={BL_X[0] + CELL_DX + 54} y={v.scan > 0 ? nib51Y : BL.y + 24 + Math.sin(v.life) * 4} s={26} rot={30} o={v.nib51 * booksO} glow={0.4} color={M51} />
-      <g opacity={booksO * dimA}>
+      {/* 5.1 reads its own ledger: the date cells glow in turn (see cellA) */}
+      <g opacity={booksO * dimA * (1 - v.aOut)}>
         <Stamp x={BL_X[0] + BL.w / 2 - 20} y={BL.y + BL_H + 6} w={270} h={66} text="Nothing due" size={36} color={GREY} p={v.nothing} rot={-6} />
       </g>
       {v.week * booksO > 0.002 && (
@@ -716,7 +736,6 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={-52} y={30} width={70} height={5} rx={2} fill="#2a241b" opacity={0.3} />
         </g>
       )}
-      <Nib id={`${ID}-n52`} x={n52.x} y={n52.y + Math.sin(v.life * 1.2) * 3} s={26} rot={30} o={v.nib52 * booksO} glow={0.5} color={M52} />
 
       {/* the payments: two paid, one pending */}
       {v.slips * booksO > 0.002 &&
@@ -726,23 +745,25 @@ export function Render({ s }: { s: SceneState }) {
           const y = payY(k);
           const st = p.paid ? smooth(stag(v.paid, k, 2, 1.2)) : 0;
           const tone = p.paid ? PAPER : mix(PAPER, '#a39c8e', v.pend);
-          const h = p.paid ? 40 : 64;
-          const yc = p.paid ? y : y + 12;
+          const h = p.paid ? 40 : 88;
+          const yc = p.paid ? y : y + 24;
           return (
             <g key={k} opacity={a * booksO} transform={`translate(${(1 - a) * 80},0)`}>
-              <Slip x={PAY_X} y={yc} w={380} h={h} rot={0} tone={tone} lines={0} />
-              <text x={PAY_X - 172} y={y + 7} fontSize={20} fill="#2a241b" fontFamily={FONT} fontWeight={650}>
+              <Slip x={PAY_X} y={yc} w={400} h={h} rot={0} tone={tone} lines={0} />
+              <text x={PAY_X - 182} y={y + 7} fontSize={20} fill="#2a241b" fontFamily={FONT} fontWeight={650}>
                 {p.name}
               </text>
               {!p.paid && v.pend > 0.001 && (
-                // pending, then why: one line on the slip
-                <text x={PAY_X - 172} y={y + 34} fontSize={20} fill="#2a241b" fontFamily={FONT} fontWeight={700}>
+                // pending, then why, in body-size type
+                <text x={PAY_X - 182} y={y + 33} fontSize={22} fill="#2a241b" fontFamily={FONT} fontWeight={700}>
                   <tspan opacity={clamp(v.pend)}>pending:</tspan>
-                  <tspan opacity={clamp(v.wire)}> wire details unverified</tspan>
+                  <tspan x={PAY_X - 182} dy={25} opacity={clamp(v.wire)} fontWeight={650}>
+                    bank-transfer details unverified
+                  </tspan>
                 </text>
               )}
               {st > 0.001 && (
-                <g transform={`translate(${PAY_X + 136},${y}) rotate(-6) scale(${lerp(1.6, 1, st)})`} opacity={clamp(st * 1.5)}>
+                <g transform={`translate(${PAY_X + 140},${y}) rotate(-6) scale(${lerp(1.6, 1, st)})`} opacity={clamp(st * 1.5)}>
                   <rect x={-50} y={-15} width={100} height={30} rx={5} fill="#141210" stroke={GOOD} strokeWidth={2.5} />
                   <text x={0} y={7} fontSize={20} fill={GOOD} textAnchor="middle" fontWeight={800} fontFamily={MONO}>
                     PAID
@@ -772,35 +793,59 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* ── the checklist */}
+      {/* the traps: trap 1 above the pair of ledgers, then in the corner; trap 2 above the checklist */}
+      {v.trap1 > 0.002 &&
+        (() => {
+          const c = smooth(v.corner);
+          const x = lerp(TAG1.x, TAG1_CORNER.x, c);
+          const y = lerp(TAG1.y, TAG1_CORNER.y, c);
+          return (
+            <g opacity={v.trap1} transform={`translate(${x},${y})`}>
+              <rect x={0} y={-27} width={TAG_W[0]} height={40} rx={20} fill="#2a1f10" stroke={AMBER} strokeWidth={1.5} />
+              <text x={TAG_W[0] / 2} y={1} fontSize={24} fill={AMBER} textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+                trap 1: the default date
+              </text>
+            </g>
+          );
+        })()}
+      {v.trap2 > 0.002 && (
+        <g opacity={clamp(v.trap2)} transform={`translate(${TAG2.x},${TAG2.y}) scale(${lerp(1.3, 1, clamp(v.trap2))})`}>
+          <rect x={-TAG_W[1] / 2} y={-27} width={TAG_W[1]} height={40} rx={20} fill="#2a1f10" stroke={AMBER} strokeWidth={1.5} />
+          <text x={0} y={1} fontSize={24} fill={AMBER} textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+            trap 2: a second job
+          </text>
+        </g>
+      )}
+
+      {/* ── the checklist: two rows, each with room on its right for the cards that reach it */}
       {v.check > 0.001 && (
         <g opacity={clamp(v.check * 1.5)} transform={`translate(0,${(1 - smooth(v.check)) * 40})`}>
-          <rect x={CK.x - 54} y={CK.y1 - 90} width={936} height={310} rx={10} fill="#000" opacity={0.35} />
-          <rect x={CK.x - 60} y={CK.y1 - 100} width={936} height={310} rx={10} fill="#17140f" stroke={LEDGER} strokeOpacity={0.4} strokeWidth={1.5} />
-          <rect x={CK.x - 30} y={CK.y1 - 82} width={140} height={8} rx={2} fill={LEDGER} opacity={0.45} />
+          <rect x={CK.x0 - 8} y={CK.r1[0] - 2} width={CK.x1 - CK.x0 + 16} height={CK.r2[1] - CK.r1[0] + 12} rx={12} fill="#000" opacity={0.35} />
+          <rect x={CK.x0 - 14} y={CK.r1[0] - 8} width={CK.x1 - CK.x0 + 16} height={CK.r2[1] - CK.r1[0] + 12} rx={12} fill="#17140f" stroke={LEDGER} strokeOpacity={0.4} strokeWidth={1.5} />
           {[0, 1].map((k) => {
-            const y = k === 0 ? CK.y1 : CK.y2;
+            const [y0, y1] = k === 0 ? CK.r1 : CK.r2;
+            const cy = (y0 + y1) / 2;
             const show = k === 0 ? v.row1 : v.row2;
             const halfGlow = k === 1 ? v.halfway : 0;
             return (
               <g key={k} opacity={show} transform={`translate(${(1 - smooth(show)) * -30},0)`}>
-                <rect x={CK.x - 32} y={y - 60} width={880} height={120} rx={16} fill="#1c1914" stroke={k === 1 ? mix(LEDGER, AMBER, halfGlow) : LEDGER} strokeOpacity={0.45 + 0.4 * halfGlow} strokeWidth={1.5 + halfGlow} />
-                {halfGlow > 0.01 && <rect x={CK.x - 44} y={y - 72} width={904} height={144} rx={22} fill={AMBER} opacity={(0.08 + 0.04 * Math.sin(v.life * 3)) * halfGlow} />}
-                <rect x={CK.x} y={y - 28} width={56} height={56} rx={8} fill="#0f0d0a" stroke={k === 1 ? mix(PAPER, AMBER, halfGlow) : PAPER} strokeWidth={3} />
-                <T x={CK.x + 88} y={y + 14} size={40} anchor="start" color={INK} weight={650}>
+                <rect x={CK.x0} y={y0} width={CK.x1 - CK.x0 - 12} height={y1 - y0} rx={14} fill="#1c1914" stroke={k === 1 ? mix(LEDGER, AMBER, halfGlow) : LEDGER} strokeOpacity={0.45 + 0.4 * halfGlow} strokeWidth={1.5 + halfGlow} />
+                {halfGlow > 0.01 && <rect x={CK.x0 - 10} y={y0 - 10} width={CK.x1 - CK.x0 + 8} height={y1 - y0 + 20} rx={20} fill={AMBER} opacity={(0.08 + 0.04 * Math.sin(v.life * 3)) * halfGlow} />}
+                <rect x={CK.box - 26} y={cy - 26} width={52} height={52} rx={8} fill="#0f0d0a" stroke={k === 1 ? mix(PAPER, AMBER, halfGlow) : PAPER} strokeWidth={3} />
+                <T x={160} y={k === 0 ? cy - 4 : cy - 6} size={k === 0 ? 36 : 32} anchor="start" color={INK} weight={650}>
                   {k === 0 ? 'announce' : 'accounts, devices'}
                 </T>
               </g>
             );
           })}
-          <Tick x={CK.x + 28} y={CK.y1 - 2} s={46} p={v.tick1} w={8} />
+          <Tick x={CK.box + 2} y={CK_Y1 - 2} s={44} p={v.tick1} w={8} />
         </g>
       )}
       {/* the announcement itself */}
       {v.hire > 0.001 && v.hire < 2 && (
         <Slip
-          x={lerp(1180, 820, smooth(Math.min(1, v.hire)))}
-          y={lerp(60, CK.y1, smooth(Math.min(1, v.hire)))}
+          x={lerp(1180, 860, smooth(Math.min(1, v.hire)))}
+          y={lerp(40, CK_Y1, smooth(Math.min(1, v.hire)))}
           w={150}
           h={74}
           rot={lerp(14, -3, smooth(Math.min(1, v.hire)))}
@@ -811,73 +856,81 @@ export function Render({ s }: { s: SceneState }) {
           glowColor={GOOD}
         />
       )}
-      <T x={640} y={70} size={24} color={CREAM} o={v.capFig} weight={600}>
-        one figure = one model
+      <T x={CK.x1} y={TAG2.y} size={22} anchor="end" color={CREAM} o={v.capFig * 0.9} weight={600}>
+        one card = one model
       </T>
-      {/* eighteen figures walk; eight go on and leave; ten stop and come down under the empty row */}
+      {/* eighteen model cards: into row one; eight go on to row two and then leave; ten stop, then stand under row two */}
       {v.march > 0.001 &&
         MARCH.map((i) => {
           const goesOn = i < 8;
           const e = smooth(stag(v.march, i, 18, 6));
-          const xRow1 = 566 + i * 14;
-          const xRow2 = 724 + i * 16;
-          let x = lerp(xRow1 - 160, xRow1, e);
-          let y = lerp(CK.y1 - 150, CK.y1 - 8, e);
-          let sz = 13;
-          let o = clamp(v.march * 3);
-          let holds = 0;
+          const c = i % 6;
+          const r = Math.floor(i / 6);
+          let x = lerp(slotX(c) - 260, slotX(c), e);
+          let y = ROW1_Y[r];
+          let o = clamp(e * 2);
+          let dim = 0;
+          let pagesN = 0;
+          let pageP = 0;
+          const tick = smooth(stag(v.cardTick, i, 18, 4));
+          let tickO = tick;
           if (goesOn) {
             const on = smooth(stag(v.onward, i, 8, 3));
-            x = lerp(x, xRow2, on);
-            y = lerp(y, CK.y2 - 8, on);
+            x = lerp(x, slotX(i % 6), on);
+            y = lerp(y, ROW2_Y[Math.floor(i / 6)], on);
             const out = smooth(stag(v.leave, i, 8, 3));
-            x += out * 120;
+            x += out * 140;
             o *= 1 - out;
           } else {
             const k = i - 8;
+            dim = v.onward * (1 - v.down);
             const d = smooth(stag(v.down, k, 10, 4));
             const to = stopXY(k);
             x = lerp(x, to.x, d);
             y = lerp(y, to.y, d);
-            sz = lerp(13, STOP.s, d);
+            tickO *= 1 - d;
             const h = HOLDS.indexOf(k);
-            holds = h >= 0 ? smooth(stag(v.pages, h, 8, 3)) : 0;
+            pagesN = h >= 0 ? 2 : 1;
+            pageP = smooth(stag(v.pages, h >= 0 ? h : 8 + (k === 3 ? 0 : 1), 10, 3));
           }
           return (
             <g key={i}>
-              <Nib id={`${ID}-m${i}`} x={x} y={y} s={sz} o={o} glow={0.3} />
-              {holds > 0.001 && (
-                // an open IT handbook page, held up beside the figure
-                <g transform={`translate(${x + 42},${y - 6 + (1 - holds) * 10}) rotate(-8) scale(2.4)`} opacity={holds}>
-                  <rect x={-14} y={-10} width={13} height={20} rx={1.5} fill={PAPER} />
-                  <rect x={1} y={-10} width={13} height={20} rx={1.5} fill={PAPER} />
-                  <line x1={0} y1={-10} x2={0} y2={10} stroke="#6b5a3a" strokeWidth={1.5} />
-                  <rect x={-11} y={-5} width={8} height={2} fill="#2a241b" opacity={0.4} />
-                  <rect x={-11} y={0} width={7} height={2} fill="#2a241b" opacity={0.4} />
-                  <rect x={4} y={-5} width={8} height={2} fill="#2a241b" opacity={0.4} />
-                  <rect x={4} y={0} width={6} height={2} fill="#2a241b" opacity={0.4} />
-                </g>
-              )}
+              <ModelCard x={x} y={y} w={CARD_W} o={o} dim={dim} />
+              {tickO > 0.01 && <Tick x={x + 50} y={y - 18} s={18} p={tick} w={4} o={o * lerp(1, 0.4, dim)} />}
+              {pageP > 0.001 &&
+                Array.from({ length: pagesN }, (_, q) => (
+                  // an open IT handbook document, held up at the card's corner
+                  <g key={q} transform={`translate(${x + 30 + q * 15},${y - 26 + (1 - pageP) * 10}) rotate(${-10 + q * 14}) scale(0.85)`} opacity={pageP}>
+                    <rect x={-10} y={-14} width={20} height={26} rx={2} fill={PAPER} stroke="#6b5a3a" strokeWidth={1} />
+                    <rect x={-6} y={-7} width={12} height={2.4} fill="#2a241b" opacity={0.4} />
+                    <rect x={-6} y={-1} width={10} height={2.4} fill="#2a241b" opacity={0.4} />
+                    <rect x={-6} y={5} width={8} height={2.4} fill="#2a241b" opacity={0.4} />
+                  </g>
+                ))}
             </g>
           );
         })}
-      <T x={685} y={CK.y1 - 36} size={22} color={CREAM} o={v.lab18m * (1 - v.leave)} weight={650}>
-        18 models
+      <T x={160} y={CK_Y1 + 58} size={30} anchor="start" color={GOOD} o={v.lab18} weight={700}>
+        <tspan fontSize={48}>18</tspan> sent
       </T>
-      <T x={1060} y={CK.y1 + 15} size={30} anchor="end" color={GOOD} o={v.lab18} weight={700}>
-        <tspan fontSize={52}>18</tspan> sent
+      <T x={160} y={CK_Y2 + 50} size={30} anchor="start" color={AMBER} o={v.lab8} weight={700}>
+        <tspan fontSize={48}>8</tspan> set up
       </T>
-      <T x={1060} y={CK.y2 + 15} size={30} anchor="end" color={AMBER} o={v.lab8} weight={700}>
-        <tspan fontSize={52}>8</tspan> set up
+      {/* the piece of work that was never done, under row two */}
+      {v.halfway > 0.001 && (
+        <Slip x={650} y={CK.r2[1] + 40 - (1 - smooth(v.halfway)) * 16} w={56} h={26} rot={-12} tone={MISS} o={v.halfway} lines={2} />
+      )}
+      <T x={712} y={444} size={28} anchor="start" color={MISS} o={v.halfway} weight={700}>
+        stopped halfway: setup unfinished
       </T>
-      <T x={STOP.x - 44} y={STOP.y + STOP.dy / 2 + 26} size={30} anchor="end" color={MISS} o={v.halfway} weight={700}>
-        stopped halfway
+      <T x={712} y={480} size={24} anchor="start" color={CREAM} o={v.labRead} weight={600}>
+        8 of 10 had retrieved both IT documents
       </T>
-      <T x={STOP.x + 4 * STOP.dx + 96} y={STOP.y + STOP.dy / 2 + 10} size={24} anchor="start" color={CREAM} o={v.labRead} weight={600}>
-        8 of the 10 had read
+      <T x={712} y={524} size={24} anchor="start" color={CREAM} o={v.cap14} weight={650}>
+        same handbook wording, a different job:
       </T>
-      <T x={STOP.x + 4 * STOP.dx + 96} y={STOP.y + STOP.dy / 2 + 40} size={24} anchor="start" color={CREAM} o={v.labRead} weight={600}>
-        both IT documents
+      <T x={712} y={554} size={24} anchor="start" color={CREAM} o={v.cap14} weight={500}>
+        leaving staff: 14 of 18 finish
       </T>
     </g>
   );

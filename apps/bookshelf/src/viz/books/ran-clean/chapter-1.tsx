@@ -80,7 +80,6 @@ function buildScene() {
   const n64out = tl.channel('n64out', 0);
   const n200 = tl.channel('n200', 0);
   const cut24 = tl.channel('cut24', 0);
-  const n24out = tl.channel('n24out', 0);
   const checksOut = tl.channel('checksOut', 0);
   const flagP = tl.channel('flagP', 0);
   const flagAmt = tl.channel('flagAmt', 1);
@@ -123,10 +122,11 @@ function buildScene() {
 
   // 4 — the grader sweeps the 64 requested changes: looked at, counted, all green
   tl.tween(scanA, 1, { at: voice.on(4, 'checks'), dur: voice.on(4, '64') - voice.on(4, 'checks'), ease: ease.linear });
+  // "64 of 64" comes up whole on 64; the cells glow from "64 of them"; ASKED FOR lights on "got every one right"
   tl.tween(n64, 1, { at: voice.on(4, '64'), dur: 0.5, ease: ease.enter });
-  tl.tween(glowP, 1, { at: voice.on(4, 'got'), dur: 0.8, ease: ease.linear });
+  tl.tween(glowP, 1, { at: voice.on(4, '64'), dur: 1.2, ease: ease.linear });
   tl.tween(n64g, 1, { at: voice.on(4, 'got'), dur: 0.4, ease: ease.enter });
-  tl.tween(asked, 1, { at: voice.on(4, 'right'), dur: 0.5, ease: ease.enter });
+  tl.tween(asked, 1, { at: voice.on(4, 'got'), dur: 0.5, ease: ease.enter });
 
   // 5 — 200 regression checks, one outline per cell as the sweep passes; 24 of them fail on N/A
   tl.tween(glowAmt, 0, { at: voice.at(5), dur: 0.7, ease: ease.move });
@@ -134,12 +134,13 @@ function buildScene() {
   tl.tween(n64out, 1, { at: voice.at(5) - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(n200, 1, { at: voice.on(5, '200'), dur: 0.45, ease: ease.enter });
   tl.tween(scan2, 1, { at: voice.on(5, '200'), dur: voice.on(5, 'In 24') - voice.on(5, '200') - 0.25, ease: ease.linear });
-  tl.set(cut24, 1, voice.on(5, 'In 24'));
-  tl.tween(flagP, 1, { at: voice.on(5, 'typed'), dur: 1.0, ease: ease.linear });
-  tl.tween(left, 1, { at: voice.on(5, 'N/A'), dur: 0.5, ease: ease.enter });
+  // on "In 24 of them" the 24 cells flip red and one label comes up whole; LEFT ALONE turns red on "typed N/A"
+  tl.tween(cut24, 1, { at: voice.on(5, 'In 24'), dur: 0.45, ease: ease.enter });
+  tl.tween(flagP, 1, { at: voice.on(5, 'In 24'), dur: 1.0, ease: ease.linear });
+  tl.tween(left, 1, { at: voice.on(5, 'typed'), dur: 0.5, ease: ease.enter });
 
-  // 6 — the question; 24 failed moves under its lamp
-  tl.tween(n24out, 1, { at: voice.at(6), dur: 0.9, ease: ease.move });
+  // 6 — the question
+  tl.tween(n200, 0, { at: voice.at(6) + 0.3, dur: 0.8, ease: ease.move }); // its words have been said; the outlines stay
   tl.tween(dim, 1, { at: voice.at(6) + 0.4, dur: 1.2, ease: ease.move });
   tl.tween(ask, 1, { at: voice.on(6, 'how do you know'), dur: 0.6, ease: ease.linear });
   tl.tween(askOut, 1, { at: voice.at(7) - 0.4, dur: 0.5, ease: ease.move });
@@ -160,7 +161,7 @@ function buildScene() {
   tl.tween(ran, 1, { at: voice.at(8) + 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(sep, 1, { at: voice.on(8, 'separates'), dur: 1.1, ease: ease.move });
 
-  return { tl, cam, life, sheetIn, agent, agentPulse, bubble, head, retract, flick, pop, lamps, ran, asked, left, pulse, scan1, scanA, scan2, tag, glowP, glowAmt, ringAmt, n64, n64g, n64out, n200, cut24, n24out, checksOut, flagP, flagAmt, dim, ask, askOut, sep };
+  return { tl, cam, life, sheetIn, agent, agentPulse, bubble, head, retract, flick, pop, lamps, ran, asked, left, pulse, scan1, scanA, scan2, tag, glowP, glowAmt, ringAmt, n64, n64g, n64out, n200, cut24, checksOut, flagP, flagAmt, dim, ask, askOut, sep };
 }
 const scene = buildScene();
 
@@ -241,7 +242,6 @@ export function Render({ s }: { s: SceneState }) {
   const n64out = s.get(scene.n64out);
   const n200 = s.get(scene.n200);
   const cut24 = s.get(scene.cut24);
-  const n24out = s.get(scene.n24out);
   const tagOp = s.get(scene.tag);
   const dim = s.get(scene.dim);
   const ask = s.get(scene.ask);
@@ -249,13 +249,6 @@ export function Render({ s }: { s: SceneState }) {
   const agentOp = s.get(scene.agent);
   const bubble = s.get(scene.bubble);
 
-  /** a big number travelling into the line under its lamp */
-  const into = (u: number, x: number, y: number, ly: number) => {
-    const e = smooth(u);
-    return `translate(${lerp(x, SUB_X + 50, e).toFixed(1)},${lerp(y, ly + SUB_DY - 8, e).toFixed(1)}) scale(${lerp(1, 0.25, e).toFixed(3)})`;
-  };
-  const bigOp = (u: number) => 1 - smooth(clamp((u - 0.45) / 0.45));
-  const subOp = (u: number) => smooth(clamp((u - 0.55) / 0.45));
   const sheen = ((life % 16) / 16) * 1.7 - 0.35;
 
   // the close-up of one cell changing value as the program writes it
@@ -302,17 +295,6 @@ export function Render({ s }: { s: SceneState }) {
       {LAMP_NAMES.map((name, k) => (
         <Lamp key={name} id={`${ID}-lamp${k}`} opacity={lampsIn} s={{ on: onv[k], color: cols[k], y: ys[k], text: name, pulse: k === 1 ? pulse : 0, label: 1 }} />
       ))}
-      {n64out > 0.01 && (
-        <g transform={`translate(${SUB_X},${ys[1] + SUB_DY}) scale(${(1 + 0.25 * bump(pulse)).toFixed(3)})`}>
-          <Label x={0} y={0} size={24} weight={700} color={pulse > 0.01 ? PASS : GOOD_TEXT} opacity={subOp(n64out)}>
-            64 of 64
-          </Label>
-        </g>
-      )}
-      <Label x={SUB_X} y={ys[2] + SUB_DY} size={24} weight={700} color={BAD_TEXT} opacity={subOp(n24out) * clamp(onv[2])}>
-        24 failed
-      </Label>
-
       {sep > 0.01 && <line x1={LAMP_X - 20} x2={LAMP_X - 20 + 240 * smooth(sep)} y1={LY[0] + 39} y2={LY[0] + 39} stroke={INK} strokeOpacity={0.35} strokeWidth={1.5} />}
 
       {/* the benchmark, and how many runs it is */}
@@ -323,44 +305,30 @@ export function Render({ s }: { s: SceneState }) {
         one reported run
       </Label>
 
-      {/* 64 of 64, which moves under ASKED FOR */}
-      {n64 > 0.01 && bigOp(n64out) > 0.01 && (
-        <g transform={into(n64out, NX, 444, ys[1])} opacity={n64 * bigOp(n64out)}>
-          <text x={0} y={0} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={112} fill={n64g > 0.5 ? PASS : INK} transform={`scale(${0.9 + 0.1 * n64})`}>
-            64
-          </text>
-          <text x={0} y={52} textAnchor="middle" fontFamily={FONT} fontWeight={600} fontSize={32} fill={INK} opacity={n64g}>
-            of 64
-          </text>
-        </g>
-      )}
+      {/* 64 of 64: one label, up whole on "64", which then shrinks into the line under ASKED FOR */}
+      {n64 > 0.01 && (() => {
+        const e = smooth(n64out);
+        const fs = lerp(76, 24, e) * (0.9 + 0.1 * n64);
+        const k = 1 + 0.25 * bump(pulse);
+        const x = lerp(NX - 2 * fs, SUB_X, e);
+        const y = lerp(450, ys[1] + SUB_DY, e);
+        const col = pulse > 0.01 ? PASS : e > 0.5 ? GOOD_TEXT : n64g > 0.5 ? PASS : INK;
+        return (
+          <g transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(3)})`} opacity={n64}>
+            <Label x={0} y={0} size={fs} weight={700} color={col}>
+              64 of 64
+            </Label>
+          </g>
+        );
+      })()}
 
-      {/* 200 regression checks; then, cut in, 24 failed */}
-      {n200 > 0.01 && cut24 < 0.5 && (
-        <g opacity={n200}>
-          <text x={NX} y={448} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={104} fill={INK}>
-            200
-          </text>
-          <Label x={NX} y={494} size={30} anchor="middle">
-            regression checks
-          </Label>
-        </g>
-      )}
-      {cut24 >= 0.5 && (
-        <Label x={NX} y={lerp(494, 400, smooth(n24out))} size={28} anchor="middle" opacity={checksOn}>
-          200 regression checks
-        </Label>
-      )}
-      {cut24 >= 0.5 && bigOp(n24out) > 0.01 && (
-        <g transform={into(n24out, NX, 448, ys[2])} opacity={bigOp(n24out)}>
-          <text x={-6} y={0} textAnchor="end" fontFamily={FONT} fontWeight={700} fontSize={108} fill={FAIL}>
-            24
-          </text>
-          <text x={6} y={0} fontFamily={FONT} fontWeight={600} fontSize={42} fill={INK}>
-            failed
-          </text>
-        </g>
-      )}
+      {/* 200 regression checks, one label; then 24 failed: N/A in 24 cells, which stays (it goes with the N/A cells on line 7 and comes back with them) */}
+      <Label x={NX} y={418} size={30} anchor="middle" opacity={n200 * checksOn}>
+        200 regression checks
+      </Label>
+      <Label x={NX} y={470} size={26} weight={700} anchor="middle" color={BAD_TEXT} opacity={smooth(cut24) * flagAmt}>
+        24 failed: N/A in 24 cells
+      </Label>
 
       {/* the question */}
       {ask > 0 && askOut < 1 && (
@@ -371,7 +339,7 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* ran ≠ done */}
       {sep > 0.01 && (
-        <g opacity={smooth(clamp(sep * 1.6))} transform={`translate(${NX},${470 - 8 * (1 - sep)})`}>
+        <g opacity={smooth(clamp(sep * 1.6))} transform={`translate(${NX},${560 - 8 * (1 - sep)})`}>
           <text x={0} y={0} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={60}>
             <tspan fill={PASS}>ran</tspan>
             <tspan fill={INK} dx={14}>≠</tspan>

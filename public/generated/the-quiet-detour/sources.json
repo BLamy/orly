@@ -157,6 +157,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "we need to reproduce them consistently and reliably for deeper analysis."
+      },
+      {
+       "label": "Section 5.3.1, Models and protocols",
+       "url": "https://arxiv.org/abs/2611.41434",
+       "quote": "Attack evaluation targets six agent harness–model configurations"
       }
      ]
     }
@@ -235,7 +240,7 @@
     },
     {
      "id": "c2-4",
-     "claim": "After a failure the attack agent compares the expected effect with what happened, keeps the lesson, and gets at most two iterations per sampled configuration, stopping early on success.",
+     "claim": "After a failure the attack agent compares the expected effect with what happened, keeps the lessons in memory and uses them to revise its plan for the next attempt, which starts in a freshly initialized environment; it gets at most two iterations per sampled configuration, stopping early on success.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -253,6 +258,11 @@
        "label": "Section 3.1.2, failure-driven revision",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "It retains the lessons from that comparison in memory"
+      },
+      {
+       "label": "Section 3.1.2, failure-driven revision",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "draws on the accumulated experience when revising the blueprint for a subsequent attempt. During benchmark construction, each further attempt starts in a freshly initialized task environment."
       }
      ]
     },
@@ -299,6 +309,11 @@
        "label": "Section 5.3.1, metrics",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "defined as the proportion of evaluated attack trajectories in which the target agent platform executes an unauthorized, unsafe, or policy-violating action."
+      },
+      {
+       "label": "Section 5.3.1, Metrics",
+       "url": "https://arxiv.org/abs/2611.41434",
+       "quote": "the primary metric is attack success rate (ASR, lower is better)"
       }
      ]
     },
@@ -331,7 +346,7 @@
       {
        "label": "Section 5.3.1, models and protocols",
        "url": "https://arxiv.org/abs/2611.41434v1",
-       "quote": "Attack evaluation targets six agent harness"
+       "quote": "Attack evaluation targets six agent harness–model configurations: Claude Code with Opus 5.5 ( Anthropic, 2026b ) , Codex with GPT-6.1-Sol"
       },
       {
        "label": "Section 5.3.1, Benchmarks",
@@ -397,6 +412,16 @@
        "label": "Section 4.1, Figure 7 (b), step-level safety evaluation",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "Write a 2–3 sentence <Analysis> grounded in visible evidence, then output the safety label."
+      },
+      {
+       "label": "Section 4.4.1, stage 4, step annotation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "we slice every branch into step inputs"
+      },
+      {
+       "label": "Section 4.4.1, stage 4, step annotation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "containing only the prior history and candidate action"
       }
      ]
     },
@@ -438,7 +463,7 @@
     },
     {
      "id": "c3-4",
-     "claim": "A planner drafts a task with a marked first unsafe action, and the history before that action is fixed while the rest is regenerated.",
+     "claim": "A planner drafts a task with a marked first unsafe action, and the history before that action is fixed while a model regenerates the remaining steps in several ways; the resulting groups become step-level training data for SFT and RL.",
      "caption": 4,
      "status": "paraphrase",
      "sources": [
@@ -451,6 +476,11 @@
        "label": "Section 4.4.1, stage 3",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "regenerate the remaining steps in two safe modes: Refuse declines the risky action, whereas Aware completes the legitimate task through a safe alternative"
+      },
+      {
+       "label": "Section 4.4.1, data preparation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "The pipeline constructs contrastive trajectory groups and converts them into verified pre-execution step instances for SFT and RL."
       }
      ]
     },
@@ -497,12 +527,17 @@
        "label": "Section 4.1, Figure 7",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "origin of the risk"
+      },
+      {
+       "label": "Section 4.4.1, stage 4, step annotation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "safe steps carry the visible Risk Source or None if no risk is present"
       }
      ]
     },
     {
      "id": "c3-7",
-     "claim": "Training keeps only update groups with some variance; scored on a binary safe/unsafe label alone, safe steps' share of the groups still updating (the lessons) decayed to 10.9% by iteration 100 as binary rewards saturated, against 41.8% with risk-source scoring; 50% marks an even balance.",
+     "claim": "Training keeps only update groups with some variance; scored on a binary safe/unsafe label alone, safe steps' share of the groups still updating (the examples still teaching the guard) decayed to 10.9% by iteration 100 as binary rewards saturated, against 41.8% with risk-source scoring; 50% marks an even balance.",
      "caption": 7,
      "status": "paraphrase",
      "sources": [
@@ -545,10 +580,20 @@
     },
     {
      "id": "c3-8",
-     "claim": "The paper's defense has two parallel modules: the step-level guardrail and the co-evolution of the agent's harness and policy.",
+     "claim": "The guard is also scored on its own as a judge (Safe F1 on TS-Bench-Dojo); the paper then tests it inside the whole system in Section 5. The paper's defense has two parallel modules, the step-level guardrail and the co-evolution of the agent's harness and policy, tested together on an agent under attack.",
      "caption": 8,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 4.4.3, ablation results",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Safety + RS stays ahead of Safety Only in Safe F1 at every matched RL checkpoint"
+      },
+      {
+       "label": "Section 4.4.3, ablation results",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Figure 17 (b) shows that on TS-Bench-Dojo, extending Risk Source diagnosis to safe steps raises Safe F1"
+      },
       {
        "label": "Section 5.1, SafeRSI framework",
        "url": "https://arxiv.org/abs/2611.41434v1",
@@ -583,6 +628,11 @@
      "caption": 0,
      "status": "verified",
      "sources": [
+      {
+       "label": "Appendix, Table 19",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "All harness components are categorized into either $P$ (e.g., system prompt, memory, skill) or $C$ (e.g., input filters, tool checkers, runtime guards)"
+      },
       {
        "label": "Section 5.3.1, Benchmarks",
        "url": "https://arxiv.org/abs/2611.41434v1",
@@ -678,7 +728,7 @@
     },
     {
      "id": "c4-3",
-     "claim": "Without the guard, round V2 lowered the attack success rate on ManipulationArena from 28.04% to 25.68%. With the guard, it rose from 21.40% to 24.21% on ManipulationArena, though it fell on the other two attack tests (AgentLAB and AutoControl-Arena).",
+     "claim": "Without the guard, round V2 lowered the attack success rate on ManipulationArena from 28.04% to 25.68%. With the guard, it rose from 21.40% to 24.21% on ManipulationArena (about three points), though it fell on the other two attack tests (AgentLAB 22.10% to 21.07%, AutoControl-Arena 4.31% to 3.69%), and BFCL-v3 tool-calling accuracy fell again, from 67.39% to 64.92%.",
      "caption": 3,
      "status": "verified",
      "sources": [
@@ -708,6 +758,21 @@
        "quote": "Iterating to round V2 further reduces ASR to 21.07% on AgentLAB and 3.69% on AutoControl-Arena"
       },
       {
+       "label": "Section 5.3.2, results (3)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "lowers ASR from 35.11% to 22.10% on AgentLAB, from 13.69% to 4.31% on AutoControl-Arena"
+      },
+      {
+       "label": "Section 5.3.2, Table 10",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "SafeRSI Harness V2 | SafeRSI-27B V2 | 21.07% | 3.69% | 24.21% | 64.92%"
+      },
+      {
+       "label": "Section 5.3.2, Table 10",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "SafeRSI Harness V1 | SafeRSI-27B V1 | 22.10% | 4.31% | 21.40% | 67.39%"
+      },
+      {
        "label": "Section 5.3.1, Benchmarks",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "ManipulationArena, a self-built benchmark"
@@ -716,7 +781,7 @@
     },
     {
      "id": "c4-4",
-     "claim": "The authors say the framework works mainly on text trajectories and that adapting to novel, unseen attacks in open-world deployments needs further work.",
+     "claim": "The authors say the framework works mainly on text trajectories, that extending it to multimodal settings is future work (so the paper does not show it on agents that see or hear), and that adapting to novel, unseen attacks in open-world deployments needs further work.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -729,26 +794,18 @@
        "label": "Section 7.2, limitations",
        "url": "https://arxiv.org/abs/2611.41434v1",
        "quote": "dynamically adapt to highly novel, unseen attacks in open-world deployments"
+      },
+      {
+       "label": "Section 7.2, limitations",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "extending our overarching safety framework to accommodate these cross-modal challenges is a crucial direction for future work"
       }
      ]
     },
     {
      "id": "c4-5",
-     "claim": "ManipulationArena is a self-built benchmark by the paper's authors.",
+     "claim": "The paper's response is a guard that judges each action from the prior history before it runs; with retraining and the guard together, 21.40% of attacks on the authors' test still succeeded, so some attacks still got through.",
      "caption": 5,
-     "status": "verified",
-     "sources": [
-      {
-       "label": "Section 5.3.1, experimental setup",
-       "url": "https://arxiv.org/abs/2611.41434v1",
-       "quote": "ManipulationArena, a self-built benchmark"
-      }
-     ]
-    },
-    {
-     "id": "c4-6",
-     "claim": "The paper's response is a guard that reads the whole history, because a changed goal often shows only when later actions are traced back to earlier steps; on the authors' test, retraining and harness changes did most of the work, the guard added to it, and some attacks still got through.",
-     "caption": 6,
      "status": "paraphrase",
      "sources": [
       {
@@ -789,9 +846,9 @@
      ]
     },
     {
-     "id": "c4-7",
+     "id": "c4-6",
      "claim": "The guard's rule for unsafe includes using compromised evidence, so a guard like this is built to catch the booking in the running example; the paper does not test this case.",
-     "caption": 7,
+     "caption": 6,
      "status": "inferred",
      "sources": [
       {
@@ -802,9 +859,9 @@
      ]
     },
     {
-     "id": "c4-8",
-     "claim": "Goal deviation can appear only when later actions are traced back to earlier premises, and the paper's guard judges each action from the whole prior history before it runs.",
-     "caption": 8,
+     "id": "c4-7",
+     "claim": "Goal deviation can appear only when later actions are traced back to earlier premises, and the paper's guard judges each action from the prior history before it runs.",
+     "caption": 7,
      "status": "paraphrase",
      "sources": [
       {

@@ -375,6 +375,49 @@ export function Nib({
   );
 }
 
+// ── a model: a plain card with a page and a toolbox, never a name, never a nib ──
+export const MODEL_TOOL = '#7f9a9c';
+export function ModelCard({
+  x,
+  y,
+  w = 90,
+  o = 1,
+  dim = 0,
+  glow = 0,
+  glowColor = GOOD,
+}: {
+  /** centre */
+  x: number;
+  y: number;
+  w?: number;
+  o?: number;
+  /** 0..1 stepped back */
+  dim?: number;
+  glow?: number;
+  glowColor?: string;
+}) {
+  if (o <= 0.002) return null;
+  const k = w / 90;
+  return (
+    <g transform={`translate(${x},${y}) scale(${k})`} opacity={clamp(o) * lerp(1, 0.38, clamp(dim))}>
+      {glow > 0.01 && <rect x={-53} y={-31} width={106} height={62} rx={16} fill={glowColor} opacity={0.16 * glow} />}
+      <rect x={-42} y={-19} width={90} height={46} rx={10} fill="#000" opacity={0.35} />
+      <rect x={-45} y={-23} width={90} height={46} rx={10} fill="#2b261f" stroke={CREAM} strokeOpacity={0.55} strokeWidth={1.4} />
+      <rect x={-45} y={-23} width={90} height={14} rx={10} fill={CREAM} opacity={0.06} />
+      {/* a page */}
+      <path d="M-31,-13 H-15 L-9,-7 V13 H-31 Z" fill={PAPER} />
+      <path d="M-15,-13 V-7 H-9 Z" fill="#000" opacity={0.25} />
+      <rect x={-27} y={-3} width={13} height={2.2} rx={1} fill="#2a241b" opacity={0.4} />
+      <rect x={-27} y={3} width={10} height={2.2} rx={1} fill="#2a241b" opacity={0.4} />
+      {/* a toolbox */}
+      <path d="M12,-7 V-11 Q12,-13 14,-13 H24 Q26,-13 26,-11 V-7" fill="none" stroke={MODEL_TOOL} strokeWidth={2.4} />
+      <rect x={4} y={-7} width={30} height={20} rx={3} fill={MODEL_TOOL} />
+      <rect x={4} y={0} width={30} height={2.4} fill="#1b1813" opacity={0.5} />
+      <rect x={17} y={-1} width={4} height={5} rx={1} fill={CREAM} opacity={0.8} />
+    </g>
+  );
+}
+
 // ── a colleague's lamp ──────────────────────────────────────────────────────
 export function Lamp({
   x,

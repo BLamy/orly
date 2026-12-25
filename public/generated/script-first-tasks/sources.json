@@ -93,6 +93,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "often ranging from hundreds to thousands of dollars per task"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466",
+       "quote": "manual authoring is expensive"
       }
      ]
     },
@@ -150,6 +155,11 @@
        "label": "Section 5.2, structural growth",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "from $R_{1}$ to $R_{15}$ the median solution length grows from 67 to 374 lines, command count from 40 to 244"
+      },
+      {
+       "label": "Section 5, experiments",
+       "url": "https://arxiv.org/abs/2608.05466",
+       "quote": "a subset of the accepted tasks in $R_{r-1}$ is selected as the seed pool, and the accepted outputs of the new synthesis round form $R_{r}$"
       }
      ]
     }
@@ -215,10 +225,20 @@
     },
     {
      "id": "c2-3",
-     "claim": "The verifier is updated to check the new outputs and must reject placeholders and hard-coded answers.",
+     "claim": "The verifier is updated to check the new outputs and must reject placeholders and hard-coded answers. The paper also lists omitted intermediate work as a thing to reject. Its prompt template for the reward checks names a 'no shortcut' check that rejects placeholder, empty, stale, hard-coded or verifier-only outputs, and an intermediate-result check; beyond that it does not say how the checks are run.",
      "caption": 3,
      "status": "verified",
      "sources": [
+      {
+       "label": "Appendix, verifier prompt template",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "reject placeholder , empty , stale , hardcoded , or verifier - only outputs"
+      },
+      {
+       "label": "Appendix, verifier prompt template",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "intermediate artifact / state is present , parseable , and non - empty"
+      },
       {
        "label": "Section 4.3, rewrite",
        "url": "https://arxiv.org/abs/2608.05466v4",
@@ -303,6 +323,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "Valid tasks are used to collect training trajectories and become seeds for the next synthesis round."
+      },
+      {
+       "label": "Section 5, experiments",
+       "url": "https://arxiv.org/abs/2608.05466",
+       "quote": "a subset of the accepted tasks in $R_{r-1}$ is selected as the seed pool"
       }
      ]
     },
@@ -355,10 +380,15 @@
     },
     {
      "id": "c3-1",
-     "claim": "Building the executable solution and environment before the instruction gives tasks whose parts stay consistent.",
+     "claim": "Building the executable solution and environment before the instruction gives tasks whose parts stay consistent. In instruction-first generation the instruction exists before the solution and verifier, so those are built to match it.",
      "caption": 1,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "instruction-first generation, where the public instruction is generated before the reference solution and verifier"
+      },
       {
        "label": "Section 5.1, design ablation",
        "url": "https://arxiv.org/abs/2608.05466v4",
@@ -483,10 +513,15 @@
     },
     {
      "id": "c3-7",
-     "claim": "At round 15 of the example lineage the agent must repair inconsistent configuration and fixture data, reconcile counts, regenerate every diff and pass tests.",
+     "claim": "At round 15 of the example lineage the agent must repair inconsistent configuration and fixture data, reconcile counts, regenerate every diff and pass tests. The table says what the job asks; it does not report that any of it was done. The paper reads the added difficulty in this lineage as new executable requirements rather than longer instructions.",
      "caption": 7,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The added difficulty comes from new executable requirements rather than longer instructions."
+      },
       {
        "label": "Table 7, round 15",
        "url": "https://arxiv.org/abs/2608.05466v4",
@@ -542,6 +577,21 @@
        "label": "Figure 8 caption",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "Metrics associated with executable work increase substantially faster than instruction length."
+      },
+      {
+       "label": "Section 5, experiments",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the bootstrap tasks are not counted as a synthesis round"
+      },
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "we follow one lineage from the bootstrap seed to $R_{15}$"
+      },
+      {
+       "label": "Section 5.3, task difficulty",
+       "url": "https://arxiv.org/abs/2608.05466",
+       "quote": "The results therefore show that the structural growth produced by recursive synthesis corresponds to genuinely greater task difficulty."
       }
      ]
     }
@@ -566,15 +616,25 @@
        "label": "Section 5.3, task difficulty",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "Pass@4 measures full task completion within four attempts"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "We use DeepSeek-V4-Pro DeepSeek-AI [2026] to recursively produce increasingly difficult tasks"
       }
      ]
     },
     {
      "id": "c4-1",
-     "claim": "On matched subsets of each round, with solver and settings unchanged, DeepSeek-V4-Pro's pass@4 (full completion within four attempts) fell from 90% in round 1 to 2.5% in round 15, so the drop reflects the tasks, not the model. The paper does not give the size of the subsets.",
+     "claim": "On matched subsets of each round, with solver and settings unchanged, DeepSeek-V4-Pro's pass@4 (full completion within four attempts) fell from 90% in round 1 to 2.5% in round 15, so the drop reflects the tasks, not the model. The paper ties this to the jobs' structural growth but does not separate script length from the other changes, so the line does not claim that length alone made them harder. A second solver, GPT-5.6-sol, also falls under the strictest criterion. Of the failed attempts, the share that met at least 75% of the verifier's checks fell from 86.4% to 1.2%, so later failures are rarely near misses. The paper does not give the size of the subsets.",
      "caption": 1,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 5.3, task difficulty",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "failed attempts satisfying at least 75% of verifier checks fall from 86.4% in $R_{1}$ to 1.2% in $R_{15}$"
+      },
       {
        "label": "Section 5, experiments",
        "url": "https://arxiv.org/abs/2608.05466v4",
@@ -594,6 +654,21 @@
        "label": "Section 5.3, task difficulty",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "we evaluate DeepSeek-V4-Pro on matched task subsets from each synthesis round"
+      },
+      {
+       "label": "Section 5.3, task difficulty",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The results therefore show that the structural growth produced by recursive synthesis corresponds to genuinely greater task difficulty."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "median solution length increases by 5.6 $\\times$ and command use by 6.1 $\\times$"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "pass rates under the strictest criterion fall from $72\\%$ to 4% for DeepSeek-V4-Pro and $72.2\\%$ to 7% for GPT-5.6-sol at Seed to $R_{15}$"
       }
      ]
     },
@@ -640,7 +715,7 @@
     },
     {
      "id": "c4-4",
-     "claim": "After fine-tuning on trajectories from three recursive synthesis stages, Qwen3.5-27B (one of the two Qwen models tuned) went from 41.2% to 47.9% on Terminal-Bench 2, as the mean of its evaluation runs.",
+     "claim": "After fine-tuning on trajectories from three recursive synthesis stages (the paper says stages, not which rounds), Qwen3.5-27B (one of the two Qwen models tuned) went from 41.2% to 47.9% on Terminal-Bench 2, as the mean of its evaluation runs.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -648,6 +723,16 @@
        "label": "Section 5.5, Table 4 caption",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "Each entry reports the evaluation mean"
+      },
+      {
+       "label": "Section 5.5, Table 4 header",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Pass rate (%, mean $\\pm$ std.)"
+      },
+      {
+       "label": "Table 2 (benchmark size, from its overlap check)",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Exact 13-token overlap:  TB2 $0/89$"
       },
       {
        "label": "Section 5.5, SFT results",
@@ -666,6 +751,11 @@
        "label": "Section 5.6, matched budget",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "All six experiments use the same 36,363,275 assistant-loss tokens"
+      },
+      {
+       "label": "Section 5.6, matched budget",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "corresponding to the full supervision budget of RST-only’s 11,531 unique trajectories"
       },
       {
        "label": "Section 5.6, matched budget",
@@ -739,10 +829,15 @@
     },
     {
      "id": "c4-7",
-     "claim": "Passed-task yield stayed between 498.2 and 572.2 per 1,000 seed attempts, about half, in every round. The authors read this as no ceiling and expect the process to continue, which the line treats as not proven. High similarity is confined to a limited tail of jobs, which motivates targeted deduplication during further scaling.",
+     "claim": "Passed-task yield stayed between 498.2 and 572.2 per 1,000 seed attempts, about half, in every round (551.6 in round 1, 530.0 in round 15). The authors read this as no ceiling and expect the process to continue, which the line treats as not proven. High similarity is confined to a limited tail of jobs, which motivates targeted deduplication during further scaling.",
      "caption": 7,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 5.2, recursive task synthesis results",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "reaching 530.0 in $R_{15}$ compared with 551.6 in $R_{1}$"
+      },
       {
        "label": "Section 5.2, recursive task synthesis results",
        "url": "https://arxiv.org/abs/2608.05466v4",
@@ -810,9 +905,19 @@
        "quote": "we follow one lineage from the bootstrap seed to $R_{15}$"
       },
       {
+       "label": "Table 7 caption",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Case study of one exact recursive lineage."
+      },
+      {
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.05466v4",
        "quote": "every accepted task carries an executable proof of solvability"
+      },
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466",
+       "quote": "grows from 10 to 347 non-empty shell lines"
       }
      ]
     }

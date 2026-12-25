@@ -26,7 +26,7 @@
     },
     {
      "id": "c1-1",
-     "claim": "A quantum code's distance is the minimum weight of a nontrivial logical operator, that is, the fewest errors that can silently change what the code stores.",
+     "claim": "A quantum code's distance is the minimum weight of a nontrivial logical operator, that is, the fewest errors that can silently change what the code stores. At the freeze the certified lower bound was 16, so no error pattern smaller than 16 can silently change the data (our reading of the definition), and the numerical upper bound was 24.",
      "caption": 1,
      "status": "paraphrase",
      "sources": [
@@ -34,12 +34,22 @@
        "label": "Section 2.3, anatomy of a task",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "The research objective is to determine the minimum weight of a nontrivial logical operator in the code"
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "the numerical upper bound was $d\\leq 24$ and the publicly certified lower bound was $d\\geq 16$"
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501",
+       "quote": "Figure 4 illustrates this process through the problem of certifying the distance of the $[[360,12]]$ bivariate bicycle quantum code."
       }
      ]
     },
     {
      "id": "c1-2",
-     "claim": "A normal test has an answer key. When the task was set, there was no key: the distance was only bounded, with the lower bound certified and the upper bound numerical, so nobody had a proven answer.",
+     "claim": "A normal test has an answer key. This task had none: the distance was only bounded, with the lower bound certified and the upper bound numerical, so nobody had proved the exact distance.",
      "caption": 2,
      "status": "verified",
      "sources": [
@@ -65,6 +75,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "Equipped with literature search, programming environments, and computational tools, these agents can explore candidate solutions and iteratively refine them over multiple hours"
+      },
+      {
+       "label": "Section 4.1, experimental setup",
+       "url": "https://arxiv.org/abs/2612.18501",
+       "quote": "Agents operate at their highest available reasoning settings, with access to web search and general terminal environments."
       }
      ]
     },
@@ -124,7 +139,7 @@
     },
     {
      "id": "c1-8",
-     "claim": "The benchmark has a program check the evidence an agent submits and assign a score, and re-checks each submitted result independently in a clean environment.",
+     "claim": "The benchmark has a program check the evidence an agent submits and assign a score, and checks each submitted result again, independently, with the original verifier in a clean environment. This is a different check from the AI rebuild in chapter 4.",
      "caption": 8,
      "status": "paraphrase",
      "sources": [
@@ -148,7 +163,7 @@
    "claims": [
     {
      "id": "c2-0",
-     "claim": "Each task fixes an established scientific result before evaluation as the starting point for measuring progress, called the research reference.",
+     "claim": "Each task fixes an established scientific result before evaluation as the starting point for measuring progress, called the research reference. For the [[360,12]] code the reference is the known range 16 <= d <= 24.",
      "caption": 0,
      "status": "verified",
      "sources": [
@@ -156,6 +171,21 @@
        "label": "Section 2.1, design principles",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "we select an established scientific result as the starting point for measuring further progress, which we call the research reference. This reference is fixed before evaluation."
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "These bounds establish the research reference"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The frozen research reference, $16\\leq d\\leq 24$"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.18501",
+       "quote": "Each task establishes a research reference from the literature or verified results and uses a programmatic verifier to measure further progress."
       }
      ]
     },
@@ -192,6 +222,11 @@
        "label": "Section 3.3, trajectory audits",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "Results identified as violating the evaluation protocol are excluded"
+      },
+      {
+       "label": "Section 3.3, research trajectory audits",
+       "url": "https://arxiv.org/abs/2612.18501",
+       "quote": "Results identified as violating the evaluation protocol are excluded, with scores based on the latest submission before the violation."
       }
      ]
     },
@@ -256,7 +291,7 @@
     },
     {
      "id": "c2-6",
-     "claim": "Four independent agent runs established the exact distance 24 of the [[360,12]] code by certifying both bounds.",
+     "claim": "Four independent agent runs established the exact distance 24 of the [[360,12]] code by certifying both bounds. A certified lower bound of 24 rules out every value from 16 to 23 (our arithmetic).",
      "caption": 6,
      "status": "verified",
      "sources": [
@@ -282,7 +317,7 @@
     },
     {
      "id": "c2-8",
-     "claim": "The standard scoring schedule gives 20 for matching the reference and 100 for reaching the advance target. Task-specific anchors change the 20 on 13 tasks and the 100 on 10 tasks, so at most 23 of the 50 tasks depart from the standard schedule and most use it (our arithmetic).",
+     "claim": "The standard scoring schedule gives 20 for matching the reference and 100 for reaching the advance target. Task-specific anchors change the 20 on 13 tasks and the 100 on 10 tasks, so at most 23 of the 50 tasks depart from the standard schedule and most use it (our arithmetic). The [[360,12]] distance task is one of two that award points by milestone alone, its milestones combining an explicit logical operator with a certified lower bound.",
      "caption": 8,
      "status": "verified",
      "sources": [
@@ -295,6 +330,26 @@
        "label": "Appendix A.1, scoring rules",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "Task-specific anchors allow L2 below 20 points on 13 tasks and L4 below 100 points on 10 tasks."
+      },
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "For open tasks, scores above 20 require an improvement over the research reference, and full credit requires attainment of the advance target."
+      },
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Advance targets are established based on the scientific literature and mathematical or computational evidence, and assessed through expert review."
+      },
+      {
+       "label": "Appendix A.1, scoring rules (this code's task)",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "distance task, whose milestones combine an explicit logical operator with a certified lower bound"
+      },
+      {
+       "label": "Appendix A.1, milestone-only tasks",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Two tasks award points by milestone alone"
       }
      ]
     },
@@ -324,7 +379,7 @@
    "claims": [
     {
      "id": "c3-0",
-     "claim": "The task asks for a local encoding of the fermionic modes of a cubic lattice (one per site) into qubits, using as few qubits per mode as possible.",
+     "claim": "The task asks for a local encoding of the fermionic modes of a cubic lattice (one per site) into qubits, using as few qubits per mode as possible. A fermionic mode is a slot a fermion, such as an electron, can occupy or leave empty (our plain gloss).",
      "caption": 0,
      "status": "paraphrase",
      "sources": [
@@ -381,6 +436,11 @@
        "label": "Appendix B.2, lifecycle of a task",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "In version 1 all twelve runs below $r=2$ , including the five at L4"
+      },
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "reference improvement ( L3 ), and advance target attainment ( L4 )"
       }
      ]
     },
@@ -394,6 +454,11 @@
        "label": "Table 2, expert review",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "An expert reviewer notes that the relevant weight is that of the Hamiltonian terms, not of the edge and vertex operators separately."
+      },
+      {
+       "label": "Appendix B.2, Table 2, Version 2 row",
+       "url": "https://arxiv.org/abs/2612.18501",
+       "quote": "$w$ becomes the maximum weight over the edge and vertex operators and the hopping, pairing, and density-density terms built from them."
       }
      ]
     },
@@ -435,7 +500,7 @@
     },
     {
      "id": "c3-7",
-     "claim": "After the fix and a rerun of every configuration, twenty runs reached 2 qubits per mode at weight 4 and no run went below 2; the plateau at 2 is where the open part of the problem begins.",
+     "claim": "After the fix and a rerun of every configuration, twenty runs reached 2 qubits per mode at weight 4 and no run went below 2; the plateau at 2 is where the open part of the problem begins. Two qubits per mode improves the published 5/2.",
      "caption": 7,
      "status": "verified",
      "sources": [
@@ -460,9 +525,24 @@
        "quote": "and one is invalid"
       },
       {
+       "label": "Table 2, version 2 runs",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "one reaches $r=9/4$ , two reproduce $r=5/2$ , and one is invalid"
+      },
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "valid submission ( L0 )"
+      },
+      {
        "label": "Appendix B.2",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "the plateau at $r=2$ marks where the open part of the problem begins"
+      },
+      {
+       "label": "Table 2, version 2 runs",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "$r=2$ improves the published ratio and matches an unpublished construction reported by an author of the reference"
       }
      ]
     },
@@ -504,6 +584,11 @@
        "label": "Appendix B.2, lifecycle of a task",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "Expert review identified this discrepancy between the scoring definition and the physical research objective."
+      },
+      {
+       "label": "Appendix B.2, lifecycle of a task (what is open)",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "marks where the open part of the problem begins"
       }
      ]
     }
@@ -597,7 +682,7 @@
     },
     {
      "id": "c4-4",
-     "claim": "Separate AI agents independently confirmed 38 of the 45 documented results, using separately written code. The other 7 had no independent re-check; they were not refuted.",
+     "claim": "Separate AI agents independently confirmed 38 of the 45 documented results, using separately written code. The other 7 (45 - 38; Table 7 lists them as D7, D12 and D33: 1 + 5 + 1 objects) were not rebuilt or re-run by a separate agent and were scored by the task verifier only; they were not refuted. They are different from the 'x9' in Table 7, which is only a table header.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -615,6 +700,16 @@
        "label": "Appendix E, Table 7",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "Official-run objects without independent re-check (x9)"
+      },
+      {
+       "label": "Appendix E, Table 7 caption",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Objects gives documented / independently re-checked / novel objects, which sum to 45 / 38 / 35."
+      },
+      {
+       "label": "Appendix E, Table 7, row D33",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Task verifier (exact weights and counting relation) | 1/0/0"
       },
       {
        "label": "Appendix E",
@@ -656,6 +751,11 @@
        "label": "Table 7, entry D3",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "Five equal charges with at least 18 nondegenerate equilibria"
+      },
+      {
+       "label": "Table 7, entry D3",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Conjectured count 16 for five charges; 24 known for unequal positive charges"
       }
      ]
     },
@@ -674,6 +774,11 @@
        "label": "Appendix B.1, Maxwell equilibria",
        "url": "https://arxiv.org/abs/2612.18501v1",
        "quote": "the discovery archive withdrew the novelty claim"
+      },
+      {
+       "label": "Appendix B.1, Maxwell equilibria",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "A verified arrangement of four charges has at least 11 equilibria"
       }
      ]
     },

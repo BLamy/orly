@@ -17,6 +17,7 @@ import {
   PLAN_A,
   PLAN_B,
   PROGRAM,
+  PointerTag,
   SH,
   SHEET_H,
   SHEET_W,
@@ -29,7 +30,6 @@ import {
   lerp,
   smooth,
   stag,
-  typed,
 } from './cast';
 import type { Cell, CellLook } from './cast';
 import recording from './chapter-3.voice.json';
@@ -49,20 +49,14 @@ const OUTSIDE_D =
 const N_TOUCHED = TOUCHED.length;
 
 // ── the list of allowed changes: a plain paper card written outside the agent, which becomes the stencil ──
-const CARD = { x: 920, y: 150, w: 328, h: 252 };
+const CARD = { x: 920, y: 150, w: 328, h: 268 };
 const PLATE = { x: SH.x0 - 10, y: SH.y0 - 10, w: SHEET_W + 20, h: SHEET_H + 20 };
-const CARD_ITEMS: { head: string; rest: string[] }[] = [
-  { head: 'may change:', rest: ['the 64 asked-for cells'] },
-  { head: 'must stay empty:', rest: ['quarter-on-quarter and', 'year-on-year cells'] },
-];
-const CARD_CHARS = CARD_ITEMS.reduce((n, it) => n + it.head.length + it.rest.join('').length, 0);
 const PAPER_INK = '#1d2631';
 
-/** one N/A cell in each block carries the tag: the leftmost, nearest the middle row */
-const TAGGED: Cell[] = [
-  [6, 8],
-  [15, 19],
-].map(([a, b]) => NA_CELLS.filter((c) => c.col >= a && c.col <= b).sort((p, q) => p.col - q.col || Math.abs(p.row - 6) - Math.abs(q.row - 6))[0]);
+/** one N/A cell carries the tag: in the bottom row, nearest the middle, so the tag can sit just under the sheet */
+const TAGGED: Cell = NA_CELLS.slice().sort((p, q) => q.row - p.row || Math.abs(p.col - 10.5) - Math.abs(q.col - 10.5))[0];
+const TAG_W = 196;
+const TAG_Y = SH.y0 + SHEET_H + 66;
 
 // ── the eye of the self-check, at the right of the sheet ──
 const EYE = { x: 1090, y: 236, w: 140, h: 66 };
@@ -144,7 +138,6 @@ function buildScene() {
   const beamOn = tl.channel('beamOn', 0);
   const dark = tl.channel('dark', 0);
   const card = tl.channel('card', 0);
-  const cardType = tl.channel('cardType', 0);
   const ghost = tl.channel('ghost', 0);
   const lower = tl.channel('lower', 0);
   const scan = tl.channel('scan', 0);
@@ -165,6 +158,7 @@ function buildScene() {
   const n100 = tl.channel('n100', 0);
   const caught = tl.channel('caught', 0);
   const caughtTag = tl.channel('caughtTag', 0);
+  const same = tl.channel('same', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(cam, { x: 646, y: 356, k: 1.016 }, { at: 0, dur: D, ease: ease.linear });
@@ -182,51 +176,56 @@ function buildScene() {
   tl.tween(beamOn, 0, { at: voice.on(2, 'left out') - 0.4, dur: 0.4, ease: ease.move });
   tl.tween(dark, 1, { at: voice.on(2, 'left out'), dur: 0.9, ease: ease.move });
 
-  // 3 — the plan lifts off; a paper list of allowed changes slides in from beyond the right edge and is filled in,
-  // sits beside a faint outline of the plan for a beat, then lowers onto the sheet as the stencil
-  tl.tween(key, 2, { at: voice.on(3, 'only'), dur: 1.0, ease: ease.move });
-  tl.tween(eye, 0, { at: voice.on(3, 'only'), dur: 0.6, ease: ease.move });
-  tl.tween(dark, 0.6, { at: voice.on(3, 'only'), dur: 1.0, ease: ease.move });
+  // 3 — the plan lifts off; a paper list of allowed changes (an example, with the paper's entries) slides in from
+  // beyond the right edge, sits beside a faint outline of the plan, and stays until the scan of line 4 begins; then
+  // it lowers onto the sheet as the stencil
+  tl.tween(key, 2, { at: voice.on(3, 'mostly'), dur: 1.0, ease: ease.move });
+  tl.tween(eye, 0, { at: voice.on(3, 'mostly'), dur: 0.6, ease: ease.move });
+  tl.tween(dark, 0.6, { at: voice.on(3, 'mostly'), dur: 1.0, ease: ease.move });
   tl.tween(card, 1, { at: voice.on(3, 'list of allowed changes'), dur: 0.8, ease: ease.move });
-  const typeAt = voice.on(3, "doesn't come from the agent's plan");
-  tl.tween(cardType, 1, { at: typeAt, dur: voice.after(3, "doesn't come from the agent's plan") - typeAt - 0.25, ease: ease.linear });
   tl.tween(ghost, 1, { at: voice.on(3, 'plan#3') - 0.25, dur: 0.5, ease: ease.enter });
-  const lowerAt = voice.at(4) + 0.1;
-  tl.tween(lower, 1, { at: lowerAt, dur: 1.2, ease: ease.move });
+  const lowerAt = voice.on(4, 'compared') - 0.6;
+  tl.tween(lower, 1, { at: lowerAt, dur: 1.0, ease: ease.move });
   tl.tween(ghost, 0, { at: lowerAt, dur: 0.5, ease: ease.move });
 
   // 4 — every written cell is compared with it: allowed ones green, the N/A cells solid red
-  tl.tween(dark, 0, { at: lowerAt + 0.8, dur: 0.5, ease: ease.move });
-  tl.tween(scan, 1, { at: voice.on(4, 'compared'), dur: voice.on(4, 'regression') - voice.on(4, 'compared') - 0.1, ease: ease.linear });
+  tl.tween(dark, 0, { at: lowerAt + 0.7, dur: 0.5, ease: ease.move });
+  const scanAt = lowerAt + 0.9;
+  tl.tween(scan, 1, { at: scanAt, dur: voice.on(4, 'regression') - scanAt - 0.1, ease: ease.linear });
   tl.tween(reg, 1, { at: voice.on(4, 'regression'), dur: 0.5, ease: ease.enter });
-  tl.tween(poke, 1, { at: voice.on(4, 'breaks'), dur: 1.0, ease: ease.linear });
-  tl.tween(notList, 1, { at: voice.on(4, 'breaks'), dur: 0.5, ease: ease.enter });
+  // the edit that fits the plan but breaks something: one tag points at one N/A cell while the others pulse once
+  tl.tween(poke, 1, { at: voice.on(4, 'catches an edit'), dur: 1.0, ease: ease.linear });
+  tl.tween(notList, 1, { at: voice.on(4, 'catches an edit'), dur: 0.5, ease: ease.enter });
 
-  // 5 — the same trap in engineering: the sheet leaves as the part arrives; loads; one labelled
+  // 5 — a similar risk in engineering: the sheet leaves as the part arrives; the loads press, and one is labelled on
+  // "loads", held through "the forces it has to hold"
   tl.tween(reg, 0, { at: voice.at(5) - 0.3, dur: 0.5, ease: ease.move });
   tl.tween(notList, 0, { at: voice.at(5) - 0.3, dur: 0.5, ease: ease.move });
   tl.tween(away, 1, { at: voice.on(5, 'designs') - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(part, 1, { at: voice.on(5, 'designs') + 0.15, dur: 0.8, ease: ease.enter });
   tl.tween(loads, 1, { at: voice.on(5, 'loads'), dur: 0.9, ease: ease.linear });
-  tl.tween(loadLab, 1, { at: voice.on(5, 'force') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(loadLab, 1, { at: voice.on(5, 'loads'), dur: 0.5, ease: ease.enter });
 
   // 6 — loads held back behind a screen; the part cracks under one of them
   tl.tween(hidden, 1, { at: voice.on(6, 'held'), dur: 0.9, ease: ease.move });
   tl.tween(crack, 1, { at: voice.on(6, 'still'), dur: 0.7, ease: ease.pop });
 
-  // 7 — 100 designs: 98% pass the visible loads; with the held-back loads added, 70% pass them all
+  // 7 — the same designs, two sets of loads: 98% pass the visible loads; with the held-back loads added, 70% pass all
   tl.tween(tiles, 1, { at: voice.at(7) - 0.1, dur: 1.4, ease: ease.move });
+  tl.tween(same, 1, { at: voice.on(7, 'Same designs'), dur: 0.5, ease: ease.enter });
   tl.tween(pass, 1, { at: voice.on(7, '98'), dur: 1.0, ease: ease.linear });
   tl.tween(n98, 1, { at: voice.on(7, '98'), dur: 0.45, ease: ease.enter });
   tl.tween(flip, 1, { at: voice.on(7, '70'), dur: 0.9, ease: ease.linear });
   tl.tween(n70, 1, { at: voice.on(7, '70'), dur: 0.45, ease: ease.enter });
 
   // 8 — 100 designs, only the loads changed; what the held-back loads caught glows once and is tagged, held to the end
-  tl.tween(n100, 1, { at: voice.on(8, '100'), dur: 0.9, ease: ease.linear });
-  tl.tween(caught, 1, { at: voice.on(8, 'held-back'), dur: 1.6, ease: ease.linear });
-  tl.tween(caughtTag, 1, { at: voice.on(8, 'held-back') + 0.2, dur: 0.6, ease: ease.enter });
+  // the count comes only now, on "100 designs", in place of the line-7 heading; the tag on the phrase that names it
+  tl.tween(same, 0, { at: voice.at(8) + 0.02, dur: 0.35, ease: ease.move });
+  tl.tween(n100, 1, { at: voice.on(8, '100 designs'), dur: 0.45, ease: ease.enter });
+  tl.tween(caught, 1, { at: voice.on(8, 'held-back') - 0.2, dur: 1.6, ease: ease.linear });
+  tl.tween(caughtTag, 1, { at: voice.on(8, 'held-back') - 0.2, dur: 0.5, ease: ease.enter });
 
-  return { tl, cam, life, eye, plan, key, beam, beamOn, dark, card, cardType, ghost, lower, scan, poke, notList, reg, away, part, loads, loadLab, hidden, crack, tiles, pass, flip, n98, n70, n100, caught, caughtTag };
+  return { tl, cam, life, eye, plan, key, beam, beamOn, dark, card, ghost, lower, scan, poke, notList, reg, away, part, loads, loadLab, hidden, crack, tiles, pass, flip, n98, n70, n100, caught, caughtTag, same };
 }
 const scene = buildScene();
 
@@ -334,7 +333,6 @@ export function Render({ s }: { s: SceneState }) {
   const beamOn = s.get(scene.beamOn);
   const dark = s.get(scene.dark);
   const cardIn = s.get(scene.card);
-  const cardType = s.get(scene.cardType);
   const ghost = s.get(scene.ghost);
   const lower = s.get(scene.lower);
   const scan = s.get(scene.scan);
@@ -386,12 +384,6 @@ export function Render({ s }: { s: SceneState }) {
   };
   const cardOp = cardIn > 0.001 ? 1 - smooth(clamp((lower - 0.55) / 0.45)) : 0;
   const cardText = 1 - smooth(clamp(lower * 3));
-  let typedLeft = Math.round(cardType * CARD_CHARS);
-  const take = (t: string) => {
-    const out = typed(t, typedLeft / Math.max(1, t.length));
-    typedLeft = Math.max(0, typedLeft - t.length);
-    return out;
-  };
   const partOp = 1 - smooth(clamp(tiles * 1.6));
   const bob = Math.sin(life * 2.4) * 2.5;
   const naTone = (c: Cell) => Math.max(1 - smooth(clamp(dark * 1.6)), smooth(scanned(c)));
@@ -451,16 +443,8 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-          {/* not on the list: one tag in each block */}
-          {notList > 0.01 &&
-            TAGGED.map((c) => (
-              <g key={c.i} opacity={notList}>
-                <rect x={c.x - 166} y={c.cy - 16} width={158} height={32} rx={16} fill="#1a0d0c" stroke={FAIL} strokeWidth={1.6} />
-                <Label x={c.x - 87} y={c.cy + 7} size={20} anchor="middle" color={FAIL_LABEL} weight={600}>
-                  not on the list
-                </Label>
-              </g>
-            ))}
+          {/* not on the list: one tag, just under the sheet, pointing up at one N/A cell (the others pulse once) */}
+          <PointerTag x={TAGGED.cx} y={TAG_Y} w={TAG_W} text="not on the list" to={[TAGGED.cx, TAGGED.y + SH.rh - 4]} opacity={notList} />
         </g>
       )}
 
@@ -476,37 +460,42 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={(PLAN_RECTS[1].x + PLAN_RECTS[1].x + PLAN_RECTS[1].w) / 2} y={72} size={28} anchor="middle" opacity={smooth(clamp(key * 4 - 1.2)) * keyOp}>
         answer key
       </Label>
-      {/* the list of allowed changes, written outside the agent */}
+      {/* the dashed outline beside the card is the plan it doesn't come from */}
+      <Label x={(PLAN_RECTS[1].x + PLAN_RECTS[1].x + PLAN_RECTS[1].w) / 2} y={72} size={28} anchor="middle" opacity={ghost}>
+        the agent's plan
+      </Label>
+      {/* the list of allowed changes: an example, not a page from the paper */}
       {cardOp > 0.01 && (
         <g opacity={cardOp}>
           <rect x={cardBox.x + 6} y={cardBox.y + 12} width={cardBox.w} height={cardBox.h} rx={8} fill="#000" opacity={0.35 * (1 - lw)} />
           <rect x={cardBox.x} y={cardBox.y} width={cardBox.w} height={cardBox.h} rx={8} fill="#e6ebf0" fillOpacity={1 - 0.75 * lw} stroke="#f7fafc" strokeWidth={1.5} />
           {cardText > 0.01 && (
             <g opacity={cardText} transform={`translate(${cardBox.x},${cardBox.y})`}>
-              <Label x={24} y={44} size={28} weight={700} color={PAPER_INK}>
-                allowed changes
-              </Label>
-              <Label x={24} y={72} size={18} weight={500} color="#5a6674">
-                written outside the agent
-              </Label>
+              {/* four pieces of text: the heading, what may change, and what must stay empty (the paper's own count) */}
+              <text x={24} y={42} fontFamily={FONT} fontSize={20} fill={PAPER_INK}>
+                <tspan fontSize={26} fontWeight={700}>
+                  allowed changes:
+                </tspan>
+                <tspan x={24} dy={27} fontWeight={500} fill="#5a6674">
+                  an example
+                </tspan>
+              </text>
               <line x1={24} x2={CARD.w - 24} y1={88} y2={88} stroke={PAPER_INK} strokeOpacity={0.25} strokeWidth={1.5} />
-              {CARD_ITEMS.map((it, k) => {
-                const y0 = 122 + k * 64;
-                const head = take(it.head);
-                const rest = it.rest.map((line) => take(line));
-                return (
-                  <g key={it.head}>
-                    <Label x={24} y={y0} size={20} weight={700} color={PAPER_INK}>
-                      {head}
-                    </Label>
-                    {rest.map((line, j) => (
-                      <Label key={j} x={24} y={y0 + 25 + j * 25} size={20} weight={500} color={PAPER_INK}>
-                        {line}
-                      </Label>
-                    ))}
-                  </g>
-                );
-              })}
+              <text x={24} y={122} fontFamily={FONT} fontSize={20} fill={PAPER_INK}>
+                <tspan fontWeight={700}>may change:</tspan>
+                <tspan x={24} dy={25} fontWeight={500}>
+                  the 64 requested changes
+                </tspan>
+              </text>
+              <Label x={24} y={190} size={20} weight={700} color={PAPER_INK}>
+                must stay empty:
+              </Label>
+              <text x={24} y={215} fontFamily={FONT} fontSize={20} fontWeight={500} fill={PAPER_INK}>
+                <tspan>9 quarter-on-quarter,</tspan>
+                <tspan x={24} dy={25}>
+                  15 year-on-year cells
+                </tspan>
+              </text>
             </g>
           )}
         </g>
@@ -549,7 +538,10 @@ export function Render({ s }: { s: SceneState }) {
       {/* a hundred designs */}
       {tileOp > 0.01 && (
         <g opacity={tileOp}>
-          <Label x={GRID.x + GRID_W / 2} y={GRID.y - 22} size={26} anchor="middle" weight={600} opacity={0.85 + 0.15 * bump(s.get(scene.n100))}>
+          <Label x={GRID.x + GRID_W / 2} y={GRID.y - 22} size={26} anchor="middle" weight={600} opacity={s.get(scene.same)}>
+            the same designs, two sets of loads
+          </Label>
+          <Label x={GRID.x + GRID_W / 2} y={GRID.y - 22} size={26} anchor="middle" weight={600} opacity={s.get(scene.n100)}>
             n = 100 designs
           </Label>
           {TILES.map((t) => {

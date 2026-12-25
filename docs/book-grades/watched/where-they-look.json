@@ -2,1529 +2,283 @@
  "slug": "where-they-look",
  "title": "Where They Look",
  "gradedAt": "2026-12-25",
- "fingerprint": "40583f59fff7e150",
- "watchedAt": "2026-12-25T06:05:44.228Z",
+ "fingerprint": "d4c780fd050e89f6",
+ "watchedAt": "2026-12-25T10:27:13.923Z",
  "model": "claude-haiku-5-5",
- "round": 2,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 7,
  "scores": {
-  "accuracy": 7.17,
+  "accuracy": 7,
   "depth": 7.5,
-  "clarity": 7.75,
+  "clarity": 8,
   "story": 8.5,
-  "visual": 7.33,
-  "sync": 8,
-  "sound": 8.17,
+  "visual": 7.5,
+  "sync": 7.5,
+  "sound": 8,
   "curiosity": 8
  },
- "mean": 7.8,
+ "mean": 7.75,
  "pass": false,
  "notes": {
-  "accuracy": "Most of last round's overstatements are fixed: 'fell, by up to 3.3 points' matches Table B.2's largest mean (-3.31, ch3 0:11), 'almost none' is gone, 'eight of 351' is stated (ch1 0:53), and 'nearly half' is now cited to the abstract (ch1 0:36). Two new problems hold this under 7. The headline 'every model under 46' (ch4 0:12) is contradicted by the book's own Table C.4 quote, which puts two GLM versions at 46.14 and 46.82, and by its line-3 source ('between about 46 and 51'). The 61-versus-77 pair (ch3 0:22 and 1:09) comes from different runs and turn budgets, and 'learned a shortcut' (ch4 0:51) has no quote behind it.",
-  "depth": "Mechanisms are shown working: the two-run annotation filter (ch2 0:38-0:48), the hit test with a guess that can cover several lines (ch2 1:00-1:10), the 40% window (ch3 0:50), the reorder with the sign-off card filling the window (ch3 1:24-1:37), and the shortcut marked on a wrong pick (ch4 0:51-1:05). Held back by three gaps: nothing says why a guess naming every line would score a hit, so the precision point has no reason (ch2 1:10); the wide guess at ch3 1:39-1:45 has no outcome drawn, so 'helped most' compares against nothing; and the cause of the shortcut, that training turns never had the answer on the last line, is not stated (ch4 0:51).",
-  "clarity": "Terms are defined before use: tail (ch1 0:44), benchmark (ch2 0:50), hit (ch2 1:10), mid-reply (ch4 0:00), fine-tuning (ch4 0:38). The long sentence at ch3 0:20 is now two short ones and the narration is speakable throughout. Held back by small gaps: Telecom and the Code and Math settings are never explained (ch3 0:11-0:22); 'general ability' is undefined and shares one unlabelled axis with mid-reply accuracy (ch4 0:28); and the hidden follow-up reappears during the hit test with no label (ch2 1:10-1:18).",
-  "story": "The arc holds. The 310-word report (ch1 0:00) and the question 'which line will they answer?' (ch1 1:17) are answered by the method (ch2 0:38–1:18), then the cost (ch3 0:22 and 1:09), then the limit (ch4 1:18). The ch4 1:33 callback returns to the report with its answer on top and closes on 'what matters right now'. The 46-versus-52 contradiction (ch4 0:12–0:51) and the ambiguous narrow/wide pair (ch3 1:37–1:45) cost some of the resolution.",
-  "visual": "Up from 6.5. No 'illustration' label remains on any page. The 8-of-351 pips (ch1 1:01–1:09), the ch2 key with its 'two runs agree' stamp, the 'counted as attended' tick and the crossed eye (ch2 0:33–0:39), and the empty Telecom bars until 'a task is one troubleshooting case' (ch3 0:27) all carry their ideas. Held back by three things: the wide-guess example reuses the 13-to-14 bars (ch3 1:42–1:45), the fine-tuning frame is still two blank bars (ch4 0:40–0:48), and the memory wiring (ch4 1:05–1:14) suggests a mapping that does not exist.",
-  "sync": "Most labels now land on their words: '40,375' (ch1 0:28), 'real turns' (ch1 0:30), the 61 and the 100 (ch3 0:31–0:33), 'repair steps' (ch3 1:37), and the 71 after 'solved in 100' (ch3 1:21–1:24). The 'predicted line' label arrives at ch3 0:41, about three seconds before 'predicts' at 0:44. The live picture-to-sound check covered only two seconds per chapter, so drift across a chapter was not measured.",
-  "sound": "The measured recording is steady: 150–161 words a minute in every chapter, -17.3 to -17.4 LUFS, no slips, and a longest pause of 1.1 s. The rewritten lines are short and speakable, and most numbers now carry their unit. Held back by 'it was 14' (ch3 0:22–0:35), which drops 'in 100'; by the 32-word sentence at ch3 0:37, which packs a reply, an instruction and a relative clause into one run; and by 'learned a shortcut' at ch4 0:55, a term the ear is never given. No music level was reported, so music could not be judged.",
-  "curiosity": "The 'inferred, not eye-tracked' card (ch4 1:18) leaves a sharp open question about what a chat log can show, and the closing 'Not reliably, yet.' (ch4 1:26) makes the reader want the next test. Nothing on screen points to the code or the paper's own data."
+  "accuracy": "Almost every number matches its quote: 310 words, 13 words, 40,375, 46.34%, 64.9%, 8 of 351 (ch1 0:00–1:04); 61 and 14 (ch3 0:28–0:41); 22.04 to 13.56 and 12.86 turns (ch3 1:03–1:14); 71 against 77 (ch3 1:14); 22.01 to 52.34 and 45.71 (ch4 0:16, 0:42–0:58). The weak claim is ch3 0:12, 'average task success fell in all five settings'. The per-repeat values in Table B.2 show Math base and Math proactive each rising in two of four repeats and Code base in one, so the claim is a mean that hides noise. Only Code (proactive) fell in every repeat.",
+  "depth": "The book goes past the headline: the answer key is model-made (ch2 0:39–0:52), Precision@1 penalises broad guesses (ch2 1:11–1:26), the wide guess still beats the original order (ch3 1:46–1:55), fine-tuning trades away the last line and tool calls (ch4 0:56–1:10), and most memory systems barely move the score (ch4 1:09–1:19). It leaves out the spread behind the 3.3-point claim, and it does not say the 40% test used one model as assistant, simulated user and judge.",
+  "clarity": "Terms are defined on screen and in speech before they are used: 'tail' (ch1 0:47), 'mid-reply' (ch1 0:37 and ch4 0:00), 'hit' and 'follow-up hidden' (ch2 1:02–1:14), '40% visible' (ch3 0:50). Sentences are short and speakable, and the one-idea-per-beat structure holds. Chapter 3 is the densest, with several numbers and the 'setup lines' gloss arriving quickly.",
+  "story": "Ch1 plants 'which line will they answer?' (ch1 1:23). Ch2 explains how that is measured, ch3 shows what a wrong line costs and how reordering helps, and ch4 answers 'not reliably yet' and returns to the 310-word report with the needed line on top (ch4 1:38-1:51). The question is planted early and paid off in every chapter.",
+  "visual": "Most ideas are carried by the picture: the tail bracket and the lit 8 of 351 (ch1 1:04), the 'two runs must agree' gate (ch2 0:47), and the card that moves to the front (ch3 0:43–0:51). Two weaknesses: the −0.5 and −0.8 drops in ch3 (0:21–0:28) are hairline ticks beside the −3.3 bar, and ch4 (0:36) plots each line on its own scale, so a 46-to-51 wobble looks like a trend.",
+  "sync": "Motion lands on the words almost everywhere: the eye marker moves to 'edits' and then 'options' as they are named (ch1 0:10-0:13), 'early / in the middle / near the end' appear as spoken (ch1 0:44-0:47), and the three lines light up as the narrator says 'three report' (ch2 0:19). It is held back in ch3 1:15-1:36, where 'solved in 100' appears at 1:15 and 'original order: 77' at 1:21, about 8-12 s before the narrator reads those numbers (around 1:30).",
+  "sound": "Pace is 140–151 wpm over each chapter and 130–181 wpm per line, against a band of 110–170. Several lines run at 180–181 wpm (ch1, ch2), above the band, and the report does not say whether they were slowed; hurried lines were slowed to 168. Four chapters have no slips, and 'DeepSeek' and 'OpenClaw' were respelled for the voice. Loudness is −17.3 LUFS with a −1.7 dB peak, which is fine for a voice-only piece.",
+  "curiosity": "The book ends on a question it answers only in part, 'not reliably, yet', and points at a concrete reordered report that makes a viewer want the paper's Figure 2 and Table C.6. The 'tail' idea (ch1) is a usable mental model: the lines after the answer are mostly filler, and users rarely act on new content first."
  },
  "issues": [
   {
    "chapter": 2,
-   "at": "1:10",
+   "at": "1:02",
    "severity": "major",
-   "problem": "The hit test is explained, but not why it needs a precision check. A guess that names every line always hits, so a viewer who has just learned the score has no reason to expect that broad guesses are penalised. Chapter 3 then credits precision without saying what the score rewards.",
-   "fix": "Add one clause: 'A guess that names every line would always hit, so the paper also asks how much of a guess is right.' Show a broad guess landing a hit on the same frame.",
-   "reviewer": "teacher"
+   "problem": "Stacked jargon: 'top pick', 'hit', 'answer key' and 'two runs must agree' arrive within about 25 seconds, and the scoring rule is explained in one sentence.",
+   "fix": "Introduce one term per beat: show 'top pick' on its own, let 'hit' land, then bring in 'answer key' at the next beat.",
+   "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:09",
-   "severity": "major",
-   "problem": "Full replies are shown at 61 in 100 (ch3 0:22), and then 40%-visible original order is shown at 77 (1:09). The 61 is Table B.3 (60.53%, mean 12.95 turns), and the 77 is Appendix C.2's unguided baseline, which 'eventually' resolves. These are different runs and turn budgets, but a viewer reads limiting the user to 40% as beating full replies.",
-   "fix": "State the turn budget on both numbers, or use one basis for both. If the two cannot be put on one basis, drop the cross-run comparison and keep each result to its own contrast.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:42",
-   "severity": "major",
-   "problem": "The wide-guess card ('crowds the window') sits beside the same 13-to-14 turn bars as the narrow guess. Those bars are the result of the two zero-shot predictors, not of a wide guess, and no source gives a wide guess's outcome. A viewer may take it that a wide guess also cut turns to 13-14.",
-   "fix": "Remove the outcome bars from the wide-guess frame, or label them as the predictors' results and show the wide guess with no outcome. Keep the 'few lines' result and its bars separate.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:37",
-   "severity": "major",
-   "problem": "'On this test, precise guesses helped most' is backed only by the narrow guess. The 13-to-14 bars are drawn for the narrow guess, and the wide guess (1:39-1:45) gets no outcome, so 'helped most' compares against nothing on screen. 'Made before the user said a word' is asserted but not pictured.",
-   "fix": "Show the wide guess's result from the paper beside the narrow one, or say that only the narrow guess was shown to help. Keep 'before the user said a word' out unless it is pictured or quoted.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:37",
-   "severity": "major",
-   "problem": "The narrow-guess and wide-guess examples sit under the same 13-to-14 turn stacks, so the wide guess appears to finish in 13 to 14 turns too. Its cost is never drawn, and 'before the user said a word' is never pictured.",
-   "fix": "Show the wide guess with its own, larger result bar and draw the 13-to-14 stacks only under the narrow guess. Add a marker for when each guess is made.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:42",
-   "severity": "major",
-   "problem": "The wide-guess example (ch3 1:42–1:45) sits under the same '13 to 14' bars as the narrow guess (ch3 1:39). The bars are not split by guess, so a viewer sees a wide guess get the same result. The picture does not show the 'precise guesses helped most' contrast it is meant to carry, and the last frame is busier than a clean ending.",
-   "fix": "Give the wide guess its own result bars, or remove the 13-to-14 bars from the wide-guess frame so the comparison is not implied. Keep the last frame to one example and one result.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:42",
-   "severity": "major",
-   "problem": "The wide guess is drawn beside the same lit '13 to 14' bars as the narrow guess, so the picture gives the wide guess the same result. The sentence at 1:37 is about that contrast, and the stage does not show it.",
-   "fix": "Give the wide guess its own result beside the narrow one, so the contrast the sentence names is drawn.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
    "at": "0:12",
    "severity": "major",
-   "problem": "The narration says every model's first guess was right less than 46 times in 100, and the 'best of 8 models' bar sits at 46 (0:14-0:28). The book's own Table C.4 quote gives GLM-5 at 46.82 and GLM-5.3 at 46.14 in the column it reads as non-terminal Hit@1, and its line-3 source says GLM mid-reply Hit@1 'stayed between about 46 and 51'. A viewer learns no model reaches 46 on mid-reply turns, which the book's own sources contradict.",
-   "fix": "Confirm which Table C.4 column is non-terminal Hit@1. If it is, drop 'every model' and the 46 headline, or attribute the figure to the abstract and show the table values. Correct the line-3 source to match.",
-   "reviewer": "accuracy"
+   "problem": "'In all five settings, average task success fell' is shown as a clean fall ('down in all 5 settings', 0:21). Per-repeat values in Table B.2 show Math base and Math proactive each rising in two of four repeats and Code base in one. Only Code (proactive) fell in every repeat, so the claim is a mean hiding noise.",
+   "fix": "Say the drop is on average in all five, and that Code (proactive) fell in every repeat. Note that the Math and Code (base) drops are within run-to-run noise, or show the spread on the bars.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "'solved in 100' appears at 1:15 and 'original order: 77' at 1:21, about 8-12 s before the narrator says those numbers (around 1:30). The results show ahead of the voice, which breaks sync.",
+   "fix": "Reveal each bar's label when its number is spoken: '77' at 'down from 77', and the heading with the first '100'.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:51",
+   "at": "0:59",
    "severity": "major",
-   "problem": "'The small model learned a shortcut' is stated as fact and drawn as 'shortcut: avoids the last line'. No quoted sentence says this. The sources show only under 7% on multi-line terminal turns and a valid tool-call rate falling from 60.8% to 0.0%. The mechanism is the book's inference, and the 0.0 figure's column label is not in the quote.",
-   "fix": "Say what was measured: it rarely found the line when the user answered the last line of a long reply. Offer the shortcut as a likely explanation, not a finding. Name the metric behind 60.8 to 0.0 in the source list.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:51",
-   "severity": "major",
-   "problem": "The shortcut is named and drawn (a rose X on a middle line, the answered line 12 lit, 'avoids the last line'), but its cause is never stated. The model was trained only on turns whose answer was not the last line, so it learned to skip that line. The viewer sees the failure without the reason.",
-   "fix": "Add one sentence: 'Its training turns never had the answer on the last line, so it learned to skip that line.' This follows from the non-terminal training design; check the paper's wording before the narration adopts it.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:38",
-   "severity": "major",
-   "problem": "Narration says every model's first guess was right under 46 in 100 (0:12). The 22 → 52 bar then fills past the 46 mark (0:47–0:51). The 52 is a fine-tuned model, not one of the eight tested, and nothing on the stage or in the narration says so, so the headline looks contradicted.",
-   "fix": "Label the bar as the Qwen3-8B after extra training, not one of the eight, and say in the narration that a model trained on this job reached 52.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:12",
-   "severity": "major",
-   "problem": "States that every model's first guess was right less than 46 times in 100, then at 0:47 shows a fine-tuned Qwen3-8B at 52 on the same measure. Nothing says that model was trained after the eight were tested, so a viewer sees a contradiction.",
-   "fix": "Say 'each of the eight models, as tested' at 0:12, and say 'after extra training' before the 22-to-52 figure at 0:47.",
-   "reviewer": "sound"
+   "problem": "On screen: 'no answer on a last line in any of them', a literal zero. The source (Section 5.2) says under 7% on multi-line terminal turns, and the narration says 'almost never'. A viewer would take away a false absolute.",
+   "fix": "Change the caption to 'under 7% of answers on a last line' (or 'almost none') to match the paper's figure.",
+   "grader": 2
   },
   {
    "chapter": 1,
-   "at": "0:44",
+   "at": "0:10",
    "severity": "minor",
-   "problem": "'In a thousand replies the authors audited' does not match the source, which audited 1,000 non-terminal test turns. The stage also says '1,000 tails audited'. The audit's unit is turns, and its sample is the mid-reply test set.",
-   "fix": "Say 'In a thousand mid-reply test turns the authors audited, nearly two in three tails added nothing new', and match the stage label to 'turns audited'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "0:15",
-   "severity": "minor",
-   "problem": "The 13-word reply is a small orange pill with dots, not drawn at the 310-word card's scale. The contrast is carried by the numbers alone.",
-   "fix": "Draw the 13-word reply as a short card at the 310-word card's line height, as the makers planned.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "'Added nothing new' is an audit judgment that is never explained, so a viewer cannot tell what counts as new.",
-   "fix": "Add: 'the auditors asked whether each line gave a point the reader did not already have.'",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'an example' tags sit under about a dozen frames (the opening card, the ghost deck, the position ghosts, the final card). They replace the leftover 'illustration' labels with the same kind of production note on the stage.",
-   "fix": "Drop them, or say once in the narration that the pictures are illustrative.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "0:47",
-   "severity": "minor",
-   "problem": "The stage says '1,000 tails audited' (ch1 0:47–1:09). The narration says 'a thousand replies' (ch1 0:44), and the source describes 1,000 non-terminal turns. The picture and the voice name different units for the same count.",
-   "fix": "Use the narration's unit on screen, and check the paper's Table A.5 to confirm which unit the 1,000 and the 351 count.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "'Its top pick scores a hit if it lands on any line the user really answered' restates note 4's overstatement. The ground truth is two model runs' reading of the follow-up, as ch2 0:48 itself says.",
-   "fix": "Say 'any line the two-run reading marks as the one the follow-up addresses'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "The hidden follow-up reappears during the hit test (about 74.8 s and 78.4 s on the timeline) with no label saying it is now the answer key, so 'follow-up hidden' seems undone.",
-   "fix": "Label the revealed bubble as the answer key, or keep it hidden and light the answered line alone.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "'Share of turns that hit ?' shows a grey bar with a question mark. It reads as a broken placeholder, and the chapter never gives the number.",
-   "fix": "Drop the bar, or label it 'paper's share: see ch4'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:28",
-   "severity": "minor",
-   "problem": "The label 'the real reply, shortened' sits by the assistant's lines and can be read as the assistant's shortened reply rather than the user's follow-up.",
-   "fix": "Label it 'the user's real follow-up, shortened'.",
-   "reviewer": "teacher"
+   "problem": "The 'your eye' label touches the edits/options bracket.",
+   "fix": "Move the label clear of the bracket line.",
+   "grader": 3
   },
   {
    "chapter": 2,
    "at": "1:16",
    "severity": "minor",
-   "problem": "The 'share of turns that hit' bar shows '?' and is never filled. The narration says the paper reports the share but gives no number in this chapter, so the question is left open when the viewer most wants the number.",
-   "fix": "Fill the bar with the paper's top-1 hit rate, or drop the '?' bar and say the number comes in chapter 4.",
-   "reviewer": "story"
+   "problem": "The 0-1 meter in 'worked example · 1 right of 12 named' is never named. It is Precision@1 (1/12, about 8%), so a viewer cannot tell what the bar measures.",
+   "fix": "Label the bar 'precision' and fill it to 1 of 12 so the penalty for a broad guess is visible.",
+   "grader": 2
   },
   {
    "chapter": 2,
-   "at": "0:27",
+   "at": "1:29",
    "severity": "minor",
-   "problem": "The label 'the real reply, shortened' sits above the user's bubble, so it can read as the assistant's reply.",
-   "fix": "Label it 'the user's real follow-up, shortened'.",
-   "reviewer": "story"
+   "problem": "The 'last line' and 'earlier line' cards are unlabelled placeholder blocks. The red squiggle does not show a correction or a clarifying question, so the picture does not carry the 'most corrections' claim.",
+   "fix": "Highlight an actual correction line and a clarifying question on the earlier-line card.",
+   "grader": 2
   },
   {
    "chapter": 2,
-   "at": "1:16",
+   "at": "1:29",
    "severity": "minor",
-   "problem": "The 'share of turns that hit' bar shows a '?' placeholder (ch2 1:16–1:18). It reads as an unfinished element, and the overall hit share the narration refers to is never given.",
-   "fix": "Show the figure the narration names, or bring the bar in only when the number is spoken.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "'Its top pick scores a hit if it lands on any line the user really answered' presents the annotator's reading as fact, against the caveat at 0:28 and ch4 1:16.",
-   "fix": "Say 'any line the follow-up is read as answering'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "1:18",
-   "severity": "minor",
-   "problem": "The bar reads 'share of turns that hit ?'. The chapter never gives the number, so the question mark looks like a missing value.",
-   "fix": "Give the paper's share, or remove the bar and keep the sentence.",
-   "reviewer": "sound"
+   "problem": "The 'last line: just over half' label appears about 2 s after the narrator says 'just over half'.",
+   "fix": "Show the label on the word 'half'.",
+   "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:11",
+   "at": "0:53",
    "severity": "minor",
-   "problem": "'In all five settings' is sourced by the Section 4 quote, but the chart's five labels (Telecom, Code, Code proactive, Math, Math proactive) cannot be matched to Table B.2 from the quoted rows, which show only Code. The Telecom and Math rows are unverified.",
-   "fix": "Put the Table B.2 setting names in the source list for each bar, or drop the labels the table does not name.",
-   "reviewer": "accuracy"
+   "problem": "The predicted card sits at the front under 'Telecom again' (0:53–0:56) before the narration names the original order (0:59). The card then drops back to the middle, so the viewer sees front, middle, front.",
+   "fix": "Show the original order first, then move the predicted card to the front when the narration introduces the 40% test.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "1:37",
+   "at": "1:52",
    "severity": "minor",
-   "problem": "'On this test, precise guesses helped most' reads as a cause. The source says that across five conditions on one benchmark, the precision-based score tracked task success more closely than Hit@1 did, which is a correlation from one test.",
-   "fix": "Say 'On this test, the precision score tracked task success most closely, across five settings' and keep 'helped' out of the claim.",
-   "reviewer": "accuracy"
+   "problem": "'setup lines = lines ahead of the fix' is printed on screen as a definition. The source notes say it is the book's own gloss; the paper does not define the term.",
+   "fix": "Mark it as our reading of the paper's 'setup lines', or drop the equals sign and let the picture show it.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:22",
+   "at": "0:04",
    "severity": "minor",
-   "problem": "Telecom is never described as a set of tests, and Code and Math are called 'settings' with no explanation. The picture names them but the narration does not say what they are.",
-   "fix": "At first mention, say 'the Telecom test, a set of multi-step troubleshooting tasks', and say what the Code and Math settings are.",
-   "reviewer": "teacher"
+   "problem": "The 40% test used the same DeepSeek-V4.1-Flash model as the assistant, the simulated user and the judge (Appendix C.2). The book never says so, though the 61, 14, 22-to-13 and 71-versus-77 figures all come from these runs.",
+   "fix": "Add one line on the Telecom slides: 'the same model played the assistant, the user and the judge', as a limit on those numbers.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:11",
+   "at": "1:15",
    "severity": "minor",
-   "problem": "The five before-and-after panels have no scale and only the 3.3 drop is labelled. The other drops (0.5 to 3.0) cannot be read from the bars.",
-   "fix": "Give each panel its before and after number.",
-   "reviewer": "teacher"
+   "problem": "The 'solved in 100' axis label appears about 12 s before the narration says it. The chart stays empty until 1:21, so the viewer waits on a blank chart while the random-order claim is spoken.",
+   "fix": "Bring the axis label in with the first bar, or when the words 'solved in 100' are spoken.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:41",
+   "at": "1:38",
    "severity": "minor",
-   "problem": "The 'predicted line' label appears at 0:41, while the narration says 'predicts' at about 0:44 ('change only the order, so the line a model predicts'). The label arrives about three seconds early.",
-   "fix": "Bring the 'predicted line' label up on the word 'predicts'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "Several labels are about 9–10 px on the 1,560 px sheet: 'original order', 'GLM-5.3 / DeepSeek V4-Pro', '40% visible' and 'an example' (ch3 0:54–1:45), and 'mid-reply turns only' and '1,945 turns' (ch4 0:12–0:28). They are readable on a desktop and hard to read on a phone.",
-   "fix": "Raise the chart labels to body size, or drop the ones the narration does not need.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:35",
-   "severity": "minor",
-   "problem": "'Show only the opening greeting, and it was 14' drops the unit, so the number is unclear to the ear.",
-   "fix": "Say 'and it fell to 14 in 100'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:37",
-   "severity": "minor",
-   "problem": "A 32-word sentence packs the reply, the instruction to keep the words and a relative clause into one run.",
-   "fix": "Split it: 'Now take a reply like that report. Keep every word, and change only the order. Put first the line a model predicts the user will answer.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "The 'predicted line' label appears about two seconds before the voice says 'predicts' at 0:44.",
-   "fix": "Bring the label up on 'predicts'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "The 3.3-point drop is a thin dashed sliver on bars that otherwise look identical, so 'fell' is carried by the label rather than the picture.",
-   "fix": "Draw each setting's drop as its own short bar, or use a stretched axis for the five before/after pairs.",
-   "reviewer": "sound"
+   "problem": "'let me know if this helps' is shown in quote marks as an example, but the source only says 'routine closing lines' (Appendix C.2). The viewer could take the quoted phrase as the paper's.",
+   "fix": "Say 'a routine closing line, such as...' and tag the phrase on screen as an illustration, not a quote.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:28",
+   "at": "0:36",
    "severity": "minor",
-   "problem": "'In four versions of one family, general ability kept rising' has no quote behind the rising trend. The only quoted sentence says GLM non-terminal Hit@1 shows 'virtually no monotonic relation with general capability'. The stage line 'general capability up each time' also has no shown figure.",
-   "fix": "Cite a capability figure for each version, or say only that mid-reply accuracy did not rise steadily across the four versions.",
-   "reviewer": "accuracy"
+   "problem": "The mid-reply accuracy line is plotted on its own scale, so 46.1, 46.4, 46.8 and 50.7 look like a large bump. 'Each line on its own scale' is disclosed in small type, but the picture still exaggerates a 4-point wobble.",
+   "fix": "Plot both lines on a shared scale, or put the values at each point so the size of the change is visible.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:12",
+   "chapter": "not located in the report",
+   "at": "not located",
    "severity": "minor",
-   "problem": "'Every model's first guess was right less than 46 times in 100' is followed at 0:38 by a fine-tuned Qwen3-8B reaching 52 on mid-reply turns. The fine-tuned model is not one of the eight, and the narration does not say so, so the two lines read as a contradiction.",
-   "fix": "Say 'every one of the eight models tested' at 0:12, and at 0:38 say the small model was further trained on mid-reply examples.",
-   "reviewer": "accuracy"
+   "problem": "Some lines measure 180 wpm (ch1) and 181 wpm (ch2), above the 170 band. The report says four or seven hurried lines were slowed to 168, but not which lines, so it is unclear whether these were slowed.",
+   "fix": "Re-time the two fastest lines in chapters 1 and 2 and bring them under 170 wpm, then re-measure.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:38",
+   "chapter": 3,
+   "at": "1:52",
    "severity": "minor",
-   "problem": "Fine-tuning is defined in words ('training a model further on examples of exactly this job'), but no example turns appear in any sampled frame. The press is two grey bars, and 'examples' shows once, faintly, at 0:43.",
-   "fix": "Show two or three example turns feeding into the press before the 22 to 52 gauge appears.",
-   "reviewer": "teacher"
+   "problem": "'setup lines = lines ahead of the fix' is presented on screen as the definition of the paper's term. The source note says it is the book's gloss.",
+   "fix": "Mark the gloss on screen, e.g. 'our gloss: lines ahead of the fix'.",
+   "grader": 2
   },
   {
-   "chapter": 4,
-   "at": "0:19",
+   "chapter": 3,
+   "at": "1:15",
    "severity": "minor",
-   "problem": "The stage says 'none, by definition', but the voice still says 'On mid-reply turns it is never right' as if it were a finding.",
-   "fix": "Say it in the voice: 'On mid-reply turns it is never right, by definition.'",
-   "reviewer": "teacher"
+   "problem": "The chart labels 'solved in 100' and 'original order: 77' appear 8 to 12 s before the narrator names those numbers.",
+   "fix": "Hold the labels until the words 'solved in 100' and '77' are spoken.",
+   "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "0:19",
+   "chapter": 3,
+   "at": "1:31",
    "severity": "minor",
-   "problem": "The always-last rule's 54 (all turns) sits beside the models' 46 (mid-reply only) without saying why the overall figure flatters a fixed rule. A viewer can read the rule as beating the models.",
-   "fix": "Add: 'Just over half of turns answer the last line, so an overall score flatters a rule like this.'",
-   "reviewer": "teacher"
+   "problem": "The 'let me know if this helps' example is not in the paper, which cites only 'routine closing lines'. The voice presents it as the cause.",
+   "fix": "Say 'a routine closing line, such as a sign-off', or label the example as illustrative in the voice.",
+   "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "0:28",
+   "chapter": 3,
+   "at": "0:18",
    "severity": "minor",
-   "problem": "'General ability' is never defined. The two lines of the family chart share one unlabelled vertical axis, so a viewer can compare heights across two different measures.",
-   "fix": "Name the general-capability measure once, and give the two lines separate scales or label them as relative.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:24",
-   "severity": "minor",
-   "problem": "The 'Not reliably, yet' beat draws a dashed box on line 1 with no label. Nothing says that the top guess is the wrong one, so the first-place failure is not clearly shown.",
-   "fix": "Label the top guess 'first guess: wrong', or mark the answered line 3 as ranked second.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:05",
-   "severity": "minor",
-   "problem": "The memory dot plot is tiny. The OpenClaw dot sits below the plot, outside the scale, so its size (-4.94 points) is not shown.",
-   "fix": "Put OpenClaw's dot on the same scale and label it -4.9.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:51",
-   "severity": "minor",
-   "problem": "The 'Qwen3-' label is cut off behind the mid-reply bar for about a second.",
-   "fix": "Move the label clear of the bar.",
-   "reviewer": "teacher"
+   "problem": "Four of the five drop bars (-0.5 to -1.3) are stubs at stage size, so the chart reads as one bar and four numbers.",
+   "fix": "Enlarge the bars, or show the four small drops as numbers and keep the 3.3 bar as the picture.",
+   "grader": 3
   },
   {
    "chapter": 4,
    "at": "0:40",
    "severity": "minor",
-   "problem": "The fine-tuning frame is a press with two blank bars for about four seconds. The word 'examples' is faint at 0:43 and gone by 0:45, so training on examples is not shown.",
-   "fix": "Show two or three example turns feeding into the press before the 22 → 52 bar appears.",
-   "reviewer": "story"
+   "problem": "The mid-reply sample points (46.82, 46.36, 50.68, 46.14) are unlabelled and drawn on their own scale. The 50.68 point sits above the chapter's 'under 46' headline, and the reader cannot see the values. The on-screen caveat is correct but thin.",
+   "fix": "Label the four points with their values and put the sample's range (46-51) beside the 'under 46' headline.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:19",
+   "at": "1:44",
    "severity": "minor",
-   "problem": "The always-last bar (54, all turns) and the best-of-eight bar (46, mid-reply only) sit on one 0-to-100 scale. At a glance a fixed rule still ranks above every model, even though the labels say which subset each uses.",
-   "fix": "Put the all-turns comparison on its own row, or show best-of-eight on all turns beside the 54.",
-   "reviewer": "story"
+   "problem": "'A good reply isn't only correct. It puts what you need right now where you'll look first.' is the book's own inference. The paper reports only that prioritising predicted focus restores efficiency. The narration states it as fact; the on-screen note marks only the picture as the book's.",
+   "fix": "Frame it as the paper's implication, e.g. 'The paper suggests that putting the predicted line first helps, even with the same words.'",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:23",
+   "at": "0:34",
    "severity": "minor",
-   "problem": "The stage now says 'none, by definition' (0:27), but the narration still states 'On mid-reply turns it is never right' as if it were a finding.",
-   "fix": "Say 'by definition, it is never right on mid-reply turns'.",
-   "reviewer": "story"
+   "problem": "'Mid-reply accuracy didn't keep rising' rests on a 1,000-turn sample of 440 mid-reply turns, which is disclosed only on screen.",
+   "fix": "Say 'on a 1,000-turn sample' in the voice.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:40",
+   "at": "1:38",
    "severity": "minor",
-   "problem": "The fine-tuning press (ch4 0:40–0:48) is still two blank grey bars and a dot. The 'examples' label is faint grey text at 0:43 and is gone by 0:47, so no example turns go into the model. The idea of training on examples is named but not drawn.",
-   "fix": "Show a few example turns feeding into the press before the 22-to-52 gauge appears.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:55",
-   "severity": "minor",
-   "problem": "The shortcut beat (ch4 0:55–1:05) marks a wrong pick with a rose X beside line 7 and lights line 12. The pick itself is not highlighted on its line, and the pattern of picks by line position is not drawn, so the viewer gets a label rather than the mechanism.",
-   "fix": "Highlight the model's top pick on its own line next to the X, and show picks by line position with the last-line bar tall and the rest short.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:05",
-   "severity": "minor",
-   "problem": "In the memory picture (ch4 1:05–1:14), each report line is wired to a memory icon, which implies a mapping that does not exist. The dot plot has only a '0' axis, so the 'within 1.5 points' band is not drawn, and the OpenClaw dot sits below the plotted range with no scale.",
-   "fix": "Drop the wiring, mark plus and minus 1.5 on the axis, and keep every dot inside the drawn range.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:24",
-   "severity": "minor",
-   "problem": "'On mid-reply turns it is never right' is true by construction. The stage now says 'none, by definition', but the voice presents it as a finding.",
-   "fix": "Say 'on mid-reply turns it scores zero, by definition', or cut the sentence and keep the 54.59 point.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:40",
-   "severity": "minor",
-   "problem": "The fine-tuning beat is a press with two grey bars and a dot. The word 'examples' shows for one sample at 0:43, and no example turns appear in any frame.",
-   "fix": "Show three example turns feeding the press for about a second before the 22-to-52 gauge appears.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:06",
-   "severity": "minor",
-   "problem": "Lines run from the report's lines 1 to 12 to the twelve memory icons, which suggests the systems pick or rank lines. The voice never says that.",
-   "fix": "Drop the connecting lines and keep the twelve dots on the change-in-score scale.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:24",
-   "severity": "minor",
-   "problem": "Lines turn blue, green and purple as 'mostly writing code' is said, with no legend. The colours read as categories the viewer is not told about.",
-   "fix": "Label the colours (for example 'code' against 'other') or hold them back.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:55",
-   "severity": "minor",
-   "problem": "'The small model learned a shortcut' is never explained in the voice; the stage shows only 'avoids the last line'.",
-   "fix": "Say what the shortcut is, for example 'it stopped picking the last line'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:16",
-   "severity": "minor",
-   "problem": "'Inferred, not eye-tracked' appears about two seconds after the word 'inferred'.",
-   "fix": "Bring the label up on 'inferred'.",
-   "reviewer": "sound"
+   "problem": "'A good reply isn't only correct' is stated as a finding. The paper's claim is about putting accurately predicted focus first.",
+   "fix": "Attribute it: 'The paper's point is that putting predicted focus first helps even when the words stay the same.'",
+   "grader": 3
   }
  ],
- "bestMoment": "Chapter 4, 1:33–1:43: the 310-word report comes back with its answer line lit and moved to the top, captioned 'what matters right now'. In one picture it pays off the report from chapter 1 and the question 'which line will they answer?', and the closing line says what a good reply is.",
- "confidence": "Medium. I read all 26 frames and the quoted sources. Timing is judged from the marked words against frames 2–6 seconds apart, so sync is approximate. I could not judge music, since no level was reported. The 'shortcut' reading rests on the quoted lines alone, not the full paper. I did not open the other reviewers' files in the folder.",
- "each": {
-  "accuracy": {
-   "accuracy": 6.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8.5,
-   "visual": 7,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8
-  },
-  "teacher": {
-   "accuracy": 8,
-   "depth": 7.5,
-   "clarity": 8,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8
-  },
-  "story": {
-   "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8.5,
-   "visual": 7,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8
-  },
-  "picture": {
+ "bestMoment": "Chapter 3, 0:43 to 0:51, 'same words, new order': the orange card moves from the back of the stack to the front while the words and the 40% window stay put. It shows the paper's central claim (same words, different order, fewer turns) with no label needed. It is clearest in the frames at 42.5, 45.0, 47.7 and 50.7.",
+ "confidence": "High on the picture, the timing and the quoted numbers: I read all 28 pages and all 10 small-picture sheets, and checked the quoted table rows against the claims. Medium on sound: I judged it from the measured pace, loudness and transcript, not by listening. I could check only the quoted rows, not the full paper. I did not open the earlier grader files in the folder, so this grade is independent.",
+ "each": [
+  {
    "accuracy": 7,
    "depth": 7.5,
    "clarity": 8,
-   "story": 8.5,
+   "story": 8,
    "visual": 7.5,
    "sync": 8,
    "sound": 8,
    "curiosity": 8
   },
-  "sound": {
-   "accuracy": 7.5,
+  {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8,
    "depth": 7.5,
    "clarity": 7.5,
    "story": 8.5,
    "visual": 7.5,
-   "sync": 8,
-   "sound": 8.5,
+   "sync": 7.5,
+   "sound": 8,
    "curiosity": 8
   }
- },
- "checked": [
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch1 0:00-1:25: 'an example' tags replace every 'illustration' label; none appear on any page.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch2 0:07-0:28: the bubble reads 'but why is this necessary', which Table C.12 quotes; 'apply the rewrite', 'converge' and 'causal fix' are quoted too.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch2 0:30-0:39: 'counted as attended', then 'a stand-in, not eye tracking'; the narration names the paper's rule.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch2 0:50-0:58: 'known answer' with 'two runs agree'; the narration says 'as two model runs read it'. The residual 'really answered' at ch2 1:10 is an issue above.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch2 0:58-1:07: the key label sits above the connector and 'follow-up hidden' sits below the card; no overlap on the frames.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 0:31-0:33: 'solved out of 100' and the 100 come up on 'in 100'; ch3 1:20-1:21: the 100 axis appears on '71 solved in 100'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 0:14-0:28: 'under 46' is labelled 'mid-reply turns only' and the last-line bar 'all turns'; an empty bar reads 'none, by definition'. The 46 threshold itself is still in question (critical issue).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 sources now quote Qwen3-8B's 60.8 to 0.0 row and 'losing valid tool execution'; the stage names Qwen3-8B (0:47-1:05). The narration still says 'the small model'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 9,
-   "now": "partly fixed",
-   "why": "ch1 0:15-0:23: the 13-word reply is one orange pill with word blobs, not a card at the 310-word card's scale.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 0:27-0:30: '40,375' lights on the spoken number and 'real turns' on 'real'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 1:01-1:09: 'eight of 351' and the narration 'only eight were taken up'; the 2.3% figure is gone from the stage.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Same as note 10: labels land with their words.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 0:36-0:44: 'nearly half' cites the abstract; the three buckets cite Table A.3, whose rows sum correctly (6,419 + 6,481 + 5,810 = 18,710).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch2 0:28: 'the paper counts ... as attended to' and 'a stand-in ... not eye tracking'; 'reached them' is gone.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch2 0:00-0:07: the 310-word card has no line numbers.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Same as note 5.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 1:07-1:10: 'a guess can be several lines', with guess 1 covering lines 3 and 4.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch3 0:22: 'almost none' is gone; the greeting-only result is given as 14, matching Table B.3's 14.04.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch3 0:11: 'fell, by up to 3.3 points' matches Table B.2's largest mean (-3.31).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same as note 18.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 6.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch3 1:24: 'it can be a routine sign-off', not 'often'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "Same as note 19.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch3 0:22: the full-reply baseline is named as 61 (Table B.3's 60.53); the 77 comparison that follows is a separate issue.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "ch3 1:37: 'On this test' is added, but 'precise guesses helped most' still reads as a cause of a correlation.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:35-1:37: 'repair steps' appears on its phrase.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 27,
-   "now": "not fixed",
-   "why": "ch4 0:28-0:38: 'general ability kept rising' is not in any quote; the quoted sentence says only 'no monotonic relation'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "ch4 1:05-1:14: 'mostly moved the score under 1.5 points' and 'OpenClaw lowered it'; the number of frameworks outside the band is still not given.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch4 0:55-1:05: the wrong pick (line 7, marked ✕) is drawn beside the answered line 12.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:33: 'Picture a reply like that report', framed as a picture; ch3 0:37 frames the same words as a set-up.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch4 0:40-0:48: the press is still two blank bars; a faint 'examples' label is the only trace of training data.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "ch4 0:28-0:38: 'flat' is gone; the chart says 'no steady rise' and plots no values.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "Same as note 28.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:27: 'none, by definition' on the stage; the narration is unchanged but true.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Same as note 34.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:28-0:38: no flatness claim is made, and the chart plots no values.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "Same as note 28.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Same as note 29.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "No 'illustration' text appears on any page; a small 'an example' tag now sits under the pictures (ch1 0:52-1:01, ch2 0:16, ch3 1:31, ch4 1:14).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "The bubble reads 'but why is this necessary: ...' labelled 'the real reply, shortened' (ch2 0:27-0:39). The request reads 'apply the rewrite' with the chips 'converge' and 'causal fix', which are Table C.12 wording (ch2 0:10-0:22).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch2 0:28-0:39: arrows lead to 'counted as attended', and a crossed-out eye sits beside 'a stand-in, not eye tracking'. 'Reached them' is gone.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch2 0:50-1:00: 'known answer' carries a 'two runs agree' stamp, and the narration now says 'as two model runs read it'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch2 0:55-1:00: the key label sits above the connector and the 'follow-up hidden' box sits below, with no overlap at 60.6 s.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 0:29: the chart is empty. '61' and the '100' axis appear at 0:31-0:33 with 'in 100'. At 1:20 '71' appears on the spoken word, and the 100 axis at 1:21.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 0:12-0:28: the mid-reply bar (under 46, labelled 'mid-reply turns only') and the all-turns always-last bar (54, labelled 'all turns') are both labelled. The mid-reply always-last bar reads 'none, by definition'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 0:47-1:05: the chart names Qwen3-8B, and the source row for that model shows tool-call rate 60.8 to 0.0, so 'could no longer make a valid call' is supported.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "partly fixed",
-   "why": "ch1 0:15-0:23: a small amber pill with dots, not a card at the 310-word card's scale.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 0:27-0:32: '40,375' appears at 28.5 s on the spoken word.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 0:58-1:09: '351' and then '8 of 351 taken up first' appear with the spoken words, and the 8 pips light up.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "ch1 0:27-0:33: '40,375' lands with its word, and 'real turns' follows as the word is spoken.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 0:41-0:44: three labelled ghost cards show early, in the middle and near the end; the narration keeps 'in the middle' and the picture draws it.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Same as note 3: ch2 0:28-0:39 counts the line as attended and draws the stand-in caveat.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch2 0:00-0:07: the 310-word report has no line numbers. The numbered 12-line reply appears only on the 'real case' card.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Same as note 5: no overlap at ch2 1:00-1:02.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 1:07-1:10: 'a guess can be several lines' is labelled, and guess 1 spans lines 3 and 4.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch3 0:22-0:37: the narration now reads 'Show only the opening greeting, and it was 14.' The 14 bar fills at 37.8 s. Notes 20 and 24 are covered by the same change.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch3 0:11-0:26: 'fell, by up to 3.3 points', with five before-and-after panels and the 3.3 label on Code (proactive). Note 23 is covered by the same change.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 6: the '100' and the 61 bar arrive with 'in 100' (ch3 0:31-0:33).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch3 1:24-1:31: 'it can be a routine sign-off', with the sign-off card filling the visible window.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "ch3 1:37: 'On this test' is added, but the wide guess has no outcome on screen, and 'made before the user said a word' is not pictured.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:37: the 'repair steps' label appears at 97.4 s, as the phrase is spoken.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch4 0:28-0:38: 'didn't' replaces 'stayed flat'. The mid-reply line is labelled 'no steady rise' and does not claim a plotted flatness.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch4 1:05-1:14: 'mostly moved the score under 1.5 points', with dots near zero and OpenClaw marked lower. Note 33 and note 37 are covered by the same change.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "ch4 0:51-1:05: a rose X marks a wrong middle pick, with the answered line 12 lit and 'avoids the last line'. No position histogram is drawn, and the cause is still not stated.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:33-1:43: 'Picture a reply like that report' frames the reorder as a picture, and the card is labelled 'what matters right now'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch4 0:40-0:48: no example turns appear in any sampled frame. The press is two grey bars, and 'examples' shows once, faintly, at 0:43.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "partly fixed",
-   "why": "ch4 0:19-0:28: the stage reads 'none, by definition', but the narration still says 'never right' as a finding.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 35,
-   "now": "partly fixed",
-   "why": "Same as note 34.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:28-0:38: nothing claims flatness on screen; the mid-reply line is labelled 'no steady rise'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "ch4 0:55-1:05: the rose X marks the model's wrong pick beside the lit answered line 12, labelled 'avoids the last line'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "The 'illustration' labels are gone in all four chapters (ch1 0:52, ch2 0:16 and 1:09, ch3 1:34, ch4 1:14), but 'an example' now sits on about a dozen frames in the same role (ch1 0:00–0:09, ch3 1:31, ch4 1:07).",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch2 0:07–0:27: 'but why is this necessary' is in the Table C.12 quote, the 'converge' and 'causal fix' chips are verbatim, and the cards are labelled 'the real reply, shortened' and 'apply the rewrite'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch2 0:28–0:39: 'counted as attended' has a tick, and a crossed eye sits beside 'a stand-in, not eye tracking'. 'Reached them' is gone.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch2 0:50–0:58: the narration now says 'as two model runs read it', and a 'two runs agree' stamp appears at 0:56.",
-   "reviewer": "story"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch2 1:00–1:03: the 'known answer' label has moved above the card, and 'follow-up hidden' sits below the box. Frames at 60.6 and 63.5 show no collision.",
-   "reviewer": "story"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 0:31–0:33: the 100 and 'solved out of 100' appear with 'in 100'. ch3 1:20: the 71 bar lights with 'solved in 100'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 0:14–0:28: the 46 bar reads 'mid-reply turns only', the 54 bar reads 'all turns', and an empty mid-reply bar says 'none, by definition'. The two still share one scale (see issues).",
-   "reviewer": "story"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 0:47–1:05: 'small model: Qwen3-8B' is named. The Qwen3-8B row of Table 2 (0.0 valid tool calls after training) now backs 'could no longer make a valid call'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch1 0:15–0:23: the 13-word reply is a small amber card of word-blobs at the report's own height.",
-   "reviewer": "story"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 0:27–0:32: '40,375' lands on 'Researchers gathered 40,375' (0:28.5), and 'real turns' follows the word.",
-   "reviewer": "story"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 0:58–1:09: 'Of 351 such tails, only eight' is on the stage as '8 of 351 taken up first', with eight threads drawn.",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Same frames as note 10: the headline number and 'real turns' arrive with their words.",
-   "reviewer": "story"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 0:36–0:45: 'early', 'in the middle' and 'near the end' are drawn as three bucket thumbnails, and 'nearly half' is cited to the abstract.",
-   "reviewer": "story"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch2 0:00–0:07: the 310-word report has no line numbers. The numbered 12-line card is labelled 'a real case, text left out'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 1:07–1:10: guess 1 spans lines 3 and 4, and the label reads 'a guess can be several lines'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch3 0:22–0:37: 'almost none' is gone. The greeting-only case is one card and a bar that fills to 14.",
-   "reviewer": "story"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch3 0:11–0:26: the panel reads 'down in all 5 settings', with 3.3 points marked on Code (proactive).",
-   "reviewer": "story"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch3 1:24: the narration now says 'it can be a routine sign-off', and the example card shows one.",
-   "reviewer": "story"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch3 0:22–0:37: the full-replies bar reads 61 and the greeting-only bar reads 14, matching the sources.",
-   "reviewer": "story"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "ch3 1:37–1:45: 'On this test' hedges the claim. 'Before the user said a word' is never drawn, and the wide guess sits under the same 13–14 bars.",
-   "reviewer": "story"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:35: 'repair steps' appears together with its phrase.",
-   "reviewer": "story"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch4 0:28–0:38: 'general ability kept rising, but mid-reply accuracy didn't'. The blue line shows no steady rise against the rising capability line.",
-   "reviewer": "story"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch4 1:05–1:14: 'mostly moved the score under 1.5 points'. The dot plot shows most dots within 1.5 of zero, with OpenClaw below.",
-   "reviewer": "story"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "ch4 0:55–1:05: the wrong pick is a red ✕ on a middle line, beside the lit answered line 12. The position pattern across lines is not drawn.",
-   "reviewer": "story"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:33–1:43: 'Picture a reply like that report', and the stage is labelled as a picture rather than a test.",
-   "reviewer": "story"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch4 0:40–0:51: the press is still two blank bars. 'examples' is faint at 0:43 and nothing feeds in.",
-   "reviewer": "story"
-  },
-  {
-   "note": 34,
-   "now": "partly fixed",
-   "why": "ch4 0:19–0:28: 'none, by definition' is on the stage, but the narration still says 'it is never right' as a finding.",
-   "reviewer": "story"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "ch4 0:55–1:05: the ✕ marks the wrong middle pick, shown beside the lit answered line 12.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "No 'illustration' label appears on any of the 26 pages. Stage tags are now 'an example' or 'a real case, text left out' (ch1 0:26–0:37, ch2 0:08–0:28, ch3 1:31, ch4 1:07).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "The request card reads 'apply the rewrite' with the paper's chips 'converge' and 'causal fix' (ch2 0:10–0:22). The bubble reads 'but why is this necessary: …', tagged 'the real reply, shortened' (ch2 0:27–0:39). Both phrases appear verbatim in the source quotes.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch2 0:30–0:39: arrows to 'answers', 'questions', 'pushes back' lead to a cyan tick 'counted as attended', then a crossed eye 'a stand-in, not eye tracking'. 'Reached them' is gone from the stage.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch2 0:50–0:58: the key is labelled 'known answer' with a 'two runs agree' stamp at 0:56, and the narration says 'as two model runs read it'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch2 1:00–1:07: the 'known answer' key has faded before 'follow-up hidden' appears below the card. No overlap on the frames at 60.6 s and 63.5 s.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 0:27–0:33: the Telecom chart is empty until 'a task is one troubleshooting case', then the 61 bar and the 100 scale appear on 'in 100'. The 71 bar and its 100 scale come after 'in 100' (ch3 1:19–1:24).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 0:21–0:28: separate tracks are labelled 'all turns' (always-last, 54) and 'mid-reply turns only' (best model, under 46), with a red 'none, by definition' bar at 0:27.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 0:47–1:05: the stage names 'small model: Qwen3-8B' and 'lost its tools' (1:03). The source's Table 2 row for Qwen3-8B after mid-reply training shows tool-call rate 0.0.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch1 0:15–0:23: the 13-word reply is a short amber pill at report line height beside '310 words', so the size contrast is drawn to scale.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 0:28: '40,375' appears on the word it names. ch1 0:30–0:32: 'real turns' appears on its words.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 1:01–1:09: '8 of 351 taken up first' appears with eight lit pips and cyan threads. No percentage is shown.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Same as note 10: '40,375' and 'real turns' arrive with their words (ch1 0:28–0:32).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 0:41–0:46: three labelled ghost cards, 'early', 'in the middle' and 'near the end', match the narration.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Same as note 3: 'counted as attended' and 'a stand-in, not eye tracking' replace 'reached them' (ch2 0:33–0:39).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch2 0:00: the 310-word card has no line numbers. The 12-line card appears at ch2 0:08, tagged 'a real case, text left out'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Same as note 5: the key and 'follow-up hidden' no longer collide (ch2 1:00–1:07).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 1:07–1:10: guess 1 spans lines 3 and 4, with 'a guess can be several lines' beside it.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 6: the Telecom chart and its 100 wait for 'in 100' (ch3 0:27–0:33).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "The narration is narrowed to 'On this test, precise guesses helped most' (ch3 1:37). But the wide-guess example shows the same 13-to-14 bars as the narrow guess (ch3 1:42–1:45), so the picture does not show the contrast.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:35–1:37: the 'repair steps' label appears on its words (97.4 s), pushed out of the window.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "ch4 0:55–1:05: an X sits beside line 7 with 'shortcut: avoids the last line', and line 12 is lit. The model's pick is not highlighted on its line, and no picks-by-position bars are drawn.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:33–1:43: the card is introduced as 'Picture a reply like that report' with 'what matters right now', so it is no longer presented as a test result.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch4 0:40–0:48: still two blank grey bars and a dot. 'examples' is faint grey text at 0:43 and gone by 0:47. No example turns feed into the press.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:27–0:28: a red 'none, by definition' bar sits on the mid-reply track. The narration is unchanged, but the label now says the zero is by construction.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Same as note 34: 'none, by definition' is on screen at ch4 0:27–0:28.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:35–0:38: the caption 'no steady rise' sits under a line that rises and dips, and the narration now says mid-reply accuracy 'didn't' keep rising.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "ch4 0:55–1:05: the rose X marks a wrong pick and the answered line 12 is lit. The model's wrong pick is not drawn on its own line.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "No 'illustration' label appears on any of the 26 pages (ch1 0:52, ch2 0:16 and 1:09, ch3 1:34, ch4 1:14 are clear).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "The bubbles now use the paper's words, 'apply the rewrite', 'converge', 'causal fix' and 'but why is this necessary: ...', labelled 'the real reply, shortened' (ch2 0:10–0:28).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch2 0:28 now says the paper counts the line as attended; at 0:35–0:39 the eye is crossed out beside 'a stand-in, not eye tracking'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "ch2 0:48 now says 'as two model runs read it' and the stage shows 'two runs agree'. But ch2 1:10 still says 'the user really answered'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch2 1:00–1:07: the 'known answer' key sits above the connector and 'follow-up hidden' sits below the card, with no collision.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 0:27–0:33: the Telecom chart draws after 'a task is one troubleshooting case', and the 100 appears on 'in 100'. ch3 1:21: the 100 axis appears on 'in 100'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 0:21–0:28: two named bars on one scale, 'all turns' at about 54 and 'mid-reply turns only' empty, labelled 'none, by definition'. The 46 bar is labelled 'mid-reply turns only'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 0:55–1:05 names Qwen3-8B and says it 'could no longer make a valid call'. Table 2 supports that for that model (60.8 to 0.0).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch1 0:15–0:23: the 13-word reply is a small amber card, not a full-width pill, and is drawn much shorter than the 310-word card.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 0:28: '40,375' appears as the narrator says it. ch1 0:32: 'real turns' appears with its words.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 1:01–1:09: '8 of 351 taken up first' is on the stage beside the 351 pips.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Same as note 10: '40,375' and 'real turns' arrive together with the spoken words.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 0:41–0:44: 'early', 'in the middle' and 'near the end' are drawn as three buckets. The paper's Table A.3 has them, and 'nearly half' is cited to the abstract.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch2 0:28 narration now says the paper counts the line as attended, and the stand-in caveat is on screen at 0:35–0:39.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch2 0:00–0:07: the 310-word card has no line numbers.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Same as note 5.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 1:07–1:10: 'a guess can be several lines' sits beside a two-line guess, and the narration says 'one line or several'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch3 0:22 and 0:35: 'almost none' is gone. The sentence now says 'show only the opening greeting, and it was 14', which matches Table B.3's 14.04.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch3 0:11: 'average task success fell, by up to 3.3 points'. Table B.2 gives -3.31 for the largest mean drop.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same as note 18.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "ch3 0:27–0:33: the 100 and the 61 bar draw with the spoken words, not before them.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch3 1:24: 'it can be a routine sign-off', which claims no frequency.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "Same as note 19.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "Same as note 18: the 'almost none' share is gone and the 14 is stated.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "ch3 1:37 now begins 'On this test', but still says 'precise guesses helped most'. The wide-guess half of the picture shows no outcome (ch3 1:42–1:45).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:35: 'repair steps' appears with its spoken words.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch4 0:28 now says mid-reply accuracy 'didn't' keep rising, which matches 'virtually no monotonic relation'. The chart shows no numbers.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch4 1:05: 'mostly moved the score under 1.5 points. OpenClaw lowered it.' The dot chart shows most dots near zero and one red OpenClaw dot.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "ch4 0:55: the shortcut is a cross on a middle bar with 'avoids the last line'. There is no hits-by-position chart, so the pattern is named rather than shown.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:33: 'Picture a reply like that report, with the line you need on top', with no claim that the test covers this report.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch4 0:40–0:51: the press still shows two grey bars and a dot. 'Examples' flashes for one sample at 0:43, and no example turns appear in any frame.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Same as note 28.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "partly fixed",
-   "why": "ch4 0:24: the stage says 'none, by definition', but the narration still says 'it is never right' as a finding.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 35,
-   "now": "partly fixed",
-   "why": "Same as note 34.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Same as note 27: the narration no longer says 'stayed flat'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Same as note 28. 'Mostly' matches the source; no count is given.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "ch4 0:55: a rose cross marks the model's middle-line pick, away from the answered line 12, which is drawn in amber.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Almost every number matches its quote: 310 words, 13 words, 40,375, 46.34%, 64.9%, 8 of 351 (ch1 0:00–1:04); 61 and 14 (ch3 0:28–0:41); 22.04 to 13.56 and 12.86 turns (ch3 1:03–1:14); 71 against 77 (ch3 1:14); 22.01 to 52.34 and 45.71 (ch4 0:16, 0:42–0:58). The weak claim is ch3 0:12, 'average task success fell in all five settings'. The per-repeat values in Table B.2 show Math base and Math proactive each rising in two of four repeats and Code base in one, so the claim is a mean that hides noise. Only Code (proactive) fell in every repeat.",
+   "depth": "The book goes past the headline: the answer key is model-made (ch2 0:39–0:52), Precision@1 penalises broad guesses (ch2 1:11–1:26), the wide guess still beats the original order (ch3 1:46–1:55), fine-tuning trades away the last line and tool calls (ch4 0:56–1:10), and most memory systems barely move the score (ch4 1:09–1:19). It leaves out the spread behind the 3.3-point claim, and it does not say the 40% test used one model as assistant, simulated user and judge.",
+   "clarity": "Terms are defined on screen and in speech before they are used: 'tail' (ch1 0:47), 'mid-reply' (ch1 0:37 and ch4 0:00), 'hit' and 'follow-up hidden' (ch2 1:02–1:14), '40% visible' (ch3 0:50). Sentences are short and speakable, and the one-idea-per-beat structure holds. Chapter 3 is the densest, with several numbers and the 'setup lines' gloss arriving quickly.",
+   "story": "The 310-word report recurs in ch2, ch3 and ch4 as a thread. The question set in ch1 (1:18, 'which line will they answer?') is answered in ch4 (1:31, 'not reliably, yet'). Ch2 ends on 'What does a missed line cost?' (1:37), which ch3 pays off. The closing line, 'what matters right now' (ch4 1:48), lands on the same picture.",
+   "visual": "Most ideas are carried by the picture: the tail bracket and the lit 8 of 351 (ch1 1:04), the 'two runs must agree' gate (ch2 0:47), and the card that moves to the front (ch3 0:43–0:51). Two weaknesses: the −0.5 and −0.8 drops in ch3 (0:21–0:28) are hairline ticks beside the −3.3 bar, and ch4 (0:36) plots each line on its own scale, so a 46-to-51 wobble looks like a trend.",
+   "sync": "The picture lands on the word almost everywhere: the 13-word pill at 0:17, the 40,375 cards at 0:29, 'follow-up hidden' at 1:02, the 61 and 14 bars at 0:34–0:40, the 22-to-52 bar at 0:52, and 'Not reliably, yet' at 1:31. The early labels are axis titles, not results: 'solved in 100' is on screen about 12 s before it is said (ch3 1:15), and the chart stays empty until 1:21.",
+   "sound": "Pace is 140–151 wpm over each chapter and 130–181 wpm per line, against a band of 110–170. Several lines run at 180–181 wpm (ch1, ch2), above the band, and the report does not say whether they were slowed; hurried lines were slowed to 168. Four chapters have no slips, and 'DeepSeek' and 'OpenClaw' were respelled for the voice. Loudness is −17.3 LUFS with a −1.7 dB peak, which is fine for a voice-only piece.",
+   "curiosity": "The book ends on a question it answers only in part, 'not reliably, yet', and points at a concrete reordered report that makes a viewer want the paper's Figure 2 and Table C.6. The 'tail' idea (ch1) is a usable mental model: the lines after the answer are mostly filler, and users rarely act on new content first."
+  },
+  {
+   "accuracy": "Nearly every figure matches its quote: 310 words, 46.34% mid-reply, 64.9% of tails, 8 of 351, 54.59% always-last, 60.53% to 14.04% greeting, 22.04 to 13.56/12.86 turns, 22.01 to 52.34 for Qwen3-8B, OpenClaw -4.94. The caveats are honest: focus is a proxy (ch2 0:29), the 1,000-turn sample is not the 1,945-turn set (ch4 0:40), and the reorder gain is 'one test' (ch3 1:46). It is held back by ch4 0:59-1:05, where the screen says 'no answer on a last line in any of them' while the source says under 7% and the narration says 'almost never'.",
+   "depth": "Ch2 explains the two-run annotation and why broad guesses are marked down; ch3 gives turns, success rates and a comparison of predictors; ch4 separates mid-reply scores from all-turn scores and gives the fine-tuning trade-off (valid tool calls 60.8% to 0.0%). It stops short of 9 because the reorder result rests on one assistant and two predictors (ch3 1:46-1:55), and per-model scores are never shown (ch4 0:13-0:22).",
+   "clarity": "Terms are defined before use: 'tail' (ch1 0:47), 'mid-reply' (ch4 0:00), 'first guess = top pick' on screen (ch4 0:15), 'a stand-in, not eye tracking' (ch2 0:36). Each chapter carries one idea in speakable sentences. It is held back by the unnamed 0-1 meter in ch2 1:16-1:26 and the small, unexplained 'Artificial Analysis score' label in ch4 0:37-0:42.",
+   "story": "Ch1 plants 'which line will they answer?' (ch1 1:23). Ch2 explains how that is measured, ch3 shows what a wrong line costs and how reordering helps, and ch4 answers 'not reliably yet' and returns to the 310-word report with the needed line on top (ch4 1:38-1:51). The question is planted early and paid off in every chapter.",
+   "visual": "The strongest frames are the 351-dot grid with eight lit dots (ch1 1:01-1:08) and the reordered blocks with the predicted line moved to the front (ch3 0:40-0:50); both show the idea rather than repeating the caption. Weaker frames: the two cards in ch2 1:29-1:37 are blank boxes with a squiggle standing in for 'corrections', the report is schematic throughout, and the opening seconds of ch1 are nearly empty.",
+   "sync": "Motion lands on the words almost everywhere: the eye marker moves to 'edits' and then 'options' as they are named (ch1 0:10-0:13), 'early / in the middle / near the end' appear as spoken (ch1 0:44-0:47), and the three lines light up as the narrator says 'three report' (ch2 0:19). It is held back in ch3 1:15-1:36, where 'solved in 100' appears at 1:15 and 'original order: 77' at 1:21, about 8-12 s before the narrator reads those numbers (around 1:30).",
+   "sound": "Pace is 140-151 wpm per chapter, and per line it was 149-181 wpm before the four or more hurried lines per chapter were slowed to 168. Loudness is steady (-17.3 to -17.4 LUFS) and no words slipped. Names were respelled for the voice ('Deep Seek', 'Open Claw') and model IDs are kept off the audio. It is held back slightly by the time-stretch, since many lines sit at the same ~168 wpm and may sound evenly paced.",
+   "curiosity": "The book ends on an open question: why models find the right line in their list but can't put it first (ch4 1:29-1:38), and the reorder gain hinging on a precise guess (ch3 1:52). The on-screen credit with the arXiv and GitHub links (ch4 1:52) invites the reader to look at the code."
+  },
+  {
+   "accuracy": "Every figure I checked matches its quoted source: nearly half at ch1 0:37 (46.34%), 64.9% and 8 of 351 at ch1 0:47 to 1:08, 60.53 to 14.04 at ch3 0:23, 22.04 to 13.56 and 12.86 at ch3 1:03, and 22.01 to 52.34 at ch4 0:42. It is held back by the 'let me know if this helps' sign-off at ch3 1:31, which the paper does not contain (it says only 'routine closing lines'). At ch4 1:38, 'a good reply isn't only correct' is the authors' inference, not a tested result.",
+   "depth": "Each number comes with its mechanism: two annotation runs that must agree (ch2 0:39), what Hit@1 rewards and why broad guesses are marked down (ch2 1:14), the 40%-prefix test and why last-line-first backfires (ch3 0:50 to 1:31). It is held back because Precision@1 is never named, 'new information' appears only as an on-screen list (ch1 0:55) so the 64.9% can't be weighed by ear, and the memory-framework result gets one line (ch4 1:09).",
+   "clarity": "The opening chapters are easy to follow: 'tail', 'mid-reply' and 'focus' are defined before they are used (ch1 0:37 to 0:49). Chapter 2 stacks 'top pick', 'hit', 'answer key' and 'two runs must agree' within about 25 seconds (ch2 1:02 to 1:26). Chapter 3 at 1:45 packs the wide-guess result, 'setup lines' and the turn counts into one sentence.",
+   "story": "The question planted at ch1 1:18 ('which line of its own reply you will answer next?') is answered at ch4 1:29 ('not reliably, yet'). The 310-word report returns at ch2 0:00 and again at ch4 1:40 to close the book. Each chapter moves from problem to method to intervention to limit. It is held back slightly because the closing is the authors' inference rather than a result.",
+   "visual": "The grid of 351 with eight lit (ch1 1:01 to 1:08) and the predicted line moved to the front (ch3 0:40 to 0:51) carry their ideas without the caption. It is held back by abstract grey bars that show length but not content (most of ch1 and ch2), by the drop bars at ch3 0:18 to 0:28 where four of five are stubs at stage size, and by the 'your eye' label touching a bracket at ch1 0:10 to 0:16.",
+   "sync": "Most stage labels land within 0.2 to 0.4 s of their words (measured), and the moving parts follow the voice. It is held back by numbers that show before they are said: 'solved in 100' and 'original order: 77' appear at ch3 1:15 and 1:21, 8 to 12 s before the narrator names them. 'Just over half' appears about 2 s after it is said at ch2 1:29.",
+   "sound": "Measured at 140 to 151 wpm across the chapters (130 to 181 per line), with no slips, -17.3 LUFS and pauses under 1.9 s. Names are respelled for the voice ('Deep Seek', 'Open Claw'). It is held back slightly by sentences written for the page, such as ch3 1:45, which carries three ideas in one breath.",
+   "curiosity": "Each chapter ends on an open question: 'where eyes go' (ch1 1:26), 'what does a missed line cost?' (ch2 1:37) and 'what matters right now' (ch4 1:48). The finding that fronting the predicted line cuts turns by up to 42% (ch3 1:12) makes a viewer want to read the paper."
   }
  ],
  "rounds": [
@@ -1559,6 +313,86 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.82,
+   "scores": {
+    "accuracy": 7.08,
+    "depth": 7.75,
+    "clarity": 7.67,
+    "story": 8.33,
+    "visual": 7.58,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8.17
+   },
+   "critical": 2,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 7.96,
+   "scores": {
+    "accuracy": 7.58,
+    "depth": 7.79,
+    "clarity": 7.5,
+    "story": 8.29,
+    "visual": 8,
+    "sync": 8.17,
+    "sound": 8,
+    "curiosity": 8.38
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 8.16,
+   "scores": {
+    "accuracy": 8,
+    "depth": 8,
+    "clarity": 7.67,
+    "story": 8.5,
+    "visual": 8.25,
+    "sync": 8.08,
+    "sound": 8.25,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 6,
+   "mean": 8,
+   "scores": {
+    "accuracy": 7.67,
+    "depth": 8,
+    "clarity": 7.58,
+    "story": 8.42,
+    "visual": 8.04,
+    "sync": 7.75,
+    "sound": 8.04,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 7,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

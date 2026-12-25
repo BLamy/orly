@@ -16,6 +16,7 @@ import {
   CastDefs,
   CriticRing,
   DIM,
+  FONT,
   INK,
   Label,
   MONO,
@@ -46,7 +47,7 @@ const ID = 'dropped-bottle-2';
 
 // ── the stepped carry: one small move per check ──
 const STEP_DUR = 0.6;
-const STEP0 = (voice.on(0, 'every') % STEP_DUR) / STEP_DUR; // a step starts on "every"
+const STEP0 = (voice.on(0, 'each step') % STEP_DUR) / STEP_DUR; // a step starts on "each step"
 const STEP = 9.5;
 const CX0 = 200;
 const HX_OFF = 30;
@@ -69,8 +70,16 @@ const LANDED = slipPose(6, X_RELEASE, X_RELEASE, HY, SLIP_SPEED, { upright: true
 const BX = LANDED.x;
 const BY = LANDED.y;
 const CX_HALT = stepX(U_HALT);
+/** the critic sees the slip as the bottle lands: ring and chip go amber together */
+const T_SEES = Math.max(voice.on(2, 'sees'), T_SLIP + SLOW);
 const CX_BACK = BX - HX_OFF;
 const GRIP_DROP = 30; // the new grip is lower on the bottle
+/** the open hand waits here, its fingertips clear above the bottle's lip, the carriage standing off to the left so
+ *  the arm reaches over at an easy angle */
+const HOVER = BY - 138;
+const REACH = 160;
+/** where the crossed-out first grip hangs */
+const GHOST_X = BX - 205;
 const TILT = 12;
 const BOWL_X = 990;
 const BOWL_Y = 405;
@@ -81,11 +90,22 @@ const RING_R: Pt = [CX_BACK + HX_OFF, HY - 8];
 const SIDE_X = RING_R[0] - 236; // the budget, then the two chips, to the left of the ring
 const SLOT_Y = 506;
 
-// ── the gate ──
-const GATE = { x: 1085, y: 222 };
+// ── line 10: the agent, the checkpoints card, and GraspGen with the new pose it made ──
+const AG = { x: 300, y: 352 };
+const CKPT = { x: 660, y: 330 };
+const GG = { x: 730, y: 178 };
+const NEWPOSE = { x: 470, y: 196 };
+
+// ── line 0: the harness chip, above the brain's path ──
+const HARNESS = { x: 130, y: 40, w: 540 };
+
+// ── the gate, at the upper right; the note waits on its left, below the gate's name, then slides in ──
+const GATE = { x: 1130, y: 196 };
+const HX_READS = stepX(uAt(voice.on(3, 'reads'))) + HX_OFF;
+const NOTE_UP: Pt = [HX_READS + 165, 186];
 
 // ── the simulated kitchen run with three repairs ──
-const FLAG_T = [voice.on(9, 'lost grip'), voice.on(9, 'regrip'), voice.on(9, 'final placement')];
+const FLAG_T = [voice.on(9, 'lost grip'), voice.on(9, 'bad regrip pose'), voice.on(9, 'final placement')];
 const RUN_T0 = voice.at(9) - 0.1;
 const RUN_T1 = FLAG_T[2] + 1.0;
 const RUN_FLAG_X = [600, 800, 1070];
@@ -145,11 +165,12 @@ function buildScene() {
   const tl = new Timeline();
   voice.captions(tl);
   const D = voice.duration;
-  const cam = tl.channel<CameraState>('cam', { x: 680, y: 350, k: 1.1 }, cameraInterp);
+  const cam = tl.channel<CameraState>('cam', { x: 670, y: 310, k: 1.04 }, cameraInterp);
   const life = tl.channel('life', 0);
   const step = tl.channel('step', STEP0);
   const cxOv = tl.channel('cxOv', 0); // 0: stepping carriage; 1: the recovery's own x
   const cxR = tl.channel('cxR', CX_HALT);
+  const hxOff = tl.channel('hxOff', HX_OFF);
   const hy = tl.channel('hy', HY);
   const gap = tl.channel('gap', 56);
   const tilt = tl.channel('tilt', 0);
@@ -167,6 +188,7 @@ function buildScene() {
   const drift = tl.channel('drift', 0);
   const driftLbl = tl.channel('driftLbl', 0);
   const criticLbl = tl.channel('criticLbl', 0);
+  const criticSub = tl.channel('criticSub', 0);
   const note = tl.channel('note', 0);
   const noteIn = tl.channel('noteIn', 0);
   const gate = tl.channel('gate', 0);
@@ -183,6 +205,10 @@ function buildScene() {
   const record = tl.channel('record', 0);
   const chips = tl.channel('chips', 0);
   const cleared = tl.channel('cleared', 0);
+  const problem = tl.channel('problem', 0);
+  const gripOn = tl.channel('gripOn', 0);
+  const gripPulse = tl.channel('gripPulse', 0);
+  const recMove = tl.channel('recMove', 0);
   const steady = tl.channel('steady', 0);
   const trem = tl.channel('trem', 0);
   const what = tl.channel('what', 0);
@@ -199,18 +225,24 @@ function buildScene() {
   const brainLit = tl.channel('brainLit', 0);
   const armDim = tl.channel('armDim', 0);
   const agent = tl.channel('agent', 0);
-  const people = tl.channel('people', 0);
   const checkpoints = tl.channel('checkpoints', 0);
   const grasp = tl.channel('grasp', 0);
+  const harness = tl.channel('harness', 0);
+  const eachBlink = tl.channel('eachBlink', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
-  tl.tween(cam, { x: 670, y: 346, k: 1.12 }, { at: 0, dur: voice.at(9), ease: ease.linear });
+  // line 0 is framed a little wider, so the harness chip has room above the brain; then the usual slow push-in
+  const camIn = tl.tween(cam, { x: 680, y: 350, k: 1.1 }, { at: voice.end(0) + 0.3, dur: 1.4, ease: ease.move });
+  tl.tween(cam, { x: 670, y: 346, k: 1.12 }, { at: camIn, dur: voice.at(9) - camIn, ease: ease.linear });
 
-  // 0: the carry, one small move per step; a piece of code arrives beside the brain; the brain pulses slowly while
-  //    the ring checks on every step
+  // 0: the carry, one small move per step, for the whole line; "harness" is named above the brain; the ring of code
+  //    arrives on "code"; the brain pulses slowly while the ring checks on every step, and blinks on "each step"
   tl.tween(step, U_HALT, { at: 0, dur: T_HALT, ease: ease.linear });
-  tl.tween(ring, 1, { at: voice.on(0, 'piece of code') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(harness, 1, { at: voice.on(0, 'harness') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(harness, 0, { at: voice.end(0) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(ring, 1, { at: voice.on(0, 'code') - 0.1, dur: 0.7, ease: ease.enter });
   tl.tween(code, 1, { at: voice.on(0, 'code'), dur: 0.6, ease: ease.enter });
+  tl.tween(eachBlink, 1, { at: voice.on(0, 'each step') - 0.05, dur: 0.6, ease: ease.linear });
   tl.tween(brainPulse, 1, { at: voice.on(0, 'faster') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(brainPulse, 0, { at: voice.at(1) + 0.4, dur: 0.8, ease: ease.enter });
 
@@ -223,14 +255,16 @@ function buildScene() {
   tl.tween(drift, 0, { at: voice.on(1, 'drifting') + 1.1, dur: 0.6, ease: ease.move });
   tl.tween(driftLbl, 0, { at: voice.on(1, 'critic') - 0.6, dur: 0.5, ease: ease.enter });
   tl.tween(criticLbl, 1, { at: voice.on(1, 'critic'), dur: 0.5, ease: ease.enter });
+  tl.tween(criticSub, 1, { at: voice.on(1, 'critic'), dur: 0.5, ease: ease.enter });
+  // gone completely before the orchestrator's gate comes in
+  tl.tween(criticSub, 0, { at: voice.end(2) + 0.1, dur: 0.5, ease: ease.enter });
 
   // 2: the bottle slides out of the fingers; only then does the ring flash; a note with its evidence goes up
   tl.tween(drop, 9, { at: T_SLIP, dur: 9, ease: ease.linear });
   tl.tween(contact, 0, { at: T_SLIP + SLOW * 0.6, dur: 0.3, ease: ease.enter });
-  tl.tween(gap, 16, { at: T_SLIP + SLOW, dur: 0.3, ease: ease.enter });
-  const tSees = Math.max(voice.on(2, 'sees'), T_SLIP + SLOW);
-  tl.tween(amber, 1, { at: tSees, dur: 0.15, ease: ease.enter });
-  tl.tween(flash, 1, { at: tSees, dur: 1.6, ease: ease.linear });
+  tl.tween(gap, 68, { at: T_SLIP, dur: 0.22, ease: ease.enter }); // the fingers part a little and stay open
+  tl.tween(amber, 1, { at: T_SEES, dur: 0.15, ease: ease.enter });
+  tl.tween(flash, 1, { at: T_SEES, dur: 1.6, ease: ease.linear });
   tl.tween(code, 0, { at: voice.on(2, 'note') - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(note, 1, { at: voice.on(2, 'note') - 0.1, dur: 1.4, ease: ease.move });
 
@@ -239,7 +273,8 @@ function buildScene() {
   tl.tween(noteIn, 1, { at: voice.on(3, 'reads'), dur: 0.9, ease: ease.move });
   tl.tween(gateOpen, 1, { at: T_CUT, dur: 0.6, ease: ease.move });
   tl.tween(cut, 1, { at: T_CUT + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cutLbl, 1, { at: T_CUT + 0.3, dur: 0.5, ease: ease.enter });
+  // "brain's control" names the line before it is cut, once the note has gone into the gate
+  tl.tween(cutLbl, 1, { at: voice.on(3, 'Only') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(paused, 1, { at: T_CUT + 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(cutLbl, 0, { at: voice.at(4) + 0.8, dur: 0.5, ease: ease.enter });
 
@@ -248,59 +283,92 @@ function buildScene() {
   tl.tween(criticLbl, 0, { at: voice.on(4, 'recovery') - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(recLbl, 1, { at: voice.on(4, 'recovery'), dur: 0.5, ease: ease.enter });
   tl.tween(brake, 1, { at: voice.on(4, 'stops'), dur: 0.6, ease: ease.linear });
-  tl.tween(gap, 92, { at: voice.on(4, 'lets go'), dur: 0.45, ease: ease.enter });
+  tl.tween(gap, 100, { at: voice.on(4, 'lets go'), dur: 0.45, ease: ease.enter });
   tl.set(cxOv, 1, voice.on(4, 'backs up') - 0.01);
-  tl.tween(cxR, CX_BACK, { at: voice.on(4, 'backs up'), dur: 1.1, ease: ease.move });
-  tl.tween(hy, BY - 40, { at: voice.on(4, 'picks the bottle up'), dur: 0.9, ease: ease.move });
+  // backing up also lifts the hand clear, so it comes over the bottle from above, fingers open, never touching it
+  tl.tween(hy, HOVER - 8, { at: voice.on(4, 'backs up') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(cxR, BX - REACH, { at: voice.on(4, 'backs up'), dur: 1.1, ease: ease.move });
+  tl.tween(hxOff, REACH, { at: voice.on(4, 'backs up'), dur: 1.1, ease: ease.move });
+  tl.tween(hy, HOVER, { at: voice.on(4, 'picks the bottle up'), dur: 0.9, ease: ease.move });
 
   // 5: a different grip, not the one that slipped
   tl.tween(ghost, 1, { at: voice.at(5), dur: 0.5, ease: ease.enter });
   const tGrip = voice.on(5, 'different grip');
-  tl.tween(hy, BY + GRIP_DROP, { at: tGrip, dur: 0.6, ease: ease.move });
-  tl.tween(tilt, TILT, { at: tGrip, dur: 0.6, ease: ease.move });
-  tl.tween(gap, 56, { at: tGrip + 0.55, dur: 0.3, ease: ease.enter });
-  tl.set(held, 1, tGrip + 0.85);
-  tl.tween(contact, 1, { at: tGrip + 0.85, dur: 0.3, ease: ease.enter });
+  tl.tween(hy, BY + GRIP_DROP, { at: tGrip, dur: 0.75, ease: ease.move });
+  // straight down: the carriage slides back over the bottle as the hand descends
+  tl.tween(cxR, CX_BACK, { at: tGrip, dur: 0.75, ease: ease.move });
+  tl.tween(hxOff, HX_OFF, { at: tGrip, dur: 0.75, ease: ease.move });
+  tl.tween(tilt, TILT, { at: tGrip, dur: 0.75, ease: ease.move });
+  tl.tween(gap, 56, { at: tGrip + 0.7, dur: 0.3, ease: ease.enter });
+  tl.set(held, 1, tGrip + 1.0);
+  tl.tween(contact, 1, { at: tGrip + 1.0, dur: 0.3, ease: ease.enter });
   tl.tween(hy, HY, { at: voice.on(5, 'once') - 0.3, dur: 1.1, ease: ease.move });
   tl.tween(ghost, 0, { at: voice.at(6) - 0.3, dur: 0.6, ease: ease.enter });
 
-  // 6: a retry budget that drains as tries fail; when it is empty the arm freezes and a failure record is filed
-  tl.tween(budgetOn, 1, { at: voice.on(6, 'retries'), dur: 0.5, ease: ease.enter });
-  const tFail = voice.on(6, 'failed tries');
+  // 6: the hand sets the bottle down; a retry budget of four steps (a sketch: the paper gives no count) drains one step
+  //    per failed try, the fingers opening (the bottle standing free between them) and closing on it again each time;
+  //    empty, the arm freezes with its fingers open and a "failure" card drops into the failure-record slot.
+  const tRetries = voice.on(6, 'retries');
+  tl.tween(budgetOn, 1, { at: tRetries, dur: 0.5, ease: ease.enter });
+  tl.tween(hy, BY + GRIP_DROP, { at: tRetries, dur: 0.9, ease: ease.move });
+  const tFail = Math.max(voice.on(6, 'limited') + 0.3, tRetries + 0.95);
   const tGive = voice.on(6, 'gives up');
-  tl.tween(budget, 2 / 3, { at: tFail, dur: 0.3, ease: ease.enter });
-  tl.tween(budget, 1 / 3, { at: lerp(tFail, tGive, 0.5), dur: 0.3, ease: ease.enter });
-  tl.tween(budget, 0, { at: tGive, dur: 0.3, ease: ease.enter });
-  tl.tween(freeze, 1, { at: tGive, dur: 0.3, ease: ease.enter });
-  tl.tween(record, 1, { at: voice.on(6, 'records') - 0.2, dur: 1.1, ease: ease.move });
+  const each = (tGive - tFail) / 3;
+  for (let k = 0; k < 4; k++) {
+    const tk = tFail + each * k;
+    tl.tween(budget, (3 - k) / 4, { at: tk, dur: 0.25, ease: ease.enter });
+    tl.tween(gap, 118, { at: tk, dur: 0.18, ease: ease.enter });
+    tl.set(held, 0, tk + 0.05);
+    if (k < 3) {
+      // a fresh try: close on the standing bottle again
+      tl.tween(gap, 56, { at: tk + each * 0.62, dur: 0.16, ease: ease.enter });
+      tl.set(held, 1, tk + each * 0.62 + 0.16);
+    }
+  }
+  tl.tween(freeze, 1, { at: tGive + 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(record, 1, { at: voice.on(6, 'records'), dur: 0.9, ease: ease.move });
   tl.tween(budgetOn, 0, { at: voice.at(7) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(freeze, 0, { at: voice.at(7) - 0.1, dur: 0.5, ease: ease.enter });
+  // control is still with the recovery: it takes the bottle again before the lift of the next line
+  tl.tween(gap, 56, { at: voice.at(7) - 0.4, dur: 0.3, ease: ease.enter });
+  tl.set(held, 1, voice.at(7) - 0.1);
 
-  // 7: control comes back only when the failure is cleared and the grip is steady: two chips, one at a time
-  tl.tween(chips, 1, { at: voice.at(7) + 0.2, dur: 0.5, ease: ease.enter });
+  // 7: control comes back only when the problem is cleared and the grip is steady. The amber "problem" chip arrives on
+  //    its word and swaps to "cleared" one beat after that word, the old text gone before the new one shows; the grey
+  //    "grip steady" chip sits beside it from "settled" and turns teal, with a ring, on "steady".
+  tl.tween(hy, HY, { at: voice.at(7) + 0.2, dur: 1.1, ease: ease.move });
   tl.tween(trem, 1, { at: voice.at(7), dur: 0.4, ease: ease.enter });
-  tl.tween(cleared, 1, { at: voice.on(7, 'cleared'), dur: 0.5, ease: ease.enter });
-  tl.tween(amber, 0, { at: voice.on(7, 'cleared'), dur: 0.5, ease: ease.enter });
+  tl.set(chips, 1, voice.on(7, 'problem'));
+  tl.tween(problem, 1, { at: voice.on(7, 'problem'), dur: 0.4, ease: ease.enter });
+  const tClr = voice.on(7, 'cleared');
+  tl.tween(problem, 0, { at: tClr + 0.3, dur: 0.25, ease: ease.enter });
+  tl.tween(cleared, 1, { at: tClr + 0.6, dur: 0.3, ease: ease.enter });
+  tl.tween(amber, 0, { at: tClr + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(gripOn, 1, { at: voice.on(7, 'settled') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(gripPulse, 1, { at: voice.on(7, 'steady') - 0.05, dur: 0.8, ease: ease.linear });
+  tl.tween(steady, 1, { at: voice.on(7, 'steady') - 0.05, dur: 0.35, ease: ease.enter });
 
-  // 8: handed back shaky, it would fail again; the recovery keeps control until the force on the bottle settles;
-  //    then the grip is steady, the policy wakes and the arm carries on
+  // 8: handed back shaky, it would fail again; "recovery" moves under the hand, clear of that what-if; the force meter
+  //    arrives on "forces" and goes flat on "settle": the evidence for the teal chip, which it leaves as it is; then the
+  //    policy wakes
+  tl.tween(recMove, 1, { at: voice.at(8) - 0.3, dur: 0.7, ease: ease.move });
   tl.tween(what, 1, { at: voice.at(8), dur: 0.5, ease: ease.enter });
   tl.tween(whatFall, 3, { at: voice.on(8, 'shaky') + 0.3, dur: 3, ease: ease.linear });
   tl.tween(what, 0, { at: voice.on(8, 'second failure'), dur: 0.7, ease: ease.enter });
-  tl.tween(force, 1, { at: voice.on(8, 'So') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(force, 1, { at: voice.on(8, 'forces'), dur: 0.4, ease: ease.enter });
   const tSettle = voice.on(8, 'settle');
-  tl.tween(flat, 1, { at: voice.on(8, 'control stays'), dur: tSettle - voice.on(8, 'control stays'), ease: ease.linear });
-  tl.tween(trem, 0, { at: tSettle - 0.5, dur: 0.5, ease: ease.enter });
-  tl.tween(steady, 1, { at: tSettle, dur: 0.4, ease: ease.enter });
-  tl.tween(paused, 0, { at: tSettle + 0.25, dur: 0.4, ease: ease.enter });
-  tl.tween(cut, 0, { at: tSettle + 0.25, dur: 0.5, ease: ease.move });
-  tl.tween(recLbl, 0, { at: tSettle + 0.25, dur: 0.4, ease: ease.enter });
-  tl.tween(force, 0, { at: tSettle + 0.3, dur: 0.4, ease: ease.enter });
-  tl.tween(cxR, CX_BACK + 70, { at: tSettle + 0.45, dur: 1.4, ease: ease.linear });
+  tl.tween(flat, 1, { at: tSettle, dur: 0.45, ease: ease.move });
+  tl.tween(trem, 0, { at: tSettle, dur: 0.45, ease: ease.enter });
+  const tBack = voice.end(8) + 0.05;
+  tl.tween(paused, 0, { at: tBack, dur: 0.4, ease: ease.enter });
+  tl.tween(cut, 0, { at: tBack, dur: 0.5, ease: ease.move });
+  tl.tween(recLbl, 0, { at: tBack, dur: 0.4, ease: ease.enter });
+  tl.tween(cxR, CX_BACK + 70, { at: tBack + 0.2, dur: 1.4, ease: ease.linear });
 
   // 9: one simulated run, three repairs, the policy driving in between
   tl.tween(world, 0, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(chips, 0, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(force, 0, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(run, 1, { at: voice.at(9), dur: 0.4, ease: ease.enter });
   tl.tween(runName, 1, { at: voice.on(9, 'simulated'), dur: 0.5, ease: ease.enter });
   tl.tween(head, RUN.flagF[0], { at: RUN_T0, dur: FLAG_T[0] - RUN_T0, ease: ease.linear });
@@ -310,31 +378,31 @@ function buildScene() {
   tl.tween(runLbl, 1, { at: voice.on(9, 'three times'), dur: 0.5, ease: ease.enter });
   tl.tween(flags, 1, { at: FLAG_T[0], dur: 0.4, ease: ease.enter });
   tl.tween(flags, 2, { at: FLAG_T[1], dur: 0.4, ease: ease.enter });
-  tl.tween(invalid, 1, { at: voice.on(9, 'invalid'), dur: 0.5, ease: ease.enter });
-  tl.tween(replaced, 1, { at: voice.on(9, 'replaced'), dur: 0.5, ease: ease.enter });
+  tl.tween(invalid, 1, { at: voice.on(9, 'bad'), dur: 0.5, ease: ease.enter });
+  tl.tween(replaced, 1, { at: voice.on(9, 'pose'), dur: 0.5, ease: ease.enter });
   tl.tween(flags, 3, { at: FLAG_T[2], dur: 0.4, ease: ease.enter });
   tl.tween(brainLit, 1, { at: voice.on(9, 'brain'), dur: 0.5, ease: ease.enter });
 
-  // 10: back to the bench; between runs an AI agent writes the code from failures (the arm waits); people set the
-  //     checkpoints; repairs can call GraspGen; the bottle goes into the bowl
+  // 10: back to the bench; between runs an AI agent, offline, writes the code from failures (the arm waits, paused);
+  //     the task checkpoints are set in advance; in that run GraspGen supplied the new regrip pose, which comes back
+  //     beside its card; then the bottle goes into the bowl
   tl.tween(run, 0, { at: voice.at(10) - 0.3, dur: 0.7, ease: ease.enter });
   tl.set(cxR, CX_BOWL, voice.at(10) - 0.3);
   tl.set(hy, HY, voice.at(10) - 0.3);
   tl.set(armDim, 1, voice.at(10) - 0.3);
   tl.tween(world, 1, { at: voice.at(10) - 0.1, dur: 0.8, ease: ease.enter });
-  tl.tween(agent, 1, { at: voice.on(10, 'AI agent'), dur: 0.6, ease: ease.enter });
-  tl.tween(people, 1, { at: voice.on(10, 'People'), dur: 0.5, ease: ease.enter });
+  tl.tween(agent, 1, { at: voice.on(10, 'Between runs'), dur: 0.6, ease: ease.enter });
   tl.tween(checkpoints, 1, { at: voice.on(10, 'checkpoints'), dur: 0.7, ease: ease.move });
-  tl.tween(armDim, 0, { at: voice.on(10, 'Repairs'), dur: 0.6, ease: ease.enter });
-  tl.tween(grasp, 1, { at: voice.on(10, 'GraspGen'), dur: 0.6, ease: ease.enter });
-  tl.tween(hy, 372, { at: voice.on(10, 'Repairs') + 0.3, dur: 1.8, ease: ease.move });
-  tl.tween(gap, 70, { at: voice.on(10, 'which'), dur: 0.5, ease: ease.enter });
+  tl.tween(grasp, 1, { at: voice.on(10, 'GraspGen'), dur: 0.7, ease: ease.move });
+  tl.tween(armDim, 0, { at: voice.on(10, 'supplied'), dur: 0.6, ease: ease.enter });
+  tl.tween(hy, 372, { at: voice.on(10, 'supplied'), dur: 1.3, ease: ease.move });
+  tl.tween(gap, 70, { at: voice.on(10, 'pose'), dur: 0.4, ease: ease.enter });
 
   return {
-    tl, cam, life, step, cxOv, cxR, hy, gap, tilt, drop, held, world, ring, amber, flash, code, brainPulse, chk1, chk2,
+    tl, cam, life, step, cxOv, cxR, hxOff, hy, gap, tilt, drop, held, world, ring, amber, flash, code, brainPulse, chk1, chk2,
     contact, drift, driftLbl, criticLbl, note, noteIn, gate, gateOpen, cut, cutLbl, paused, recLbl, brake, ghost,
-    budgetOn, budget, freeze, record, chips, cleared, steady, trem, what, whatFall, force, flat, run, runName, head,
-    flags, runLbl, invalid, replaced, brainLit, armDim, agent, people, checkpoints, grasp,
+    budgetOn, budget, freeze, record, chips, cleared, problem, gripOn, gripPulse, recMove, steady, trem, what, whatFall, force, flat, run, runName, head,
+    flags, runLbl, invalid, replaced, brainLit, armDim, agent, checkpoints, grasp, criticSub, harness, eachBlink,
   };
 }
 const scene = buildScene();
@@ -371,17 +439,14 @@ function Cable({ cx, W, cut, pulse }: { cx: number; W: Pt; cut: number; pulse: n
   );
 }
 
-/** The critic's note: what it saw, and what it suggests. */
+/** The critic's note: only what it saw. */
 function NoteCard({ x, y, opacity }: { x: number; y: number; opacity: number }) {
   if (opacity < 0.01) return null;
   return (
     <g opacity={opacity} transform={`translate(${x},${y})`}>
-      <rect x={-142} y={-40} width={284} height={80} rx={12} fill="#1a1508" stroke={AMBER} strokeWidth={2.5} />
-      <text x={-124} y={-8} fontFamily={MONO} fontSize={22} fontWeight={600} fill={AMBER}>
+      <rect x={-132} y={-26} width={264} height={52} rx={12} fill="#1a1508" stroke={AMBER} strokeWidth={2.5} />
+      <text x={0} y={8} textAnchor="middle" fontFamily={FONT} fontSize={24} fontWeight={600} fill={AMBER}>
         evidence: grip lost
-      </text>
-      <text x={-124} y={25} fontFamily={MONO} fontSize={22} fill={INK}>
-        suggests: recovery
       </text>
     </g>
   );
@@ -446,7 +511,7 @@ export function Render({ s }: { s: SceneState }) {
   const jolt = brake > 0 && brake < 1 ? 4 * Math.sin(brake * Math.PI * 3) * (1 - brake) : 0;
   const armDim = s.get(scene.armDim);
   const swayY = 1.6 * Math.sin(life * 1.1 + 1) * (1 - freeze) * (1 - armDim);
-  const hx = cx + HX_OFF + jolt;
+  const hx = cx + s.get(scene.hxOff) + jolt;
   const hy = s.get(scene.hy) + swayY;
   const tilt = s.get(scene.tilt);
   const pose: ArmPose = { cx, hx, hy, gap: s.get(scene.gap), tilt };
@@ -492,6 +557,11 @@ export function Render({ s }: { s: SceneState }) {
   const record = s.get(scene.record);
   const chips = s.get(scene.chips);
   const cleared = s.get(scene.cleared);
+  const problem = s.get(scene.problem);
+  const gripOn = s.get(scene.gripOn);
+  const gripPulse = s.get(scene.gripPulse);
+  const recMove = smooth(s.get(scene.recMove));
+  const criticSub = s.get(scene.criticSub);
   const steady = s.get(scene.steady);
   const what = s.get(scene.what);
   const whatFall = s.get(scene.whatFall);
@@ -506,19 +576,21 @@ export function Render({ s }: { s: SceneState }) {
   const replaced = s.get(scene.replaced);
   const brainLit = s.get(scene.brainLit);
   const agent = s.get(scene.agent);
-  const people = s.get(scene.people);
   const checkpoints = s.get(scene.checkpoints);
   const grasp = s.get(scene.grasp);
-  const slipped = drop > SLOW * 0.8 && held < 0.5;
+  const slipped = life >= T_SEES && held < 0.5;
+  const harness = s.get(scene.harness);
+  const each = s.get(scene.eachBlink);
+  const eachBeat = each > 0 && each < 1 ? Math.sin(Math.PI * each) : 0;
 
   // the code card beside the ring: the critic's two checks, each written on its own word
   const card = { x: ringX + 88, y: ringY - 78 };
   // the note's path: up out of the ring, then into the gate
   const noteStart: Pt = [ringX + 40, ringY - 70];
-  const noteUp: Pt = [ringX + 190, 176];
+  const noteUp = NOTE_UP;
   const noteP: Pt = noteIn > 0 ? [lerp(noteUp[0], GATE.x, noteIn), lerp(noteUp[1], GATE.y, noteIn)] : [lerp(noteStart[0], noteUp[0], note), lerp(noteStart[1], noteUp[1], note)];
-  const noteOp = note > 0 ? Math.min(1, note * 4) * (1 - span(noteIn, 0.7, 1)) : 0;
-  const noteScale = lerp(1, 0.45, span(noteIn, 0.3, 1));
+  const noteOp = note > 0 ? Math.min(1, note * 4) * (1 - span(noteIn, 0.45, 0.8)) : 0;
+  const noteScale = lerp(1, 0.82, span(noteIn, 0.2, 0.8));
 
   // the what-if arm, handed back shaky
   const wOff = 235;
@@ -556,9 +628,9 @@ export function Render({ s }: { s: SceneState }) {
           {/* the first grip, crossed out */}
           {ghost > 0.01 && (
             <g opacity={ghost}>
-              <Bottle id={ID} x={BX - 150} y={BY} ghost tint={DIM} />
-              <GripperGhost x={BX - 150} y={BY} gap={56} color={INK} />
-              <path d={`M${BX - 182},${BY - 60} l64,64 M${BX - 118},${BY - 60} l-64,64`} stroke={AMBER} strokeWidth={6} strokeLinecap="round" />
+              <Bottle id={ID} x={GHOST_X} y={BY} ghost tint={DIM} />
+              <GripperGhost x={GHOST_X} y={BY} gap={56} color={INK} />
+              <path d={`M${GHOST_X - 32},${BY - 60} l64,64 M${GHOST_X + 32},${BY - 60} l-64,64`} stroke={AMBER} strokeWidth={6} strokeLinecap="round" />
             </g>
           )}
 
@@ -577,6 +649,18 @@ export function Render({ s }: { s: SceneState }) {
             <Arm pose={pose} shake={shake} />
             <Brain x={cx} label={1} glow={brainGlow} dim={paused} />
           </g>
+          {/* what the fix is: named above the brain on "harness" */}
+          {harness > 0.01 && (
+            <g opacity={harness} transform={`translate(0,${6 * (1 - harness)})`}>
+              <rect x={HARNESS.x} y={HARNESS.y - 22} width={HARNESS.w} height={44} rx={12} fill="#10161d" stroke={TEAL} strokeWidth={2.5} />
+              <text x={HARNESS.x + HARNESS.w / 2} y={HARNESS.y + 8.5} textAnchor="middle" fontFamily={FONT} fontSize={24} fill={INK} fontWeight={500}>
+                <tspan fill={TEAL} fontWeight={700}>
+                  harness:
+                </tspan>{' '}
+                code an AI model uses to step in
+              </text>
+            </g>
+          )}
           <Label x={cx + 84} y={97} text="paused" size={24} color={DIM} anchor="start" weight={600} opacity={paused} />
           <Label x={cutMid[0] + 20} y={cutMid[1] + 6} text="brain's control" size={24} color={DIM} anchor="start" weight={600} opacity={cutLbl} />
 
@@ -584,7 +668,7 @@ export function Render({ s }: { s: SceneState }) {
           {contact > 0.01 &&
             ([-1, 1] as const).map((side) => {
               const fx = hx + side * (pose.gap / 2 + 2);
-              return <circle key={side} cx={fx} cy={hy + 4} r={6} fill={TEAL} opacity={contact} />;
+              return <circle key={side} cx={fx} cy={hy + 4} r={6} fill={TEAL} opacity={contact * clamp((80 - pose.gap) / 12)} />;
             })}
           {driftLbl > 0.01 && (
             <g opacity={driftLbl}>
@@ -595,10 +679,11 @@ export function Render({ s }: { s: SceneState }) {
           )}
 
           <g opacity={1 - 0.55 * armDim}>
-            <CriticRing x={ringX} y={ringY} amber={amber * (flash > 0 && flash < 1 ? blink : 1)} opacity={ring * (1 - 0.6 * ringGrey)} beat={beat} />
+            <CriticRing x={ringX} y={ringY} amber={amber * (flash > 0 && flash < 1 ? blink : 1)} opacity={ring * (1 - 0.6 * ringGrey)} beat={Math.max(beat, eachBeat)} />
           </g>
           <Label x={ringX + 84} y={ringY + 58} text="critic" size={32} color={TEAL} anchor="start" opacity={criticLbl} weight={700} />
-          <Label x={ringX + 84} y={ringY + 58} text="recovery" size={32} color={TEAL} anchor="start" opacity={recLbl} weight={700} />
+          <Label x={ringX + 84} y={ringY + 88} text="code, not an AI model · every step" size={21} color={INK} anchor="start" opacity={criticLbl * criticSub} weight={500} />
+          <Label x={lerp(ringX + 160, ringX, recMove)} y={lerp(ringY + 58, 434, recMove)} text="recovery" size={32} color={TEAL} opacity={recLbl} weight={700} />
 
           {/* the code card: grey lines of code, each becoming a check on its word */}
           {code > 0.01 && (
@@ -635,42 +720,81 @@ export function Render({ s }: { s: SceneState }) {
               <rect x={-52 - 22 * gateOpen} y={-38} width={50} height={76} rx={6} fill={mix('#2a313c', '#16413f', gateOpen)} stroke={mix(DIM, TEAL, gateOpen)} strokeWidth={2} />
               <rect x={2 + 22 * gateOpen} y={-38} width={50} height={76} rx={6} fill={mix('#2a313c', '#16413f', gateOpen)} stroke={mix(DIM, TEAL, gateOpen)} strokeWidth={2} />
               {gateOpen > 0.3 && <path d="M-14,2 l10,10 l20,-22" fill="none" stroke={TEAL} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" opacity={span(gateOpen, 0.3, 1)} />}
-              <ModelIcon x={-110} y={-77} />
-              <Label x={8} y={-68} text="orchestrator" size={28} color={INK} />
+              <ModelIcon x={-155} y={-79} />
+              <Label x={62} y={-70} text="orchestrator" size={28} color={INK} anchor="end" />
             </g>
           )}
 
-          {/* the retry budget: a bar that drains as tries fail */}
+          {/* the retry budget: four steps of tries left (a sketch), draining as tries fail, and the failure-record slot */}
           {budgetOn > 0.01 && (
             <g opacity={budgetOn}>
               <Label x={SIDE_X} y={RING_R[1] - 46} text="retry budget" size={26} color={INK} />
-              <rect x={SIDE_X - 90} y={RING_R[1] - 26} width={180} height={18} rx={9} fill="#1b2029" stroke={DIM} strokeOpacity={0.6} strokeWidth={1.5} />
-              {budget > 0.005 && <rect x={SIDE_X - 90} y={RING_R[1] - 26} width={180 * budget} height={18} rx={9} fill={budget > 0.4 ? TEAL : AMBER} />}
+              {[0, 1, 2, 3].map((k) => {
+                const x = SIDE_X - 90 + k * 46.5;
+                const f = clamp(budget * 4 - k);
+                return (
+                  <g key={k}>
+                    <rect x={x} y={RING_R[1] - 26} width={40.5} height={18} rx={5} fill="#1b2029" stroke={DIM} strokeOpacity={0.6} strokeWidth={1.5} />
+                    {f > 0.01 && <rect x={x} y={RING_R[1] - 26} width={40.5 * f} height={18} rx={5} fill={budget > 0.4 ? TEAL : AMBER} />}
+                  </g>
+                );
+              })}
+              <Label x={SIDE_X} y={RING_R[1] + 20} text="tries left" size={22} color={INK} weight={500} />
+              <text x={SIDE_X} y={RING_R[1] + 52} textAnchor="middle" fontFamily={FONT} fontSize={20} fontWeight={500} fill={DIM}>
+                a sketch:
+                <tspan x={SIDE_X} dy={24}>
+                  the paper gives no count
+                </tspan>
+              </text>
               <rect x={SIDE_X - 110} y={SLOT_Y - 4} width={220} height={8} rx={4} fill="#05070a" stroke="#5d6676" strokeWidth={1.5} />
+              <Label x={SIDE_X} y={SLOT_Y + 34} text="failure record" size={22} color={DIM} weight={500} />
             </g>
           )}
-          {record > 0.01 && record < 0.999 && (
-            <g clipPath={`url(#${ID}-slot)`}>
-              <Tag x={SIDE_X} y={lerp(RING_R[1] + 30, SLOT_Y + 40, smooth(record))} text="failure record" color={AMBER} edge={AMBER} size={24} />
+          {record > 0.01 && budgetOn > 0.01 && (
+            <g clipPath={`url(#${ID}-slot)`} opacity={budgetOn * clamp(record * 5)}>
+              <Tag x={SIDE_X} y={lerp(RING_R[1] + 110, SLOT_Y - 12, smooth(record))} text="failure" color={AMBER} edge={AMBER} size={22} />
             </g>
           )}
 
           {/* the two conditions for handing control back */}
           {chips > 0.01 && (
             <g opacity={chips}>
-              <g opacity={1 - cleared}>
-                <Tag x={SIDE_X} y={RING_R[1] - 34} text="failure" color={AMBER} edge={AMBER} size={26} w={190} />
-              </g>
-              <g opacity={cleared}>
-                <Tag x={SIDE_X} y={RING_R[1] - 34} text="cleared" color={TEAL} edge={TEAL} size={26} w={190} />
-              </g>
-              <Tag x={SIDE_X} y={RING_R[1] + 32} text="grip steady" color={mix('#6b7585', TEAL, steady)} edge={mix('#4b5462', TEAL, steady)} size={26} w={190} />
+              {problem > 0.01 && (
+                <g opacity={problem}>
+                  <Tag x={SIDE_X} y={RING_R[1] - 34} text="problem" color={AMBER} edge={AMBER} size={26} w={190} />
+                </g>
+              )}
+              {cleared > 0.01 && (
+                <g opacity={cleared}>
+                  <Tag x={SIDE_X} y={RING_R[1] - 34} text="cleared" color={TEAL} edge={TEAL} size={26} w={190} />
+                </g>
+              )}
+              {gripOn > 0.01 && (
+                <g opacity={gripOn} transform={`translate(${SIDE_X},${RING_R[1] + 32}) scale(${1 + 0.07 * Math.sin(Math.PI * gripPulse)})`}>
+                  <Tag x={0} y={0} text="grip steady" color={mix('#8793a3', TEAL, steady)} edge={mix('#5d6676', TEAL, steady)} size={26} w={190} />
+                  {steady > 0.01 && <rect x={-95} y={-23} width={190} height={46} rx={10} fill={TEAL} opacity={0.22 * steady} />}
+                  {/* the ring that goes out from it as it turns teal */}
+                  {gripPulse > 0.01 && gripPulse < 0.99 && (
+                    <rect
+                      x={-95 - 26 * gripPulse}
+                      y={-23 - 18 * gripPulse}
+                      width={190 + 52 * gripPulse}
+                      height={46 + 36 * gripPulse}
+                      rx={14 + 8 * gripPulse}
+                      fill="none"
+                      stroke={TEAL}
+                      strokeWidth={3}
+                      opacity={1 - gripPulse}
+                    />
+                  )}
+                </g>
+              )}
             </g>
           )}
 
           {/* the force on the bottle, settling */}
           {force > 0.01 && (
-            <g opacity={force} transform={`translate(${RING_R[0] + 96},${RING_R[1] - 10})`}>
+            <g opacity={force} transform={`translate(${RING_R[0] + 122},${RING_R[1] - 10})`}>
               <Label x={86} y={-34} text="force on the bottle" size={26} color={INK} />
               <rect x={0} y={-20} width={172} height={44} rx={8} fill="#10161d" stroke={DIM} strokeOpacity={0.5} strokeWidth={1.5} />
               <path
@@ -688,37 +812,36 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
 
-          {/* between runs, an AI agent writes the code from failed attempts */}
+          {/* between runs, an AI agent, offline, writes the code from failed attempts */}
           {agent > 0.01 && (
             <g opacity={agent}>
-              <Label x={250} y={272} text="AI agent" size={30} color={INK} weight={700} />
-              <g transform="translate(250,365)">
+              <Label x={AG.x} y={262} text="AI agent · offline" size={28} color={INK} weight={700} />
+              <g transform={`translate(${AG.x},${AG.y})`}>
                 {[0, 1, 2, 3].map((i) => (
-                  <rect key={i} x={30 + i * 5} y={-8 - i * 9} width={70} height={46} rx={5} fill="#1a1410" stroke={AMBER} strokeWidth={2} opacity={0.9} />
+                  <rect key={i} x={10 + i * 5} y={-8 - i * 9} width={70} height={46} rx={5} fill="#1a1410" stroke={AMBER} strokeWidth={2} opacity={0.9} />
                 ))}
-                <rect x={-95} y={-50} width={96} height={120} rx={8} fill="#161c25" stroke={INK} strokeWidth={2.5} />
+                <rect x={-105} y={-50} width={96} height={120} rx={8} fill="#161c25" stroke={INK} strokeWidth={2.5} />
                 {[0, 1, 2, 3, 4].map((i) => (
-                  <line key={i} x1={-80} x2={-80 + 64 * clamp(agent * 1.4 - i * 0.12)} y1={-28 + i * 20} y2={-28 + i * 20} stroke={DIM} strokeWidth={2.5} />
+                  <line key={i} x1={-90} x2={-90 + 64 * clamp(agent * 1.4 - i * 0.12)} y1={-28 + i * 20} y2={-28 + i * 20} stroke={DIM} strokeWidth={2.5} />
                 ))}
-                <g transform={`translate(${62 + 6 * Math.sin(life * 1.3)},${-6 + 4 * Math.cos(life * 1.1)})`}>
+                <g transform={`translate(${44 + 6 * Math.sin(life * 1.3)},${-6 + 4 * Math.cos(life * 1.1)})`}>
                   <circle cx={0} cy={0} r={26} fill="#ffffff" fillOpacity={0.06} stroke={INK} strokeWidth={4} />
                   <line x1={18} y1={18} x2={40} y2={40} stroke={INK} strokeWidth={7} strokeLinecap="round" />
                 </g>
               </g>
             </g>
           )}
-          {people > 0.01 && (
-            <g opacity={people}>
-              <Label x={560} y={272} text="people" size={30} color={INK} weight={700} />
-              <g opacity={clamp(checkpoints * 1.5)}>
-                <Tag x={lerp(500, 560, checkpoints)} y={332} text="checkpoints" size={26} edge={INK} w={210} />
-              </g>
+          {checkpoints > 0.01 && (
+            <g opacity={clamp(checkpoints * 1.5)}>
+              <Tag x={lerp(CKPT.x - 50, CKPT.x, checkpoints)} y={CKPT.y} text="checkpoints · set in advance" size={24} edge={INK} />
             </g>
           )}
           {grasp > 0.01 && (
-            <g opacity={grasp}>
-              <path d={`M${680 + 170},${180} Q${900},${190} ${hx - 64},${hy - 30}`} fill="none" stroke={TEAL} strokeWidth={2} strokeDasharray="4 6" />
-              <Tag x={lerp(640, 680, grasp)} y={180} text="GraspGen · makes grasps" size={24} color={INK} edge={TEAL} w={340} />
+            <g opacity={clamp(grasp * 1.5)}>
+              <MiniGrip x={NEWPOSE.x} y={NEWPOSE.y} color={TEAL} />
+              <Label x={NEWPOSE.x - 44} y={NEWPOSE.y + 4} text="new pose" size={24} color={TEAL} anchor="end" />
+              <line x1={NEWPOSE.x + 36} y1={NEWPOSE.y - 6} x2={lerp(GG.x - 50, GG.x, grasp) - 172} y2={GG.y} stroke={TEAL} strokeWidth={2} />
+              <Tag x={lerp(GG.x - 50, GG.x, grasp)} y={GG.y} text="GraspGen · makes a grasp" size={24} color={INK} edge={TEAL} w={344} />
             </g>
           )}
         </g>
@@ -757,13 +880,13 @@ export function Render({ s }: { s: SceneState }) {
           {RUN.flagP.map((p, k) => {
             const f = clamp(flags - k);
             if (f < 0.01) return null;
-            const names = ['lost grip', 'regrip', 'placement'];
+            const names = ['lost grip', '', 'placement'];
             const top = k < 2 ? p[1] - 66 : p[1] - 6;
             return (
               <g key={k} opacity={f}>
                 <line x1={p[0]} x2={p[0]} y1={top} y2={top - 44 * f} stroke={INK} strokeWidth={3} strokeLinecap="round" />
                 <path d={`M${p[0]},${top - 44 * f} l32,10 l-32,10 Z`} fill={AMBER} />
-                <Label x={p[0]} y={k < 2 ? p[1] + 50 : top - 62} text={names[k]} size={26} color={AMBER} />
+                {names[k] && <Label x={p[0]} y={k < 2 ? p[1] + 50 : top - 62} text={names[k]} size={26} color={AMBER} />}
               </g>
             );
           })}

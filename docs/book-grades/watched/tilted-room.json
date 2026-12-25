@@ -2,1667 +2,307 @@
  "slug": "tilted-room",
  "title": "The Tilted Room",
  "gradedAt": "2026-12-25",
- "fingerprint": "c84c3b0f8ea7d5c0",
- "watchedAt": "2026-12-25T06:21:33.510Z",
+ "fingerprint": "337092def3bc8aa3",
+ "watchedAt": "2026-12-25T10:25:35.637Z",
  "model": "claude-haiku-5-5",
- "round": 3,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 7,
  "scores": {
-  "accuracy": 8.04,
-  "depth": 8.42,
-  "clarity": 8.21,
+  "accuracy": 7.5,
+  "depth": 8,
+  "clarity": 7.5,
   "story": 8.5,
-  "visual": 7.92,
-  "sync": 8.25,
-  "sound": 8.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
   "curiosity": 8
  },
- "mean": 8.23,
+ "mean": 7.88,
  "pass": false,
  "notes": {
-  "accuracy": "Every stage number traces to its table. 43.26 becomes 43, 28.88 becomes 29, 3.66 becomes 4, 33.04 becomes 33, 42.03 becomes 42, 46.10 becomes 46, 46.69 becomes 47, 48.18 becomes 48, 38.65 becomes 39, and the Depth Anything values match Table 10. The relative drops of 33% and 3% also hold (ch4 1:29). The last round's overreaches are gone. The score is held back by how chapter 1 describes the 43 and 29 at 0:36. They are averages over the 373 Stanford2D3D test panoramas and over three banks of bounded rotations, but the film shows one room upright and 'once it's tilted'. The on-screen 'averaged over the room's labels' (0:44) gives the wrong scope for the averaging, and the '373 test panoramas' label that showed the scope was removed.",
-  "depth": "The mechanisms now come with numbers: the four-value ladder (ch3 0:30 to 1:14), the spin and tilt gains of +3.5 and +34 (ch3 1:19 to 1:25), the polar 4 to 39 (ch4 0:23), and the Depth Anything before and after bars (ch4 0:59 to 1:10). It is held back at ch4 0:41 to 0:49, where the 'nothing extra' claim depends on the teacher and predictor being discarded. Those boxes vanish without a word, and 'predictor' is never defined anywhere in the book. The 43 and 29 are also never tied on screen to the 373-panorama test set (ch1 0:36), and the training loss is never described.",
-  "clarity": "Most terms are defined before use: features (ch2 0:29), feature drift (ch3 0:19), overlap and intersection over union (ch1 0:36 to 0:44), 'untouched model: 29' (ch3 0:39), and depth accuracy (ch4 1:07). Held back by 'momentum' (ch2 0:54, never explained), 'predictor' (ch4 0:41), 'learning rate' (ch4 1:27), and the hidden and visible legend, which appears at about 0:50 after 'visible half' is said at 0:44 (ch3). Coral means 'tilted' in ch1 but 'after' in the ch4 charts, and the upright bar rising from 43 to 48 is never narrated (ch4 0:00 to 0:17).",
-  "story": "The arc holds across four chapters. The ch1 question at 1:21 is picked up by ch2 'Here's the handle' (0:00). The ch2 'hidden or visible?' (1:21) is answered by ch3 'The obvious thing to grade is the hidden half' (0:00). Ch3 now ties its 33 to chapter one, which makes ch4's 'nearly closes' readable, and the book closes on 'The camera turned. The room didn't.' (1:39). Held at 8.5 because the opening gives its stake only at the smear (0:20), and 'Yes.' comes at 1:29 after four caveats.",
-  "visual": "Most of last round's picture faults are gone. The spin panel slides past a dashed start position (ch3 1:19–1:27), the ladder has a scale and four side-by-side bars (ch3 0:30–1:14), the grid bars sit at real heights (ch4 0:50–0:58), and the red key arrives with the red cells (ch1 0:30). The weakest frames are the ch4 tile grid (0:50–0:58), where 13–16 px names collide, and the ch4 camera card (1:11–1:20), a sphere with a dot and an X that does not show the walk-through case. Held below 8.5 because the chapter's one picture of the metric (ch1 0:40–0:50) is a small upright map with a faint dashed outline.",
-  "sync": "Bars and labels land on their words: 48 on 'nearly closes' (ch4 0:08), 42 and 46 printed on 'hidden half' and 'visible half' (ch3 0:59), the 'about half a point' bracket on its words at 1:10, and the spin slide and tilt smear on 'spins sideways' and 'quarter-turn' (ch3 1:19–1:25). The teacher bars step on 'average', 'versions' and 'gently' (ch2 0:49–0:53), though they move little. Held back by still stretches: ch2 1:06–1:10 (a grey line only), ch4 0:41–0:49 (the same-size card) and ch4 1:11–1:20 (the camera card), each 8 s or more with little change.",
-  "sound": "The measured recording is clean in all four chapters: 155-164 wpm, -17.3 to -17.5 LUFS, longest pause 1.15 s, no slips. Chapter 3's peak has come down from 0 dB to -1.4 dB, so the clipping risk is gone. It is held back by 'V-JEPA', which is spoken unexpanded in ch1 0:36 and ch4 1:34 with no spoken form in the script. I did not hear the recording, so this rests on the measured figures and the script.",
-  "curiosity": "The ch1 question at 1:21 is still sharp. The spin-versus-tilt twist (ch3 1:19-1:27, +3.5 against +34) now shows its slide, and the outdoor model is named (ch4 1:20). The paper and repository are now on the closing card (ch4 1:43). Held at 8 because the title is small and appears only in the last few seconds, and the camera caveat is never drawn."
+  "accuracy": "Nearly every stage number matches its quoted table and rounds correctly: 43 and 29 (ch1 0:52 to 1:00), 33, 42, 46 and 47 with the +0.59 gap (ch3 0:39 to 1:18), 4 to 39 (ch4 0:22 to 0:39), and 9.8 DensePASS points (ch4 1:21). Held back by ch2 1:00, where DINOv3-L rotated bars of 27 to 53 do not reconcile with ch4's DINOv3-L rotated figures of 46.08 before and 50.07 after, and by the 15-of-16 claim at ch4 0:54, which rests on single runs the book does not say are single runs.",
+  "depth": "The argument goes deep for its length: ray correspondence (ch2 0:00), the EMA teacher (ch2 0:50), masked versus visible supervision (ch3 0:32 to 1:08), and the paper's own edge cases: Depth Anything's loss (ch4 0:55), the translation limit (ch4 1:09), and outdoor drift at ten passes (ch4 1:21). Held back by the solid-angle weighting that appears on screen at ch2 0:46 and is never explained.",
+  "clarity": "Plain names carry the argument: flat map, features, momentum teacher and feature drift are each defined before they are leaned on. Held back by ch2 1:00, where a chart switches to DINOv3-L without the narration naming it, and by ch3 0:09 to 0:40, where the feature bars are unlabelled until 'feature drift' appears and the teacher panel changes from upright to tilted with no label. The ch3 label 'hidden to visible: +4' at 1:12 is never explained.",
+  "story": "Ch1 asks 'Can a model learn, with no labels, that a tilted room is still the same room?' and ch4 answers 'Yes.' with its limit attached. Ch2 ends on 'hidden or visible?' and ch3 answers it, so each chapter hands the next its question. Held back only because the two fixes ch1 rejects, a sphere rebuild and paid specialist labels, are never named again as answered.",
+  "visual": "The sphere-to-flat-map pairing in ch1 is the strongest picture: the smear shows on the map, and the same-direction arc at 1:42 lands on it. The last frames are clean. Held back by the ch2 chart's axis label, which appears partly covered by the caption (1:00 to 1:05, frames at 60.5 s and 64.8 s), by the unidentified green 'plant' dot in the ch4 parallax diagram (1:09), and by ch4's many bar charts, where the bar for 4 is a sliver.",
+  "sync": "Motion lands on the words across all four chapters. The tilt starts with 'Now tilt' (0:14 to 0:16), the flat map appears on 'But look at the flat map', the red marks follow 'reads differently', and the arcs and 'Yes.' follow their words. Early items: in chapter 4 the 43 and 29 bars are on screen from 0:00, about 8 s before 'goes from 29 to 47' is said; in chapter 3 'match score' is on screen 17 s before it is named; in chapter 4 the 'polar' label appears about 3 s before it is said. Nothing is cut before its chapter ends.",
+  "sound": "Overall pace is 141 to 151 wpm, inside the band, with loudness steady at -17.3 to -17.4 LUFS across chapters, no slips, and the 'V Jepa' respelling handled. Held back by 14 lines in chapters 2 to 4 that were time-stretched to 168 wpm after running as fast as 188, which I cannot judge by ear, and by the dense sentence at ch3 0:32: 'To test it, the authors gave each half a tilted or an upright teacher, averaging three runs.'",
+  "curiosity": "The book ends on a sharp open question: the method depends on rotation about a fixed centre, and walking through the room is named as later work, with a diagram that shows why it is harder. The 'same direction' arc in chapter 1 gives a model a viewer can carry away. The closing card points to the paper and the code repository."
  },
  "issues": [
   {
-   "chapter": 1,
-   "at": "0:36",
+   "chapter": 2,
+   "at": "1:00",
    "severity": "major",
-   "problem": "The 43 and 29 are presented as one room, upright and once tilted. The source says the 43 is the class-averaged IoU over all 373 Stanford2D3D Area 5 test panoramas, and the 29 is the rotated score averaged over three banks of ten bounded rotations, not a quarter turn. The caption 'averaged over the room's labels' (0:44 to 1:01) gives the wrong scope for the averaging. The '373 test panoramas' label was removed for clutter, so nothing on screen now shows the scope.",
-   "fix": "Restore the scope on screen, for example 'intersection over union, averaged over classes, 373 test panoramas'. In the narration, say 'averages over rotations' instead of 'once it's tilted'. Keep the single-room maps as illustration only.",
-   "reviewer": "accuracy"
+   "problem": "The momentum chart is labelled DINOv3-L and shows rotated scores of 27, 33, 46 and 53 after ten passes; the default 0.996 bar is 33. Chapter 4 gives DINOv3-L's rotated score as 46.08 before and 50.07 after one pass (Table 10). Nothing says the chart is a different model or protocol, so the viewer is left with the same model apparently near 33 at default and gaining elsewhere.",
+   "fix": "Name DINOv3-L in the narration, show the chart's starting score, and either reconcile the chart with Table 10 or caption it as a different readout.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "1:10",
+   "at": "0:32",
    "severity": "major",
-   "problem": "The stage prints 46 and 47, which is a one-point step, while the narration says the hidden half adds 'about half a point'. The source gives 0.59. The bracket that carries the claim is only a few pixels tall.",
-   "fix": "Print one decimal (46.1 and 46.7), or write '+0.6' on the step, so the number on screen matches the sentence.",
-   "reviewer": "teacher"
+   "problem": "The baseline (33) is introduced as 'a new run, not chapter one's untouched model', but the narration never says what the baseline is, namely both halves graded against a tilted teacher. Nothing ties the chapter-four 47 to the both-halves bar in this chapter, so the viewer must reconcile 29, 33, 42, 46 and 47 unaided.",
+   "fix": "Say 'With both teachers tilted, the usual way, training scores 33.' In chapter four, say 'This is the both-halves model from chapter three: 47.'",
+   "grader": 2
   },
   {
-   "chapter": 4,
-   "at": "0:41",
+   "chapter": 3,
+   "at": "1:32",
    "severity": "major",
-   "problem": "The cost claim ('you pay nothing extra') rests on the teacher and predictor being thrown away, but the stage only shows 'teacher' and 'predictor' boxes appearing and then vanishing by about 0:45, with no words. 'Predictor' is never defined anywhere in the book.",
-   "fix": "Narrate the discard ('keep the student; drop the teacher and predictor') and animate the two boxes fading while the student box stays. Define 'predictor' in a few words when it first appears.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:50",
-   "severity": "major",
-   "problem": "The 16 tile names are 13–16 px, and in the grid 'ResNeXt-101' and 'VGGT-Omega 416' run together into one word (frames 0:52 and 0:55). About 21 labels are on stage at once.",
-   "fix": "Set the tile names at 18 px or more and shorten the long ones, or move the names into a legend beside the grid so each tile carries only its two bars.",
-   "reviewer": "picture"
+   "problem": "'+34 points over baseline' is shown beside a baseline of 33 on the 0–100 rotated scale. Read that way it implies about 67, above the 47 the chapter ends on. The source gives the yaw and tilt gains (+3.49, +33.95, +34.57) without the metric they are measured on, so the viewer cannot tell what the 34 refers to.",
+   "fix": "Name the subset metric the gains are measured on, or show the tilt and yaw gains on their own scale with their own baseline, not against the whole-score 33.",
+   "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:36",
+   "at": "0:41",
    "severity": "minor",
-   "problem": "The 43 and 29 come from the unadapted model (Table 2, 'V-JEPA 2.1-L (unadapted)'), and chapter 1 never says it was not adapted. Only ch4 0:00 ('Take the model from chapter one... After this training') implies it.",
-   "fix": "Change line 4 to 'V-JEPA, a video model run on single pictures and never adapted to panoramas, outlines a room's parts.'",
-   "reviewer": "accuracy"
+   "problem": "The stage and narration say '30 rotations'. The cited evaluate.py loop is range(31 if rotate else 1), which runs 31 times, while the paper says three banks of ten. I am not sure which is right, and the book does not say.",
+   "fix": "Check the loop count against the paper; if it stays ambiguous, say 'about 30'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The narration says 'on test rooms' while the stage says '373 test panoramas'. The score is taken over panoramas.",
+   "fix": "Say 'on 373 test panoramas'.",
+   "grader": 2
   },
   {
    "chapter": 1,
    "at": "0:52",
    "severity": "minor",
-   "problem": "The 4 is the polar score (Appendix A, tracks 11 to 14): confusion pooled over 90-degree tilts for directions with |phi| of 60 degrees or more. It is shown beside the 29, which averages over bounded rotations of the whole map. The stage compares two different subsets and tilt sets.",
-   "fix": "Say which subset and tilt the 4 measures: 'In the polar strip, under quarter-turn tilts, it scores 4 out of 100.'",
-   "reviewer": "accuracy"
+   "problem": "The narration says 'On test rooms it scores 43', but the stage and the source say 373 test panoramas (Stanford2D3D Area 5).",
+   "fix": "Say 'On 373 test panoramas' to match the stage and the source.",
+   "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:01",
+   "at": "0:35",
    "severity": "minor",
-   "problem": "'Huge piles of ordinary photos' is the film's gloss. The source says replacing the planar grid 'forfeits direct initialization from modern web-scale foundation models'. Nothing in the source says the pretraining was on ordinary photos.",
-   "fix": "Say 'throws away what large pretrained models already learned from web-scale pretraining.'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Line 0 says the sphere 'is unrolled into a rectangle, like a world map', but no flat map appears on stage until 0:20. The unrolling is never drawn.",
-   "fix": "Animate the sphere unrolling while 'unrolled into a rectangle' is spoken.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "The only definition of the metric, 'intersection over union, averaged over the room's labels', is in grey text about 10 px high, so it is hard to read at stage size.",
-   "fix": "Set it at subtitle size, or say it in the narration once.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:36",
-   "severity": "minor",
-   "problem": "The 43 and 29 are never tied on screen to the test set (373 Stanford2D3D panoramas). An expert would ask what they were measured on.",
-   "fix": "Show '373 test panoramas' under the bars for that beat only, then drop it.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "'Huge piles of ordinary photos' is a paraphrase beyond the source, which says 'web-scale foundation models'.",
-   "fix": "Say 'throws away what models already learned from web-scale pretraining'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:17",
-   "severity": "minor",
-   "problem": "Small red caret marks sit on several specialist-label tiles, and nothing explains them. The narration's 'expecting everything upright' is the only hint.",
-   "fix": "Label them (for example 'upright bias') or remove them.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:43",
-   "severity": "minor",
-   "problem": "The overlap on the upright map is small, and the dashed 'right labels' outline is faint, so the picture of overlap is hard to read.",
-   "fix": "Enlarge the upright map for the overlap beat and thicken the dashed outline.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "The stake arrives late: the 'image model' problem is named at 0:27 and the 29 at 0:36, after about half a minute of setup.",
-   "fix": "Open on the failure (for example 'a model that reads a tilted room loses a third of its score') and then define the panorama.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The opening holds on the sphere and the unrolled map until the smear at about 0:20. The first failing numbers (43, then 29) come at 0:47-0:52, so the stake is slow to arrive.",
-   "fix": "Open on the drop: 'A model that reads a tilted room loses a third of its score.' Then define the panorama. Re-record line 0 and keep the picture.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "'Huge piles of ordinary photos' is still said. The source says 'web-scale foundation models', so the wording goes beyond the quote.",
-   "fix": "Say 'throws away what models already learned from web-scale pretraining.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "About 13-15 labels share the stage from 0:44 to 0:52 (model name, legend, overlap subtitle, both maps, the bars, 'top and bottom edges', the caption), while the two bars are named.",
-   "fix": "Take the legend and the map key off the stage when the bars arrive.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "0:40",
-   "severity": "minor",
-   "problem": "The one picture of the overlap metric is the upright map at about 230 px wide. The model outline and the overlap are two close blues, and the dashed 'right labels' outline under them is faint.",
-   "fix": "Enlarge the upright map during 0:40–0:50, or thicken the dashed outline so the overlap reads at a glance.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "The metric is called 'intersection over union, averaged over the room's labels' with 'match score' as the chart title. It is never named mIoU or segmentation on stage, so the 43 cannot be matched to a known metric from the film.",
-   "fix": "Put 'segmentation mIoU' in the chart title once, beside 'match score'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "From about 0:44 to 0:50 the stage holds the three-key legend, the IoU caption, both maps, two bars and their title together.",
-   "fix": "Drop the legend once the 43 and 29 bars rise, or fade the IoU caption after it has been read.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:21",
-   "severity": "minor",
-   "problem": "Red caret marks appear on about eight tiles in the 'many angles' frame (absent at 1:17, present at 1:21). Nothing says what they mean, and the red key has already gone.",
-   "fix": "Label them once, for example 'upright bias', or remove them.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "Three captions are about 10 px grey text at this frame size: the IoU caption (ch1 0:44), the depth-accuracy definition (ch4 1:07) and the paper citation (ch4 1:44).",
-   "fix": "Set them at 14 px or more with higher contrast, and put the citation on the last frame in larger type.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:18",
-   "severity": "minor",
-   "problem": "Red caret marks appear on about eight tiles at 1:18-1:21, alongside 'inherits', and nothing explains them.",
-   "fix": "Label them once (for example 'upright bias') or remove them.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "0:36",
-   "severity": "minor",
-   "problem": "Appendix A says the 29 and 47 are averages over three banks of ten bounded rotations. The film shows one quarter turn and says 'tilted' but never says the score is an average over tilts up to a set limit.",
-   "fix": "Say 'averaged over many tilts up to a set limit' once, or state it in the article's source line.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "'Huge piles of ordinary photos' goes beyond the source's 'web-scale foundation models'.",
-   "fix": "Say 'throws away what models already learned from web-scale pretraining'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "On the upright map the blue overlap fill and the dashed right-labels outline are faint and small, and the outline sits under the model's outline, so the overlap is hard to read.",
-   "fix": "Enlarge the upright map for the overlap beat, or thicken the dashed outline.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "0:36",
-   "severity": "minor",
-   "problem": "'V-JEPA' is spoken with no spoken form in the script. The recording reports the word as heard as written, which does not show how it was said.",
-   "fix": "Write the spoken form into the voice text (for example 'vee-jepa'), or confirm the override is set and check it by ear.",
-   "reviewer": "sound"
+   "problem": "In one frame (about 35.7 s) a vertical line runs through the middle of both flat maps, and it is gone in the next frame. It looks like a render artifact, not part of the picture.",
+   "fix": "Check the render at that moment and remove the transient line if it is an artifact.",
+   "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:46",
+   "at": "1:00",
    "severity": "minor",
-   "problem": "'That's why it's called a momentum teacher' gives a reason for the name that the source does not state. The mechanism itself, an exponential moving average of the student's weights (train.py:258-260), is correct.",
-   "fix": "Replace the sentence with 'It's an exponential average of the student's weights, which is why it changes gently.' Drop the claim about the name.",
-   "reviewer": "accuracy"
+   "problem": "The chart's axis label 'momentum: slower teacher' appears partly covered by the narration caption in the frames at 60.5 s and 64.8 s.",
+   "fix": "Move the chart above the caption band, or hide the caption while the chart is on screen.",
+   "grader": 1
   },
   {
    "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The momentum chart's axis label 'momentum: slower teacher' runs under the caption, so only 'mo' shows at 1:00 and 1:04. The chart's direction is left unlabelled.",
+   "fix": "Move the chart above the caption band, or shorten the axis label.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The DINOv3-L momentum chart at 1:00–1:05 sits on the teacher panel's bottom border, and its 'momentum' axis title is hidden under the subtitle band (visible in the 0:60 and 1:04 frames).",
+   "fix": "Move the chart clear of the teacher panel and the subtitle band, or shorten the caption so the axis title shows.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The momentum values 0.99 to 0.9999 are never explained, the chart never says the model is DINOv3-L (a model the chapter has not introduced), and the default 0.996 is not marked.",
+   "fix": "Name the model on the chart, mark 0.996 as the default, and add one line on what the number means (how much of the old teacher is kept each step).",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The student and teacher feature bars are unlabelled until 'feature drift' appears at 0:24. The teacher bars turn grey at 0:32 with no cue, and the teacher panel changes from upright to tilted at about 0:40 with no label.",
+   "fix": "Label both bar sets when they first appear, and explain the grey change and the teacher's tilt on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'hidden to visible: +4' is 46.10 minus 42.03, which the narration never states, so the label reads as an unexplained comparison.",
+   "fix": "Write 'visible minus hidden: +4.1', or drop the label since the +0.6 claim covers the point.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'To test it, the authors gave each half a tilted or an upright teacher, averaging three runs' is a dense sentence for the ear, and 'half' does not say whether it means the hidden or the visible half.",
+   "fix": "Split it into two sentences and say 'the hidden half' or 'the visible half' explicitly.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'+0.59 points (±0.38)' and 'hidden to visible: +4' are small, about 10 px at the page scale (roughly 18 px on stage). The claim that the hidden half adds little is the chapter's sharpest number and the hardest to read.",
+   "fix": "Enlarge the label and place it beside the 'both halves' bar.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
    "at": "0:54",
    "severity": "minor",
-   "problem": "'That's why it's called a momentum teacher' names the teacher without saying what momentum means here, so a newcomer cannot tell why the name fits.",
-   "fix": "Add one phrase: 'it moves like a heavy average, lagging behind the student and never jumping'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:06",
-   "severity": "minor",
-   "problem": "From 1:06 to 1:09 the stage holds only a grey line before the panorama pile starts.",
-   "fix": "Start the pile on 'one pass'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "Three white arcs and an orange one cross the stage together, so the 'handle' picture is cluttered.",
-   "fix": "Draw one arc at a time, from the point being named.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:08",
-   "severity": "minor",
-   "problem": "For about 2-3 s (1:08-1:11) the stage holds only a grey line before the pile of panoramas starts.",
-   "fix": "Start the pile on 'makes just one pass' so the stage is never empty.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 2,
-   "at": "0:50",
-   "severity": "minor",
-   "problem": "The teacher bars step a quarter of the gap three times, and their dashed ghosts are light. Beside the student's wobbling bars the teacher panel still reads almost still, so the slow average is only partly seen.",
-   "fix": "Make the ghost of the previous length strong enough to read for one beat after each step.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:08",
-   "severity": "minor",
-   "problem": "The stage holds only a grey line from about 1:06 until the panorama pile starts near 1:10.",
-   "fix": "Start the pile on 'makes just one pass', so the stage is never bare.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "Three arcs (two white, one orange) leave one point and cross the teacher, handle and student panels together, which crowds the handle picture.",
-   "fix": "Draw one arc at a time, from the point being named.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "0:47",
-   "severity": "minor",
-   "problem": "The 'momentum teacher' label shows at 0:47, about eight seconds before the words are spoken at about 0:55. The teacher's last visible step lands at 0:52.6 and its bars then hold still while the sentence continues.",
-   "fix": "Hold the label until the words are spoken, and let the teacher's final step land on 'momentum'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "Three or four white arcs cross between the three panels at once, so the handle picture is busy.",
-   "fix": "Draw one arc at a time, starting from the point being named.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "1:08",
-   "severity": "minor",
-   "problem": "For about two seconds (1:08-1:10) the stage shows only a grey line before the panorama pile appears.",
-   "fix": "Start the pile on 'trained' so the stage is not idle.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:14",
-   "severity": "minor",
-   "problem": "'Because the map just slides' is given as the cause of the small yaw gain. The paper gives the cause only for tilt, which 'warps equatorial content into polar latitudes'. For yaw it says only that content 'translates across the longitudinal seam'.",
-   "fix": "Use the paper's words: 'Spinning sideways only moves content across the seam, so moving the target upright helps little.'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "The labels read 46 and 47, which looks like a one-point step, but the spoken gain is about half a point (46.10 to 46.69, +0.59 ± 0.38). Whole-number labels on the bars make the bracket 'about half a point' look wrong.",
-   "fix": "Print one decimal on the three runs (46.1 and 46.7) or write '+0.6' beside the step.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "Line 4 asks the viewer to hold four conditions ('visible half', 'tilted teacher', 'hidden half', 'upright teacher') in one sentence, and the hidden and visible legend does not appear until about 0:50.",
-   "fix": "Bring the legend in with the first 'half' in line 4.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "The 'about half a point' bracket is only a few pixels tall between the 46 and 47 bars. The label carries the step; the picture barely does.",
-   "fix": "Draw the bracket taller, or write '+0.6' beside the 47.",
-   "reviewer": "sound"
+   "problem": "The '15 of 16 models' count is presented as settled. The Table 49 caption says the sixteen scores are single-seed runs, and only V-JEPA gets a run caveat on screen.",
+   "fix": "Caption the chart 'one run per model', or say so in the narration, and keep the seed note already shown for V-JEPA.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:48",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The grid draws V-JEPA 2.1-L from Table 10, where the after value is 46.13. Chapter 4 says 47 at 0:10 and 1:10, from Table 5, where the after value is 46.69. The paper gives two values for one model, and the film uses both without saying so.",
-   "fix": "Either state in the caption that the grid uses the Table 10 runs, or use the same run in both places.",
-   "reviewer": "accuracy"
+   "problem": "The 43 and 29 bars are on screen from the first frame, about 8.7 s before the narration says '29' (around 0:08). The number arrives early.",
+   "fix": "Reveal the 29 bar on the word, or hold the recap bars until the line that names them.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:07",
+   "at": "1:09",
    "severity": "minor",
-   "problem": "The on-screen definition of depth accuracy, 'the share of distances it gets close to right', has no quote in the source list. The claim cannot be checked against the paper's definition from the film's sources.",
-   "fix": "Cite the paper's definition and name its threshold, or drop the caption and cite the metric in the chart.",
-   "reviewer": "accuracy"
+   "problem": "In the parallax diagram the green dot is called 'plant' only by an arrow, and the outlined box is unlabelled. The view before and after strips are hard to map to the room above.",
+   "fix": "Label the dot and the box directly on the strips.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:44",
+   "at": "1:31",
    "severity": "minor",
-   "problem": "The end card prints the title '360°-JEPA: Latent Prediction Is All You Need'. No quote in the source list gives this title, so I could not verify it. The arXiv ID and repository do match the links.",
-   "fix": "Check the title against arXiv 2612.22573 before release, and add a source line for it.",
-   "reviewer": "accuracy"
+   "problem": "The two fixes chapter 1 rejects (rebuilding for spheres and paying for specialist labels) are never explicitly answered, though the method meets both costs implicitly.",
+   "fix": "Add one line here, such as: no rebuild for spheres and no specialist labels, because the pretrained encoder stays.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:08",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The tilted bar reaches the upright bar's height by about 0:12, but its 47 is not printed until 0:17. The upright bar also rises from 43 to 48, and the narration never says so.",
-   "fix": "Print the tilted value when the bar moves, and add 'and the upright score rises to 48' to line 0.",
-   "reviewer": "teacher"
+   "problem": "The 43 and 29 bars are on screen from 0:00, about 8 s before the narration says '29'. The upright and tilted bars are not labelled before or after training until the bars change at 0:12.",
+   "fix": "Hold the 29 bar until 'goes from 29 to 47' is said, and label the bars 'before' and 'after'.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:59",
+   "at": "0:54",
    "severity": "minor",
-   "problem": "Colour meanings shift: coral means 'tilted' in ch1 and ch4 0:00, 'after' in the Depth Anything chart, and 'after ten passes' in the DINOv3 chart, while teal means 'after, gentle updates'.",
-   "fix": "Reserve coral for 'tilted' or 'worse', and use a neutral colour for 'after'.",
-   "reviewer": "teacher"
+   "problem": "The 16-model chart's V-JEPA bar (+17.25) is a single run (46.1), while the narration and the bar beside it say 47, a three-run mean. The difference appears only in a small caption line.",
+   "fix": "Say 'one run' in the narration, or use the single-run figure consistently.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:21",
+   "at": "1:12",
    "severity": "minor",
-   "problem": "The DINOv3 before and after chart has no 0 to 100 axis, unlike the first chart, so its bar heights are not anchored.",
-   "fix": "Add the same 0 and 100 axis.",
-   "reviewer": "teacher"
+   "problem": "The walk diagram is headed 'turns in place: exact match' while its two rows shift objects by different amounts, which reads as a contradiction. The rectangle in the diagram is never named.",
+   "fix": "Show the pure-turn case first, with equal shifts, then the walk case. Name the rectangle or drop it.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:50",
+   "at": "0:40",
    "severity": "minor",
-   "problem": "The 16 tile names are set at 13 to 16 px, which is too small to read at normal size.",
-   "fix": "Enlarge the names, or list the models in a legend beside the grid.",
-   "reviewer": "teacher"
+   "problem": "The predictor is labelled 'guesses the teacher's features', but ch2 0:40 says 'the student's whole job is to guess the teacher's features'. A viewer gets two different answers to who does the guessing.",
+   "fix": "Say 'the student and its predictor' in ch2, or change the ch4 label to match the ch2 wording.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:10",
+   "at": "0:49",
    "severity": "minor",
-   "problem": "The camera card shows a camera on the rim with a red ray and an X. It does not show what 'views no longer match' looks like.",
-   "fix": "Show the camera moving to a second spot in the room, with the ray changing.",
-   "reviewer": "teacher"
+   "problem": "The 15-of-16 gains are single-seed (Table 49 caption). Only the V-JEPA bar carries a note ('46.1 from one run'), and the headline 47 is a three-seed mean. The chart does not say the other gains are single-seed.",
+   "fix": "Add 'single seed per model' under the chart, so the small gains (+3.99, −1.58) are read as single runs.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:29",
+   "at": "0:22",
    "severity": "minor",
-   "problem": "The direct answer, 'Yes.', arrives after about 40 seconds of caveats (16 models, one model worse, the camera limit, outdoor drift).",
-   "fix": "Move 'So yes, for a camera turning in place' up to follow the 47 at 0:17, and keep the bar recap as the close.",
-   "reviewer": "teacher"
+   "problem": "The polar bar (4 to 39) has no label under its own column. Its axis caption is the long line 'polar, quarter-turn tilts: 4 to 39', and the bar is not tied to it.",
+   "fix": "Label the third bar directly beneath its column.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:43",
+   "at": "1:09",
    "severity": "minor",
-   "problem": "The citation (arXiv ID and repository) appears for about two seconds at the very end, in small grey type. Its title is not in the source bundle, so I could not check it.",
-   "fix": "Hold the citation on the final frame for at least three seconds at readable size, and check the title against the paper.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:41",
-   "severity": "minor",
-   "problem": "The 'same size, same speed' frames show two empty squares with a dashed outline. Nothing shows size or speed, so the claim has no picture.",
-   "fix": "Print a speed or size figure beside the two footprints, or cut the frames to one or two seconds.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:48",
-   "severity": "minor",
-   "problem": "The explicit 'So yes' answer to the chapter 1 question comes at 1:29, after four caveats: the 16-model grid (0:48), the Depth Anything drop (0:55), the camera card (1:09) and the outdoor result (1:19).",
-   "fix": "Move 'So yes, for a camera turning in place' to follow the 47 at 0:17, and keep the bar recap at 1:29 as the close.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:14",
-   "severity": "minor",
-   "problem": "The caveat 'walk through the room, or let things move' is not drawn. The card shows one camera X on a ray and the words 'left for later work'.",
-   "fix": "Show the camera moving to a second spot in the room, with the window's ray changing, or cut the card.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:41",
-   "severity": "minor",
-   "problem": "'Same size, same speed' shows two identical squares, one dashed, with no size or timing figure, so the claim has no picture.",
-   "fix": "Label the two boxes with the paper's wording ('same network, same deployment cost'), or shorten the card to about 2 s.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:50",
-   "severity": "minor",
-   "problem": "Tile names are 13-16 px (iBOT-B and DINO-B are the measured cases), and about 21 labels share the stage during the grid.",
-   "fix": "Enlarge the tile names or move them to a legend under the grid.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:43",
-   "severity": "minor",
-   "problem": "The on-screen title '360°-JEPA: Latent Prediction Is All You Need' appears in none of the source quotes, so I cannot check it. The citation is small grey type for about the last four seconds.",
-   "fix": "Check the title against arXiv 2612.22573 and, if it is right, hold the citation at a readable size through the closing card.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:11",
-   "severity": "minor",
-   "problem": "The camera card is a sphere with a dot and an X on a ray. The walk-through case is not drawn, so a viewer cannot see why the views stop matching.",
-   "fix": "Show the camera moving to a second spot in the room, with the window's ray changing between the two spots.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:40",
-   "severity": "minor",
-   "problem": "'a third lost' and 'a few percent lost' are printed in faint grey on the dimmed before and after pairs, so the chapter's answer is hard to read.",
-   "fix": "Give 'a few percent lost' full contrast while the line is spoken, and keep the faded pair for 'before' only.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "The tilted bar rises to about 47 during 'nearly closes' (0:08-0:10), before the line says 'from 29 ... to 47' and before the 29 reference is printed at 0:14.",
-   "fix": "Hold the tilted bar at 29 until 'from 29' is said, or print the 29 at 0:10.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "Two identical boxes stay on screen for about four seconds under 'same size, same speed', and nothing shows size or speed.",
-   "fix": "Cut the frames to one or two seconds, or show a footprint figure if the paper gives one.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "The camera card shows one ray ending in an X. The walk-through case the line describes is not drawn.",
-   "fix": "Show the camera at a second spot in the room, with the ray changing.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "The 43, 29, 48 and 47 bars and their labels ('a third lost', 'a few percent lost') fade to low contrast while the 'Yes.' card holds.",
-   "fix": "Keep the labels at full contrast for the whole line.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:50",
-   "severity": "minor",
-   "problem": "The 16 tile names are set at about 13-16 px, small against the 1560-px frame, and the grid carries 21 labels at once.",
-   "fix": "Enlarge the names, or drop them and keep the count.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:43",
-   "severity": "minor",
-   "problem": "The paper citation appears at 1:43.5 and stays for about 1.5 seconds to the end, in small grey type.",
-   "fix": "Hold it for four or five seconds at a larger size.",
-   "reviewer": "sound"
+   "problem": "The green dot in the walk-through diagram is never labelled, so the viewer cannot tell what it stands for.",
+   "fix": "Label the dot (for example 'the camera') or remove it.",
+   "grader": 3
   }
  ],
- "bestMoment": "Ch3 1:14-1:28, 'The kind of turn matters'. The spin map slides sideways from a dashed start outline, the quarter-turn map smears along its top edge, and the +3.5 and +34 bars sit beside them. The claim becomes a picture and a surprising number, and it shows why tilt is the thing to fix.",
- "confidence": "Medium-high. I read all 26 frame pages and checked each old note against them. Frames are about 3 s apart, so the teacher-bar steps (ch2 0:48-0:57) and the spin slide (ch3 1:19-1:27) are judged from two or three samples. I did not hear the audio and rely on the measured figures and the script for sound. I could not verify the paper title or the source of the 13-16 px label sizes beyond the measurements given.",
- "each": {
-  "accuracy": {
+ "bestMoment": "Chapter 4 at 1:31–1:45, the 'Yes.' card. The same model's upright and tilted bars go from 43 and 29 with 'a third lost' to 48 and 47 with 'a few percent lost'. It answers the question chapter 1 asked, using the numbers set up earlier, and a friend would remember it.",
+ "confidence": "High on the visuals, the timing, and the Table 5 and Table 10 values, which I checked against the quotes. Medium on the +34 issue, because the evidence does not say what metric the tilt and yaw gains are measured on. I could judge the audio only through the measurements given, not by ear. I did not open evidence.json or the grader-*.jsonl and round-*.jsonl files in the folder, so this grade does not depend on earlier rounds.",
+ "each": [
+  {
    "accuracy": 7.5,
    "depth": 8,
-   "clarity": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 8,
+   "clarity": 7.5,
    "story": 8.5,
    "visual": 7.5,
    "sync": 8,
-   "sound": 8.5,
+   "sound": 8,
    "curiosity": 8
   },
-  "teacher": {
-   "accuracy": 8,
-   "depth": 8.5,
-   "clarity": 8,
+  {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
    "story": 8.5,
-   "visual": 8,
+   "visual": 7.5,
    "sync": 8,
-   "sound": 8.5,
-   "curiosity": 8
-  },
-  "story": {
-   "accuracy": 8.5,
-   "depth": 8.5,
-   "clarity": 8.5,
-   "story": 8.5,
-   "visual": 8,
-   "sync": 8.5,
-   "sound": 8.5,
-   "curiosity": 8
-  },
-  "picture": {
-   "accuracy": 8.25,
-   "depth": 8.5,
-   "clarity": 8.25,
-   "story": 8.5,
-   "visual": 8,
-   "sync": 8.25,
-   "sound": 8.5,
-   "curiosity": 8
-  },
-  "sound": {
-   "accuracy": 8.5,
-   "depth": 8.5,
-   "clarity": 8.5,
-   "story": 8.5,
-   "visual": 8,
-   "sync": 8.5,
-   "sound": 8.5,
+   "sound": 8,
    "curiosity": 8
   }
- },
- "checked": [
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "Ch1 0:36 (frames 39.3 s and 52.2 s) now reads 'a video model run on single pictures', linking the two conditions. Chapter 1 still never says 'unadapted'; only ch4 0:00 implies it. The 0:27 'image model' line stays as a general statement.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch3 0:30 now says 'That's a new run, not chapter one's untouched model', and the stage shows 'baseline: both tilted' with a dashed 'untouched model: 29' line from 0:39 (frames 42.7 s and 44.8 s). The 33 is no longer read as the starting point.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "The ch4 0:52 grid (frame 52.2 s) has tiles of different heights, with MAE tiles short and DINOv3-L tall. At 55.3 s DA3-Large 1.1 has its down mark. I checked that the heights differ; I did not measure each bar against Table 10.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Same as note 4. The equal-height bars are gone, and the tile heights vary by model.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "Ch1 0:44 (frame 47.5 s) now names intersection over union, but describes the averaging as 'over the room's labels'. The paper averages class IoU over all 373 test panoramas. The name mIoU never appears on screen.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 7,
-   "now": "not fixed",
-   "why": "Ch1 1:01 still reads 'huge piles of ordinary photos' (frame 66.0 s). The source says 'web-scale foundation models'. The artist's reason is a fair everyday gloss, but I would still change the wording.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 10,
-   "now": "partly fixed",
-   "why": "The IoU line on screen (0:44) is present, but 'averaged over the room's labels' misstates the scope of the averaging. See the first issue.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Ch1 0:36 says 'run on single pictures' (frames 39.3 s to 52.2 s), which matches the single-image interface in Appendix A.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "The '373 test panoramas' label was removed (no such label from 43.3 s on). That cut helped clutter, but it also removed the only on-screen sign that 43 and 29 are dataset averages.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 11. The condition is restored in the same line as the 43 and 29.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 25,
-   "now": "not fixed",
-   "why": "Ch2 0:46 still reads 'That's why it's called a momentum teacher' (frame 57.3 s). The mechanism described is right; the reason for the name is still the film's own.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Same as note 2. The trained baseline is labelled 'both tilted' and the untouched 29 is drawn as a reference line.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "The ch4 1:20 chart reads 'DINOv3-L, street scenes (100 images)' (frame 81.6 s), and the 38.1 bar is labelled 'lower learning rate' at 1:27 (frame 89.2 s). Both match Appendix K.3. The momentum-0.9999 run is not drawn.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "The chart reads 'Depth Anything 3 Large 1.1' from 1:00 (frame 61.6 s). The source row is DA3-Large 1.1.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 46,
-   "now": "fixed",
-   "why": "'48' prints at 0:08 beside 'the gap nearly closes' (frame 10.2 s), so the closing gap has a number.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 47,
-   "now": "partly fixed",
-   "why": "Depth accuracy now has an on-screen definition at 1:07, 'the share of distances it gets close to right'. No source in the list supports that wording, so it is still unsourced.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 48,
-   "now": "fixed",
-   "why": "The 1:27 bar is labelled 'lower learning rate' (frame 89.2 s). The source says that setting cuts the 9.76-point loss to 0.63, which gives 38.1 from 38.8. The chart and the narration now agree.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 51,
-   "now": "fixed",
-   "why": "Same as note 46. The 48 prints as the upright bar's value.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 52,
-   "now": "fixed",
-   "why": "The chart names DINOv3-L at 1:20 (frame 81.6 s). The source is Appendix K.3.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 53,
-   "now": "not fixed",
-   "why": "The 'same size, same speed' squares at 0:41 to 0:49 still show no figure. The claim is supported by the paper's 'exact original deployment cost' for an unmodified ViT, so declining to invent a number is correct.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 55,
-   "now": "partly fixed",
-   "why": "The end card at 1:44 names the paper and gives the arXiv ID and repository. The title is not supported by any quote in the source list, so it is unverified.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 58,
-   "now": "fixed",
-   "why": "The chart reads '100 images' (frame 80.5 s). The source says 100 zero-shot DensePASS images.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 59,
-   "now": "fixed",
-   "why": "Same as note 45.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 61,
-   "now": "fixed",
-   "why": "Same as note 46.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 63,
-   "now": "fixed",
-   "why": "Same as note 45. The chart reads 'Depth Anything 3 Large 1.1'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch1 0:36 now says 'V-JEPA, a video model run on single pictures' and gives 43 upright and 29 tilted. 'Never adapted' is only implied, through ch4 0:00 ('the model from chapter one') and 'after this training'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch3 0:30 says the baseline 'scores 33. That's a new run, not chapter one's untouched model'. A dashed 'untouched model: 29' line sits on the 33 bar from 0:39, and ch4 0:10 says 'from 29'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 1:15 draws a dashed starting outline on the spin panel. The window slides about a fifth of the width from 1:19 to 1:23, and the quarter-turn map smears from about 1:24.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 0:50 to 0:58: tiles are drawn at per-model heights on one scale, with no numbers. Gains show as up and down marks at 0:54. Each gain's size is only roughly readable.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Same change as note 4. At ch4 0:55 DA3-Large 1.1 is the one tile in coral, with a down mark.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch1 0:44 puts 'intersection over union, averaged over the room's labels' on stage, in small grey text.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "not fixed",
-   "why": "ch1 1:01 still reads 'huge piles of ordinary photos'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch1 0:00 and ch2 0:00 show 'A drawn room, not a photo' in place of the grey tag.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch1 0:30 'red = reads differently' appears with the first red cell and stays until the overlap legend arrives at 0:40.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 0:44 shows the intersection-over-union line and the word 'overlap'. It is about five seconds later than asked, and small.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "The narration at ch1 0:36 now reads 'a video model run on single pictures'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "'373 test panoramas' is gone, but the overlap subtitle and legend still share the stage with the maps and bars from 0:44 to 0:52, about thirteen labels.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "'tilted' is used on the bar and in the narration at ch1 0:36 to 0:45.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "See note 8.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "not fixed",
-   "why": "ch1 line 0 is unchanged. The 'image model' problem arrives at 0:27 and the 29 at 0:36.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "The 'ordinary photos' stack at ch1 1:03 sits inside the stage, and it is gone by 1:06.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "See note 9.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "not fixed",
-   "why": "Red caret marks are still on the specialist tiles at ch1 1:17 to 1:21, unlabelled.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "not fixed",
-   "why": "From 0:43 to 0:52 the overlap outline on the upright map is still small, and the dashed right-label outline is faint.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "partly fixed",
-   "why": "See note 12.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "See note 1.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "the note was wrong",
-   "why": "Not judged here. The spoken form of V-JEPA is a sound matter, and the evidence does not show it.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "not fixed",
-   "why": "ch2 0:54 'That's why it's called a momentum teacher' is unchanged, and 'momentum' is never explained.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "partly fixed",
-   "why": "ch2 teacher bars now step at about 0:49, 0:51 and 0:53, with a dashed ghost of the previous length. The average reads as three jumps rather than a lag, and the student still wobbles.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "partly fixed",
-   "why": "Same change as note 26.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "Same change as note 26.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "Same change as note 26.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 30,
-   "now": "not fixed",
-   "why": "ch2 1:06 to 1:09 still shows only a grey line before the panorama pile starts.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "At ch2 0:09 three white arcs and an orange arc still cross the stage together.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 32,
-   "now": "partly fixed",
-   "why": "Same change as note 26.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch3 0:39 shows 'untouched model: 29' on the 33 bar, and ch4 0:10 says 'from 29'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch3 1:19 to 1:23: the window slides across the spin panel while 'spins sideways' is said.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "The dashed starting outline on the spin panel gives the upright reference.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "partly fixed",
-   "why": "The four values now arrive in turn (33 at 0:38, 42 and 46 at 0:59, 47 at 1:05), so they no longer stack. The 46 to 47 step is still a few pixels.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "The tilt smear begins at about ch3 1:24, with 'quarter-turn' spoken at the same time.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "Labels are staggered in time, but the 'about half a point' bracket is still small.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "'both halves 47' clears at ch3 1:14 and is not shown again in line 8.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "The measured ch3 peak is now -1.4 dB, down from 0 dB.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "See note 2.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "The ch3 meter has 0 and 100 labels from 0:33 to 1:14.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 43,
-   "now": "partly fixed",
-   "why": "See note 38.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "The chart title reads '(100 images)', and the bar is labelled 'lower learning rate' at ch4 1:27.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "'Depth Anything 3 Large 1.1' appears under the tile at ch4 1:00.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 46,
-   "now": "fixed",
-   "why": "The upright value 48 prints at ch4 0:08 as 'the gap nearly closes' is said.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 47,
-   "now": "fixed",
-   "why": "'the share of distances it gets close to right' appears under depth accuracy at ch4 1:07.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 48,
-   "now": "fixed",
-   "why": "The chart at ch4 1:27 says 'gentle updates: lower learning rate'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 49,
-   "now": "fixed",
-   "why": "The pairs are labelled upright and tilted, and 'a third lost' and 'a few percent lost' are on stage by 1:38.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 50,
-   "now": "fixed",
-   "why": "The tile grid begins at ch4 0:50, with no blank stage.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 51,
-   "now": "fixed",
-   "why": "See note 46.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 52,
-   "now": "fixed",
-   "why": "The chart title 'DINOv3-L, street scenes (100 images)' appears at ch4 1:20.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 53,
-   "now": "not fixed",
-   "why": "The squares at ch4 0:41 to 0:49 still show neither size nor speed.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 54,
-   "now": "not fixed",
-   "why": "'Yes.' still arrives at ch4 1:29, after the caveats. The order is unchanged.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 55,
-   "now": "partly fixed",
-   "why": "The citation with arXiv ID and repository appears only at ch4 1:43, for about two seconds, in small grey type. The title could not be checked against the bundle.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 56,
-   "now": "fixed",
-   "why": "The first chart has 0 and 100 labels from ch4 0:00.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 57,
-   "now": "fixed",
-   "why": "See note 4.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 58,
-   "now": "fixed",
-   "why": "See note 52.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 59,
-   "now": "fixed",
-   "why": "See note 45.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 60,
-   "now": "not fixed",
-   "why": "The ch4 1:10 to 1:20 camera card is unchanged. The X on the ray still does not show views failing to match.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 61,
-   "now": "fixed",
-   "why": "See note 46.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 62,
-   "now": "fixed",
-   "why": "See note 50.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 63,
-   "now": "fixed",
-   "why": "See note 45.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "Ch1 0:36 now reads 'a video model run on single pictures', so the condition is in the line. 'Unadapted' is not in the narration; only the chart's 'V-JEPA 2.1 (large)' appears at 0:37.",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch3 0:33-0:42: the meter has a fixed 0-100 scale. The 33 bar is labelled 'baseline: both tilted' with a dashed 'untouched model: 29' line, and the narration says 'That's a new run, not chapter one's untouched model.'",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch3 1:19-1:27: a dashed start outline sits on the spin map, the window slides right by about a fifth of the panel, and the tilt map smears along its top edge beside the +3.5 and +34 bars.",
-   "reviewer": "story"
-  },
-  {
-   "note": 7,
-   "now": "not fixed",
-   "why": "Ch1 1:01 (frame 62.9) still says 'huge piles of ordinary photos'. The source says 'web-scale foundation models'. The editor declined to change it.",
-   "reviewer": "story"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Ch1 0:30: 'red = reads differently' appears with the first red cells (frame 31.3) and holds through the overlap beat until about 0:40 (frame 39.3).",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "'373 test panoramas' is gone and the legend fades by 0:40, but frames 47.5 and 52.2 still show about 13-15 labels at once.",
-   "reviewer": "story"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Ch1 0:00 and ch2 0:00: the grey tag now reads 'A drawn room, not a photo'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 15,
-   "now": "not fixed",
-   "why": "Line 0 is unchanged. The sphere and unrolled map fill 0:00-0:19. The smear arrives at 0:20-0:27, and the first failing numbers (43, then 29) at 0:47-0:52.",
-   "reviewer": "story"
-  },
-  {
-   "note": 26,
-   "now": "partly fixed",
-   "why": "Ch2 0:48-0:57: the teacher bars now show dashed ghosts of their previous length (frames 54.1 and 57.3) and step on three words. Between steps they still read as nearly still.",
-   "reviewer": "story"
-  },
-  {
-   "note": 30,
-   "now": "not fixed",
-   "why": "Ch2 1:08 (frame 68.4) shows only a grey line. The pile starts by about 1:11 (frame 71.4).",
-   "reviewer": "story"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch3 1:02-1:05: four bars sit side by side with values 33, 42, 46 and 47, replacing marks on one slider.",
-   "reviewer": "story"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "Ch3 1:16 (frame 76.3): the ladder clears when the spin and tilt section starts, so 'both halves 47' no longer lingers.",
-   "reviewer": "story"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "The chapter 3 recording stats now give a peak of -1.4 dB, where it was 0 dB.",
-   "reviewer": "story"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "Ch4 1:27-1:29 (frame 89.2): the third bar reads 'after, gentle updates: lower learning rate' at 38.1.",
-   "reviewer": "story"
-  },
-  {
-   "note": 46,
-   "now": "fixed",
-   "why": "Ch4 0:08 (frame 10.2): '48' prints on 'the gap nearly closes' beside the upright bar. The first chart has 0 and 100 labels. Notes 51, 56 and 61 are answered by the same change.",
-   "reviewer": "story"
-  },
-  {
-   "note": 47,
-   "now": "fixed",
-   "why": "Ch4 1:07 (frame 69.8): 'the share of distances it gets close to right' appears under 'depth accuracy' on the Depth Anything chart.",
-   "reviewer": "story"
-  },
-  {
-   "note": 49,
-   "now": "fixed",
-   "why": "Ch4 1:36-1:40 (frames 96.6 and 99.7): the pairs are labelled 'upright', 'tilted' and 'before'/'after', and 'a few percent lost' is on screen by 1:40.",
-   "reviewer": "story"
-  },
-  {
-   "note": 52,
-   "now": "fixed",
-   "why": "Ch4 1:20 (frame 83.9): the chart title names 'DINOv3-L, street scenes (100 images)', replacing 'another model'. Ch4 1:00 names 'Depth Anything 3 Large 1.1' under the tile (frame 61.6), which also covers the version note.",
-   "reviewer": "story"
-  },
-  {
-   "note": 53,
-   "now": "not fixed",
-   "why": "Ch4 0:41-0:49 (frames 45.1-49.6): two identical squares, one dashed, and no size or speed figure.",
-   "reviewer": "story"
-  },
-  {
-   "note": 54,
-   "now": "not fixed",
-   "why": "The 'So yes' card lands at 1:29 (frame 91.2), after the 16-model grid (0:48), Depth Anything (0:55), the camera card (1:09) and the outdoor result (1:19). The 47 at 0:17 already answers the question, so the editor's reason partly holds.",
-   "reviewer": "story"
-  },
-  {
-   "note": 55,
-   "now": "fixed",
-   "why": "From 1:43.5 the closing frames show '360°-JEPA: Latent Prediction Is All You Need · arXiv 2612.22573 · github.com/DeepCybo-PhysAI/360-JEPA' under the maps, in small grey type.",
-   "reviewer": "story"
-  },
-  {
-   "note": 60,
-   "now": "not fixed",
-   "why": "Ch4 1:14-1:20 (frames 74.2-79.8): the card still shows a camera X on one ray, and the walk-through case is not drawn.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch1 0:36 now reads 'V-JEPA, a video model run on single pictures' and 'once it's tilted', which carries the single-image condition the source names.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch3 0:42 adds a dashed 'untouched model: 29' line under the 33 baseline, and the narration says it is 'a new run'. Ch4 0:12 shows the same 29 reference.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch3 1:23–1:27: the spin panel has a dashed start outline and the map slides past it, while the tilt panel smears across the top at 1:25.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch4 0:52–0:55: the bars are at Table 10 heights. V-JEPA 2.1-L shows a short pale bar and a taller teal one, and DA3-Large 1.1 is the one coral down tile. 'tilted score, to scale' is on screen.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Same grid as note 4. The after bars now differ by model, and the one loss is drawn as a coral down mark, not at the same height as the gains.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "Ch1 0:44 shows 'intersection over union, averaged over the room's labels' under the chart title, but the chart still says 'match score' and mIoU never appears.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 7,
-   "now": "not fixed",
-   "why": "Ch1 1:01 still says 'huge piles of ordinary photos'. The source says web-scale foundation models.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Ch1 0:00–0:04 and ch2 0:00–0:04 read 'A drawn room, not a photo' in place of the stub tag.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Ch1 0:30: the key appears with the first red cell (both visible at 0:31 and 0:34) and holds until the overlap legend arrives at 0:40.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "Ch1 0:44 onward: the IoU caption is on screen with the overlap legend. It is small (see issues).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "'373 test panoramas' is gone and the red key has left by 0:40, but at 0:47 the legend, IoU caption, both maps, two bars and the title still share the stage.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "not fixed",
-   "why": "Ch1 0:00–0:19 still opens on the panorama and the unrolled map. Line 0 is unchanged, and the first drop to 29 comes at 0:36.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "The 'ordinary photos' stack is gone by 1:06, and the sampled frames at 1:03 and 1:06 show no clipped label at the right edge.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 18,
-   "now": "not fixed",
-   "why": "The red caret marks are still on about eight tiles at 1:21, and nothing explains them.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "not fixed",
-   "why": "At 0:47 the upright map is about 230 px wide and the dashed right-labels outline is still faint. The reason given for leaving it (not worth a redraw) does not hold for the chapter's only picture of the metric.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 26,
-   "now": "partly fixed",
-   "why": "The teacher bars show dashed ghosts (ch2 0:51 and 0:54), but each step is small and the panel still reads close to static.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "not fixed",
-   "why": "At 1:08 the stage holds only a grey line. The panorama pile starts near 1:10.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "At 0:09 three arcs leave one point and cross the three panels. The count is three rather than four, but the crowding remains.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "The spin window slides right of a dashed start outline between 1:23 and 1:27.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch3 0:59–1:14: 33, 42, 46 and 47 are four side-by-side bars, each with its value above it. The ladder clears at 1:14.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "The tilt panel stays upright until 1:23, then smears across the top at 1:25–1:27 as 'smears' is said.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "Ch3 0:39 onward: the meter has 100 and 0 labels, so 33, 42, 46 and 47 read against a fixed scale.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 46,
-   "now": "fixed",
-   "why": "Ch4 0:00 shows the 0 and 100 scale, and 48 prints on the upright bar at 0:08 as 'nearly closes' is said.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 47,
-   "now": "fixed",
-   "why": "Ch4 1:07–1:10: 'the share of distances it gets close to right' sits under 'depth accuracy' on the chart, in small grey type.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 48,
-   "now": "fixed",
-   "why": "Ch4 1:27: the third bar reads 'after, gentle updates: lower learning rate'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 49,
-   "now": "partly fixed",
-   "why": "Ch4 0:41–1:40: the pairs carry upright, tilted, before and after labels, but 'a few percent lost' is faint at 1:40.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 53,
-   "now": "not fixed",
-   "why": "Ch4 0:41–0:49 still shows two identical boxes with no speed. The reason given (the paper gives no size or speed figure) holds, so the frames are as honest as they can be.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 54,
-   "now": "not fixed",
-   "why": "Ch4 0:48–1:29: the four findings keep their order, and 'Yes.' still lands at 1:29–1:31.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 55,
-   "now": "fixed",
-   "why": "Ch4 1:44–1:45: 'arXiv 2612.22573 · github.com/DeepCybo-PhysAI/360-JEPA' sits under the maps on 'agrees', though it is small.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 60,
-   "now": "not fixed",
-   "why": "Ch4 1:11–1:20: a sphere with a dot, a red line and an X. The camera moves, but the walk-through case is not drawn.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch1 0:36 now reads 'V-JEPA, a video model run on single pictures', and ch4 0:00 links back to 'the model from chapter one'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch3 0:39 draws 'untouched model: 29' as a dashed line beside the 33 baseline, and the narration says it is a new run.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch3 1:19-1:27: the spin window slides right against a dashed start outline, and the tilt window smears along the top edge by 1:25.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch4 0:50-0:58: the tile bars now differ by model. Spot-checked by eye, the one loss (DA3-Large 1.1) carries a down mark at about 0:53.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Same grid as note 4: the 'after' bars no longer share one height, and the grid is labelled 'tilted score, to scale'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "Ch1 0:44 prints 'intersection over union, averaged over the room's labels' under the chart title.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "not fixed",
-   "why": "Ch1 1:01 still says 'huge piles of ordinary photos'. The paraphrase goes past the source's 'web-scale foundation models', so the reason given does not hold.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "The red key appears at 0:30 with the first red cell and leaves at 0:40 with the overlap legend; the 29 bar reads 'tilted' at 0:50.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Ch1 0:36 restores 'run on single pictures' in the same line as 'a video model'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "The 29 bar and the narration both say 'tilted' in ch1 0:36-0:52.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Ch1 1:02-1:05: the 'ordinary photos' label sits inside the frame at 62.9. By 66.0 the stack has gone and nothing is cut off.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "not fixed",
-   "why": "Ch1 1:18-1:21: red caret marks are still on about eight tiles with no label.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "not fixed",
-   "why": "Ch1 0:44-0:52: the upright overlap map is unchanged and its dashed outline is still faint.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "partly fixed",
-   "why": "The makers say the voice is set to 'V Jepa' on both lines. The recording says the word was heard as written, which does not show how it was said, and I cannot hear it.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 25,
-   "now": "the note was wrong",
-   "why": "Ch2 0:55: the momentum name comes from the moving average's momentum coefficient (train.py uses 1 - ema with ema 0.996), so 'That's why' is an accurate gloss.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "partly fixed",
-   "why": "Ch2 0:49.5, 0:51.0 and 0:52.6: the teacher bars step toward the student, with dashed ghosts visible at 51.1 and 54.1. The steps are small and stop at 52.6.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "not fixed",
-   "why": "Ch2 1:08-1:10: the stage still holds only a grey line before the pile starts.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Ch3 0:39 and the 33 'baseline' label explain the run; ch4 0:00 and 1:00 use 29 for the untouched model.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "Ch3 1:19: the spin panel has a dashed upright outline that the window slides away from.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch3 0:52-1:14: 33, 42, 46 and 47 are four separate bars on one 0-100 scale.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "The slide starts on 'spins sideways' (1:19.3) and has moved about a fifth of the panel width by 1:23.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "Ch3 1:10: the 'about half a point' label is legible, but the bracket between the 46 and 47 bars is still only a few pixels.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "The ladder clears at 1:14, so 'both halves 47' no longer stays over the visible-half sentence.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "The ch3 measured peak is now -1.4 dB (it was 0 dB), so the clipping risk is gone.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "Ch3 0:33-1:14: the ladder has 0 and 100 labels, as in chapter 1.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "Ch4 1:27 labels the bar 'after, gentle updates: lower learning rate' at 38.1, and the chart title reads '100 images'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 46,
-   "now": "fixed",
-   "why": "Ch4 0:08 prints 48 on the upright bar against a 0-100 scale.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 47,
-   "now": "fixed",
-   "why": "Ch4 1:07 defines depth accuracy on screen. I cannot check the wording against the paper's definition.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 48,
-   "now": "fixed",
-   "why": "Ch4 1:27: the chart says 'lower learning rate' under the 38.1 bar.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 49,
-   "now": "fixed",
-   "why": "Ch4 1:29-1:38: the pairs are labelled upright and tilted, and 'a few percent lost' is on screen from 1:38.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 50,
-   "now": "fixed",
-   "why": "Ch4 0:49-0:51: the tiles fill one by one from '16' onward, so the stage is not blank.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 52,
-   "now": "fixed",
-   "why": "Ch4 1:20: the chart title reads 'DINOv3-L, street scenes (100 images)'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 53,
-   "now": "not fixed",
-   "why": "Ch4 0:45-0:49: two identical boxes still hold for about four seconds. The makers declined the change.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 55,
-   "now": "partly fixed",
-   "why": "Ch4 1:43.5: the citation line now appears, but it stays for about 1.5 seconds in small type.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 57,
-   "now": "fixed",
-   "why": "Ch4 0:50-0:58: the grid's bars now vary by model.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 60,
-   "now": "not fixed",
-   "why": "Ch4 1:10-1:20: the camera card still shows one ray and an X, and the walk-through case is not drawn.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every stage number matches its quoted table and rounds correctly: 43 and 29 (ch1 0:52 to 1:00), 33, 42, 46 and 47 with the +0.59 gap (ch3 0:39 to 1:18), 4 to 39 (ch4 0:22 to 0:39), and 9.8 DensePASS points (ch4 1:21). Held back by ch2 1:00, where DINOv3-L rotated bars of 27 to 53 do not reconcile with ch4's DINOv3-L rotated figures of 46.08 before and 50.07 after, and by the 15-of-16 claim at ch4 0:54, which rests on single runs the book does not say are single runs.",
+   "depth": "The argument goes deep for its length: ray correspondence (ch2 0:00), the EMA teacher (ch2 0:50), masked versus visible supervision (ch3 0:32 to 1:08), and the paper's own edge cases: Depth Anything's loss (ch4 0:55), the translation limit (ch4 1:09), and outdoor drift at ten passes (ch4 1:21). Held back by the solid-angle weighting that appears on screen at ch2 0:46 and is never explained.",
+   "clarity": "Plain names carry the argument: flat map, features, momentum teacher and feature drift are each defined before they are leaned on. Held back by ch2 1:00, where a chart switches to DINOv3-L without the narration naming it, and by ch3 0:09 to 0:40, where the feature bars are unlabelled until 'feature drift' appears and the teacher panel changes from upright to tilted with no label. The ch3 label 'hidden to visible: +4' at 1:12 is never explained.",
+   "story": "Ch1 asks 'Can a model learn, with no labels, that a tilted room is still the same room?' and ch4 answers 'Yes.' with its limit attached. Ch2 ends on 'hidden or visible?' and ch3 answers it, so each chapter hands the next its question. Held back only because the two fixes ch1 rejects, a sphere rebuild and paid specialist labels, are never named again as answered.",
+   "visual": "The sphere-to-flat-map pairing in ch1 is the strongest picture: the smear shows on the map, and the same-direction arc at 1:42 lands on it. The last frames are clean. Held back by the ch2 chart's axis label, which appears partly covered by the caption (1:00 to 1:05, frames at 60.5 s and 64.8 s), by the unidentified green 'plant' dot in the ch4 parallax diagram (1:09), and by ch4's many bar charts, where the bar for 4 is a sliver.",
+   "sync": "Motion lands on the words almost everywhere: the sphere tilts on 'quarter' (ch1 0:16), the window slides to the top as described (ch1 0:24 to 0:34), the arc lands on 'same direction' (ch1 1:42), the 42, 46 and 47 bars rise with their lines (ch3 0:47 to 1:10), and the 4 to 39 change arrives with its words (ch4 0:22 to 0:29). Held back by the ch4 43 and 29 bars shown from 0:00, about 8.7 s before '29' is said, and by the 'Yes.' card at ch4 1:31, which arrives about 2 s after its line starts.",
+   "sound": "Overall pace is 141 to 151 wpm, inside the band, with loudness steady at -17.3 to -17.4 LUFS across chapters, no slips, and the 'V Jepa' respelling handled. Held back by 14 lines in chapters 2 to 4 that were time-stretched to 168 wpm after running as fast as 188, which I cannot judge by ear, and by the dense sentence at ch3 0:32: 'To test it, the authors gave each half a tilted or an upright teacher, averaging three runs.'",
+   "curiosity": "The book ends on 'Yes.' and then names its one hard limit: the method holds for a camera turning in place, and translation is left for later work (ch4 1:09). The closing card gives the paper and the code repository. The momentum-teacher sweep (ch2 1:00) leaves a real question about why slower teachers hold up, and a viewer would want to read the code to answer it."
+  },
+  {
+   "accuracy": "Every number on the stage matches its quoted source after rounding: 43 and 29 (43.26 and 28.88), 33 (33.04), 42, 46 and 47 (42.03, 46.10, 46.69), 4 and 39 (3.66 and 38.65), 24.6 minutes, 15 of 16 with Depth Anything at -1.6, and the 9.8-point DensePASS loss with 0.8 under the slow teacher. Two loose spots: chapter 1 at 0:41 says 'test rooms' where the stage says 373 panoramas, and chapter 3 at 1:19 gives +3.5 and +34 'over baseline', a reference the quoted sentence does not state. Chapter 4's 47 is a three-run mean, while the 16-model chart at 0:54 uses the single-run +17.25; the chart says so, but only in small type.",
+   "depth": "Chapter 2 gives the mechanism that matters: the ray correspondence under rotation is exact, which is why the upright view can serve as teacher, and the momentum teacher comes with a real sweep (27 to 53 across momentum values). Chapter 3 separates masked from visible targets and keeps the +0.59 residual with its error bar. Chapter 4 adds cost parity, generality, outdoor drift and the translation limit. What holds it back: the loss is never explained beyond 'weighted by area on the sphere' on screen, and the predictor gets one caption.",
+   "clarity": "Most terms are defined before use: features, momentum teacher, feature drift, match score, the seam. Chapter 3 at 0:32 to 0:45 is the weak point. 'The baseline' and 'That's a new run, not chapter one's untouched model' leave the viewer with 29, 33, 42, 46 and 47 and no statement of which model is which, and nothing ties the chapter-four 47 to the both-halves bar. In chapter 4, the 43 and 29 bars are not labelled before or after training until 0:12, and the 46.1 single-run figure on the 16-model chart is not explained against 47.",
+   "story": "Chapter 1 plants 'Can a model learn, with no labels, that a tilted room is still the same room?' at 1:30, and chapter 4 answers it at 1:45 with 'The camera turned. The room didn't. And now the model agrees.' Chapter 2 ends on 'hidden or visible?' and chapter 3 answers it. The window recurs: smeared in chapter 1, 'still smeared' in chapter 4. The 43-to-29 hook and the 48-and-47 payoff bracket the book. Chapter 4 is a run of results (16 models, Depth Anything, DensePASS, the limit) and sags a little before the close.",
+   "visual": "Chapter 1's flat map and the arc joining the upright window to the tilted one carry the idea without words. Chapter 2 is honest about its features ('made-up values'). The chapter 4 charts are legible but dense: 18 labels at once from 52.5 to 60 s. Defects: at 1:00 to 1:05 the momentum chart's axis label 'momentum: slower teacher' runs under the caption, so only 'mo' shows (seen in the 60.5 s and 64.8 s frames). The walk diagram at 1:12 to 1:21 is headed 'turns in place: exact match' while its rows shift objects by different amounts, and it has an unnamed box. '+0.59 points' and 'hidden to visible: +4' are small at 1:10 to 1:18.",
+   "sync": "Motion lands on the words across all four chapters. The tilt starts with 'Now tilt' (0:14 to 0:16), the flat map appears on 'But look at the flat map', the red marks follow 'reads differently', and the arcs and 'Yes.' follow their words. Early items: in chapter 4 the 43 and 29 bars are on screen from 0:00, about 8 s before 'goes from 29 to 47' is said; in chapter 3 'match score' is on screen 17 s before it is named; in chapter 4 the 'polar' label appears about 3 s before it is said. Nothing is cut before its chapter ends.",
+   "sound": "Overall pace is 141 to 151 wpm, inside the band. Loudness is about -17 LUFS with clear peaks. No slips in any chapter. 'V-JEPA' is respelled as 'V Jepa', and the narration avoids reading out identifiers. What holds it back: the line-by-line rates run from 131 to 188 wpm, and hurried lines were slowed to 168 before timing. That means the audible result is a time-stretch, and its artifacts were not measured.",
+   "curiosity": "The book ends on a sharp open question: the method depends on rotation about a fixed centre, and walking through the room is named as later work, with a diagram that shows why it is harder. The 'same direction' arc in chapter 1 gives a model a viewer can carry away. The closing card points to the paper and the code repository."
+  },
+  {
+   "accuracy": "Almost every number traces to a quote. The 16 bars in ch4 0:49–1:00 match the Table 10 gains, and the depth-anything figures (17.6/16.0, 31.7/21.4, 44.5/27.0) match the quoted table row. The one claim that misleads is ch3 1:32, where '+34 points over baseline' sits beside a baseline of 33 on the 0–100 rotated scale. Read that way it implies 67, above the 47 the chapter ends on. The quote gives the gain but not the metric it is measured on. Ch1 0:52 says 'test rooms' where the stage and source say 373 test panoramas.",
+   "depth": "The mechanism is there: exact ray correspondence for rotations (ch2 0:00–0:11), the momentum teacher with its sweep (ch2 0:53–1:05), the masked/visible split (ch3 0:47–1:08), the parity cost (ch4 0:39–0:48), and the limits, namely translation and parallax (ch4 1:09) and outdoor drift (ch4 1:21). An expert would respect the decomposition. It is held back by the single-seed 16-model bars and by the unnamed metric behind the +34 (ch3 1:32).",
+   "clarity": "Most terms are set up before use: 'unrolled like a world map' (ch1 0:00), 'features' (ch2 0:39), 'momentum teacher' (ch2 0:57), 'feature drift' (ch3 0:24), and 'depth accuracy' defined on the stage (ch4 1:00). Sentences are short and speakable. It is held back by the momentum chart at ch2 1:00–1:05, which never says what 0.9999 means, does not name DINOv3-L, and does not mark 0.996 as the default. It is also held back by the ch4 0:40 label that says the predictor guesses the teacher's features, when ch2 0:40 says the student's job is to guess them, and by the +34 issue above.",
+   "story": "The arc is clean. The question at ch1 1:30 ('Can a model learn, with no labels, that a tilted room is still the same room?') is answered at ch4 1:31 with 'So yes'. The untouched 29 from ch1 is carried into ch3 ('untouched model: 29') and ch4 (29 to 47), and the ch3 hidden/visible question is paid off in ch3. The closing line at ch4 1:45 ('The camera turned. The room didn't. And now the model agrees.') lands. The weakness is that ch4 0:48–1:21 is a long inventory (16 models, depth-anything, the DensePASS street test) before the answer, which slows the last third.",
+   "visual": "Ch1 carries the idea: the sphere unrolls into the flat map (ch1 0:09–0:14), the window slides to the top edge (ch1 0:24–0:34), and the arc connects the same direction in both maps (ch1 1:37–1:48). Ch2 and ch3 are crowded. At ch2 1:00–1:05 the DINOv3-L chart sits on the teacher panel's border, and its 'momentum' axis title is hidden under the subtitle band. The student panels in ch2 and ch3 go nearly black where the hidden half is, so the tilted content is hard to read at that point. The ch4 'Yes.' card is the cleanest frame in the book.",
+   "sync": "Labels land on the words. '43' at 0:52 and '29' at 0:55 (ch1), '+34' at 1:32 with 'helps far more' (ch3), '4' at 0:26 and '39' at 0:28 (ch4), and 'Yes.' at 1:32 (ch4). Early cases are small: the depth-anything 'rotated score' label is 2.7 s before its word (ch4 1:01), and the 29 is on screen from 0:00 in ch4 as the before state. There is a short hold at ch3 0:32–0:38 where only the text changes.",
+   "sound": "Pace is steady. Chapter rates are 141–151 wpm, most lines sit at 165–168, there are no slips, peaks are −1.3 to −1.8 dB, and the longest pause is 2.95 s (ch1). 'V-JEPA' is respelled 'V Jepa' for the voice. The score is held at 8 because several lines were time-stretched to 168 wpm before timing. That is fine if it is inaudible, and worth a listen check if it is not.",
+   "curiosity": "The hook is strong: 'one model loses about a third of its score' (ch1 0:00). The question is sharp (ch1 1:30), and the book leaves an open limit (ch4 1:09: walking through the room, where the views no longer match). The narration never mentions the code, but the closing card gives the repository. It is held to 8 because the 'yes' answer rests on one model's result, which the book does say."
   }
  ],
  "rounds": [
@@ -1713,6 +353,70 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 8.23,
+   "scores": {
+    "accuracy": 8.13,
+    "depth": 8.5,
+    "clarity": 8.17,
+    "story": 8.5,
+    "visual": 7.88,
+    "sync": 8.13,
+    "sound": 8.33,
+    "curiosity": 8.21
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 8.35,
+   "scores": {
+    "accuracy": 8.08,
+    "depth": 8.5,
+    "clarity": 8.38,
+    "story": 8.58,
+    "visual": 8.17,
+    "sync": 8.38,
+    "sound": 8.21,
+    "curiosity": 8.46
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 6,
+   "mean": 8.36,
+   "scores": {
+    "accuracy": 8.13,
+    "depth": 8.52,
+    "clarity": 8.48,
+    "story": 8.67,
+    "visual": 8.28,
+    "sync": 7.98,
+    "sound": 8.28,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 7,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

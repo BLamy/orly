@@ -1,5 +1,5 @@
-// The Shared Map, chapter 4: the scores stand as bars on the sphere's horizon, all from zero; the staircase gets the
-// stage alone on its own labeled axis; WeChat's own tasks; the limits; the recipe; and the close: one sphere where the
+// The Shared Map, chapter 4: the scores stand as bars on the sphere's horizon, all from zero; the staircase is a grey
+// 75.7 block on the same 0–80 scale with the four steps as thin bright slivers on top; WeChat's own tasks; the limits; the recipe; and the close: one sphere where the
 // sentence, the photo, the video and the article touch, with the wrong answers kept farther out.
 import { Timeline, ease, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
@@ -51,22 +51,24 @@ const barH = (v: number) => v * PX;
 const AXIS_X = 200;
 const TICKS = [0, 20, 40, 60, 80];
 
-// ── the staircase, alone on its own axis that starts at 75
-const ST_AXIS = 320;
-const stY = (v: number) => FLOOR - (v - 75) * 95;
-const ST_TICKS = [75, 76, 77, 78];
-const LEDGE_X = 345;
-const LEDGE_W = 80;
-const STEP_X0 = 425;
-const STEP_W = 155;
+// ── the staircase, on the same zero-based 0–80 scale as the 77.9 bar (marks at 0 and 80 only)
+const stY = (v: number) => FLOOR - barH(v);
+const ST_TICKS = [0, 80];
+const LEDGE_X = 300;
+const LEDGE_W = 120;
+const STEP_X0 = LEDGE_X + LEDGE_W;
+const STEP_W = 145;
 const stepX = (i: number) => STEP_X0 + i * STEP_W;
+const BLOCK_END = stepX(4);
 const ST_BASE = 75.7;
 const STEPS = [
-  { from: 75.7, to: 76.6, val: '+0.9', name: 'cleaner data' },
-  { from: 76.6, to: 76.7, val: '', name: 're-ranker: +0.1' },
-  { from: 76.7, to: 77.6, val: '+0.9', name: 'teacher: 9B' },
-  { from: 77.6, to: 77.9, val: '+0.3', name: 'sharper input' },
+  { from: 75.7, to: 76.6, name: 'curated data: +0.9' },
+  { from: 76.6, to: 76.7, name: 're-ranker: +0.1' },
+  { from: 76.7, to: 77.6, name: 'teacher: 9B, +0.9' },
+  { from: 77.6, to: 77.9, name: 'sharper input: +0.3' },
 ];
+const ST_ROW = [136, 98, 136, 98]; // the step names, above the block, in two rows so neighbours never touch
+const CODE = 'code: github.com/Tencent/WeMM-Embedding';
 
 // ── WeChat: the main pair on the shared axis, five group pairs beside it (WeMM above Qwen)
 const WC_W = 76;
@@ -125,7 +127,6 @@ function buildScene() {
   const bracket = tl.channel('bracket', 0);
   const lit = [0, 1, 2, 3].map((i) => tl.channel(`lit${i}`, 0));
   const nameC = [0, 1, 2, 3].map((i) => tl.channel(`name${i}`, 0));
-  const valC = [0, 1, 2, 3].map((i) => tl.channel(`val${i}`, 0));
   const some = tl.channel('some', 0);
   const stOut = tl.channel('stOut', 0);
   const big = tl.channel('big', 0);
@@ -139,6 +140,9 @@ function buildScene() {
   const brk = tl.channel('brk', 0);
   const groups = tl.channel('groups', 0);
   const glowAV = tl.channel('glowAV', 0);
+  const pairLbl = tl.channel('pairLbl', 0);
+  const groupNote = tl.channel('groupNote', 0);
+  const tagCorner = tl.channel('tagCorner', 0);
   const wcOut = tl.channel('wcOut', 0);
   const speaker = tl.channel('speaker', 0);
   const cross = tl.channel('cross', 0);
@@ -165,6 +169,7 @@ function buildScene() {
   const arrive = [1, 2, 3].map((i) => tl.channel(`arrive${i}`, 0));
   const far = tl.channel('far', 0);
   const flash = tl.channel('flash', 0);
+  const code = tl.channel('code', 0);
 
   tl.tween(spin, RATE * D, { at: 0, dur: D, ease: ease.linear });
 
@@ -189,27 +194,23 @@ function buildScene() {
   tl.tween(higher, 0, { at: voice.at(2), dur: 0.5, ease: ease.enter });
   tl.tween(stairs, 1, { at: voice.on(2, 'second-stage'), dur: 0.7, ease: ease.enter });
   tl.tween(climb, 4, { at: voice.on(2, 'one at a time'), dur: 1.6, ease: ease.linear });
-  tl.tween(bracket, 1, { at: voice.on(2, 'a little over'), dur: 0.7, ease: ease.draw });
+  tl.tween(bracket, 1, { at: voice.on(2, 'a little over two points'), dur: 0.7, ease: ease.draw });
 
   // 3 · cleaner data +0.9; the re-ranker +0.1, used on only some tasks
   tl.tween(climberOut, 1, { at: voice.at(3), dur: 0.6, ease: ease.enter });
   tl.tween(bracket, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
-  tl.tween(lit[0], 1, { at: voice.on(3, 'cleaner data'), dur: 0.5, ease: ease.enter });
-  tl.tween(nameC[0], 1, { at: voice.on(3, 'cleaner data'), dur: 0.5, ease: ease.enter });
-  tl.tween(valC[0], 1, { at: voice.on(3, 'nearly a point'), dur: 0.5, ease: ease.enter });
+  tl.tween(lit[0], 1, { at: voice.on(3, 'curated data'), dur: 0.5, ease: ease.enter });
+  tl.tween(nameC[0], 1, { at: voice.on(3, 'curated data'), dur: 0.5, ease: ease.enter });
   tl.tween(lit[1], 1, { at: voice.on(3, 'second model'), dur: 0.5, ease: ease.enter });
-  tl.tween(nameC[1], 1, { at: voice.on(3, 'a tenth'), dur: 0.5, ease: ease.enter });
+  tl.tween(nameC[1], 1, { at: voice.on(3, 'a tenth of a point'), dur: 0.5, ease: ease.enter });
   tl.tween(some, 1, { at: voice.on(3, 'only on some tasks'), dur: 0.6, ease: ease.enter });
 
   // 4 · teacher +0.9; sharper input +0.3; everything held to the end of the line
   tl.tween(some, 0, { at: voice.on(4, 'teacher') - 0.2, dur: 0.4, ease: ease.enter });
-  tl.tween(lit[2], 1, { at: voice.on(4, 'teacher'), dur: 0.5, ease: ease.enter });
-  tl.tween(nameC[2], 1, { at: voice.on(4, 'teacher'), dur: 0.5, ease: ease.enter });
-  tl.tween(valC[2], 1, { at: voice.on(4, 'nearly a point more'), dur: 0.5, ease: ease.enter });
-  
+  tl.tween(lit[2], 1, { at: voice.on(4, 'closeness scores'), dur: 0.5, ease: ease.enter });
+  tl.tween(nameC[2], 1, { at: voice.on(4, 'closeness scores'), dur: 0.5, ease: ease.enter });
   tl.tween(lit[3], 1, { at: voice.on(4, 'sharper images'), dur: 0.5, ease: ease.enter });
   tl.tween(nameC[3], 1, { at: voice.on(4, 'sharper images'), dur: 0.5, ease: ease.enter });
-  tl.tween(valC[3], 1, { at: voice.on(4, 'sharper images'), dur: 0.5, ease: ease.enter });
 
   // 5 · back to the zero-based axis: first on the public ranking, ahead of a closed entry
   tl.tween(stOut, 1, { at: voice.at(5), dur: 0.6, ease: ease.enter });
@@ -219,18 +220,21 @@ function buildScene() {
 
   // 6 · WeChat's own 26 tasks, filled from the start of the line
   tl.tween(bigOut, 1, { at: voice.at(6), dur: 0.5, ease: ease.enter });
+  tl.tween(axis, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
   tl.tween(green, 1, { at: voice.at(6), dur: 0.8, ease: ease.enter });
   tl.tween(shortFloor, 1, { at: voice.at(6), dur: 0.8, ease: ease.move });
-  tl.tween(wcTag, 1, { at: voice.on(6, '26'), dur: 0.5, ease: ease.enter });
-  tl.tween(wcW, 1, { at: voice.on(6, '26') + 0.2, dur: 0.9, ease: ease.move });
-  tl.tween(wcQ, 1, { at: voice.on(6, '26') + 0.6, dur: 0.9, ease: ease.move });
+  tl.tween(wcTag, 1, { at: voice.on(6, '26 WeChat tasks'), dur: 0.5, ease: ease.enter });
+  tl.tween(wcW, 1, { at: voice.on(6, '26 WeChat tasks') + 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(wcQ, 1, { at: voice.on(6, '26 WeChat tasks') + 0.3, dur: 0.9, ease: ease.move });
+  tl.tween(pairLbl, 1, { at: voice.on(6, '26 WeChat tasks') + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(brk, 1, { at: voice.on(6, 'about 11 points'), dur: 0.6, ease: ease.draw });
   tl.tween(groups, 1, { at: voice.on(6, 'every task group') - 0.1, dur: 1.2, ease: ease.linear });
+  tl.tween(groupNote, 1, { at: voice.on(6, 'every task group'), dur: 0.5, ease: ease.enter });
   tl.tween(glowAV, 1, { at: voice.on(6, 'articles and videos'), dur: 0.6, ease: ease.enter });
+  tl.tween(tagCorner, 1, { at: voice.on(6, 'articles and videos'), dur: 0.8, ease: ease.move });
 
   // 7 · the limits
   tl.tween(wcOut, 1, { at: voice.at(7), dur: 0.6, ease: ease.enter });
-  tl.tween(axis, 0, { at: voice.at(7), dur: 0.6, ease: ease.enter });
   tl.tween(floorO, 0, { at: voice.at(7), dur: 0.6, ease: ease.enter });
   tl.tween(g, { x: 720, y: 320, r: 180 }, { at: voice.on(7, 'limits'), dur: 1.4, ease: ease.move });
   tl.tween(speaker, 1, { at: voice.on(7, 'no audio'), dur: 0.4, ease: ease.enter });
@@ -255,7 +259,7 @@ function buildScene() {
   tl.tween(pull, 1, { at: voice.on(8, 'Pull'), dur: 1.0, ease: ease.move });
   tl.tween(ringIn, 1, { at: voice.on(8, 'Pull') + 0.2, dur: 0.7, ease: ease.linear });
   tl.tween(push, 1, { at: voice.on(8, 'push the rest'), dur: 1.1, ease: ease.move });
-  tl.tween(fence, 1, { at: voice.on(8, 'one task at a time'), dur: 0.9, ease: ease.draw });
+  tl.tween(fence, 1, { at: voice.on(8, 'each batch from one task'), dur: 0.9, ease: ease.draw });
   tl.tween(stack, 0, { at: voice.on(8, 'copy') - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(rec[2], 1, { at: voice.on(8, 'copy'), dur: 0.5, ease: ease.enter });
   tl.tween(teacher, 1, { at: voice.on(8, 'copy'), dur: 0.7, ease: ease.enter });
@@ -264,17 +268,20 @@ function buildScene() {
   // 9 · one sphere: the rabbit's photo, video and article touch the sentence; the wrong answers stay out
   tl.tween(recOut, 1, { at: voice.at(9), dur: 0.6, ease: ease.enter });
   tl.tween(away, 1, { at: voice.at(9), dur: 0.5, ease: ease.enter });
-  tl.tween(g, { x: 640, y: 320, r: 255 }, { at: voice.at(9), dur: 1.2, ease: ease.move });
+  tl.tween(g, { x: 640, y: 302, r: 250 }, { at: voice.at(9), dur: 1.2, ease: ease.move });
   tl.tween(far, 1, { at: voice.at(9), dur: 1.2, ease: ease.move });
   tl.tween(fin, 1, { at: voice.on(9, 'rabbit search'), dur: 0.5, ease: ease.enter });
   ['photo', 'video', 'article'].forEach((w, i) => tl.tween(arrive[i], 1, { at: voice.on(9, w) - 0.05, dur: 0.7, ease: ease.move }));
-  tl.tween(flash, 1, { at: voice.on(9, "what doesn't") - 0.1, dur: 0.8, ease: ease.linear });
+  tl.tween(flash, 1, { at: voice.on(9, 'pushed away') - 0.1, dur: 0.8, ease: ease.linear });
+  // the code line types itself out and is complete on the last word
+  const codeEnd = voice.after(9, 'away');
+  tl.tween(code, 1, { at: codeEnd - 1.6, dur: 1.6, ease: ease.linear });
 
   return {
     tl, spin, g, floorO, testLbl, icons, axis, higher, small, foot, qwen, barsOut, stairs, climb, climberOut, bracket, lit,
-    nameC, valC, some, stOut, big, closed, bigOut, green, shortFloor, wcTag, wcW, wcQ, brk, groups, glowAV, wcOut, speaker,
+    nameC, some, stOut, big, closed, bigOut, green, shortFloor, wcTag, wcW, wcQ, brk, groups, glowAV, pairLbl, groupNote, tagCorner, wcOut, speaker,
     cross, zero, audioOut, lim, noTeacher, merge, mergeLbl, limOut, rec, stack, stackDim, items, pull, ringIn, push, fence,
-    teacher, threads, recOut, away, fin, arrive, far, flash,
+    teacher, threads, recOut, away, fin, arrive, far, flash, code,
   };
 }
 const scene = buildScene();
@@ -373,8 +380,8 @@ export function Render({ s }: { s: SceneState }) {
       {s.get(S.higher) > 0.001 && (
         <g opacity={s.get(S.higher)}>
           <path d={`M${AXIS_X - 11},${142} L${AXIS_X},${120} L${AXIS_X + 11},${142} Z`} fill={TXT} />
-          <Label x={AXIS_X + 20} y={128} anchor="start" size={24}>
-            higher is better
+          <Label x={AXIS_X - 14} y={58} anchor="start" size={22}>
+            higher is better · points = units of the score
           </Label>
         </g>
       )}
@@ -422,32 +429,33 @@ export function Render({ s }: { s: SceneState }) {
                 77.8
               </Label>
               <Label x={765} y={FLOOR + 70} size={26} color={OTHER} o={foot}>
-                Qwen 8B, four times the size
+                Qwen3-VL-Embedding 8B
+              </Label>
+              <Label x={765} y={FLOOR + 100} size={22} color={OTHER} weight={500} o={foot}>
+                four times the size
               </Label>
             </g>
           )}
         </g>
       )}
 
-      {/* 2–4 · the staircase alone, on an axis that starts at 75 */}
+      {/* 2–4 · the staircase on the same 0–80 scale: a grey 75.7 block, each step a bright sliver on top */}
       {stairs > 0.001 && (
         <g opacity={stairs}>
-          <line x1={ST_AXIS} y1={FLOOR} x2={ST_AXIS} y2={stY(78) - 14} stroke={TXT} strokeWidth={2} opacity={0.55} />
+          <line x1={AXIS_X} y1={FLOOR} x2={AXIS_X} y2={stY(80) - 14} stroke={TXT} strokeWidth={2} opacity={0.55} />
           {ST_TICKS.map((t) => (
             <g key={t}>
-              <line x1={ST_AXIS - 8} y1={stY(t)} x2={ST_AXIS} y2={stY(t)} stroke={TXT} strokeWidth={2} opacity={0.55} />
-              <Label x={ST_AXIS - 14} y={stY(t)} anchor="end" size={22} color={MUTE} weight={500}>
+              <line x1={AXIS_X - 8} y1={stY(t)} x2={AXIS_X} y2={stY(t)} stroke={TXT} strokeWidth={2} opacity={0.55} />
+              <Label x={AXIS_X - 14} y={stY(t)} anchor="end" size={20} color={MUTE} weight={500}>
                 {t}
               </Label>
             </g>
           ))}
-          {/* a break mark: the axis does not start at zero */}
-          <path d={`M${ST_AXIS - 9},${FLOOR - 22} L${ST_AXIS + 9},${FLOOR - 30} M${ST_AXIS - 9},${FLOOR - 14} L${ST_AXIS + 9},${FLOOR - 22}`} stroke={TXT} strokeWidth={2} opacity={0.7} />
-          <Example x={ST_AXIS} y={FLOOR + 40} text="axis starts at 75" />
 
-          {/* the starting ledge */}
-          <rect x={LEDGE_X} y={stY(ST_BASE)} width={LEDGE_W} height={FLOOR - stY(ST_BASE)} fill={TEAL} opacity={0.55} />
-          <Label x={LEDGE_X + LEDGE_W / 2} y={stY(ST_BASE) - 28} size={34} weight={800}>
+          {/* the starting score, drawn from zero */}
+          <rect x={LEDGE_X} y={stY(ST_BASE)} width={BLOCK_END - LEDGE_X} height={barH(ST_BASE)} rx={3} fill={GREY} opacity={0.32} />
+          <rect x={LEDGE_X} y={stY(ST_BASE)} width={BLOCK_END - LEDGE_X} height={2} fill="#c9d1d4" opacity={0.5} />
+          <Label x={LEDGE_X + LEDGE_W / 2} y={FLOOR - barH(ST_BASE) / 2} size={44} weight={800}>
             75.7
           </Label>
           {STEPS.map((st, i) => {
@@ -457,24 +465,24 @@ export function Render({ s }: { s: SceneState }) {
             const h = (prev - top) * fill;
             const l = s.get(S.lit[i]);
             const x = stepX(i);
+            const n = s.get(S.nameC[i]);
+            const cx = x + STEP_W / 2;
             return (
               <g key={i}>
-                <rect x={x} y={prev} width={STEP_W} height={FLOOR - prev} fill={TEAL} opacity={0.55 * clamp(fill * 4)} />
-                <rect x={x} y={prev - h} width={STEP_W} height={h} fill={TEAL} opacity={0.6 + 0.4 * l} />
-                {l > 0.01 && <rect x={x} y={top - 3} width={STEP_W} height={6} rx={3} fill="#e9fffb" opacity={l} />}
-                <rect x={x} y={top} width={STEP_W} height={FLOOR - top} fill="none" stroke="#bff3ec" strokeOpacity={0.35 * (1 - fill)} strokeDasharray="4 5" />
-                {st.val && (
-                  <Label x={x + STEP_W / 2} y={top - (i === 3 ? 22 : 28)} size={i === 3 ? 32 : 38} weight={800} color="#e9fffb" o={s.get(S.valC[i])}>
-                    {st.val}
-                  </Label>
+                {/* the earlier steps under this one, dim */}
+                {prev < stY(ST_BASE) && <rect x={x} y={prev} width={STEP_W} height={stY(ST_BASE) - prev} fill={TEAL} opacity={0.45 * clamp(fill * 4)} />}
+                {l > 0.01 && <rect x={x - 2} y={prev - h - 6} width={STEP_W + 4} height={h + 12} rx={4} fill="#e9fffb" opacity={0.16 * l} />}
+                {h > 0.01 && <rect x={x} y={prev - h} width={STEP_W} height={Math.max(h, 0.6)} fill={l > 0.01 ? '#e9fffb' : TEAL} opacity={0.75 + 0.25 * l} />}
+                {n > 0.01 && (
+                  <line x1={cx} y1={ST_ROW[i] + 15} x2={cx} y2={top - 7} stroke="#cfe9e5" strokeWidth={1.5} opacity={0.6 * n} />
                 )}
-                <Label x={x + STEP_W / 2} y={FLOOR + (i % 2 === 0 ? 30 : 62)} size={22} weight={600} color={mix('#9fc9c3', '#f2fffd', l)} o={s.get(S.nameC[i])}>
+                <Label x={cx} y={ST_ROW[i]} size={24} weight={700} color={mix('#9fc9c3', '#f2fffd', l)} o={n}>
                   {st.name}
                 </Label>
               </g>
             );
           })}
-          <Label x={stepX(3) + STEP_W / 2} y={stY(77.9) - 76} size={48} weight={800} o={clamp(climb - 3)}>
+          <Label x={stepX(3) + STEP_W / 2} y={FLOOR - barH(ST_BASE) / 2} size={44} weight={800} o={clamp(climb - 3)}>
             77.9
           </Label>
           {/* the small model climbing */}
@@ -482,7 +490,7 @@ export function Render({ s }: { s: SceneState }) {
             const i = Math.min(3, Math.floor(climb));
             const f = climb - Math.floor(climb);
             const lvl = climb <= 0 ? ST_BASE : climb >= 4 ? 77.9 : lerp(STEPS[i].from, STEPS[i].to, clamp(f * 2));
-            const x = climb >= 4 ? stepX(3) + STEP_W * 0.84 : climb <= 0 ? LEDGE_X + LEDGE_W / 2 : stepX(i) + STEP_W * (0.15 + 0.6 * f);
+            const x = climb >= 4 ? stepX(3) + STEP_W * 0.5 : climb <= 0 ? LEDGE_X + LEDGE_W / 2 : stepX(i) + STEP_W * (0.15 + 0.6 * f);
             const hop = climb > 0 && climb < 4 ? Math.sin(f * Math.PI) * 18 : 0;
             return (
               <g opacity={1 - s.get(S.climberOut)}>
@@ -491,37 +499,27 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })()}
-          {/* a little over two points */}
+          {/* a little over two points: a bracket over the slivers, a thin slice of the whole height */}
           {s.get(S.bracket) > 0.001 && (
             <g>
               <path
-                d={`M1062,${stY(ST_BASE)} L1077,${stY(ST_BASE)} L1077,${stY(77.9)} L1062,${stY(77.9)}`}
+                d={`M${BLOCK_END + 6},${stY(ST_BASE)} L${BLOCK_END + 18},${stY(ST_BASE)} L${BLOCK_END + 18},${stY(77.9)} L${BLOCK_END + 6},${stY(77.9)}`}
                 fill="none"
                 stroke={TXT}
                 strokeWidth={3}
                 pathLength={1}
                 strokeDasharray={`${s.get(S.bracket)} 1`}
               />
-              <Label x={1090} y={(stY(ST_BASE) + stY(77.9)) / 2} anchor="start" size={36} weight={800} o={s.get(S.bracket)}>
-                +2.2
+              <line x1={BLOCK_END + 18} y1={stY(77.9) - 4} x2={BLOCK_END + 18} y2={stY(77.9) - 46} stroke={TXT} strokeWidth={1.5} opacity={0.6 * s.get(S.bracket)} />
+              <Label x={BLOCK_END + 30} y={stY(77.9) - 62} anchor="end" size={28} weight={800} o={s.get(S.bracket)}>
+                75.7 → 77.9: +2.2, same 0–80 scale
               </Label>
             </g>
           )}
-          {/* the re-ranker was used on only some tasks, in training */}
-          {s.get(S.some) > 0.001 && (
-            <g opacity={s.get(S.some)}>
-              <Label x={640} y={104} size={22} weight={600} color="#cfe9e5">
-                used on only some tasks, in training
-              </Label>
-              {Array.from({ length: 8 }, (_, k) => {
-                const on = k === 1 || k === 4 || k === 6;
-                return (
-                  <rect key={k} x={640 - 92 + k * 23} y={128} width={18} height={18} rx={3} fill={on ? TEAL : 'none'} stroke={TEAL} strokeOpacity={on ? 1 : 0.45} strokeWidth={1.5} />
-                );
-              })}
-              <line x1={stepX(1) + STEP_W / 2} y1={154} x2={stepX(1) + STEP_W / 2} y2={stY(76.7) - 10} stroke="#cfe9e5" strokeWidth={1.5} strokeDasharray="3 5" opacity={0.7} />
-            </g>
-          )}
+          {/* the re-ranker was used on only some tasks */}
+          <Label x={stepX(1) + STEP_W / 2} y={62} size={22} weight={600} color="#cfe9e5" o={s.get(S.some)}>
+            used on only some tasks
+          </Label>
         </g>
       )}
 
@@ -555,7 +553,7 @@ export function Render({ s }: { s: SceneState }) {
         );
       })()}
 
-      {/* 6 · WeChat's own 26 tasks */}
+      {/* 6 · WeChat's own 26 tasks: one pair of bars from zero, then five unnamed group pairs */}
       {(() => {
         const o = 1 - s.get(S.wcOut);
         if (o <= 0.001 || s.get(S.green) <= 0.001) return null;
@@ -564,27 +562,21 @@ export function Render({ s }: { s: SceneState }) {
         const br = s.get(S.brk);
         const gp = s.get(S.groups);
         const glow = s.get(S.glowAV);
+        const tc = s.get(S.tagCorner);
         const yW = FLOOR - barH(72.0);
         const yQ = FLOOR - barH(60.9);
         return (
           <g opacity={o}>
-            <Label x={330} y={80} size={30} weight={700} color="#c9f5da" o={s.get(S.wcTag)}>
+            <Label x={lerp(178, 60, tc)} y={lerp(76, 56, tc)} anchor="start" size={lerp(30, 22, tc)} weight={700} color="#c9f5da" o={s.get(S.wcTag)}>
               WeChat's own 26 tasks
             </Label>
+            <Label x={340} y={124} size={26} weight={700} o={s.get(S.pairLbl)}>
+              <tspan fill={TEAL}>WeMM 2B 72.0</tspan>
+              <tspan fill={MUTE}>{' vs '}</tspan>
+              <tspan fill="#d5dfea">Qwen 2B 60.9</tspan>
+            </Label>
             <Bar x={WC_X[0]} w={WC_W} v={72.0} u={a} color={TEAL} />
-            <Label x={WC_X[0]} y={yW - 30} size={40} weight={800} o={clamp(a * 2 - 1)}>
-              72.0
-            </Label>
-            <Label x={WC_X[0]} y={FLOOR + 32} size={24} color={TEAL} o={a}>
-              WeMM 2B
-            </Label>
             <Bar x={WC_X[1]} w={WC_W} v={60.9} u={b} color={OTHER} />
-            <Label x={WC_X[1]} y={yQ - 30} size={40} weight={800} color="#e3ebf4" o={clamp(b * 2 - 1)}>
-              60.9
-            </Label>
-            <Label x={WC_X[1]} y={FLOOR + 64} size={24} color={OTHER} o={b}>
-              Qwen 2B
-            </Label>
             {br > 0.001 && (
               <g>
                 <path d={`M448,${yW} L462,${yW} L462,${yQ} L448,${yQ}`} fill="none" stroke={TXT} strokeWidth={3} pathLength={1} strokeDasharray={`${br} 1`} />
@@ -593,27 +585,36 @@ export function Render({ s }: { s: SceneState }) {
                 </Label>
               </g>
             )}
-            {/* every task group, WeMM above Qwen */}
+            {/* every task group, WeMM above Qwen; the first three are named, articles and videos glow at the end */}
             {gp > 0.001 && (
               <g>
-                <line x1={GX} y1={GY0 - 14} x2={GX} y2={GY0 + 4 * GROW + 40} stroke={TXT} strokeWidth={1.5} opacity={0.4 * clamp(gp * 3)} />
+                <Label x={GX} y={GY0 - 34} anchor="start" size={26} weight={700} color="#c9f5da" o={s.get(S.groupNote)}>
+                  ahead in all 5 groups
+                </Label>
+                <line x1={GX} y1={GY0 - 12} x2={GX} y2={GY0 + 4 * GROW + 34} stroke={TXT} strokeWidth={1.5} opacity={0.4 * clamp(gp * 3)} />
                 {GROUPS.map((gr, k) => {
                   const u = stag(gp, k, GROUPS.length, 0.45);
                   const y = GY0 + k * GROW;
                   const hl = k >= 3 ? glow : 0;
                   return (
                     <g key={k} opacity={clamp(u * 3)}>
-                      {hl > 0.01 && <rect x={GX - 14} y={y - 18} width={540} height={GROW - 4} rx={10} fill={k === 3 ? GOLD : PINK} opacity={0.12 * hl} />}
-                      <Label x={GX} y={y} anchor="start" size={20} weight={600} color={mix('#b9d2ce', '#ffffff', hl)}>
-                        {gr.name}
-                      </Label>
-                      <rect x={GX} y={y + 11} width={gr.w * GPX * u} height={12} rx={3} fill={TEAL} opacity={0.9} />
-                      <rect x={GX} y={y + 25} width={gr.q * GPX * u} height={12} rx={3} fill={OTHER} opacity={0.85} />
+                      {hl > 0.01 && <rect x={GX - 14} y={y - 8} width={540} height={GROW - 10} rx={10} fill={k === 3 ? GOLD : PINK} opacity={0.12 * hl} />}
+                      <rect x={GX} y={y + 2} width={gr.w * GPX * u} height={13} rx={3} fill={TEAL} opacity={0.9} />
+                      <rect x={GX} y={y + 18} width={gr.q * GPX * u} height={13} rx={3} fill={OTHER} opacity={0.85} />
+                      {k < 3 &&
+                        (gr.name === 'cross-domain matching' ? ['cross-domain', 'matching'] : [gr.name]).map((t, j, all) => (
+                          <Label key={t} x={GX + gr.w * GPX + 16} y={y + 24 + (j - (all.length - 1) / 2) * 22 - (all.length - 1) * 6} anchor="start" size={22} weight={600} color="#d4dfe1" o={clamp(u * 3 - 2)}>
+                            {t}
+                          </Label>
+                        ))}
                     </g>
                   );
                 })}
-                <ArticleCard id={`${ID}-art`} x={GX + 86.4 * GPX + 44} y={GY0 + 3 * GROW + 18} s={0.2} o={glow} />
-                <VideoStrip id={`${ID}-vid`} x={GX + 68.8 * GPX + 48} y={GY0 + 4 * GROW + 18} s={0.2} o={glow} />
+                <ArticleCard id={`${ID}-art`} x={GX + 86.4 * GPX + 44} y={GY0 + 3 * GROW + 16} s={0.2} o={glow} />
+                <VideoStrip id={`${ID}-vid`} x={GX + 68.8 * GPX + 48} y={GY0 + 4 * GROW + 16} s={0.2} o={glow} />
+                <Label x={GX} y={GY0 + 4 * GROW + 70} anchor="start" size={24} weight={700} o={glow}>
+                  articles 86.4 vs 75.5 · videos 68.8 vs 64.9
+                </Label>
               </g>
             )}
           </g>
@@ -634,7 +635,7 @@ export function Render({ s }: { s: SceneState }) {
               0
             </Label>
             <Label x={250} y={452} size={24} color="#d4dfe1">
-              scored 0 on 11 audio tasks
+              counted as 0 on 11 audio tasks
             </Label>
           </g>
         </g>
@@ -751,6 +752,13 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the points are an example */}
       <Example x={v.cx + v.r * 0.62} y={v.cy + v.r * 0.9} anchor="start" o={clamp(s.get(S.items[0]) * 3)} />
+
+      {/* the code, typed out by the last word */}
+      {s.get(S.code) > 0.001 && (
+        <Label x={640 - CODE.length * 6.6} y={590} anchor="start" size={22} mono weight={500} color="#c7d3d6">
+          {CODE.slice(0, Math.round(s.get(S.code) * CODE.length))}
+        </Label>
+      )}
 
       {/* what the recipe is, each on its phrase */}
       {(['start from a language model', 'pull matches, push the rest away', "copy a bigger model's scores"] as const).map((t, i) => (

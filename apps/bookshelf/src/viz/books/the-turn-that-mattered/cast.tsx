@@ -439,9 +439,9 @@ export function Bracket({ x, y0, y1, o = 1, side = 1, color = ACCENT }: { x: num
 
 // ───────────────────────── the example attempt ─────────────────────────
 // Twelve turns, made up for the picture, with the same names in every chapter: bead 3 "take tomato", bead 4
-// "bathroom", bead 8 "cool tomato", bead 11 "on counter". Evidence per turn is invented; the belief follows the paper's
-// rule with its gamma of 0.95: running evidence c_k = 0.95 c_(k-1) + e_k, belief = sigmoid(logit(start) + c_k).
-// Turn 3 carries a small plus of new evidence that the fading of older evidence outweighs, so the belief dips.
+// "bathroom", bead 8 "cool tomato", bead 11 "on counter". Evidence per turn is invented (the showrunner's table); the
+// belief follows the paper's rule with its gamma of 0.95: running evidence c_k = 0.95 c_(k-1) + e_k,
+// belief = sigmoid(logit(start) + c_k). Turn 4 adds nothing new, so only the fading of older evidence moves it: a dip.
 export const TAKE = 2;
 export const BATH = 3;
 export const COOL = 7;
@@ -452,7 +452,18 @@ export const TURNS = 12;
 export const GAMMA = 0.95;
 /** the starting belief: how often chapter one's example group won, 4 of 8 */
 export const B_START = 0.5;
-export const EVIDENCE = [1.5, -0.45, 0.03, 0.06, -0.45, -0.45, -0.45, 3.0, 0.1, -0.05, 0.3, 0.05];
+export const EVIDENCE = [0.1, 0.1, 0.6, 0.0, -0.5, -0.6, -0.5, 2.4, 0.3, 0.1, 0.5, 0.1];
+/** the table, as printed: evidence, running total, belief (%), credit (points), push in a winning attempt (%) */
+export const EVID_TXT = ['+0.1', '+0.1', '+0.6', '0.0', '−0.5', '−0.6', '−0.5', '+2.4', '+0.3', '+0.1', '+0.5', '+0.1'];
+export const BELIEF_PCT = [50, 52.5, 54.9, 68.7, 67.8, 55.2, 40.1, 29.3, 82.7, 85.6, 85.8, 90.1, 90.0];
+export const CREDIT_PTS = EVIDENCE.map((_, k) => Math.round((BELIEF_PCT[k + 1] - BELIEF_PCT[k]) * 10) / 10);
+export const PUSH_WIN = [100, 99, 106, 98, 91, 90, 92, 110, 100, 98, 101, 98];
+/** a losing attempt, another example: each turn's push down as a percent of its attempt's own push down */
+export const PUSH_LOSE = [97, 99, 90, 97, 101, 104, 100, 110, 99, 97, 96, 95];
+/** a bead's diameter in px when sized by its credit: 6.6 × √points, at least 4 */
+export const beadDiam = (k: number) => Math.max(4, 6.6 * Math.sqrt(Math.abs(CREDIT_PTS[k])));
+/** "+53.4" / "−0.9" */
+export const fmtPts = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
 /** running evidence after each turn */
 export const CARRY: number[] = (() => {
   const out: number[] = [];

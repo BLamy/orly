@@ -86,7 +86,7 @@ const CR9: Rect = { x: 720, y: 175, w: 400, h: 250 };
 // line 10: the photograph, the crop, and three copies of the view, one per trained model, on one shared base
 const P10: Rect = { x: 230, y: 152, w: 384, h: 240 };
 const CR10: Rect = { x: 720, y: 172, w: 320, h: 200 };
-const COPY_CX = [300, 640, 980]; // across the stage, so each name's line has room under it
+const COPY_CX = [262, 640, 1018]; // across the stage, so each name's body-size line has room under it
 const COPY = (i: number): Rect => ({ x: COPY_CX[i] - 64, y: 410, w: 128, h: 80 });
 const SLAB: Rect = { x: 180, y: 496, w: 920, h: 24 };
 const NAMES = ['Thyme', 'DeepEyes', 'Chain-of-Focus'];
@@ -573,7 +573,7 @@ export function Render({ s }: { s: SceneState }) {
       </Group>
       <Label x={fovS[0] + 56} y={fovS[1] - 40} text="sharp spot" size={30} anchor="start" opacity={g<number>(scene.fovLbl)} />
       <Label x={vboxS[0]} y={vboxS[1] + 56} text="grounding" size={36} color={BOX} opacity={g<number>(scene.ground)} />
-      <Label x={CROP_R.x + CROP_R.w / 2} y={276} text="same size as the view" size={24} color={MUTED} opacity={g<number>(scene.sizeLbl)} />
+      <Label x={CROP_R.x + CROP_R.w / 2} y={276} text="same size as the view" size={24} color="#c7d3df" opacity={g<number>(scene.sizeLbl)} />
       <Label x={CROP_R.x} y={CROP_R.y - 12} text="crop" size={28} anchor="start" opacity={g<number>(scene.cropLbl)} />
       <Label x={LOOP_C.x} y={262} text={typed('thinking with images', g<number>(scene.twi))} size={36} opacity={fade7} />
       <Label
@@ -591,8 +591,9 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={SLAB.x + SLAB.w / 2} y={SLAB.y + 18} text="one base model: Qwen2.5-VL-7B" size={18} weight={500} color="#c7d3df" opacity={g<number>(scene.base)} />
       {NAMES.map((n, i) => (
         <g key={n}>
-          <Label x={COPY_CX[i]} y={SLAB.y + SLAB.h + 32} text={n} size={26} opacity={names[i]} />
-          <Label x={COPY_CX[i]} y={SLAB.y + SLAB.h + 57} text={WHAT[i]} size={18} weight={500} color={MUTED} opacity={names[i]} />
+          <Label x={COPY_CX[i]} y={SLAB.y + SLAB.h + 32} text={n} size={28} opacity={names[i]} />
+          {/* not spoken, so it stays, in body-size type, to the chapter's last frame */}
+          <Label x={COPY_CX[i]} y={SLAB.y + SLAB.h + 64} text={WHAT[i]} size={23} weight={500} color="#c7d3df" opacity={names[i]} />
         </g>
       ))}
     </>

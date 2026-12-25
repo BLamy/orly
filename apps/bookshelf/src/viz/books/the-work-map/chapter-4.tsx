@@ -44,7 +44,7 @@ import {
   tagAt,
   webLabel,
 } from './cast';
-import type { Job, P } from './cast';
+import type { Curve, Job, P } from './cast';
 import recording from './chapter-4.voice.json';
 
 const voice = voiceTrack(recording);
@@ -61,6 +61,31 @@ const CORR: P = [966, 484];
 const INBOX: P = [1196, 444];
 /** the check's thread from the checker to the logs knot */
 const CHECK_CV = curve(CHECK_AT, ON_WEB.logs, -40);
+/** the checkpoint flag stands on the repair-to-test thread, halfway along */
+const FLAG_AT: P = at(curve(ON_WEB.repair, ON_WEB.test, 10), 0.5);
+const FLAG_H = 54;
+/** "a marked point to return to": from the sent email back up to the foot of the flag */
+const RET_CV: Curve = { a: [EMAIL[0] - 8, EMAIL[1] - 26], c: [EMAIL[0] + 34, FLAG_AT[1] + 40], b: [FLAG_AT[0] + 12, FLAG_AT[1] + 12], len: 1 };
+/** the part of a thread from its start to u, as a polyline (so a dashed line can grow) */
+function partial(cv: Curve, u: number): string {
+  const n = 24;
+  const pts: string[] = [];
+  for (let k = 0; k <= n; k++) {
+    const p = at(cv, (u * k) / n);
+    pts.push(`${p[0].toFixed(1)},${p[1].toFixed(1)}`);
+  }
+  return 'M' + pts.join('L');
+}
+/** the last line: where the evidence is held to each marker (reproduce, code, logs), the rings, the logs tick */
+const END_STOP: P[] = [
+  [474, 258],
+  [466, 476],
+  [482, 136],
+];
+const RING_R = KNOT_R + 14;
+const MARK_A = (-40 * Math.PI) / 180;
+const TICK_AT: P = [ON_WEB.logs[0] + 62, ON_WEB.logs[1] - 46];
+const EVID = '#eafcff';
 /** the order the evidence visits the suspects at the end */
 const RECAP_PATH: P[] = [SHARD_AT.repro, SHARD_AT.code, SHARD_AT.logs];
 
@@ -77,7 +102,6 @@ function buildScene() {
   const checkRun = c('checkRun');
   const checkOut = c('checkOut');
   const tmo = c('tmo');
-  const recLbl = c('recLbl');
   const strike = c('strike');
   const oBack = c('oBack');
   const oDimEnd = c('oDimEnd');
@@ -103,6 +127,7 @@ function buildScene() {
   const tug = c('tug');
   const emailLbl = c('emailLbl');
   const flag = c('flag');
+  const ret = c('ret');
   const corr = c('corr');
   const corrSend = c('corrSend');
   const compLbl = c('compLbl');
@@ -136,14 +161,17 @@ function buildScene() {
   const othersEnd = c('othersEnd');
   const part1 = c('part1');
   const part2 = c('part2');
+  const neutral = c('neutral');
+  const stillLbl = c('stillLbl');
+  const tickEnd = c('tickEnd');
+  const fitEnd = c('fitEnd');
+  const overhead = c('overhead');
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(clothes, 0, { at: 0.1, dur: 0.8, ease: ease.enter });
 
   // 0 — the check's thread runs from the checker to the logs knot and lands; the suspect ring fills and the knot turns
   //     red; the made-up "timeout?" from chapter 1 is back beside it
-  tl.tween(recLbl, 1, { at: 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(recLbl, 0, { at: voice.on(0, 'That'), dur: 0.5, ease: ease.enter });
   tl.tween(checkRun, 1, { at: voice.on(0, 'check'), dur: 0.9, ease: ease.move });
   tl.tween(ringFill, 1, { at: voice.on(0, 'logs'), dur: 0.6, ease: ease.move });
   tl.tween(bad, 1, { at: voice.on(0, 'misread') - 0.05, dur: 0.6, ease: ease.enter });
@@ -185,6 +213,7 @@ function buildScene() {
   tl.tween(emailLbl, 1, { at: voice.on(4, 'email'), dur: 0.5, ease: ease.enter });
   tl.tween(inbox, 1, { at: voice.on(4, 'sent'), dur: 0.5, ease: ease.enter });
   tl.tween(flag, 1, { at: voice.on(4, 'checkpoint'), dur: 0.6, ease: ease.pop });
+  tl.tween(ret, 1, { at: voice.on(4, 'return to') - 0.05, dur: 0.8, ease: ease.draw });
   tl.tween(corr, 1, { at: voice.on(4, 'correction'), dur: 0.5, ease: ease.pop });
   tl.tween(compLbl, 1, { at: voice.on(4, 'correction'), dur: 0.5, ease: ease.enter });
   tl.tween(corrSend, 1, { at: voice.on(4, 'correction') + 0.3, dur: 1.0, ease: ease.move });
@@ -201,10 +230,13 @@ function buildScene() {
   tl.tween(slots, 1, { at: voice.on(5, 'future tests'), dur: 0.8, ease: ease.enter });
   tl.tween(part1, 1, { at: voice.on(5, 'alone'), dur: 0.5, ease: ease.pop });
   tl.tween(part2, 1, { at: voice.on(5, 'organization adds'), dur: 0.9, ease: ease.move });
+  // the cost beside the gain: the paper lists runtime overhead among what future tests should assess (no figure)
+  tl.tween(overhead, 1, { at: voice.on(5, "what the system's organization adds"), dur: 0.5, ease: ease.enter });
+  // the heading said its piece; it makes room for the cost so the stage stays calm
+  tl.tween(survey, 0, { at: voice.on(5, "what the system's organization adds"), dur: 0.5, ease: ease.enter });
 
   // 6 — or a stronger model, or more computing, not the graph
   tl.tween(slots, 0, { at: voice.on(6, 'little'), dur: 0.6, ease: ease.enter });
-  tl.tween(survey, 0, { at: voice.at(6) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(model, 1, { at: voice.on(6, 'stronger model'), dur: 0.6, ease: ease.pop });
   tl.tween(compute, 1, { at: voice.on(6, 'more computing'), dur: 0.6, ease: ease.pop });
   tl.tween(graphQ, 1, { at: voice.on(6, 'graph'), dur: 0.4, ease: ease.enter });
@@ -231,29 +263,34 @@ function buildScene() {
 
   // 8 — the map won't name it: the logs marker empties; it narrows where to look (the other jobs drop out again);
   //     then the evidence says which: a shard touches the logs marker and only that one fills. Held, no fade.
+  // the gold rings of the recap give way to one neutral ring and a hollow marker on each of the three: no suspect
+  // is named yet. The failed test stays red the whole line.
   tl.tween(wordsOut, 1, { at: voice.at(8), dur: 0.6, ease: ease.enter });
   tl.tween(shard2On, 0, { at: voice.at(8), dur: 0.5, ease: ease.enter });
-  tl.tween(logsFill, 0, { at: voice.on(8, "won't"), dur: 0.7, ease: ease.move });
-  // the failed test stays red until the search narrows, then greys with repair, the checker and the other jobs
+  tl.tween(neutral, 1, { at: voice.at(8), dur: 0.7, ease: ease.move });
+  tl.tween(stillLbl, 1, { at: voice.at(8) + 0.2, dur: 0.5, ease: ease.enter });
   const nar = voice.on(8, 'narrows where to look');
-  tl.tween(testRed, 0, { at: nar, dur: 1.0, ease: ease.move });
   tl.tween(oDimEnd, 1, { at: nar, dur: 0.8, ease: ease.move });
   tl.tween(narrowEnd, 1, { at: nar, dur: 1.0, ease: ease.move });
   tl.tween(narrowLbl, 1, { at: nar, dur: 0.6, ease: ease.enter });
-  tl.tween(shard3On, 1, { at: voice.on(8, 'evidence has to say') - 0.1, dur: 0.3, ease: ease.enter });
-  tl.tween(shard3, 1, { at: voice.on(8, 'evidence has to say'), dur: 0.6, ease: ease.move });
-  // on "which one it was" only the logs ring goes solid; the other two rings and the label leave together
+  // the evidence visits each marker in turn: reproduce, code, then logs, which alone gets a tick
+  const ev = voice.on(8, 'evidence has to say');
+  tl.tween(shard3On, 1, { at: ev - 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(shard3, 1, { at: ev + 0.3, dur: 0.4, ease: ease.move });
+  tl.tween(shard3, 2, { at: ev + 0.8, dur: 0.45, ease: ease.move });
+  tl.tween(tickEnd, 1, { at: ev + 1.3, dur: 0.35, ease: ease.draw });
+  tl.tween(fitEnd, 1, { at: ev + 1.35, dur: 0.4, ease: ease.enter });
+  // only then, on "which one it was", logs gets the gold ring and a solid marker, and the other two rings go
   const which = voice.on(8, 'which one it was');
   tl.tween(endFill, 1, { at: which, dur: 0.5, ease: ease.move });
   tl.tween(othersEnd, 1, { at: which, dur: 0.5, ease: ease.enter });
-  tl.tween(narrowLbl, 0, { at: which, dur: 0.5, ease: ease.enter });
 
   return {
-    tl, cam, life, clothes, narrowRT, narrowC, checkRun, checkOut, tmo, recLbl, strike, oBack, oDimEnd, inbox, undo,
+    tl, cam, life, clothes, narrowRT, narrowC, checkRun, checkOut, tmo, strike, oBack, oDimEnd, inbox, undo,
     shard3On, shard3, endFill, ringFill, bad, othersOut, illus, wave, depLbl, dissolve, regrow,
-    redoR, redoT, redoLbl, keep, pulseR, pulseC, asWas, email, send, tug, emailLbl, flag, corr, corrSend, compLbl,
+    redoR, redoT, redoLbl, keep, pulseR, pulseC, asWas, email, send, tug, emailLbl, flag, ret, corr, corrSend, compLbl,
     emailOut, soften, checkLbl, survey, slots, model, compute, graphQ, recap, testRed, w1, w2, w3, w4, wordsOut,
-    tagsPulse, traceA, traceB, rings2, shard2On, shard2, logsFill, narrowEnd, narrowLbl, othersEnd, part1, part2,
+    tagsPulse, traceA, traceB, rings2, shard2On, shard2, logsFill, narrowEnd, narrowLbl, othersEnd, part1, part2, overhead, neutral, stillLbl, tickEnd, fitEnd,
   };
 }
 const scene = buildScene();
@@ -269,6 +306,11 @@ const BOX_X = [920, 1150];
 const BOX_Y = 300;
 const BOX_W = 200;
 const BOX_H = 170;
+/** the part alone: a large knot on the left of the box and a short run of its own steps */
+const ALONE_R = 16;
+const ALONE_X = BOX_X[0] - 58;
+const ALONE_STEPS = [BOX_X[0] - 8, BOX_X[0] + 28, BOX_X[0] + 64];
+const ALONE_RUN = curve([ALONE_X, BOX_Y], [ALONE_STEPS[2], BOX_Y], 0);
 /** the small three-to-one web in the right box; node 0 is the logs dot */
 const MINI_WEB: P[] = [
   [-56, -44],
@@ -306,7 +348,9 @@ export function Render({ s }: { s: SceneState }) {
 
   const repairColor = mix(SILK, GREY, Math.max(gRepair * 0.9, narrowRT * 0.7, narrowEnd * 0.6));
   const testBase = mix(SILK, BAD, testRed);
-  const testColor = mix(testBase, GREY, Math.max(gTest * 0.9, narrowRT * 0.5, narrowEnd * 0.6));
+  // the failed test is never greyed by the narrowing at the end: it is still failing
+  const testColor = mix(testBase, GREY, Math.max(gTest * 0.9, narrowRT * 0.5));
+  const dimOf = (isRepair: boolean) => Math.max(isRepair ? gRepair : gTest, isRepair ? narrowEnd : 0);
 
   // sparks
   const sparks: { p: P; color: string; op: number }[] = [];
@@ -329,11 +373,14 @@ export function Render({ s }: { s: SceneState }) {
   const recap = s.get(scene.recap);
   const othersEnd = s.get(scene.othersEnd);
   const ringOp = (j: Job) => (j === 'logs' ? 1 - clamp(dissolve * 2) + rings2 : (1 - othersOut + rings2) * (1 - othersEnd));
-  const ringFill = (j: Job) => (j === 'logs' ? s.get(scene.ringFill) + s.get(scene.logsFill) + s.get(scene.endFill) : 0);
+  const ringFill = (j: Job) => (j === 'logs' ? s.get(scene.ringFill) + s.get(scene.logsFill) : 0);
+  // the last line: one neutral ring and a hollow marker each; logs alone turns gold and solid on "which one it was"
+  const neutral = s.get(scene.neutral);
+  const endFill = s.get(scene.endFill);
 
   // evidence
   const shard3 = s.get(scene.shard3);
-  const shard3P = lerpP([SHARD_AT.logs[0] + 80, SHARD_AT.logs[1] + 40], SHARD_AT.logs, shard3);
+  const shard3P = shard3 <= 1 ? lerpP(END_STOP[0], END_STOP[1], shard3) : lerpP(END_STOP[1], END_STOP[2], shard3 - 1);
   // the other jobs: dimmed out of the search all chapter, back with the whole web in the recap, out again at the end
   const oDim = Math.max(1 - s.get(scene.oBack), s.get(scene.oDimEnd));
   const checkRun = s.get(scene.checkRun);
@@ -453,14 +500,14 @@ export function Render({ s }: { s: SceneState }) {
             const ring = isRepair ? (redoR > 0 && redoR < 1 ? redoR : 0) : isTest ? (redoT > 0 && redoT < 1 ? redoT : 0) : 0;
             const glow = isLeft
               ? 1 + 0.9 * (j === 'repro' ? bump(s.get(scene.pulseR)) : bump(s.get(scene.pulseC))) + 0.6 * keep + 0.7 * asWas
-              : (1 - 0.6 * Math.max(isRepair ? gRepair : gTest, narrowEnd)) + (isRepair ? bump(clamp((redoR - 0.9) * 10)) : bump(clamp((redoT - 0.9) * 10)));
-            const nameColor = isLeft ? TXT : mix(isTest && testRed > 0.5 ? BAD : TXT, MUTE, Math.max(isRepair ? gRepair : gTest, narrowEnd * 0.7));
+              : (1 - 0.6 * dimOf(isRepair)) + (isRepair ? bump(clamp((redoR - 0.9) * 10)) : bump(clamp((redoT - 0.9) * 10)));
+            const nameColor = isLeft ? TXT : mix(isTest && testRed > 0.5 ? BAD : TXT, MUTE, Math.max(isRepair ? gRepair : gTest, isRepair ? narrowEnd * 0.7 : 0));
             return (
               <g key={j}>
                 {isLeft && asWas > 0.003 && <circle cx={p[0]} cy={p[1]} r={KNOT_R + 22} fill="none" stroke={SILK_HI} strokeWidth={2} opacity={0.6 * asWas} />}
                 <Knot id={ID} tag={j} x={p[0]} y={p[1]} color={color} glow={glow + tagsPulse * 0.5} ring={ring} />
                 <Label x={L.x} y={L.y} text={NAME[j]} size={sz(30)} anchor={L.anchor} color={nameColor} />
-                <Tag x={tp[0]} y={tp[1]} fill={1} lit={(isLeft ? asWas : 0) + tagsPulse} swing={3.5 * Math.sin(life * 1.3 + i)} op={1 - 0.4 * (isLeft ? 0 : Math.max(isRepair ? gRepair : gTest, narrowEnd))} />
+                <Tag x={tp[0]} y={tp[1]} fill={1} lit={(isLeft ? asWas : 0) + tagsPulse} swing={3.5 * Math.sin(life * 1.3 + i)} op={1 - 0.4 * (isLeft ? 0 : dimOf(isRepair))} />
               </g>
             );
           })}
@@ -471,9 +518,31 @@ export function Render({ s }: { s: SceneState }) {
 
           {/* suspects */}
           {LEFT.map((j, i) => (
-            <SuspectRing key={j} x={pos[j][0]} y={pos[j][1]} op={clamp(ringOp(j))} fill={clamp(ringFill(j))} spin={life * 25 + i * 40} q={1 - clamp(ringFill(j) * 2)} />
+            <SuspectRing key={j} x={pos[j][0]} y={pos[j][1]} op={clamp(ringOp(j)) * (1 - neutral)} fill={clamp(ringFill(j))} spin={life * 25 + i * 40} q={1 - clamp(ringFill(j) * 2)} />
           ))}
-          <Shard x={shard3P[0]} y={shard3P[1]} op={s.get(scene.shard3On)} s={1 + 0.3 * bump(s.get(scene.endFill))} />
+          {/* the last line: a neutral ring and a hollow marker on each of the three */}
+          {neutral > 0.003 &&
+            LEFT.map((j) => {
+              const isLogs = j === 'logs';
+              const op = neutral * (isLogs ? 1 : 1 - othersEnd);
+              if (op <= 0.003) return null;
+              const [x, y] = pos[j];
+              const m: P = [x + RING_R * Math.cos(MARK_A), y + RING_R * Math.sin(MARK_A)];
+              const gold = isLogs ? endFill : 0;
+              return (
+                <g key={`n${j}`} opacity={op}>
+                  <circle cx={x} cy={y} r={RING_R} fill="none" stroke={MUTE} strokeWidth={2.5} opacity={0.85 * (1 - gold)} />
+                  {gold > 0.003 && <SuspectRing x={x} y={y} r={RING_R} fill={1} q={0} op={gold} />}
+                  <circle cx={m[0]} cy={m[1]} r={11} fill={mix('#0c1110', SUSPECT, gold)} stroke={mix(TXT, SUSPECT, gold)} strokeWidth={2.5} />
+                </g>
+              );
+            })}
+          {s.get(scene.tickEnd) > 0.003 && (
+            <path d={`M${TICK_AT[0] - 13},${TICK_AT[1]} L${TICK_AT[0] - 4},${TICK_AT[1] + 10} L${TICK_AT[0] + 14},${TICK_AT[1] - 12}`} fill="none" stroke={EVID} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${s.get(scene.tickEnd)} 2`} />
+          )}
+          <Label x={END_STOP[2][0] + 22} y={END_STOP[2][1] + 8} text="fits the evidence" size={28} anchor="start" color={EVID} op={s.get(scene.fitEnd)} />
+          <Label x={ON_WEB.test[0] + 46} y={ON_WEB.test[1] + 8} text="still failing" size={26} anchor="start" color={BAD} op={s.get(scene.stillLbl)} />
+          <Shard x={shard3P[0]} y={shard3P[1]} op={s.get(scene.shard3On)} s={1 + 0.3 * bump(endFill)} />
           <Shard x={shard2P[0]} y={shard2P[1]} op={s.get(scene.shard2On)} />
         </g>
 
@@ -485,7 +554,6 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         )}
         <Example x={ON_WEB.logs[0] - 58} y={ON_WEB.logs[1] + 40} op={s.get(scene.illus)} />
-        <Label x={ON_WEB.repro[0] - 36} y={tagAt(ON_WEB.repro)[1] + 46} text="record" size={28} anchor="end" color={PAPER} op={s.get(scene.recLbl)} />
 
         {/* the email that can't be pulled back, sent to an inbox, and the correction sent after it */}
         {emailOp > 0.003 && (
@@ -504,13 +572,28 @@ export function Render({ s }: { s: SceneState }) {
             <Knot id={ID} tag="inbox" x={INBOX[0]} y={INBOX[1]} r={18} color={PAPER} glow={0.4 + 0.8 * bump(clamp(send * 1.05 - 0.05))} op={clamp(send * 3)} />
             <Label x={INBOX[0]} y={INBOX[1] + 50} text="inbox" size={26} color={PAPER} op={s.get(scene.inbox)} />
             <Label x={EMAIL[0] - 36} y={EMAIL[1] + 9} text="email" size={28} anchor="end" op={s.get(scene.emailLbl)} />
+            {/* the checkpoint: a flag planted on the repair-to-test thread, a marked point to return to */}
             {s.get(scene.flag) > 0.003 && (
-              <g opacity={clamp(s.get(scene.flag))} transform={`translate(${EMAIL[0] - 4},${EMAIL[1] - 22})`}>
-                <line x1={0} y1={0} x2={0} y2={-58 * Math.min(1, s.get(scene.flag))} stroke={PAPER} strokeWidth={2.5} strokeLinecap="round" />
-                <path d={`M0,-58 L30,-48 L0,-38 Z`} fill={PAPER} opacity={clamp(s.get(scene.flag) * 1.5 - 0.5)} />
+              <g opacity={clamp(s.get(scene.flag))} transform={`translate(${FLAG_AT[0].toFixed(1)},${FLAG_AT[1].toFixed(1)})`}>
+                <circle r={5} fill={PAPER} />
+                <line x1={0} y1={0} x2={0} y2={-FLAG_H * Math.min(1, s.get(scene.flag))} stroke={PAPER} strokeWidth={2.5} strokeLinecap="round" />
+                <path d={`M0,${-FLAG_H} L30,${-FLAG_H + 10} L0,${-FLAG_H + 20} Z`} fill={PAPER} opacity={clamp(s.get(scene.flag) * 1.5 - 0.5)} />
               </g>
             )}
-            <Label x={EMAIL[0] - 16} y={EMAIL[1] - 64} text="checkpoint" size={26} anchor="end" color={PAPER} op={clamp(s.get(scene.flag))} />
+            <Label x={FLAG_AT[0]} y={FLAG_AT[1] - FLAG_H - 14} text="checkpoint" size={26} color={PAPER} op={clamp(s.get(scene.flag))} />
+            {/* "return to": a dashed arrow curves back from the sent email to the flag */}
+            {s.get(scene.ret) > 0.003 && (() => {
+              const u = s.get(scene.ret);
+              const head = at(RET_CV, u);
+              const tan = at(RET_CV, Math.max(0, u - 0.04));
+              const ang = (Math.atan2(head[1] - tan[1], head[0] - tan[0]) * 180) / Math.PI;
+              return (
+                <g>
+                  <path d={partial(RET_CV, u)} fill="none" stroke={PAPER} strokeWidth={2.4} strokeDasharray="7 7" strokeLinecap="round" opacity={0.9} />
+                  <path d={`M-11,-8 L1,0 L-11,8`} transform={`translate(${head[0].toFixed(1)},${head[1].toFixed(1)}) rotate(${ang.toFixed(1)})`} fill="none" stroke={PAPER} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" opacity={u > 0.97 ? 1 : 0} />
+                </g>
+              );
+            })()}
           </g>
         )}
         {corr > 0.003 && (
@@ -541,7 +624,7 @@ export function Render({ s }: { s: SceneState }) {
       {slots > 0.003 && (() => {
         const p1 = s.get(scene.part1);
         const p2 = s.get(scene.part2);
-        const dot1: P = [BOX_X[0], BOX_Y];
+        const dot1: P = [ALONE_X, BOX_Y];
         const dot2: P = [BOX_X[1] + MINI_WEB[0][0], BOX_Y + MINI_WEB[0][1]];
         // the same dot slides over from the left box into its place in the web
         const moving = lerpP(dot1, dot2, p2);
@@ -554,8 +637,16 @@ export function Render({ s }: { s: SceneState }) {
                 <Label x={x} y={BOX_Y + BOX_H / 2 + 34} text="not yet tested" size={26} color={MUTE} />
               </g>
             ))}
-            {/* one part alone */}
-            <Knot id={ID} tag="part-alone" x={dot1[0]} y={dot1[1]} r={14 * Math.min(1.1, p1)} color={SILK} glow={0.9} op={clamp(p1 * 2)} />
+            {/* one part alone, drawn large: a knot about 30 px across with a short run of its own steps */}
+            {p1 > 0.003 && (
+              <g opacity={clamp(p1 * 2)}>
+                <Silk cv={ALONE_RUN} to={clamp(p1 * 1.4 - 0.2)} op={0.9} w={1.8} life={life} dew={false} />
+                {ALONE_STEPS.map((x, k) => (
+                  <circle key={k} cx={x} cy={BOX_Y} r={6} fill={SILK} opacity={clamp(p1 * 3 - 1 - k * 0.4)} />
+                ))}
+              </g>
+            )}
+            <Knot id={ID} tag="part-alone" x={dot1[0]} y={dot1[1]} r={ALONE_R * Math.min(1.1, p1)} color={SILK} glow={0.9} op={clamp(p1 * 2)} />
             <Label x={BOX_X[0]} y={BOX_Y - BOX_H / 2 - 16} text="one part alone" size={26} op={p1} />
             {/* the same part in the map */}
             {wire > 0.003 && (
@@ -571,7 +662,8 @@ export function Render({ s }: { s: SceneState }) {
                 ))}
               </g>
             )}
-            {p2 > 0.003 && <Knot id={ID} tag="part-in-map" x={moving[0]} y={moving[1]} r={14} color={SILK} glow={0.9} op={clamp(p2 * 3)} />}
+            {p2 > 0.003 && <Knot id={ID} tag="part-in-map" x={moving[0]} y={moving[1]} r={lerp(ALONE_R, 13, p2)} color={SILK} glow={0.9} op={clamp(p2 * 3)} />}
+            <Label x={(BOX_X[0] + BOX_X[1]) / 2 - 15} y={BOX_Y + BOX_H / 2 + 80} text="runtime overhead: also to be assessed" size={24} color={PAPER} op={s.get(scene.overhead)} />
             <Label x={BOX_X[1]} y={BOX_Y - BOX_H / 2 - 46} text="the same part" size={26} op={wire} />
             <Label x={BOX_X[1]} y={BOX_Y - BOX_H / 2 - 16} text="in the map" size={26} op={wire} />
           </g>

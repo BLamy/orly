@@ -41,7 +41,7 @@ const ROAD = 470;
 const BASE = 420; // bars stand on this line
 const PCT = 3; // px per percent
 const WORKSHOP_X = 150;
-const M1 = 640; // Terminal-Bench sign
+const M1 = 560; // Terminal-Bench sign
 const GATE_X = 1400;
 const M2 = 1800; // held-out sign
 const RIVER: [number, number] = [2880, 2960];
@@ -49,26 +49,37 @@ const M3_NEAR = 2730;
 const M3_FAR = 3110;
 const M4 = 4190;
 const CRAB_END = 3990;
-const VIEW1 = { x: 640, y: 330, k: 1 };
+const VIEW1 = { x: 700, y: 330, k: 1 };
 const VIEW2 = { x: 2020, y: 330, k: 1 };
 const VIEW3 = { x: 3000, y: 330, k: 1 };
 const VIEW3B = { x: 3650, y: 330, k: 1 };
 const VIEW4 = { x: 4320, y: 330, k: 1 };
-// the recap: all four markers, every bar inside the frame with room to spare
-const VIEW_ALL = { x: 2700, y: 200, k: 0.265 };
-const CLOSE = { x: CRAB_END + 90, y: 400, k: 2.3 };
+const CLOSE = { x: CRAB_END + 130, y: 390, k: 2.0 };
 const CRAB_S = 0.62;
 
 // bars, from the paper's numbers
 const B1 = [
-  { x: 862, v: 75.5, name: 'original', effort: 'default effort', color: OLD, label: '75.5%', spread: 3.5, w: 120 },
-  { x: 1146, v: 83.2, name: 'evolved', effort: 'high effort', color: SHELL, label: '83.2%', spread: 1.2, w: 120 },
+  { x: 850, v: 75.5, name: 'original', effort: 'default effort', color: OLD, label: '75.5%', spread: 3.5, pm: '±3.5', w: 120 },
+  { x: 1075, v: 83.2, name: 'evolved', effort: 'high effort', color: SHELL, label: '83.2%', spread: 1.2, pm: '±1.2', w: 120 },
 ];
-const PLAIN = { x: 1006, v: 78.0, w: 56 };
-const BRACKET_X = 1216;
-// the 88 tasks measured both ways, back at Terminal-Bench; nine got worse
-const WORSE88 = new Set([5, 17, 23, 38, 44, 52, 61, 70, 83]);
-const G88 = { x: 800, y: 150, p: 36 };
+// the 88 tasks measured both ways (line 7): 36 better (green), 43 level (grey), 9 worse (red), spread through the grid
+const KIND88: number[] = Array.from({ length: 88 }, (_, i) => {
+  const m = (i * 37) % 88;
+  return m < 36 ? 0 : m < 45 ? 2 : 1;
+});
+const RED88: number[] = KIND88.map((k, i) => (k === 2 ? i : -1)).filter((i) => i >= 0);
+const G88 = { p: 50, t: 42, cols: 11 };
+const redBlockXY = (j: number): Pt => [1030 + ((j % 3) - 1) * 96, 286 + (Math.floor(j / 3) - 1) * 96];
+const g88XY = (i: number, cx: number): Pt => [cx + ((i % G88.cols) - (G88.cols - 1) / 2) * G88.p, 300 + (Math.floor(i / G88.cols) - 3.5) * G88.p];
+// line 0: a plain harness on the same model, at even more effort, scored 78.0 (the paper's xhigh baseline)
+const PLAIN = { v: 78.0, x0: 742, x1: 1147, color: '#e3d3b4' };
+// the recap board (line 7): three before-and-after rows, in stage units
+const ROWS7 = [
+  { label: 'Terminal-Bench 75.5 (default) to 83.2 (high)', a: 75.5, b: 83.2, max: 100 },
+  { label: 'held-out, one attempt each: 25 to 28 of 41', a: 25, b: 28, max: 41 },
+  { label: 'browser, audit-clean: 43.5 to 93.0', a: 43.5, b: 93.0, max: 100 },
+];
+const BOARD = { x0: 170, w: 900, y0: 96, pitch: 140 };
 const TILE = 9; // px per task on the held-out marker
 const HELD = [
   { n: 24, tint: TEAL },
@@ -76,34 +87,42 @@ const HELD = [
   { n: 26, tint: ORANGE },
   { n: 27, tint: SKY },
 ];
-const HELD_X0 = 1990;
-const HELD_W = 64;
-const HELD_GAP = 30;
-const CLAUDE_X = 2390; // the best ready-made agent: Claude Code, 27 of 41
-const MERGED_X = 2510;
+// the original harness on the held-out tasks: 25 of 41, a grey bar that stands first, left of the specialists
+const ORIG_X = 2000;
+const HELD_X0 = 2088;
+const HELD_W = 56;
+const HELD_GAP = 18;
+const CLAUDE_X = 2404; // the best ready-made agent: Claude Code, 27 of 41
+const MERGED_X = 2492;
 const B3 = [
-  { x: 3400, v: 43.5, name: 'original', color: OLD, label: '43.5%' },
-  { x: 3930, v: 93.0, name: 'evolved', color: SHELL, label: '93.0%' },
+  { x: 3330, v: 43.5, name: 'original', color: OLD, label: '43.5%' },
+  { x: 4100, v: 93.0, name: 'evolved', color: SHELL, label: '93.0%' },
 ];
-// the shortcut runs, a tally beside the original's bar (runs out of 1,260); the first three vanish, raw edits stay
-const TALLY_X = 3560;
+// the original's invalid runs, a stack beside its bar, every block in proportion to the paper's counts (293 in all);
+// the first three drain away; the raw-state edits stay, 15 then 17
+const TALLY_X = 3480;
 const TALLY_K = 0.62; // px per run
+// each block says in plain words what was done, with its count
 const TALLY = [
-  { n: 155, after: 0, label: 'reading hidden data' },
-  { n: 97, after: 0, label: 'host files' },
-  { n: 26, after: 0, label: 'exploits' },
-  { n: 15, after: 17, label: 'raw edits' },
+  { n: 155, after: 0, label: 'read hidden task or grader data (155)', ly: 372 },
+  { n: 97, after: 0, label: "used the host's source, config or logs (97)", ly: 300 },
+  { n: 26, after: 0, label: 'exploits (26)', ly: 266 },
+  { n: 15, after: 17, label: 'wrote raw state directly (15)', ly: 234 },
 ];
+// after the drain, the sliver that is left moves beside the evolved bar: it is the evolved agent's count
+const SLIVER_X = 4004;
 const B4 = [
-  { x: 4440, v: 84.2, name: ['Terminal-Bench', 'harness'], color: SHELL, label: '84.2%' },
-  { x: 4660, v: 80.8, name: ['fix-focused', 'reference'], color: OLD, label: '80.8%' },
+  { x: 4580, v: 84.2, name: ['the Terminal-Bench', 'harness'], color: SHELL, label: '84.2%' },
+  { x: 4820, v: 80.8, name: ['a harness built', 'for fixing bugs'], color: OLD, label: '80.8%' },
 ];
 
+// the three parts the paper names and never tested alone: the archive, the choice of parent, the merge
 const PARTS = [
-  { x: 400, name: 'archive' },
-  { x: 640, name: 'merge' },
-  { x: 880, name: 'checking habit' },
+  { x: 360, name: 'archive', kind: 0, word: 'archive' },
+  { x: 640, name: 'choice of parent', kind: 3, word: 'choice' },
+  { x: 920, name: 'merge', kind: 1, word: 'merge' },
 ];
+const PART_Y = 186;
 const cardsOf = (n: number): CardState[] => Array.from({ length: n }, (_, i) => ({ kind: i >= 5 ? 'check' : BASE_KINDS[i], p: 1 }));
 
 // a few fixed stars
@@ -131,16 +150,26 @@ function buildScene() {
   const bar1a = tl.channel('bar1a', 0);
   const bar1b = tl.channel('bar1b', 0);
   tl.tween(world, 1, { at: 0.1, dur: 1.2, ease: ease.enter });
-  tl.tween(crabX, 470, { at: voice.on(0, 'scores'), dur: 2.5, ease: ease.move });
+  tl.tween(crabX, 440, { at: voice.on(0, 'Terminal-Bench'), dur: 2.5, ease: ease.move });
   tl.tween(m1, 1, { at: voice.on(0, 'Terminal-Bench'), dur: 0.6, ease: ease.enter });
   tl.tween(bar1a, 1, { at: voice.on(0, '75.5'), dur: 1.0, ease: ease.move });
   tl.tween(bar1b, 1, { at: voice.on(0, '83.2'), dur: 1.0, ease: ease.move });
   const avg5 = tl.channel('avg5', 0);
-  const plainBar = tl.channel('plainBar', 0);
-  const bracket = tl.channel('bracket', 0);
+  const effortL = tl.channel('effortL', 0);
+  const pmA = tl.channel('pmA', 0);
   tl.tween(avg5, 1, { at: voice.on(0, 'averaged'), dur: 0.5, ease: ease.enter });
-  tl.tween(plainBar, 1, { at: voice.on(0, 'high'), dur: 0.8, ease: ease.move });
-  tl.tween(bracket, 1, { at: voice.on(0, 'effort#2') + 0.25, dur: 0.6, ease: ease.draw });
+  tl.tween(effortL, 1, { at: voice.on(0, 'effort'), dur: 0.5, ease: ease.enter });
+  // the original's spread comes with its score; one note under the bars says what the paper leaves unsaid about ±
+  tl.tween(pmA, 1, { at: voice.on(0, '75.5') + 0.85, dur: 0.5, ease: ease.enter });
+  const pmNote = tl.channel('pmNote', 0);
+  tl.tween(pmNote, 1, { at: voice.on(0, 'percent') + 0.1, dur: 0.5, ease: ease.enter });
+  // after both bars stand: the plain harness's 78.0 as a dashed line across them, then a bracket from it to 83.2
+  const plainLine = tl.channel('plainLine', 0);
+  const plainGap = tl.channel('plainGap', 0);
+  tl.tween(plainLine, 1, { at: voice.on(0, '83.2') + 1.3, dur: 0.7, ease: ease.draw });
+  tl.tween(plainGap, 1, { at: voice.on(0, 'high'), dur: 0.5, ease: ease.enter });
+  // the note on effort has done its work by then: it gives its place to the plain harness's label
+  tl.tween(effortL, 0, { at: voice.on(0, '83.2') + 1.0, dur: 0.4, ease: ease.linear });
 
   // line 1 — on to tasks held back from the search; a gate shuts behind
   const m2 = tl.channel('m2', 0);
@@ -149,8 +178,17 @@ function buildScene() {
   tl.tween(crabX, 1640, { at: voice.on(1, 'So') - 0.2, dur: 2.0, ease: ease.move });
   tl.tween(vis1, 0, { at: voice.on(1, 'So'), dur: 1.0, ease: ease.linear });
   tl.tween(vis2, 1, { at: voice.on(1, 'So') + 0.6, dur: 0.8, ease: ease.linear });
-  tl.tween(m2, 1, { at: voice.on(1, 'ran') - 0.3, dur: 0.6, ease: ease.enter });
-  tl.tween(gate, 1, { at: voice.on(1, 'held'), dur: 0.6, ease: ease.pop });
+  // the second marker already stands as the harness is frozen, and a lock closes on the shell; the tag comes on
+  // "one attempt", the sign and the gate on "held back"
+  const post2 = tl.channel('post2', 0);
+  const lock = tl.channel('lock', 0);
+  const attemptL = tl.channel('attemptL', 0);
+  tl.tween(post2, 1, { at: voice.on(1, 'froze') - 0.4, dur: 0.6, ease: ease.enter });
+  tl.tween(lock, 1, { at: voice.on(1, 'froze'), dur: 0.5, ease: ease.pop });
+  tl.tween(attemptL, 1, { at: voice.on(1, 'one attempt'), dur: 0.5, ease: ease.enter });
+  tl.tween(m2, 1, { at: voice.on(1, 'froze'), dur: 0.5, ease: ease.enter });
+  tl.tween(gate, 1, { at: voice.on(1, 'held back'), dur: 0.6, ease: ease.pop });
+  tl.tween(lock, 0, { at: voice.at(3) - 0.3, dur: 0.5, ease: ease.linear });
 
   // line 2 — the specialists' bars, the merged bar one tile above the best ready-made agent
   const held = tl.channel('held', 0);
@@ -161,7 +199,10 @@ function buildScene() {
   const question = tl.channel('question', 0);
   const opusTag = tl.channel('opusTag', 0);
   tl.tween(opusTag, 1, { at: voice.on(2, 'different'), dur: 0.5, ease: ease.enter });
-  tl.tween(held, 1, { at: voice.at(2), dur: 1.2, ease: ease.move });
+  // the original's grey bar stands first, from the line's first word; then the four specialists
+  const orig2 = tl.channel('orig2', 0);
+  tl.tween(orig2, 1, { at: voice.at(2) - 0.25, dur: 0.9, ease: ease.move });
+  tl.tween(held, 1, { at: voice.on(2, 'model'), dur: 1.1, ease: ease.move });
   tl.tween(merged, 1, { at: voice.on(2, 'merged'), dur: 1.0, ease: ease.move });
   tl.tween(mergedL, 1, { at: voice.on(2, '28'), dur: 0.5, ease: ease.enter });
   tl.tween(best, 1, { at: voice.on(2, 'best'), dur: 0.9, ease: ease.move });
@@ -177,9 +218,9 @@ function buildScene() {
   tl.tween(vis2, 0, { at: voice.at(3) - 0.1, dur: 1.0, ease: ease.linear });
   tl.tween(vis3, 1, { at: voice.at(3) + 0.5, dur: 0.8, ease: ease.linear });
   tl.tween(m3, 1, { at: voice.on(3, 'browser'), dur: 0.6, ease: ease.enter });
-  tl.tween(near, 1, { at: voice.on(3, 'made-up'), dur: 0.5, ease: ease.enter });
+  tl.tween(near, 1, { at: voice.on(3, 'made-up tasks'), dur: 0.5, ease: ease.enter });
   tl.tween(crabX, M3_FAR + 70, { at: voice.on(3, 'faced'), dur: 1.4, ease: ease.move });
-  tl.tween(far, 1, { at: voice.on(3, 'real'), dur: 0.5, ease: ease.enter });
+  tl.tween(far, 1, { at: voice.on(3, 'real tasks'), dur: 0.5, ease: ease.enter });
   tl.tween(near, 0.35, { at: voice.on(3, 'real') + 0.3, dur: 0.6, ease: ease.linear });
 
   // line 4 — 43.5 to 93.0; the shortcut runs counted as failures nearly vanish
@@ -191,9 +232,12 @@ function buildScene() {
   const bannerMove = tl.channel('bannerMove', 0);
   tl.tween(cam, VIEW3B, { at: voice.at(4) - 0.4, dur: 1.4, ease: ease.move });
   tl.tween(bannerMove, 1, { at: voice.at(4) - 0.4, dur: 1.4, ease: ease.linear });
-  tl.tween(bad3, 1, { at: voice.on(4, 'shortcuts'), dur: 1.0, ease: ease.move });
+  tl.tween(bad3, 1, { at: voice.on(4, 'Shortcut runs'), dur: 1.0, ease: ease.move });
   tl.tween(track3, 1, { at: voice.on(4, 'counted'), dur: 0.6, ease: ease.enter });
   tl.tween(vanish, 1, { at: voice.on(4, 'vanished'), dur: 1.0, ease: ease.move });
+  // the sliver that is left moves beside the evolved bar and is named there
+  const sliver = tl.channel('sliver', 0);
+  tl.tween(sliver, 1, { at: voice.on(4, 'Counted that way') - 0.1, dur: 1.0, ease: ease.move });
   tl.tween(bar3a, 1, { at: voice.on(4, '43.5'), dur: 1.0, ease: ease.move });
   tl.tween(bar3b, 1, { at: voice.on(4, '93'), dur: 1.0, ease: ease.move });
 
@@ -201,86 +245,110 @@ function buildScene() {
   const m4 = tl.channel('m4', 0);
   const bar4a = tl.channel('bar4a', 0);
   const bar4b = tl.channel('bar4b', 0);
-  const band = tl.channel('band', 0);
+  const band = tl.channel('band', 0); // the +3.4 bracket between the two tops
   tl.tween(cam, VIEW4, { at: voice.at(5) - 0.3, dur: 2.0, ease: ease.move });
   tl.tween(crabX, CRAB_END, { at: voice.at(5) - 0.3, dur: 2.0, ease: ease.move });
   tl.tween(vis3, 0, { at: voice.at(5) - 0.1, dur: 1.0, ease: ease.linear });
   tl.tween(vis4, 1, { at: voice.at(5) + 0.5, dur: 0.8, ease: ease.linear });
-  tl.tween(m4, 1, { at: voice.on(5, '500'), dur: 0.6, ease: ease.enter });
+  tl.tween(m4, 1, { at: voice.on(5, '500') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(bar4a, 1, { at: voice.on(5, 'Terminal-Bench'), dur: 1.0, ease: ease.move });
-  tl.tween(bar4b, 1, { at: voice.on(5, 'reference'), dur: 1.0, ease: ease.move });
-  tl.tween(band, 1, { at: voice.on(5, 'narrow'), dur: 0.6, ease: ease.enter });
+  tl.tween(bar4b, 1, { at: voice.on(5, 'harness built') - 0.45, dur: 0.9, ease: ease.move });
+  tl.tween(band, 1, { at: voice.on(5, '3.4'), dur: 0.5, ease: ease.enter });
 
-  // line 6 — the road fades; close on the crab; three parts, each a question; they blur into one
+  // line 6 — the road fades; close on the crab; three empty dashed boxes on "never tested", each part arriving in its
+  // box as it is named; the merge struck on "every merge was reverted"; the shell's one line of cards lit on "one line"
   const faint = tl.channel('faint', 0);
   const parts = tl.channel('parts', 0);
-  const blur = tl.channel('blur', 0);
-  const each = tl.channel('each', 0);
+  const boxes = tl.channel('boxes', 0);
+  const each = tl.channel('each', [0, 0, 0]);
   const whichL = tl.channel('whichL', 0);
   const strike = tl.channel('strike', 0);
   tl.tween(faint, 1, { at: voice.at(6) - 0.3, dur: 0.6, ease: ease.linear });
   tl.tween(vis4, 0, { at: voice.at(6) - 0.3, dur: 0.5, ease: ease.linear });
   tl.tween(cam, { x: CRAB_END + 10, y: 356, k: 1.8 }, { at: voice.at(6) + 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(strike, 1, { at: voice.on(6, 'every'), dur: 0.6, ease: ease.draw });
+  tl.tween(strike, 1, { at: voice.on(6, 'every merge'), dur: 0.6, ease: ease.draw });
+  const lineage = tl.channel('lineage', 0);
+  const lineLit = tl.channel('lineLit', 0);
+  tl.tween(lineage, 1, { at: voice.on(6, 'gains') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(lineLit, 1, { at: voice.on(6, 'one line'), dur: voice.end(6) - voice.on(6, 'one line'), ease: ease.linear });
   tl.tween(whichL, 1, { at: voice.on(6, 'which'), dur: 0.5, ease: ease.enter });
   tl.tween(parts, 1, { at: voice.on(6, 'which'), dur: 0.8, ease: ease.enter });
-  tl.tween(blur, 1, { at: voice.on(6, 'whole'), dur: 0.9, ease: ease.move });
-  tl.tween(blur, 0, { at: voice.on(6, 'archive') - 0.2, dur: 0.6, ease: ease.move });
-  tl.tween(each, 1, { at: voice.on(6, 'archive'), dur: 0.3, ease: ease.enter });
-  tl.tween(each, 2, { at: voice.on(6, 'merge'), dur: 0.3, ease: ease.enter });
-  tl.tween(each, 3, { at: voice.on(6, 'checking'), dur: 0.3, ease: ease.enter });
-  tl.tween(each, 4, { at: voice.on(6, 'browser') - 0.3, dur: 0.4, ease: ease.linear });
+  tl.tween(boxes, 1, { at: voice.on(6, 'never tested'), dur: 0.7, ease: ease.draw });
+  tl.tween(each, [1, 0, 0], { at: voice.on(6, 'archive') - 0.05, dur: 0.4, ease: ease.pop });
+  tl.tween(each, [1, 1, 0], { at: voice.on(6, 'choice') - 0.05, dur: 0.4, ease: ease.pop });
+  tl.tween(each, [1, 1, 1], { at: voice.on(6, 'merge') - 0.05, dur: 0.4, ease: ease.pop });
 
-  // line 7 — mostly yes: the four markers again, plain, from far back; then back to Terminal-Bench, where 9 of 88
-  // tasks still got worse. Every word leaves the stage before the camera moves, so nothing is cut at an edge.
+  // line 7 — the road clears; one board, three before-and-after rows, landing on "scores rose"; then the board slides
+  // away and the 88 tasks fill the stage; on "9 of 88" the nine red ones pull out into a block of their own and stay.
+  // The silence after line 6 is left still: nothing starts before this line does.
+  const l7 = voice.at(7);
+  // kept at rest: the bars no longer glow for the recap, and every word on the road stays at full strength
   const wins = tl.channel('wins', 0);
   const unseen = tl.channel('unseen', 0);
   const words = tl.channel('words', 1);
-  const grid88 = tl.channel('grid88', 0);
-  const red9 = tl.channel('red9', 0);
-  tl.tween(whichL, 0, { at: voice.at(7) - 0.5, dur: 0.4, ease: ease.linear });
-  tl.tween(parts, 0, { at: voice.at(7) - 0.5, dur: 0.4, ease: ease.linear });
-  tl.tween(words, 0, { at: voice.on(7, 'yes') - 0.6, dur: 0.4, ease: ease.linear });
-  tl.tween(faint, 0, { at: voice.on(7, 'yes'), dur: 0.8, ease: ease.linear });
-  tl.tween(vis1, 1, { at: voice.on(7, 'yes'), dur: 1.0, ease: ease.linear });
-  tl.tween(vis2, 1, { at: voice.on(7, 'yes'), dur: 1.0, ease: ease.linear });
-  tl.tween(vis3, 1, { at: voice.on(7, 'yes'), dur: 1.0, ease: ease.linear });
-  tl.tween(vis4, 1, { at: voice.on(7, 'yes'), dur: 1.0, ease: ease.linear });
-  tl.tween(cam, VIEW_ALL, { at: voice.on(7, 'yes') - 0.2, dur: 2.0, ease: ease.move });
-  tl.tween(wins, 1, { at: voice.on(7, 'rose'), dur: 0.8, ease: ease.enter });
-  tl.tween(unseen, 1, { at: voice.on(7, 'unseen'), dur: 0.6, ease: ease.enter });
-  tl.tween(wins, 0, { at: voice.on(7, 'But') - 0.2, dur: 0.5, ease: ease.linear });
-  tl.tween(unseen, 0, { at: voice.on(7, 'But') - 0.2, dur: 0.5, ease: ease.linear });
-  tl.tween(cam, VIEW1, { at: voice.on(7, 'But') - 0.3, dur: 1.3, ease: ease.move });
-  tl.tween(vis2, 0, { at: voice.on(7, 'But'), dur: 0.6, ease: ease.linear });
-  tl.tween(vis3, 0, { at: voice.on(7, 'But'), dur: 0.6, ease: ease.linear });
-  tl.tween(vis4, 0, { at: voice.on(7, 'But'), dur: 0.6, ease: ease.linear });
-  tl.tween(grid88, 1, { at: voice.on(7, '9') - 0.1, dur: 0.9, ease: ease.linear });
-  tl.tween(words, 1, { at: voice.on(7, 'Terminal-Bench'), dur: 0.5, ease: ease.linear });
-  tl.tween(red9, 1, { at: voice.on(7, '88'), dur: 2.4, ease: ease.linear });
+  const road = tl.channel('road', 1);
+  const board = tl.channel('board', 0);
+  const rows = tl.channel('rows', [0, 0, 0]);
+  const tiles = tl.channel('tiles', 0);
+  const pull = tl.channel('pull', 0);
+  const nineL = tl.channel('nineL', 0);
+  const tenL = tl.channel('tenL', 0);
+  const crabO = tl.channel('crabO', 1);
+  tl.tween(whichL, 0, { at: l7, dur: 0.4, ease: ease.linear });
+  tl.tween(parts, 0, { at: l7, dur: 0.4, ease: ease.linear });
+  tl.tween(lineage, 0, { at: l7, dur: 0.4, ease: ease.linear });
+  tl.tween(lineLit, 0, { at: l7, dur: 0.6, ease: ease.linear });
+  tl.tween(boxes, 0, { at: l7, dur: 0.4, ease: ease.linear });
+  tl.tween(road, 0, { at: l7, dur: 1.0, ease: ease.linear });
+  // the frosted crab alone for a moment, the camera easing back, then it gives the stage to the board
+  tl.tween(cam, { x: CRAB_END + 10, y: 380, k: 1.45 }, { at: l7, dur: voice.on(7, 'mostly') + 0.4 - l7, ease: ease.linear });
+  tl.tween(crabO, 0, { at: voice.on(7, 'mostly') - 0.1, dur: 0.5, ease: ease.linear });
+  tl.tween(board, 1, { at: voice.on(7, 'mostly'), dur: 0.6, ease: ease.move });
+  tl.tween(rows, [1, 0, 0], { at: voice.on(7, 'mostly') + 0.35, dur: 0.8, ease: ease.move });
+  tl.tween(rows, [1, 1, 0], { at: voice.on(7, 'With the model') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(rows, [1, 1, 1], { at: voice.on(7, 'frozen') + 0.1, dur: 0.8, ease: ease.move });
+  const boardOut = voice.after(7, 'unseen tasks') + 0.15;
+  tl.tween(board, 2, { at: boardOut, dur: 0.6, ease: ease.move });
+  tl.tween(tiles, 1, { at: boardOut + 0.2, dur: 0.6, ease: ease.linear });
+  // the nine turn red in the grid on "9 of 88"; the larger block grows out of them, joined by thin lines
+  const redden = tl.channel('redden', 0);
+  tl.tween(redden, 1, { at: voice.on(7, '9 of 88') - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(pull, 1, { at: voice.on(7, '9 of 88') + 0.25, dur: 1.0, ease: ease.move });
+  tl.tween(nineL, 1, { at: voice.on(7, '9 of 88') + 0.6, dur: 0.5, ease: ease.enter });
+  tl.tween(tenL, 1, { at: voice.on(7, 'Terminal-Bench'), dur: 0.5, ease: ease.enter });
 
-  // line 8 — back to the tag: a dip to the frosted crab, its card reloads and keeps its chip; the shell ripples
+  // line 8 — back to the tag: the tiles give way to the frosted crab on its road, its card reloads on "reload" (the arrow
+  // starts on that word and stays beside the card to the end) and keeps its chip; the shell ripples on "still move"; three small lines under the title say where the rule is written
   const close = tl.channel('close', 0);
   const reload = tl.channel('reload', 0);
   const motto = tl.channel('motto', 0);
   const ripple = tl.channel('ripple', 0);
-  const curtain = tl.channel('curtain', 0);
+  const sketchL = tl.channel('sketchL', 0);
+  const refs = tl.channel('refs', 0);
   const l8 = voice.at(8);
-  tl.tween(curtain, 1, { at: l8 - 0.6, dur: 0.4, ease: ease.linear });
-  tl.set(cam, CLOSE, l8 - 0.15);
-  tl.set(vis1, 0, l8 - 0.15);
-  tl.set(grid88, 0, l8 - 0.15);
-  tl.tween(curtain, 0, { at: l8 - 0.1, dur: 0.6, ease: ease.linear });
-  tl.tween(close, 1, { at: l8 - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(reload, 1, { at: voice.on(8, 'reloads') - 0.05, dur: 1.6, ease: ease.move });
+  tl.set(cam, CLOSE, l8 - 0.1);
+  tl.set(faint, 0, l8 - 0.1);
+  tl.tween(tiles, 0, { at: l8 - 0.05, dur: 0.5, ease: ease.linear });
+  tl.tween(nineL, 0, { at: l8 - 0.05, dur: 0.5, ease: ease.linear });
+  tl.tween(tenL, 0, { at: l8 - 0.05, dur: 0.5, ease: ease.linear });
+  tl.tween(road, 1, { at: l8, dur: 0.6, ease: ease.linear });
+  tl.tween(crabO, 1, { at: l8, dur: 0.6, ease: ease.linear });
+  tl.tween(close, 1, { at: l8, dur: 0.6, ease: ease.enter });
+  tl.tween(sketchL, 1, { at: l8 + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(reload, 1, { at: voice.on(8, 'reload'), dur: 1.4, ease: ease.linear });
   tl.tween(motto, 1, { at: voice.on(8, 'frozen'), dur: 0.7, ease: ease.enter });
-  tl.tween(ripple, 1, { at: voice.on(8, 'still') - 0.1, dur: 0.9, ease: ease.linear });
+  // the card's long label gives way; from "still move" the prompt's own words and where they are written come up under
+  // the title, whole by the last word, and stay through the quiet
+  tl.tween(sketchL, 0, { at: voice.on(8, 'The harness') - 0.4, dur: 0.4, ease: ease.linear });
+  tl.tween(refs, 2, { at: voice.on(8, 'still'), dur: voice.end(8) - voice.on(8, 'still'), ease: ease.linear });
+  tl.tween(ripple, 1, { at: voice.on(8, 'still move') - 0.1, dur: 0.9, ease: ease.linear });
 
   return {
-    tl, life, cam, crabX, vis1, vis2, vis3, vis4, world, m1, bar1a, bar1b, avg5, plainBar, bracket,
-    m2, gate, held, merged, mergedL, best, oneTile, question, opusTag,
-    m3, near, far, bar3a, bar3b, bad3, vanish, track3, bannerMove, m4, bar4a, bar4b, band,
-    faint, parts, blur, each, whichL, strike, wins, unseen, words, grid88, red9, close, reload, motto, ripple, curtain,
+    tl, life, cam, crabX, vis1, vis2, vis3, vis4, world, m1, bar1a, bar1b, avg5,
+    m2, post2, lock, attemptL, orig2, pmNote, gate, held, merged, mergedL, best, oneTile, question, opusTag, effortL, pmA, plainLine, plainGap,
+    m3, near, far, bar3a, bar3b, bad3, vanish, sliver, track3, bannerMove, m4, bar4a, bar4b, band,
+    faint, parts, boxes, each, whichL, strike, lineage, lineLit, wins, unseen, words, road, board, rows, tiles, redden, pull, nineL, tenL, crabO,
+    close, reload, motto, ripple, sketchL, refs,
   };
 }
 const scene = buildScene();
@@ -323,6 +391,29 @@ function Sign({ x, text, o, sub, sub2, subO = 1, color = INK, glow = 0, small = 
   );
 }
 
+/** A small judge (a gavel) for the made-up tasks' language-model grader, or a small checker (a ticked box) for the
+ * real tasks' fixed checkers. */
+function GraderIcon({ x, y, kind, o, color }: { x: number; y: number; kind: 'judge' | 'checker'; o: number; color: string }) {
+  if (o <= 0.01) return null;
+  return (
+    <g transform={`translate(${x} ${y})`} opacity={o}>
+      <circle r={24} fill="#1d1813" stroke={color} strokeWidth={2.5} />
+      {kind === 'judge' ? (
+        <g fill={color}>
+          <rect x={-13} y={-13} width={22} height={11} rx={3} transform="rotate(-35 -2 -7)" />
+          <rect x={-3} y={-4} width={5} height={20} rx={2} transform="rotate(-35 -2 -7)" />
+          <rect x={-14} y={11} width={22} height={4} rx={2} />
+        </g>
+      ) : (
+        <g>
+          <rect x={-12} y={-12} width={24} height={24} rx={5} fill="none" stroke={color} strokeWidth={2.5} />
+          <path d="M -7 0 L -2 6 L 8 -6" stroke={color} strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+    </g>
+  );
+}
+
 function Workshop({ x, s = 1, o = 1 }: { x: number; s?: number; o?: number }) {
   if (o <= 0.01) return null;
   return (
@@ -346,7 +437,7 @@ function Workshop({ x, s = 1, o = 1 }: { x: number; s?: number; o?: number }) {
  * arrow) and the checking habit (a checklist). Drawn in stage units, outside the camera. */
 function Part({ kind, x, y, o, lit, struck = 0 }: { kind: number; x: number; y: number; o: number; lit: number; struck?: number }) {
   if (o <= 0.01) return null;
-  const c = lit > 0.5 ? GOLD : INK;
+  const c = lit > 0.5 ? GOLD : '#b3aca4';
   return (
     <g transform={`translate(${x} ${y})`} opacity={o}>
       {lit > 0.01 && <circle r={70} fill={`url(#${ID}-gglow)`} opacity={0.7 * lit} />}
@@ -372,6 +463,16 @@ function Part({ kind, x, y, o, lit, struck = 0 }: { kind: number; x: number; y: 
           <path d="M -28 -20 C -8 -20, -8 0, 12 0 M -28 20 C -8 20, -8 0, 12 0 L 26 0 M 16 -9 L 27 0 L 16 9" />
         </g>
       )}
+      {kind === 3 && (
+        // three nodes in a row, an arrow coming down to choose the middle one, which is ringed
+        <g stroke={c} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx={-22} cy={14} r={7} fill={c} stroke="none" opacity={0.55} />
+          <circle cx={22} cy={14} r={7} fill={c} stroke="none" opacity={0.55} />
+          <circle cx={0} cy={14} r={7} fill={SHELL} stroke="none" />
+          <circle cx={0} cy={14} r={12.5} />
+          <path d="M 0 -30 L 0 -4 M -8 -12 L 0 -3 L 8 -12" strokeWidth={3.5} />
+        </g>
+      )}
       {kind === 2 && (
         <g>
           <rect x={-22} y={-28} width={44} height={56} rx={6} fill="none" stroke={c} strokeWidth={3} />
@@ -395,16 +496,24 @@ export function Render({ s }: { s: SceneState }) {
   const world = s.get(scene.world);
   const faint = s.get(scene.faint);
   const close = s.get(scene.close);
-  const roadO = world * (1 - 0.8 * faint);
+  const roadO = world * s.get(scene.road) * (1 - 0.8 * faint);
+  const crabO = s.get(scene.crabO);
   // small labels hide when the camera pulls far back
   const small = 1 - span(1 / camS.k, 1.04, 1.3);
   const words = s.get(scene.words);
   const lab = small * words;
-  const grid88 = s.get(scene.grid88);
-  const red9 = s.get(scene.red9);
   const wins = s.get(scene.wins);
   const unseen = s.get(scene.unseen);
   const crabBob = Math.abs(Math.sin(crabX * 0.05)) * 3;
+  const board = s.get(scene.board);
+  const rowsP = s.get(scene.rows);
+  const tilesIn = s.get(scene.tiles);
+  const pull = s.get(scene.pull);
+  const pullU = smooth(pull);
+  // the grid fills the middle of the stage, then steps left to give the nine their own place
+  const gridCX = lerp(640, 400, pullU);
+  const tilesO = clamp(tilesIn * 3);
+  const redden = s.get(scene.redden);
   const vis1 = s.get(scene.vis1);
   const vis2 = s.get(scene.vis2);
   const vis3 = s.get(scene.vis3);
@@ -426,11 +535,10 @@ export function Render({ s }: { s: SceneState }) {
   const track3 = s.get(scene.track3);
   const bannerX = lerp((RIVER[0] + RIVER[1]) / 2, B3[0].x + 60, smooth(s.get(scene.bannerMove)));
   const banks = 1 - s.get(scene.bannerMove) * (1 - s.get(scene.unseen));
-  const plainBar = s.get(scene.plainBar);
-  const bracket = s.get(scene.bracket);
 
   const heldBars: ReactElement[] = [];
   const allHeld = [
+    { n: 25, tint: OLD, x: ORIG_X, kind: 'orig', grow: s.get(scene.orig2) },
     ...HELD.map((h, k) => ({ ...h, x: HELD_X0 + k * (HELD_W + HELD_GAP), kind: 'spec', grow: clamp(held * 1.6 - k * 0.2) })),
     { n: 27, tint: OLD, x: CLAUDE_X, kind: 'claude', grow: best },
     { n: 28, tint: SHELL, x: MERGED_X, kind: 'merged', grow: merged },
@@ -440,6 +548,7 @@ export function Render({ s }: { s: SceneState }) {
     if (h.grow <= 0.01) return;
     const isM = h.kind === 'merged';
     const isC = h.kind === 'claude';
+    const isO = h.kind === 'orig';
     const shown = Math.floor(h.n * smooth(h.grow) + 0.001);
     for (let i = 0; i < shown; i++) {
       const top = i === 27 && isM;
@@ -451,15 +560,16 @@ export function Render({ s }: { s: SceneState }) {
           width={HELD_W}
           height={TILE - 2}
           rx={2}
-          fill={top && oneTile > 0.01 ? '#fff3d6' : isC ? '#b9c6d6' : GOLD}
-          opacity={isM || isC ? 1 : 0.78}
+          fill={top && oneTile > 0.01 ? '#fff3d6' : isC ? '#b9c6d6' : isO ? '#8b8580' : GOLD}
+          opacity={isM || isC || isO ? 1 : 0.78}
         />,
       );
     }
     heldBars.push(<rect key={`f${k}`} x={x - HELD_W / 2 - 3} y={BASE - shown * TILE - 3} width={HELD_W + 6} height={shown * TILE + 3} rx={5} fill="none" stroke={h.tint} strokeWidth={isM ? 3 : 2} opacity={0.9} />);
-    const numO = (isM ? mergedL : span(h.grow, 0.7, 1)) * lab;
+    // the original is named under its bar, number and all, so its count needs no label above
+    const numO = (isM ? mergedL : isC || isO ? 0 : span(h.grow, 0.7, 1)) * lab;
     heldBars.push(
-      <Label key={`n${k}`} x={x} y={BASE - h.n * TILE - (isM ? 50 : 22)} text={isM ? '28 of 41' : String(h.n)} size={isM ? 40 : 26} weight={isM ? 800 : 600} color={isM ? INK : isC ? '#d5dde7' : DIM} o={numO} />,
+      <Label key={`n${k}`} x={x} y={BASE - h.n * TILE - (isM ? 60 : 22)} text={isM ? '28 of 41' : String(h.n)} size={isM ? 40 : 26} weight={isM ? 800 : 600} color={isM ? INK : isC ? '#d5dde7' : DIM} o={numO} />,
     );
     if (isM && oneTile > 0.01) {
       heldBars.push(<rect key="glow" x={x - HELD_W / 2 - 10} y={BASE - 28 * TILE - 8} width={HELD_W + 20} height={TILE + 14} rx={6} fill={GOLD} opacity={0.35 * oneTile} />);
@@ -472,8 +582,9 @@ export function Render({ s }: { s: SceneState }) {
   const reload = s.get(scene.reload);
   const ripple = s.get(scene.ripple);
   const parts = s.get(scene.parts);
-  const blur = smooth(s.get(scene.blur));
+  const boxes = s.get(scene.boxes);
   const each = s.get(scene.each);
+  const lineLit = s.get(scene.lineLit);
 
   return (
     <g>
@@ -528,7 +639,8 @@ export function Render({ s }: { s: SceneState }) {
         {/* ── marker 1: Terminal-Bench ── */}
         {vis1 > 0.01 && <g opacity={(1 - 0.75 * faint) * world * vis1}>
           <Sign x={M1} text="Terminal-Bench" sub="frozen GPT-5.5" o={s.get(scene.m1)} glow={0} small={lab} />
-          <g opacity={1 - grid88}>
+          <Label x={M1} y={ROAD - 238} text="effort = how long the model is told to think" size={20} color={DIM} weight={500} o={s.get(scene.effortL) * lab} halo />
+          <g>
             {B1.map((b, k) => {
               const h = b.v * PCT * smooth(bar1[k]);
               const wO = span(bar1[k], 0.8, 1);
@@ -543,53 +655,54 @@ export function Render({ s }: { s: SceneState }) {
                       <line x1={b.x - 12} y1={BASE - (b.v - b.spread) * PCT} x2={b.x + 12} y2={BASE - (b.v - b.spread) * PCT} />
                     </g>
                   )}
-                  <Label x={b.x} y={BASE - (b.v + b.spread) * PCT - 36} text={b.label} size={48} weight={800} color={k ? INK : DIM} o={span(bar1[k], 0.6, 1) * words} />
+                  {/* the table's figures, beside the bar: the score and its spread */}
+                  <Label x={b.x + 30} y={BASE - (b.v + b.spread) * PCT - 36} text={b.label} size={44} weight={800} color={k ? INK : '#d5dde7'} anchor="end" o={span(bar1[k], 0.6, 1) * words} />
+                  <Label x={b.x + 38} y={BASE - (b.v + b.spread) * PCT - 33} text={b.pm} size={26} weight={700} color={k ? INK : '#d5dde7'} anchor="start" o={(k ? span(bar1[k], 0.8, 1) : s.get(scene.pmA)) * words} />
                   <Label x={b.x} y={BASE + 22} text={b.name} size={24} color={k ? SHELL_HI : DIM} o={span(bar1[k], 0.3, 0.8) * lab} halo />
                   <Label x={b.x} y={BASE + 50} text={b.effort} size={20} color={DIM} o={span(bar1[k], 0.3, 0.8) * lab} halo />
                 </g>
               );
             })}
-            {/* the plain harness at higher effort, thinner: the fair comparison */}
-            <Bar x={PLAIN.x} h={PLAIN.v * PCT * smooth(plainBar)} w={PLAIN.w} color="#c9b89a" o={plainBar > 0.01 ? 1 : 0} />
-            <Label x={PLAIN.x} y={BASE - PLAIN.v * PCT - 26} text="78.0%" size={32} weight={800} color="#e3d3b4" o={span(plainBar, 0.6, 1) * words} />
-            <Label x={PLAIN.x} y={BASE + 22} text="plain harness" size={20} color="#e3d3b4" o={span(plainBar, 0.3, 0.8) * lab} halo />
-            <Label x={PLAIN.x} y={BASE + 50} text="higher effort" size={20} color={DIM} o={span(plainBar, 0.3, 0.8) * lab} halo />
-            {bracket > 0.01 && (
-              // the gap the harness alone accounts for: from the plain harness's 78.0 up to 83.2
-              <g opacity={words} stroke={GOLD} strokeWidth={3} fill="none" strokeLinecap="round">
-                <line x1={PLAIN.x + PLAIN.w / 2 + 4} y1={BASE - PLAIN.v * PCT} x2={lerp(PLAIN.x + PLAIN.w / 2 + 4, BRACKET_X + 4, bracket)} y2={BASE - PLAIN.v * PCT} strokeDasharray="6 6" opacity={0.7} />
-                <path d={`M ${BRACKET_X} ${BASE - PLAIN.v * PCT} L ${BRACKET_X + 12} ${BASE - PLAIN.v * PCT} L ${BRACKET_X + 12} ${lerp(BASE - PLAIN.v * PCT, BASE - 83.2 * PCT, bracket)} L ${BRACKET_X} ${lerp(BASE - PLAIN.v * PCT, BASE - 83.2 * PCT, bracket)}`} />
+            <Label x={(B1[0].x + B1[1].x) / 2} y={72} text="average of 5 runs" size={22} color={DIM} italic weight={500} o={s.get(scene.avg5) * lab} />
+            {/* the paper prints ± without saying what it measures */}
+            <Label x={(B1[0].x + B1[1].x) / 2} y={BASE + 86} text="± as printed in Table 2" size={20} color={DIM} italic weight={500} o={s.get(scene.pmNote) * lab} halo />
+            {/* a plain harness, same model, even more effort: 78.0, a dashed line across both bars */}
+            {s.get(scene.plainLine) > 0.01 && (
+              <g opacity={clamp(s.get(scene.plainLine) * 3) * words}>
+                <line x1={PLAIN.x0} y1={BASE - PLAIN.v * PCT} x2={lerp(PLAIN.x0, PLAIN.x1, s.get(scene.plainLine))} y2={BASE - PLAIN.v * PCT} stroke={PLAIN.color} strokeWidth={2.5} strokeDasharray="9 6" />
               </g>
             )}
-            <Label x={PLAIN.x} y={70} text="average of 5 runs" size={22} color={DIM} italic weight={500} o={s.get(scene.avg5) * lab} />
+            <Label x={PLAIN.x0 - 12} y={BASE - PLAIN.v * PCT + 6} text="a plain harness, same model," size={20} anchor="end" color={PLAIN.color} weight={600} o={span(s.get(scene.plainLine), 0, 0.5) * lab} halo />
+            <Label x={PLAIN.x0 - 12} y={BASE - PLAIN.v * PCT + 32} text="even more effort: 78.0" size={20} anchor="end" color={PLAIN.color} weight={600} o={span(s.get(scene.plainLine), 0, 0.5) * lab} halo />
+            {/* the bracket from 78.0 up to the evolved bar's top: what the harness adds beyond effort */}
+            {s.get(scene.plainGap) > 0.01 && (
+              <g opacity={s.get(scene.plainGap) * words} stroke={GOLD} strokeWidth={2.5} fill="none" strokeLinecap="round">
+                <path d={`M ${PLAIN.x1 - 6} ${BASE - PLAIN.v * PCT} L ${PLAIN.x1} ${BASE - PLAIN.v * PCT} L ${PLAIN.x1} ${BASE - 83.2 * PCT} L ${PLAIN.x1 - 6} ${BASE - 83.2 * PCT}`} />
+              </g>
+            )}
+            <Label x={PLAIN.x1 + 12} y={BASE - 80.6 * PCT - 13} text="5.2 points" size={24} weight={800} anchor="start" color={GOLD} o={s.get(scene.plainGap) * lab} halo />
+            <Label x={PLAIN.x1 + 12} y={BASE - 80.6 * PCT + 13} text="from the harness" size={20} anchor="start" color={GOLD} weight={600} o={s.get(scene.plainGap) * lab} halo />
           </g>
-          {/* back here at the end: the 88 tasks measured both ways; nine got worse */}
-          {grid88 > 0.01 &&
-            Array.from({ length: 88 }, (_, i) => {
-              const x = G88.x + (i % 11) * G88.p;
-              const y = G88.y + Math.floor(i / 11) * G88.p;
-              const u = clamp(grid88 * 2.2 - ((i % 11) + Math.floor(i / 11)) / 17);
-              if (u <= 0.01) return null;
-              const bad = WORSE88.has(i);
-              const pulse = bad && red9 > 0.01 ? 0.5 + 0.5 * Math.cos(red9 * Math.PI * 6) : 1;
-              return (
-                <g key={i} opacity={u}>
-                  {bad && red9 > 0.01 && <circle cx={x} cy={y} r={30} fill={`url(#${ID}-badglow)`} opacity={(1 - pulse) * 0.9 + 0.2} />}
-                  <rect x={x - 14} y={y - 14} width={28} height={28} rx={6} fill={bad && red9 > 0.01 ? BAD : '#6d6760'} opacity={bad ? 1 : 0.85} />
-                </g>
-              );
-            })}
-          <Label x={G88.x + 5 * G88.p} y={G88.y - 52} text="9 of 88 got worse" size={36} weight={800} color={BAD} o={span(red9, 0, 0.2)} />
         </g>}
 
         {/* ── marker 2: held-out tasks ── */}
         {vis2 > 0.01 && <g opacity={(1 - 0.75 * faint) * world * vis2}>
-          <Sign x={M2} text="held-out tasks" sub="Opus 4.8, a different model" subO={s.get(scene.opusTag)} o={s.get(scene.m2)} glow={unseen} color={unseen > 0.5 ? GOLD : INK} small={lab} />
+          {/* the marker stands bare; its sign goes up on "held back" */}
+          <Sign x={M2} text="held-out tasks" o={s.get(scene.post2)} small={lab * s.get(scene.m2)} />
+          <Label x={M2 - 15} y={ROAD - 126} text="one attempt per task, no retries" size={22} color={INK} weight={600} o={s.get(scene.attemptL) * lab} halo />
+          <Label x={M2} y={ROAD - 240} text="Opus 4.8" size={26} color={SKY} weight={700} o={s.get(scene.opusTag) * lab} halo />
           {heldBars}
-          <Label x={MERGED_X + HELD_W / 2 + 30} y={BASE - 27 * TILE + 4} text="?" size={52} weight={800} color={GOLD} o={question * words} />
+          {/* the best ready-made agent: a dashed line at 27, one tile under the merged bar */}
+          {best > 0.01 && (
+            <line x1={CLAUDE_X - HELD_W / 2 - 6} y1={BASE - 27 * TILE - 1} x2={lerp(CLAUDE_X - HELD_W / 2 - 6, MERGED_X + HELD_W / 2 + 10, best)} y2={BASE - 27 * TILE - 1} stroke="#d5dde7" strokeWidth={2.5} strokeDasharray="8 6" opacity={0.9} />
+          )}
+          <Label x={CLAUDE_X - HELD_W / 2} y={BASE - 27 * TILE - 26} text="best ready-made: 27" size={22} color="#d5dde7" anchor="start" o={span(best, 0.6, 1) * lab} halo />
+          {/* over the one-tile gap: what one task is worth here */}
+          <Label x={MERGED_X + HELD_W / 2 + 40} y={BASE - 28 * TILE - 122} text="one attempt each: 1 task = 2.4 points" size={24} weight={700} anchor="end" color={GOLD} o={question * words} halo />
+          <Label x={ORIG_X} y={BASE + 24} text="the original: 25" size={24} color="#d5dde7" weight={600} o={span(s.get(scene.orig2), 0.4, 0.9) * lab} halo />
           <Label x={HELD_X0 + 1.5 * (HELD_W + HELD_GAP)} y={BASE + 24} text="specialists" size={24} color={DIM} o={span(held, 0.5, 1) * lab} halo />
           <Label x={CLAUDE_X} y={BASE + 24} text="Claude Code" size={22} color="#d5dde7" o={best * lab} halo />
-          <Label x={MERGED_X} y={BASE + 24} text="merged" size={24} color={SHELL_HI} o={merged * lab} halo />
+          <Label x={MERGED_X} y={BASE + 54} text="merged" size={24} color={SHELL_HI} o={merged * lab} halo />
           {wins > 0.01 && <rect x={MERGED_X - HELD_W / 2 - 12} y={BASE - 28 * TILE - 12} width={HELD_W + 24} height={28 * TILE + 12} rx={10} fill={GOLD} opacity={0.18 * wins} />}
         </g>}
 
@@ -600,40 +713,60 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={bannerX} y={96 - 34 * smooth(s.get(scene.bannerMove))} text="browser tasks" size={34} weight={800} o={s.get(scene.m3) * lab} />
           <Label x={bannerX} y={134 - 34 * smooth(s.get(scene.bannerMove))} text="GPT-5.5" size={24} color={SKY} o={s.get(scene.m3) * lab} />
           <Sign x={M3_NEAR} text="300 made-up tasks" o={s.get(scene.m3) * banks} glow={s.get(scene.near)} color={s.get(scene.near) > 0.5 ? GOLD : INK} small={lab} />
-          <Sign x={M3_FAR} text="1,260 real tasks" o={s.get(scene.m3) * banks} glow={Math.max(s.get(scene.far), unseen)} color={s.get(scene.far) > 0.5 ? GOOD : INK} small={lab} />
-          {/* the shortcut runs: a red tally beside the original's bar, in groups; three of them drain away */}
+          <Sign x={M3_FAR} text="1,260 real tasks" o={s.get(scene.m3) * banks} glow={s.get(scene.far)} color={s.get(scene.far) > 0.5 ? GOOD : INK} small={lab} />
+          {/* who grades each side: a language-model judge on the near bank, fixed checkers on the far */}
+          <GraderIcon x={M3_NEAR - 200} y={ROAD - 185} kind="judge" o={s.get(scene.m3) * banks * lab} color={s.get(scene.near) > 0.5 ? GOLD : INK} />
+          <GraderIcon x={M3_FAR + 196} y={ROAD - 185} kind="checker" o={s.get(scene.m3) * banks * lab} color={s.get(scene.far) > 0.5 ? GOOD : INK} />
+          <Label x={M3_NEAR} y={ROAD - 238} text="language-model judge" size={24} color={s.get(scene.near) > 0.5 ? GOLD : INK} o={s.get(scene.m3) * banks * lab} halo />
+          <Label x={M3_FAR} y={ROAD - 238} text="fixed checkers" size={24} color={s.get(scene.far) > 0.5 ? GOOD : INK} o={s.get(scene.m3) * banks * lab} halo />
+          {/* the original's invalid runs: four blocks in proportion to the paper's counts; three drain away */}
           {bad3 > 0.01 &&
             (() => {
               let y = BASE;
-              let ly = BASE + 40;
-              return TALLY.map((t, i) => {
+              let top = BASE;
+              const els: ReactElement[] = [];
+              TALLY.forEach((t, i) => {
                 const n = lerp(t.n, t.after, vanish) * smooth(clamp(bad3 * 1.6 - i * 0.2));
                 const h = n * TALLY_K;
                 const y1 = y - h;
                 const mid = y - h / 2;
-                y = y1 - (h > 0.5 ? 4 : 0);
-                const lo = i < 3 ? 1 - span(vanish, 0.3, 0.8) : 1;
-                const labelY = Math.min(mid, ly - 30 * clamp(lo * 3 - 1));
-                if (lo > 0.34) ly = labelY;
-                return (
-                  <g key={i}>
-                    {h > 0.5 && <rect x={TALLY_X - 26} y={y1} width={52} height={h} rx={4} fill={BAD} opacity={i === 3 ? 0.65 : 0.9} />}
-                    {h > 0.5 && Array.from({ length: Math.floor(h / 12) }, (_, j) => <line key={j} x1={TALLY_X - 20} y1={y1 + 6 + j * 12} x2={TALLY_X + 20} y2={y1 + 6 + j * 12} stroke="#3a0d0a" strokeWidth={2} opacity={0.5} />)}
-                    <Label x={TALLY_X + 42} y={labelY} text={t.label} size={24} anchor="start" color={BAD} o={lo * clamp(bad3 * 2 - i * 0.3) * lab} halo />
-                  </g>
-                );
+                y = y1 - (h > 0.5 ? 3 : 0);
+                if (h > 0.5) top = y1;
+                const lo = i < 3 ? 1 - span(vanish, 0.1, 0.5) : 1 - span(vanish, 0.1, 0.4);
+                const lab4 = lo * clamp(bad3 * 2 - i * 0.3) * lab;
+                // the last block, once the rest have drained, travels to the evolved bar
+                const bx = i === 3 ? lerp(TALLY_X, SLIVER_X, smooth(s.get(scene.sliver))) : TALLY_X;
+                if (h > 0.5) {
+                  els.push(<rect key={`b${i}`} x={bx - 26} y={y1} width={52} height={h} rx={3} fill={BAD} opacity={i === 3 ? 0.85 : 0.92} />);
+                }
+                if (lab4 > 0.01) {
+                  els.push(
+                    <g key={`l${i}`} opacity={lab4}>
+                      <line x1={TALLY_X + 30} y1={mid} x2={TALLY_X + 46} y2={t.ly} stroke={BAD} strokeWidth={1.5} opacity={0.7} />
+                      <Label x={TALLY_X + 52} y={t.ly} text={t.label} size={21} anchor="start" color={BAD} halo />
+                    </g>,
+                  );
+                }
               });
+              const all = 1 - span(vanish, 0.1, 0.4);
+              void top;
+              els.push(<Label key="all" x={TALLY_X} y={BASE - 293 * TALLY_K - 34} text="original: 293 invalid runs" size={24} weight={700} color={BAD} o={all * clamp(bad3 * 2) * lab} halo />);
+              return els;
             })()}
-          <Label x={TALLY_X} y={BASE + 24} text="shortcut runs" size={22} color={BAD} o={bad3 * lab} halo />
-          <Label x={(B3[0].x + TALLY_X) / 2} y={BASE + 54} text="shortcut runs count as failed" size={21} color={DIM} italic weight={500} o={track3 * lab} halo />
+          {/* the sliver beside the evolved bar: the evolved agent's 17, the one kind that did not shrink */}
+          <Label x={SLIVER_X - 40} y={BASE - 44} text="evolved: 17 invalid runs, all in one app" size={22} anchor="end" color={BAD} weight={700} o={span(s.get(scene.sliver), 0.75, 1) * lab} halo />
+          <Label x={SLIVER_X - 40} y={BASE - 14} text="raw state written: 15 before, 17 after" size={22} anchor="end" color={BAD} weight={700} o={span(s.get(scene.sliver), 0.75, 1) * lab} halo />
+          {/* under the bars: how they are counted */}
+          <Label x={(B3[0].x + B3[1].x) / 2} y={BASE + 24} text="audit-clean: shortcut runs count as failed" size={22} color={INK} italic weight={500} o={track3 * lab} halo />
           {B3.map((b, k) => {
             const h = b.v * PCT * smooth(bar3[k]);
-            const shown = Math.max(bar3[k], k === 0 ? track3 : 0);
             return (
               <g key={b.name}>
-                <Bar x={b.x} h={h} w={120} color={b.color} o={shown > 0.01 ? 1 : 0} track={shown * words} glow={k === 1 ? wins : 0} />
-                <Label x={b.x} y={BASE - b.v * PCT - 40} text={b.label} size={48} weight={800} color={k ? INK : DIM} o={span(bar3[k], 0.6, 1) * words} />
-                <Label x={b.x} y={BASE + 24} text={b.name} size={24} color={k ? SHELL_HI : DIM} o={span(shown, 0.3, 0.8) * lab} halo />
+                <Bar x={b.x} h={h} w={120} color={b.color} o={bar3[k] > 0.01 ? 1 : 0} />
+                {/* the score above its solid fill, at full contrast */}
+                <Label x={b.x} y={BASE - b.v * PCT - 34} text={b.label} size={48} weight={800} color={INK} o={span(bar3[k], 0.6, 1) * words} />
+                {/* the evolved bar's name is there as the sliver arrives beside its place */}
+                <Label x={b.x} y={BASE + 24} text={b.name} size={24} color={k ? SHELL_HI : '#d5dde7'} o={Math.max(span(bar3[k], 0.3, 0.8), k ? span(s.get(scene.sliver), 0.75, 1) : 0) * lab} halo />
               </g>
             );
           })}
@@ -641,17 +774,32 @@ export function Render({ s }: { s: SceneState }) {
 
         {/* ── marker 4: SWE-bench Verified, on different ground ── */}
         {vis4 > 0.01 && <g opacity={(1 - 0.75 * faint) * world * vis4}>
-          <Sign x={M4} text="SWE-bench Verified" sub="Opus 4.8" sub2="500 software fixes" o={s.get(scene.m4)} glow={unseen} color={unseen > 0.5 ? GOLD : INK} small={lab} />
-          {band > 0.01 && (
-            <g opacity={band}>
-              <rect x={B4[0].x - 90} y={BASE - 84.2 * PCT} width={B4[1].x - B4[0].x + 180} height={(84.2 - 80.8) * PCT} fill={INK} opacity={0.22} />
-              <Label x={B4[1].x + 100} y={BASE - 82.5 * PCT} text="narrow band" size={24} anchor="start" color={INK} o={lab} />
-            </g>
-          )}
+          <Sign x={M4} text="SWE-bench Verified · Opus 4.8" o={s.get(scene.m4)} small={lab} />
+          <Label x={M4} y={ROAD - 240} text="500 real software issues, official tests" size={22} color={DIM} weight={500} o={s.get(scene.m4) * lab} halo />
+          {/* a bracket between the two tops: the 3.4 points, drawn to the same scale as the bars */}
+          {band > 0.01 &&
+            (() => {
+              const yA = BASE - 84.2 * PCT;
+              const yB = BASE - 80.8 * PCT;
+              const xa = B4[0].x + 60;
+              const xb = B4[1].x - 60;
+              const xm = (xa + xb) / 2 + 24;
+              return (
+                <g opacity={band}>
+                  <g stroke={GOLD} strokeWidth={2.5} fill="none" strokeLinecap="round">
+                    <line x1={xa + 4} y1={yA} x2={xm} y2={yA} strokeDasharray="5 5" />
+                    <line x1={xb - 4} y1={yB} x2={xm} y2={yB} strokeDasharray="5 5" />
+                    <path d={`M ${xm - 8} ${yA} L ${xm} ${yA} L ${xm} ${yB} L ${xm - 8} ${yB}`} />
+                  </g>
+                  <Label x={(xa + xb) / 2} y={yB + 34} text="+3.4" size={30} weight={800} color={GOLD} o={lab} halo />
+                  <Label x={(xa + xb) / 2} y={yB + 62} text="points" size={22} weight={600} color={GOLD} o={lab} halo />
+                </g>
+              );
+            })()}
           {B4.map((b, k) => (
             <g key={b.label}>
               <Bar x={b.x} h={b.v * PCT * smooth(bar4[k])} w={120} color={b.color} o={bar4[k] > 0.01 ? 1 : 0} track={bar4[k] * words} />
-              <Label x={b.x} y={BASE - b.v * PCT - 44} text={b.label} size={48} weight={800} color={k ? DIM : INK} o={span(bar4[k], 0.6, 1) * words} />
+              <Label x={b.x} y={BASE - b.v * PCT - 44} text={b.label} size={48} weight={800} color={k ? '#d5dde7' : INK} o={span(bar4[k], 0.6, 1) * words} />
               <Label x={b.x} y={BASE + 24} text={b.name[0]} size={22} color={k ? DIM : SHELL_HI} o={span(bar4[k], 0.3, 0.8) * lab} halo />
               <Label x={b.x} y={BASE + 50} text={b.name[1]} size={22} color={k ? DIM : SHELL_HI} o={span(bar4[k], 0.3, 0.8) * lab} halo />
             </g>
@@ -663,22 +811,40 @@ export function Render({ s }: { s: SceneState }) {
           <g>
             <Patient id={ID} x={g8Card[0]} y={g8Card[1]} s={0.36} o={close} chip={1} chipGlow={span(reload, 0.75, 1)} />
             {reload > 0.01 && reload < 0.99 && (
+              // a light band sweeps the card as it reloads
               <g>
-                <rect x={g8Card[0] - 54} y={g8Card[1] - 68} width={108} height={136} rx={8} fill="#ffffff" opacity={0.35 * bump(span(reload, 0.05, 0.4))} />
+                <rect x={g8Card[0] - 54} y={g8Card[1] - 68} width={108} height={136} rx={8} fill="#ffffff" opacity={0.35 * bump(span(reload, 0, 0.35))} />
                 <rect x={g8Card[0] - 54} y={g8Card[1] - 68 + reload * 126} width={108} height={8} fill="#ffffff" opacity={0.7 * bump(reload)} />
-                <ReloadArrow x={g8Card[0]} y={g8Card[1] - 14} r={30} w={6} rot={reload * 420} o={Math.min(1, bump(reload) * 1.6)} color="#2f7fc0" />
               </g>
             )}
+            {/* the reload arrow: whole from the word "reload", it turns once, then stays beside the card to the end */}
+            <ReloadArrow x={g8Card[0] + 84} y={g8Card[1] + 38} r={22} w={5} rot={smooth(reload) * 360} o={clamp(reload * 14) * close} color={SKY} />
           </g>
         )}
 
         {/* the crab, frosted, in its evolved shell */}
-        <g opacity={world} transform={`translate(${crabX} 0) scale(-1 1) translate(${-crabX} 0)`}>
+        <g opacity={world * crabO} transform={`translate(${crabX} 0) scale(-1 1) translate(${-crabX} 0)`}>
           <g transform={`translate(${crabX} ${crabY}) scale(${CRAB_S})`}>
-            <ShellCards id={ID} cards={cardsOf(9)} ripple={ripple * Math.PI * 4} rippleAmp={bump(ripple)} glow={0.25 * bump(ripple)} />
+            <ShellCards id={ID} cards={cardsOf(9).map((c, i) => ({ ...c, glow: clamp(lineLit * 11 - i) }))} ripple={ripple * Math.PI * 4} rippleAmp={bump(ripple)} glow={0.25 * bump(ripple)} />
           </g>
           <Crab id={ID} x={crabX} y={crabY} s={CRAB_S} frost={1} life={L} />
         </g>
+        {/* line 1: the harness is frozen for the held-out run: a lock closes on the shell */}
+        {s.get(scene.lock) > 0.01 &&
+          (() => {
+            const u = s.get(scene.lock);
+            const lx = crabX - 62;
+            const ly = crabY - 118 - 10 * (1 - clamp(u * 1.5));
+            const shut = smooth(clamp(u * 1.6 - 0.4));
+            return (
+              <g transform={`translate(${lx} ${ly})`} opacity={clamp(u * 2) * world}>
+                <path d={`M -11 0 L -11 ${-14 - 6 * (1 - shut)} A 11 11 0 0 1 11 ${-14 - 6 * (1 - shut)} L 11 ${-6 * (1 - shut)}`} fill="none" stroke={GOLD} strokeWidth={5} strokeLinecap="round" />
+                <rect x={-19} y={-2} width={38} height={30} rx={6} fill={GOLD} stroke="#1a1410" strokeWidth={2} />
+                <circle cx={0} cy={11} r={4} fill="#1a1410" />
+                <rect x={-1.6} y={12} width={3.2} height={8} rx={1.5} fill="#1a1410" />
+              </g>
+            );
+          })()}
 
       </Camera>
 
@@ -691,19 +857,125 @@ export function Render({ s }: { s: SceneState }) {
       {/* the three parts that were never tested alone, over the shell */}
       {parts > 0.01 &&
         PARTS.map((pt, k) => {
-          const x = lerp(pt.x, 640, blur * 0.8);
-          const lit = Math.round(each) === k + 1 ? 1 : 0;
+          const x = pt.x;
+          // all three stay neutral grey: nobody can say which part did the work
+          const e = each[k];
+          // a dashed box round each, empty of any score: never tested alone
+          const bw = 236;
+          const bh = 176;
+          const by = PART_Y - 76;
+          const perim = 2 * (bw + bh);
           return (
             <g key={k}>
-              <Part kind={k} x={x} y={160} o={parts * (1 - 0.4 * blur)} lit={lit} struck={k === 1 ? s.get(scene.strike) : 0} />
-              <Label x={x} y={236} text={pt.name} size={28} color={lit ? GOLD : INK} o={parts * (1 - clamp(blur * 4)) * (each >= k + 0.6 ? 1 : 0)} />
+              {boxes > 0.01 && (
+                <rect x={x - bw / 2} y={by} width={bw} height={bh} rx={18} fill="none" stroke="#8a837b" strokeWidth={2.5} strokeDasharray="10 8" opacity={parts * clamp(boxes * 3)} pathLength={perim} />
+              )}
+              <g transform={`translate(${x} ${PART_Y}) scale(${e > 0 && e < 1 ? 0.8 + 0.2 * e + 0.12 * bump(e) : 1}) translate(${-x} ${-PART_Y})`}>
+                <Part kind={pt.kind} x={x} y={PART_Y} o={parts * clamp(e * 2)} lit={0} struck={pt.kind === 1 ? s.get(scene.strike) : 0} />
+              </g>
+              <Label x={x} y={PART_Y + 72} text={pt.name} size={26} color="#b3aca4" o={parts * clamp(e * 2)} />
             </g>
           );
         })}
-      <Label x={640} y={82} text="which part did it?" size={36} weight={700} o={s.get(scene.whichL)} />
-      <Label x={640} y={272} text="every merge reverted" size={24} color={BAD} o={s.get(scene.strike) * parts} />
-      {s.get(scene.curtain) > 0.01 && <rect x={0} y={0} width={1280} height={720} fill="#0b0a09" opacity={s.get(scene.curtain)} />}
+      <Label x={640} y={64} text="which part did it?" size={36} weight={700} o={s.get(scene.whichL)} />
+      {/* the strike carries its words under the merge */}
+      <Label x={PARTS[2].x} y={PART_Y + 124} text="browser run: every merge reverted" size={24} weight={700} color={BAD} o={s.get(scene.strike) * parts} halo />
+      {/* beside the shell whose single line of cards lights up, in the clear space past the crab's head */}
+      <Label x={812} y={440} text="gains: one edit after another, no merge" size={24} color={GOLD} weight={600} anchor="start" o={s.get(scene.lineage) * parts} halo />
+
+      {/* ── the recap board: three before-and-after rows ── */}
+      {board > 0.01 && board < 1.99 && (
+        <g transform={`translate(${board < 1 ? (1 - smooth(board)) * 260 : -smooth(board - 1) * 360} 0)`} opacity={board < 1 ? clamp(board * 1.6) : 1 - smooth(board - 1)}>
+          {ROWS7.map((r, k) => {
+            const u = rowsP[k];
+            if (u <= 0.01) return null;
+            const y = BOARD.y0 + k * BOARD.pitch;
+            const ga = smooth(clamp(u * 1.8));
+            const gb = smooth(clamp(u * 1.8 - 0.8));
+            const wa = (r.a / r.max) * BOARD.w;
+            const wb = (r.b / r.max) * BOARD.w;
+            return (
+              <g key={r.label} opacity={clamp(u * 3)}>
+                <Label x={BOARD.x0} y={y} text={r.label} size={30} weight={700} anchor="start" color={INK} />
+                <rect x={BOARD.x0} y={y + 26} width={BOARD.w} height={34} rx={8} fill="#1d1915" />
+                <rect x={BOARD.x0} y={y + 26} width={wa * ga} height={34} rx={8} fill={OLD} />
+                <rect x={BOARD.x0} y={y + 66} width={BOARD.w} height={34} rx={8} fill="#1d1915" />
+                <rect x={BOARD.x0} y={y + 66} width={wb * gb} height={34} rx={8} fill={SHELL} />
+                {k === 0 && <Label x={BOARD.x0 + 14} y={y + 44} text="original" size={22} anchor="start" color="#111418" o={ga} />}
+                {k === 0 && <Label x={BOARD.x0 + 14} y={y + 84} text="evolved" size={22} anchor="start" color="#3a0a1c" o={gb} />}
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {/* ── the 88 tasks measured both ways; the nine that got worse pull out into a block of their own ── */}
+      {tilesO > 0.01 && (
+        <g opacity={tilesO}>
+          {/* thin lines join each red tile in the grid to its larger copy in the block; under the tiles */}
+          {pullU > 0.01 &&
+            RED88.map((i, j) => {
+              const [gx, gy] = g88XY(i, gridCX);
+              const u = smooth(clamp(pull * 1.4 - j * 0.05));
+              if (u <= 0.01) return null;
+              const [bx, by] = redBlockXY(j);
+              return <line key={`j${i}`} x1={gx} y1={gy} x2={lerp(gx, bx, u)} y2={lerp(gy, by, u)} stroke={BAD} strokeWidth={1.5} opacity={0.55} />;
+            })}
+          {KIND88.map((kind, i) => {
+            const [gx, gy] = g88XY(i, gridCX);
+            const appear = clamp(tilesIn * 2.2 - ((i % G88.cols) + Math.floor(i / G88.cols)) / 17);
+            if (appear <= 0.01) return null;
+            // the nine that got worse stay in the grid: unmarked until "9 of 88", then red
+            const fill = kind === 0 ? GOOD : kind === 1 ? '#6d6760' : redden > 0.5 ? BAD : '#3a3430';
+            return (
+              <g key={i} opacity={appear * (kind === 2 ? 1 : 0.92)}>
+                {kind === 2 && redden > 0.01 && redden < 0.99 && <circle cx={gx} cy={gy} r={G88.t} fill={`url(#${ID}-badglow)`} opacity={bump(redden)} />}
+                <rect x={gx - G88.t / 2} y={gy - G88.t / 2} width={G88.t} height={G88.t} rx={7} fill={fill} />
+              </g>
+            );
+          })}
+          {/* the larger block grows out of the nine */}
+          {RED88.map((i, j) => {
+            const [gx, gy] = g88XY(i, gridCX);
+            const u = smooth(clamp(pull * 1.4 - j * 0.05));
+            if (u <= 0.01) return null;
+            const [bx, by] = redBlockXY(j);
+            const sz = lerp(G88.t, 84, u);
+            const x = lerp(gx, bx, u);
+            const y = lerp(gy, by, u);
+            return (
+              <g key={`r${i}`}>
+                <circle cx={x} cy={y} r={sz * 0.95} fill={`url(#${ID}-badglow)`} opacity={0.45 * u} />
+                <rect x={x - sz / 2} y={y - sz / 2} width={sz} height={sz} rx={sz * 0.17} fill={BAD} />
+              </g>
+            );
+          })}
+          {/* the key */}
+          {[
+            { c: GOOD, t: 'better' },
+            { c: '#6d6760', t: 'level' },
+            { c: BAD, t: 'worse' },
+          ].map((k, n) => (
+            <g key={k.t} opacity={clamp(tilesIn * 2 - 0.6)}>
+              <rect x={gridCX - 170 + n * 120} y={532 - 11} width={22} height={22} rx={5} fill={k.c} />
+              <Label x={gridCX - 140 + n * 120} y={533} text={k.t} size={22} anchor="start" color={DIM} weight={500} />
+            </g>
+          ))}
+          <Label x={1030} y={118} text="9 of 88 got worse" size={40} weight={800} color={BAD} o={s.get(scene.nineL)} />
+          <Label x={1030} y={462} text="moves of 10+ points: 30 better, 6 worse" size={21} color={DIM} weight={500} o={s.get(scene.tenL)} />
+        </g>
+      )}
+
       <Label x={640} y={82} text="A frozen model isn't a fixed agent." size={38} weight={700} o={s.get(scene.motto)} />
+      {/* the prompt's own words, where they are written, and where the rule lives in the code */}
+      {/* the prompt's own words, and where they are written, in body-size type */}
+      {['reload … to confirm persistence, then stop', 'Table 14: the evolved browser prompt'].map((t, i) => (
+        <Label key={t} x={640} y={136 + i * 40} text={t} size={28} color={i === 0 ? INK : DIM} weight={i === 0 ? 600 : 500} italic={i === 0} o={clamp((s.get(scene.refs) - i) * 2.5)} />
+      ))}
+      {/* the card, named: what the prompt tells the agent to do, not what caused the gains */}
+      {['a sketch of what the evolved prompt', 'tells the agent to do,', 'not a measured cause'].map((t, i) => (
+        <Label key={t} x={862} y={300 + i * 30} text={t} size={21} anchor="start" color={DIM} weight={500} o={s.get(scene.sketchL)} />
+      ))}
     </g>
   );
 }

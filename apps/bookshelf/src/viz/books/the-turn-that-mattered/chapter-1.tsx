@@ -303,6 +303,9 @@ export function Render({ s }: { s: SceneState }) {
   const win = s.get(scene.win);
 
   const rBase = beadR(sp);
+  // 0 in the twelve-bead view of line 6, 1 once line 7 has zoomed out to fifty
+  const merge0 = s.get(scene.merge);
+  const zoomOut = merge0 > 0.001 ? 1 : clamp((SP12b - sp) / (SP12b - SPL));
   const lampLight = s.get(scene.light) * (1 - 0.55 * thin) * (1 + 0.35 * lampPulse);
   const halo = (1 - 0.7 * thin) * (1 + 0.6 * lampPulse);
   const bob = (i: number, k = 0) => Math.sin(life * Math.PI * 2 * 9 + i * 0.55 + k) * 2.2;
@@ -325,9 +328,11 @@ export function Render({ s }: { s: SceneState }) {
     const fill = Math.max(clamp(filled - i), litv);
     const ringLit = litv * clamp(1 - filled / 12) * 0.75;
     const big = i === COOL;
-    let mult = lerp(1, big ? 1.55 : 0.42, single);
-    mult = lerp(mult, 1, merge);
-    let r = Math.max(rBase * mult, single > 0 && merge < 1 ? 3.2 : 0);
+    // line 6: the one-turn row has the same total bead area as the spread row (44 px + 11 × 8 px vs 12 × 15 px);
+    // as the ribbon zooms out for line 7 it blends back to the long-view sizes
+    const rOld = Math.max(rBase * lerp(1, big ? 1.55 : 0.42, single), single > 0 ? 3.2 : 0);
+    const rSix = lerp(rBase, big ? 22 : 4, single);
+    let r = lerp(lerp(rSix, rOld, zoomOut), rBase, merge);
     // in the stack, attempt A is a winner and is pushed up
     r *= 1 + 0.25 * up * (1 - rowsOut);
     const isWasted = WASTED.includes(i);
@@ -392,8 +397,8 @@ export function Render({ s }: { s: SceneState }) {
       const fade = edge(x);
       if (fade <= 0) continue;
       const isIdea = i === GOOD_IDEA;
-      const mult = lerp(lerp(1, 0.72, even), 1, merge);
-      const r = rBase * mult * (isIdea ? 1 + 0.5 * idea * (1 - merge) : 1);
+      const rB = lerp(lerp(rBase, 7.5, even), rBase * lerp(1, 0.72, even), zoomOut);
+      const r = lerp(rB, rBase, merge) * (isIdea ? 1 + 0.5 * idea * (1 - merge) : 1);
       const dark = loss * (1 - merge);
       const warm = warmB * (1 - 0.6 * thin) * (1 - dark);
       beadsB.push(
@@ -475,9 +480,9 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {ans > 0.01 && (
         <g opacity={ans}>
-          <line x1={xCur} y1={Y0 + 92} x2={xCur} y2={Y0 + 44} stroke={DIM} strokeWidth={2.5} />
-          <path d={`M${xCur - 8},${Y0 + 52} L${xCur},${Y0 + 40} L${xCur + 8},${Y0 + 52}`} fill="none" stroke={DIM} strokeWidth={2.5} />
-          <Label x={xCur} y={Y0 + 124} size={28} color={DIM}>
+          <line x1={xCur} y1={Y0 + 92} x2={xCur} y2={Y0 + 44} stroke={INK} strokeWidth={2.5} />
+          <path d={`M${xCur - 8},${Y0 + 52} L${xCur},${Y0 + 40} L${xCur + 8},${Y0 + 52}`} fill="none" stroke={INK} strokeWidth={2.5} />
+          <Label x={xCur} y={Y0 + 124} size={28} color={INK}>
             answer
           </Label>
           <Label x={xCur - 50} y={Y0 - 62} size={28} anchor="end" color={INK} weight={700} o={ans}>
@@ -501,24 +506,24 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the verifier's one or zero */}
       <g opacity={s.get(scene.ver)}>
-        <Label x={1080} y={150} size={30}>
+        <Label x={1030} y={98} size={30}>
           verifier
         </Label>
         <line x1={beadX(N - 1, foc, sp)} y1={Y0 - 16} x2={beadX(N - 1, foc, sp)} y2={Y0 - 60} stroke={INK} strokeOpacity={0.5} strokeWidth={2} />
       </g>
       <g opacity={s.get(scene.one)}>
-        <Label x={1020} y={252} size={84} weight={700} color={GOOD}>
+        <Label x={960} y={196} size={84} weight={700} color={GOOD}>
           1
         </Label>
-        <Label x={1020} y={302} size={24} color={GOOD}>
+        <Label x={960} y={236} size={24} color={GOOD}>
           success
         </Label>
       </g>
-      <g opacity={s.get(scene.zero) * 0.85}>
-        <Label x={1140} y={252} size={84} weight={700} color={BAD}>
+      <g opacity={s.get(scene.zero)}>
+        <Label x={1100} y={196} size={84} weight={700} color={BAD}>
           0
         </Label>
-        <Label x={1140} y={302} size={24} color={BAD}>
+        <Label x={1100} y={236} size={24} color={BAD}>
           failure
         </Label>
       </g>

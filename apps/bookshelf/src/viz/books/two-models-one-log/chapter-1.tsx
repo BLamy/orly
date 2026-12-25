@@ -78,9 +78,11 @@ const PAIR: Pt[] = curvePts([cx(1), BASE - H[1]], [slotX(0) + SW, BASE - H[0] + 
 
 /** where the first card's beads sit (from the bottom up), above its answer cap */
 const beadY = (k: number) => BASE - 27 - k * 17;
-/** the router at the end: a gate in front of the strip, fed by your request and the last few exchanges */
+/** the router at the end: a gate in front of the strip, fed by your request and up to two earlier exchanges */
 const GATE = { x: 72, y: 334 };
 const TAG = { x: -80, y: 304, w: 124, h: 70 };
+/** the two earlier exchanges, each a request card and a reply card, older one on top */
+const EX = { x: -180, w: 80, h: 42, gap: 10, rows: [184, 236] };
 
 function buildScene() {
   const tl = new Timeline();
@@ -141,6 +143,7 @@ function buildScene() {
   const hush = tl.channel('hush', 0);
   const tag = tl.channel('tag', 0);
   const exch = tl.channel('exch', 0);
+  const gloss = tl.channel('gloss', 0);
 
   tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
@@ -204,7 +207,14 @@ function buildScene() {
   tl.tween(t2beads, 2, { at: voice.on(4, 'records'), dur: 0.4, ease: ease.enter });
   tl.tween(t2beads, 0, { at: voice.end(4) + 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(t2Lbl, 0, { at: voice.end(4) + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(defOut, 1, { at: voice.end(4) + 0.2, dur: 0.5, ease: ease.enter });
+  // the quiet after line 4: the three parts light again under the bracket, and all of it leaves as line 5 begins
+  tl.tween(cap1, 1, { at: voice.end(4) + 0.05, dur: 0.35, ease: ease.enter });
+  tl.tween(foot1, 1, { at: voice.end(4) + 0.05, dur: 0.35, ease: ease.enter });
+  tl.tween(beadLit, 1, { at: voice.end(4) + 0.05, dur: 0.4, ease: ease.linear });
+  tl.tween(defOut, 1, { at: voice.at(5), dur: 0.5, ease: ease.enter });
+  tl.tween(cap1, 0, { at: voice.at(5), dur: 0.5, ease: ease.enter });
+  tl.tween(foot1, 0, { at: voice.at(5), dur: 0.5, ease: ease.enter });
+  tl.tween(beadLit, 0, { at: voice.at(5), dur: 0.5, ease: ease.enter });
 
   // 5 — a small model at home handles it, and nothing crosses the edge
   tl.tween(cam, CAMERA_HOME, { at: voice.at(5), dur: 1.3, ease: ease.move });
@@ -226,14 +236,14 @@ function buildScene() {
   // 7 — a later turn needs what an early one built
   tl.tween(arcs, 1, { at: voice.on(7, 'much') - 0.1, dur: 1.3, ease: ease.draw });
 
-  // 8 — the question: can the small model keep the thread?
+  // 8 — the question: can the small model keep the thread? The whole stage stays in frame; everything dims but the
+  // first blue card, the amber card after it, the thread between them, and the tower (at 40%) with its one line
   tl.tween(dim, 1, { at: voice.on(8, 'question'), dur: 0.9, ease: ease.move });
-  tl.tween(cam, { x: 225, y: 300, k: 1.55 }, { at: voice.on(8, 'question'), dur: 1.4, ease: ease.move });
   tl.tween(pair, 1, { at: voice.on(8, 'When'), dur: 1.0, ease: ease.draw });
   tl.tween(question, 1, { at: voice.on(8, 'can it'), dur: 0.6, ease: ease.enter });
   tl.tween(strain, 1, { at: voice.on(8, 'keep'), dur: 1.2, ease: ease.move });
 
-  // 9 — first, something must decide which turns are easy, from your request and the last few exchanges, before
+  // 9 — first, something must decide which turns are easy, from your request and up to two earlier exchanges, before
   // anything is read: the models stay dark until the gate has decided
   tl.tween(dim, 0, { at: voice.at(9), dur: 1.0, ease: ease.move });
   tl.tween(arcDim, 0.4, { at: voice.at(9), dur: 1.0, ease: ease.move });
@@ -243,7 +253,8 @@ function buildScene() {
   tl.tween(gate, 1, { at: voice.on(9, 'decide'), dur: 0.7, ease: ease.pop });
   tl.tween(deciderLbl, 1, { at: voice.on(9, 'decide'), dur: 0.5, ease: ease.enter });
   tl.tween(tag, 1, { at: voice.on(9, 'your request'), dur: 0.6, ease: ease.enter });
-  tl.tween(exch, 1, { at: voice.on(9, 'last few'), dur: 0.8, ease: ease.move });
+  tl.tween(exch, 1, { at: voice.on(9, 'up to two'), dur: voice.after(9, 'exchanges') - voice.on(9, 'up to two'), ease: ease.move });
+  tl.tween(gloss, 1, { at: voice.on(9, 'two earlier'), dur: 0.5, ease: ease.enter });
   tl.tween(fork, 1, { at: voice.on(9, 'before'), dur: 1.0, ease: ease.draw });
   tl.tween(hush, 0, { at: voice.on(9, 'before') + 1.0, dur: 0.8, ease: ease.move });
 
@@ -251,7 +262,7 @@ function buildScene() {
     tl, cam, life, slide, h1, t1Lbl, docs, code, grid, inner, beads, toolLbl, tape, tower, cloudLbl, wire, travel, ride,
     lap, leave, leaveLbl, meter, meterLbl, cap1, foot1, beadLit, bracket, def1, def2, def3, defOut, h2, t2beads, t2Lbl,
     cube, cubeWire, cubeLbl, safe, workx, chips, more, hard, home, arcs, arcDim, dim, pair, strain, question, gate, deciderLbl, fork,
-    wide, hush, tag, exch,
+    wide, hush, tag, exch, gloss,
   };
 }
 const scene = buildScene();
@@ -421,12 +432,15 @@ export function Render({ s }: { s: SceneState }) {
       );
     }
   };
+  let thread0: ReactNode = null;
   TALL.forEach((i) => {
     const pts = towerThread(i);
     const drawn = i === 0 ? wire : hard;
     if (drawn <= 0 || heightOf(i) < 10) return;
     const col = mix(CREAM, BLUE, i === 0 ? Math.max(hard, 0.15) : hard);
     threads.push(<path key={`t${i}`} d={pathD(cut(pts, drawn))} fill="none" stroke={col} strokeWidth={1.6} strokeOpacity={0.75 * keep(i)} />);
+    // while the rest dims, the first card keeps one thin blue line to the tower
+    if (i === 0) thread0 = <path d={pathD(cut(pts, drawn))} fill="none" stroke={BLUE} strokeWidth={1.6} strokeOpacity={0.85} />;
     if (drawn >= 1) flow(pts, mix(CREAM, BLUE_HI, hard), 4, 0.16, `ft${i}`, true, keep(i));
   });
   SHORT.forEach((i) => {
@@ -434,7 +448,7 @@ export function Render({ s }: { s: SceneState }) {
     const drawn = i === 1 ? v(scene.cubeWire) : home;
     if (drawn <= 0 || heightOf(i) < 10) return;
     threads.push(<path key={`s${i}`} d={pathD(cut(pts, drawn))} fill="none" stroke={AMBER} strokeWidth={1.8} strokeOpacity={0.85 * keep(i)} />);
-    if (drawn >= 1) flow(pts, AMBER_HI, 2, 0.22, `fs${i}`, false, keep(i));
+    if (drawn >= 1) flow(pts, AMBER_HI, 2, 0.22, `fs${i}`, false, keep(i) * (1 - 0.8 * dim));
   });
 
   // documents and the record travelling up the first wire
@@ -477,7 +491,7 @@ export function Render({ s }: { s: SceneState }) {
   const pairU = v(scene.pair);
   const strain = v(scene.strain);
 
-  // ── gate and fork, fed by your request and the last few exchanges ──
+  // ── gate and fork, fed by your request and up to two earlier exchanges ──
   const gateU = v(scene.gate);
   const forkU = v(scene.fork);
   const GX = GATE.x;
@@ -495,20 +509,42 @@ export function Render({ s }: { s: SceneState }) {
       <rect x={x - TAG.w / 2 + 12} y={y + 10} width={TAG.w * 0.38} height={5} rx={2.5} fill={CREAM} opacity={ghost ? 0.35 : 0.7} />
     </g>
   );
+  /** a small ghost card: the request has its cap on top, the reply its closing cap at the bottom (as on a turn card) */
+  const ghost = (x: number, y: number, reply: boolean, key: string) => (
+    <g key={key}>
+      <rect x={x} y={y} width={EX.w} height={EX.h} rx={8} fill="#05070c" fillOpacity={0.85} />
+      <rect x={x} y={y} width={EX.w} height={EX.h} rx={8} fill={CREAM} fillOpacity={0.07} stroke={CREAM} strokeOpacity={0.75} strokeWidth={1.5} strokeDasharray="6 4" />
+      <rect x={x + 5} y={reply ? y + EX.h - 13 : y + 5} width={EX.w - 10} height={8} rx={3} fill={CREAM} opacity={0.4} />
+      <rect x={x + 10} y={reply ? y + 10 : y + 20} width={EX.w * 0.55} height={4} rx={2} fill={CREAM} opacity={0.4} />
+      <rect x={x + 10} y={reply ? y + 19 : y + 29} width={EX.w * 0.36} height={4} rx={2} fill={CREAM} opacity={0.4} />
+    </g>
+  );
   const feedEls: ReactNode[] = [];
-  if (tagU > 0.01) {
-    [2, 1].forEach((k) => {
-      const u = stag(exch, 2 - k, 2, 0.6);
-      if (u > 0.01) feedEls.push(slip(TAG.x - 18 * k - (1 - u) * 40, TAG.y - 18 * k, u * (k === 1 ? 0.9 : 0.7), true, `x${k}`));
-    });
-    feedEls.push(slip(TAG.x, TAG.y, tagU, false, 'tag'));
-    const feed = curvePts([TAG.x + TAG.w / 2 + 6, TAG.y], [GX - 44, GY - 18], -10, 20);
-    feedEls.push(<path key="feedline" d={pathD(feed)} fill="none" stroke={CREAM} strokeOpacity={0.35 * tagU} strokeWidth={1.4} strokeDasharray="3 5" />);
+  const feedLine = (from: Pt, op: number, key: string, bow: number) => {
+    const feed = curvePts(from, [GX - 44, GY - 18], bow, 20);
+    feedEls.push(<path key={`${key}l`} d={pathD(feed)} fill="none" stroke={CREAM} strokeOpacity={0.35 * op} strokeWidth={1.4} strokeDasharray="3 5" />);
     for (let k = 0; k < 3; k++) {
       const f = (tsec * 0.7 + k / 3) % 1;
       const p = along(feed, f);
-      feedEls.push(<circle key={`fd${k}`} cx={p[0]} cy={p[1]} r={3.6} fill={CREAM} opacity={tagU * Math.min(1, f * 6, (1 - f) * 6)} />);
+      feedEls.push(<circle key={`${key}${k}`} cx={p[0]} cy={p[1]} r={3.6} fill={CREAM} opacity={op * Math.min(1, f * 6, (1 - f) * 6)} />);
     }
+  };
+  if (tagU > 0.01) {
+    // exactly two earlier exchanges, each a request card and a reply card, sliding in one after the other
+    EX.rows.forEach((y, k) => {
+      const u = stag(exch, k, 2, 0.6);
+      if (u <= 0.01) return;
+      const off = (1 - u) * -40;
+      feedEls.push(
+        <g key={`ex${k}`} opacity={u}>
+          {ghost(EX.x + off, y - EX.h / 2 - 2, false, 'q')}
+          {ghost(EX.x + EX.w + EX.gap + off, y - EX.h / 2 + 2, true, 'a')}
+        </g>,
+      );
+      if (u >= 1) feedLine([EX.x + 2 * EX.w + EX.gap + 6, y + 4], tagU, `fx${k}`, -14);
+    });
+    feedEls.push(slip(TAG.x, TAG.y, tagU, false, 'tag'));
+    feedLine([TAG.x + TAG.w / 2 + 6, TAG.y], tagU, 'fd', -10);
   }
 
   const cam = s.get(scene.cam);
@@ -525,12 +561,15 @@ export function Render({ s }: { s: SceneState }) {
             <line x1={EDGE_X} x2={EDGE_X} y1={crossY - 34} y2={crossY + 34} stroke={ROSE} strokeWidth={3} strokeLinecap="round" />
           </g>
         )}
-        <g opacity={(1 - 0.8 * dim) * (1 - 0.7 * hush)}>
+        <g opacity={(1 - 0.6 * dim) * (1 - 0.7 * hush)}>
           <Tower id={ID} x={TOWER.x} top={TOWER.top} h={TOWER.h} rise={towerU} busy={tsec * 0.35} glow={0.6 * (1 - hush)} />
+        </g>
+        <g opacity={(1 - 0.8 * dim) * (1 - 0.7 * hush)}>
           <g opacity={towerU}>{segs}</g>
         </g>
         <Cube x={CUBE.x} y={CUBE.y} s={CUBE.s} wake={v(scene.cube)} dark={0.85 * hush} op={clamp(v(scene.cube) * 2) * (1 - 0.7 * dim)} pulse={Math.sin(tsec * 2)} />
         <g opacity={(1 - 0.8 * dim) * (1 - 0.6 * hush)}>{threads}</g>
+        <g opacity={dim * (1 - 0.6 * hush)}>{thread0}</g>
         {band}
         {tapeEl}
         <g transform={`translate(${dx},0)`}>{cards}</g>
@@ -580,7 +619,9 @@ export function Render({ s }: { s: SceneState }) {
         <Example x={slotX(1) + 2} y={BASE - H[1] - 26} op={v(scene.t2Lbl)} anchor="start" size={18} />
         <Label x={CUBE.x + 50} y={CUBE.y + 6} text="laptop model" size={28} color={AMBER_HI} anchor="start" op={v(scene.cubeLbl)} />
         <Label x={505} y={154} text="WorkX" size={34} weight={700} spacing={1} op={v(scene.workx)} />
-        <Label x={TAG.x - TAG.w / 2 - 36} y={TAG.y - TAG.h / 2 - 52} text="last few exchanges" size={25} anchor="start" color={CREAM} op={exch} />
+        <Label x={EX.x - 2} y={LAP.y0 - 20} text="up to two earlier exchanges" size={27} anchor="start" color={CREAM} op={clamp(exch * 2)} />
+        {/* what an exchange is, right over the two ghost pairs (each a request card and a reply card) */}
+        <Label x={EX.x - 2} y={EX.rows[0] - EX.h / 2 - 22} text="exchange = request + reply" size={25} weight={500} anchor="start" color="#d9d1bd" op={v(scene.gloss)} />
         <Label x={TAG.x} y={TAG.y + TAG.h / 2 + 28} text="your request" size={27} op={tagU} />
         {/* the post that decides, named here; chapter two calls it the router */}
         <Label x={GATE.x - 8} y={GATE.y + 80} text="the decider" size={27} anchor="end" op={v(scene.deciderLbl)} />

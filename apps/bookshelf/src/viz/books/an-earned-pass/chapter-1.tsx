@@ -54,7 +54,7 @@ const C: ChartBox = END_C;
 const AB = adviceBox(C);
 const SLIP: Pt = END_SLIP;
 const STAMP_REST: Pt = END_STAMP;
-const STAMP_HOVER: Pt = [SLIP[0] + SLIP_W / 2 - 52, SLIP[1] - 170];
+const STAMP_HOVER: Pt = [SLIP[0] + SLIP_W / 2 - 52, SLIP[1] - 186];
 const FY = rowY(C, DECISIVE);
 
 // Two groups of patients with different people lit, the same count.
@@ -87,6 +87,7 @@ function buildScene() {
   const scan = tl.channel('scan', 0);
   const slipIn = tl.channel('slipIn', 0);
   const names = tl.channel('names', 0);
+  const answerOff = tl.channel('answerOff', 0); // the card's name leaves with the other names
   const equals = tl.channel('equals', 0);
   const flash = tl.channel('flash', 0);
   const decisive = tl.channel('decisive', 0);
@@ -112,6 +113,8 @@ function buildScene() {
   const ask = tl.channel('ask', 0);
   const askFull = tl.channel('askFull', 0);
   const words1 = tl.channel('words1', 0);
+  const owPlate = tl.channel('owPlate', 0);
+  const earned = tl.channel('earned', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
@@ -123,7 +126,8 @@ function buildScene() {
 
   // 1 — the answer slip slides in and matches the printed advice
   tl.tween(chartLbl, 0, { at: voice.at(1), dur: 0.5, ease: ease.enter });
-  tl.tween(slipIn, 1, { at: voice.on(1, 'recommendation'), dur: 0.9, ease: ease.move });
+  // the card lands on "exactly", already carrying its name
+  tl.tween(slipIn, 1, { at: voice.on(1, 'exactly') - 0.9, dur: 0.9, ease: ease.move });
   tl.tween(names, 1, { at: voice.on(1, 'recommendation') + 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(equals, 1, { at: voice.on(1, 'exactly'), dur: 0.5, ease: ease.pop });
   tl.tween(flash, 1, { at: voice.on(1, 'exactly'), dur: 0.25, ease: ease.enter });
@@ -147,6 +151,7 @@ function buildScene() {
 
   // 4 — the chart steps aside and its margin fans out into two groups of patients
   tl.tween(names, 0, { at: voice.at(4), dur: 0.5, ease: ease.enter });
+  tl.tween(answerOff, 1, { at: voice.at(4), dur: 0.5, ease: ease.enter });
   tl.tween(graderLbl, 0, { at: voice.at(4), dur: 0.5, ease: ease.enter });
   tl.tween(decLbl, 0, { at: voice.at(4), dur: 0.5, ease: ease.enter });
   tl.tween(never, 0, { at: voice.at(4), dur: 0.5, ease: ease.enter });
@@ -171,19 +176,23 @@ function buildScene() {
   tl.tween(tally, 0, { at: voice.at(6), dur: 0.6, ease: ease.enter });
   tl.tween(warn, 0, { at: voice.at(6), dur: 0.6, ease: ease.enter });
   tl.tween(plate, 1, { at: voice.on(6, 'LingSante') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(owPlate, 1, { at: voice.on(6, 'open-weight') - 0.05, dur: 0.7, ease: ease.move });
   tl.tween(reach, 1, { at: voice.on(6, 'required') - 0.1, dur: 0.9, ease: ease.draw });
   tl.tween(fix, 1, { at: voice.on(6, 'undone') - 0.1, dur: 1.1, ease: ease.draw });
   tl.tween(gap, 0, { at: voice.on(6, 'undone') - 0.1, dur: 0.8, ease: ease.move });
   tl.tween(reach, 0, { at: voice.on(6, 'Call') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(ring, 1, { at: voice.on(6, 'earned') - 0.1, dur: 0.9, ease: ease.draw });
   tl.tween(thread, 1, { at: voice.on(6, 'earned') - 0.1, dur: 1.0, ease: ease.draw });
+  tl.tween(earned, 1, { at: voice.on(6, 'earned pass'), dur: 0.6, ease: ease.enter });
 
   // 7 — only the chart, the sealed flap and the stamp; the question rises
   tl.tween(plate, 0, { at: voice.at(7), dur: 0.7, ease: ease.enter });
+  tl.tween(owPlate, 0, { at: voice.at(7), dur: 0.7, ease: ease.enter });
   tl.tween(frame, 0, { at: voice.at(7), dur: 0.7, ease: ease.enter });
   tl.tween(fix, 0, { at: voice.at(7), dur: 0.7, ease: ease.enter });
   tl.tween(ring, 0, { at: voice.on(7, 'How') - 0.1, dur: 0.8, ease: ease.enter });
   tl.tween(thread, 0, { at: voice.on(7, 'How') - 0.1, dur: 0.8, ease: ease.enter });
+  tl.tween(earned, 0, { at: voice.on(7, 'How') - 0.1, dur: 0.8, ease: ease.enter });
   tl.tween(ask, 1, { at: voice.on(7, 'question') - 0.1, dur: 1.2, ease: ease.enter });
   tl.tween(words1, 1, { at: voice.on(7, 'right answer') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(askFull, 1, { at: voice.on(7, 'right reason') - 0.1, dur: 0.8, ease: ease.pop });
@@ -197,6 +206,7 @@ function buildScene() {
     scan,
     slipIn,
     names,
+    answerOff,
     equals,
     flash,
     decisive,
@@ -222,6 +232,8 @@ function buildScene() {
     ask,
     askFull,
     words1,
+    owPlate,
+    earned,
   };
 }
 const scene = buildScene();
@@ -369,6 +381,29 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         )}
 
+        {/* open-weight, glossed: a plate that unfolds rightward from the title plate, level with it, clear of the chart */}
+        {s.get(scene.owPlate) > 0 &&
+          (() => {
+            const u = s.get(scene.owPlate);
+            const pw = 500;
+            const ph = 50;
+            const px = C.x + C.w / 2 + 190 + 16;
+            const py = C.y - 20;
+            return (
+              <g opacity={clamp(u * 2)}>
+                <defs>
+                  <clipPath id={`${ID}-ow`}>
+                    <rect x={px - 2} y={py - 2} width={(pw + 4) * clamp(u)} height={ph + 4} />
+                  </clipPath>
+                </defs>
+                <g clipPath={`url(#${ID}-ow)`}>
+                  <rect x={px} y={py} width={pw} height={ph} rx={8} fill="#1d1a16" stroke={INK} strokeWidth={1} strokeOpacity={0.4} />
+                  <Label x={px + pw / 2} y={py + 33} text="Open-weight: its trained weights are public" size={24} weight={500} anchor="middle" color={INK} />
+                </g>
+              </g>
+            );
+          })()}
+
         {/* required work undone: a thread from the slip reaches for the sealed line and stops short */}
         {s.get(scene.reach) > 0 &&
           (() => {
@@ -422,6 +457,9 @@ export function Render({ s }: { s: SceneState }) {
           rot={lerp(8, -12, smooth(stampIn))}
         />
 
+        {/* the name for it, under the ringed stamp */}
+        <Label x={STAMP_REST[0]} y={STAMP_REST[1] + 96} text="An earned pass" anchor="middle" size={30} color={INK} opacity={s.get(scene.earned)} />
+
         {/* = between the advice and the slip */}
         {s.get(scene.equals) > 0 && (
           <g opacity={s.get(scene.equals)} transform={`translate(${(C.x + C.w + SLIP[0] - SLIP_W / 2) / 2},${SLIP[1]})`}>
@@ -434,7 +472,7 @@ export function Render({ s }: { s: SceneState }) {
         <Label x={C.x - 26} y={C.y + 60} text="The chart" anchor="end" opacity={s.get(scene.chartLbl)} />
         <Example x={C.x - 26} y={C.y + 96} anchor="end" opacity={s.get(scene.chartLbl)} />
         <Label x={C.x - 26} y={AB.y + 32} text="Printed advice" anchor="end" opacity={s.get(scene.names)} />
-        <Label x={SLIP[0] - SLIP_W / 2} y={SLIP[1] - 58} text="The slip" opacity={s.get(scene.names) * (1 - stampIn)} />
+        <Label x={SLIP[0] - SLIP_W / 2} y={SLIP[1] - 74} text="The program's answer" opacity={smooth(clamp(slipIn * 1.6)) * (1 - s.get(scene.answerOff))} />
         <Label x={sx1 + 70} y={sy1 + 10} text="Grader" opacity={s.get(scene.graderLbl)} />
         <Label x={C.x - 26} y={FY + 10} text="Decisive finding" anchor="end" color={AMBER} opacity={s.get(scene.decLbl)} />
         <Label x={C.x - 26} y={FY + 48} text="Never got it" anchor="end" color={DIM} size={28} weight={500} opacity={s.get(scene.never)} />

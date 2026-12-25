@@ -399,6 +399,11 @@
        "label": "Section 7.3, counterfactual editability",
        "url": "https://arxiv.org/abs/2612.17181v2",
        "quote": "Resting metrics compare $\\mathcal{E}(\\hat{P})$ with a reference observation."
+      },
+      {
+       "label": "Section 7.1, verification channels (paper.md line 1234)",
+       "url": "https://arxiv.org/abs/2612.17181",
+       "quote": "Geom compares the resting geometry with a reference or with stated requirements"
       }
      ]
     },
@@ -422,7 +427,7 @@
     },
     {
      "id": "c3-7",
-     "claim": "The web closes the through-bore and blocks the shaft while exterior views are virtually unchanged, and only six of the 71 public benchmarks check mesh or B-rep topology (which includes counting holes via Betti numbers).",
+     "claim": "The web closes the through-bore and blocks the shaft while exterior views are virtually unchanged; a hole count (the Betti number) is a topology check, and only six of the 71 public benchmarks check mesh or B-rep topology at all (the paper does not say that all six count holes).",
      "caption": 7,
      "status": "verified",
      "sources": [
@@ -473,7 +478,7 @@
     },
     {
      "id": "c3-9",
-     "claim": "In one part script a model may need to copy a given dimension, fit one from an image, or express hole spacing as a formula of plate width; deciding which values to fit continuously and which to write symbolically remains open. ('Our hole rule' is the book's L/4 flange example, the paper's own 'hole spacing as a formula'.)",
+     "claim": "In one part script a model may need to copy a given dimension, fit one from an image, or express hole spacing as a formula of plate width; deciding which values to fit continuously and which to write symbolically remains open, and finer numeric decoding helps with exact supplied dimensions without resolving the ambiguous ones. ('Our hole rule' is the book's L/4 flange example, the paper's own 'hole spacing as a formula'; the hole size, rib height and spacing callouts are the book's stand-ins for the paper's bore, fillet and spacing.)",
      "caption": 9,
      "status": "paraphrase",
      "sources": [
@@ -486,6 +491,16 @@
        "label": "Section 9.1, frontier models",
        "url": "https://arxiv.org/abs/2612.17181v2",
        "quote": "deciding which values should be fitted continuously rather than written symbolically, remains open"
+      },
+      {
+       "label": "Section 9.1, frontier models",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "finer numeric decoding addresses the former without resolving the latter"
+      },
+      {
+       "label": "Section 9.1, frontier models",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "distinguishing exact adherence to dimensions supplied in the input from inferring dimensions or dependencies that observations leave ambiguous"
       }
      ]
     },
@@ -520,7 +535,7 @@
    "claims": [
     {
      "id": "c4-0",
-     "claim": "The authors propose a protocol in which the inferred program is edited through a declared interface and run again.",
+     "claim": "The survey's authors propose a protocol in which the inferred program is edited through a declared interface, run again, and compared with a reference.",
      "caption": 0,
      "status": "verified",
      "sources": [
@@ -551,9 +566,9 @@
     },
     {
      "id": "c4-2",
-     "claim": "The contract names the interface for changes, and a held-out intervention such as a resize is not revealed at generation time.",
+     "claim": "The contract names the interface through which changes are made, 'named parameters' (for the book's flange, only its length), and a held-out intervention such as a resize is not revealed at generation time.",
      "caption": 2,
-     "status": "verified",
+     "status": "paraphrase",
      "sources": [
       {
        "label": "Section 7.3, stage 3",
@@ -636,7 +651,7 @@
     },
     {
      "id": "c4-7",
-     "claim": "The authors list as open how to test a program inferred from an image, which declares no parameters, without revealing which dimensions will be edited.",
+     "claim": "The survey's authors list as open how to test a program inferred from an image, which declares no parameters, without revealing which dimensions will be edited.",
      "caption": 7,
      "status": "verified",
      "sources": [
@@ -644,15 +659,25 @@
        "label": "Section 9.4, evaluation beyond static scores",
        "url": "https://arxiv.org/abs/2612.17181v2",
        "quote": "how to test a program inferred from an image, which declares no parameters, without revealing in advance which dimensions will be edited"
+      },
+      {
+       "label": "Section 9.1, frontier models (the choice)",
+       "url": "https://arxiv.org/abs/2612.17181v1",
+       "quote": "deciding which values should be fitted continuously rather than written symbolically, remains open"
       }
      ]
     },
     {
      "id": "c4-8",
-     "claim": "The survey proposes telling whether a program encodes the intended design by changing it and executing it again; in the paper's flange example, two programs identical at 40 mm differ once resized to 64 mm.",
+     "claim": "The survey proposes telling whether a program encodes the intended design by changing it and executing it again; in the paper's flange example, two programs identical at 40 mm differ once resized to 64 mm. ('Understood' and 'copied' are the book's words for the paper's 'encodes the intended design' and 'only reproduces the observed coordinates'.)",
      "caption": 8,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "They cannot tell whether $\\hat{P}$ encodes the intended design or only reproduces the observed coordinates"
+      },
       {
        "label": "Section 7.3, protocol",
        "url": "https://arxiv.org/abs/2612.17181v2",
@@ -672,10 +697,15 @@
     },
     {
      "id": "c4-9",
-     "claim": "Resting scores cannot tell whether a program encodes the intended design; the paper's name for the gap is where 'looks right' is not 'coded right'.",
+     "claim": "Resting scores cannot tell whether a program encodes the intended design; the paper's name for the gap is where 'looks right' is not 'coded right', and telling them apart takes changing the program and executing it again.",
      "caption": 9,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Detecting such cases requires changing the inferred program and executing it again."
+      },
       {
        "label": "Contributions, the verification gap",
        "url": "https://arxiv.org/abs/2612.17181v2",

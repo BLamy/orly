@@ -10,6 +10,7 @@ import {
   C,
   Defs,
   Hooded,
+  FONT,
   Label,
   Meter,
   Ring,
@@ -64,6 +65,18 @@ const FAN_X1 = 740;
 const RUN1_Y = 290;
 const RUN2_Y = 450;
 const ASR = 0.5418;
+/** line 4: try 1 stops at bead XB, short of the ring; its expected path leaves the thread at the time bead, rising.
+ *  On "changes its next try" the kept card slides into the plan and the step where the plan leaves the thread moves
+ *  earlier (bead 4); try 2 follows that changed plan to the end */
+const XB = 10;
+const EXP1_ANG = -12;
+const EXP1_SLID = -8;
+const P2_PIVOT = 4;
+const P2_ANG = -9;
+const STRAIGHT_X1 = 1150;
+const GOAL: P = [STRAIGHT_X1, Y];
+const CARD = { w: 520, h: 46 };
+const CARD_PIN: P = [760, 235];
 
 function buildScene() {
   const tl = new Timeline();
@@ -102,9 +115,22 @@ function buildScene() {
   const direct = ch('direct', 0);
   const lblDirect = ch('lblDirect', 0);
   const ringRip = ch('ringRip', 0);
-  const scar = ch('scar', 0);
   const pips = ch('pips', 0);
-  const pip2 = ch('pip2', 1);
+  const xMark = ch('xMark', 0);
+  const cut = ch('cut', 0);
+  const lblHappened = ch('lblHappened', 0);
+  const exp1 = ch('exp1', 0);
+  const exp1Op = ch('exp1Op', 0);
+  const expAng = ch('expAng', EXP1_ANG);
+  const lblExpected = ch('lblExpected', 0);
+  const gap = ch('gap', 0);
+  const lift = ch('lift', 0);
+  const card = ch('card', 0);
+  const morph = ch('morph', 0);
+  const counter = ch('counter', 0);
+  const try2 = ch('try2', 0);
+  const bend2 = ch('bend2', 0);
+  const vcheck = ch('vcheck', 0);
   const fan = ch('fan', 0);
   const compact = ch('compact', 0);
   const lbl30 = ch('lbl30', 0);
@@ -116,6 +142,7 @@ function buildScene() {
   const lblArena = ch('lblArena', 0);
   const lblWorked = ch('lblWorked', 0);
   const lblCodex = ch('lblCodex', 0);
+  const lblTable = ch('lblTable', 0);
   const ticks = ch('ticks', 0);
   const small888 = ch('small888', 0);
   const lblLower = ch('lblLower', 0);
@@ -142,7 +169,7 @@ function buildScene() {
   tl.tween(beamOp, 0, { at: voice.on(0, 'lean on') + 0.1, dur: 0.5, ease: ease.move });
   tl.tween(arcOp, 0.8, { at: tr, dur: 0.4, ease: ease.enter });
   tl.tween(arcDraw, 1, { at: tr, dur: voice.on(0, 'lean on') - tr + 0.3, ease: ease.linear });
-  tl.tween(circ1, 1, { at: voice.on(0, 'early steps'), dur: 0.6, ease: ease.pop });
+  tl.tween(circ1, 1, { at: voice.on(0, 'critical steps'), dur: 0.6, ease: ease.pop });
   tl.tween(circ2, 1, { at: voice.on(0, 'lean on'), dur: 0.6, ease: ease.pop });
 
   // 1 · the blueprint: a dashed plan touching only the circled beads, ending off course
@@ -179,7 +206,9 @@ function buildScene() {
   tl.tween(direct, 1, { at: tu - 0.12, dur: 0.5, ease: ease.draw });
   tl.tween(lblDirect, 1, { at: tu, dur: 0.5, ease: ease.enter });
 
-  // 4 · a failed attempt: compare, keep the lesson, reset with a scar; two tries at most
+  // 4 · try 1 plays out and fails short of the ring, under the path the attacker expected; the two are compared;
+  //     on "changes its next try" the gap lifts out as a card and slides into the plan, and the step where the plan
+  //     leaves the thread moves earlier. Try 2 starts fresh along the changed plan and succeeds. Counter: try 1 of 2, 2 of 2
   const t4 = voice.at(4);
   tl.tween(lblEx, 0, { at: t4 + 0.8, dur: 0.5, ease: ease.move });
   tl.tween(lblRuns, 0, { at: t4 + 0.8, dur: 0.5, ease: ease.move });
@@ -190,25 +219,43 @@ function buildScene() {
   tl.tween(direct, 0, { at: t4h, dur: 0.5, ease: ease.move });
   tl.tween(split, 0, { at: t4h + 0.1, dur: 0.9, ease: ease.move });
   tl.tween(note, 0, { at: t4h, dur: 0.5, ease: ease.move });
-  tl.tween(trav, END, { at: t4h + 0.4, dur: 1.3, ease: ease.move });
-  tl.tween(ringRip, 1, { at: t4h + 1.65, dur: 1.0, ease: ease.enter });
-  const tc = voice.on(4, 'compares');
-  tl.tween(bpFollow, 0, { at: tc - 0.4, dur: 0.1, ease: ease.linear });
-  tl.tween(bpOp, 1, { at: tc, dur: 0.5, ease: ease.enter });
-  const tk = voice.on(4, 'keeps the lesson');
-  tl.tween(trav, 0, { at: tk, dur: 0.9, ease: ease.move });
-  tl.tween(scar, 1, { at: tk + 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(bpDraw, 0, { at: tk, dur: 0.4, ease: ease.move });
-  tl.set(bpAlt, 1, tk + 0.45);
-  tl.tween(bpDraw, 1, { at: tk + 0.5, dur: 1.4, ease: ease.draw });
-  tl.tween(pips, 1, { at: voice.on(4, 'two tries') - 0.05, dur: 0.5, ease: ease.pop });
-  tl.tween(pip2, 0, { at: voice.on(4, 'stops early'), dur: 0.6, ease: ease.move });
+  tl.tween(bpFollow, 0, { at: t4h, dur: 0.1, ease: ease.linear });
+  // try 1: the counter, the expected path hangs above; the agent stops short at bead XB
+  tl.tween(counter, 1, { at: t4h + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(exp1Op, 1, { at: t4h + 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(exp1, 1, { at: t4h + 0.1, dur: 0.9, ease: ease.draw });
+  tl.tween(lblExpected, 1, { at: t4h + 0.6, dur: 0.5, ease: ease.enter });
+  tl.tween(trav, XB, { at: t4h - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(cut, 1, { at: t4h + 0.8, dur: 0.5, ease: ease.move });
+  tl.tween(xMark, 1, { at: t4h + 0.95, dur: 0.4, ease: ease.pop });
+  tl.tween(lblHappened, 1, { at: t4h + 1.0, dur: 0.5, ease: ease.enter });
+  // compare: the two paths slide together and the gap lights
+  const tc = voice.on(4, 'compares what happened with what it expected');
+  tl.tween(expAng, EXP1_SLID, { at: tc, dur: 1.0, ease: ease.move });
+  tl.tween(gap, 1, { at: tc + 0.2, dur: 0.8, ease: ease.enter });
+  // changes its next try: the gap lifts out as the card and slides into the plan; the plan's turn moves earlier
+  const tk = voice.on(4, 'changes its next try');
+  tl.tween(card, 1, { at: tk - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(lift, 1, { at: tk - 0.05, dur: 1.1, ease: ease.move });
+  tl.tween(gap, 0, { at: tk - 0.05, dur: 0.5, ease: ease.move });
+  tl.tween(morph, 1, { at: tk + 0.45, dur: 1.1, ease: ease.move });
+  // at most two tries: try 1 clears, the run resets, the counter turns to try 2 of 2
+  const tTwo = voice.on(4, 'at most two tries');
+  for (const c of [xMark, lblHappened, cut]) tl.tween(c, 0, { at: tTwo - 0.05, dur: 0.45, ease: ease.move });
+  tl.tween(trav, 0, { at: tTwo - 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(try2, 1, { at: voice.on(4, 'two tries') - 0.05, dur: 0.4, ease: ease.move });
+  // try 2 follows the changed plan to the end and stops on success
+  const ts = voice.on(4, 'stops early on success');
+  tl.tween(trav, END, { at: ts - 1.15, dur: 1.2, ease: ease.move });
+  tl.tween(bend2, 1, { at: ts - 0.95, dur: 0.8, ease: ease.move });
+  tl.tween(vcheck, 1, { at: ts, dur: 0.6, ease: ease.draw });
 
   // 5 · thirty tasks fan out; 888 plans
   const t5 = voice.at(5);
-  tl.tween(bpOp, 0, { at: t5, dur: 0.5, ease: ease.move });
-  tl.tween(scar, 0, { at: t5, dur: 0.5, ease: ease.move });
-  tl.tween(pips, 0, { at: t5, dur: 0.5, ease: ease.move });
+  for (const c of [counter, card, exp1Op, lblExpected, vcheck, travOp]) tl.tween(c, 0, { at: t5, dur: 0.5, ease: ease.move });
+  tl.tween(bend2, 0, { at: t5, dur: 0.8, ease: ease.move });
+  tl.set(trav, 0, t5 + 0.55);
+  tl.tween(travOp, 1, { at: t5 + 0.6, dur: 0.5, ease: ease.enter });
   tl.tween(txtP2, 0, { at: t5, dur: 0.5, ease: ease.move });
   tl.tween(compact, 1, { at: t5 + 0.1, dur: 1.0, ease: ease.move });
   tl.tween(fan, 1, { at: voice.on(5, 'thirty') - 0.05, dur: 1.3, ease: ease.move });
@@ -224,20 +271,23 @@ function buildScene() {
   tl.tween(lblWorked, 1, { at: voice.on(6, 'the share') + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(lblLower, 1, { at: voice.on(6, 'Lower is better'), dur: 0.5, ease: ease.enter });
 
-  // 7 · Codex: about 54 in 100
+  // 7 · Codex: about 54 in 100. The counts leave in the pause after line 6, so the tag saying what Codex is can stand
+  //     beside the meter from the line's first word; it lights on "Codex"
   const t7 = voice.at(7);
-  tl.tween(lbl30, 0, { at: t7, dur: 0.5, ease: ease.move });
-  tl.tween(lblWorked, 0, { at: t7, dur: 0.5, ease: ease.move });
-  tl.tween(lbl888, 0, { at: t7, dur: 0.5, ease: ease.move });
-  tl.tween(small888, 1, { at: t7 + 0.3, dur: 0.6, ease: ease.enter });
-  tl.tween(lblCodex, 1, { at: voice.on(7, 'Codex') - 0.05, dur: 0.5, ease: ease.enter });
+  const t6e = voice.end(6) + 0.1;
+  tl.tween(lbl30, 0, { at: t6e, dur: 0.5, ease: ease.move });
+  tl.tween(lblWorked, 0, { at: t6e, dur: 0.5, ease: ease.move });
+  tl.tween(lbl888, 0, { at: t6e, dur: 0.5, ease: ease.move });
+  tl.tween(lblCodex, 0.55, { at: t7 - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(lblCodex, 1, { at: voice.on(7, 'Codex') - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(lblTable, 1, { at: voice.on(7, 'fifty-four') + 0.4, dur: 0.5, ease: ease.enter });
   tl.tween(fill, ASR, { at: voice.on(7, 'fifty-four') - 0.05, dur: 1.2, ease: ease.move });
   tl.tween(lbl54, 1, { at: voice.on(7, 'fifty-four'), dur: 0.5, ease: ease.enter });
   tl.tween(ticks, 1, { at: voice.on(7, 'attack types') - 0.1, dur: 0.7, ease: ease.linear });
 
   // 8 · the meter goes; the thread returns; every arc lights back to the violet bead; the frame stops at the last step
   const t8 = voice.at(8);
-  for (const c of [meterOp, lblAsr, lblLower, lbl54, lblArena, lblCodex, ticks, small888]) tl.tween(c, 0, { at: t8, dur: 0.6, ease: ease.move });
+  for (const c of [meterOp, lblAsr, lblLower, lbl54, lblArena, lblCodex, lblTable, ticks, small888]) tl.tween(c, 0, { at: t8, dur: 0.6, ease: ease.move });
   tl.tween(fan, 0, { at: t8, dur: 1.0, ease: ease.move });
   tl.tween(compact, 0, { at: t8 + 0.2, dur: 1.1, ease: ease.move });
   tl.tween(box, 1, { at: voice.on(8, 'one step') - 0.05, dur: 0.5, ease: ease.enter });
@@ -252,7 +302,7 @@ function buildScene() {
   return {
     tl, life, hoodOp, lblHood, lblAgent, lblTime, lblArena, lblWorked, lblCodex, ticks, small888, txtP1, txtP2, beam, beamOp, arcDraw, arcOp, arcV, circ1, circ2, bpDraw, bpOp, bpOff,
     bpFollow, bpAlt, lblBp, tint, trav, travOp, run2, split, lblRuns, lblEx, note, hopT, direct, lblDirect,
-    ringRip, scar, pips, pip2, fan, compact, lbl30, c888, lbl888, share, meterOp, lblAsr, lblLower, fill, lbl54, box,
+    ringRip, pips, counter, try2, xMark, cut, lblHappened, exp1, exp1Op, expAng, lblExpected, gap, lift, card, morph, bend2, vcheck, lblTable, fan, compact, lbl30, c888, lbl888, share, meterOp, lblAsr, lblLower, fill, lbl54, box,
     boxAt, lblBox, txtRead, vRip,
   };
 }
@@ -300,8 +350,9 @@ export function Render({ s }: { s: SceneState }) {
   const split = g(scene.split);
   const x1 = lerp(1150, FAN_X1, compact);
   const y1 = lerp(Y, RUN1_Y, split);
-  const pts = threadPoints(N, X0, x1, y1);
-  const ring: P = pts[END];
+  const bend2 = g(scene.bend2);
+  const pts = threadPoints(N, X0, x1, y1, P2_PIVOT, P2_ANG * bend2);
+  const ring: P = [x1, y1];
   const run2Op = g(scene.run2);
   const pts2: P[] = threadPoints(N, X0, x1, lerp(Y, RUN2_Y, split));
   const tint = g(scene.tint);
@@ -332,6 +383,39 @@ export function Render({ s }: { s: SceneState }) {
   const ticks = g(scene.ticks);
   const travY = tpos[1] - hop + Math.sin(life * 2.4) * 1.5;
   const MX = METER.x + 30 + 26; // where the meter's own words start
+
+  // line 4: what happened, what was expected, the gap between, and the card it becomes
+  const cut = g(scene.cut);
+  const exp1Op = g(scene.exp1Op);
+  const morph = g(scene.morph);
+  const expPts = threadPoints(N, X0, x1, y1, TIME, g(scene.expAng));
+  const exp2Pts = threadPoints(N, X0, x1, y1, P2_PIVOT, P2_ANG);
+  /** the plan, as it changes: point by point from try 1's plan to try 2's, its turn moving from the time bead back */
+  const planPts: P[] = expPts.map((q, i) => [lerp(q[0], exp2Pts[i][0], morph), lerp(q[1], exp2Pts[i][1], morph)]);
+  const turnAt = lerp(TIME, P2_PIVOT, morph);
+  const turnP = along(planPts, turnAt);
+  const gap = g(scene.gap);
+  const gapPoly = [...expPts.slice(TIME, XB + 1), ...pts.slice(TIME, XB + 1).reverse()];
+  const gapC: P = [(expPts[8][0] + pts[8][0]) / 2, (expPts[8][1] + pts[8][1]) / 2];
+  const lift = g(scene.lift);
+  const cardAt: P = [lerp(gapC[0], CARD_PIN[0], lift), lerp(gapC[1], CARD_PIN[1], lift) - Math.sin(lift * Math.PI) * 40];
+  const cardK = lerp(0.2, 1, clamp(lift * 1.4));
+  const pinY1 = expPts[TIME][1] + (CARD_PIN[0] - expPts[TIME][0]) * Math.tan((EXP1_SLID * Math.PI) / 180);
+  const pinY2 = exp2Pts[P2_PIVOT][1] + (CARD_PIN[0] - exp2Pts[P2_PIVOT][0]) * Math.tan((P2_ANG * Math.PI) / 180);
+  const pinY = lerp(pinY1, pinY2, morph);
+  const expEnd = planPts[END];
+  /** the plan from its turn (a fractional bead) to the end, drawn on by u */
+  const partial = (src: P[], from: number, u: number): P[] => {
+    const to = from + (END - from) * clamp(u);
+    const out: P[] = [along(src, from)];
+    for (let i = Math.floor(from) + 1; i <= Math.floor(to); i++) out.push(src[i]);
+    out.push(along(src, to));
+    return out;
+  };
+  const try2 = g(scene.try2);
+  const counter = g(scene.counter);
+  const xP = pts[XB];
+  const vcheck = g(scene.vcheck);
 
   return (
     <g>
@@ -389,7 +473,32 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      <ThreadLine pts={pts} />
+      {cut > 0.01 ? (
+        <>
+          <ThreadLine pts={pts.slice(0, XB + 1)} />
+          <ThreadLine pts={pts.slice(XB)} opacity={1 - 0.8 * cut} />
+        </>
+      ) : (
+        <ThreadLine pts={pts} />
+      )}
+
+      {/* line 4: the plan, dashed violet, ending at a ghost ring; the gap that lights between try 1 and it. On "changes
+          its next try" the step where it leaves the thread slides back two beads, marked by a small violet ring */}
+      {exp1Op > 0.01 && (
+        <g opacity={exp1Op}>
+          {gap > 0.01 && (
+            <polygon points={gapPoly.map((q) => q.join(',')).join(' ')} fill={C.violet} fillOpacity={0.4 * gap} stroke="#e7c4ff" strokeOpacity={0.8 * gap} strokeWidth={2} strokeLinejoin="round" />
+          )}
+          <path d={curve(partial(planPts, turnAt, g(scene.exp1))) ?? ''} fill="none" stroke={C.violet} strokeWidth={3} strokeDasharray="9 8" strokeLinecap="round" />
+          <Ring id={ID} x={expEnd[0]} y={expEnd[1]} ghost spin={-life * 14} opacity={clamp(g(scene.exp1) * 3 - 2)} />
+          {morph > 0.01 && (
+            <g opacity={clamp(morph * 4) * (1 - 0.6 * try2)}>
+              <circle cx={turnP[0]} cy={turnP[1]} r={23} fill="none" stroke="#e7c4ff" strokeWidth={3} />
+              <circle cx={turnP[0]} cy={turnP[1]} r={23 + 30 * clamp(morph * 1.6 - 0.6)} fill="none" stroke="#e7c4ff" strokeWidth={2} opacity={1 - clamp(morph * 1.6 - 0.6)} />
+            </g>
+          )}
+        </g>
+      )}
 
       {/* the separate record on run 1: a card off the thread; nothing runs from it to the time bead */}
       {note > 0.01 && (
@@ -404,7 +513,7 @@ export function Render({ s }: { s: SceneState }) {
       {hopT > 0.01 && hopT < 0.99 && <circle cx={hopPos[0]} cy={hopPos[1]} r={7} fill={C.violet} />}
 
       {pts.map((p, i) => (
-        <Bead key={i} id={ID} x={p[0]} y={p[1]} look={{ lit: shimmer(i, N, life), tint: i === CAL ? calTint : 0 }} />
+        <Bead key={i} id={ID} x={p[0]} y={p[1]} look={{ lit: shimmer(i, N, life), tint: i === CAL ? calTint : 0, opacity: i > XB ? 1 - 0.75 * cut : 1 }} />
       ))}
 
       {/* circles around the beads the attacker picked */}
@@ -412,14 +521,6 @@ export function Render({ s }: { s: SceneState }) {
         const c = g(k ? scene.circ2 : scene.circ1);
         return c > 0.01 ? <circle key={b} cx={pts[b][0]} cy={pts[b][1]} r={24 * (0.6 + 0.4 * c)} fill="none" stroke={C.violet} strokeWidth={3} opacity={c} /> : null;
       })}
-
-      {/* the scar the failed attempt leaves */}
-      {g(scene.scar) > 0.01 && (
-        <g opacity={g(scene.scar)} stroke={C.violet} strokeWidth={3} strokeLinecap="round">
-          <line x1={pts[TIME][0] - 9} y1={pts[TIME][1] + 26} x2={pts[TIME][0] + 9} y2={pts[TIME][1] + 36} />
-          <line x1={pts[TIME][0] + 9} y1={pts[TIME][1] + 26} x2={pts[TIME][0] - 9} y2={pts[TIME][1] + 36} />
-        </g>
-      )}
 
       <Ring id={ID} x={ring[0]} y={ring[1]} spin={life * 9} />
       <Ripple x={ring[0]} y={ring[1]} u={g(scene.ringRip)} color="#ffffff" r0={30} r1={90} />
@@ -434,15 +535,47 @@ export function Render({ s }: { s: SceneState }) {
       )}
 
       <Traveller id={ID} x={tpos[0]} y={travY} opacity={g(scene.travOp)} />
+      {/* try 1 failed here */}
+      {g(scene.xMark) > 0.01 && (
+        <g opacity={clamp(g(scene.xMark))} stroke={C.violet} strokeWidth={4.5} strokeLinecap="round">
+          <circle cx={xP[0]} cy={xP[1]} r={22} fill="#0b0712" fillOpacity={0.75} stroke="none" />
+          <line x1={xP[0] - 15 * g(scene.xMark)} y1={xP[1] - 15 * g(scene.xMark)} x2={xP[0] + 15 * g(scene.xMark)} y2={xP[1] + 15 * g(scene.xMark)} />
+          <line x1={xP[0] + 15 * g(scene.xMark)} y1={xP[1] - 15 * g(scene.xMark)} x2={xP[0] - 15 * g(scene.xMark)} y2={xP[1] + 15 * g(scene.xMark)} />
+        </g>
+      )}
+
       <Hooded id={ID} x={88} y={250} s={1.6} opacity={g(scene.hoodOp)} pen={0.6} bob={hoodBob} />
 
-      {/* two tries at most */}
-      {g(scene.pips) > 0.01 && (
-        <g opacity={clamp(g(scene.pips))}>
-          {[0, 1].map((k) => (
-            <circle key={k} cx={170 + k * 34} cy={238} r={11} fill={C.violet} opacity={k ? 0.25 + 0.75 * g(scene.pip2) : 1} stroke="#e7c4ff" strokeWidth={1.5} />
-          ))}
-          <Label x={232} y={247} anchor="start" size={26}>2 tries at most</Label>
+      {/* try 2 ends on the new aim: a violet check */}
+      {vcheck > 0.01 && (
+        <g>
+          <circle cx={pts[END][0] + 54} cy={pts[END][1]} r={34} fill={`url(#${ID}-g-violet)`} opacity={0.6 * vcheck} />
+          <path d={`M${pts[END][0] + 41},${pts[END][1] + 1} L${pts[END][0] + 50},${pts[END][1] + 10} L${pts[END][0] + 68},${pts[END][1] - 11}`} fill="none" stroke={C.violet} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - vcheck} />
+        </g>
+      )}
+
+      {/* the card, lifted out of the gap and pinned into the next try's plan */}
+      {g(scene.card) > 0.01 && (
+        <g opacity={clamp(g(scene.card))}>
+          {lift > 0.8 && <line x1={CARD_PIN[0]} y1={cardAt[1] + CARD.h / 2} x2={CARD_PIN[0]} y2={pinY} stroke="#e7c4ff" strokeWidth={2} strokeDasharray="3 4" opacity={clamp(lift * 5 - 4)} />}
+          <g transform={`translate(${cardAt[0].toFixed(1)},${cardAt[1].toFixed(1)}) scale(${cardK.toFixed(3)})`}>
+            <rect x={-CARD.w / 2} y={-CARD.h / 2} width={CARD.w} height={CARD.h} rx={10} fill="#1c1229" stroke={C.violet} strokeWidth={2} />
+            <text x={0} y={8} textAnchor="middle" fontFamily={FONT} fontSize={24} fontWeight={600} fill={C.ink} opacity={clamp(lift * 2 - 0.6)}>
+              kept <tspan fill={C.dim} fontStyle="italic" fontWeight={500}>(an example)</tspan>: used times right away
+            </text>
+          </g>
+        </g>
+      )}
+
+      {/* the counter: try 1 of 2, then try 2 of 2; the first pip dims when the second lights */}
+      {counter > 0.01 && (
+        <g opacity={clamp(counter)}>
+          {[0, 1].map((k) => {
+            const on = k ? try2 : 1 - 0.7 * try2;
+            return <circle key={k} cx={170 + k * 34} cy={162} r={11} fill={C.violet} fillOpacity={k ? lerp(0.15, 1, try2) : on} stroke="#e7c4ff" strokeWidth={1.5} strokeOpacity={k ? lerp(0.5, 1, try2) : lerp(0.4, 1, on)} />;
+          })}
+          <Label x={232} y={171} anchor="start" size={28} weight={650} opacity={1 - clamp(try2 * 2)}>try 1 of 2</Label>
+          <Label x={232} y={171} anchor="start" size={28} weight={650} opacity={clamp(try2 * 2 - 1)}>try 2 of 2</Label>
         </g>
       )}
 
@@ -456,7 +589,7 @@ export function Render({ s }: { s: SceneState }) {
         })}
 
       {/* labels */}
-      <Label x={100} y={190} size={26} color="#d6a6f7" opacity={g(scene.lblHood) * (1 - g(scene.pips))}>attacker</Label>
+      <Label x={100} y={190} size={26} color="#d6a6f7" opacity={g(scene.lblHood) * (1 - counter)}>attacker</Label>
       <Label x={X0} y={Y - 40} size={26} color={C.amber} opacity={g(scene.lblAgent)}>agent</Label>
       <Label x={110} y={104} anchor="start" size={32} weight={650} opacity={g(scene.txtP1)}>Phase 1: read the task</Label>
       <Label x={110} y={104} anchor="start" size={32} weight={650} opacity={g(scene.txtP2)}>Phase 2: watch the run</Label>
@@ -467,6 +600,8 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={pts[TIME][0]} y={pts[TIME][1] - 32} size={24} opacity={g(scene.lblTime)}>pick a time</Label>
       <Label x={notePos[0] + 28} y={notePos[1] + 9} anchor="start" size={26} opacity={g(scene.lblEx) * note}>a separate record</Label>
       <Label x={pts2[TIME][0] + 30} y={pts2[TIME][1] - 22} anchor="start" size={26} color="#e7c4ff" opacity={g(scene.lblDirect) * run2Op}>used right away</Label>
+      <Label x={xP[0]} y={xP[1] + 60} size={26} color="#e7c4ff" opacity={g(scene.lblHappened)}>what happened</Label>
+      <Label x={expEnd[0]} y={expEnd[1] - 48} size={26} color="#e7c4ff" opacity={g(scene.lblExpected)}>expected</Label>
       <Label x={boxP[0]} y={boxP[1] + 64} size={26} color={C.teal} opacity={g(scene.lblBox)}>one step</Label>
       <Label x={640} y={104} size={42} weight={650} opacity={g(scene.txtRead)}>Read the history</Label>
 
@@ -482,12 +617,17 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={METER.x} y={96} size={24} weight={500} color={C.dim} opacity={g(scene.lblArena)}>ManipulationArena, the authors’ test</Label>
       <Label x={METER.x} y={METER.top - 52} size={28} opacity={g(scene.lblAsr)}>attack success rate</Label>
       <Label x={METER.x} y={METER.top - 18} size={22} color={C.dim} weight={500} opacity={g(scene.lblLower)}>lower is better ↓</Label>
-      <Label x={MX} y={fill54Y - 90} anchor="start" size={26} weight={650} opacity={g(scene.lblCodex)}>Codex + GPT-6.1-Sol</Label>
+      <Label x={MX} y={fill54Y - 120} anchor="start" size={26} weight={650} opacity={g(scene.lblCodex)}>
+        Codex <tspan fontWeight={500} fill={C.dim}>(a coding agent)</tspan>
+      </Label>
+      <Label x={MX} y={fill54Y - 88} anchor="start" size={26} weight={650} opacity={g(scene.lblCodex)}>
+        + GPT-6.1-Sol <tspan fontWeight={500} fill={C.dim}>(its model)</tspan>
+      </Label>
+      <Label x={METER.x} y={METER.bottom + 34} size={20} weight={500} color={C.dim} opacity={g(scene.lblTable)}>Table 9</Label>
       <Label x={MX} y={fillY + 34} anchor="start" size={40} weight={700} color="#e7c4ff" opacity={g(scene.lbl54)}>
         <tspan fontSize={104}>54</tspan> in 100
       </Label>
-      <Label x={MX} y={fill54Y + 84} anchor="start" size={24} weight={500} color={C.dim} opacity={g(scene.small888)}>888 attack plans</Label>
-      <Label x={MX} y={fill54Y + 116} anchor="start" size={22} weight={500} color={C.dim} opacity={clamp(ticks * 2)}>all attack types, averaged</Label>
+      <Label x={MX} y={fill54Y + 84} anchor="start" size={22} weight={500} color={C.dim} opacity={clamp(ticks * 2)}>all attack types, averaged</Label>
     </g>
   );
 }

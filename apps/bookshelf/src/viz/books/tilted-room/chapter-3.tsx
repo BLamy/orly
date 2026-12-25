@@ -32,6 +32,7 @@ import {
   qAxis,
   qIdent,
   qMat,
+  qMul,
   quatInterp,
   transpose,
 } from './cast';
@@ -45,14 +46,14 @@ const TMAP = { cx: 770, cy: 150, w: 300 };
 // line 7: two equal panels, the spin on the left and the tilt on the right
 const SPIN = { cx: 350, cy: 222, w: 440 };
 const TILTP = { cx: 930, cy: 222, w: 440 };
-const GAIN = { y: 372, h: 28, per: 12.5 };
+const GAIN = { y: 392, h: 28, per: 12.5 };
 // the ladder: four short bars on one fixed 0–100 scale
 const LAD = { base: 540, per: 2.4, xs: [810, 935, 1060, 1185], w: 30 };
 const yOf = (v: number) => LAD.base - v * LAD.per;
 const UNTOUCHED = 28.88; // chapter one's untouched model
 const TILTM = qMat(TILT);
 const INV = transpose(TILTM);
-const YAW: Quat = qAxis([0, 0, 1], 72); // a fifth of a full turn: the map slides right by a fifth of its width
+const YAW_DEG = 215; // line 7: the spin carries the window right, over the wrap-around seam, and back in from the left, intact
 const teachEdge = interpolateRgb(MAPC, TEACH);
 const studEdge = interpolateRgb(MAPC, STUD);
 const HID_DASH = '9 7';
@@ -131,17 +132,17 @@ function buildScene() {
   const push = tl.channel('push', 0);
   tl.tween(push, 1, { at: voice.on(2, 'push'), dur: 1.1, ease: ease.move });
 
-  // line 3: switch each half on and off; the baseline tilts the teacher too; 33, a new run, not chapter one's 29
+  // line 3: each half gets a tilted or an upright teacher; with both tilted (the baseline), 33, a new run, not chapter one's 29
   const stripsOut = tl.channel('stripsOut', 0);
   tl.tween(stripsOut, 1, { at: voice.at(3), dur: 0.5, ease: ease.enter });
   const toggle = tl.channel('toggle', 0);
   tl.tween(toggle, 1, { at: voice.on(3, 'each half'), dur: 1.0, ease: ease.linear });
   const barIn = tl.channel('barIn', 0);
-  tl.tween(barIn, 1, { at: voice.on(3, 'averaging'), dur: 0.6, ease: ease.enter });
+  tl.tween(barIn, 1, { at: voice.on(3, 'both tilted'), dur: 0.6, ease: ease.enter });
   const teachRot = tl.channel<Quat>('teachRot', qIdent, quatInterp);
   const baseLabel = tl.channel('baseLabel', 0);
-  tl.tween(teachRot, TILT, { at: voice.on(3, 'tilts'), dur: 1.1, ease: ease.move });
-  tl.tween(baseLabel, 1, { at: voice.on(3, 'tilts'), dur: 0.5, ease: ease.enter });
+  tl.tween(teachRot, TILT, { at: voice.on(3, 'both tilted'), dur: 1.0, ease: ease.enter });
+  tl.tween(baseLabel, 1, { at: voice.on(3, 'both tilted'), dur: 0.5, ease: ease.enter });
   // each rung rises (0 → 1) and its number appears (nX) on its own beat
   const rBase = tl.channel('rBase', 0);
   tl.tween(rBase, 1, { at: voice.on(3, '33'), dur: 0.6, ease: ease.move });
@@ -155,29 +156,54 @@ function buildScene() {
   const hidThreads = tl.channel('hidThreads', 0);
   tl.tween(hidThreads, 1, { at: voice.on(4, 'hidden'), dur: 1.0, ease: ease.draw });
   const key = tl.channel('key', 0);
-  tl.tween(key, 1, { at: voice.on(4, 'hidden'), dur: 0.5, ease: ease.enter });
+  tl.tween(key, 1, { at: voice.on(4, 'visible'), dur: 0.5, ease: ease.enter });
   tl.tween(teachRot, qIdent, { at: voice.on(4, 'upright'), dur: 1.0, ease: ease.move });
   tl.tween(baseLabel, 0, { at: voice.on(4, 'upright'), dur: 0.5, ease: ease.enter });
-  const rHid = tl.channel('rHid', 0); // the hidden-half rung rises unnumbered
-  tl.tween(rHid, 1, { at: voice.on(4, 'climbs') - 0.1, dur: 0.9, ease: ease.move });
+  // each of the three new rungs: its name and its climb start on the words that name it
+  const rHid = tl.channel('rHid', 0); // the hidden-half rung rises unnumbered, from "hidden half" to "climbs"
+  const tHid = voice.on(4, 'hidden half');
+  tl.tween(rHid, 1, { at: tHid, dur: voice.after(4, 'climbs') - tHid, ease: ease.move });
+  const nameHid = tl.channel('nameHid', 0);
+  tl.tween(nameHid, 1, { at: tHid, dur: 0.4, ease: ease.enter });
 
   // line 5: grade only the visible half: 46, against 42
   tl.tween(hidThreads, 0, { at: voice.on(5, 'other way'), dur: 0.5, ease: ease.enter });
   const visThreads = tl.channel('visThreads', 0);
   tl.tween(visThreads, 1, { at: voice.on(5, 'visible'), dur: 1.0, ease: ease.draw });
-  const rVis = tl.channel('rVis', 0);
-  tl.tween(rVis, 1, { at: voice.on(5, 'climbs to'), dur: 0.7, ease: ease.move });
-  const nHidVis = tl.channel('nHidVis', 0); // 42 and 46 printed together
-  tl.tween(nHidVis, 1, { at: voice.on(5, '46'), dur: 0.4, ease: ease.enter });
+  const rVis = tl.channel('rVis', 0); // climbs from "visible half" and tops out on "46"
+  const tVis = voice.on(5, 'visible half');
+  tl.tween(rVis, 1, { at: tVis, dur: voice.on(5, '46') - tVis, ease: ease.move });
+  const nameVis = tl.channel('nameVis', 0);
+  tl.tween(nameVis, 1, { at: tVis, dur: 0.4, ease: ease.enter });
+  const nVis = tl.channel('nVis', 0);
+  tl.tween(nVis, 1, { at: voice.on(5, '46'), dur: 0.3, ease: ease.enter });
+  const nHid = tl.channel('nHid', 0);
+  tl.tween(nHid, 1, { at: voice.on(5, '42'), dur: 0.3, ease: ease.enter });
 
-  // line 6: both halves: 47; the hidden half adds only about half a point
+  // line 6: both halves: 47; the hidden half adds only about 0.6 points
   tl.tween(hidThreads, 1, { at: voice.on(6, 'both'), dur: 0.9, ease: ease.draw });
-  const rBoth = tl.channel('rBoth', 0);
-  tl.tween(rBoth, 1, { at: voice.on(6, 'reaches'), dur: 0.6, ease: ease.move });
+  const rBoth = tl.channel('rBoth', 0); // climbs from "both halves" and tops out on "47"
+  const tBoth = voice.on(6, 'both halves');
+  tl.tween(rBoth, 1, { at: tBoth, dur: voice.on(6, '47') - tBoth, ease: ease.move });
+  const nameBoth = tl.channel('nameBoth', 0);
+  tl.tween(nameBoth, 1, { at: tBoth, dur: 0.4, ease: ease.enter });
   const nBoth = tl.channel('nBoth', 0);
-  tl.tween(nBoth, 1, { at: voice.on(6, '47'), dur: 0.4, ease: ease.enter });
+  tl.tween(nBoth, 1, { at: voice.on(6, '47'), dur: 0.3, ease: ease.enter });
+  // the half-point step is under 2 px at this scale: a lens over the bar tops shows it ×30, beside the +4 at true scale
+  const plus4 = tl.channel('plus4', 0);
+  tl.tween(plus4, 1, { at: voice.on(6, 'visible'), dur: 0.5, ease: ease.enter });
+  const lens = tl.channel('lens', 0);
+  tl.tween(lens, 1, { at: voice.on(6, 'adds'), dur: 0.5, ease: ease.enter });
   const half = tl.channel('half', 0);
-  tl.tween(half, 1, { at: voice.on(6, 'about half'), dur: 0.6, ease: ease.enter });
+  tl.tween(half, 1, { at: voice.on(6, '0.6'), dur: 0.5, ease: ease.enter });
+  const axisNums = tl.channel('axisNums', 1); // the 0 and 100 make room for the lens (the tracks still show the scale)
+  tl.tween(axisNums, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
+  // the map names, the legend and "average of 3 runs" step back for line 6, so the lens has a quiet stage
+  const quiet = tl.channel('quiet', 0);
+  tl.tween(quiet, 1, { at: voice.at(6), dur: 0.4, ease: ease.enter });
+  tl.tween(quiet, 0, { at: voice.at(8), dur: 0.5, ease: ease.enter });
+  const titleX = tl.channel('titleX', 1110); // the chart title moves left, out of the lens's way
+  tl.tween(titleX, 880, { at: voice.at(6), dur: 0.7, ease: ease.move });
 
   // line 7: spin against tilt, each with its gain
   const L7 = voice.at(7);
@@ -189,21 +215,34 @@ function buildScene() {
   tl.tween(kinds, 1, { at: L7, dur: 1.1, ease: ease.move });
   const studRot = tl.channel<Quat>('studRot', TILT, quatInterp);
   tl.tween(studRot, qIdent, { at: L7, dur: 1.1, ease: ease.move });
-  const panelNames = tl.channel('panelNames', 0);
-  tl.tween(panelNames, 1, { at: L7 + 0.9, dur: 0.5, ease: ease.enter });
-  // the spin: the whole map and its window slide right, intact, past a dashed outline of where the window started
-  tl.tween(studRot, YAW, { at: voice.on(7, 'spins sideways'), dur: 3.0, ease: ease.move });
+  const target = tl.channel('target', 0); // the upright target, its frame lit
+  tl.tween(target, 1, { at: voice.on(7, 'target'), dur: 0.4, ease: ease.enter });
+  tl.tween(target, 0, { at: voice.on(7, 'quarter-turn'), dur: 0.6, ease: ease.enter });
+  const outlines = tl.channel('outlines', 0); // each map's starting place, dashed, and its gain bar at zero
+  tl.tween(outlines, 1, { at: L7 + 0.6, dur: 0.5, ease: ease.enter });
+  const spinName = tl.channel('spinName', 0);
+  tl.tween(spinName, 1, { at: voice.on(7, 'sideways spin'), dur: 0.5, ease: ease.enter });
+  const tiltName = tl.channel('tiltName', 0);
+  tl.tween(tiltName, 1, { at: voice.on(7, 'quarter-turn tilt'), dur: 0.5, ease: ease.enter });
+  // the spin: the whole map turns right from "sideways spin"; the window reaches the wrap-around edge, crosses it on
+  // "seam" (lit as a bright line on both edges) and comes back in from the left, intact
+  const yaw = tl.channel('yaw', 0);
+  tl.tween(yaw, YAW_DEG, { at: voice.on(7, 'sideways spin'), dur: 4.2, ease: ease.move });
+  const seam = tl.channel('seam', 0);
+  tl.tween(seam, 1, { at: voice.on(7, 'seam') - 0.1, dur: 0.4, ease: ease.enter }); // and stays lit through "wraps"
   const spinGain = tl.channel('spinGain', 0);
-  tl.tween(spinGain, 1, { at: voice.on(7, 'spins') + 0.3, dur: 0.8, ease: ease.move });
+  tl.tween(spinGain, 1, { at: voice.on(7, 'helps little'), dur: 0.8, ease: ease.move });
   const tiltGain = tl.channel('tiltGain', 0);
   tl.tween(tiltGain, 1, { at: voice.on(7, 'far more'), dur: 1.4, ease: ease.move });
-  // the tilt: the window lifts to the top row and stretches across it, finishing on "smears"
-  tl.tween(teachRot, TILT, { at: voice.on(7, 'quarter-turn'), dur: voice.on(7, 'smears') - voice.on(7, 'quarter-turn'), ease: ease.move });
+  // the tilt: on "quarter-turn tilt" the room turns; the window warps up into the top strip by "polar strips"
+  const tQ = voice.on(7, 'quarter-turn');
+  tl.tween(teachRot, TILT, { at: tQ, dur: voice.on(7, 'polar') + 0.3 - tQ, ease: ease.move });
 
   // line 8: back to the student; the visible half glows brightest; the bar with only "both halves 47"
   const L8 = voice.at(8) + 0.4;
   tl.tween(kinds, 0, { at: L8, dur: 1.1, ease: ease.move });
   tl.tween(studRot, TILT, { at: L8, dur: 1.1, ease: ease.move });
+  tl.tween(yaw, 360, { at: L8, dur: 1.1, ease: ease.move }); // on round to a full turn: the room as it began
   tl.tween(teachRot, qIdent, { at: L8, dur: 1.1, ease: ease.move });
   const visGlow = tl.channel('visGlow', 0);
   tl.tween(visGlow, 1, { at: voice.on(8, 'half the student'), dur: 0.8, ease: ease.enter });
@@ -212,7 +251,7 @@ function buildScene() {
 
   return {
     tl, phase, intro, hidGlow, qmark, ctx, look, sStrip, tThread, tStrip, drift, push, stripsOut, toggle, barIn, teachRot, baseLabel, rBase, nBase, untouched,
-    hidThreads, key, visThreads, rHid, rVis, nHidVis, rBoth, nBoth, half, clearMarks, kinds, studRot, panelNames, spinGain, tiltGain, visGlow, thick,
+    hidThreads, key, visThreads, rHid, nameHid, rVis, nameVis, nVis, nHid, rBoth, nameBoth, nBoth, plus4, lens, half, axisNums, quiet, titleX, target, clearMarks, kinds, studRot, outlines, spinName, tiltName, yaw, seam, spinGain, tiltGain, visGlow, thick,
   };
 }
 const scene = buildScene();
@@ -221,7 +260,7 @@ export function Render({ s }: { s: SceneState }) {
   const phase = s.get(scene.phase);
   const kinds = s.get(scene.kinds);
   const teachRot = qMat(s.get(scene.teachRot));
-  const studRot = qMat(s.get(scene.studRot));
+  const studRot = qMat(qMul(qAxis([0, 0, 1], s.get(scene.yaw)), s.get(scene.studRot)));
   const toggle = s.get(scene.toggle);
   const hidGlowBase = s.get(scene.hidGlow);
   const tog = toggle > 0 && toggle < 1 ? Math.sin(toggle * Math.PI * 4) : 0;
@@ -247,7 +286,8 @@ export function Render({ s }: { s: SceneState }) {
   const thick = s.get(scene.thick);
   const barIn = s.get(scene.barIn) * grading;
   const clearMarks = s.get(scene.clearMarks);
-  const keyO = s.get(scene.key) * grading;
+  const quiet = 1 - s.get(scene.quiet);
+  const keyO = s.get(scene.key) * grading * quiet;
 
   const winS: P2 = patchXY(WIN_PATCH[0], WIN_PATCH[1], SMAP.cx, SMAP.cy, SMAP.w);
   const winT: P2 = mapPin(teachRot, TMAP.cx, TMAP.cy, TMAP.w);
@@ -263,8 +303,8 @@ export function Render({ s }: { s: SceneState }) {
   return (
     <g opacity={s.get(scene.intro)}>
       {/* the teacher map */}
-      <RoomMap id="tilted-room-3-teach" cx={tm.cx} cy={tm.cy} w={tm.w} room={teachRot} breath={phase} edge={teachEdge(grading)} edgeWidth={lerp(2, 3, grading)} />
-      <Label x={TMAP.cx} y={TMAP.cy - TMAP.w / 4 - 18} size={30} color={TEACH} opacity={grading}>
+      <RoomMap id="tilted-room-3-teach" cx={tm.cx} cy={tm.cy} w={tm.w} room={teachRot} breath={phase} edge={teachEdge(Math.max(grading, s.get(scene.target)))} edgeWidth={lerp(2, 3, Math.max(grading, s.get(scene.target)))} />
+      <Label x={TMAP.cx} y={TMAP.cy - TMAP.w / 4 - 18} size={30} color={TEACH} opacity={grading * quiet}>
         teacher
       </Label>
 
@@ -274,7 +314,7 @@ export function Render({ s }: { s: SceneState }) {
         {visGlow > 0 && blocksP > 0 && <VisibleGlow o={visGlow * blocksP} m={sm} />}
         <Blocks cx={sm.cx} cy={sm.cy} w={sm.w} p={blocksP} glow={hidGlow} edge={hidThreads > 0.5 || visGlow > 0.5 ? TEACH : STUD} />
       </RoomMap>
-      <Label x={SMAP.cx} y={SMAP.cy - SMAP.w / 4 - 22} size={30} color={STUD} opacity={grading}>
+      <Label x={SMAP.cx} y={SMAP.cy - SMAP.w / 4 - 22} size={30} color={STUD} opacity={grading * quiet}>
         student
       </Label>
 
@@ -358,26 +398,27 @@ export function Render({ s }: { s: SceneState }) {
       {barIn * old > 0.001 && (
         <g opacity={barIn * old}>
           {/* the title sits right of the ladder's middle, clear of "baseline: both tilted" under the teacher map */}
-          <Label x={1110} y={258} size={24} weight={600}>
+          <Label x={s.get(scene.titleX)} y={258} size={24} weight={600}>
             match score
           </Label>
-          <Label x={1110} y={282} size={20} color={DIM} weight={500}>
+          <Label x={s.get(scene.titleX)} y={282} size={20} color={DIM} weight={500} opacity={quiet}>
             average of 3 runs
           </Label>
-          <Label x={LAD.xs[0] - 30} y={yOf(100) + 7} size={20} color={DIM} weight={500} anchor="end">
+          <Label x={LAD.xs[0] - 30} y={yOf(100) + 7} size={20} color={DIM} weight={500} anchor="end" opacity={s.get(scene.axisNums)}>
             100
           </Label>
-          <Label x={LAD.xs[0] - 30} y={LAD.base + 7} size={20} color={DIM} weight={500} anchor="end">
+          <Label x={LAD.xs[0] - 30} y={LAD.base + 7} size={20} color={DIM} weight={500} anchor="end" opacity={s.get(scene.axisNums)}>
             0
           </Label>
           {RUNGS.map((r, i) => {
             const rise = s.get([scene.rBase, scene.rHid, scene.rVis, scene.rBoth][i]);
-            const num = s.get([scene.nBase, scene.nHidVis, scene.nHidVis, scene.nBoth][i]);
+            const num = s.get([scene.nBase, scene.nHid, scene.nVis, scene.nBoth][i]);
+            const named = i === 0 ? clamp(rise * 3) : s.get([scene.nameHid, scene.nameVis, scene.nameBoth][i - 1]);
             const x = LAD.xs[i];
             return (
               <g key={r.name}>
                 <ScoreBar x={x} base={LAD.base} perPoint={LAD.per} value={r.v * rise} color={r.color} width={LAD.w} />
-                <Label x={x} y={LAD.base + 30} size={20} weight={600} color={r.color} opacity={clamp(rise * 3)}>
+                <Label x={x} y={LAD.base + 30} size={20} weight={600} color={r.color} opacity={named}>
                   {r.name}
                 </Label>
                 <Label x={x} y={yOf(r.v * rise) - 14} size={36} weight={700} opacity={num}>
@@ -398,36 +439,40 @@ export function Render({ s }: { s: SceneState }) {
               </Label>
             </g>
           )}
-          {/* the half-point step, called out over the tops of the 46 and 47 bars */}
-          {s.get(scene.half) > 0.001 && (
-            <g opacity={s.get(scene.half)}>
-              <path
-                d={`M${LAD.xs[2] - LAD.w / 2} ${yOf(46.69) - 54} v-20 H${LAD.xs[3] + LAD.w / 2} v20`}
-                fill="none"
-                stroke={INK}
-                strokeWidth={2}
-                strokeLinejoin="round"
-              />
-              <Label x={(LAD.xs[2] + LAD.xs[3]) / 2} y={yOf(46.69) - 84} size={20} weight={600}>
-                about half a point
-              </Label>
-            </g>
-          )}
+          {/* hidden to visible, at true scale: a small bracket between the tops of the 42 and 46 bars */}
+          {s.get(scene.plus4) > 0.001 && <TrueStep o={s.get(scene.plus4)} />}
+          {/* the half-point step, ×30, in a lens over the tops of the 46 and 47 bars */}
+          {s.get(scene.lens) > 0.001 && <Lens o={s.get(scene.lens)} label={s.get(scene.half)} />}
         </g>
       )}
 
       {/* line 7: spin against tilt, each with its gain over the baseline */}
       {panels > 0.001 && (
         <g opacity={panels}>
-          <Label x={SPIN.cx} y={SPIN.cy - SPIN.w / 4 - 22} size={30} weight={600} opacity={s.get(scene.panelNames)}>
-            spin sideways
+          <Label x={SPIN.cx} y={SPIN.cy - SPIN.w / 4 - 22} size={24} weight={600} opacity={s.get(scene.spinName)}>
+            sideways spin (yaw): across the seam
           </Label>
-          <Label x={TILTP.cx} y={TILTP.cy - TILTP.w / 4 - 22} size={30} weight={600} opacity={s.get(scene.panelNames)}>
-            quarter-turn tilt
+          <Label x={TILTP.cx} y={TILTP.cy - TILTP.w / 4 - 22} size={24} weight={600} opacity={s.get(scene.tiltName)}>
+            quarter-turn tilt: into the polar strips
           </Label>
-          <path d={pathOf(WIN_RING.map((p) => mapXY(p, sm.cx, sm.cy, sm.w))) + 'Z'} fill="none" stroke={INK} strokeOpacity={0.45} strokeWidth={1.8} strokeDasharray="6 5" opacity={s.get(scene.panelNames)} />
-          <Gain m={SPIN} v={3.49} p={s.get(scene.spinGain)} n="+3.5" />
-          <Gain m={TILTP} v={34.26} p={s.get(scene.tiltGain)} n="+34" />
+          {/* the seam: the map's left and right edges are one line on the sphere */}
+          {s.get(scene.seam) > 0.001 && (
+            <g opacity={s.get(scene.seam)}>
+              {[SPIN.cx - SPIN.w / 2, SPIN.cx + SPIN.w / 2].map((x) => (
+                <g key={x}>
+                  <line x1={x} x2={x} y1={SPIN.cy - SPIN.w / 4} y2={SPIN.cy + SPIN.w / 4} stroke={INK} strokeOpacity={0.25} strokeWidth={12} />
+                  <line x1={x} x2={x} y1={SPIN.cy - SPIN.w / 4} y2={SPIN.cy + SPIN.w / 4} stroke={INK} strokeWidth={4} />
+                </g>
+              ))}
+            </g>
+          )}
+          {/* where each window started, dashed */}
+          <g opacity={s.get(scene.outlines)}>
+            <path d={pathOf(WIN_RING.map((p) => mapXY(p, sm.cx, sm.cy, sm.w))) + 'Z'} fill="none" stroke={INK} strokeOpacity={0.7} strokeWidth={2} strokeDasharray="6 5" />
+            <path d={pathOf(WIN_RING.map((p) => mapXY(p, tm.cx, tm.cy, tm.w))) + 'Z'} fill="none" stroke={INK} strokeOpacity={0.7} strokeWidth={2} strokeDasharray="6 5" />
+          </g>
+          <Gain m={SPIN} v={3.49} p={s.get(scene.spinGain)} n="+3.5" o={s.get(scene.outlines)} />
+          <Gain m={TILTP} v={34.26} p={s.get(scene.tiltGain)} n="+34" o={s.get(scene.outlines)} />
         </g>
       )}
 
@@ -437,12 +482,65 @@ export function Render({ s }: { s: SceneState }) {
   );
 }
 
-/** A panel's gain bar under it, from the panel's left edge, with its number and caption. */
-function Gain({ m, v, p, n }: { m: { cx: number; cy: number; w: number }; v: number; p: number; n: string }) {
+// the lens: ×30 the ladder's scale, centred on 46.4 points
+const LENS = { cx: 1128, cy: 340, r: 54, zoom: 30, at: 46.4 };
+function Lens({ o, label }: { o: number; label: number }) {
+  const per = LAD.per * LENS.zoom;
+  const yv = (v: number) => LENS.cy + (LENS.at - v) * per;
+  const y46 = yv(RUNGS[2].v);
+  const y47 = yv(RUNGS[3].v);
+  const bottom = LENS.cy + LENS.r + 2;
+  return (
+    <g opacity={o}>
+      <defs>
+        <clipPath id="tilted-room-3-lens">
+          <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} />
+        </clipPath>
+      </defs>
+      <line x1={LENS.cx} x2={(LAD.xs[2] + LAD.xs[3]) / 2} y1={LENS.cy + LENS.r} y2={yOf(46.69) - 4} stroke={INK} strokeOpacity={0.6} strokeWidth={1.6} />
+      <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} fill="#0b1018" />
+      <g clipPath="url(#tilted-room-3-lens)">
+        <rect x={LENS.cx - 38} y={y46} width={28} height={bottom - y46} rx={4} fill={AMBER} />
+        <rect x={LENS.cx + 10} y={y47} width={28} height={bottom - y47} rx={4} fill={INK} />
+        <line x1={LENS.cx - 42} x2={LENS.cx + 42} y1={y46} y2={y46} stroke={AMBER} strokeOpacity={0.6} strokeWidth={1.2} strokeDasharray="4 3" />
+        <path d={`M${LENS.cx - 4} ${y46}h8M${LENS.cx} ${y46}V${y47}M${LENS.cx - 4} ${y47}h8`} fill="none" stroke={INK} strokeWidth={2.4} />
+      </g>
+      <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r} fill="none" stroke={INK} strokeWidth={3} />
+      <circle cx={LENS.cx} cy={LENS.cy} r={LENS.r + 5} fill="none" stroke={INK} strokeOpacity={0.15} strokeWidth={6} />
+      <Label x={LENS.cx} y={LENS.cy - LENS.r - 52} size={20} weight={600} color={DIM}>
+        magnified 30 times
+      </Label>
+      <Label x={LENS.cx} y={LENS.cy - LENS.r - 16} size={24} weight={700} opacity={label}>
+        +0.59 points (±0.38)
+      </Label>
+    </g>
+  );
+}
+
+/** The hidden-to-visible step at the ladder's own scale. */
+function TrueStep({ o }: { o: number }) {
+  const y42 = yOf(RUNGS[1].v);
+  const y46 = yOf(RUNGS[2].v);
+  const x = (LAD.xs[1] + LAD.xs[2]) / 2;
+  return (
+    <g opacity={o}>
+      <line x1={LAD.xs[1] + LAD.w / 2 + 2} x2={x + 6} y1={y42} y2={y42} stroke={TEACH} strokeWidth={1.6} strokeDasharray="4 3" />
+      <line x1={x - 6} x2={LAD.xs[2] - LAD.w / 2 - 2} y1={y46} y2={y46} stroke={AMBER} strokeWidth={1.6} strokeDasharray="4 3" />
+      <path d={`M${x - 6} ${y42}h12M${x} ${y42}V${y46}M${x - 6} ${y46}h12`} fill="none" stroke={INK} strokeWidth={2.4} />
+      <line x1={x} x2={x} y1={y46 - 4} y2={y46 - 40} stroke={INK} strokeOpacity={0.6} strokeWidth={1.4} />
+      <Label x={x - 40} y={y46 - 48} size={20} weight={600}>
+        hidden to visible: +4
+      </Label>
+    </g>
+  );
+}
+
+/** A panel's gain bar under it, from the panel's left edge, with its number and what it is. */
+function Gain({ m, v, p, n, o }: { m: { cx: number; cy: number; w: number }; v: number; p: number; n: string; o: number }) {
   const x0 = m.cx - m.w / 2;
   const len = v * GAIN.per * p;
   return (
-    <g>
+    <g opacity={o}>
       <line x1={x0} x2={x0} y1={GAIN.y - 8} y2={GAIN.y + GAIN.h + 8} stroke={MAPC} strokeOpacity={0.7} strokeWidth={2} />
       {len > 0.5 && (
         <>
@@ -456,12 +554,9 @@ function Gain({ m, v, p, n }: { m: { cx: number; cy: number; w: number }; v: num
             {n}
           </tspan>
           <tspan fontSize={26} fontWeight={600}>
-            {' '}points
+            {' '}points over baseline
           </tspan>
         </text>
-        <Label x={x0} y={GAIN.y + GAIN.h + 84} size={22} color={DIM} weight={500} anchor="start">
-          gain over the baseline
-        </Label>
       </g>
     </g>
   );
@@ -520,7 +615,7 @@ function VisibleGlow({ o, m }: { o: number; m: { cx: number; cy: number; w: numb
   for (let c = 0; c < 16; c++)
     for (let r = 0; r < 8; r++) {
       if (isHidden(c, r)) continue;
-      out.push(<rect key={`${c}-${r}`} x={m.cx - m.w / 2 + c * cw + 2} y={m.cy - m.w / 4 + r * cw + 2} width={cw - 4} height={cw - 4} rx={2} fill={TEACH} fillOpacity={0.16} />);
+      out.push(<rect key={`${c}-${r}`} x={m.cx - m.w / 2 + c * cw + 2} y={m.cy - m.w / 4 + r * cw + 2} width={cw - 4} height={cw - 4} rx={2} fill={AMBER} fillOpacity={0.18} />);
     }
   return <g opacity={o}>{out}</g>;
 }

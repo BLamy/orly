@@ -573,6 +573,47 @@ export function EverydayDefs({ pre }: { pre: string }) {
   );
 }
 
+/** brightness of the everyday picture at a point, in its own units: the same shapes EverydayArt draws */
+function everydayLum(x: number, y: number) {
+  const inR = (x0: number, y0: number, x1: number, y1: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  // the mug, its coffee and its handle
+  if (inR(420, 241, 540, 259) && ((x - 480) / 60) ** 2 + ((y - 250) / 9) ** 2 <= 1) return 0.16;
+  if (inR(420, 250, 540, 360)) return 0.48;
+  const hr = ((x - 540) / 40) ** 2 + ((y - 303) / 31) ** 2;
+  if (x > 540 && hr <= 1.25 && hr >= 0.75) return 0.45;
+  // the book on the table, the plant pot, the sill
+  if (inR(570, 340, 740, 360)) return 0.2;
+  if (inR(156, 316, 224, 360)) return 0.22;
+  if (inR(78, 302, 352, 316)) return 0.2;
+  // the window: its frame, the plant against it, the bright panes
+  if (inR(87, 43, 343, 305)) {
+    if (Math.abs(x - 90) < 4 || Math.abs(x - 215) < 4 || Math.abs(x - 340) < 4 || Math.abs(y - 46) < 4 || Math.abs(y - 174) < 4) return 0.5;
+    if (((x - 192) / 78) ** 2 + ((y - 262) / 62) ** 2 <= 1) return 0.2;
+    return 0.3 + 0.12 * ((y - 46) / 256);
+  }
+  if (y >= 358 && y <= 362) return 0.32;
+  if (y > 360) return 0.06;
+  return 0.09 + 0.04 * (y / 360);
+}
+
+/** The everyday picture seen through nx × ny cells: the squeezed whole picture, blocky like the model's view. */
+export function everydayTiles(nx: number, ny: number, gap = 0.08): Tiles {
+  const cw = EW / nx;
+  const ch = EH / ny;
+  const g = Math.min(cw, ch) * gap;
+  const ds: string[] = Array.from({ length: LEVELS }, () => '');
+  for (let i = 0; i < ny; i++)
+    for (let j = 0; j < nx; j++) {
+      const x = j * cw;
+      const y = i * ch;
+      let sum = 0;
+      for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) sum += everydayLum(x + ((a + 0.5) * cw) / 5, y + ((b + 0.5) * ch) / 5);
+      const k = toLevel(sum / 25);
+      ds[k] += `M${(x + g / 2).toFixed(1)} ${(y + g / 2).toFixed(1)}h${(cw - g).toFixed(1)}v${(ch - g).toFixed(1)}h${(g - cw).toFixed(1)}Z`;
+    }
+  return { src: { x: 0, y: 0, w: EW, h: EH }, paths: ds.map((d, k) => ({ d, fill: levelColor(k) })).filter((p) => p.d) };
+}
+
 /** the everyday picture drawn into a stage rect of its shape (w : h = 1.6) */
 export function Everyday({ pre, id, r, opacity = 1, src }: { pre: string; id: string; r: Rect; opacity?: number; src?: Rect }) {
   if (opacity <= 0.001 || r.w < 1) return null;

@@ -41,6 +41,11 @@
        "quote": "Max interaction turns | 50 | 15 | 4"
       },
       {
+       "label": "Table 4, column headers: the 50 is the ALFWorld column",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "ALFWorld | WebShop | Search-QA"
+      },
+      {
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "where multiple tokens jointly form an action and the environment responds only at turn boundaries"
@@ -62,6 +67,11 @@
        "label": "Section 2.1, problem setup",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "receives a binary outcome reward"
+      },
+      {
+       "label": "Section 2.3, recursive belief update",
+       "url": "https://arxiv.org/abs/2608.05987",
+       "quote": "Here $\\bar{R}=S/G$ is the fraction of successful trajectories in the group of size $G$"
       }
      ]
     },
@@ -160,6 +170,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "even successful trajectories may contain spurious, redundant, or misleading actions, whereas failed trajectories may still include useful reasoning"
+      },
+      {
+       "label": "Appendix D, GRPO",
+       "url": "https://arxiv.org/abs/2608.05987",
+       "quote": "every token inherits its trajectory’s sequence-level advantage"
       }
      ]
     }
@@ -215,6 +230,11 @@
        "label": "Section 2.2, equation 5",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "Positive $\\delta_{k,t}$ means that $c^{+}$ increases the likelihood of the generated token."
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2608.05987",
+       "quote": "The student and teacher share parameters $\\theta$ and score the same student-generated action"
       }
      ]
     },
@@ -243,6 +263,11 @@
        "label": "Section 2.2, the teacher",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "The skill-conditioned branch approximates success-associated behavior"
+      },
+      {
+       "label": "Section 2.2, after equation 7",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "can be interpreted as an evidential score whose sign indicates"
       }
      ]
     },
@@ -303,6 +328,16 @@
        "quote": "is the new evidence net of the decayed carry-over"
       },
       {
+       "label": "Section 2.3, equation 9 (first-order form)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "$\\approx B_{k-1}(1-B_{k-1})\\big(e_{k}-(1-\\gamma)\\,c_{k-1}\\big).$"
+      },
+      {
+       "label": "Appendix A.2, Proposition 5",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "The idealized increments telescope to the endpoint change"
+      },
+      {
        "label": "Code, belief recursion",
        "repo": "ZethWang/AgentOPSD@0c478b2d7cdc201d9b1f076ec5b3dec7e88a161b",
        "path": "verl/trainer/ppo/opsd_utils.py",
@@ -313,7 +348,7 @@
     },
     {
      "id": "c2-6",
-     "claim": "The method picks out pivotal turns as the ones that revise the belief most between consecutive states. The bathroom stroll and its step sizes are our own example.",
+     "claim": "The method picks out pivotal turns as the ones that revise the belief most between consecutive states. The bathroom stroll and its step sizes are our own example; on the percent gauge a move is about B(1-B) times the log-odds step.",
      "caption": 6,
      "status": "inferred",
      "sources": [
@@ -321,6 +356,11 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "identifies pivotal turns by the marginal revision between consecutive states"
+      },
+      {
+       "label": "Section 2.3, equation 9 (first-order form)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "$\\approx B_{k-1}(1-B_{k-1})\\big(e_{k}-(1-\\gamma)\\,c_{k-1}\\big).$"
       }
      ]
     },
@@ -440,6 +480,11 @@
        "label": "Section 3.3, granularity and recursion",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "directly confirms our central principle that a local gap is not sequential credit"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05987",
+       "quote": "the credit of a turn should be determined not by its local signal in isolation, but by how much that signal changes the estimated probability of eventual success"
       }
      ]
     },
@@ -478,7 +523,7 @@
     },
     {
      "id": "c3-6",
-     "claim": "Each turn's credit is standardized within its attempt, then turned into a bounded factor. With lambda 0.5 and band 0.2, the factor on the attempt's push lies between 0.9 and 1.1: above-average turns get more push, below-average turns less.",
+     "claim": "Each turn's credit is standardized within its attempt, then turned into a bounded factor. With lambda 0.5 and band 0.2, the factor on the attempt's push lies between 0.9 and 1.1: above-average turns get more push, below-average turns less. Credit is read against the result: in a winning attempt a belief rise counts for a turn, in a losing attempt a belief fall does.",
      "caption": 6,
      "status": "inferred",
      "sources": [
@@ -506,6 +551,21 @@
        "label": "Appendix A.2, Proposition 1",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "(1-\\lambda b)|A^{(i)}|\\leq|\\tilde{A}_{k}|\\leq(1+\\lambda b)|A^{(i)}|"
+      },
+      {
+       "label": "Appendix A.2, Proposition 1, proof (half fixed, half scaled)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "$\\tilde{A}_{k}-A^{(i)}=A^{(i)}\\lambda(m_{k}-1)$"
+      },
+      {
+       "label": "Section 3.3, signed direction (a win)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "successful trajectory, an upward belief revision is consistent with the"
+      },
+      {
+       "label": "Section 3.3, signed direction (a loss)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "outcome, whereas for a failed trajectory the same revision is inconsistent."
       }
      ]
     },
@@ -524,6 +584,11 @@
        "label": "Section 3.3, state-prior anchoring",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "reduces the success rate to $78.9$"
+      },
+      {
+       "label": "Section 3.3, Table 2",
+       "url": "https://arxiv.org/abs/2608.05987",
+       "quote": "State prior $B_{0}$ anchor | drop empirical-rate initialization | 78.9"
       }
      ]
     },
@@ -567,10 +632,30 @@
     },
     {
      "id": "c3-9",
-     "claim": "Of the three settings the authors swept (reshaping weight, evidence decay, policy clipping), they report only the reshaping weight as having a systematic effect: on ALFWorld with the 7B model every smaller weight scored below 89.1.",
+     "claim": "On ALFWorld with the 7B model, every reshaping weight the authors tried below 0.5 scored below the 0.5 setting's 89.1, and at weight 0 the method is plain GRPO. The other two knobs they swept, evidence decay and policy clipping, showed no systematic effect.",
      "caption": 9,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 3.4, the sweep list (the order of the three values)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "Sweeping $\\lambda\\in\\{0.5,0.25,0.1,0.01\\}$ interpolates between pure GRPO"
+      },
+      {
+       "label": "Appendix A.2, Proposition 3, at lambda 0",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "At $\\lambda=0$ , $\\tilde{A}_{k}=A^{(i)}$ for every token and the AgentOPSD gradient equals the GRPO gradient."
+      },
+      {
+       "label": "Table 1, GRPO row, Qwen2.5-7B-Instruct block (the reference at weight 0)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "GRPO | 91.2 | 87.5 | 96.2 | 81.0 | 65.0 | 57.9 | 81.2"
+      },
+      {
+       "label": "Section 3.4, evidence decay",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "without a monotone trend"
+      },
       {
        "label": "Section 3.4, setup",
        "url": "https://arxiv.org/abs/2608.05987v1",
@@ -665,6 +750,26 @@
        "label": "Section 3.1, baselines",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "all of which use the teacher–student gap but inject it as a gate, magnitude, or auxiliary loss"
+      },
+      {
+       "label": "Appendix D, GRPO+OPSD",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "Jointly optimizes the trajectory-level GRPO loss and the token-level OPSD objective"
+      },
+      {
+       "label": "Appendix D, Skill-SD",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "via an importance-weighted distillation loss"
+      },
+      {
+       "label": "Appendix D, RLSD",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "coefficient that scales the magnitude of each"
+      },
+      {
+       "label": "Appendix D, SDAR",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "Adds a separately gated auxiliary self-distillation loss on top of GRPO"
       }
      ]
     },
@@ -711,7 +816,7 @@
     },
     {
      "id": "c4-5",
-     "claim": "The paper says the belief is relative support and not a calibrated success probability, and that the teacher gap is a proxy for the ideal Bayesian evidence that is exact only when success is rare (assumption A2).",
+     "claim": "The paper says the belief is relative support and not a calibrated success probability, and that the teacher gap is a proxy for the ideal Bayesian evidence that is closest to exact when success is rare (assumption A2). When success is not rare the gap keeps the evidence's sign and its ranking of turns, and the method uses it only through that sign and ranking.",
      "caption": 5,
      "status": "verified",
      "sources": [
@@ -729,6 +834,31 @@
        "label": "Section 2.2",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "We therefore treat $e_{k}$ as a tractable Bayesian-inspired evidence proxy."
+      },
+      {
+       "label": "Appendix A.1, what the proxy keeps when success is not rare",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "preserves the ranking of turns by evidential strength"
+      },
+      {
+       "label": "Appendix A.1, the sign is kept too",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "hence $\\operatorname{sign}(e_{k})=\\operatorname{sign}(\\mathcal{B}_{k})$"
+      },
+      {
+       "label": "Appendix A.1, what the method uses",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "AgentOPSD uses $e_{k}$ only through this sign and"
+      },
+      {
+       "label": "Appendix A.1, the limit where the proxy is exact",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "is the $\\rho_{k}\\to 0$ limit in which the contrast recovers the Bayes factor"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2608.05987",
+       "quote": "so (A2) is the $\\rho_{k}\\to 0$ limit in which the contrast recovers the Bayes factor"
       }
      ]
     },
@@ -782,6 +912,36 @@
        "quote": "Max interaction turns | 50 | 15 | 4"
       },
       {
+       "label": "Table 4, column headers: the 4 is the Search-QA column",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "ALFWorld | WebShop | Search-QA"
+      },
+      {
+       "label": "Appendix E, how the Search-QA average is computed",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "We report the overall accuracy over all evaluation questions aggregated across the seven datasets."
+      },
+      {
+       "label": "Table 1, Qwen2.5-7B-Instruct block, StepOPSD row (the next rival back)",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "StepOPSD | 98.1 | 75.0 | 100 | 90.5 | 80.0 | 63.2 | 88.4 | 45.3 | 64.6 | 45.1 | 44.5 | 44.4 | 19.3 | 69.8 | 48.2 | 87.2 | 78.1"
+      },
+      {
+       "label": "Table 1, Qwen2.5-7B-Instruct block, Skill-SD row",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "Skill-SD | 93.9 | 93.8 | 90.9 | 100 | 69.2 | 68.4 | 85.1 | 47.1 | 64.5 | 47.8 | 44.2 | 42.1 | 20.2 | 69.0 | 47.8 | 86.1 | 76.5"
+      },
+      {
+       "label": "Table 1, Qwen2.5-7B-Instruct block, Skill-GRPO* row",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "Skill-GRPO* | 100 | 83.3 | 96.4 | 83.3 | 75.0 | 78.9 | 88.3 | 44.8 | 63.0 | 45.1 | 43.7 | 43.7 | 20.5 | 71.4 | 47.5 | 87.0 | 81.2"
+      },
+      {
+       "label": "Table 1, Qwen2.5-7B-Instruct block, GRPO+OPSD row",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "GRPO+OPSD | 91.4 | 61.5 | 100 | 87.5 | 76.5 | 52.2 | 80.4 | 47.3 | 64.5 | 46.9 | 43.8 | 39.3 | 18.0 | 69.4 | 47.0 | 86.8 | 76.5"
+      },
+      {
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.05987v1",
        "quote": "a turn-level credit-assignment method for long-horizon agents"
@@ -795,10 +955,20 @@
     },
     {
      "id": "c4-8",
-     "claim": "The final score alone cannot identify per-turn credit (Proposition 6), so the method adds the teacher-student gap as a proxy signal to estimate it; the paper's evidence is end-to-end gains and ablations, and we read that as no turn-by-turn check of the credited turns.",
+     "claim": "The final score alone cannot identify per-turn credit (Proposition 6), so the method adds the teacher-student gap as a proxy signal to estimate it. The 89.1 percent result is an end-to-end gain over GRPO and the baselines, with ablations; we read that as evidence that the method helps, not as a turn-by-turn check that each credit is right.",
      "caption": 8,
      "status": "inferred",
      "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "reaching $89.1\\%$ success on ALFWorld with Qwen2.5-7B"
+      },
+      {
+       "label": "Table 1, AgentOPSD row, Qwen2.5-7B-Instruct block",
+       "url": "https://arxiv.org/abs/2608.05987v1",
+       "quote": "AgentOPSD | 91.2 | 87.5 | 100 | 90.5 | 75.0 | 84.2 | 89.1"
+      },
       {
        "label": "Appendix A.2, Proposition 6",
        "url": "https://arxiv.org/abs/2608.05987v1",

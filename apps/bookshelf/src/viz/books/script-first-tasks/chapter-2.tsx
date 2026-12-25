@@ -41,6 +41,17 @@ const voice = voiceTrack(recording);
 const ID = 'script-first-tasks-2';
 const W = 0.42;
 const PITCH = (2 * Math.PI) / TEETH;
+/** each rejected note: flies in, hits the verifier at 40% of the way, bounces to its place in a column */
+const NOTE_DUR = 0.9;
+const NOTE_HIT = 0.4;
+const NOTES = [
+  { text: 'blank placeholder', fill: '#f4f6fb', ink: '#4a5468', y: 268 },
+  { text: 'typed-in answer', fill: '#ffe27a', ink: '#3b3000', y: 324 },
+  { text: 'skipped step', fill: '#d9cdf2', ink: '#2e2346', y: 380 },
+];
+const NOTE_X = 1040;
+const NOTE_W = 224;
+const NOTE_H = 46;
 
 const HOME: Ring = { cx: 470, cy: 316, r: 94 };
 const BOXED: Ring = { cx: 470, cy: 356, r: 70 };
@@ -52,8 +63,10 @@ const AWAY: [number, number][] = [
   [0.3, 1],
   [-0.7, 0.7],
 ];
+/** the one test nobody could know about: chosen so its tooth stands at the gear's upper right while it is filed off */
+const ORPHAN = 2;
 /** threads from the verifier's tests: 0 → instruction, 1 → folder, -1 none */
-const THREAD = Array.from({ length: TEETH }, (_, t) => (t === 9 ? -1 : t % 2 === 0 ? 0 : 1));
+const THREAD = Array.from({ length: TEETH }, (_, t) => (t === ORPHAN ? -1 : t % 2 === 0 ? 0 : 1));
 /** seed outline: a soft almond around the machine */
 function seedPath(r: Ring, grow: number) {
   const w = r.r * 2.9 + grow;
@@ -89,6 +102,12 @@ function buildScene() {
   const recut = tl.channel('recut', 0);
   const blank = tl.channel('blank', 0);
   const note = tl.channel('note', 0);
+  const skip = tl.channel('skip', 0);
+  const notesOut = tl.channel('notesOut', 0);
+  const how = tl.channel('how', 0);
+  const noCheat = tl.channel('noCheat', 0);
+  const loose = tl.channel('loose', 0);
+  const binWord = tl.channel('binWord', 0);
   const hum = tl.channel('hum', 0);
   const box = tl.channel('box', 0);
   const boxLbl = tl.channel('boxLbl', 0);
@@ -151,9 +170,9 @@ function buildScene() {
   // 2 — step two: the folder gets files, tools, settings, and meshes again
   tl.tween(nums, [0, 1, 0, 1], { at: voice.on(2, 'two') - 0.1, dur: 0.5, ease: ease.pop });
   tl.tween(dim, [1, 0, 1, 0], { at: voice.on(2, 'folder'), dur: 0.6, ease: ease.enter });
-  tl.tween(attach, 1, { at: voice.on(2, 'files') - 0.1, dur: 0.5, ease: ease.pop });
-  tl.tween(attach, 2, { at: voice.on(2, 'tools') - 0.1, dur: 0.5, ease: ease.pop });
-  tl.tween(attach, 3, { at: voice.on(2, 'settings') - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(attach, 1, { at: voice.on(2, 'new files') - 0.05, dur: 0.5, ease: ease.pop });
+  tl.tween(attach, 2, { at: voice.on(2, 'new tools') - 0.05, dur: 0.5, ease: ease.pop });
+  tl.tween(attach, 3, { at: voice.on(2, 'new settings') - 0.05, dur: 0.5, ease: ease.pop });
   // 3 — step three: the verifier is re-cut test by test; fakes bounce off
   tl.tween(nums, [0, 1, 1, 1], { at: voice.on(3, 'three') - 0.1, dur: 0.5, ease: ease.pop });
   tl.tween(dim, [1, 0, 0, 0], { at: voice.on(3, 'verifier'), dur: 0.6, ease: ease.enter });
@@ -163,9 +182,14 @@ function buildScene() {
   tl.tween(match, 1, { at: voice.on(3, 'grade') + 0.55, dur: 0.8, ease: ease.linear });
   tl.tween(report, 2, { at: voice.on(3, 'It') - 0.1, dur: 0.6, ease: ease.move });
   tl.tween(match, 0, { at: voice.on(3, 'It') - 0.1, dur: 0.4, ease: ease.enter });
-  // fakes bounce off teeth that stay dark
-  tl.tween(blank, 1, { at: voice.on(3, 'placeholders') - 0.35, dur: 1.4, ease: ease.linear });
-  tl.tween(note, 1, { at: voice.on(3, 'typed') - 0.4, dur: 1.4, ease: ease.linear });
+  // what it checks, and the three things it turns away: each bounces off the gear and stays in a column
+  tl.tween(how, 1, { at: voice.on(3, 'reject') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(blank, 1, { at: voice.on(3, 'placeholders') - 0.3, dur: NOTE_DUR, ease: ease.linear });
+  // where the rejection is made: the paper's no-shortcut check, up with the first note
+  tl.tween(noCheat, 1, { at: voice.on(3, 'placeholders') - 0.05, dur: 0.45, ease: ease.enter });
+  tl.tween(note, 1, { at: voice.on(3, 'simply') - 0.3, dur: NOTE_DUR, ease: ease.linear });
+  tl.tween(skip, 1, { at: voice.on(3, 'simply') + 0.15, dur: NOTE_DUR, ease: ease.linear });
+  tl.tween(notesOut, 1, { at: voice.at(4) + 0.1, dur: 0.5, ease: ease.enter });
   // 4 — last: the instruction is traced from the other three and snaps in; the whole machine hums
   tl.tween(nums, [1, 1, 1, 1], { at: voice.on(4, 'Last') - 0.1, dur: 0.5, ease: ease.pop });
   tl.tween(drawnI, 0, { at: voice.on(4, 'Last'), dur: 0.5, ease: ease.enter });
@@ -193,7 +217,7 @@ function buildScene() {
   tl.tween(hum, 0, { at: t5, dur: 0.6, ease: ease.enter });
   tl.tween(ring, BOXED, { at: t5 - 0.2, dur: 1.3, ease: ease.move });
   tl.tween(box, 1, { at: voice.on(5, 'fresh') - 0.1, dur: 1.2, ease: ease.move });
-  tl.tween(boxLbl, 1, { at: voice.on(5, 'sandbox'), dur: 0.5, ease: ease.enter });
+  tl.tween(boxLbl, 1, { at: voice.on(5, 'fresh sandbox'), dur: 0.5, ease: ease.enter });
   tl.tween(run, 1, { at: voice.on(5, 'runs') - 0.05, dur: voice.on(5, 'grades') - voice.on(5, 'runs'), ease: ease.linear });
   tl.tween(rows, 37, { at: voice.on(5, 'runs') - 0.05, dur: voice.on(5, 'grades') - voice.on(5, 'runs'), ease: ease.linear });
   tl.tween(grade, 1, { at: voice.on(5, 'grades') - 0.05, dur: 0.9, ease: ease.linear });
@@ -211,10 +235,11 @@ function buildScene() {
   tl.tween(wrench, 1, { at: voice.on(6, 'up') - 0.1, dur: 0.55, ease: ease.move });
   tl.tween(wrench, 2, { at: voice.on(6, 'tries') - 0.1, dur: 0.55, ease: ease.move });
   // still failing: the machine tips out of its cube into a bin and is gone; the empty cube stays to the line's end
-  tl.tween(bin, 1, { at: voice.on(6, 'Still') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(drop, 1, { at: voice.on(6, 'thrown') - 0.1, dur: 1.0, ease: ease.linear });
-  tl.tween(second, 0, { at: voice.end(6) + 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(bin, 0, { at: voice.end(6) + 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(bin, 1, { at: voice.on(6, 'Still') - 0.4, dur: 0.4, ease: ease.enter });
+  tl.tween(binWord, 1, { at: voice.on(6, 'Still') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(drop, 1, { at: voice.on(6, 'Still'), dur: voice.after(6, 'away') - voice.on(6, 'Still') + 0.1, ease: ease.linear });
+  tl.tween(second, 0, { at: voice.at(7) - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(bin, 0, { at: voice.at(7) - 0.1, dur: 0.5, ease: ease.enter });
 
   // 7 — no hidden requirements: every test threads back to the instruction or the folder
   const t7 = voice.at(7);
@@ -222,13 +247,15 @@ function buildScene() {
   tl.tween(lamp, 0, { at: t7 - 0.4, dur: 0.5, ease: ease.enter });
   tl.tween(ring, HOME, { at: t7 - 0.4, dur: 1.2, ease: ease.move });
   tl.tween(rule, 1, { at: voice.on(7, 'requirement') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(threads, 1, { at: voice.on(7, 'instruction') - 0.1, dur: 0.8, ease: ease.draw });
-  tl.tween(threadsF, 1, { at: voice.on(7, 'folder') - 0.1, dur: 0.6, ease: ease.draw });
+  tl.tween(loose, 1, { at: t7, dur: 0.8, ease: ease.enter });
+  tl.tween(threads, 1, { at: voice.on(7, 'in the instruction') - 0.1, dur: 0.7, ease: ease.draw });
+  tl.tween(threadsF, 1, { at: voice.on(7, 'in the folder') - 0.1, dur: 0.5, ease: ease.draw });
   tl.tween(orphan, 1, { at: voice.after(7, 'folder') + 0.1, dur: 1.0, ease: ease.linear });
 
   // 8 — what passes is the next seed; the whole process runs again
   const t8 = voice.at(8);
   tl.tween(threads, 0, { at: t8 - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(loose, 0, { at: t8 - 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(threadsF, 0, { at: t8 - 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(rule, 0, { at: t8 - 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(seed, 1, { at: voice.on(8, 'seeds') - 0.1, dur: 1.0, ease: ease.draw });
@@ -247,7 +274,7 @@ function buildScene() {
   tl.tween(firstLbl, 0, { at: voice.on(9, 'opposite') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(scriptFirst, 1, { at: voice.on(9, 'opposite'), dur: 0.7, ease: ease.enter });
 
-  return { tl, life, theta, ring, lag, off, dim, drawnI, rows, seed, works, seedLbl, orderLbl, report, match, bin, ten, chunks, chunkLbl, nums, attach, recut, blank, note, hum, box, boxLbl, run, grade, lamp, lift, side, passLbl, second, fail, wrench, drop, threads, threadsF, orphan, rule, again, newSeed, order, firstLbl, scriptFirst, cam };
+  return { tl, life, theta, ring, lag, off, dim, drawnI, rows, seed, works, seedLbl, orderLbl, report, match, bin, ten, chunks, chunkLbl, nums, attach, recut, blank, note, skip, notesOut, how, noCheat, loose, binWord, hum, box, boxLbl, run, grade, lamp, lift, side, passLbl, second, fail, wrench, drop, threads, threadsF, orphan, rule, again, newSeed, order, firstLbl, scriptFirst, cam };
 }
 const scene = buildScene();
 
@@ -271,6 +298,9 @@ export function Render({ s }: { s: SceneState }) {
   const recut = s.get(scene.recut);
   const blank = s.get(scene.blank);
   const note = s.get(scene.note);
+  const skip = s.get(scene.skip);
+  const notesOut = s.get(scene.notesOut);
+  const loose = s.get(scene.loose);
   const hum = s.get(scene.hum);
   const box = s.get(scene.box);
   const run = s.get(scene.run);
@@ -304,7 +334,8 @@ export function Render({ s }: { s: SceneState }) {
   const tests = Array.from({ length: TEETH }, (_, t) => {
     let v = match * TEETH > t + 0.3 || grade >= 1 ? 1 : 0;
     if (grade > 0 && grade < 1) v = Math.abs(grade * TEETH - t) < 1.5 || grade * TEETH > t ? 1 : 0;
-    if (t === 9 && threadsF > 0.5) v = orphan < 0.6 ? -1 : 0;
+    // the test with no thread is marked on its tooth (drawn below), not on its lamp
+    if (t === ORPHAN && threadsF > 0.5) v = 0;
     return v;
   });
   const flash = recut > 0 && recut < 1 ? 0.25 : 0;
@@ -315,7 +346,7 @@ export function Render({ s }: { s: SceneState }) {
   // tag positions
   const tags = [
     { x: centres[0][0] - ring.r - 24, y: centres[0][1], side: 'left' as const, t: 'instruction', c: BLUE, n: '4' },
-    { x: centres[1][0] - 50, y: centres[1][1] - ring.r - 42, side: 'right' as const, t: 'script', c: AMBER, n: '1' },
+    { x: centres[1][0] - 50 - 34 * clamp((HOME.r - ring.r) / (HOME.r - BOXED.r)), y: centres[1][1] - ring.r - 42, side: 'right' as const, t: 'script', c: AMBER, n: '1' },
     { x: centres[2][0] + ring.r + 24, y: centres[2][1], side: 'right' as const, t: 'verifier', c: VIOLET, n: '3' },
     { x: centres[3][0] - ring.r - 24, y: centres[3][1], side: 'left' as const, t: 'folder', c: GREEN, n: '2' },
   ];
@@ -346,7 +377,7 @@ export function Render({ s }: { s: SceneState }) {
         )}
 
         {/* the tape, with its new chunks bracketed */}
-        <Tape id={ID} x={tapeX} base={tapeBase} rows={rows} pitch={pitch} width={tapeW} clipTop={-60} />
+        <Tape id={ID} x={tapeX} base={tapeBase} rows={rows} pitch={pitch} width={tapeW} />
         {run > 0 && run < 1 && <rect x={tapeX - 4} y={lerp(tapeBase - 14, Math.max(tapeTop, 60), (run * 3) % 1)} width={tapeW + 8} height={8} rx={3} fill="#fff2d8" opacity={0.55} />}
         {chunks > 0.01 &&
           [0, 1, 2].map((c) => {
@@ -383,19 +414,38 @@ export function Render({ s }: { s: SceneState }) {
           />
         ))}
 
-        {/* threads from each test to where the agent could learn it */}
-        {threads + threadsF > 0.01 &&
+        {/* 7 — one thin thread per test, hanging loose from its tooth from the line's first word; on "in the
+            instruction" and "in the folder" they run to the gear the agent could learn it from */}
+        {loose > 0.01 &&
           THREAD.map((dest, t) => {
-            if (dest < 0) return null;
-            const p = dest === 0 ? threads : threadsF;
-            if (p <= 0.01) return null;
-            const a = angles[2] + (t * 2 * Math.PI) / TEETH;
-            const x0 = vC[0] + 0.92 * ring.r * Math.cos(a);
-            const y0 = vC[1] + 0.92 * ring.r * Math.sin(a);
+            const p = dest < 0 ? 0 : dest === 0 ? threads : threadsF;
+            if (t === ORPHAN && orphan > 0.6) return null;
+            const a = angles[2] + t * PITCH;
+            const x0 = vC[0] + 1.06 * ring.r * Math.cos(a);
+            const y0 = vC[1] + 1.06 * ring.r * Math.sin(a);
+            if (p <= 0.02) {
+              // a loose end, curling away from the tooth
+              const l = 24 * loose;
+              const x1 = x0 + l * Math.cos(a + 0.5);
+              const y1 = y0 + l * Math.sin(a + 0.5);
+              return <path key={t} d={`M${x0},${y0} Q${x0 + l * Math.cos(a)},${y0 + l * Math.sin(a)} ${x1},${y1}`} stroke={t === ORPHAN && threadsF > 0.5 ? RED : VIOLET} strokeWidth={2} strokeOpacity={0.9 * loose} fill="none" strokeLinecap="round" />;
+            }
             const [x1, y1] = centres[dest === 0 ? 0 : 3];
-            const xe = lerp(x0, x1, p);
-            const ye = lerp(y0, y1, p);
-            return <path key={t} d={`M${x0},${y0} Q${(x0 + x1) / 2 + 20},${(y0 + y1) / 2 - 20} ${xe},${ye}`} stroke={dest === 0 ? BLUE : GREEN} strokeWidth={3.5} strokeOpacity={0.95} fill="none" strokeLinecap="round" />;
+            const cx = (x0 + x1) / 2 + 20;
+            const cy = (y0 + y1) / 2 - 20;
+            return (
+              <path
+                key={t}
+                d={`M${x0},${y0} Q${cx},${cy} ${x1},${y1}`}
+                stroke={dest === 0 ? BLUE : GREEN}
+                strokeWidth={2}
+                strokeOpacity={0.95 * loose}
+                fill="none"
+                strokeLinecap="round"
+                pathLength={1}
+                strokeDasharray={`${p} 1`}
+              />
+            );
           })}
 
         {/* the folder's new parts, on its face */}
@@ -403,16 +453,17 @@ export function Render({ s }: { s: SceneState }) {
           [0, 1, 2].map((j) => {
             const u = clamp(attach - j);
             if (u <= 0) return null;
-            const a = (-150 + j * 62) * (Math.PI / 180) + Math.PI;
-            const x = centres[3][0] + 0.6 * ring.r * Math.cos(a);
-            const y = centres[3][1] + 0.6 * ring.r * Math.sin(a);
-            const sc2 = (0.55 + 0.45 * u) * k * 1.35;
+            // file card, wrench and dial, each about 44px tall at full size, on discs round the folder's face
+            const a = (20 + j * 68) * (Math.PI / 180);
+            const x = centres[3][0] + 0.64 * ring.r * Math.cos(a);
+            const y = centres[3][1] + 0.64 * ring.r * Math.sin(a);
+            const sc2 = (0.7 + 0.3 * u) * k;
             return (
               <g key={j} opacity={clamp(u * 2)}>
-                <circle cx={x} cy={y} r={27 * k * (0.55 + 0.45 * u)} fill="#0f1a14" stroke={GREEN} strokeWidth={2.5} />
-                {j === 0 && <FileCard x={x} y={y} s={0.55 * sc2} color={TXT} />}
-                {j === 1 && <Wrench x={x} y={y} s={0.5 * sc2} color={TXT} rot={40} />}
-                {j === 2 && <Dial x={x} y={y} s={0.75 * sc2} color={TXT} needle={0.7} />}
+                <circle cx={x} cy={y} r={30 * sc2} fill="#0f1a14" stroke={GREEN} strokeWidth={2.5} />
+                {j === 0 && <FileCard x={x} y={y} s={0.78 * sc2} color={TXT} />}
+                {j === 1 && <Wrench x={x} y={y} s={0.6 * sc2} color={TXT} rot={40} />}
+                {j === 2 && <Dial x={x} y={y} s={1.12 * sc2} color={TXT} needle={0.7} />}
               </g>
             );
           })}
@@ -420,13 +471,21 @@ export function Render({ s }: { s: SceneState }) {
         {/* the test nobody could know about glows red and is filed off */}
         {threadsF > 0.5 && orphan < 1 &&
           (() => {
-            const a = angles[2] + (9 * 2 * Math.PI) / TEETH;
-            const x = vC[0] + 0.92 * ring.r * Math.cos(a);
-            const y = vC[1] + 0.92 * ring.r * Math.sin(a);
+            const a = angles[2] + ORPHAN * PITCH;
             const spark = clamp((orphan - 0.55) * 3);
+            // the tooth itself, lit red, then filed down to the rim
+            const kk = ring.r / 100;
+            const ro = lerp(112, 90, spark) * kk;
+            const ri = 88 * kk;
+            const hp = PITCH / 2;
+            const pt = (rr: number, ang: number) => `${vC[0] + rr * Math.cos(ang)},${vC[1] + rr * Math.sin(ang)}`;
+            const tooth = `M${pt(ri, a - hp * 0.66)}L${pt(ro, a - hp * 0.4)}L${pt(ro, a + hp * 0.4)}L${pt(ri, a + hp * 0.66)}Z`;
+            const x = vC[0] + 1.06 * ring.r * Math.cos(a);
+            const y = vC[1] + 1.06 * ring.r * Math.sin(a);
             return (
               <g>
-                <circle cx={x} cy={y} r={16 + 6 * Math.sin(life * 9)} fill="none" stroke={RED} strokeWidth={3} opacity={(1 - spark) * 0.9} />
+                <circle cx={x} cy={y} r={20 + 5 * Math.sin(life * 9)} fill={RED} opacity={0.22 * (1 - spark)} />
+                <path d={tooth} fill={RED} stroke="#ffd6dc" strokeWidth={1.5} strokeLinejoin="round" opacity={1 - 0.7 * spark} />
                 {spark > 0 &&
                   [0, 1, 2, 3, 4].map((j) => {
                     const b = a + (j - 2) * 0.5;
@@ -435,6 +494,14 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })()}
+
+        {/* 3 — how it checks, beside the verifier, under its name */}
+        <Label x={tags[2].x} y={tags[2].y + 44} text="checks the files and what changed" size={20} color={DIM} anchor="start" weight={500} opacity={s.get(scene.how) * (1 - notesOut)} />
+        <Label x={tags[2].x} y={tags[2].y + 72} text="a no-shortcut check rejects these" size={20} color={DIM} anchor="start" weight={500} opacity={s.get(scene.noCheat) * (1 - notesOut)} />
+
+        {/* 7 — where each thread runs */}
+        <Label x={tags[0].x} y={tags[0].y + 42} text="in the instruction" size={22} color={BLUE} anchor="end" weight={600} opacity={clamp(threads * 2) * loose} />
+        <Label x={tags[3].x} y={tags[3].y + 42} text="in the folder" size={22} color={GREEN} anchor="end" weight={600} opacity={clamp(threadsF * 2) * loose} />
 
         {/* names, with build-order numbers */}
         {tags.map((g, i) => {
@@ -494,32 +561,41 @@ export function Render({ s }: { s: SceneState }) {
               </g>,
             );
           }
-          [blank, note].forEach((p, j) => {
-            if (p <= 0.01 || p >= 1) return;
-            const hit = 0.45;
-            const u = p < hit ? p / hit : (p - hit) / (1 - hit);
-            const hw = j === 0 ? 42 : 96;
-            const tx = cpx + hw * 0.9;
-            const ty = cpy + 36;
-            const x = p < hit ? lerp(1060, tx, u * u) : lerp(tx, tx + 190, u);
-            const y = p < hit ? lerp(430, ty, u) : ty - 50 * Math.sin(u * Math.PI * 0.8) + u * 70;
-            const rot = p < hit ? -6 : -6 + 50 * u;
-            const op = p < hit ? clamp(u * 4) : 1 - u;
+          // the three things it turns away: each flies at the gear's lower right, is crossed out on contact, and
+          // bounces up into a column on the right, where all three stay until the line is over
+          [blank, note, skip].forEach((p, j) => {
+            if (p <= 0.01) return;
+            const n = NOTES[j];
+            const hx = cpx + NOTE_W / 2 + 34;
+            const hy = cpy + 22;
+            let x: number;
+            let y: number;
+            let rot: number;
+            let op = 1 - notesOut;
+            if (p < NOTE_HIT) {
+              const u = p / NOTE_HIT;
+              x = lerp(1250, hx, u * u);
+              y = lerp(540, hy, u);
+              rot = -6;
+              op *= clamp(u * 4);
+            } else {
+              const u = smooth((p - NOTE_HIT) / (1 - NOTE_HIT));
+              // a curve that keeps below the verifier's name, then rises into place
+              const cx = NOTE_X;
+              const cy = hy + 30;
+              x = (1 - u) * (1 - u) * hx + 2 * u * (1 - u) * cx + u * u * NOTE_X;
+              y = (1 - u) * (1 - u) * hy + 2 * u * (1 - u) * cy + u * u * n.y;
+              rot = -6 * (1 - u) + 8 * Math.sin(u * Math.PI);
+            }
+            if (op <= 0.01) return;
+            const cross = p < NOTE_HIT ? 0 : clamp(((p - NOTE_HIT) / (1 - NOTE_HIT)) * 6);
             items.push(
-              <g key={j} opacity={op} transform={`translate(${x},${y}) rotate(${rot})`}>
-                {j === 0 ? (
-                  <g>
-                    <rect x={-42} y={-54} width={84} height={108} rx={6} fill="#f4f6fb" stroke="#cfd6e4" strokeWidth={2} />
-                    <Label x={0} y={0} text="blank" size={22} color="#5a6478" weight={700} />
-                  </g>
-                ) : (
-                  <g>
-                    <rect x={-96} y={-38} width={192} height={76} rx={4} fill="#ffe27a" />
-                    <Label x={0} y={0} text="typed-in answer" size={22} color="#3b3000" weight={700} />
-                  </g>
-                )}
-                {p > hit && (
-                  <path d="M-16,-16 L16,16 M16,-16 L-16,16" stroke={RED} strokeWidth={7} strokeLinecap="round" opacity={clamp(u * 5)} transform={`translate(${hw + 30},0)`} />
+              <g key={`n${j}`} opacity={op} transform={`translate(${x},${y}) rotate(${rot})`}>
+                <rect x={-NOTE_W / 2} y={-NOTE_H / 2} width={NOTE_W} height={NOTE_H} rx={j === 1 ? 3 : 7} fill={n.fill} stroke={j === 0 ? '#cfd6e4' : 'none'} strokeWidth={2} />
+                {j === 0 && <rect x={-NOTE_W / 2 + 8} y={-NOTE_H / 2 + 7} width={NOTE_W - 16} height={NOTE_H - 14} rx={4} fill="none" stroke="#b9c2d3" strokeWidth={1.5} strokeDasharray="5 4" />}
+                <Label x={0} y={1} text={n.text} size={22} color={n.ink} weight={700} />
+                {cross > 0 && (
+                  <path d="M-13,-13 L13,13 M13,-13 L-13,13" stroke={RED} strokeWidth={6} strokeLinecap="round" opacity={cross} transform={`translate(${-NOTE_W / 2 - 24},0) scale(${0.6 + 0.4 * cross})`} />
                 )}
               </g>,
             );
@@ -539,7 +615,7 @@ export function Render({ s }: { s: SceneState }) {
         {second > 0.01 &&
           (() => {
             const binA = s.get(scene.bin);
-            const BIN = { x: SECOND.cx + 16, top: 492, w: 150, h: 70 };
+            const BIN = { x: SECOND.cx + 16, top: 488, w: 210, h: 74 };
             // tip over the box's right lip, then fall into the bin
             const tip = clamp(drop / 0.35);
             const fall = clamp((drop - 0.25) / 0.75);
@@ -568,15 +644,14 @@ export function Render({ s }: { s: SceneState }) {
                 {binA > 0.01 && (
                   <g opacity={binA}>
                     <path d={`M${BIN.x - BIN.w / 2},${BIN.top} L${BIN.x - BIN.w / 2 + 14},${BIN.top + BIN.h} H${BIN.x + BIN.w / 2 - 14} L${BIN.x + BIN.w / 2},${BIN.top} Z`} fill="#1a1f2b" stroke="#8a94a6" strokeWidth={3} strokeLinejoin="round" />
-                    {[0, 1, 2].map((j) => (
-                      <path key={j} d={`M${BIN.x - 34 + j * 34},${BIN.top + 14} v${BIN.h - 28}`} stroke="#8a94a6" strokeOpacity={0.5} strokeWidth={3} strokeLinecap="round" />
-                    ))}
+                    <Label x={BIN.x} y={BIN.top + BIN.h / 2 + 1} text="thrown away" size={26} color={RED} weight={700} opacity={s.get(scene.binWord)} />
                   </g>
                 )}
                 {/* the box is lifted a little so the machine can tip out beneath it */}
                 <Sandbox id={`${ID}-b`} cx={SECOND.cx + 16} cy={SECOND.cy - 18 - 70 * smooth(tip)} w={260} h={250} lamp={fail} lampColor={RED} />
-                {wrenchY >= 0 && wrench < 1.999 && (
-                  <g opacity={clamp(wrench * 4) * clamp((2 - wrench) * 4)} transform={`translate(${SECOND.cx - 40},${SECOND.cy - 250 + 110 * wrenchY}) rotate(${-30 + 30 * wrenchY})`}>
+                {/* after its two tries the wrench rests above the box until the line is over */}
+                {wrenchY >= 0 && (
+                  <g opacity={clamp(wrench * 4)} transform={`translate(${SECOND.cx - 40},${SECOND.cy - 250 + 110 * wrenchY}) rotate(${-30 + 30 * wrenchY})`}>
                     <Wrench x={0} y={0} s={1.3} color={TXT} />
                   </g>
                 )}
@@ -604,7 +679,6 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={second}>
           <Label x={1000} y={250} text="fails" size={32} color={RED} anchor="start" opacity={fail} weight={700} />
           <Label x={1000} y={296} text="up to 2 repair tries" size={26} color={TXT} anchor="start" opacity={clamp(wrench * 3)} weight={600} />
-          <Label x={1000} y={344} text="thrown away" size={32} color={RED} anchor="start" opacity={clamp(drop * 4)} weight={700} />
         </g>
       )}
       <Label x={1010} y={300} text="no hidden" size={44} color={TXT} opacity={s.get(scene.rule)} weight={700} />

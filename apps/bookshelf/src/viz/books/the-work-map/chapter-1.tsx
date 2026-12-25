@@ -15,7 +15,6 @@ import {
   Knot,
   LINE_Y,
   Label,
-  MONO,
   MUTE,
   NAME,
   ON_LINE,
@@ -124,6 +123,9 @@ function Fragment({ f, x, y, op, hi }: { f: Frag; x: number; y: number; op: numb
   );
 }
 
+/** the knots the "which step?" ring hops between (indices into JOBS): test, code, logs, then it stays on reproduce */
+const HOPS = [4, 2, 0, 1];
+
 /** the thread runs through these points; the head of the light sets how far it has been spun */
 const xs = [ANCHOR[0], ...JOBS.map((j) => ON_LINE[j][0])];
 
@@ -158,6 +160,7 @@ function buildScene() {
   const testBad = tl.channel('testBad', 0);
   const trail = tl.channel('trail', 0);
   const which = tl.channel('which', 0);
+  const hop = tl.channel('hop', 0);
   const grey = tl.channel('grey', 0);
   const redLine = tl.channel('redLine', 0);
   const guessLbl = tl.channel('guessLbl', 0);
@@ -231,7 +234,11 @@ function buildScene() {
   // 6 — the test fails; a long trail; which step? a pointer hunts without settling
   tl.tween(testBad, 1, { at: voice.on(6, 'test') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(trail, 1, { at: voice.on(6, 'long'), dur: 1.4, ease: ease.linear });
-  tl.tween(which, 1, { at: voice.on(6, 'which'), dur: 0.5, ease: ease.enter });
+  // the ring appears on the failed test and hops knot to knot, landing on reproduce well before the line ends
+  tl.tween(which, 1, { at: voice.on(6, 'which') - 0.05, dur: 0.25, ease: ease.enter });
+  for (let k = 0; k < HOPS.length - 1; k++) {
+    tl.tween(hop, k + 1, { at: voice.on(6, 'which') + 0.2 + k * 0.3, dur: 0.24, ease: ease.move });
+  }
 
   // 7 — the order of the work is only implied; the wrong tint still runs through
   tl.tween(which, 0, { at: voice.at(7), dur: 0.6, ease: ease.enter });
@@ -254,7 +261,7 @@ function buildScene() {
 
   return {
     tl, cam, life, alarm, agent, agentLbl, head, kn, sweep, shake, lift, together, cloud, ctxLbl, kinds, stir, illus,
-    misread, tmo, unmark, lblOut, absorb, taint, tintVis, flash, testBad, trail, which, grey, redLine, redDim, ask, askOut, mapTxt, loose,
+    misread, tmo, unmark, lblOut, absorb, taint, tintVis, flash, testBad, trail, which, hop, grey, redLine, redDim, ask, askOut, mapTxt, loose,
     guessLbl,
   };
 }
@@ -345,11 +352,17 @@ export function Render({ s }: { s: SceneState }) {
   const agent = s.get(scene.agent) * (1 - grey) * (1 - lift);
   const agentP = onThread(head);
 
-  // the hunting pointer
+  // the hunting ring: it is only ever centred on a knot. A hop shrinks it away on one knot and grows it on the next,
+  // so it is never seen between two; the words above glide along with it.
   const which = s.get(scene.which);
-  const tw = life - voice.on(6, 'which');
-  const ptrX = 640 + 360 * Math.sin(tw * 2.3) * Math.cos(tw * 0.7);
-  const ptrP = onThread(clamp(ptrX, ANCHOR[0], ON_LINE.test[0]));
+  const hopV = s.get(scene.hop);
+  const hk = Math.min(HOPS.length - 2, Math.floor(hopV));
+  const hu = clamp(hopV - hk);
+  const hopA = knotPos[HOPS[hk]];
+  const hopB = knotPos[HOPS[hk + 1]];
+  const hopFlat = lerpP(hopA, hopB, hu);
+  const ptrP: P = hu < 0.5 ? hopA : hopB;
+  const ptrK = Math.abs(1 - 2 * hu);
 
   // the context cloud
   const kinds = s.get(scene.kinds);
@@ -405,17 +418,28 @@ export function Render({ s }: { s: SceneState }) {
       {/* the misread log, which becomes "timeout?" and loses its question mark, then sinks into the first knot */}
       {(cloud > 0.003 || absorb < 1) && misread + cloud > 0.003 && (
         <g
-          opacity={(1 - absorb) * Math.max(cloud, tmo)}
+          opacity={(1 - absorb) * Math.max(cloud, misread)}
           transform={`translate(${lerp(MISREAD[0], ON_LINE.logs[0], absorb)},${lerp(MISREAD[1], LINE_Y + 8, absorb)}) scale(${1 - 0.8 * absorb})`}
         >
-          {tmo < 0.997 && (
-            <g opacity={1 - tmo}>
-              <rect x={-62} y={-24} width={124} height={34} rx={5} fill="#0d1a22" stroke={mix(LOG_C, BAD, misread)} strokeWidth={1.6 + misread} />
-              <Label x={0} y={0} text="wait 30s" size={22} family={MONO} color={mix(LOG_C, BAD, misread * 0.9)} />
-            </g>
-          )}
+          {/* a bare log line, drawn like the other log slips; it turns red when it is misread */}
+          {(() => {
+            const c = mix(LOG_C, BAD, misread);
+            return (
+              <g transform="translate(0,6) rotate(-3)">
+                {misread > 0.01 && <circle r={44} fill={BAD} opacity={0.12 * misread} />}
+                <rect x={-38} y={-15} width={76} height={30} rx={5} fill={mix('#0d1a22', '#2a0f0d', misread)} stroke={c} strokeWidth={1.6 + misread} />
+                <g fill={c}>
+                  <rect x={-30} y={-8} width={10} height={5} rx={1.5} />
+                  <rect x={-16} y={-8} width={30} height={5} rx={1.5} />
+                  <rect x={18} y={-8} width={12} height={5} rx={1.5} />
+                  <rect x={-30} y={3} width={22} height={5} rx={1.5} opacity={0.7} />
+                  <rect x={-4} y={3} width={18} height={5} rx={1.5} opacity={0.7} />
+                </g>
+              </g>
+            );
+          })()}
           {tmo > 0.003 && (
-            <text x={0} y={0} fontFamily={FONT} fontSize={lerp(22, 32, tmo)} fontWeight={600} textAnchor="middle" opacity={tmo} stroke="#05090a" strokeWidth={4} strokeOpacity={0.6} style={{ paintOrder: 'stroke' }}>
+            <text x={0} y={-30} fontFamily={FONT} fontSize={32} fontWeight={600} textAnchor="middle" opacity={tmo} stroke="#05090a" strokeWidth={4} strokeOpacity={0.6} style={{ paintOrder: 'stroke' }}>
               <tspan fill={mix(mix(PAPER, BAD, 0.85), '#cfd8d5', unmark)} fillOpacity={1 - 0.4 * unmark}>timeout</tspan>
               <tspan fill={BAD} dy={unmark * 40} opacity={1 - unmark}>
                 ?
@@ -514,11 +538,11 @@ export function Render({ s }: { s: SceneState }) {
       {/* which step? */}
       {which > 0.003 && (
         <g opacity={which}>
-          <g transform={`translate(${ptrP[0].toFixed(1)},${ptrP[1].toFixed(1)})`}>
+          <g transform={`translate(${ptrP[0].toFixed(1)},${ptrP[1].toFixed(1)}) scale(${ptrK.toFixed(3)})`} opacity={ptrK}>
             <circle r={KNOT_R + 16} fill="none" stroke={TXT} strokeWidth={2} strokeDasharray="5 7" transform={`rotate(${(life * 60) % 360})`} />
             <path d="M-11,-76 L0,-62 L11,-76" fill="none" stroke={TXT} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
           </g>
-          <Label x={575} y={168} text="which step?" size={50} weight={400} />
+          <Label x={hopFlat[0]} y={hopFlat[1] - 96} text="which step?" size={44} weight={400} />
         </g>
       )}
 

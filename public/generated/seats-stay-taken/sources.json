@@ -103,7 +103,7 @@
     },
     {
      "id": "c1-4",
-     "claim": "One failure the paper's tests are built to catch in a record-saving workflow is state that survives navigation but is lost when the process restarts, so a copy that looks the same can still fail.",
+     "claim": "One failure the paper's tests are built to catch in a record-saving workflow is state that survives navigation but is lost when the process restarts: a copy that keeps a booking only while it runs looks the same and still fails.",
      "caption": 4,
      "status": "paraphrase",
      "sources": [
@@ -157,6 +157,11 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "We evaluate reconstructions using 46,916 hidden tests"
+      },
+      {
+       "label": "Section 3.2, corpus composition",
+       "url": "https://arxiv.org/abs/2612.39766",
+       "quote": "Across all 70 tasks, 16 web development experts design, build, and verify such reference websites and their hidden test suites."
       }
      ]
     },
@@ -175,6 +180,11 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "Across eight frontier models, overall test pass rates range from 7.3% to 26.1%."
+      },
+      {
+       "label": "Section 5, Table 2",
+       "url": "https://arxiv.org/abs/2612.39766",
+       "quote": "| Claude Opus 5.5 | 26.1 | 71.2 | 21.8 | 35.7 | $305.1 | 1,095.6M | 2,234.8 |"
       }
      ]
     },
@@ -266,10 +276,15 @@
     },
     {
      "id": "c2-4",
-     "claim": "A site's underlying behavior is uncovered only through active interaction, because a form submission can update a record, change another page, and affect what a different user sees.",
+     "claim": "Only interaction reveals which inputs a site accepts and whether what was created persists; a form submission can update a record, change another page, and affect what a different user sees.",
      "caption": 4,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "yet only interaction reveals which inputs are valid or whether the created account persists"
+      },
       {
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2612.39766v1",
@@ -302,9 +317,9 @@
     },
     {
      "id": "c2-6",
-     "claim": "The agent can revisit the reference at any point while hidden tests and evaluator feedback stay withheld until the submission is frozen.",
+     "claim": "The agent can revisit the reference at any point while hidden tests and evaluator feedback stay withheld; the hidden tests score the frozen submission, which is the finished copy with no further changes (our plain gloss of 'frozen').",
      "caption": 6,
-     "status": "verified",
+     "status": "paraphrase",
      "sources": [
       {
        "label": "Section 3.1, task definition",
@@ -371,14 +386,29 @@
        "label": "Section 3.3, test coverage",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "If any visual checkpoint falls below the threshold"
+      },
+      {
+       "label": "Section 3.3, test coverage (the metric's name)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "compare designated unmasked screenshot regions against the reference using baseline-normalized SSIM"
+      },
+      {
+       "label": "Appendix C, scoring table (similarity)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Continuous similarity; must meet the threshold for credit."
+      },
+      {
+       "label": "Section 3.3, test coverage (the bar)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "If any visual checkpoint falls below the threshold $\\tau=0.99$ , the test receives zero credit even when its functional checks pass."
       }
      ]
     },
     {
      "id": "c2-9",
-     "claim": "Browser tests, which run end-to-end interactive workflows, are 84.8% of the hidden suite (39,765 of 46,916).",
+     "claim": "Browser tests, which run end-to-end interactive workflows, are 84.8% of the hidden suite (39,765 of 46,916), and only 24.6% of them add a visual checkpoint. Reading that as 'the score leans on what a site does more than on how it looks' is our own inference; the paper does not state it.",
      "caption": 9,
-     "status": "paraphrase",
+     "status": "inferred",
      "sources": [
       {
        "label": "Section 5.1, overall performance",
@@ -449,6 +479,16 @@
        "label": "Appendix E.3, exploration coverage",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "reached terminal outcomes for only 4 of the 122 workflows"
+      },
+      {
+       "label": "Section 6.2, human traces (the plain meaning)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "routinely driving multi-step workflows to completion"
+      },
+      {
+       "label": "Section 6.2, human traces (the plain meaning)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "often stopped before reaching terminal states"
       }
      ]
     },
@@ -467,6 +507,11 @@
        "label": "Section 5.2, trajectory analysis",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "multi-step interactions that mutate or persist state, such as submitting forms, updating records, or triggering cross-page changes"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766",
+       "quote": "89.7% of explored stateful workflows still fail in manifest-aligned submissions across all eight models (75.7%–100.0%)"
       }
      ]
     },
@@ -503,6 +548,11 @@
        "label": "Section 6.1, concrete failures",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "the agent implemented client-side tab switching ... loading a URL with the tab query parameter failed to activate the requested tab"
+      },
+      {
+       "label": "Section 6.1, concrete failures",
+       "url": "https://arxiv.org/abs/2612.39766",
+       "quote": "on AMC Theatres, the agent implemented client-side tab switching after opening /movies?tab=coming-soon , yet loading a URL with the tab query parameter failed to activate the requested tab"
       }
      ]
     },
@@ -557,10 +607,15 @@
     },
     {
      "id": "c3-9",
-     "claim": "Across 18 paired sites, the site-median share of stateful workflows whose final page URL appears before the first code edit rose from 40.0% without a trace to 77.8% with one; this URL proxy is coarser than the audited terminal-outcome rate, so it counts visits, not finished workflows.",
+     "claim": "Across 18 paired sites, the site-median share of stateful workflows whose final page URL appears before the first code edit rose from 40.0% without a trace to 77.8% with one. This URL proxy shows only that the last page's address appears, not that a workflow was carried out, and the paper calls it coarser than the audited terminal-outcome rate; across all eight models, merely visiting a workflow's target page shows no positive association with passing.",
      "caption": 9,
-     "status": "verified",
+     "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 6.1, trajectory analysis (visits are not completions)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Merely visiting the target page shows no positive association with within-run Browser pass rates"
+      },
       {
        "label": "Section 6.2, human traces",
        "url": "https://arxiv.org/abs/2612.39766v1",
@@ -601,7 +656,7 @@
     },
     {
      "id": "c4-1",
-     "claim": "Across 18 paired sites, most of the lift came from zero-score failures: on 7 of the 10 improved sites, the independent run failed to launch and scored zero.",
+     "claim": "Across 18 paired sites, 10 improved, and on 7 of those 10 the independent run failed to launch and scored zero; this is where most of the lift came from.",
      "caption": 1,
      "status": "verified",
      "sources": [
@@ -614,6 +669,11 @@
        "label": "Section 6.2, human traces",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "the independent run failed to produce a launchable site and scored zero"
+      },
+      {
+       "label": "Section 6.2, human traces (the ten)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "with 10 wins, 6 ties, and 2 losses"
       }
      ]
     },
@@ -681,6 +741,11 @@
        "label": "Section 6.3, early stopping",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "the hook accepted a second exit request"
+      },
+      {
+       "label": "Section 6.3, early stopping (what the agent's own checks verified)",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "the hook accepted a second exit request after local checks verified exact text across 17 routes, end-to-end HTTP and browser checkout flows, post-restart persistence, and startup health checks"
       }
      ]
     },
@@ -783,7 +848,7 @@
     },
     {
      "id": "c4-10",
-     "claim": "One of the hidden tests books the seats and checks that they are still occupied after a restart.",
+     "claim": "One of the hidden tests books the seats and checks that they are still occupied after a restart. The line frames this as a check a viewer can try on any copy of a booking site, which is our framing; the benchmark code and test suites are released publicly.",
      "caption": 10,
      "status": "paraphrase",
      "sources": [
@@ -793,9 +858,26 @@
        "quote": "a test may verify that the booked seats (E2–E4) remain occupied across restarts"
       },
       {
+       "label": "Fandango task instructions",
+       "repo": "TIGER-AI-Lab/WebsiteBench@7f571f71c28369da9b58bd541257443a070053c4",
+       "path": "tasks/fandango/instruction.md",
+       "lines": "20",
+       "quote": "must survive logout/login, a new browser context and a restart with the same data directory"
+      },
+      {
+       "label": "Section 8, conclusion",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "we publicly release the benchmark code, Harbor task definitions (with canary GUIDs), local reference environments, bundled oracle solutions, and evaluation verifier and test suites"
+      },
+      {
        "label": "Section 3.2, corpus",
        "url": "https://arxiv.org/abs/2612.39766v1",
        "quote": "persist the booked seats as shared inventory across accounts and restarts"
+      },
+      {
+       "label": "paper.md, line 22 (title block)",
+       "url": "https://arxiv.org/abs/2612.39766",
+       "quote": "Code  TIGER-AI-Lab/WebsiteBench"
       }
      ]
     }

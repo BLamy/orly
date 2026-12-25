@@ -31,6 +31,7 @@ import {
   lerp,
   mix,
   orbitYaw,
+  project,
   tagWidth,
   toStage,
   view,
@@ -78,11 +79,16 @@ function buildScene() {
   const prompt = tl.channel('prompt', 0);
   const promptOp = tl.channel('promptOp', 0);
   const wrongLbl = tl.channel('wrongLbl', 0);
+  const try1 = tl.channel('try1', 0);
+  const try2 = tl.channel('try2', 0);
   const standLbl = tl.channel('standLbl', 0);
+  const downLbl = tl.channel('downLbl', 0);
   const cards = tl.channel('cards', 0);
   const faceLink = tl.channel('faceLink', 0);
   const stiff = tl.channel('stiff', 0);
   const studio = tl.channel('studio', 0);
+  const copyBg = tl.channel('copyBg', 0);
+  const copyPose = tl.channel('copyPose', 0);
   const clip = tl.channel('clip', 0);
   const note = tl.channel('note', 0);
   const swap = tl.channel('swap', 0);
@@ -96,6 +102,7 @@ function buildScene() {
   const main = tl.channel<Frame>('main', FRAME_HOME, frameInterp);
   const side = tl.channel<Frame>('side', LEFT, frameInterp);
   const build = tl.channel('build', 0);
+  const construct = tl.channel('construct', 0);
   const sideOp = tl.channel('sideOp', 0);
   const beam = tl.channel('beam', 0);
   const pairLbl = tl.channel('pairLbl', 0);
@@ -152,24 +159,35 @@ function buildScene() {
   tl.tween(clock, 4, { at: voice.at(2), dur: voice.on(2, 'wrong#2') - voice.at(2), ease: ease.linear });
   tl.tween(blueFall, 1, { at: voice.on(2, 'wrong#2'), dur: 0.6, ease: ease.move });
   tl.tween(wrongLbl, 1, { at: voice.on(2, 'wrong#2'), dur: 0.4, ease: ease.enter });
-  cut(voice.on(2, 'or'), () => {
-    const t = S(voice.on(2, 'or'));
+  // the second take: cut just before "the right one", so red's fall begins as the blue take's label goes
+  const fall2 = voice.on(2, 'the right one');
+  const cut2 = fall2 - 0.42;
+  tl.tween(wrongLbl, 0, { at: cut2 - 0.05, dur: 0.3, ease: ease.move });
+  tl.tween(try1, 1, { at: voice.at(2) + 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(try1, 0, { at: cut2 - 0.05, dur: 0.25, ease: ease.move });
+  tl.tween(try2, 1, { at: cut2 + 0.24, dur: 0.36, ease: ease.enter });
+  tl.tween(try2, 0, { at: voice.at(3) - 0.2, dur: 0.4, ease: ease.move });
+  cut(cut2, () => {
+    const t = S(cut2);
     tl.set(blueFall, 0, t);
-    tl.set(clock, 2.8, t);
-    tl.set(wrongLbl, 0, t);
+    tl.set(clock, 3.7, t);
   });
-  // red goes flat as the marker reaches 0:04, lies there about a second, and is back on his feet by 0:06
-  const fall2 = voice.on(2, 'falls#2');
-  tl.tween(clock, 4, { at: voice.on(2, 'or') + 0.3, dur: fall2 - voice.on(2, 'or') - 0.3, ease: ease.linear });
-  tl.tween(redFall, 1, { at: fall2 - 0.1, dur: 0.4, ease: ease.move });
-  tl.tween(redFling, 0.7, { at: fall2, dur: 0.4, ease: ease.enter });
-  tl.tween(clock, 6, { at: fall2, dur: 2, ease: ease.linear });
-  const rise = Math.max(voice.on(2, 'stands') + 0.3, fall2 + 1.2);
-  tl.tween(afterImg, 1, { at: rise - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(redFall, 0, { at: rise, dur: 0.8, ease: ease.move });
-  tl.tween(redFling, 0, { at: rise, dur: 0.6, ease: ease.move });
-  tl.tween(standLbl, 1, { at: voice.on(2, 'stands'), dur: 0.4, ease: ease.enter });
+  // red goes flat on "the right one falls" as the marker reaches 0:04, "down at 0:04" comes up with him,
+  // and he lies there until "stands back up", the longest the line allows
+  tl.tween(clock, 4, { at: S(cut2), dur: fall2 + 0.3 - S(cut2), ease: ease.linear });
+  tl.tween(redFall, 1, { at: fall2, dur: 0.32, ease: ease.move });
+  tl.tween(redFling, 0.7, { at: fall2 + 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(downLbl, 1, { at: fall2 + 0.05, dur: 0.3, ease: ease.enter });
+  // flat from "the right one" to "up": about two seconds
+  const rise = voice.on(2, 'up') - 0.04;
+  tl.tween(clock, 6, { at: fall2 + 0.3, dur: rise + 0.6 - fall2 - 0.3, ease: ease.linear });
+  // he rises across "stands back up", and the label lands as he does; a ghost keeps the fall in view
+  tl.tween(afterImg, 1, { at: rise, dur: 0.4, ease: ease.enter });
+  tl.tween(redFall, 0, { at: rise, dur: 0.5, ease: ease.move });
+  tl.tween(redFling, 0, { at: rise, dur: 0.4, ease: ease.move });
+  tl.tween(standLbl, 1, { at: rise - 0.07, dur: 0.12, ease: ease.enter });
   tl.tween(standLbl, 0, { at: voice.at(3) - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(downLbl, 0, { at: voice.at(3) - 0.2, dur: 0.4, ease: ease.move });
   tl.tween(afterImg, 0, { at: voice.at(3) - 0.2, dur: 0.4, ease: ease.move });
 
   // 3 — portraits: the faces hold, but pose and backdrop are copied
@@ -180,13 +198,18 @@ function buildScene() {
   tl.tween(cards, 1, { at: voice.on(3, 'portrait') - 0.1, dur: 0.8, ease: ease.move });
   tl.tween(faceLink, 1, { at: voice.on(3, 'faces'), dur: 0.6, ease: ease.enter });
   tl.tween(faceLink, 0, { at: voice.on(3, 'pose') - 0.3, dur: 0.5, ease: ease.move });
+  // on "pose and background" a flat copy of each card stands up behind its fighter, and both snap into its stance
   tl.tween(stiff, 1, { at: voice.on(3, 'pose') - 0.05, dur: 0.5, ease: ease.pop });
-  tl.tween(studio, 1, { at: voice.on(3, 'background') - 0.05, dur: 0.7, ease: ease.enter });
+  tl.tween(studio, 1, { at: voice.on(3, 'pose') - 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(copyPose, 1, { at: voice.on(3, 'pose'), dur: 0.4, ease: ease.enter });
+  tl.tween(copyBg, 1, { at: voice.on(3, 'background') - 0.05, dur: 0.4, ease: ease.enter });
 
   // 4 — a fight clip and a timed note: outfits swap, an actor leaks in
   tl.tween(clip, 1, { at: voice.on(4, 'clip') - 0.1, dur: 0.7, ease: ease.move });
   tl.tween(stiff, 0, { at: voice.on(4, 'clip') + 0.2, dur: 0.8, ease: ease.move });
   tl.tween(studio, 0, { at: voice.on(4, 'clip') + 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(copyPose, 0, { at: voice.on(4, 'clip') + 0.2, dur: 0.5, ease: ease.move });
+  tl.tween(copyBg, 0, { at: voice.on(4, 'clip') + 0.2, dur: 0.5, ease: ease.move });
   tl.tween(note, 1, { at: voice.on(4, 'note') - 0.1, dur: 0.6, ease: ease.move });
   tl.tween(clock, 4, { at: voice.on(4, 'note'), dur: voice.on(4, 'four') - voice.on(4, 'note'), ease: ease.linear });
   tl.tween(glow, 1, { at: voice.on(4, 'four'), dur: 0.3, ease: ease.enter });
@@ -259,9 +282,11 @@ function buildScene() {
   tl.tween(who, 0, { at: voice.at(7) - 0.2, dur: 0.6, ease: ease.move });
   tl.tween(ghost, 0, { at: voice.at(7) - 0.2, dur: 0.6, ease: ease.move });
   tl.tween(main, RIGHT, { at: voice.at(7), dur: 1.3, ease: ease.move });
-  tl.tween(sideOp, 1, { at: voice.on(7, 'engine') - 0.15, dur: 0.6, ease: ease.enter });
+  // the construction draws itself: floor lines on "An artist", then the walls, then the two boxes, whole on "builds the scene"
+  tl.tween(sideOp, 1, { at: voice.on(7, 'An') - 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(construct, 1, { at: voice.on(7, 'An'), dur: voice.on(7, 'engine') + 0.2 - voice.on(7, 'An'), ease: ease.linear });
   tl.tween(engine, 1, { at: voice.on(7, 'engine') - 0.05, dur: 0.5, ease: ease.pop });
-  tl.tween(build, 1, { at: voice.on(7, 'builds'), dur: 1.6, ease: ease.move });
+  tl.tween(build, 1, { at: voice.on(7, 'engine') + 0.1, dur: voice.on(7, 'scene') - voice.on(7, 'engine') - 0.1, ease: ease.move });
   tl.tween(pairLbl, 1, { at: voice.on(7, 'scene'), dur: 0.5, ease: ease.enter });
   tl.tween(beam, 1, { at: voice.on(7, 'turns'), dur: 1.0, ease: ease.draw });
 
@@ -284,7 +309,7 @@ function buildScene() {
 
   return {
     tl, life, fade, orbit, clock, mark, glow, dim, redFall, redFling, blueFall, solid, prompt, promptOp,
-    wrongLbl, standLbl, cards, faceLink, stiff, studio, clip, note, swap, swapArrows, leak, leakLbl, orb,
+    wrongLbl, try1, try2, standLbl, downLbl, cards, faceLink, stiff, studio, copyBg, copyPose, construct, clip, note, swap, swapArrows, leak, leakLbl, orb,
     qmark, ghost, who, main, side, build, sideOp, beam, pairLbl, block, decideLbl, drawLbl, crack, hand,
     guess, afterImg, override, inputs, engine,
   };
@@ -319,6 +344,38 @@ function FilmStrip({ x, y, w, opacity }: { x: number; y: number; w: number; opac
           </g>
         );
       })}
+    </g>
+  );
+}
+
+/** where the flat copy of a portrait card stands, behind a fighter, in frame units */
+function backdropBox(v: ReturnType<typeof view>, x: number) {
+  const foot = project(v, x, 0, -0.6);
+  const w = foot.s * 1.7;
+  const h = w * 1.25;
+  // lifted a little, so the head sits inside the backdrop the way it does on the card
+  const bottom = foot.y - foot.s * 0.32;
+  return { cx: foot.x, w, h, bottom, top: bottom - h, left: foot.x - w / 2 };
+}
+
+/** The portrait card's own backdrop, blown up and stood behind its fighter: same gray-blue, same rounded corners, same frame. */
+function Backdrop({ v, x, jacket, up, id }: { v: ReturnType<typeof view>; x: number; jacket: string; up: number; id: string }) {
+  if (up <= 0.001) return null;
+  const b = backdropBox(v, x);
+  const k = b.w / 130; // the card at the side is 130 wide
+  const rise = clamp(up);
+  return (
+    <g opacity={clamp(up * 3)} transform={`translate(0, ${b.bottom}) scale(1, ${rise}) translate(0, ${-b.bottom})`}>
+      <defs>
+        <clipPath id={`${id}-c`}>
+          <rect x={b.left} y={b.top} width={b.w} height={b.h} rx={8 * k} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${id}-c)`}>
+        <rect x={b.left} y={b.top} width={b.w} height={b.h} fill="#6a7486" />
+        <ellipse cx={b.cx} cy={b.top + b.h * 0.35} rx={b.w * 0.55} ry={b.h * 0.4} fill="#8d97a8" opacity={0.6} />
+      </g>
+      <rect x={b.left} y={b.top} width={b.w} height={b.h} rx={8 * k} fill="none" stroke={jacket} strokeWidth={5 * k * 0.8} />
     </g>
   );
 }
@@ -362,6 +419,8 @@ export function Render({ s }: { s: SceneState }) {
   const override = s.get(scene.override);
   const inputs = s.get(scene.inputs);
   const engine = s.get(scene.engine);
+  const studio = s.get(scene.studio);
+  const redCard = backdropBox(v, RX);
 
   const redHead = toStage(main, headPoint(v, RX, 1, red));
   const blueHead = toStage(main, headPoint(v, BX, -1, blue, 1.08));
@@ -394,7 +453,7 @@ export function Render({ s }: { s: SceneState }) {
     <g opacity={fade}>
       {/* the construction, built by someone */}
       <Shot frame={side} id={`${ID}-side`} opacity={sideOp} borderColor="#c9ccd2" border={0.5}>
-        <World v={vs} paint={0} id={`${ID}-sw`} />
+        <World v={vs} paint={0} id={`${ID}-sw`} reveal={s.get(scene.construct)} />
         <g opacity={clamp(build * 2)}>
           <GrayBox v={vs} x={RX} facing={1} tip={1} lift={(1 - boxIn) * 1.2} opacity={boxIn} />
           <GrayBox v={vs} x={BX} facing={-1} tip={0} lift={(1 - clamp(boxIn * 1.2)) * 1.2} opacity={boxIn} />
@@ -409,7 +468,9 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the painted frame */}
       <Shot frame={main} id={`${ID}-main`}>
-        <World v={v} paint={1} id={`${ID}-w`} studio={s.get(scene.studio)} />
+        <World v={v} paint={1} id={`${ID}-w`} />
+        <Backdrop v={v} x={RX} jacket={RED} up={studio} id={`${ID}-bdr`} />
+        <Backdrop v={v} x={BX} jacket={BLUE} up={studio} id={`${ID}-bdb`} />
         <g opacity={lerp(0.55, 1, solid)}>
           {leak > 0.01 && (
             <Fighter v={v} x={LEAK_X} z={LEAK_Z} facing={-1} pose={{ fall: 0, fling: 0, stiff: 0.3 }} jacket="#9a8a52" phase={phase + 1} opacity={leak} solid={0.7} id={`${ID}-leak`} />
@@ -443,12 +504,16 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* 2: what goes wrong */}
+      {/* 2: what goes wrong, in two tries */}
+      {([['try 1', scene.try1], ['try 2', scene.try2]] as const).map(([name, ch]) => {
+        const at = toStage(main, { x: 28, y: 48 });
+        return <Label key={name} x={at.x} y={at.y} text={name} size={28} color={INK} anchor="start" opacity={s.get(ch)} />;
+      })}
       <Label x={blueHead.x - 90} y={blueHead.y - 74} text="wrong fighter falls" size={30} color={BAD} opacity={s.get(scene.wrongLbl)} />
       <Label x={redStandHead.x} y={redStandHead.y - 50} text="stands back up" size={30} color={BAD} opacity={s.get(scene.standLbl)} />
       {(() => {
         const lying = toStage(main, headPoint(v, RX, 1, { fall: 1, fling: 0.7, stiff: 0 }));
-        return <Label x={lying.x - 34} y={lying.y + 62} text="down at 0:04" size={24} color={INK} anchor="start" opacity={afterImg} />;
+        return <Label x={lying.x - 34} y={lying.y + 62} text="down at 0:04" size={24} color={INK} anchor="start" opacity={s.get(scene.downLbl)} />;
       })()}
       {/* the model's guess: the half-made fighters, and later the standing red it keeps drawing */}
       <Label x={blueHead.x + 70} y={blueHead.y + 70} text="the model's guess" size={30} color={AMBER} anchor="start" opacity={guess} />
@@ -475,6 +540,10 @@ export function Render({ s }: { s: SceneState }) {
           <circle cx={blueHead.x} cy={blueHead.y} r={26} strokeDasharray="none" />
         </g>
       )}
+
+      {/* what got copied: the cards' backdrop, and their stance */}
+      <Label x={640} y={main.y + redCard.top - 20} text="copied background" size={28} opacity={s.get(scene.copyBg)} />
+      <Label x={main.x + redCard.left - 16} y={main.y + redCard.bottom - 110} text="copied pose" size={28} anchor="end" opacity={s.get(scene.copyPose)} />
 
       {/* 4: the clip and the note */}
       <FilmStrip x={40 - (1 - clipP) * 260} y={286} w={130} opacity={clipP} />

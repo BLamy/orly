@@ -36,6 +36,7 @@ import {
   span,
   subRect,
   tiles,
+  typed,
 } from './cast';
 import type { Rect } from './cast';
 import recording from './chapter-4.voice.json';
@@ -134,10 +135,14 @@ function buildScene() {
   tl.tween(often, 0, { at: voice.at(1), dur: 0.4, ease: ease.enter });
   const nearly = tl.channel('nearly', 0);
   tl.tween(nearly, 1, { at: voice.on(1, 'nearly every'), dur: 0.5, ease: ease.enter });
+  // the tally prints its count, so the ticks read as nearly all
+  const count = tl.channel('count', 0);
+  tl.tween(count, 1, { at: voice.on(1, 'nearly every question') - 0.05, dur: 0.5, ease: ease.enter });
 
-  // line 2: the zoomed questions as cards; three in four already right
+  // line 2: the zoomed questions as cards; three in four already right, the rest marked as wrong without a zoom
   const t2 = voice.at(2);
   tl.tween(nearly, 0, { at: t2, dur: 0.4, ease: ease.enter });
+  tl.tween(count, 0, { at: t2, dur: 0.4, ease: ease.enter });
   tl.tween(qIn, 0, { at: t2, dur: 0.5, ease: ease.enter });
   tl.tween(tally, 0, { at: voice.on(2, 'questions'), dur: 0.5, ease: ease.enter });
   const cards = tl.channel('cards', 0);
@@ -150,13 +155,16 @@ function buildScene() {
   tl.tween(rightLbl, 1, { at: voice.on(2, 'already right') - 0.05, dur: 0.45, ease: ease.enter });
   const threeIn4 = tl.channel('threeIn4', 0);
   tl.tween(threeIn4, 1, { at: voice.on(2, 'three in four') - 0.05, dur: 0.6, ease: ease.enter });
+  const fill34 = tl.channel('fill34', 0);
+  tl.tween(fill34, 1, { at: voice.on(2, 'already right') - 0.05, dur: 0.9, ease: ease.move });
+  const rest = tl.channel('rest', 0);
+  tl.tween(rest, 1, { at: voice.on(2, 'three in four') + 0.3, dur: 0.6, ease: ease.enter });
 
   // line 3: the unneeded ones pile up, each one more image
   tl.tween(noZoom, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
   const pile = tl.channel('pile', 0);
   tl.tween(pile, 1, { at: voice.on(3, 'unneeded') - 0.1, dur: 1.0, ease: ease.move });
-  tl.tween(threeIn4, 0, { at: voice.on(3, 'unneeded') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(rightLbl, 0, { at: voice.on(3, 'unneeded') - 0.1, dur: 0.5, ease: ease.enter });
+  for (const c of [threeIn4, rightLbl, rest]) tl.tween(c, 0, { at: voice.on(3, 'unneeded') - 0.1, dur: 0.5, ease: ease.enter });
   const more = tl.channel('more', 0);
   tl.tween(more, 3, { at: voice.on(3, 'another round'), dur: 1.8, ease: ease.linear });
   const eachLbl = tl.channel('eachLbl', 0);
@@ -174,7 +182,7 @@ function buildScene() {
   const thymeLbl = tl.channel('thymeLbl', 0);
   tl.tween(thymeLbl, 1, { at: voice.on(4, 'retrained Thyme') - 0.05, dur: 0.5, ease: ease.enter });
   const blocky = tl.channel('blocky', 0);
-  tl.tween(blocky, 1, { at: voice.on(4, 'shrinking'), dur: 0.7, ease: ease.move });
+  tl.tween(blocky, 1, { at: voice.on(4, 'shrank'), dur: 0.7, ease: ease.move });
   const tags = tl.channel('tags', 0);
   tl.tween(tags, 1, { at: voice.on(4, 'only for'), dur: 0.5, ease: ease.enter });
   const quarter = tl.channel('quarter', 0);
@@ -218,9 +226,10 @@ function buildScene() {
   const mag = tl.channel('mag', 0);
   tl.tween(mag, 1, { at: voice.on(7, 'for the original'), dur: 0.9, ease: ease.move });
   const chance = tl.channel('chance', 0);
-  tl.tween(chance, 1, { at: voice.on(7, 'gap') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(chance, 1, { at: voice.on(7, 'from chance') - 0.05, dur: 0.5, ease: ease.enter });
 
-  // line 8: pull back; one copy per method on one slab, each named
+  // line 8: pull back; one copy per method on one slab, each named. On "not the last word" the book's own open
+  // question rises beside the slab (not the paper's); it leaves with the slab, before the closing lines
   const t8 = voice.at(8);
   for (const c of [level, n709, n715, mag, chance, zg, n062, n088, train, tBox]) tl.tween(c, 0, { at: t8, dur: 0.6, ease: ease.enter });
   tl.tween(side, 0, { at: t8, dur: 0.6, ease: ease.enter });
@@ -230,10 +239,12 @@ function buildScene() {
   tl.tween(slab, 1, { at: voice.on(8, 'methods'), dur: 0.8, ease: ease.enter });
   const sameLbl = tl.channel('sameLbl', 0);
   tl.tween(sameLbl, 1, { at: voice.on(8, 'same model'), dur: 0.5, ease: ease.enter });
+  const open = tl.channel('open', 0);
+  tl.tween(open, 1, { at: voice.on(8, 'not the last word') - 0.05, dur: 0.8, ease: ease.move });
 
   // line 9: the answer: photo, box, view and crop; the pixels come back
   const t9 = voice.at(9);
-  for (const c of [copies, slab, sameLbl]) tl.tween(c, 0, { at: t9, dur: 0.6, ease: ease.enter });
+  for (const c of [copies, slab, sameLbl, open]) tl.tween(c, 0, { at: t9, dur: 0.6, ease: ease.enter });
   const ans = tl.channel('ans', 0);
   tl.tween(ans, 1, { at: t9 + 0.2, dur: 1.0, ease: ease.move });
   const aLift = tl.channel('aLift', 0);
@@ -260,13 +271,14 @@ function buildScene() {
   tl.tween(sharp, 1, { at: voice.on(10, 'gets it back') - 0.1, dur: 0.35, ease: ease.enter });
   const say1 = tl.channel('say1', 0);
   tl.tween(say1, 1, { at: voice.on(10, 'squeeze') - 0.05, dur: 0.5, ease: ease.enter });
+  // the second half types in from "zoom" and is complete on "gets it back", as the sign turns sharp; it stays
   const say2 = tl.channel('say2', 0);
-  tl.tween(say2, 1, { at: voice.on(10, 'zoom') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(say2, 1, { at: voice.on(10, 'zoom') - 0.05, dur: voice.on(10, 'gets it back') - voice.on(10, 'zoom') + 0.05, ease: ease.linear });
 
   return {
     tl, clock, side, qIn, tally, often, nearly, cards, noZoom, ticks, rightLbl, threeIn4, pile, more, eachLbl, train,
     copyOut, thymeLbl, blocky, tags, quarter, easy, tBox, tLift, direct, small, zg, zv, n062, n088, slide, tallyDim, level, n709, n715, mag,
-    chance, copies, slab, sameLbl, ans, aLift, words, last, over, took, winBox, win, sharp, say1, say2,
+    chance, copies, slab, sameLbl, ans, aLift, words, last, over, took, winBox, win, sharp, say1, say2, count, fill34, rest, open,
   };
 }
 const scene = buildScene();
@@ -425,14 +437,19 @@ export function Render({ s }: { s: SceneState }) {
                 <Pic kind={c.pic} id={`card${i}`} r={r} src={c.src} />
                 <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="none" stroke={toPile > 0.5 ? BAD : RIGHT[i] ? CROP : BOX} strokeWidth={2.5} />
                 {!RIGHT[i] && <FocusBox r={{ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }} draw={ticks} glow={0.8} />}
+                {/* the one it got wrong without a zoom */}
+                {!RIGHT[i] && (
+                  <path d={`M${r.x + r.w / 2 - 12},${r.y - 46} l24,24 m0,-24 l-24,24`} stroke={BAD} strokeWidth={5} strokeLinecap="round" fill="none" opacity={clamp(ticks * 2 - 1) * (1 - toPile)} />
+                )}
                 {RIGHT[i] && <Check x={r.x + r.w / 2} y={r.y - 34} r={20} p={tick} color={INK} opacity={1 - toPile} />}
               </g>
             );
           })}
-        {/* DeepEyes, right without a zoom: a thin bar to scale, 73.97 in 100 */}
+        {/* DeepEyes, right without a zoom: a thin bar to scale, 73.97 in 100; the rest, wrong without it, in rose */}
         <Group opacity={g<number>(scene.rightLbl)}>
           <rect x={360} y={420} width={718} height={10} rx={5} fill="#2a3442" />
-          <rect x={360} y={420} width={718 * 0.7397 * g<number>(scene.rightLbl)} height={10} rx={5} fill={INK} />
+          <rect x={360 + 718 * 0.7397} y={420} width={718 * (1 - 0.7397)} height={10} rx={5} fill={BAD} fillOpacity={0.55} opacity={g<number>(scene.rest)} />
+          <rect x={360} y={420} width={718 * 0.7397 * g<number>(scene.fill34)} height={10} rx={5} fill={INK} />
         </Group>
         {/* the pile grows: one more image each time */}
         {more > 0 &&
@@ -531,6 +548,21 @@ export function Render({ s }: { s: SceneState }) {
           );
         })}
 
+        {/* line 8: the book's open question, a sky-blue mark rising beside the slab */}
+        {(() => {
+          const o = g<number>(scene.open);
+          if (o <= 0.001) return null;
+          const y = lerp(470, 424, smooth(clamp(o)));
+          return (
+            <g opacity={clamp(o * 2)}>
+              <circle cx={1168} cy={y - 22} r={34} fill={BOX} opacity={0.12} />
+              <text x={1168} y={y} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={64} fill={BOX}>
+                ?
+              </text>
+            </g>
+          );
+        })()}
+
         {/* lines 9–10: the answer, then the street large, the squeezed view over it, and the box as a window */}
         <Group opacity={ans}>
           <PhotoWindow pre={PRE} id="ansphoto" r={photoR} lit={sharp} />
@@ -565,11 +597,16 @@ export function Render({ s }: { s: SceneState }) {
       {/* words */}
       <Label x={TALLY_X + 70} y={TALLY_Y - 28} text="how often?" size={34} opacity={g<number>(scene.often)} />
       <Label x={640} y={74} text="DeepEyes: nearly every question" size={32} opacity={g<number>(scene.nearly)} />
+      <Group opacity={g<number>(scene.count) * tallyOp}>
+        <Label x={TALLY_X - 6} y={TALLY_Y + 96} text="zoomed on:" size={24} anchor="start" color="#c7d3df" weight={500} />
+        <Label x={TALLY_X - 6} y={TALLY_Y + 128} text="100.00% of questions" size={26} anchor="start" />
+      </Group>
       <Label x={CARD(0).x} y={CARD(0).y + CARD(0).h + 44} text="same model, no zoom" size={26} anchor="start" color={MUTED} opacity={noZoom} />
       <Group opacity={g<number>(scene.rightLbl)}>
         <Label x={340} y={434} text="DeepEyes" size={26} anchor="end" />
         <Label x={1078} y={404} text="right without a zoom" size={28} anchor="end" color={MUTED} />
       </Group>
+      <Label x={1078} y={464} text="wrong without it: about 1 in 4" size={24} anchor="end" color={BAD} opacity={g<number>(scene.rest)} />
       <Label x={360} y={398} text="three in four" size={72} anchor="start" weight={700} opacity={g<number>(scene.threeIn4)} />
       <Label x={PILE.x + PILE.w / 2} y={PILE.y + PILE.h + 44} text="one more image" size={28} color={BAD} opacity={g<number>(scene.eachLbl)} />
       <Label x={420} y={124} text="Thyme, retrained" size={32} opacity={g<number>(scene.thymeLbl)} />
@@ -585,15 +622,22 @@ export function Render({ s }: { s: SceneState }) {
         <Label x={ZG_X + 36} y={ZG_BASE - 0.62 * ZG_SCALE + 28} text="0.62" size={84} anchor="start" weight={700} color={BOX} />
         <Label x={ZG_X + 38} y={ZG_BASE - 0.62 * ZG_SCALE + 76} text="retrained" size={28} anchor="start" color={BOX} />
       </Group>
-      <Label x={ZG_X + 36} y={ZG_BASE - 0.88 * ZG_SCALE + 8} text="0.88 original" size={34} anchor="start" weight={700} color={MUTED} opacity={n088 * tallyDim} />
+      {/* "original" means the original training here, never the full photo */}
+      <Group opacity={n088 * tallyDim}>
+        <Label x={ZG_X + 36} y={ZG_BASE - 0.88 * ZG_SCALE + 8} text="0.88:" size={34} anchor="start" weight={700} color={MUTED} />
+        <Label x={ZG_X + 134} y={ZG_BASE - 0.88 * ZG_SCALE + 8} text="original training" size={24} anchor="start" color={MUTED} />
+      </Group>
       <Group opacity={level > 0.001 ? 1 : 0}>
-        <OnBar x={AO_X + AB_W / 2} y={AB_BASE - 18} text="original" size={24} weight={600} opacity={level} />
-        <OnBar x={AR_X + AB_W / 2} y={AB_BASE - 18} text="retrained" size={24} weight={600} opacity={level} />
+        <OnBar x={AO_X + AB_W / 2} y={AB_BASE - 44} text="original" size={22} weight={600} opacity={level} />
+        <OnBar x={AO_X + AB_W / 2} y={AB_BASE - 18} text="training" size={22} weight={600} opacity={level} />
+        <OnBar x={AR_X + AB_W / 2} y={AB_BASE - 18} text="retrained" size={22} weight={600} opacity={level} />
       </Group>
       <OnBar x={AO_X + AB_W / 2} y={AB_BASE - 71.5 * AB_SCALE + 52} text="71.5" size={44} opacity={g<number>(scene.n715)} />
       <OnBar x={AR_X + AB_W / 2} y={AB_BASE - 70.9 * AB_SCALE + 52} text="70.9" size={44} opacity={g<number>(scene.n709)} />
       <Label x={AR_X + AB_W + 24} y={AB_BASE - 120} text="accuracy" size={26} anchor="start" color={MUTED} opacity={level} />
-      <Label x={MAG.x + MAG.w / 2} y={MAG.y - 16} text="gap: not separable from chance" size={24} opacity={g<number>(scene.chance)} />
+      <Label x={MAG.x + MAG.w / 2} y={MAG.y - 14} text="tops, magnified: 0.6 points apart" size={24} opacity={mag} />
+      <Label x={MAG.x + MAG.w / 2} y={MAG.y - 48} text="gap: not separable from chance" size={24} opacity={g<number>(scene.chance)} />
+      <Label x={1200} y={506} text="open: would another base model agree?" size={24} anchor="end" color={BOX} opacity={g<number>(scene.open)} />
       <Group opacity={g<number>(scene.sameLbl)}>
         <Label x={640} y={436} text="same model" size={30} />
       </Group>
@@ -602,7 +646,7 @@ export function Render({ s }: { s: SceneState }) {
       ))}
       <Label x={V9.x + V9.w / 2} y={(V9.y + V9.h + C9.y) / 2 + 12} text="a way to get pixels back" size={30} opacity={g<number>(scene.words)} />
       <Label x={636} y={84} text="the squeeze took it," size={30} anchor="end" opacity={g<number>(scene.say1)} />
-      <Label x={644} y={84} text="the zoom gets it back" size={30} anchor="start" opacity={g<number>(scene.say2)} />
+      <Label x={644} y={84} text={typed('the zoom gets it back', g<number>(scene.say2))} size={30} anchor="start" />
     </>
   );
 }

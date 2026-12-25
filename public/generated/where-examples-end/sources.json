@@ -34,6 +34,11 @@
        "label": "Figure 1 caption",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "Two of three demonstrations and the held-out query are shown"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "An ARC task $T_{i}$ contains $K_{i}$ demonstration pairs with $Q_{i}$ test pairs"
       }
      ]
     },
@@ -52,10 +57,20 @@
     },
     {
      "id": "c1-3",
-     "claim": "ARC has a public evaluation split, and its tasks specify new visual transformations through sparse demonstrations.",
+     "claim": "ARC (the Abstraction and Reasoning Corpus) has a public evaluation split, its tasks specify new visual transformations through sparse demonstrations, and the demonstrations constitute the task specification.",
      "caption": 3,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "We use the Abstraction and Reasoning Corpus (ARC) as both an evaluation and an experimental substrate"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "The demonstrations constitute the task specification"
+      },
       {
        "label": "Section 1",
        "url": "https://arxiv.org/abs/2608.09888v1",
@@ -91,6 +106,16 @@
        "label": "Section 1",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "As reasoning traces have grown, so have token consumption, latency, and inference compute."
+      },
+      {
+       "label": "Section 8",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "Chain-of-thought prompting elicits intermediate natural-language steps and can substantially improve reasoning in sufficiently large language models"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "Every intermediate state must be projected through a discrete vocabulary, emitted autoregressively, and consumed again before computation can continue."
       }
      ]
     },
@@ -141,6 +166,11 @@
        "label": "Section 3.2",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "Rather than compressing the demonstrations into a single task vector, BDH-CQ processes their elements sequentially."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "Inputs presented at inference time continuously update the model’s recurrent memory"
       }
      ]
     },
@@ -208,6 +238,16 @@
        "label": "Section 3.3",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "After the demonstrations and query have been ingested, BDH-CQ performs iterative computation in a structured latent workspace"
+      },
+      {
+       "label": "Section 3.3, equation (2)",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "which capture the encoding of inputs $x^{\\star}$ , latent reasoning, and decoding of the output $\\hat{y}$"
+      },
+      {
+       "label": "Section 3.3, equation (3)",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "$=F_{\\theta}(H_{r},S_{K}),\\quad r=0,\\ldots,R-1,$"
       }
      ]
     },
@@ -307,6 +347,11 @@
        "label": "Section 6.2",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "Held-out instances extend beyond those ranges."
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "Demonstrations use propagation distances 1–3, one or two copies, sequences of length 2–4, and nesting depths 1–3."
       }
      ]
     },
@@ -369,6 +414,11 @@
        "label": "Section 6.2",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "Ordering is nearly saturated through five objects, then falls to 29/36 outputs at length six, 8/24 at seven, and 1/24 at eight at pass@2."
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "receiving a score if either of the candidates is correct"
       }
      ]
     },
@@ -405,6 +455,11 @@
        "label": "Section 6.2",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "To determine if the source of the model’s failure is its execution capacity or its extrapolation ability, we rerun byte-identical length-eight ordering and depth-five nesting inputs under contexts of varying complexity."
+      },
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "same 24 held-out inputs are evaluated under two contexts while every test pair"
       }
      ]
     },
@@ -418,6 +473,11 @@
        "label": "Section 6.2 and Table 3 caption",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "a “supported” context includes one demonstration at the test complexity"
+      },
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "while every test pair remains byte-identical"
       }
      ]
     },
@@ -454,6 +514,11 @@
        "label": "Section 6.2",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "For ordering, it recovers 13/24 outputs from a 0/24 baseline."
+      },
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "while every test pair remains byte-identical"
       }
      ]
     },
@@ -532,6 +597,11 @@
        "label": "Section 5",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "GPT 5.6 Luna (Low) which scores 34.2% at $0.040"
+      },
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "ARC-AGI-1 score versus computed cost per task."
       }
      ]
     },
@@ -565,6 +635,11 @@
        "label": "Section 5, the price cut behind 11x",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "OpenAI’s 80% public API price reduction of GPT 5.6 Luna on July 30, 2026"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "computed from measured hardware time for the leaderboard’s score–cost plane."
       }
      ]
     },
@@ -583,6 +658,11 @@
        "label": "Figure 2 caption",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "Data points were collected from the official ARC Prize leaderboard on August 4, 2026."
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "the 150M-parameter system reaches 29.5% pass@2"
       }
      ]
     },
@@ -601,6 +681,11 @@
        "label": "Section 6.4",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "this partial success is evidence that the observed transformation is not applied consistently across inputs"
+      },
+      {
+       "label": "Section 6.4",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "Under pass@2, the system solved zero test pairs for 13 tasks, one for 15 tasks, two for 37 tasks, and all three for 95 tasks."
       }
      ]
     },
@@ -619,6 +704,11 @@
        "label": "Appendix A.3",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "A control in which the marker varies but both values invoke the same rule is solved on 40/40 tasks."
+      },
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "a corner marker determines which of two demonstrated rules applies."
       }
      ]
     },
@@ -660,6 +750,11 @@
        "label": "Section 6.2",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "propagation distances 1–3"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "extend a seed to the boundary"
       }
      ]
     },
@@ -683,6 +778,16 @@
        "label": "Table 3",
        "url": "https://arxiv.org/abs/2608.09888v1",
        "quote": "| Nesting (depth 5) | Supported | 16/24 | 24/24 |"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "| Nesting (depth 5) | Short | 15/24 | 19/24 |"
+      },
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.09888",
+       "quote": "“supported” adds one demonstration at the target length or depth"
       }
      ]
     }

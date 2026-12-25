@@ -25,6 +25,7 @@ import {
   N,
   REPLY,
   SHEET,
+  SHEET_C,
   Sheet,
   Thread,
   bar,
@@ -32,8 +33,10 @@ import {
   clamp,
   lerp,
   mix,
+  placeAt,
   rolled,
   rowMid,
+  rowY,
   rr,
   smooth,
   stag,
@@ -59,8 +62,11 @@ const GHOSTS = (() => {
   const rand = mulberry32(40375);
   return Array.from({ length: 9 }, (_, k) => ({ amber: Math.floor(rand() * 12), k }));
 })();
-/** 13 words at the report's own scale: 310 words fill the twelve lines */
-const SHORT_W = Math.round((13 / 310) * LEN.reduce((a, b) => a + b, 0) * COL.w);
+/** The 13-word reply: about half an average report line, in the report's own type, on a one-line card of its own. */
+const SHORT_W = Math.round((LEN.reduce((a, b) => a + b, 0) / N / 2) * COL.w);
+/** the card sits level with the report's first row, beside the 310 counter: one line against twelve */
+const SHORT_PAD = 36;
+const SHORT_CARD = { x: 930, y: rowY(0) - SHORT_PAD, w: SHORT_W + 2 * SHORT_PAD, h: COL.h + 2 * SHORT_PAD };
 const CARD_TEXT = 'which test failed?';
 const QUESTION = ['Which line', 'will they answer?'];
 /** the three places an answered line can sit (line 2, 7 and 11) */
@@ -72,13 +78,22 @@ const POS = [
 const POS_K = 0.24;
 const POS_X = [770, 939, 1102];
 const POS_Y = 362;
-/** the 351 tails that held something new: a count, drawn as pips */
-const PIP = { x: 842, y: 250, cols: 27, step: 13, r: 4 };
+/** the 351 tails that held something new: a count, drawn as a 27-by-13 grid of pips across most of the stage */
+const PIP = { x: 266, y: 128, cols: 27, step: 36, r: 16.4, rLit: 18 };
 const PIP_N = 351;
 const PIP_ROWS = Math.ceil(PIP_N / PIP.cols);
-/** the eight taken up first, spread over the upper rows */
-const PIP_LIT = [5, 33, 61, 70, 98, 120, 141, 149];
+/** the eight taken up first, spread over the upper rows (kept above the phone's caption) */
+const PIP_LIT = [5, 44, 63, 103, 138, 176, 241, 251];
 const pipXY = (k: number) => ({ x: PIP.x + (k % PIP.cols) * PIP.step, y: PIP.y + Math.floor(k / PIP.cols) * PIP.step });
+/** while the grid is up, the reply shrinks to a small card at the left */
+const SMALL = { x: 140, y: 330, k: 0.33 };
+const colK = (u: number) => lerp(1, SMALL.k, u);
+const colAt = (u: number) => placeAt(lerp(SHEET_C.x, SMALL.x, u), lerp(SHEET_C.y, SMALL.y, u), colK(u));
+/** a point of the reply, in stage units, while it is shrunk by u */
+const colPt = (x: number, y: number, u: number) => ({
+  x: lerp(SHEET_C.x, SMALL.x, u) + (x - SHEET_C.x) * colK(u),
+  y: lerp(SHEET_C.y, SMALL.y, u) + (y - SHEET_C.y) * colK(u),
+});
 
 function buildScene() {
   const tl = new Timeline();
@@ -105,6 +120,7 @@ function buildScene() {
   const c40Op = tl.channel('c40Op', 0);
   const c40Up = tl.channel('c40Up', 0);
   const realT = tl.channel('realT', 0);
+  const oneOrMore = tl.channel('oneOrMore', 0);
   const amb = tl.channel('amb', 0);
   const notLast = tl.channel('notLast', 0);
   const brk = tl.channel('brk', 0);
@@ -120,7 +136,8 @@ function buildScene() {
   const newG = tl.channel('newG', 0);
   const thr = tl.channel('thr', 0);
   const thrOp = tl.channel('thrOp', 1);
-  const statUp = tl.channel('statUp', 0);
+  const newDef = tl.channel('newDef', 0);
+  const shrink = tl.channel('shrink', 0);
   const pips = tl.channel('pips', 0);
   const pipOp = tl.channel('pipOp', 0);
   const pipLit = tl.channel('pipLit', 0);
@@ -159,7 +176,6 @@ function buildScene() {
   const t13 = voice.on(2, '13-word');
   tl.tween(short, 1, { at: t13, dur: 0.8, ease: ease.enter });
   tl.tween(dim, 1, { at: t13, dur: 0.9, ease: ease.move });
-  tl.tween(cntUp, 1, { at: t13, dur: 0.9, ease: ease.move });
   tl.tween(mkOp, 0, { at: t13, dur: 0.5, ease: ease.move });
   tl.tween(edits, 0, { at: t13, dur: 0.5, ease: ease.move });
   tl.tween(options, 0, { at: t13, dur: 0.5, ease: ease.move });
@@ -180,7 +196,9 @@ function buildScene() {
   tl.set(mk, 0, voice.on(3, 'answers') - 0.5);
   tl.tween(mk, AMB, { at: voice.on(3, 'answers'), dur: 0.9, ease: ease.move });
   tl.tween(mkOp, 1, { at: voice.on(3, 'answers'), dur: 0.4, ease: ease.enter });
-  tl.tween(amb, 1, { at: voice.on(3, 'specific'), dur: 0.7, ease: ease.enter });
+  tl.tween(amb, 1, { at: voice.on(3, 'one or more'), dur: 0.7, ease: ease.enter });
+  // the label is a set of lines, not one: said on 'answers', after the number and 'real turns'
+  tl.tween(oneOrMore, 1, { at: voice.on(3, 'answers'), dur: 0.5, ease: ease.enter });
 
   // 4 — the answered line isn't the last one
   tl.tween(deck, 0, { at: voice.at(4), dur: 1.1, ease: ease.move });
@@ -199,28 +217,34 @@ function buildScene() {
   tl.tween(late, 0, { at: voice.at(5), dur: 0.6, ease: ease.move });
   tl.tween(c40Op, 0, { at: voice.at(5), dur: 0.6, ease: ease.move });
   tl.tween(realT, 0, { at: voice.at(5), dur: 0.6, ease: ease.move });
+  tl.tween(oneOrMore, 0, { at: voice.at(5), dur: 0.6, ease: ease.move });
   const tTail = voice.on(5, 'tail');
   tl.tween(notLast, 0, { at: tTail - 0.15, dur: 0.4, ease: ease.move });
   tl.tween(tail, 1, { at: tTail, dur: 1.0, ease: ease.move });
   tl.tween(tailLbl, 1, { at: tTail, dur: 0.5, ease: ease.enter });
-  tl.tween(n1000, 1, { at: voice.on(5, 'thousand') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(n1000, 1, { at: voice.on(5, 'thousand'), dur: 0.5, ease: ease.enter });
   tl.tween(n23, 1, { at: voice.on(5, 'two'), dur: 0.5, ease: ease.enter });
   tl.tween(hollowP, 1, { at: voice.on(5, 'nothing'), dur: 1.7, ease: ease.linear });
+  tl.tween(newDef, 1, { at: voice.on(5, 'nothing'), dur: 0.5, ease: ease.enter });
 
   // 6 — something new, rarely used first: 8 of 351
   tl.tween(newG, 1, { at: voice.on(6, 'something'), dur: 0.7, ease: ease.enter });
   tl.tween(thr, 0.86, { at: voice.on(6, 'rarely'), dur: 1.1, ease: ease.draw });
   tl.tween(thrOp, 0, { at: voice.on(6, 'rarely') + 1.0, dur: 0.7, ease: ease.move });
   const t351 = voice.on(6, '351');
-  tl.tween(statUp, 1, { at: t351 - 0.1, dur: 0.8, ease: ease.move });
+  // the audit's labels go; the reply shrinks aside and the grid of 351 takes the stage
+  for (const c of [n1000, n23, newDef, tailLbl, brk]) tl.tween(c, 0, { at: t351 - 0.15, dur: 0.5, ease: ease.move });
+  tl.tween(shrink, 1, { at: t351 - 0.15, dur: 0.75, ease: ease.move });
   tl.tween(pipOp, 1, { at: t351, dur: 0.4, ease: ease.enter });
-  tl.tween(pips, 1, { at: t351, dur: 1.4, ease: ease.linear });
+  tl.tween(pips, 1, { at: t351 + 0.3, dur: 1.3, ease: ease.linear });
   tl.tween(pipLit, 1, { at: voice.on(6, 'eight'), dur: 1.4, ease: ease.linear });
   tl.tween(n8, 1, { at: voice.on(6, 'eight'), dur: 0.5, ease: ease.enter });
 
   // 7 — accurate, on topic, and still hard to use
   tl.tween(newG, 0, { at: voice.at(7), dur: 0.6, ease: ease.move });
-  for (const c of [n1000, n23, pipOp, n8]) tl.tween(c, 0, { at: voice.on(7, 'what'), dur: 0.6, ease: ease.move });
+  // the grid leaves as the new line starts, and the reply comes back to the middle
+  for (const c of [pipOp, n8]) tl.tween(c, 0, { at: voice.at(7), dur: 0.6, ease: ease.move });
+  tl.tween(shrink, 0, { at: voice.at(7) + 0.2, dur: 1.1, ease: ease.move });
   const tAcc = voice.on(7, 'accurate');
   tl.tween(tail, 0, { at: tAcc, dur: 1.0, ease: ease.move });
   tl.tween(hollowP, 0, { at: tAcc, dur: 1.0, ease: ease.move });
@@ -251,8 +275,8 @@ function buildScene() {
 
   return {
     tl, cam, life, ask, rise, cnt, cntOp, cntUp, edits, options, mk, mkOp, dim, short, shortGo, pile, deck, deckAmb,
-    c40, c40Op, c40Up, realT, amb, notLast, brk, early, middle, late, midPulse, tail, tailLbl, n1000, n23, hollowP, newG,
-    thr, thrOp, statUp, pips, pipOp, pipLit, n8, checks, checksOp, outl, halo, q, qOp, eye, eyeX, tail2, card, cardThr,
+    c40, c40Op, c40Up, realT, oneOrMore, amb, notLast, brk, early, middle, late, midPulse, tail, tailLbl, n1000, n23, hollowP, newG,
+    thr, thrOp, newDef, shrink, pips, pipOp, pipLit, n8, checks, checksOp, outl, halo, q, qOp, eye, eyeX, tail2, card, cardThr,
   };
 }
 const scene = buildScene();
@@ -283,6 +307,11 @@ export function Render({ s }: { s: SceneState }) {
   const checksOp = s.get(S.checksOp);
   const deck = s.get(S.deck);
   const float = Math.sin(life * Math.PI * 2 * 5) * 2.5;
+  const short = s.get(S.short);
+  const shortGo = s.get(S.shortGo);
+  const shortOp = short * (1 - shortGo);
+  const shrink = s.get(S.shrink);
+  const colT = shrink > 0.001 ? colAt(shrink) : undefined;
 
   // ── the reply's twelve lines ──
   const bars: BarState[] = [];
@@ -340,9 +369,6 @@ export function Render({ s }: { s: SceneState }) {
   const cntSize = lerp(124, 84, cntUp);
   const cntX = 930;
   const cntY = lerp(340, 222, cntUp);
-  const short = s.get(S.short);
-  const shortGo = s.get(S.shortGo);
-  const shortOp = short * (1 - shortGo);
   const c40Up = s.get(S.c40Up);
   const c40Op = s.get(S.c40Op);
 
@@ -352,7 +378,7 @@ export function Render({ s }: { s: SceneState }) {
   // stats
   const n1000 = s.get(S.n1000);
   const n23 = s.get(S.n23);
-  const statUp = s.get(S.statUp);
+  const newDef = s.get(S.newDef);
   const pips = s.get(S.pips);
   const pipOp = s.get(S.pipOp);
   const pipLit = s.get(S.pipLit);
@@ -368,9 +394,11 @@ export function Render({ s }: { s: SceneState }) {
   const eye = s.get(S.eye);
 
   return (
+    <>
     <Camera {...s.get(S.cam)}>
       <Motes life={life} />
       {ghosts}
+      <g transform={colT}>
       <g transform={`translate(0 ${((1 - rise) * 140).toFixed(1)})`}>
         <Sheet id={ID} op={clamp(rise * 1.6) * (1 - dim * 0.4)} life={life * 6} />
       </g>
@@ -379,7 +407,7 @@ export function Render({ s }: { s: SceneState }) {
       <Bracket x={MARK_X + 58} a={AMB + 1} b={N - 1} op={Math.max(s.get(S.notLast), s.get(S.tailLbl))} p={s.get(S.brk)} />
       <Label x={MARK_X + 74} y={rowMid(AMB) + 10} text="not the last line" size={30} color={AMBER} op={s.get(S.notLast)} />
       <Label x={MARK_X + 74} y={rowMid(7) + 10} text="the tail" size={30} color="#9aa6bd" op={s.get(S.tailLbl)} />
-      <Label x={MARK_X + 74} y={rowMid(NEW) + 9} text="new info" size={24} color="#f4f0e6" op={newG * (1 - s.get(S.pipOp))} />
+      <Label x={MARK_X + 74} y={rowMid(NEW) + 9} text="new info" size={24} color="#f4f0e6" op={newG * (1 - clamp(shrink * 3))} />
 
       {/* edits / options */}
       <Bracket x={MARK_X + 58} a={0} b={6} op={s.get(S.edits)} p={s.get(S.edits)} />
@@ -405,34 +433,40 @@ export function Render({ s }: { s: SceneState }) {
       <Marker x={MARK_X} y={markerY} op={mkOp} life={life} />
       <Label x={MARK_X} y={markerY + 44} text="your eye" size={24} color={CYAN} op={mkOp * clamp((voice.at(2) - s.t) / 0.5) * clamp((s.t - voice.on(1, 'scroll')) / 0.4)} anchor="middle" />
 
+      </g>
+
+      {/* the 13-word reply: a one-line card of its own, the report's type and line height, level with its first row */}
+      {shortOp > 0.003 && (() => {
+        const c = SHORT_CARD;
+        const cx = c.x + (1 - short) * 40;
+        const lx = cx + SHORT_PAD;
+        return (
+          <g opacity={shortOp}>
+            <path d={rr(cx + 3, c.y + 6 + float, c.w, c.h, 18)} fill="#000" opacity={0.3} />
+            <path d={rr(cx, c.y + float, c.w, c.h, 18)} fill="#1a2232" stroke="#ffffff" strokeOpacity={0.28} strokeWidth={1.5} />
+            <Halo x={lx} y={rowY(0) + float} w={SHORT_W * short} h={COL.h} op={0.6 * short} />
+            <clipPath id={`${ID}-short`}>
+              <rect x={lx - 4} y={rowY(0) - 10 + float} width={(SHORT_W + 8) * short} height={COL.h + 20} />
+            </clipPath>
+            <path d={wordsPath(N * 2 + 1, lx, rowY(0) + float, SHORT_W, COL.h)} fill={AMBER} clipPath={`url(#${ID}-short)`} />
+            <Label x={c.x} y={c.y + c.h + 44} text="13 words" size={34} color={AMBER} weight={700} />
+          </g>
+        );
+      })()}
+
       {/* the question you asked */}
       <Card x={800} y={110 - (1 - ask) * 20} text="is the fix done?" size={30} op={ask} />
       <Label x={800} y={92 - (1 - ask) * 20} text="you ask" size={22} color={MUTED} op={ask} weight={500} />
-      <Label x={800} y={202 - (1 - ask) * 20} text="an example" size={20} color={MUTED} op={ask} weight={500} />
+      <Label x={800} y={202 - (1 - ask) * 20} text="an example message" size={20} color={MUTED} op={ask} weight={500} />
 
       {/* 310 words */}
       <Label x={cntX} y={cntY} text={rolled(310, s.get(S.cnt))} size={cntSize} color={INK} op={s.get(S.cntOp)} weight={700} />
       <Label x={lerp(cntX + 4, cntX + 186, cntUp)} y={lerp(cntY + 66, cntY, cntUp)} text="words" size={30} color={MUTED} op={s.get(S.cntOp)} />
 
-      {/* the 13-word reply: one short line of the same words, at the report's own scale, on its own small card */}
-      {shortOp > 0.003 && (
-        <g opacity={shortOp} transform={`translate(${shortGo * 120} 0)`}>
-          <path d={rr(cntX - 28 + 3, 286 + 6, SHORT_W + 56, COL.h + 46, 18)} fill="#000" opacity={0.3} />
-          <path d={rr(cntX - 28, 286, SHORT_W + 56, COL.h + 46, 18)} fill="#2a2012" stroke={AMBER} strokeOpacity={0.55} strokeWidth={1.5} />
-          <Halo x={cntX} y={309} w={SHORT_W * short} h={COL.h} op={0.7 * short} />
-          <clipPath id={`${ID}-short`}>
-            <rect x={cntX - 4} y={300} width={(SHORT_W + 8) * short} height={COL.h + 20} />
-          </clipPath>
-          <path d={wordsPath(7, cntX, 309, SHORT_W, COL.h)} fill={AMBER} clipPath={`url(#${ID}-short)`} />
-          <Label x={cntX - 2} y={430} text="13" size={84} color={AMBER} weight={700} />
-          <Label x={cntX + 114} y={430} text="words" size={30} color={AMBER} />
-        </g>
-      )}
-
       {/* 40,375 */}
-      <Label x={lerp(965, 1100, c40Up)} y={lerp(150, 128, c40Up)} text={rolled(40375, s.get(S.c40))} size={lerp(84, 52, c40Up)} color={INK} op={c40Op} weight={700} anchor="middle" />
-      <Label x={lerp(965, 1100, c40Up)} y={lerp(204, 164, c40Up)} text="real turns" size={lerp(30, 24, c40Up)} color={MUTED} op={s.get(S.realT)} anchor="middle" />
-      <Label x={965} y={566} text="an example" size={20} color={MUTED} op={clamp(deck * 2 - 1)} anchor="middle" weight={500} />
+      <Label x={lerp(965, 1090, c40Up)} y={lerp(150, 116, c40Up)} text={rolled(40375, s.get(S.c40))} size={lerp(84, 52, c40Up)} color={INK} op={c40Op} weight={700} anchor="middle" />
+      <Label x={lerp(965, 1090, c40Up)} y={lerp(204, 150, c40Up)} text="real turns" size={lerp(30, 24, c40Up)} color={MUTED} op={s.get(S.realT)} anchor="middle" />
+      <Label x={lerp(965, 1090, c40Up)} y={lerp(246, 178, c40Up)} text="each answers one or more lines" size={lerp(26, 22, c40Up)} color="#c5cede" op={s.get(S.oneOrMore)} anchor="middle" weight={500} />
 
       {/* answered early, in the middle, near the end */}
       {POS.map((p, k) => {
@@ -447,41 +481,44 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         );
       })}
-      <Label x={POS_X[0]} y={POS_Y + SHEET.h * POS_K + 32} text="an example" size={20} color={MUTED} op={posOp[0]} weight={500} />
 
       {/* the audit */}
-      <Label x={SX} y={lerp(186, 130, statUp)} text="1,000" size={lerp(56, 40, statUp)} color={INK} op={n1000} weight={700} />
-      <Label x={SX + lerp(168, 122, statUp)} y={lerp(186, 130, statUp)} text="tails audited" size={lerp(26, 24, statUp)} color={MUTED} op={n1000} />
-      <Label x={SX} y={lerp(300, 186, statUp)} text="2 in 3" size={lerp(56, 40, statUp)} color={INK} op={n23} weight={700} />
-      <Label x={SX + lerp(0, 132, statUp)} y={lerp(336, 186, statUp)} text="added nothing new" size={lerp(26, 24, statUp)} color={MUTED} op={n23} />
+      {/* the audit counted turns, not replies */}
+      <Label x={SX} y={170} text="1,000" size={56} color={INK} op={n1000} weight={700} />
+      <Label x={SX} y={206} text="audited replies (mid-reply turns)" size={24} color={MUTED} op={n1000} />
+      <Label x={SX} y={296} text="64.9%" size={56} color={INK} op={n23} weight={700} />
+      <Label x={SX} y={332} text="of tails: nothing new" size={26} color={MUTED} op={n23} />
+      <Label x={SX} y={388} text="new = fact, caveat, option," size={22} color="#c5cede" op={newDef} weight={500} />
+      <Label x={SX} y={416} text="command, question" size={22} color="#c5cede" op={newDef} weight={500} />
 
       {/* the 351 tails with something new, and the 8 taken up first */}
       {pipOp > 0.003 && (
         <g opacity={pipOp}>
-          <Label x={SX} y={232} text="351" size={30} color={INK} weight={700} />
-          <Label x={SX + 66} y={232} text="tails with something new" size={24} color={MUTED} />
+          <Label x={PIP.x - PIP.r} y={88} text="351" size={40} color={INK} weight={700} />
+          <Label x={PIP.x - PIP.r + 90} y={88} text="tails with something new" size={24} color={MUTED} />
           {Array.from({ length: PIP_N }, (_, k) => {
             const p = clamp(pips * (PIP_ROWS + 3) - Math.floor(k / PIP.cols) - (k % PIP.cols) / PIP.cols);
             if (p <= 0) return null;
             const { x, y } = pipXY(k);
-            return <circle key={k} cx={x} cy={y + 12} r={PIP.r * p} fill="#566079" />;
+            return <circle key={k} cx={x} cy={y} r={PIP.r * p} fill="#4c556b" />;
           })}
           {PIP_LIT.map((k, j) => {
             const p = clamp(pipLit * (PIP_LIT.length + 2) - j);
             if (p <= 0) return null;
             const { x, y } = pipXY(k);
+            const m = colPt(MARK_X, rowMid(AMB) + float, shrink);
             return (
               <g key={k}>
-                <Thread x0={MARK_X + 16} y0={rowMid(AMB) + float} x1={x} y1={y + 12} p={p} op={0.55} color={CYAN} width={1.4} bow={0.4} />
-                <circle cx={x} cy={y + 12} r={PIP.r + 5} fill={AMBER} opacity={0.25 * p} />
-                <circle cx={x} cy={y + 12} r={PIP.r + 0.8} fill="#ffd9a0" opacity={p} />
+                <Thread x0={m.x + 6} y0={m.y} x1={x} y1={y} p={p} op={0.6} color={CYAN} width={1.6} bow={0.4} />
+                <circle cx={x} cy={y} r={PIP.rLit + 8} fill={AMBER} opacity={0.22 * p} />
+                <circle cx={x} cy={y} r={PIP.rLit * (0.7 + 0.3 * p)} fill={AMBER} opacity={p} />
               </g>
             );
           })}
         </g>
       )}
-      <Label x={SX} y={PIP.y + PIP_ROWS * PIP.step + 62} text="8 of 351" size={56} color={AMBER} op={n8 * pipOp} weight={700} />
-      <Label x={SX + 238} y={PIP.y + PIP_ROWS * PIP.step + 62} text="taken up first" size={26} color={MUTED} op={n8 * pipOp} />
+      <Label x={760} y={92} text="8 of 351" size={56} color={AMBER} op={n8 * pipOp} weight={700} />
+      <Label x={1018} y={92} text="taken up first" size={26} color={MUTED} op={n8 * pipOp} />
 
       {/* the question */}
       {q > 0 && (
@@ -499,8 +536,11 @@ export function Render({ s }: { s: SceneState }) {
       <Thread x0={cardX - 4} y0={rowMid(AMB)} x1={COL.x + COL.w * LEN[AMB] + 14} y1={rowMid(AMB) + float} p={s.get(S.cardThr)} op={card} color={CARD} />
       <Card x={cardX} y={cardY} text={CARD_TEXT} size={28} op={card} />
       <Label x={cardX} y={cardY - 16} text="what they type back" size={26} color={INK} op={card} weight={600} />
-      <Label x={cardX} y={cardY + cardH(28) + 32} text="an example" size={20} color={MUTED} op={card} weight={500} />
+      <Label x={cardX} y={cardY + cardH(28) + 30} text="an example message" size={20} color={MUTED} op={card} weight={500} />
     </Camera>
+    {/* one quiet note for the whole chapter */}
+    <Label x={40} y={34} text="sketches · numbers are the paper's" size={20} color={MUTED} weight={500} />
+    </>
   );
 }
 export const vizScene = () => scene;

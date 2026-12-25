@@ -8,10 +8,20 @@
    "claims": [
     {
      "id": "c1-0",
-     "claim": "A full panorama records every viewing direction, and it is unwrapped onto a flat equirectangular grid.",
+     "claim": "V-JEPA 2.1-L loses about a third of its score (a 33.24 percent relative drop) when panoramas are rotated; a full panorama records every viewing direction and is unwrapped onto a flat equirectangular grid.",
      "caption": 0,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "V-JEPA 2.1-L (unadapted) | 43.26 | 28.88 | 33.24"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "cutting orientation drop from $33.24\\%$ to $3.09\\%$"
+      },
       {
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.22573v2",
@@ -21,6 +31,11 @@
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "When unwrapped onto a 2D equirectangular projection (ERP)"
+      },
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Score the upright view and average the rotated evaluation over the same three banks of ten bounded rotations across encoders."
       }
      ]
     },
@@ -85,7 +100,7 @@
     },
     {
      "id": "c1-4",
-     "claim": "Unadapted V-JEPA 2.1-L, a video encoder run through its single-image interface, scores 43.26 upright and 28.88 rotated segmentation mIoU, an overlap score (intersection over union per class), on 373 Stanford2D3D test panoramas.",
+     "claim": "Unadapted V-JEPA 2.1-L, a video encoder run through its single-image interface, scores 43.26 upright and 28.88 rotated segmentation mIoU, an overlap score (intersection over union per class), on 373 Stanford2D3D test panoramas; the rotated score is an average over three banks of ten bounded rotations.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -118,6 +133,30 @@
        "label": "Appendix A, Semantic segmentation",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "Score the upright view and average the rotated evaluation over the same three banks of ten bounded rotations across encoders."
+      },
+      {
+       "label": "Table 2 header, paper.md line 252",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Frozen SSL encoder / objective | Upright $\\uparrow$ | Rotated $\\uparrow$ | Drop (%) $\\downarrow$ | Polar $\\uparrow$ | Match ( ∘ ) $\\downarrow$ | Room R@1 $\\uparrow$ | Depth $\\delta_{1}$ $\\uparrow$ | Scene $\\uparrow$ | PCK@.10 $\\uparrow$ |"
+      },
+      {
+       "label": "Section 5.3.1 (paper.md line 370)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "across $5{,}000$ resamples of the $73$ test rooms"
+      },
+      {
+       "label": "evaluate.py, the turned test views",
+       "repo": "DeepCybo-PhysAI/360-JEPA@af95f98c8347b56466fa90742b88426cc5fbc611",
+       "path": "evaluate.py",
+       "lines": "123-125",
+       "quote": "for i in range(31 if rotate else 1):"
+      },
+      {
+       "label": "evaluate.py, up to 90 degrees",
+       "repo": "DeepCybo-PhysAI/360-JEPA@af95f98c8347b56466fa90742b88426cc5fbc611",
+       "path": "evaluate.py",
+       "lines": "125",
+       "quote": "matrix = sample_so3_rotation_bounded(90)"
       }
      ]
     },
@@ -141,6 +180,11 @@
        "label": "Section 4.3",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "As $|\\phi_{S}|\\to\\pi/2$ under camera tilt, $\\cos\\phi_{S}\\to 0$ and $\\kappa_{\\mathrm{shape}}$ grows sharply"
+      },
+      {
+       "label": "Table 2 header, paper.md line 252",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Frozen SSL encoder / objective | Upright $\\uparrow$ | Rotated $\\uparrow$ | Drop (%) $\\downarrow$ | Polar $\\uparrow$ | Match ( ∘ ) $\\downarrow$ | Room R@1 $\\uparrow$ | Depth $\\delta_{1}$ $\\uparrow$ | Scene $\\uparrow$ | PCK@.10 $\\uparrow$ |"
       }
      ]
     },
@@ -172,6 +216,11 @@
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "distills multi-task pseudo-labels rendered across perspective tangent views from external semantic, depth, and normal specialists"
+      },
+      {
+       "label": "Section 2.1 (paper.md line 86)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "integrates dense semantic, depth, and surface-normal pseudo-labels extracted across perspective views by specialist teachers"
       }
      ]
     },
@@ -262,6 +311,13 @@
        "label": "Section 4.1",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "the teacher encoder $f_{\\xi}$ processes the unmasked panorama"
+      },
+      {
+       "label": "train.py, the teacher starts as a copy",
+       "repo": "DeepCybo-PhysAI/360-JEPA@af95f98c8347b56466fa90742b88426cc5fbc611",
+       "path": "train.py",
+       "lines": "94",
+       "quote": "teacher = copy.deepcopy(student).requires_grad_(False).eval()"
       }
      ]
     },
@@ -303,6 +359,11 @@
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "which define prediction error in representation space rather than pixel space"
+      },
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "for solid-angle-weighted matching over continuous embeddings"
       }
      ]
     },
@@ -328,6 +389,51 @@
        "path": "train.py",
        "lines": "258-260",
        "quote": "list(teacher.parameters()), list(student.parameters()), 1 - cfg[\"ema\"]"
+      },
+      {
+       "label": "Section 5.1, Adaptation data and optimization",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "and constant teacher EMA momentum $0.996$"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "predicting momentum-teacher representations along aligned physical rays"
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "With encoder rate $2\\times 10^{-5}$ , increasing fixed EMA momentum from 0.996 to 0.9999 raises rotated mIoU from 32.52 to 52.95."
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "| 2e-5 | 0.99 | 28.23 | 27.07 | 72.65 |"
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "| 2e-5 | 0.996 | 33.76 | 32.52 | 78.82 |"
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "| 2e-5 | 0.999 | 46.78 | 46.35 | 80.43 |"
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "| 2e-5 | 0.9999 | 53.17 | 52.95 | 85.79 |"
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Frozen readouts after ten passes on DINOv3-L."
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Thus, outdoor degradation stems from fast indoor-corpus drift rather than the ray-aligned predictive objective itself."
       }
      ]
     },
@@ -343,6 +449,11 @@
        "path": "train.py",
        "lines": "177",
        "quote": "rotations.append(axes * rgen.uniform(0, np.pi / 2, (8, 1)))"
+      },
+      {
+       "label": "Section 4.2, Target frames (paper.md line 181); code: repo/train.py:175-177",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "we draw a uniform axis on $\\mathbb{S}^{2}$ and rotation angle $\\theta\\sim\\mathcal{U}[0^{\\circ},90^{\\circ}]$"
       }
      ]
     },
@@ -361,6 +472,11 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "One pass over 85k panoramas"
+      },
+      {
+       "label": "Section 1, Introduction (paper.md line 51)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "In this work, we show that to adapt a plain pretrained encoder into a general-purpose, rotation-resilient panoramic representation"
       }
      ]
     },
@@ -374,6 +490,11 @@
        "label": "Section 4.4, Objectives",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "our objective supervises both masked and visible patches"
+      },
+      {
+       "label": "Section 4.2, Target frames (paper.md line 181)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "The teacher remains in a canonical upright frame while the student is rotated"
       }
      ]
     }
@@ -452,6 +573,16 @@
        "label": "Table 5 caption",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "ablations on V-JEPA 2.1-L (means over seeds 42, 43, 44)"
+      },
+      {
+       "label": "Table 5 caption (paper.md line 337)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "Top: $2\\times 2$ factorial independently setting masked ( $M$ ) and visible ( $C$ ) targets to the rotated student frame ( Same ) or transported upright teacher frame ( Cross ). Bottom: Supervision-scope ablation varying active loss terms."
+      },
+      {
+       "label": "Table 5 header, paper.md line 340",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Setting | Masked target | Visible target | Upright $\\uparrow$ | Rotated $\\uparrow$ | Depth $\\delta_{1}$ $\\uparrow$ |"
       }
      ]
     },
@@ -465,6 +596,11 @@
        "label": "Table 5",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "Masked cross-rotation | Cross | Same | 46.81 | 42.03 | 75.10"
+      },
+      {
+       "label": "Table 5 header, paper.md line 340",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Setting | Masked target | Visible target | Upright $\\uparrow$ | Rotated $\\uparrow$ | Depth $\\delta_{1}$ $\\uparrow$ |"
       }
      ]
     },
@@ -488,6 +624,16 @@
        "label": "Table 5",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "Shared rotation | Same | Same | 44.55 | 33.04 | 71.65"
+      },
+      {
+       "label": "Table 5, paper.md line 342",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Shared rotation | Same | Same | 44.55 | 33.04 | 71.65 |"
+      },
+      {
+       "label": "Table 5 header, paper.md line 340",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Setting | Masked target | Visible target | Upright $\\uparrow$ | Rotated $\\uparrow$ | Depth $\\delta_{1}$ $\\uparrow$ |"
       }
      ]
     },
@@ -506,6 +652,16 @@
        "label": "Section 5.3.1",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "also transporting masked targets adds only $+0.59\\pm 0.38$ points"
+      },
+      {
+       "label": "Section 5.3.1 (paper.md line 352)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "Once visible targets cross frames, also transporting masked targets adds only $+0.59\\pm 0.38$ points"
+      },
+      {
+       "label": "Table 5, paper.md line 344 (42.03 is on line 343)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Visible cross-rotation | Same | Cross | 47.90 | 46.10 | 76.06 |"
       }
      ]
     },
@@ -534,6 +690,11 @@
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "stretches equatorial structures into distorted polar regions under tilt"
+      },
+      {
+       "label": "Section 5.3.1 (paper.md line 331)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "giving paired rotated gains of $+12.50$ , $+13.86$ , and $+14.59$ points"
       }
      ]
     },
@@ -547,6 +708,11 @@
        "label": "Section 8, Conclusion",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "cross-frame prediction at already visible rays is the primary driver of tilt robustness"
+      },
+      {
+       "label": "Section 6, Discussion (paper.md line 619)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "aligning their latent predictions across spherical coordinate frames suffices to counteract ERP chart distortion"
       }
      ]
     }
@@ -576,6 +742,16 @@
        "label": "Section 5.2",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "cutting orientation drop from $33.24\\%$ to $3.09\\%$"
+      },
+      {
+       "label": "Table 2 header, paper.md line 252; Table 5 header, line 340",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| Frozen SSL encoder / objective | Upright $\\uparrow$ | Rotated $\\uparrow$ | Drop (%) $\\downarrow$ | Polar $\\uparrow$ | Match ( ∘ ) $\\downarrow$ | Room R@1 $\\uparrow$ | Depth $\\delta_{1}$ $\\uparrow$ | Scene $\\uparrow$ | PCK@.10 $\\uparrow$ |"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "lifts V-JEPA 2.1-L rotated mIoU by $+17.81$ points over initialization ( $28.88\\to 46.69$"
       }
      ]
     },
@@ -599,6 +775,16 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "adapts unmodified visual encoders to unlabeled panoramas"
+      },
+      {
+       "label": "Appendix A, Semantic segmentation (paper.md line 673)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "Score the upright view and average the rotated evaluation over the same three banks of ten bounded rotations across encoders."
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "cutting orientation drop from $33.24\\%$ to $3.09\\%$"
       }
      ]
     },
@@ -658,12 +844,37 @@
        "label": "Section 5.2",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "discarding the lightweight predictor and teacher leaves the unmodified student ViT at its exact original deployment cost"
+      },
+      {
+       "label": "Appendix C.2, inference parity",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "both execute $335.81$ GFLOPs with median forward times of $50.53\\,\\mathrm{ms}$ and $50.93\\,\\mathrm{ms}$"
+      },
+      {
+       "label": "Appendix C.2, inference parity",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "After discarding the teacher and predictor, the deployed $304.68\\mathrm{M}$ -parameter ViT-L matches its starting encoder exactly in forward operations: at batch 1 on an A100-SXM4-80GB ( bfloat16 )"
+      },
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "through a lightweight transformer predictor"
+      },
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Only the frozen student encoder is retained downstream"
+      },
+      {
+       "label": "Section 1, Introduction (paper.md line 53)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "Both the predictor and the higher-resolution teacher are used only during adaptation"
       }
      ]
     },
     {
      "id": "c4-5",
-     "claim": "Applying the same one-pass recipe to sixteen pretrained backbones improves rotated segmentation on fifteen of them.",
+     "claim": "Applying the same one-pass recipe to sixteen pretrained backbones improves rotated segmentation on fifteen of them; the printed gains are the paper's own ΔR column of Table 10 (largest +17.25 on V-JEPA 2.1-L, smallest positive +3.99 on DINOv3-L, one loss of 1.58 on DA3-Large 1.1).",
      "caption": 5,
      "status": "verified",
      "sources": [
@@ -678,9 +889,84 @@
        "quote": "DINOv3-L | 51.00 | 51.80 | 46.08 | 50.07 | +3.99"
       },
       {
+       "label": "Table 10",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "SAM 3.1 | 49.00 | 49.42 | 38.75 | 48.07 | +9.32"
+      },
+      {
+       "label": "Table 10 caption",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Cross-architecture generality: paired unadapted ( Orig. ) and adapted"
+      },
+      {
        "label": "Section 5.4.1, Generality",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "rotated segmentation improves in $15$ of $16$ backbones"
+      },
+      {
+       "label": "Table 10, paper.md line 536",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| VGGT- $\\Omega$ 416 | 46.07 | 51.29 | 32.73 | 49.74 | +17.00 | 68.58 | 80.01 | +11.43 | 85.25 | 84.18 | 46.15 | 46.40 | 74.94 | 76.67 |"
+      },
+      {
+       "label": "Table 10, paper.md line 522",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| V-JEPA 2.1-B | 39.91 | 43.59 | 25.12 | 39.14 | +14.02 | 65.39 | 71.71 | +6.32 | 83.38 | 85.25 | 44.67 | 43.92 | 76.18 | 75.93 |"
+      },
+      {
+       "label": "Table 10, paper.md line 532",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| I-JEPA-H/14 | 27.96 | 31.33 | 15.08 | 28.31 | +13.23 | 53.60 | 59.71 | +6.10 | 80.70 | 73.46 | 43.92 | 38.96 | 75.93 | 72.46 |"
+      },
+      {
+       "label": "Table 10, paper.md line 526",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| DINOv2-B | 43.21 | 43.89 | 31.09 | 42.06 | +10.97 | 64.99 | 68.86 | +3.87 | 88.20 | 86.06 | 49.38 | 44.91 | 76.67 | 74.69 |"
+      },
+      {
+       "label": "Table 10, paper.md line 529",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| MAE-L | 33.52 | 32.02 | 19.71 | 27.72 | +8.02 | 53.94 | 60.90 | +6.96 | 82.31 | 76.41 | 38.71 | 40.94 | 69.23 | 71.22 |"
+      },
+      {
+       "label": "Table 10, paper.md line 524",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| DINOv3-B | 48.06 | 48.77 | 38.85 | 46.60 | +7.76 | 63.96 | 74.05 | +10.09 | 83.91 | 85.25 | 46.90 | 45.41 | 76.18 | 75.19 |"
+      },
+      {
+       "label": "Table 10, paper.md line 527",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| DINOv2-L | 45.71 | 44.77 | 36.31 | 43.84 | +7.53 | 62.52 | 75.75 | +13.23 | 86.86 | 86.06 | 48.14 | 45.16 | 77.92 | 73.70 |"
+      },
+      {
+       "label": "Table 10, paper.md line 531",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| iBOT-B | 36.67 | 33.28 | 23.23 | 30.46 | +7.22 | 55.58 | 55.84 | +0.26 | 85.25 | 75.07 | 45.16 | 39.95 | 75.68 | 71.46 |"
+      },
+      {
+       "label": "Table 10, paper.md line 535",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| ResNeXt-101 | 24.81 | 26.83 | 17.16 | 23.70 | +6.54 | 46.80 | 47.50 | +0.70 | 83.11 | 82.04 | 39.21 | 42.43 | 71.96 | 73.70 |"
+      },
+      {
+       "label": "Table 10, paper.md line 528",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| MAE-B | 30.50 | 30.44 | 18.37 | 24.56 | +6.20 | 53.65 | 57.78 | +4.14 | 80.70 | 63.00 | 36.48 | 39.21 | 65.51 | 70.72 |"
+      },
+      {
+       "label": "Table 10, paper.md line 533",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| DA3-Base | 30.40 | 31.33 | 17.46 | 22.08 | +4.62 | 64.96 | 63.84 | $-1.12$ | 72.39 | 68.36 | 43.92 | 43.92 | 73.70 | 73.45 |"
+      },
+      {
+       "label": "Table 10, paper.md line 530",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| DINO-B | 34.29 | 29.80 | 21.72 | 26.17 | +4.46 | 53.81 | 52.70 | $-1.11$ | 81.77 | 71.31 | 42.68 | 38.71 | 73.45 | 68.98 |"
+      },
+      {
+       "label": "Table 49 caption (paper.md line 1417); three-seed 46.69 in Table 5 (line 345)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "Single-seed downstream scores across sixteen released backbones after one pass of 85k continuous cross-frame adaptation."
       }
      ]
     },
@@ -706,9 +992,19 @@
        "quote": "Positive gains in rotated segmentation ( $15/16$ )"
       },
       {
+       "label": "Figure 4 caption, what depth accuracy is",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "for threshold accuracy ( $\\delta_{1}$ ), RMSE (m), and AbsRel"
+      },
+      {
        "label": "Section 5.4.1",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "rotated segmentation improves in $15$ of $16$ backbones"
+      },
+      {
+       "label": "Table 10 header, paper.md line 520",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| | Upright mIoU (x2) | Rotated mIoU (x3) | Depth $\\delta_{1}$ (%) (x3) | Scene Top-1 (x2) | PCK@0.05 (x2) | PCK@0.10 (x2) |"
       }
      ]
     },
@@ -775,6 +1071,16 @@
        "label": "Appendix K.3",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "the default configuration ( $\\mathrm{LR}=2\\times 10^{-5}$ , $\\mathrm{EMA}=0.996$ ) loses $9.76$ DensePASS points relative to the locally re-evaluated initialization ( $38.75\\to 28.99$ )"
+      },
+      {
+       "label": "Appendix K.3 (paper.md line 2130)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "Extending plain DINOv3-L adaptation to ten passes ( $26{,}560$ updates; Appendix J )"
+      },
+      {
+       "label": "Appendix K.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "| DINOv3-L + 360°-JEPA-C (slow EMA) | 10 | $2\\times 10^{-5}$ | 0.9999 | 36.78 | 37.96 |"
       }
      ]
     },
@@ -813,6 +1119,39 @@
        "label": "Section 7, Limitations",
        "url": "https://arxiv.org/abs/2612.22573v2",
        "quote": "Our formulation exploits the exact, occlusion-free ray bijection induced by 3D camera rotations about a fixed optical center"
+      },
+      {
+       "label": "Table 2, paper.md line 256",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| V-JEPA 2.1-L (unadapted) | 43.26 | 28.88 | 33.24 | 3.66 | 64.07 | 4.40 | 69.99 | 86.33 | 76.18 |"
+      },
+      {
+       "label": "Table 2, paper.md line 264",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "| + 360°-JEPA-C (ours) ∗ | 48.18 | 46.69 | 3.09 | 38.65 | 19.47 | 41.46 | 74.40 | 88.20 | 77.42 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The closing card gives the paper's own title, 360°-JEPA: Latent Prediction Is All You Need.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Title",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "360°-JEPA: Latent Prediction Is All You Need"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "We formulate 360°-JEPA around Joint-Embedding Predictive Architectures (JEPAs)"
+      },
+      {
+       "label": "Section 5.3.1, Table 7 lead-in (paper.md line 376)",
+       "url": "https://arxiv.org/abs/2612.22573",
+       "quote": "learns rotation-aligned features rather than a constant field, Table 7 compares rotated tokens against transported upright tokens"
       }
      ]
     }

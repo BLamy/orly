@@ -16,6 +16,11 @@
        "label": "Section 1.2, running example",
        "url": "https://arxiv.org/abs/2612.02428v1",
        "quote": "At 0:04 the red fighter is knocked down and must remain down while the camera circles them."
+      },
+      {
+       "label": "Section 1.2, running example",
+       "url": "https://arxiv.org/abs/2612.02428",
+       "quote": "Two fighters—one in red and one in blue—duel in a courtyard."
       }
      ]
     },
@@ -166,6 +171,11 @@
        "label": "Section 1.2, running example (Where this returns)",
        "url": "https://arxiv.org/abs/2612.02428v1",
        "quote": "letting an executable engine resolve hits and health"
+      },
+      {
+       "label": "Section 3.2, interactive worlds",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "a generative renderer operates on coarse, inexpensive proxies, whereas rasterization needs finished production assets"
       }
      ]
     },
@@ -207,6 +217,16 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2612.02428v1",
        "quote": "into explicit spatial proxies produced by artists, programs, game engines, and simulators—leaving the video model to preserve what the specification fixes and synthesize the visual detail left open"
+      },
+      {
+       "label": "Section 5.1, input fusion",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "an aligned condition grid is concatenated with, or added to, the noisy-video representation"
+      },
+      {
+       "label": "Section 1.2, how the 54 systems pass structure in",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "the other 40 use input or feature fusion (18), parallel control paths such as ControlNet-style branches or adapters (13)"
       }
      ]
     },
@@ -388,6 +408,11 @@
        "label": "Section 5.3, condition strength across denoising",
        "url": "https://arxiv.org/abs/2612.02428v1",
        "quote": "the generator can refine an established layout under continuing appearance guidance"
+      },
+      {
+       "label": "Section 5.3, condition strength across denoising",
+       "url": "https://arxiv.org/abs/2612.02428",
+       "quote": "Reducing late proxy influence lets the prior refine appearance once the proxy has fixed coarse structure."
       }
      ]
     },
@@ -434,7 +459,7 @@
     },
     {
      "id": "c3-6",
-     "claim": "In a live game the engine's boxes arrive in short chunks, and a streaming renderer keeps a visual memory of the frames it has drawn so that fine textures, faces and lighting stay consistent over time. The paper gives no chunk size.",
+     "claim": "In a live game, structure arrives online from a persistent upstream state, and the renderer keeps a visual memory of the frames it has drawn so that fine textures, faces and lighting stay consistent over time. 'Another trap' is our framing: the first trap is the copied look at the start of the chapter.",
      "caption": 6,
      "status": "paraphrase",
      "sources": [
@@ -535,7 +560,7 @@
     },
     {
      "id": "c4-1",
-     "claim": "The 98% accuracy was measured on 50 clips (a few dozen), and the paper warns that such benchmarks are designed around external state, which favors the renderer route, so the gap should be read with that in mind.",
+     "claim": "The 98% accuracy was measured on 50 clips, and the paper warns that such benchmarks are designed around external state, which favors the renderer route, so the gap should be read with that in mind.",
      "caption": 1,
      "status": "verified",
      "sources": [
@@ -612,6 +637,11 @@
        "label": "Section 8.2, per-factor specification adherence",
        "url": "https://arxiv.org/abs/2612.02428v1",
        "quote": "yet leading models Seedance 2.5 and Kling 4.0"
+      },
+      {
+       "label": "Section 8.2, the benchmark's setup (names the set, lists none of the 12)",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "On ProxyGenBench (312 cases across 60 scenes, scored on 32 checklist criteria)"
       },
       {
        "label": "Section 1, introduction",
@@ -714,29 +744,6 @@
        "label": "Section 5.4, running example: preserve the event, complete the draft",
        "url": "https://arxiv.org/abs/2612.02428v1",
        "quote": "generating plausible articulation, clothing, and lighting within the specified constraints"
-      }
-     ]
-    },
-    {
-     "id": "c4-9",
-     "claim": "In the split the paper describes, world state governs existence and dynamics and visual memory governs surface appearance. The limit is the paper's own: plain generation is preferable when nothing has to persist, be edited selectively or be verified, which the two lines before this one say.",
-     "caption": 9,
-     "status": "paraphrase",
-     "sources": [
-      {
-       "label": "Section 2.6, world state versus visual memory",
-       "url": "https://arxiv.org/abs/2612.02428v1",
-       "quote": "world state governs existence and dynamics"
-      },
-      {
-       "label": "Section 2.6, world state versus visual memory",
-       "url": "https://arxiv.org/abs/2612.02428v1",
-       "quote": "visual memory governs surface appearance"
-      },
-      {
-       "label": "Section 9.4, when end-to-end generation is better",
-       "url": "https://arxiv.org/abs/2612.02428v1",
-       "quote": "End-to-end generation is preferable whenever nothing has to persist, be edited selectively, or be verified."
       }
      ]
     }

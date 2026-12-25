@@ -127,6 +127,7 @@ function buildScene() {
   const shove = tl.channel('shove', 0);
   const flip = tl.channel('flip', 0);
   const mixLbl = tl.channel('mixLbl', 0);
+  const easyLbl = tl.channel('easyLbl', 0);
   const fling = tl.channel('fling', 0);
   const ringOut = tl.channel('ringOut', 0);
   const pulled = [0, 1, 2].map((i) => tl.channel(`pulled${i}`, 0));
@@ -136,6 +137,8 @@ function buildScene() {
   const ghosts = tl.channel('ghosts', 0);
   const most = tl.channel('most', 0);
   const note = tl.channel('note', 0);
+  const glow1 = tl.channel('glow1', 0);
+  const glow2 = tl.channel('glow2', 0);
   const noteOff = tl.channel('noteOff', 0);
   const dupe = tl.channel('dupe', 0);
   const dupeShove = tl.channel('dupeShove', 0);
@@ -147,6 +150,7 @@ function buildScene() {
   const mis = tl.channel('mis', 0);
   const fall = tl.channel('fall', 0);
   const hard = tl.channel('hard', 0);
+  const hardNote = tl.channel('hardNote', 0);
   const st2Out = tl.channel('st2Out', 0);
   const barsOut = tl.channel('barsOut', 0);
   const stage = tl.channel('stage', 0);
@@ -157,6 +161,8 @@ function buildScene() {
   const equal = tl.channel('equal', 0);
   const teacher = tl.channel('teacher', 0);
   const apart = tl.channel('apart', 0);
+  const nearNote = tl.channel('nearNote', 0);
+  const key = tl.channel('key', 0);
   const fixed = tl.channel('fixed', 0);
   const grid = tl.channel('grid', 0);
   const studLbl = tl.channel('studLbl', 0);
@@ -205,9 +211,11 @@ function buildScene() {
   tl.tween(mixLbl, 1, { at: voice.on(3, 'Mix tasks'), dur: 0.5, ease: ease.enter });
   tl.tween(flip, 1, { at: voice.on(3, 'bar chart') - 0.1, dur: 0.6, ease: ease.move });
   tl.tween(fling, 1, { at: voice.on(3, 'easy no'), dur: 1.1, ease: ease.move });
+  tl.tween(easyLbl, 1, { at: voice.on(3, 'easy no'), dur: 0.5, ease: ease.enter });
 
   // 4 · mixing tasks: 3.4 points lost, averaged over 78 datasets
   tl.tween(mixLbl, 0, { at: voice.at(4), dur: 0.4, ease: ease.enter });
+  tl.tween(easyLbl, 0, { at: voice.at(4), dur: 0.4, ease: ease.enter });
   tl.tween(first, 0, { at: voice.at(4), dur: 0.4, ease: ease.enter });
   tl.tween(ringOut, 1, { at: voice.at(4), dur: 0.6, ease: ease.enter });
   tl.tween(g, { x: 300, y: 345, r: 205 }, { at: voice.at(4), dur: 1.3, ease: ease.move });
@@ -222,11 +230,15 @@ function buildScene() {
   // 5 · dropping the task instruction: 0.8; the note flies off
   tl.tween(pulled[1], 1, { at: voice.on(5, 'Dropping'), dur: 0.8, ease: ease.move });
   tl.tween(bars[1], 1, { at: voice.on(5, 'Dropping'), dur: 0.8, ease: ease.move });
+  tl.tween(glow1, 1, { at: voice.on(5, 'task instruction'), dur: 0.5, ease: ease.enter });
   tl.tween(note, 1, { at: voice.on(5, 'a note'), dur: 0.5, ease: ease.enter });
   tl.tween(noteOff, 1, { at: voice.on(5, 'cost') + 0.1, dur: 0.9, ease: ease.move });
 
   // 6 · dropping the duplicate filter: 0.5; near-copies are left out
   tl.tween(pulled[2], 1, { at: voice.on(6, 'Dropping'), dur: 0.8, ease: ease.move });
+  tl.tween(glow1, 0, { at: voice.on(6, 'duplicate filter'), dur: 0.5, ease: ease.enter });
+  tl.tween(glow2, 1, { at: voice.on(6, 'duplicate filter'), dur: 0.5, ease: ease.enter });
+  tl.tween(glow2, 0, { at: voice.end(6) + 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(bars[2], 1, { at: voice.on(6, 'half a point'), dur: 0.7, ease: ease.move });
   tl.tween(dupe, 1, { at: voice.on(6, 'two rabbit photos'), dur: 0.8, ease: ease.move });
   tl.tween(dupeShove, 1, { at: voice.on(6, 'wrong answer'), dur: 0.8, ease: ease.move });
@@ -239,7 +251,8 @@ function buildScene() {
   tl.tween(keep, 0.1, { at: voice.on(7, 'a tenth'), dur: 1.0, ease: ease.move });
   tl.tween(mis, 1, { at: voice.on(7, 'mismatched'), dur: 0.5, ease: ease.enter });
   tl.tween(fall, 1, { at: voice.on(7, 'filtered out'), dur: 1.0, ease: ease.move });
-  tl.tween(hard, 1, { at: voice.on(7, 'harder'), dur: 1.0, ease: ease.move });
+  tl.tween(hard, 1, { at: voice.on(7, 'harder wrong answers'), dur: 1.0, ease: ease.move });
+  tl.tween(hardNote, 1, { at: voice.on(7, 'harder wrong answers') + 0.2, dur: 0.5, ease: ease.enter });
 
   // 8 · all or nothing, versus how close
   tl.tween(barsOut, 1, { at: voice.end(7) + 0.1, dur: 0.6, ease: ease.enter });
@@ -252,7 +265,8 @@ function buildScene() {
   tl.tween(lawn, 1, { at: voice.on(8, 'lawn'), dur: 0.6, ease: ease.move });
   tl.tween(equal, 1, { at: voice.on(8, 'is wrong'), dur: 0.6, ease: ease.enter });
   tl.tween(teacher, 1, { at: voice.on(8, 'bigger model'), dur: 0.8, ease: ease.enter });
-  tl.tween(apart, 1, { at: voice.on(8, 'scores how close'), dur: 0.9, ease: ease.move });
+  tl.tween(apart, 1, { at: voice.on(8, 'scores how close each one is'), dur: 0.9, ease: ease.move });
+  tl.tween(nearNote, 1, { at: voice.on(8, 'scores how close each one is') + 0.3, dur: 0.5, ease: ease.enter });
 
   // 9 · the biggest model, held fixed, scores every sentence against every photo; the students match its scores
   tl.tween(allLbl, 0, { at: voice.at(9), dur: 0.5, ease: ease.enter });
@@ -262,14 +276,16 @@ function buildScene() {
   tl.tween(grid, 1, { at: voice.on(9, 'every sentence'), dur: 1.6, ease: ease.linear });
   tl.tween(studLbl, 1, { at: voice.on(9, 'two smaller'), dur: 0.5, ease: ease.enter });
   tl.tween(threads, 1, { at: voice.on(9, 'learn'), dur: 0.8, ease: ease.draw });
+  tl.tween(nearNote, 0, { at: voice.at(9), dur: 0.5, ease: ease.enter });
   tl.tween(copy, 1, { at: voice.on(9, 'match its scores'), dur: 1.0, ease: ease.move });
+  tl.tween(key, 1, { at: voice.on(9, 'match its scores'), dur: 0.6, ease: ease.enter });
   tl.tween(word, 1, { at: voice.on(9, 'distillation'), dur: 0.5, ease: ease.enter });
 
   return {
     tl, spin, tspin, g, names, ringIn, tray, trayMove, outLbl, demo, dial, dialDrop, smallLbl, first, cards, bound,
-    oneLbl, same, faces, crowd, shove, flip, mixLbl, fling, ringOut, pulled, bars, barsIn, avg, ghosts, most, note,
-    noteOff, dupe, dupeShove, dupeSafe, dupeOut, st2, cloud, keep, mis, fall, hard, st2Out, barsOut, stage, allLbl,
-    rightLbl, hare, lawn, equal, teacher, apart, fixed, grid, studLbl, threads, copy, word,
+    oneLbl, same, faces, crowd, shove, flip, mixLbl, easyLbl, fling, ringOut, pulled, bars, barsIn, avg, ghosts, most, note,
+    glow1, glow2, noteOff, dupe, dupeShove, dupeSafe, dupeOut, st2, cloud, keep, mis, fall, hard, hardNote, st2Out, barsOut, stage, allLbl,
+    rightLbl, hare, lawn, equal, teacher, apart, nearNote, key, fixed, grid, studLbl, threads, copy, word,
   };
 }
 const scene = buildScene();
@@ -439,9 +455,12 @@ export function Render({ s }: { s: SceneState }) {
       </Label>
       <Example x={c.x - 215} y={c.y + 36} o={s.get(S.faces[2]) * (1 - flip)} />
       <Label x={c.x} y={c.y + 150} size={32} weight={700} o={s.get(S.mixLbl)}>
-        mixed batch: less to learn
+        mixed batch: may teach less
       </Label>
       <Example x={c.x} y={c.y + 192} o={clamp(flip * 2 - 1) * (1 - ringOut)} />
+      <Label x={c.x} y={c.y - 142} size={24} weight={700} color="#dfe6e8" o={s.get(S.easyLbl)}>
+        easy no = obviously wrong
+      </Label>
       <Dial x={200} y={360} o={s.get(S.dial)} drop={s.get(S.dialDrop)} />
 
       {/* the tray of training choices; each is pulled out in turn */}
@@ -452,8 +471,9 @@ export function Render({ s }: { s: SceneState }) {
           </Label>
           {CHOICES.map((txt, i) => {
             const out = i === 0 ? Math.max(s.get(S.demo), s.get(S.pulled[0])) : s.get(S.pulled[i]);
+            const glow = s.get([S.first, S.glow1, S.glow2][i]);
             return (
-              <RecipeCard key={i} x={trayX} y={trayY(i)} text={txt} o={stag(s.get(S.tray), i, 3, 0.5)} glow={i === 0 ? s.get(S.first) : 0} out={out} dx={-26} />
+              <RecipeCard key={i} x={trayX} y={trayY(i)} text={txt} o={stag(s.get(S.tray), i, 3, 0.5)} glow={glow} out={out} dx={-26} />
             );
           })}
         </g>
@@ -494,8 +514,8 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-          <Label x={AXIS_X + 12} y={TRAY_B.y[0] + 44} anchor="start" size={22} weight={500} color={MUTE} o={s.get(S.avg)}>
-            average of 78 datasets
+          <Label x={AXIS_X + 8} y={TRAY_B.y[0] + 44} anchor="start" size={21} weight={500} color={MUTE} o={s.get(S.avg)}>
+            average of 78 datasets (score points)
           </Label>
         </g>
       )}
@@ -579,6 +599,9 @@ export function Render({ s }: { s: SceneState }) {
           harder wrong answers
         </Label>
       )}
+      <Label x={c.x} y={c.y + 96 * kk + 32} size={22} weight={500} color={MUTE} o={s.get(S.hardNote) * (1 - st2Out)}>
+        hard negatives: not tested alone
+      </Label>
 
       {/* 8–9 · the students' sphere: the true photo is right, every other photo is wrong */}
       {stage > 0.001 && (
@@ -632,12 +655,25 @@ export function Render({ s }: { s: SceneState }) {
       {/* the teacher's picture, then its table of scores */}
       {teacher > 0.001 && (
         <g opacity={teacher}>
-          <Label x={VT.x} y={VT.y - VT.r - 34} size={32} weight={700}>
+          <Label x={VT.x - 92} y={VT.y - VT.r - 34} anchor="start" size={32} weight={700}>
             teacher: 9B
+            {s.get(S.fixed) > 0.002 && <tspan opacity={s.get(S.fixed)}>, held fixed</tspan>}
           </Label>
-          <Label x={VT.x + 150} y={VT.y - VT.r + 12} anchor="start" size={22} weight={600} color={MUTE} o={s.get(S.fixed)}>
-            held fixed
+          <Label x={ct.x} y={ct.y + 84} size={24} weight={600} color="#e8d9b8" o={s.get(S.nearNote) * onT}>
+            keeps hare nearer than lawn
           </Label>
+          {s.get(S.key) > 0.002 && (
+            <g opacity={s.get(S.key)}>
+              <rect x={GRID_X + 4 * CELL + 22} y={GRID_Y + CELL - 13} width={26} height={26} rx={5} fill="#f6d9a0" />
+              <Label x={GRID_X + 4 * CELL + 58} y={GRID_Y + CELL} anchor="start" size={22} weight={600} color="#e8d9b8">
+                warm = closer
+              </Label>
+              <rect x={GRID_X + 4 * CELL + 22} y={GRID_Y + 2 * CELL - 13} width={26} height={26} rx={5} fill="#2c3b40" stroke="#6b7b80" strokeWidth={1.5} />
+              <Label x={GRID_X + 4 * CELL + 58} y={GRID_Y + 2 * CELL} anchor="start" size={22} weight={600} color={MUTE}>
+                cool = farther
+              </Label>
+            </g>
+          )}
           {onT > 0.001 && (
             <g opacity={onT}>
               <Pair id={`${ID}-t`} x={ct.x} y={ct.y} k={0.95} o={0.9} />

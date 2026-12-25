@@ -58,11 +58,24 @@ const spotT: P2 = mapPin(I3, TMAP.cx, TMAP.cy, TMAP.w, spotDir);
 // features (made-up values: the bar lengths mean nothing)
 const TEACH_F = [0.86, 0.42, 0.7, 0.26, 0.95, 0.55, 0.32, 0.66];
 const STUD_F = [0.38, 0.8, 0.3, 0.62, 0.46, 0.9, 0.72, 0.2];
-// the momentum teacher: the student jumps about at every step; on each stressed beat from "average" to "gently" the
-// teacher steps a quarter of the way toward the student's current bars (an exaggerated step), so it visibly lags
+// the momentum teacher: the student jumps about at every step; on "average" and on "lags" the teacher steps a quarter
+// of the way toward the student's current bars (an exaggerated step), so it visibly lags
 const STEPS = 13;
 const rand = mulberry32(2612);
-const studSteps: number[][] = [TEACH_F];
+// line 4: the student's bars close in on the teacher's but stop short, so the shaded gap (the error) stays readable:
+// it shrinks from its first width to GAP_END of a bar's length (about 27 px), never to a hairline
+const GAP_END = 0.19;
+const GAP_SIDE = STUD_F.map((v, i) => (v >= TEACH_F[i] ? 1 : -1));
+const STUD_END = TEACH_F.map((v, i) => v + GAP_SIDE[i] * GAP_END);
+/** The student's bars during line 4, `match` 0 → 1: a damped wobble that keeps to its own side of the teacher. */
+function studMatch(match: number): number[] {
+  return STUD_F.map((v, i) => {
+    const d0 = Math.abs(v - TEACH_F[i]);
+    const w = (1 - match) * (1 + 0.3 * Math.sin(match * Math.PI * 3 + i * 0.6) - 0.3 * Math.sin(i * 0.6));
+    return TEACH_F[i] + GAP_SIDE[i] * (GAP_END + (d0 - GAP_END) * w);
+  });
+}
+const studSteps: number[][] = [STUD_END];
 for (let k = 1; k <= STEPS; k++) {
   const s = TEACH_F.map((v) => clamp(v + (rand() - 0.5) * 0.85, 0.08, 1));
   studSteps.push(s);
@@ -77,13 +90,18 @@ function studAt(t: number): number[] {
   const fe = fs * fs * (3 - 2 * fs);
   return studSteps[k].map((v, i) => lerp(v, studSteps[k + 1][i], fe));
 }
-const TEACH_BEATS = [voice.on(5, 'average'), voice.on(5, 'versions'), voice.on(5, 'gently')];
-const BEAT = 1.6; // how long the outline of the previous length stays after the last step
+// line 5's chart: rotated mIoU after ten passes on DINOv3-L, teacher momentum 0.99 → 0.9999 (the paper's Table 80)
+const DRIFT = [27.07, 32.52, 46.35, 52.95];
+const DRIFT_SHOWN = ['27', '33', '46', '53'];
+const DRIFT_MOM = ['0.99', '0.996', '0.999', '0.9999'];
+const DC = { x0: 96, step: 94, base: 570, per: 1.25, w: 46, title: 470 };
+const TEACH_BEATS = [voice.on(5, 'average'), voice.on(5, 'past versions'), voice.on(5, 'momentum')];
+const BEAT = 1.5; // how long the outline of the previous length stays after each step
 const teachSteps: number[][] = [TEACH_F];
 for (const b of TEACH_BEATS) {
   const prev = teachSteps[teachSteps.length - 1];
   const s = studAt(b);
-  teachSteps.push(prev.map((v, i) => v + (s[i] - v) * 0.25));
+  teachSteps.push(prev.map((v, i) => v + (s[i] - v) * 0.3));
 }
 
 // random tilts: any axis, up to a quarter turn
@@ -106,9 +124,15 @@ const randTilts: Quat[] = TILT_TIMES.map((_, i) => {
   return qAxis(axis, 30 + rand() * 58);
 });
 
-// unlabelled panoramas on a conveyor
-const BELT_Y = 500;
-const BELT_N = 9;
+// unlabelled panoramas on a conveyor: it starts on "starts" with a few, and is full by "pass"
+const BELT_Y = 518;
+const BELT_N = 9; // how many sweeps of the scan over the maps during the pass
+const BELT_GAP = 150;
+const BELT_V = 55; // px per second
+const BELT_K = 8; // thumbnails that drop onto the belt between "starts" and "pass"
+const BELT_ALL = 16;
+// the three match points, named in turn: the window pin, then the lamp, then the door corner
+const MATCH_ORDER = [MATCH_DIRS[2], MATCH_DIRS[1], MATCH_DIRS[0]];
 
 function buildScene() {
   const tl = new Timeline();
@@ -127,9 +151,20 @@ function buildScene() {
   tl.tween(example, 0, { at: 4.0, dur: 0.5, ease: ease.enter });
   const peel = tl.channel('peel', 0);
   tl.tween(peel, 1, { at: voice.on(0, 'sees'), dur: 1.5, ease: ease.move });
-  const dots = tl.channel('dots', 0);
-  tl.tween(dots, 1, { at: voice.on(0, 'match'), dur: 0.9, ease: ease.draw });
-  tl.tween(dots, 0, { at: voice.at(1), dur: 0.5, ease: ease.enter });
+  // one arc at a time; each earlier one fades to a faint pair of dots as the next is drawn
+  const arcT = [voice.on(0, 'match'), voice.on(0, 'and'), voice.on(0, 'where')];
+  const arcs = arcT.map((t, k) => {
+    const c = tl.channel(`arc${k}`, 0);
+    tl.tween(c, 1, { at: t, dur: 0.6, ease: ease.draw });
+    return c;
+  });
+  const arcFades = arcT.map((_, k) => {
+    const c = tl.channel(`arcFade${k}`, 0);
+    if (k < arcT.length - 1) tl.tween(c, 1, { at: arcT[k + 1], dur: 0.35, ease: ease.enter });
+    return c;
+  });
+  const dotsOut = tl.channel('dotsOut', 0);
+  tl.tween(dotsOut, 1, { at: voice.at(1), dur: 0.5, ease: ease.enter });
 
   // line 1: one spot, carried by a rotation
   const spot = tl.channel('spot', 0);
@@ -170,18 +205,41 @@ function buildScene() {
   tl.tween(matchLabel, 0, { at: voice.at(5), dur: 0.4, ease: ease.enter });
   const match = tl.channel('match', 0); // the coral bars settle onto the teal ones, overshooting a little each time
   tl.tween(match, 1, { at: voice.on(4, 'same direction'), dur: voice.on(4, 'describe') - voice.on(4, 'same direction'), ease: ease.linear });
+  const gap = tl.channel('gap', 0); // the gap between the strips, bracketed: the training error
+  tl.tween(gap, 1, { at: voice.on(4, 'same direction'), dur: 0.5, ease: ease.enter });
+  tl.tween(gap, 0, { at: voice.at(5), dur: 0.4, ease: ease.enter });
+  const area = tl.channel('area', 0);
+  tl.tween(area, 1, { at: voice.on(4, 'never'), dur: 0.5, ease: ease.enter });
+  tl.tween(area, 0, { at: voice.at(5), dur: 0.4, ease: ease.enter });
 
   // line 5: the momentum teacher, a slow average of the student
   const mom = tl.channel('mom', 0);
   tl.tween(mom, STEPS, { at: MOM_AT, dur: MOM_DUR, ease: ease.linear });
   const tstep = tl.channel('tstep', 0); // the teacher's steps: j = after the j-th step
   TEACH_BEATS.forEach((b, j) => tl.tween(tstep, j + 1, { at: b, dur: 0.45, ease: ease.move }));
-  const tghost = tl.channel('tghost', 0); // the outline left at the teacher's previous length
-  tl.tween(tghost, 1, { at: TEACH_BEATS[0], dur: 0.2, ease: ease.enter });
-  tl.tween(tghost, 0, { at: TEACH_BEATS[TEACH_BEATS.length - 1] + BEAT, dur: 0.4, ease: ease.enter });
+  const tghost = tl.channel('tghost', 0); // the outline left at the teacher's previous length, for one beat after each step
+  TEACH_BEATS.forEach((b, j) => {
+    tl.tween(tghost, 1, { at: b, dur: 0.15, ease: ease.enter });
+    // the steps on "average" and "past versions" are close: each outline is gone just before the next step
+    const next = TEACH_BEATS[j + 1] ?? Infinity;
+    tl.tween(tghost, 0, { at: Math.min(b + BEAT, next - 0.4), dur: 0.35, ease: ease.enter });
+  });
+  const avgLabel = tl.channel('avgLabel', 0);
+  tl.tween(avgLabel, 1, { at: voice.on(5, 'average'), dur: 0.5, ease: ease.enter });
+  tl.tween(avgLabel, 0, { at: voice.on(5, 'quicker'), dur: 0.4, ease: ease.enter }); // makes room for the chart
   const momLabel = tl.channel('momLabel', 0);
-  tl.tween(momLabel, 1, { at: voice.at(5) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(momLabel, 1, { at: voice.on(5, 'momentum'), dur: 0.5, ease: ease.enter });
   tl.tween(momLabel, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
+  // "the quicker it moves, the more the model drifts": a small chart of real scores (Table 80, DINOv3-L) under the
+  // teacher map. It opens on "quicker"; its bars rise from the right, so the shortest lands on "drifts"
+  const drift = tl.channel('drift', 0);
+  tl.tween(drift, 1, { at: voice.on(5, 'quicker'), dur: 0.5, ease: ease.enter });
+  tl.tween(drift, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
+  const driftRise = tl.channel('driftRise', 0);
+  const tRise = voice.on(5, 'quicker') + 0.2;
+  tl.tween(driftRise, DRIFT.length, { at: tRise, dur: voice.on(5, 'drifts') - tRise, ease: ease.linear });
+  const driftLost = tl.channel('driftLost', 0);
+  tl.tween(driftLost, 1, { at: voice.on(5, 'drifts'), dur: 0.4, ease: ease.enter });
 
   // line 6: random tilts
   const stripsOut = tl.channel('stripsOut', 0);
@@ -195,8 +253,12 @@ function buildScene() {
 
   // line 7: one pass of unlabelled panoramas
   const belt = tl.channel('belt', 0);
-  tl.tween(belt, 1, { at: voice.at(7), dur: 0.6, ease: ease.enter });
+  tl.tween(belt, 1, { at: voice.on(7, 'starts'), dur: 0.4, ease: ease.enter });
   tl.tween(belt, 0, { at: voice.at(8), dur: 0.6, ease: ease.enter });
+  const beltT = tl.channel('beltT', 0); // seconds the belt has run
+  tl.tween(beltT, voice.at(8) + 0.6 - voice.on(7, 'starts'), { at: voice.on(7, 'starts'), dur: voice.at(8) + 0.6 - voice.on(7, 'starts'), ease: ease.linear });
+  const fill = tl.channel('fill', 0); // thumbnails drop on, one after another, until the belt is full on "pass"
+  tl.tween(fill, 1, { at: voice.on(7, 'starts'), dur: voice.on(7, 'pass') - voice.on(7, 'starts'), ease: ease.linear });
   const pass = tl.channel('pass', 0);
   tl.tween(pass, 1, { at: voice.on(7, 'one pass') - 0.6, dur: voice.end(7) - voice.on(7, 'one pass') + 1.2, ease: ease.linear });
   const noLabels = tl.channel('noLabels', 0);
@@ -214,8 +276,8 @@ function buildScene() {
   tl.tween(vis, 1, { at: voice.on(8, 'can see'), dur: 0.5, ease: ease.enter });
 
   return {
-    tl, phase, ballIn, pin, example, peel, dots, spot, carry, noDepth, teacher, student, blocks, ballAway, lift, bars, madeUp, featLabel, whose, matchLabel, match,
-    mom, tstep, tghost, momLabel, stripsOut, rot, belt, pass, noLabels, thread, ask, hid, vis,
+    tl, phase, ballIn, pin, example, peel, arcs, arcFades, dotsOut, spot, carry, noDepth, teacher, student, blocks, ballAway, lift, bars, madeUp, featLabel, whose, matchLabel, match,
+    gap, area, mom, tstep, tghost, avgLabel, momLabel, drift, driftRise, driftLost, stripsOut, rot, belt, beltT, fill, pass, noLabels, thread, ask, hid, vis,
   };
 }
 const scene = buildScene();
@@ -239,7 +301,7 @@ export function Render({ s }: { s: SceneState }) {
   const teacher = s.get(scene.teacher);
   const student = s.get(scene.student);
   const blocks = s.get(scene.blocks);
-  const dots = s.get(scene.dots);
+  const dotsOut = s.get(scene.dotsOut);
   const spot = s.get(scene.spot);
   const carry = s.get(scene.carry);
   const lift = s.get(scene.lift);
@@ -249,6 +311,8 @@ export function Render({ s }: { s: SceneState }) {
   const stripsOut = s.get(scene.stripsOut);
   const belt = s.get(scene.belt);
   const pass = s.get(scene.pass);
+  const beltT = s.get(scene.beltT);
+  const fill = s.get(scene.fill);
   const thread = s.get(scene.thread);
   const hid = s.get(scene.hid);
   const vis = s.get(scene.vis);
@@ -261,7 +325,7 @@ export function Render({ s }: { s: SceneState }) {
   const bPin: P2 = [bp3[0], bp3[1]];
 
   // strips: the student's bars settle onto the teacher's, then the momentum steps
-  let sv = STUD_F.map((v, i) => TEACH_F[i] + (v - TEACH_F[i]) * (1 - match) * Math.cos(match * Math.PI * 3 + i * 0.6));
+  let sv = studMatch(match);
   let tv = TEACH_F;
   let tPrev: number[] | null = null;
   const trail: number[][] = [];
@@ -280,6 +344,7 @@ export function Render({ s }: { s: SceneState }) {
     tPrev = teachSteps[Math.ceil(tstep - 1e-6) - 1];
   }
   const tghost = s.get(scene.tghost);
+  const gapO = s.get(scene.gap);
   const stripO = clamp(lift * 3) * (1 - stripsOut);
 
   // the scan that sweeps the maps while panoramas pass
@@ -317,17 +382,21 @@ export function Render({ s }: { s: SceneState }) {
         A drawn room, not a photo
       </Label>
 
-      {/* line 0: matching dots on both maps */}
-      {dots > 0 &&
-        MATCH_DIRS.map((d, i) => {
+      {/* line 0: one matching pair at a time: window, lamp, door corner; earlier pairs fade to faint dots */}
+      {dotsOut < 1 &&
+        MATCH_ORDER.map((d, k) => {
+          const draw = s.get(scene.arcs[k]);
+          if (draw <= 0) return null;
+          const fade = s.get(scene.arcFades[k]);
           const a = mapPin(I3, TMAP.cx, TMAP.cy, TMAP.w, d);
           const b = mapPin(TILTM, SMAP.cx, SMAP.cy, SMAP.w, d);
-          const col = i === 2 ? AMBER : INK;
+          const col = k === 0 ? AMBER : INK;
+          const dotO = clamp(draw * 3) * lerp(1, 0.35, fade) * (1 - dotsOut);
           return (
-            <g key={i}>
-              <Thread from={a} to={b} bend={-60 - i * 30} progress={dots} color={col} width={i === 2 ? 2.4 : 1.8} opacity={i === 2 ? 1 : 0.85} />
-              <circle cx={a[0]} cy={a[1]} r={7} fill={col} opacity={clamp(dots * 3)} />
-              <circle cx={b[0]} cy={b[1]} r={7} fill={col} opacity={clamp(dots * 3)} />
+            <g key={k}>
+              <Thread from={a} to={b} bend={-70} progress={draw} color={col} width={2.6} opacity={(1 - fade) * (1 - dotsOut)} />
+              <circle cx={a[0]} cy={a[1]} r={7} fill={col} opacity={dotO} />
+              <circle cx={b[0]} cy={b[1]} r={7} fill={col} opacity={dotO} />
             </g>
           );
         })}
@@ -394,11 +463,12 @@ export function Render({ s }: { s: SceneState }) {
             // light ink, so the outline shows both past a bar that shrank and inside one that grew
             <g opacity={tghost}>
               {tPrev.map((v, i) => (
-                <rect key={i} x={630 - v * 140} y={STRIP_Y + i * ROW} width={v * 140} height={ROW * 0.62} rx={4} fill="none" stroke={INK} strokeOpacity={0.85} strokeWidth={1.6} strokeDasharray="4 3" />
+                <rect key={i} x={630 - v * 140} y={STRIP_Y + i * ROW - 1} width={v * 140} height={ROW * 0.62 + 2} rx={4} fill="none" stroke={INK} strokeWidth={3.6} strokeDasharray="9 5" />
               ))}
             </g>
           )}
           <FeatureStrip x={650} y={STRIP_Y} values={sv} dir={1} color={STUD} rowH={ROW} maxLen={140} grow={bars} />
+          {gapO > 0.001 && <GapMarks sv={sv} tv={tv} o={gapO} />}
           <line x1={640} x2={640} y1={STRIP_Y - 10} y2={STRIP_Y + ROW * 8} stroke={INK} strokeOpacity={0.35} strokeWidth={1.5} />
         </g>
       )}
@@ -417,22 +487,34 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={640} y={150} size={34} opacity={s.get(scene.matchLabel)}>
         match the teacher
       </Label>
+      <Label x={GAP_CAP.x} y={GAP_CAP.y} size={24} weight={600} opacity={gapO}>
+        the gap is the error that training shrinks
+      </Label>
+      <Label x={640} y={STRIP_Y + ROW * 8 + 96} size={20} color={DIM} weight={500} opacity={s.get(scene.area) * stripO}>
+        weighted by area on the sphere
+      </Label>
       <Label x={640} y={150} size={34} color={TEACH} opacity={s.get(scene.momLabel)}>
         momentum teacher
       </Label>
-      <Label x={640} y={186} size={24} color={DIM} weight={500} opacity={s.get(scene.momLabel)}>
-        slow average
+      <Label x={640} y={192} size={24} color={TEACH} weight={500} opacity={s.get(scene.avgLabel)}>
+        slow average of the student
       </Label>
+
+      {/* line 5: what a quicker teacher costs, on another model */}
+      {s.get(scene.drift) > 0.001 && <DriftChart o={s.get(scene.drift)} rise={s.get(scene.driftRise)} lost={s.get(scene.driftLost)} />}
 
       {/* line 7: the conveyor of unlabelled panoramas */}
       {belt > 0 && (
         <g opacity={belt}>
           <line x1={60} x2={1220} y1={BELT_Y + 30} y2={BELT_Y + 30} stroke={MAPC} strokeOpacity={0.35} strokeWidth={2} />
-          {Array.from({ length: BELT_N }, (_, i) => {
-            const x = lerp(-120, 1500, pass) - i * 170;
+          {Array.from({ length: BELT_ALL }, (_, k) => {
+            const x = 1150 - k * BELT_GAP + BELT_V * beltT;
             if (x < -60 || x > 1340) return null;
             const edgeFade = clamp((x - 40) / 60) * clamp((1240 - x) / 60);
-            return <Pano key={i} x={x} y={BELT_Y} o={edgeFade} />;
+            const drop = k < BELT_K ? clamp(fill * (BELT_K + 0.5) - k) : 1;
+            if (drop <= 0.001) return null;
+            const e = 1 - Math.pow(1 - drop, 3);
+            return <Pano key={k} x={x} y={BELT_Y - (1 - e) * 46} o={edgeFade * e} />;
           })}
         </g>
       )}
@@ -452,6 +534,75 @@ export function Render({ s }: { s: SceneState }) {
       </Label>
       {hid > 0 && <GradeMark x={patchXY(11.5, 1.5, SMAP.cx, SMAP.cy, SMAP.w)[0]} y={patchXY(11.5, 1.5, SMAP.cx, SMAP.cy, SMAP.w)[1]} o={hid} color={STUD} />}
       {vis > 0 && <GradeMark x={patchXY(7, 2.5, SMAP.cx, SMAP.cy, SMAP.w)[0]} y={patchXY(7, 2.5, SMAP.cx, SMAP.cy, SMAP.w)[1]} o={vis} color={INK} />}
+    </g>
+  );
+}
+
+// the gap marks: on each row, the teacher's length mirrored onto the student's side (a teal tick), the space between
+// it and the student's bar shaded, and a bracket over the top row's gap; its caption sits just above the strips
+const GAP_CAP = { x: 640, y: STRIP_Y - 42 };
+function GapMarks({ sv, tv, o }: { sv: number[]; tv: number[]; o: number }) {
+  const x0 = 650;
+  const L = 140;
+  const y0 = STRIP_Y - 6;
+  const y1 = STRIP_Y + ROW * 7 + ROW * 0.62 + 6;
+  return (
+    <g opacity={o}>
+      {sv.map((v, i) => {
+        const lo = x0 + Math.min(v, tv[i]) * L;
+        const hi = x0 + Math.max(v, tv[i]) * L;
+        const y = STRIP_Y + i * ROW;
+        return (
+          <g key={i}>
+            {hi - lo > 1 && <rect x={lo} y={y} width={hi - lo} height={ROW * 0.62} fill={INK} fillOpacity={0.45} />}
+            <line x1={x0 + tv[i] * L} x2={x0 + tv[i] * L} y1={y - 3} y2={y + ROW * 0.62 + 3} stroke={TEACH} strokeWidth={3} />
+          </g>
+        );
+      })}
+      {/* the bracket between the two strips */}
+      <path d={`M${x0 - 3} ${y0}H${x0 - 10}V${y1}H${x0 - 3}M${630 + 3} ${y0}H${630 + 10}V${y1}H${630 + 3}`} fill="none" stroke={INK} strokeWidth={2.4} />
+      <line x1={640} x2={640} y1={GAP_CAP.y + 8} y2={y0} stroke={INK} strokeWidth={2} />
+    </g>
+  );
+}
+
+/** Line 5: four real scores drawn to one scale from zero, quicker teacher at the left, slower at the right. The bars
+ *  rise right to left; the shortest gets a dashed coral outline up to the tallest, with its number inside it. */
+function DriftChart({ o, rise, lost }: { o: number; rise: number; lost: number }) {
+  const n = DRIFT.length;
+  const xs = DRIFT.map((_, i) => DC.x0 + i * DC.step);
+  const hi = DRIFT[n - 1] * DC.per;
+  return (
+    <g opacity={o}>
+      <Label x={xs[0] - DC.w / 2 - 6} y={DC.title} size={20} color={DIM} weight={600} anchor="start">
+        DINOv3-L: rotated score after ten passes
+      </Label>
+      {xs.map((x, i) => {
+        const p = clamp(rise - (n - 1 - i)); // the rightmost bar first
+        const e = 1 - Math.pow(1 - p, 3);
+        const h = DRIFT[i] * DC.per * e;
+        return (
+          <g key={i}>
+            {i === 0 && lost > 0.001 && (
+              <rect x={x - DC.w / 2} y={DC.base - hi} width={DC.w} height={hi - DRIFT[0] * DC.per} rx={6} fill={STUD} fillOpacity={0.1 * lost} stroke={STUD} strokeOpacity={lost} strokeWidth={2} strokeDasharray="6 5" />
+            )}
+            {h > 0.5 && <rect x={x - DC.w / 2} y={DC.base - h} width={DC.w} height={h} rx={6} fill="#dfe7f1" />}
+            <Label x={x} y={i === 0 ? DC.base - ((DRIFT[0] + DRIFT[n - 1]) / 2) * DC.per + 8 : DC.base - DRIFT[i] * DC.per - 8} size={22} weight={700} opacity={clamp(p * 3 - 2)}>
+              {DRIFT_SHOWN[i]}
+            </Label>
+          </g>
+        );
+      })}
+      <line x1={xs[0] - DC.w / 2 - 8} x2={xs[n - 1] + DC.w / 2 + 8} y1={DC.base} y2={DC.base} stroke={DIM} strokeWidth={1.6} />
+      {/* each bar's teacher momentum under it, then which way is slower */}
+      {xs.map((x, i) => (
+        <Label key={i} x={x} y={DC.base + 24} size={20} color={INK} weight={600}>
+          {DRIFT_MOM[i]}
+        </Label>
+      ))}
+      <Label x={(xs[0] + xs[n - 1]) / 2} y={DC.base + 50} size={20} color={DIM} weight={600}>
+        momentum: slower teacher →
+      </Label>
     </g>
   );
 }

@@ -33,6 +33,7 @@ import {
   ringCentres,
   smooth,
   stag,
+  tapeCeil,
 } from './cast';
 import type { Ring } from './cast';
 import recording from './chapter-1.voice.json';
@@ -72,8 +73,11 @@ function buildScene() {
   const json = tl.channel('json', 0);
   const reports = tl.channel('reports', 0);
   const saved = tl.channel('saved', 0);
-  const propsUp = tl.channel('propsUp', 0);
   const propsOut = tl.channel('propsOut', 0);
+  const jsonGloss = tl.channel('jsonGloss', 0);
+  const shellGloss = tl.channel('shellGloss', 0);
+  const jsonOut = tl.channel('jsonOut', 0);
+  const rounds = tl.channel('rounds', 0);
   const rows = tl.channel('rows', 0);
   const ten = tl.channel('ten', 0);
   const solver = tl.channel('solver', 0);
@@ -139,7 +143,11 @@ function buildScene() {
   tl.tween(json, 1, { at: voice.on(0, 'Compare') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(reports, 1, { at: voice.on(0, 'three'), dur: 0.8, ease: ease.enter });
   tl.tween(saved, 1, { at: voice.on(0, 'save'), dur: 0.7, ease: ease.pop });
-  tl.tween(propsUp, 1, { at: voice.on(0, 'script'), dur: 0.9, ease: ease.move });
+  tl.tween(jsonGloss, 1, { at: voice.on(0, 'JSON') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(shellGloss, 1, { at: voice.on(0, 'script') + 0.4, dur: 0.4, ease: ease.enter });
+  // the data files and both glosses hold through the end of the line and its half second of quiet, then leave
+  // before the agent arrives
+  tl.tween(jsonOut, 1, { at: voice.end(0) + 0.55, dur: 0.5, ease: ease.enter });
   tl.tween(lit, [0, 1, 0, 0], { at: voice.on(0, 'script'), dur: 0.8, ease: ease.enter });
   tl.tween(names, [0, 1, 0, 0], { at: voice.on(0, 'script'), dur: 0.6, ease: ease.enter });
   tl.tween(rows, 10, { at: voice.on(0, 'ten') - 0.05, dur: 0.9, ease: ease.enter });
@@ -206,7 +214,8 @@ function buildScene() {
   tl.tween(spread, 16, { at: voice.on(6, 'drift'), dur: 1.4, ease: ease.move });
   tl.tween(drift, 1, { at: voice.on(6, 'drift'), dur: voice.end(6) - voice.on(6, 'drift') + 1, ease: ease.linear });
   tl.tween(file, 1, { at: voice.on(6, 'wants') - 0.1, dur: 0.9, ease: ease.draw });
-  tl.tween(example, 1, { at: voice.on(6, 'file') - 0.05, dur: 0.5, ease: ease.enter });
+  // the whole case is invented: said from the line's first word to its last
+  tl.tween(example, 1, { at: t6 - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(wrench, 1, { at: voice.on(6, 'needs') - 0.1, dur: 0.9, ease: ease.draw });
 
   // 7 — it reads fine, and the script stalls: a stop sign on the link from the folder to the script
@@ -221,7 +230,7 @@ function buildScene() {
   tl.tween(page, 1, { at: voice.on(7, 'reading') - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(scroll, 1, { at: voice.on(7, 'reading') - 0.2, dur: voice.end(7) - voice.on(7, 'reading') + 0.6, ease: ease.linear });
   tl.tween(fine, 1, { at: voice.on(7, 'look'), dur: 0.5, ease: ease.enter });
-  tl.tween(stop, 1, { at: tStop, dur: 0.5, ease: ease.pop });
+  tl.tween(stop, 1, { at: tStop, dur: 0.35, ease: ease.pop });
 
   // 8 — make it long: the tape unrolls past the top; 40 → 244 commands; red ticks on every new step
   const t8 = voice.at(8);
@@ -230,8 +239,10 @@ function buildScene() {
   tl.tween(stop, 0, { at: t8 - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(rows, 22, { at: tLong, dur: 1.6, ease: ease.move });
   tl.tween(cam, { x: 683, y: 339, k: 0.7 }, { at: tLong, dur: 2.0, ease: ease.move });
-  tl.tween(cmd, 1, { at: voice.on(8, 'six') - 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(cmdN, 244, { at: voice.on(8, 'six'), dur: voice.after(8, 'commands') - voice.on(8, 'six') + 0.3, ease: ease.move });
+  // the counter arrives on "last round", at the first round's 40, and steps straight to 244 on "six"
+  tl.tween(cmd, 1, { at: voice.on(8, 'last round') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rounds, 1, { at: voice.on(8, 'last round') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.set(cmdN, 244, voice.on(8, 'six'));
   tl.tween(rows, 46, { at: voice.on(8, 'six'), dur: voice.after(8, 'commands') - voice.on(8, 'six') + 0.3, ease: ease.move });
   tl.tween(six, 1, { at: voice.on(8, 'six'), dur: 0.5, ease: ease.enter });
   tl.tween(ticks, 1, { at: voice.on(8, 'extra') - 0.1, dur: voice.after(8, 'drift') - voice.on(8, 'extra') + 0.2, ease: ease.linear });
@@ -240,6 +251,7 @@ function buildScene() {
   // 9 — many jobs, each longer than the last; the question
   tl.tween(cmd, 0, { at: t9 - 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(six, 0, { at: t9 - 0.4, dur: 0.6, ease: ease.enter });
+  tl.tween(rounds, 0, { at: t9 - 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(reading, 0, { at: t9 - 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(ring, LAST, { at: t9 - 0.3, dur: 1.4, ease: ease.move });
   tl.tween(cam, CAMERA_HOME, { at: t9 - 0.3, dur: 1.4, ease: ease.move });
@@ -249,7 +261,7 @@ function buildScene() {
   tl.tween(ask, 1, { at: voice.on(9, 'thousands') + 0.4, dur: 0.8, ease: ease.enter });
   tl.tween(ask, 2, { at: voice.on(9, 'none') - 0.1, dur: 0.6, ease: ease.enter });
 
-  return { tl, life, theta, ring, lit, json, reports, saved, propsUp, propsOut, rows, ten, solver, typed, output, walk, ahead, bundle, names, hidden, hum, agree, twistI, twistV, jam, crack, broken, erase, redraw, tag, price, tagUp, bubble, pop, bad, badLbl, spread, drift, file, wrench, example, page, scroll, fine, stop, reading, cmd, cmdN, six, ticks, copies, ask, cam };
+  return { tl, life, theta, ring, lit, json, reports, saved, propsOut, jsonGloss, shellGloss, jsonOut, rounds, rows, ten, solver, typed, output, walk, ahead, bundle, names, hidden, hum, agree, twistI, twistV, jam, crack, broken, erase, redraw, tag, price, tagUp, bubble, pop, bad, badLbl, spread, drift, file, wrench, example, page, scroll, fine, stop, reading, cmd, cmdN, six, ticks, copies, ask, cam };
 }
 
 const BUBBLE = { x: 1030, y: 400 };
@@ -263,6 +275,9 @@ const BAD: [number, number][] = [
 ];
 /** the terminal agent's walk: one command tile per step */
 const PATH = { y: 474, x0: 860, pitch: 66, hold: 2 };
+/** where the 40 and the 244 of line 8's counter stand */
+const C40 = 900;
+const C244 = 1090;
 const scene = buildScene();
 
 /** a little machine, for the copies in the distance */
@@ -345,11 +360,13 @@ export function Render({ s }: { s: SceneState }) {
   const json = s.get(scene.json);
   const reports = s.get(scene.reports);
   const saved = s.get(scene.saved);
-  const propsUp = s.get(scene.propsUp);
   const propsOut = s.get(scene.propsOut);
-  const repY = lerp(330, 150, propsUp);
+  const jsonOut = s.get(scene.jsonOut);
+  // the reports sit at the top right; the data files they come from sit below them, until line 0 ends
+  const repY = 150;
   const repA = reports * (1 - propsOut);
-  const jsonA = json * (1 - propsUp);
+  const jsonA = json * (1 - jsonOut);
+  const JSON_Y = 320;
 
   const solver = s.get(scene.solver);
   const walk = s.get(scene.walk);
@@ -382,6 +399,7 @@ export function Render({ s }: { s: SceneState }) {
   const six = s.get(scene.six);
   const ask = s.get(scene.ask);
 
+  const camNow = s.get(scene.cam);
   const mid = [0, 1, 2, 3].map((i) => meshPoint(ring, i, spread));
   // where each pair of gears meets once the gears have moved
   const meet = [0, 1, 2, 3].map((i) => {
@@ -392,14 +410,14 @@ export function Render({ s }: { s: SceneState }) {
 
   return (
     <>
-    <Camera {...s.get(scene.cam)}>
+    <Camera {...camNow}>
       <GearDefs id={ID} />
       <StageLight id={ID} x={ring.cx + 80} y={ring.cy} />
       <ellipse cx={ring.cx} cy={ring.cy + 2.35 * ring.r} rx={2.6 * ring.r} ry={0.22 * ring.r} fill="#000" opacity={0.35} />
 
-      {/* copies in the distance, their tapes fading out before the top of the stage */}
+      {/* copies in the distance; each strip fades out under a "…" inside the top of the stage */}
       {copies > 0 && (
-        <g mask={`url(#${ID}-copyfade)`}>
+        <g>
           {COPIES.slice()
             .reverse()
             .map((c) => (
@@ -407,15 +425,6 @@ export function Render({ s }: { s: SceneState }) {
             ))}
         </g>
       )}
-      <defs>
-        <linearGradient id={`${ID}-copyfadeg`} x1="0" y1="0" x2="0" y2="720" gradientUnits="userSpaceOnUse">
-          <stop offset="0.06" stopColor="#fff" stopOpacity={0} />
-          <stop offset="0.24" stopColor="#fff" stopOpacity={1} />
-        </linearGradient>
-        <mask id={`${ID}-copyfade`} maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720">
-          <rect x="0" y="0" width="1280" height="720" fill={`url(#${ID}-copyfadeg)`} />
-        </mask>
-      </defs>
 
       {/* the script's tape */}
       <Tape
@@ -427,7 +436,8 @@ export function Render({ s }: { s: SceneState }) {
         width={112 * k}
         lit={lit[1]}
         mark={ticks > 0 ? { from: 10, p: ticks } : undefined}
-        clipTop={-900}
+        clipTop={tapeCeil(camNow)}
+        scale={1 / camNow.k}
       />
 
       {/* every new step: one more place to drift, where the script meets the others */}
@@ -505,18 +515,19 @@ export function Render({ s }: { s: SceneState }) {
           const [sx, sy] = centres[1];
           const cx = (fx + sx) / 2;
           const cy = (fy + sy) / 2;
-          const sc = Math.min(stop, 1.2) * (1 + 0.03 * Math.sin(life * 6));
+          // it grows in from three quarters size, so the word is never small
+          const sc = lerp(0.8, 1, Math.min(stop, 1.15)) * (1 + 0.03 * Math.sin(life * 6));
           const oct = Array.from({ length: 8 }, (_, j) => {
             const a = Math.PI / 8 + (j * Math.PI) / 4;
-            return `${(54 * Math.cos(a)).toFixed(1)},${(54 * Math.sin(a)).toFixed(1)}`;
+            return `${(72 * Math.cos(a)).toFixed(1)},${(72 * Math.sin(a)).toFixed(1)}`;
           }).join(' ');
           return (
             <g opacity={clamp(stop * 2)}>
               <path d={`M${fx},${fy} L${sx},${sy}`} stroke={RED} strokeWidth={5} strokeDasharray="10 8" strokeLinecap="round" opacity={0.85} />
               <g transform={`translate(${cx},${cy}) scale(${sc.toFixed(3)})`}>
-                <circle r={84} fill={RED} opacity={0.16} />
+                <circle r={106} fill={RED} opacity={0.16} />
                 <polygon points={oct} fill="#d93448" stroke="#fff4f4" strokeWidth={5} strokeLinejoin="round" />
-                <text y={2} fontSize={28} fontWeight={900} textAnchor="middle" dominantBaseline="middle" fill="#fff4f4" fontFamily={FONT} letterSpacing={1}>
+                <text y={2} fontSize={40} fontWeight={900} textAnchor="middle" dominantBaseline="middle" fill="#fff4f4" fontFamily={FONT} letterSpacing={1}>
                   STOP
                 </text>
               </g>
@@ -547,7 +558,7 @@ export function Render({ s }: { s: SceneState }) {
           {[985, 1125].map((x, j) => (
             <g key={j}>
               {[-1, 1].map((side) => (
-                <g key={side} transform={`translate(${x + side * 26},${170 + side * 6})`}>
+                <g key={side} transform={`translate(${x + side * 26},${JSON_Y + side * 6})`}>
                   <rect x={-28} y={-36} width={56} height={72} rx={6} fill="#141a26" stroke={TXT} strokeWidth={3} />
                   <text x={0} y={2} fontSize={26} textAnchor="middle" dominantBaseline="middle" fontFamily={MONO} fill={TXT} fontWeight={700}>
                     {'{}'}
@@ -556,10 +567,17 @@ export function Render({ s }: { s: SceneState }) {
               ))}
             </g>
           ))}
-          <Label x={1055} y={238} text="pairs of JSON files" size={26} color={DIM} weight={500} />
-          <path d="M1055,262 v26 m-8,-9 l8,9 l8,-9" stroke={DIM} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={reports} />
+          {/* what JSON is, on its word */}
+          <Label x={1055} y={JSON_Y + 74} text="JSON: plain-text data files" size={24} color={DIM} weight={500} opacity={s.get(scene.jsonGloss)} />
+          {/* from the data files up to the reports */}
+          <g opacity={reports} fill="none" stroke={DIM} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+            <path d={`M1196,${JSON_Y - 24} C1228,${JSON_Y - 70} 1228,${repY + 50} 1180,${repY + 14}`} />
+            <path d={`M1182,${repY + 27} L1180,${repY + 14} L1193,${repY + 12}`} />
+          </g>
         </g>
       )}
+      {/* what shell is, under the script's strip */}
+      <Label x={tapeX} y={246} text="shell: a terminal's command language" size={22} color={DIM} anchor="start" weight={500} opacity={s.get(scene.shellGloss) * (1 - jsonOut)} />
       {repA > 0.01 && (
         <g opacity={repA}>
           {[0, 1, 2].map((j) => {
@@ -577,7 +595,7 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-          <Label x={1057} y={repY + 60} text="3 formats" size={30} color={TXT} />
+          <Label x={1057} y={repY + 56} text="3 formats" size={28} color={TXT} />
         </g>
       )}
       <g opacity={s.get(scene.ten)}>
@@ -679,6 +697,7 @@ export function Render({ s }: { s: SceneState }) {
               <g opacity={card}>
                 <FileCard x={cx} y={cy} s={1.5} color={TXT} lines={3} />
                 <Label x={cx + 46} y={cy - 6} text="rates.csv" size={30} color={TXT} anchor="start" mono weight={600} />
+                <Label x={cx + 46} y={cy + 28} text="made-up" size={20} color={DIM} anchor="start" weight={500} />
               </g>
             </g>
           );
@@ -709,11 +728,12 @@ export function Render({ s }: { s: SceneState }) {
               <g opacity={w}>
                 <Wrench x={wx} y={wy} s={1.3} rot={-35} color={TXT} />
                 <Label x={wx - 34} y={wy + 4} text="jq" size={32} color={TXT} anchor="end" mono weight={700} />
+                <Label x={wx + 50} y={wy + 34} text="made-up" size={20} color={DIM} anchor="start" weight={500} />
               </g>
             </g>
           );
         })()}
-      <Label x={1010} y={258} text="made-up names" size={26} color={DIM} weight={500} opacity={s.get(scene.example)} />
+      <Label x={1030} y={96} text="an invented case, not from the paper" size={22} color={DIM} weight={500} opacity={s.get(scene.example)} />
 
       {/* 7 — a page that reads fine */}
       {page > 0.01 && (
@@ -738,16 +758,23 @@ export function Render({ s }: { s: SceneState }) {
       {/* 8 — commands per job */}
       {cmd > 0.01 && (
         <g opacity={cmd}>
-          <text x={1030} y={300} fontSize={104} textAnchor="middle" fontFamily={FONT} fontWeight={700} fill={TXT} style={{ fontVariantNumeric: 'tabular-nums' }}>
-            <tspan fontSize={48} fill={DIM}>
-              40 →{' '}
-            </tspan>
-            <tspan fontSize={104} fill={AMBER}>
-              {Math.round(cmdN)}
-            </tspan>
+          <text x={C40} y={276} fontSize={48} textAnchor="middle" fontFamily={FONT} fontWeight={700} fill={DIM} style={{ fontVariantNumeric: 'tabular-nums' }}>
+            40
           </text>
-          <Label x={1030} y={360} text="commands per job" size={30} color={TXT} />
-          <Label x={1030} y={412} text="about 6×" size={34} color={AMBER} opacity={six} weight={700} />
+          <text x={C40 + 62} y={276} fontSize={44} textAnchor="middle" fontFamily={FONT} fontWeight={700} fill={DIM}>
+            →
+          </text>
+          <text x={C244} y={276} fontSize={104} textAnchor="middle" fontFamily={FONT} fontWeight={700} fill={AMBER} style={{ fontVariantNumeric: 'tabular-nums' }}>
+            {Math.round(cmdN)}
+          </text>
+          {/* which round each number belongs to, and what a round is */}
+          <g opacity={s.get(scene.rounds)}>
+            <Label x={C40} y={318} text="round 1" size={22} color={DIM} weight={600} />
+            <Label x={C244} y={318} text="round 15" size={22} color={AMBER} weight={600} />
+            <Label x={(C40 + C244) / 2} y={356} text="round = a batch grown from the last one" size={22} color={DIM} weight={500} />
+          </g>
+          {/* "commands per job" is left out: the voice says commands, and the stage is full here */}
+          <Label x={(C40 + C244) / 2} y={406} text="about 6×" size={34} color={AMBER} opacity={six} weight={700} />
         </g>
       )}
       {/* the red ticks are the book's reading, not a measurement */}

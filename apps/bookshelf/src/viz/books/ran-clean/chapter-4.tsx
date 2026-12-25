@@ -19,6 +19,7 @@ import {
   NA_CELLS,
   PASS,
   PROGRAM,
+  PointerTag,
   Ribbon,
   SH,
   SHEET_H,
@@ -36,7 +37,6 @@ import {
   smooth,
   stag,
   trace,
-  typed,
 } from './cast';
 import type { Cell, CellLook, Pt } from './cast';
 import recording from './chapter-4.voice.json';
@@ -121,9 +121,21 @@ const REPORT_TR = trace(
   }),
 );
 
-// ── looks, 1 to 5 ──
-const GAUGE = { x: 1196, y1: 470, y5: 150 };
-const gy = (v: number) => GAUGE.y1 - ((v - 1) / 4) * (GAUGE.y1 - GAUGE.y5);
+// ── looks, 1 to 5: two boxes of tiles, the 31 that rendered before the loop and the 82 after, each with its scale ──
+const SCALE = { y1: 420, y5: 180 };
+const gy = (v: number) => SCALE.y1 - ((v - 1) / 4) * (SCALE.y1 - SCALE.y5);
+const BT = 16; // tile
+const BP = 20; // pitch
+const BOXES = [
+  { n: 31, cols: 6, x: 688, sx: 828, lx: 752, head: '3.01 out of 5: ', sub: 'the 31 that rendered', v: 3.01, dir: -1 },
+  { n: 82, cols: 10, x: 904, sx: 1124, lx: 1012, head: '3.00 out of 5: ', sub: 'the 82 that rendered', v: 3.0, dir: 1 },
+].map((b) => {
+  const rows = Math.ceil(b.n / b.cols);
+  const w = b.cols * BP - (BP - BT);
+  const h = rows * BP - (BP - BT);
+  return { ...b, w, h, y: gy(3) - h / 2 };
+});
+const LOOKS_X = 906;
 
 // ── whole setups: switches that differ ──
 const STACK = { x: 340, y: 326 };
@@ -137,10 +149,16 @@ const SW_MID = 958;
 // ── the sheet and its three big lamps ──
 const LY = [158, 252, 346];
 const LR = 28;
-const HELD: Cell[] = [cellAt(2, 3), cellAt(11, 1), cellAt(12, 9), cellAt(21, 5), cellAt(4, 10), cellAt(13, 6)];
+/** the held-back tests: six cells along the bottom row, outside the agent's plan, so one bracket under the sheet joins them */
+const HELD: Cell[] = [1, 3, 10, 12, 14, 21].map((col) => cellAt(col, SH.rows - 1)).filter((c) => c.kind !== 'na' && !c.inPlan);
+const HELD_Y = SH.y0 + SHEET_H + 22; // the bracket's bar
 const NA_RANK = new Map(NA_CELLS.slice().sort((a, b) => a.i - b.i).map((c, k) => [c.i, k]));
-const TAGGED: Cell = NA_CELLS.filter((c) => c.col >= 15).sort((a, b) => a.col - b.col || Math.abs(a.row - 7) - Math.abs(b.row - 7))[0];
-const LAST = 'the first check, not the last';
+/** one N/A cell carries the tag: in the bottom row, nearest the middle, so the tag sits just under the sheet */
+const TAGGED: Cell = NA_CELLS.slice().sort((a, b) => b.row - a.row || Math.abs(a.col - 10.5) - Math.abs(b.col - 10.5))[0];
+const TAG_TEXT = 'N/A typed into a blank: not on the list';
+const TAG_W = 452;
+const TAG_X = clamp(TAGGED.cx, SH.x0 + TAG_W / 2, SH.x0 + SHEET_W - TAG_W / 2);
+const TAG_Y = SH.y0 + SHEET_H + 66;
 /** where the lifted report page ends up: a small sheet, then the sheet itself */
 const PAGE_UP = { x: 340, y: 300, w: 300, h: 168 };
 
@@ -205,6 +223,13 @@ function buildScene() {
   const notList = tl.channel('notList', 0);
   const left = tl.channel('left', 0);
   const last = tl.channel('last', 0);
+  const stepLab = tl.channel('stepLab', 0);
+  const revTag = tl.channel('revTag', 0);
+  const gridOut = tl.channel('gridOut', 0);
+  const burst = tl.channel('burst', 0);
+  const apart = tl.channel('apart', 0);
+  const checksLab = tl.channel('checksLab', 0);
+  const naPulse = tl.channel('naPulse', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(cam, { x: 646, y: 356, k: 1.014 }, { at: 0, dur: D, ease: ease.linear });
@@ -216,6 +241,8 @@ function buildScene() {
   tl.tween(mouse, 1, { at: voice.on(0, 'mouse') - 0.15, dur: 0.3, ease: ease.enter });
   tl.tween(mouseDraw, 1, { at: voice.on(0, 'mouse'), dur: 1.5, ease: ease.linear });
   tl.tween(n0, 1, { at: voice.on(0, 'none'), dur: 0.45, ease: ease.enter });
+  // the two runs had different step limits: said with the first count, so 0 against 33 never reads as a flat result
+  tl.tween(stepLab, 1, { at: voice.on(0, 'none'), dur: 0.45, ease: ease.enter });
   tl.tween(pyT, 1, { at: voice.on(0, 'Writing') - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(pyName, 1, { at: voice.on(0, 'Python'), dur: 0.45, ease: ease.enter });
   // the exact copy is drawn on [Writing Python code] and held beside the wobbly one until the walls come in on [33]
@@ -238,27 +265,35 @@ function buildScene() {
   tl.tween(ring, 1, { at: voice.on(2, 'loop'), dur: 1.0, ease: ease.draw });
   tl.tween(spin, 30, { at: voice.on(2, 'loop'), dur: voice.at(5) - voice.on(2, 'loop'), ease: ease.linear });
   tl.tween(st, 3, { at: voice.on(2, 'loop'), dur: 0.6, ease: ease.enter });
-  const revises = voice.on(2, 'revises');
-  const leave = voice.on(2, 'code') - 0.2; // the run reports as it ends, and the report sets off
-  tl.tween(reportOn, 1, { at: leave - 0.25, dur: 0.3, ease: ease.enter });
-  tl.tween(report, 1, { at: leave, dur: revises - leave, ease: ease.move });
-  tl.tween(rewrite, 1, { at: revises, dur: 0.8, ease: ease.move });
-  tl.tween(reportLit, 1, { at: voice.on(2, 'feedback from the run'), dur: 0.9, ease: ease.linear });
+  // what the run reported travels from run to revise on "feedback from the run"; as it lands, the paper's own words
+  // for what the revision reads replace the model's name under the lessons
+  const leave = voice.on(2, 'feedback from the run');
+  const land = leave + 0.7;
+  tl.tween(reportOn, 1, { at: leave - 0.3, dur: 0.3, ease: ease.enter });
+  tl.tween(report, 1, { at: leave, dur: land - leave, ease: ease.move });
+  tl.tween(reportLit, 1, { at: land - 0.2, dur: 0.9, ease: ease.linear });
+  tl.tween(rewrite, 1, { at: land, dur: 0.8, ease: ease.move });
+  tl.tween(revTag, 1, { at: land, dur: 0.35, ease: ease.enter });
   tl.tween(reportOn, 0, { at: voice.at(3), dur: 0.6, ease: ease.move });
 
-  // 3 — rendered: 31, then 82 percent, each cut in on its word
+  // 3 — the 31 that rendered light on "animated lessons that rendered"; "before the loop: 31% rendered" on 31; on 82
+  //     the loop spins, 51 more light, and the label becomes "with the loop: 82% rendered"
   tl.tween(st, 4, { at: voice.at(3), dur: 0.6, ease: ease.move });
-  tl.tween(lit31, 1, { at: voice.on(3, '31') - 0.05, dur: 0.35, ease: ease.linear });
-  tl.set(n31, 1, voice.on(3, '31'));
+  tl.tween(lit31, 1, { at: voice.on(3, 'animated lessons that rendered'), dur: 1.0, ease: ease.linear });
+  tl.tween(n31, 1, { at: voice.on(3, 'finished video'), dur: 0.35, ease: ease.enter });
+  tl.tween(burst, 1, { at: voice.on(3, '82 percent') - 0.1, dur: 1.2, ease: ease.move });
   tl.tween(lit82, 1, { at: voice.on(3, '82 percent'), dur: 0.8, ease: ease.linear });
   tl.set(cut82, 1, voice.on(3, '82 percent'));
 
-  // 4 — looks, 1 to 5: 3.01, then 3.00
+  // 4 — looks, 1 to 5, scored only on what rendered: a box of the 31 and a box of the 82, each with its own scale;
+  //     3.01 on the first, 3.00 on the second at the same height; on "groups differ" the boxes are outlined apart
   tl.tween(ringFade, 1, { at: voice.at(4) - 0.2, dur: 0.6, ease: ease.move });
-  tl.tween(gauge, 1, { at: voice.at(4) + 0.1, dur: 0.8, ease: ease.enter });
-  tl.tween(level, 1, { at: voice.on(4, 'barely moved') - 0.1, dur: 1.0, ease: ease.draw });
+  tl.tween(gridOut, 1, { at: voice.at(4) - 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(gauge, 1, { at: voice.at(4) + 0.1, dur: 0.9, ease: ease.enter });
+  tl.tween(level, 1, { at: voice.on(4, 'looks score') - 0.1, dur: 0.8, ease: ease.draw });
   tl.tween(m301, 1, { at: voice.on(4, '3.01'), dur: 0.5, ease: ease.pop });
   tl.tween(m300, 1, { at: voice.on(4, '3.00'), dur: 0.5, ease: ease.pop });
+  tl.tween(apart, 1, { at: voice.on(4, 'groups differ'), dur: 0.8, ease: ease.move });
   tl.tween(looks, 1, { at: voice.on(4, 'measures looks'), dur: 0.8, ease: ease.linear });
 
   // 5 — the survey's limits: a review of released work; whole setups; one reported run
@@ -281,25 +316,32 @@ function buildScene() {
   tl.tween(pulseAsk, 1, { at: voice.on(7, 'changes you asked for'), dur: 0.8, ease: ease.linear });
   tl.tween(pulseLeft, 1, { at: voice.on(7, 'what to leave alone'), dur: 0.8, ease: ease.linear });
   tl.tween(stencil, 0.014, { at: voice.on(7, 'write the checks yourself'), dur: 1.4, ease: ease.move });
-  tl.tween(stLab, 1, { at: voice.on(7, 'write the checks yourself') + 0.2, dur: 0.5, ease: ease.enter });
+  // the stencil's name says "checks" only here, where the voice does; it lays on "write the checks yourself"
+  tl.tween(checksLab, 1, { at: voice.on(7, 'write the checks yourself') + 0.2, dur: 0.5, ease: ease.enter });
+  // all the held-back cells are covered at once, and one bracket joins them under one label, to the end of the line
   tl.tween(held, 1, { at: voice.on(7, 'tests back'), dur: 0.8, ease: ease.move });
 
   // 8 — ran, 64 of 64; the stencil lowers and the 24 show solid red through it
-  tl.tween(held, 0, { at: voice.at(8) - 0.3, dur: 0.6, ease: ease.move });
+  tl.tween(held, 0, { at: voice.at(8) + 0.1, dur: 0.6, ease: ease.move });
+  // line 8 does not say "checks": the stencil goes back to its one name, allowed changes
+  tl.tween(checksLab, 0, { at: voice.at(8) + 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(stLab, 1, { at: voice.at(8) + 0.5, dur: 0.5, ease: ease.enter });
   tl.tween(ran, 1, { at: voice.on(8, 'ran'), dur: 0.5, ease: ease.enter });
   tl.tween(asked, 1, { at: voice.on(8, '64'), dur: 0.5, ease: ease.enter });
   tl.tween(glow, 1, { at: voice.on(8, '64'), dur: 0.9, ease: ease.linear });
   tl.tween(stencil, 0, { at: voice.on(8, 'written') - 0.1, dur: 0.5, ease: ease.move });
-  tl.tween(flag, 1, { at: voice.on(8, 'catches'), dur: voice.on(8, '24') - voice.on(8, 'catches') + 0.4, ease: ease.linear });
-  tl.tween(left, 1, { at: voice.on(8, '24'), dur: 0.5, ease: ease.enter });
-  tl.tween(notList, 1, { at: voice.on(8, 'cells'), dur: 0.5, ease: ease.enter });
+  tl.tween(flag, 1, { at: voice.on(8, 'catch'), dur: voice.on(8, '24') - voice.on(8, 'catch') + 0.4, ease: ease.linear });
+  tl.tween(left, 1, { at: voice.on(8, 'the 24 cells'), dur: 0.5, ease: ease.enter });
+  // one tag, one pointer to one red cell, on "filled with N/A"; the other 23 pulse once
+  tl.tween(notList, 1, { at: voice.on(8, 'filled with N/A'), dur: 0.5, ease: ease.enter });
+  tl.tween(naPulse, 1, { at: voice.on(8, 'filled with N/A'), dur: 1.0, ease: ease.linear });
 
-  // 9 — the first check, not the last
+  // 9 — ran ≠ done, the book's own phrase, over the sheet on "clean run"; complete on "first check", then quiet
   tl.tween(notList, 0, { at: voice.at(9) - 0.2, dur: 0.5, ease: ease.move });
   tl.tween(stLab, 0, { at: voice.at(9) - 0.2, dur: 0.5, ease: ease.move });
-  tl.tween(last, 1, { at: voice.on(9, 'clean') - 0.05, dur: 1.2, ease: ease.linear });
+  tl.tween(last, 1, { at: voice.on(9, 'clean run'), dur: 0.7, ease: ease.enter });
 
-  return { tl, cam, life, target, toLeft, gpt, mouse, mouseDraw, n0, pyT, pyDraw, pyName, sk, wall, py, n33, steps, walls, ring, spin, st, rewrite, lessons, lit31, lit82, n31, cut82, report, reportOn, reportLit, setupLab, pulseAsk, pulseLeft, ringFade, gauge, level, m301, m300, looks, pages, review, setups, differ, lift, act3Out, sheet, lamps, q, stencil, stLab, held, ran, asked, glow, flag, notList, left, last };
+  return { tl, cam, life, target, toLeft, gpt, mouse, mouseDraw, n0, pyT, pyDraw, pyName, sk, wall, py, n33, steps, walls, ring, spin, st, rewrite, lessons, lit31, lit82, n31, cut82, report, reportOn, reportLit, setupLab, pulseAsk, pulseLeft, ringFade, gauge, level, m301, m300, looks, pages, review, setups, differ, lift, act3Out, sheet, lamps, q, stencil, stLab, held, ran, asked, glow, flag, notList, left, last, stepLab, revTag, gridOut, burst, apart, checksLab, naPulse };
 }
 const scene = buildScene();
 
@@ -451,7 +493,10 @@ export function Render({ s }: { s: SceneState }) {
 
   // ── the loop ──
   const ringOp = smooth(clamp(ring * 2)) * (1 - smooth(ringFade));
-  const bead = pointAt(RING_TR, ((spin % 1) + 1) % 1);
+  const burst = smooth(s.get(scene.burst));
+  const bead = pointAt(RING_TR, (((spin + burst) % 1) + 1) % 1);
+  const revTag = s.get(scene.revTag);
+  const gridLab = 1 - smooth(s.get(scene.gridOut));
   // the three steps are lit together, with the ring
   const stOp = (_k: number) => smooth(clamp(st / 3)) * (1 - clamp(st - 3));
   const n31 = s.get(scene.n31);
@@ -459,7 +504,6 @@ export function Render({ s }: { s: SceneState }) {
   const reportOn = s.get(scene.reportOn);
   const reportPt = pointAt(REPORT_TR, Math.max(0.001, s.get(scene.report)));
   const reportLit = bump(s.get(scene.reportLit));
-  const numOp = act2;
 
   // ── the sheet ──
   const look = (c: Cell): CellLook => {
@@ -474,6 +518,7 @@ export function Render({ s }: { s: SceneState }) {
   const pulse = 0.5 + 0.5 * Math.sin(life * 2.2);
   const stLab = s.get(scene.stLab);
   const notList = s.get(scene.notList);
+  const naPulseU = s.get(scene.naPulse);
 
   // the lifted report page, which becomes the sheet
   const le = smooth(lift);
@@ -571,14 +616,15 @@ export function Render({ s }: { s: SceneState }) {
                   </Label>
                 </g>
               ))}
-              <Label x={SK_MID} y={300} size={26} anchor="middle" opacity={smooth(clamp(steps * 2))}>
-                different
-              </Label>
-              <Label x={SK_MID} y={332} size={26} anchor="middle" opacity={smooth(clamp(steps * 2))}>
-                step limits
-              </Label>
             </g>
           )}
+          {/* different step limits: up with the first count, under it; it moves down between the walls on 33 */}
+          <Label x={SK_MID} y={lerp(206, 300, sk)} size={26} anchor="middle" opacity={s.get(scene.stepLab)}>
+            different
+          </Label>
+          <Label x={SK_MID} y={lerp(236, 332, sk)} size={26} anchor="middle" opacity={s.get(scene.stepLab)}>
+            step limits
+          </Label>
         </g>
       )}
 
@@ -589,19 +635,23 @@ export function Render({ s }: { s: SceneState }) {
             <Label x={CLIPS.x} y={CLIPS.y - 18} size={24} weight={600}>
               ManimBench, 100 lessons
             </Label>
-            <Label x={CLIPS_R} y={CLIPS_B + 30} size={20} color={DIM} weight={500} anchor="end">
+            <Label x={CLIPS_R} y={CLIPS_B + 32} size={20} color={DIM} weight={500} anchor="end" opacity={1 - revTag}>
               Qwen3.5-4B
             </Label>
           </g>
-          <Label x={CLIPS_R + 18} y={CLIPS.y + 20} size={24} color={PASS} weight={600} opacity={clamp(lit31 * 3)}>
+          {/* what the revision reads, in the paper's words: up as the report lands on revise */}
+          <Label x={CLIPS_R} y={CLIPS_B + 34} size={22} weight={600} anchor="end" opacity={revTag * gridLab}>
+            its revision examples: failure → correction
+          </Label>
+          <Label x={CLIPS_R + 18} y={CLIPS.y + 20} size={24} color={PASS} weight={600} opacity={clamp(lit31 * 3) * gridLab}>
             rendered
           </Label>
-          <Label x={CLIPS_R + 18} y={CLIPS_B - 6} size={24} color={DIM} weight={600} opacity={clamp(lit31 * 3)}>
+          <Label x={CLIPS_R + 18} y={CLIPS_B - 6} size={24} color={DIM} weight={600} opacity={clamp(lit31 * 3) * gridLab}>
             not rendered
           </Label>
           {ringOp > 0.01 && (
             <g opacity={ringOp}>
-              <Ribbon tr={RING_TR} head={clamp(ring)} tail={0} bead={0} flow={spin * 140 + rewrite * 60} width={14} color={rewrite > 0.01 && rewrite < 0.99 ? '#9ff0cc' : PROGRAM} />
+              <Ribbon tr={RING_TR} head={clamp(ring)} tail={0} bead={0} flow={spin * 140 + rewrite * 60 + burst * 700} width={14} color={(rewrite > 0.01 && rewrite < 0.99) || bump(burst) > 0.3 ? '#9ff0cc' : PROGRAM} />
               <circle cx={bead[0]} cy={bead[1]} r={16} fill={PROGRAM} opacity={0.2} />
               <circle cx={bead[0]} cy={bead[1]} r={6} fill="#f2fffa" />
               <Label x={STATION(-90)[0]} y={STATION(-90)[1] - 4} size={26} anchor="middle" opacity={stOp(0)}>
@@ -613,6 +663,15 @@ export function Render({ s }: { s: SceneState }) {
               <Label x={STATION(150)[0] + 6} y={STATION(150)[1] + 18} size={26} anchor="end" opacity={stOp(2)}>
                 revise
               </Label>
+              {/* the share that rendered, inside the loop: before it, then with it */}
+              {n31 > 0.01 && (
+                <text x={RING.x} y={RING.y - 4} textAnchor="middle" fontFamily={FONT} fontSize={22} fontWeight={600} fill={INK} opacity={n31}>
+                  <tspan>{cut82 > 0.5 ? 'with the loop: ' : 'before the loop: '}</tspan>
+                  <tspan x={RING.x} dy={32} fontSize={25} fontWeight={700} fill={PASS}>
+                    {cut82 > 0.5 ? '82% rendered' : '31% rendered'}
+                  </tspan>
+                </text>
+              )}
             </g>
           )}
           {/* what the run reported, carried from run to revise */}
@@ -620,54 +679,78 @@ export function Render({ s }: { s: SceneState }) {
             <g opacity={reportOn * act2}>
               <circle cx={reportPt[0]} cy={reportPt[1]} r={15 + 5 * reportLit} fill="#ffffff" opacity={0.16 + 0.14 * reportLit} />
               <circle cx={reportPt[0]} cy={reportPt[1]} r={8} fill="#ffffff" />
-              <rect x={reportPt[0] - 112} y={reportPt[1] + 50} width={224} height={30} rx={15} fill="#0d1218" stroke={INK} strokeOpacity={0.55 + 0.45 * reportLit} strokeWidth={1.4} />
-              <line x1={reportPt[0]} x2={reportPt[0]} y1={reportPt[1] + 9} y2={reportPt[1] + 50} stroke={INK} strokeOpacity={0.6} strokeWidth={1.4} />
-              <Label x={reportPt[0]} y={reportPt[1] + 71} size={18} anchor="middle" weight={600}>
-                what the run reported
+              <rect x={reportPt[0] - 124} y={reportPt[1] + 72} width={248} height={34} rx={17} fill="#0d1218" stroke={INK} strokeOpacity={0.55 + 0.45 * reportLit} strokeWidth={1.4} />
+              <line x1={reportPt[0]} x2={reportPt[0]} y1={reportPt[1] + 9} y2={reportPt[1] + 72} stroke={INK} strokeOpacity={0.6} strokeWidth={1.4} />
+              <Label x={reportPt[0]} y={reportPt[1] + 96} size={20} anchor="middle" weight={600}>
+                the render error
               </Label>
             </g>
           )}
-          {/* the share that rendered, in the loop: one number, 31% while 31 are lit, then 82% */}
-          {n31 > 0.5 && (
-            <g opacity={numOp}>
-              <text x={RING.x} y={RING.y + 26} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={76} fill={PASS}>
-                {cut82 > 0.5 ? '82%' : '31%'}
-              </text>
-            </g>
-          )}
-          {/* looks, on a scale of 1 to 5 */}
+          {/* looks, 1 to 5: the 31 that rendered before the loop and the 82 after, each a box with its own scale */}
           {s.get(scene.gauge) > 0.01 && (
             <g opacity={s.get(scene.gauge)}>
-              <line x1={GAUGE.x} x2={GAUGE.x} y1={GAUGE.y1} y2={GAUGE.y5} stroke={INK} strokeOpacity={0.6} strokeWidth={2} />
-              {[1, 2, 3, 4, 5].map((v) => (
-                <line key={v} x1={GAUGE.x - 8} x2={GAUGE.x} y1={gy(v)} y2={gy(v)} stroke={INK} strokeOpacity={0.6} strokeWidth={2} />
-              ))}
-              <Label x={GAUGE.x + 14} y={gy(1) + 8} size={22} color={DIM}>
-                1
-              </Label>
-              <Label x={GAUGE.x + 14} y={gy(5) + 8} size={22} color={DIM}>
-                5
-              </Label>
-              <Label x={GAUGE.x - 16} y={gy(5) - 22} size={28} anchor="end" opacity={0.85 + 0.15 * bump(s.get(scene.looks))}>
+              <Label x={LOOKS_X} y={140} size={28} anchor="middle" opacity={0.85 + 0.15 * bump(s.get(scene.looks))}>
                 looks, 1 to 5
               </Label>
               {s.get(scene.looks) > 0.01 && (
-                <line x1={GAUGE.x - 16 - 76 * smooth(s.get(scene.looks))} x2={GAUGE.x - 16} y1={gy(5) - 12} y2={gy(5) - 12} stroke={INK} strokeWidth={2.5} />
+                <line x1={LOOKS_X - 92} x2={LOOKS_X - 92 + 184 * smooth(s.get(scene.looks))} y1={152} y2={152} stroke={INK} strokeWidth={2.5} />
               )}
-              <line x1={GAUGE.x - 170 * smooth(s.get(scene.level))} x2={GAUGE.x} y1={gy(3.0)} y2={gy(3.0)} stroke={INK} strokeOpacity={0.55} strokeWidth={2} strokeDasharray="6 6" />
-              {[
-                { x: 1066, v: 3.01, text: '3.01', u: s.get(scene.m301), dy: -26 },
-                { x: 1146, v: 3.0, text: '3.00', u: s.get(scene.m300), dy: 54 },
-              ].map((m) =>
-                m.u > 0.01 ? (
-                  <g key={m.text} opacity={clamp(m.u * 2)}>
-                    <circle cx={m.x} cy={gy(m.v)} r={9 * m.u} fill={INK} />
-                    <Label x={m.x} y={gy(m.v) + m.dy} size={40} anchor="middle" weight={700}>
-                      {m.text}
-                    </Label>
+              {BOXES.map((b, j) => {
+                const ap = smooth(s.get(scene.apart));
+                const dx = b.dir * 10 * ap;
+                const mk = s.get(j === 0 ? scene.m301 : scene.m300);
+                const sc = smooth(s.get(scene.level));
+                const enter = smooth(clamp(s.get(scene.gauge) * 1.4 - j * 0.3));
+                return (
+                  <g key={b.n} transform={`translate(${dx.toFixed(1)},0)`}>
+                    {/* the tiles */}
+                    {Array.from({ length: b.n }, (_, i) => (
+                      <rect
+                        key={i}
+                        x={b.x + (i % b.cols) * BP}
+                        y={b.y + Math.floor(i / b.cols) * BP + 8 * (1 - enter)}
+                        width={BT}
+                        height={BT}
+                        rx={3}
+                        fill={PASS}
+                        opacity={0.75 * enter}
+                      />
+                    ))}
+                    {/* outlined apart on "groups differ" */}
+                    {ap > 0.01 && (
+                      <rect x={b.x - 10} y={b.y - 10} width={b.w + 20} height={b.h + 20} rx={10} fill="none" stroke={INK} strokeWidth={2} opacity={0.8 * ap} />
+                    )}
+                    {/* its scale */}
+                    <line x1={b.sx} x2={b.sx} y1={gy(1)} y2={lerp(gy(1), gy(5), sc)} stroke={INK} strokeOpacity={0.6} strokeWidth={2} />
+                    {[1, 2, 3, 4, 5].map((v) => (
+                      <line key={v} x1={b.sx - 7} x2={b.sx + 7} y1={gy(v)} y2={gy(v)} stroke={INK} strokeOpacity={0.6 * clamp(sc * 5 - (v - 1))} strokeWidth={2} />
+                    ))}
+                    {j === 1 && (
+                      <>
+                        <Label x={b.sx + 14} y={gy(5) + 8} size={20} color={DIM} opacity={sc}>
+                          5
+                        </Label>
+                        <Label x={b.sx + 14} y={gy(1) + 8} size={20} color={DIM} opacity={sc}>
+                          1
+                        </Label>
+                      </>
+                    )}
+                    {/* its mark, and what the mark reads */}
+                    {mk > 0.01 && (
+                      <g opacity={clamp(mk * 2)}>
+                        <line x1={b.sx - 16} x2={b.sx + 16} y1={gy(b.v)} y2={gy(b.v)} stroke={INK} strokeWidth={3} />
+                        <circle cx={b.sx} cy={gy(b.v)} r={8 * mk} fill={INK} />
+                        <text x={b.lx} y={468} textAnchor="middle" fontFamily={FONT} fontSize={22} fontWeight={500} fill={INK}>
+                          <tspan fontWeight={700}>{b.head}</tspan>
+                          <tspan x={b.lx} dy={27}>
+                            {b.sub}
+                          </tspan>
+                        </text>
+                      </g>
+                    )}
                   </g>
-                ) : null,
-              )}
+                );
+              })}
             </g>
           )}
         </g>
@@ -756,7 +839,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* the sheet, the stencil from outside, the held-back tests */}
       {sheetIn > 0.01 && (
         <g opacity={smooth(clamp(sheetIn * 2 - 0.6))}>
-          <Sheet id={ID} look={look} sheen={sheen} tab={1 - smooth(clamp(s.get(scene.last) * 4))} />
+          <Sheet id={ID} look={look} sheen={sheen} />
           {stencil < 0.999 && <Stencil id={ID} lift={stencil} />}
           {held > 0.01 &&
             HELD.map((c, j) => {
@@ -769,32 +852,38 @@ export function Render({ s }: { s: SceneState }) {
                 </g>
               );
             })}
+          {/* one bracket joins them under the sheet, with one label */}
           {held > 0.01 && (
-            <g opacity={smooth(clamp(held * 2 - 0.4))}>
-              <rect x={HELD[0].x + SH.cw + 8} y={HELD[0].cy - 16} width={108} height={32} rx={16} fill="#0d1218" stroke={INK} strokeOpacity={0.6} strokeWidth={1.4} />
-              <Label x={HELD[0].x + SH.cw + 62} y={HELD[0].cy + 7} size={20} anchor="middle" weight={600}>
-                held back
+            <g opacity={smooth(clamp(held * 2 - 0.6))}>
+              <path
+                d={
+                  HELD.map((c) => `M${c.cx},${SH.y0 + SHEET_H + 8}V${HELD_Y}`).join('') +
+                  `M${HELD[0].cx},${HELD_Y}H${HELD[HELD.length - 1].cx}M${(HELD[0].cx + HELD[HELD.length - 1].cx) / 2},${HELD_Y}v10`
+                }
+                fill="none"
+                stroke={INK}
+                strokeOpacity={0.8}
+                strokeWidth={2.2}
+                strokeLinecap="round"
+              />
+              <Label x={(HELD[0].cx + HELD[HELD.length - 1].cx) / 2} y={HELD_Y + 40} size={24} anchor="middle" weight={600}>
+                held back from the agent
               </Label>
             </g>
           )}
           {flag > 0.001 &&
             NA_CELLS.map((c) => {
               const u = stag(flag, NA_RANK.get(c.i) ?? 0, 24, 0.3);
+              const naPulse = c.i === TAGGED.i ? 0 : bump(clamp(naPulseU * 1.5 - (NA_RANK.get(c.i) ?? 0) / 48));
               return (
                 <g key={c.i}>
                   {u > 0.01 && <circle cx={c.cx} cy={c.cy} r={28} fill={FAIL} opacity={0.14 * u + 0.18 * bump(u)} />}
-                  <NACell c={c} u={u} solid={u} />
+                  <NACell c={c} u={u} solid={u} scale={1 + 0.25 * naPulse} />
                 </g>
               );
             })}
-          {notList > 0.01 && (
-            <g opacity={notList}>
-              <rect x={TAGGED.x - 166} y={TAGGED.cy - 16} width={158} height={32} rx={16} fill="#1a0d0c" stroke={FAIL} strokeWidth={1.6} />
-              <Label x={TAGGED.x - 87} y={TAGGED.cy + 7} size={20} anchor="middle" color={FAIL_LABEL} weight={600}>
-                not on the list
-              </Label>
-            </g>
-          )}
+          {/* one tag, under the sheet, pointing up at one red cell (the other 23 pulse once) */}
+          <PointerTag x={TAG_X} y={TAG_Y} w={TAG_W} text={TAG_TEXT} to={[TAGGED.cx, TAGGED.y + SH.rh - 4]} opacity={notList} />
         </g>
       )}
 
@@ -803,7 +892,7 @@ export function Render({ s }: { s: SceneState }) {
         const qk = qv[k];
         const on = lampOn[k];
         const asking = qk * (1 - on);
-        const sub = k === 1 ? '64 of 64' : k === 2 ? '24 cells changed' : '';
+        const sub = k === 1 ? '64 of 64' : k === 2 ? '24 failed: N/A in 24 cells' : '';
         return (
           <g key={name}>
             {asking > 0.01 && <circle cx={LAMP_X} cy={LY[k]} r={LR * (1.5 + 0.2 * pulse)} fill={INK} opacity={0.1 * asking} />}
@@ -813,7 +902,7 @@ export function Render({ s }: { s: SceneState }) {
               s={{ on: Math.max(on, 0.55 * asking), color: on > 0.01 ? lampColor[k] : '#e8edf2', y: LY[k], r: LR, size: 28, text: qk > 0.5 && on < 0.5 ? `${name}?` : name, pulse: k === 1 ? s.get(scene.pulseAsk) : k === 2 ? s.get(scene.pulseLeft) : 0 }}
             />
             {sub && on > 0.01 && (
-              <Label x={LAMP_X + LR + 18} y={LY[k] + 42} size={24} color={k === 2 ? FAIL_LABEL : '#b6f5d2'} opacity={on}>
+              <Label x={k === 2 ? LAMP_X - LR : LAMP_X + LR + 18} y={LY[k] + (k === 2 ? 58 : 42)} size={k === 2 ? 22 : 24} weight={700} color={k === 2 ? FAIL_LABEL : '#b6f5d2'} opacity={on}>
                 {sub}
               </Label>
             )}
@@ -821,18 +910,34 @@ export function Render({ s }: { s: SceneState }) {
         );
       })}
 
-      {/* the stencil's name, beside the sheet */}
-      <g opacity={stLab}>
-        <Label x={LAMP_X - LR} y={452} size={28} weight={600}>
-          allowed changes
-        </Label>
-        <Label x={LAMP_X - LR} y={482} size={20} color={DIM} weight={500}>
-          a list the agent didn't write
-        </Label>
-      </g>
-      <Label x={640} y={70} size={34} anchor="middle" weight={600} opacity={smooth(clamp(s.get(scene.last) * 3))}>
-        {typed(LAST, s.get(scene.last))}
+      {/* the stencil's name, beside the sheet: "the checks" only on line 7, where the voice says it; then allowed changes */}
+      {s.get(scene.checksLab) > 0.01 && (
+        <text x={LAMP_X - LR} y={452} fontFamily={FONT} fontSize={22} fontWeight={500} fill={INK} opacity={s.get(scene.checksLab)}>
+          <tspan fontSize={28} fontWeight={700}>
+            {'the checks: '}
+          </tspan>
+          <tspan x={LAMP_X - LR} dy={30}>
+            a list the agent didn't write
+          </tspan>
+        </text>
+      )}
+      <Label x={LAMP_X - LR} y={462} size={28} weight={600} opacity={stLab}>
+        allowed changes
       </Label>
+      {/* ran ≠ done, over the sheet */}
+      {s.get(scene.last) > 0.01 && (
+        <g opacity={s.get(scene.last)} transform={`translate(${SH.x0 + SHEET_W / 2 + 90},${70 - 8 * (1 - s.get(scene.last))})`}>
+          <text x={0} y={0} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={48}>
+            <tspan fill={PASS}>ran</tspan>
+            <tspan fill={INK} dx={12}>
+              ≠
+            </tspan>
+            <tspan fill={FAIL} dx={12}>
+              done
+            </tspan>
+          </text>
+        </g>
+      )}
     </Camera>
   );
 }

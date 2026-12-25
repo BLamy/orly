@@ -101,6 +101,11 @@
        "label": "Figure 7 caption",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "In Native Subagents, the lead never assigned the task even after a worker reported that AAC audio was missing."
+      },
+      {
+       "label": "Section 3.1, baselines (iii)",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "(iii) Orchestrator-led teams. On ProgramBench, Copilot Native Subagents [ 27 ] uses a lead agent to delegate subtasks and integrate their results within 24 hours."
       }
      ]
     },
@@ -114,6 +119,11 @@
        "label": "Figure 7 caption",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "the member who spotted both gaps promptly recruited two teammates to fill them in parallel"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "all three teams identified missing encoders, but only SMAT implemented both."
       }
      ]
     },
@@ -215,6 +225,11 @@
        "label": "Section 2.1",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "A recruit joins as an equal peer: it can work directly with any teammate, recruit others in turn, and continue after its recruiter retires."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "Recruits join with the same authority as their recruiters"
       }
      ]
     },
@@ -292,6 +307,16 @@
        "label": "Appendix A.1, Settings for replication",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "| ProgramBench | 4 | 100 |"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "It provides four lifecycle operations that give peers direct control over who is on the team ( recruit , retire ) and who is currently active ( wait , wake )."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "Rather than fixing roles, team size, or topologies in a harness"
       }
      ]
     },
@@ -305,6 +330,11 @@
        "label": "Section 4.2",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "On Ctags, the team grows quickly to 19 within 20 minutes, then declines steadily after minute 60 to 5 as components finish."
+      },
+      {
+       "label": "Section 3.1: Ctags is one of the five programs",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "and Ctags [ 26 ] . These programs have the lowest"
       }
      ]
     },
@@ -318,6 +348,11 @@
        "label": "Section 4.2",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "recruiting a teammate for audio encoding at minute 106"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "On FFmpeg, the team reaches 27 members within 20 minutes and keeps expanding mid-run to 31"
       }
      ]
     },
@@ -368,6 +403,11 @@
        "label": "Section 2.3",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "Members post notes to claim tasks, record interface agreements, and share technical findings and completed work."
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "Task claims spread more broadly than other updates, as peers check open claims across the team to avoid duplicate work."
       }
      ]
     },
@@ -404,6 +444,11 @@
        "label": "Section 4.3",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "compared with 484 such retrievals in Agensh across all five tasks"
+      },
+      {
+       "label": "Section 4.3, Table 5",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "Agensh ( $N{=}32$ ) $\\rightarrow$ SMAT (x6)"
       }
      ]
     },
@@ -422,6 +467,11 @@
        "label": "Figure 2 caption, part (b)",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "B narrows claim #1 and withdraws it once done"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "SMAT lets any member edit a note in place or delete it from future searches."
       }
      ]
     },
@@ -440,10 +490,15 @@
     },
     {
      "id": "c3-6",
-     "claim": "Editing a private context can't stop teammates reading stale board notes, and editing earlier turns can cost more by reducing cache reuse.",
+     "claim": "The authors also explored editing a private context directly; that can't stop teammates reading stale board notes, and editing earlier turns can cost more by reducing cache reuse.",
      "caption": 6,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We also explored letting members edit their private contexts directly"
+      },
       {
        "label": "Section 2.3",
        "url": "https://arxiv.org/abs/2612.34628v1",
@@ -466,6 +521,11 @@
        "label": "Section 2.3",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "A single correction on the board can thus change what all later readers retrieve"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "When members search the shared board, SMAT appends the latest versions of matching notes to their private contexts."
       }
      ]
     },
@@ -479,6 +539,11 @@
        "label": "Section 4.1, ablation",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "On FFmpeg, the fixed 32-agent Agensh team gains just 2.34 percentage points from $132 to $428"
+      },
+      {
+       "label": "Table 4, Agensh N=32, FFmpeg",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "22.62  ($132) | 24.73  ($290) | 24.96  ($428)"
       }
      ]
     },
@@ -512,6 +577,11 @@
        "label": "Table 4, SMAT w/o Context Mgmt., FFmpeg",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "37.59  ($118) | 45.45  ($257) | 47.35  ($388)"
+      },
+      {
+       "label": "Table 4, Agensh N=32, FFmpeg",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "22.62  ($132) | 24.73  ($290) | 24.96  ($428)"
       }
      ]
     }
@@ -646,6 +716,26 @@
        "quote": "| Incremental | cvc5 | 10,725 | 10.8326 | 17.1723 | 40.3808 | 17.1723 |"
       },
       {
+       "label": "Appendix D.1, Table 11",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "| Unsat Core | cvc5 | 27,728 | 15.5727 | 50.4600 | 26.3034 | 50.4600 |"
+      },
+      {
+       "label": "Appendix D.1, Table 11",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "| Model Validation | cvc5 | 19,094 | 21.7960 | 36.6176 | 28.2627 | 36.6176 |"
+      },
+      {
+       "label": "Appendix D.1, Table 11",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "| Parallel | Bitwuzllob | 52 / 400 | 0.0006 | 0.6099 | 0.6498 | 3.3707 |"
+      },
+      {
+       "label": "Appendix D.1, scoring",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We summed the weighted scores across divisions within each track"
+      },
+      {
        "label": "Appendix D.1",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "We could not reproduce the competition’s hardware and time limits."
@@ -654,6 +744,11 @@
        "label": "Appendix D.1",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "SMAT’s local scores also exceeded four of the five published winning scores. The exception was Incremental, where the competition allowed up to 1,200 seconds per script compared with 10 seconds on our machine."
+      },
+      {
+       "label": "Appendix D.1, Local evaluation",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "Only the lead over the published Single Query score depended on counting inferred answers."
       }
      ]
     },
@@ -677,7 +772,7 @@
     },
     {
      "id": "c4-8",
-     "claim": "In the FFmpeg trace, the SMAT member who spotted both gaps recruited two teammates to fill them in parallel; in the authors' tests SMAT beat fixed-size and orchestrator-led teams, with members free to act on gaps and edit the shared board. The authors argue that the agents doing the work see needs first and should act on them directly; the paper does not test that argument on its own.",
+     "claim": "In the FFmpeg trace, the SMAT member who spotted both gaps recruited two teammates to fill them in parallel; in the authors' tests SMAT beat fixed-size and orchestrator-led teams (by 11.94 points at 44.1% lower total cost against the orchestrator team). The authors' bet is that the agents doing the work see needs first and should act on them directly, and any member can edit the shared board; the paper does not test that argument on its own.",
      "caption": 8,
      "status": "paraphrase",
      "sources": [
@@ -707,9 +802,24 @@
        "quote": "Even against Native Subagents, which can delegate work in parallel, SMAT leads by 11.94 points at 44.1% lower total cost."
       },
       {
+       "label": "Table 9, Native Subagents (24 h)",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "38.49   ($353) | 55.84 | 1,368 |"
+      },
+      {
+       "label": "Table 9, SMAT (75 min)",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "40.52   ($69) | 67.78 | 765 |"
+      },
+      {
        "label": "Section 2.3",
        "url": "https://arxiv.org/abs/2612.34628v1",
        "quote": "SMAT lets any member edit a note in place or delete it from future searches."
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628",
+       "quote": "all three teams identified missing encoders, but only SMAT implemented both."
       }
      ]
     }

@@ -1,6 +1,6 @@
 // Same Model, New Shell, chapter 1: a crab clicks a tag onto a patient card and calls it done from a screenshot; the
 // tag vanishes on reload. The crab grows a shell of cards (its harness), freezes, and a grid of tasks shows that a fix
-// to one can quietly break another, judged by a noisy verifier.
+// to one can quietly break another; a verifier judges each run, and the same agent's runs differ from try to try.
 import { Timeline, ease, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
 import {
@@ -26,7 +26,6 @@ import {
   CrabOutline,
   Stamp,
   Tile,
-  BASE_KINDS,
   bump,
   clamp,
   lerp,
@@ -34,7 +33,7 @@ import {
   smooth,
   span,
 } from './cast';
-import type { CardState, Pt } from './cast';
+import type { CardKind, CardState, Pt } from './cast';
 import recording from './chapter-1.voice.json';
 
 const voice = voiceTrack(recording);
@@ -50,7 +49,7 @@ const GY = 196;
 const tileXY = (i: number): Pt => [GX + (i % COLS) * PITCH, GY + Math.floor(i / COLS) * PITCH];
 const T_FIX = 6; // the task the new rule fixes: top right
 const T_BRK = 33; // the task it quietly breaks: far across, bottom left
-const T_NOISE = 19; // the task the noisy judge flips
+const T_NOISE = 19; // the task whose runs differ: the tile that flickers
 const CLUSTER = new Set([5, 6, 7, 13, 14, 15]);
 // the order the verifier's beam reaches each column
 const colOf = (i: number) => i % COLS;
@@ -72,6 +71,17 @@ const N_SLOTS = 10;
 const SLOT_EDIT = 4;
 const SLOT_RULE = 9;
 const SLOT_EDIT2 = 7;
+const SLOT_EDIT3 = 1;
+const SLOT_FLOW = 2;
+// this chapter's shell: the four parts line 3 names (prompts, tools, notes, control flow), each card carrying its kind;
+// control flow sits on the big front card clear of the crab's head, where its two words and its three steps fit
+const KINDS1: CardKind[] = ['prompt', 'note', 'flow', 'prompt', 'tool', 'note', 'tool', 'note', 'tool', 'note'];
+// what each edit in line 4 swaps in: only the kinds already named
+const EDITS: { slot: number; kind: CardKind }[] = [
+  { slot: SLOT_EDIT, kind: 'note' },
+  { slot: SLOT_EDIT2, kind: 'tool' },
+  { slot: SLOT_EDIT3, kind: 'prompt' },
+];
 
 // drifting motes: life in the dark
 const MOTES = Array.from({ length: 26 }, (_, i) => {
@@ -111,30 +121,31 @@ function buildScene() {
   tl.tween(goal, 0, { at: voice.on(0, 'clicks') + 0.2, dur: 0.3, ease: ease.linear });
   tl.tween(cursorO, 0, { at: voice.on(0, 'screen'), dur: 0.5, ease: ease.linear });
 
-  // line 1 — the prompt; the screenshot; DONE
+  // line 1 — the prompt; what an agent following it could do (a sketch); a dashed DONE
   const prompt = tl.channel('prompt', 0);
   const pl = tl.channel('pl', 0); // how many of the three lines have been read
   const flash = tl.channel('flash', 0);
   const finder = tl.channel('finder', 0);
   const chipGlow = tl.channel('chipGlow', 0);
   const done = tl.channel('done', 0);
+  const sketch = tl.channel('sketch', 0);
+  tl.tween(sketch, 1, { at: voice.at(1), dur: 0.4, ease: ease.enter });
   tl.tween(prompt, 1, { at: voice.on(1, 'prompt') - 0.1, dur: 0.6, ease: ease.pop });
   tl.tween(pl, 1, { at: voice.on(1, 'make'), dur: 0.35, ease: ease.enter });
   tl.tween(pl, 2, { at: voice.on(1, 'screenshot'), dur: 0.35, ease: ease.enter });
   tl.tween(pl, 3, { at: voice.on(1, 'stop'), dur: 0.35, ease: ease.enter });
-  tl.tween(flash, 1, { at: voice.on(1, 'takes'), dur: 0.7, ease: ease.linear });
-  tl.tween(finder, 1, { at: voice.on(1, 'takes'), dur: 0.4, ease: ease.enter });
-  tl.tween(chipGlow, 1, { at: voice.on(1, 'sees'), dur: 0.4, ease: ease.enter });
-  tl.tween(finder, 0, { at: voice.on(1, 'says#2') - 0.2, dur: 0.4, ease: ease.linear });
-  tl.tween(done, 1, { at: voice.on(1, 'says#2'), dur: 0.45, ease: ease.enter });
+  // the agent's screenshot: "could take the screenshot"
+  tl.tween(flash, 1, { at: voice.on(1, 'take the screenshot'), dur: 0.7, ease: ease.linear });
+  tl.tween(finder, 1, { at: voice.on(1, 'take the screenshot'), dur: 0.4, ease: ease.enter });
+  tl.tween(chipGlow, 1, { at: voice.on(1, 'see'), dur: 0.4, ease: ease.enter });
+  tl.tween(finder, 0, { at: voice.on(1, 'say done') - 0.2, dur: 0.4, ease: ease.linear });
+  tl.tween(done, 1, { at: voice.on(1, 'say done'), dur: 0.45, ease: ease.enter });
 
   // line 2 — drawn is not saved; reload; the chip vanishes, DONE stays
   const drawn = tl.channel('drawn', 0);
   const notSaved = tl.channel('notSaved', 0);
   const sweep = tl.channel('sweep', 0);
   const doneBeat = tl.channel('doneBeat', 0);
-  const sketch = tl.channel('sketch', 0);
-  tl.tween(sketch, 1, { at: voice.on(2, 'think'), dur: 0.6, ease: ease.enter });
   tl.tween(drawn, 1, { at: voice.on(2, 'drew'), dur: 0.5, ease: ease.enter });
   tl.tween(notSaved, 1, { at: voice.on(2, 'not'), dur: 0.5, ease: ease.enter });
   tl.tween(chipGlow, 0, { at: voice.on(2, 'vanish') - 0.1, dur: 0.3, ease: ease.linear });
@@ -149,7 +160,10 @@ function buildScene() {
   const cardsIn = tl.channel('cardsIn', 0);
   const shellGlow = tl.channel('shellGlow', 0);
   const names = tl.channel('names', 0);
-  const kinds = tl.channel('kinds', [0, 0, 0]);
+  // each kind's glow, and each kind's words: prompts, tools, notes, control flow, lit as the line names them
+  const kinds = tl.channel('kinds', [0, 0, 0, 0]);
+  const kindWords = tl.channel('kindWords', [0, 0, 0, 0]);
+  const flowIn = tl.channel('flowIn', 0);
   const kindLabels = tl.channel('kindLabels', 0);
   const l3 = voice.at(3);
   tl.tween(notSaved, 0, { at: l3 - 0.2, dur: 0.5, ease: ease.linear });
@@ -162,21 +176,27 @@ function buildScene() {
   tl.tween(shellGlow, 1, { at: voice.on(3, 'harness'), dur: 0.5, ease: ease.enter });
   tl.tween(names, 1, { at: voice.on(3, 'harness'), dur: 0.5, ease: ease.enter });
   tl.tween(shellGlow, 0, { at: voice.on(3, 'prompts') - 0.1, dur: 0.6, ease: ease.linear });
-  tl.tween(kindLabels, 1, { at: voice.on(3, 'prompts') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(kinds, [1, 0, 0], { at: voice.on(3, 'prompts'), dur: 0.4, ease: ease.enter });
-  tl.tween(kinds, [0.25, 1, 0], { at: voice.on(3, 'tools'), dur: 0.4, ease: ease.enter });
-  tl.tween(kinds, [0.25, 0.25, 1], { at: voice.on(3, 'notes'), dur: 0.4, ease: ease.enter });
-  tl.tween(kinds, [0, 0, 0], { at: voice.at(4) - 0.2, dur: 0.6, ease: ease.linear });
-  tl.tween(kindLabels, 0, { at: voice.at(4) - 0.2, dur: 0.6, ease: ease.linear });
+  tl.tween(kindLabels, 1, { at: voice.on(3, 'harness') - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(kinds, [1, 0, 0, 0], { at: voice.on(3, 'prompts'), dur: 0.4, ease: ease.enter });
+  tl.tween(kindWords, [1, 0, 0, 0], { at: voice.on(3, 'prompts'), dur: 0.35, ease: ease.enter });
+  tl.tween(kinds, [0.25, 1, 0, 0], { at: voice.on(3, 'tools'), dur: 0.4, ease: ease.enter });
+  tl.tween(kindWords, [1, 1, 0, 0], { at: voice.on(3, 'tools'), dur: 0.35, ease: ease.enter });
+  tl.tween(kinds, [0.25, 0.25, 1, 0], { at: voice.on(3, 'notes'), dur: 0.4, ease: ease.enter });
+  tl.tween(kindWords, [1, 1, 1, 0], { at: voice.on(3, 'notes'), dur: 0.35, ease: ease.enter });
+  // the control flow card clicks into its empty place in the shell as it is named
+  tl.tween(flowIn, 1, { at: voice.on(3, 'control') - 0.1, dur: 0.55, ease: ease.pop });
+  tl.tween(kinds, [0.25, 0.25, 0.25, 1], { at: voice.on(3, 'control'), dur: 0.4, ease: ease.enter });
+  tl.tween(kindWords, [1, 1, 1, 1], { at: voice.on(3, 'control'), dur: 0.35, ease: ease.enter });
+  tl.tween(kinds, [0, 0, 0, 0], { at: voice.end(3) + 0.2, dur: 0.6, ease: ease.linear });
+  // the words stay through the edits, and leave as the crab steps aside for the grid
+  tl.tween(kindLabels, 0, { at: voice.at(5) - 0.6, dur: 0.4, ease: ease.linear });
 
   // line 4 — frozen; one card slides out, a new one slides in
   const frost = tl.channel('frost', 0);
   const frozenL = tl.channel('frozenL', 0);
   const never = tl.channel('never', 0);
-  const editOut = tl.channel('editOut', 0);
-  const editIn = tl.channel('editIn', 0);
-  const edit2Out = tl.channel('edit2Out', 0);
-  const edit2In = tl.channel('edit2In', 0);
+  // edit k: its card slides out over 0.5 s, the new one slides in from +0.45 s
+  const editN = tl.channel('editN', 0);
   const outline = tl.channel('outline', 0);
   const shake = tl.channel('shake', 0);
   // the frost creeps over the crab for the whole first half of the line
@@ -184,13 +204,23 @@ function buildScene() {
   // a faint outline of where the crab stands: it never leaves it while the shell changes
   tl.tween(outline, 1, { at: voice.on(4, 'never'), dur: 0.6, ease: ease.enter });
   tl.tween(outline, 0, { at: voice.at(5) - 0.9, dur: 0.45, ease: ease.linear });
-  tl.tween(edit2Out, 1, { at: voice.on(4, 'so') - 0.1, dur: 0.6, ease: ease.move });
-  tl.tween(edit2In, 1, { at: voice.on(4, 'so') + 0.5, dur: 0.6, ease: ease.pop });
-  tl.tween(shake, 1, { at: voice.on(4, 'edited') - 0.1, dur: voice.on(4, 'so') + 1.2 - voice.on(4, 'edited'), ease: ease.linear });
+  const EDIT_AT = voice.on(4, 'edited') - 0.1;
+  const BEAT = (voice.end(4) - 0.55 - EDIT_AT) / 2;
+  const editCh = EDITS.map((_, k) => {
+    const o = tl.channel(`editOut${k}`, 0);
+    const n = tl.channel(`editIn${k}`, 0);
+    const t = EDIT_AT + k * BEAT;
+    tl.tween(o, 1, { at: t, dur: 0.5, ease: ease.move });
+    tl.tween(n, 1, { at: t + 0.45, dur: 0.5, ease: ease.pop });
+    tl.set(editN, k + 1, t);
+    return [o, n] as const;
+  });
+  tl.tween(shake, 1, { at: EDIT_AT, dur: 2 * BEAT + 1.0, ease: ease.linear });
   tl.tween(frozenL, 1, { at: voice.on(4, 'frozen'), dur: 0.5, ease: ease.enter });
   tl.tween(never, 1, { at: voice.on(4, 'never'), dur: 0.5, ease: ease.enter });
-  tl.tween(editOut, 1, { at: voice.on(4, 'edited') - 0.1, dur: 0.6, ease: ease.move });
-  tl.tween(editIn, 1, { at: voice.on(4, 'edited') + 0.55, dur: 0.6, ease: ease.pop });
+  const editL = tl.channel('editL', 0);
+  tl.tween(editL, 1, { at: EDIT_AT, dur: 0.35, ease: ease.enter });
+  tl.tween(editL, 0, { at: voice.at(5) - 0.6, dur: 0.4, ease: ease.linear });
   tl.tween(shellGlow, 1, { at: voice.on(4, 'gain'), dur: 0.5, ease: ease.enter });
   tl.tween(shellGlow, 0, { at: voice.end(4) + 0.2, dur: 0.8, ease: ease.linear });
   tl.tween(never, 0, { at: voice.at(5) - 0.3, dur: 0.5, ease: ease.linear });
@@ -212,11 +242,14 @@ function buildScene() {
   tl.tween(tasksL, 1, { at: l5 + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(exampleL, 1, { at: l5 + 0.6, dur: 0.5, ease: ease.enter });
   tl.tween(cardToTile, 1, { at: voice.on(5, 'fails') - 0.9, dur: 0.9, ease: ease.move });
-  tl.tween(rule, 1, { at: voice.on(5, 'adds'), dur: 0.6, ease: ease.pop });
-  tl.tween(fixLit, 1, { at: voice.on(5, 'passes'), dur: 0.4, ease: ease.enter });
-  tl.tween(fixGlow, 1, { at: voice.on(5, 'passes'), dur: 0.4, ease: ease.enter });
-  tl.tween(fixGlow, 0, { at: voice.on(5, 'passes') + 0.6, dur: 0.8, ease: ease.linear });
-  tl.tween(shellGlow, 0.8, { at: voice.on(5, 'win') - 0.4, dur: 0.5, ease: ease.enter });
+  // the rule drops into the shell and the shell glows on "adds a rule"; the tile lights, ringed green, on "passes"
+  const fixRing = tl.channel('fixRing', 0);
+  tl.tween(rule, 1, { at: voice.on(5, 'adds') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(shellGlow, 0.9, { at: voice.on(5, 'adds'), dur: 0.4, ease: ease.enter });
+  tl.tween(fixLit, 1, { at: voice.on(5, 'passes') - 0.12, dur: 0.22, ease: ease.enter });
+  tl.tween(fixRing, 1, { at: voice.on(5, 'passes') - 0.12, dur: 0.22, ease: ease.enter });
+  tl.tween(fixGlow, 1, { at: voice.on(5, 'passes') - 0.12, dur: 0.22, ease: ease.enter });
+  tl.tween(fixGlow, 0, { at: voice.on(5, 'passes') + 0.9, dur: 0.8, ease: ease.linear });
   tl.tween(shellGlow, 0, { at: voice.end(5) + 0.3, dur: 0.8, ease: ease.linear });
 
   // line 6 — fixed one; another quietly goes dark
@@ -234,6 +267,7 @@ function buildScene() {
   const brkRing = tl.channel('brkRing', 0);
   tl.tween(fixedL, 0, { at: voice.on(7, 'small') - 0.3, dur: 0.4, ease: ease.linear });
   tl.tween(brokeL, 0, { at: voice.on(7, 'small') - 0.3, dur: 0.4, ease: ease.linear });
+  tl.tween(fixRing, 0, { at: voice.on(7, 'small') - 0.3, dur: 0.4, ease: ease.linear });
   tl.tween(small, 1, { at: voice.on(7, 'small'), dur: 0.6, ease: ease.move });
   tl.tween(small, 0, { at: voice.on(7, 'full'), dur: 0.6, ease: ease.move });
   tl.tween(full, 1, { at: voice.on(7, 'full'), dur: 0.6, ease: ease.enter });
@@ -254,7 +288,7 @@ function buildScene() {
   tl.tween(bigPass, 1, { at: voice.on(8, 'pass'), dur: 0.45, ease: ease.enter });
   tl.tween(bigFail, 1, { at: voice.on(8, 'fail'), dur: 0.45, ease: ease.enter });
 
-  // line 9 — the noisy judge: the same tile flips; a lucky pass drops a coin into the shell
+  // line 9 — noisy runs: the verifier stays steady, the same agent's tile flips; a lucky pass drops a coin into the shell
   const marksOut = tl.channel('marksOut', 0);
   const noisyL = tl.channel('noisyL', 0);
   const focus = tl.channel('focus', 0);
@@ -264,13 +298,19 @@ function buildScene() {
   tl.tween(bigFail, 0, { at: voice.at(9) - 0.2, dur: 0.4, ease: ease.linear });
   tl.tween(marksOut, 1, { at: voice.at(9), dur: 0.6, ease: ease.linear });
   tl.tween(noisyL, 1, { at: voice.on(9, 'noisy'), dur: 0.5, ease: ease.enter });
+  tl.tween(noisyL, 0, { at: voice.end(9) + 0.1, dur: 0.4, ease: ease.linear });
+  // a quick flicker each time the tile changes
+  const flick = tl.channel('flick', 0);
+  tl.tween(flick, 1, { at: voice.on(9, 'pass once'), dur: 0.35, ease: ease.linear });
+  tl.set(flick, 0, voice.on(9, 'fail the next') - 0.01);
+  tl.tween(flick, 1, { at: voice.on(9, 'fail the next'), dur: 0.35, ease: ease.linear });
+  tl.set(flick, 0, voice.on(9, 'lucky') - 0.01);
+  tl.tween(flick, 1, { at: voice.on(9, 'lucky'), dur: 0.35, ease: ease.linear });
   tl.tween(focus, 1, { at: voice.on(9, 'same'), dur: 0.8, ease: ease.move });
-  // flips: 1 = PASS, 2 = FAIL, 3 = PASS, 4 = FAIL, 5 = PASS (the lucky one)
-  tl.set(flips, 1, voice.on(9, 'pass'));
-  tl.set(flips, 2, voice.on(9, 'fail'));
-  tl.set(flips, 3, voice.on(9, 'so') - 0.15);
-  tl.set(flips, 4, voice.on(9, 'lucky') - 0.35);
-  tl.set(flips, 5, voice.on(9, 'lucky'));
+  // flips: 1 = PASS, 2 = FAIL, 3 = PASS (the lucky one)
+  tl.set(flips, 1, voice.on(9, 'pass once'));
+  tl.set(flips, 2, voice.on(9, 'fail the next'));
+  tl.set(flips, 3, voice.on(9, 'lucky'));
   tl.tween(coin, 1, { at: voice.on(9, 'lucky') + 0.1, dur: 1.4, ease: ease.move });
 
   // line 10 — the question
@@ -288,12 +328,12 @@ function buildScene() {
   return {
     tl, life, chipO, card, cardPose, crabIn, goal, cursor, cursorO, chip, click, recLabel,
     prompt, pl, flash, finder, chipGlow, done, drawn, notSaved, sweep, doneBeat, sketch,
-    pose, toShell, cardsIn, shellGlow, names, kinds, kindLabels,
-    frost, frozenL, never, editOut, editIn, edit2Out, edit2In, outline, shake,
-    grid, cardToTile, rule, fixLit, fixGlow, tasksL, exampleL, legend,
+    pose, toShell, cardsIn, shellGlow, names, kinds, kindWords, flowIn, kindLabels,
+    frost, frozenL, never, editCh, editN, editL, outline, shake,
+    grid, cardToTile, rule, fixLit, fixGlow, fixRing, tasksL, exampleL, legend,
     fixedL, brk, brokeL, small, full, fullPulse, brkRing,
     gate, verL, beam, bigPass, bigFail,
-    marksOut, noisyL, focus, flips, coin,
+    marksOut, noisyL, focus, flips, flick, coin,
     clear, question, topGlow, costPulse,
   };
 }
@@ -317,7 +357,6 @@ function Coin({ x, y, s, o }: { x: number; y: number; s: number; o: number }) {
       <circle r={30} fill="#c08a2c" />
       <circle r={27} fill={GOLD} />
       <circle r={20} fill="none" stroke="#c08a2c" strokeWidth={2} />
-      <path d="M -8 6 L 0 -8 L 8 6" stroke="#7a5418" strokeWidth={3.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
 }
@@ -336,36 +375,38 @@ export function Render({ s }: { s: SceneState }) {
   const toShell = s.get(scene.toShell);
   const cardsIn = s.get(scene.cardsIn);
   const kinds = s.get(scene.kinds);
-  const editOut = s.get(scene.editOut);
-  const editIn = s.get(scene.editIn);
-  const edit2Out = s.get(scene.edit2Out);
-  const edit2In = s.get(scene.edit2In);
+  const kindWords = s.get(scene.kindWords);
+  const flowIn = s.get(scene.flowIn);
+  const editP = scene.editCh.map(([o, n]) => [s.get(o), s.get(n)] as const);
   const rule = s.get(scene.rule);
   const topGlow = s.get(scene.topGlow);
   const coin = s.get(scene.coin);
   const cards: CardState[] = [];
   for (let i = 0; i < N_SLOTS; i++) {
-    const kind = BASE_KINDS[i];
-    const kg = kind === 'prompt' ? kinds[0] : kind === 'tool' ? kinds[1] : kinds[2];
+    const kind = KINDS1[i];
+    const ki = kind === 'prompt' ? 0 : kind === 'tool' ? 1 : kind === 'note' ? 2 : 3;
+    const kg = kinds[ki];
     let p = 0;
     if (i === 0) p = toShell >= 0.98 ? 1 : 0;
     else if (i === SLOT_RULE) p = rule;
+    else if (i === SLOT_FLOW) p = flowIn;
     else p = clamp(cardsIn * 9 - (i - 1));
-    const c: CardState = { kind, p, glow: kg };
-    if (i === SLOT_EDIT && editIn > 0.01) {
-      c.kind = 'skill';
-      c.p = editIn;
-      c.fresh = 1;
-      c.glow = bump(clamp(editIn * 0.6));
-    } else if (i === SLOT_EDIT) c.out = editOut;
-    if (i === SLOT_EDIT2 && edit2In > 0.01) {
-      c.kind = 'tool';
-      c.p = edit2In;
-      c.fresh = 1;
-      c.glow = bump(clamp(edit2In * 0.6));
-    } else if (i === SLOT_EDIT2) c.out = edit2Out;
+    // a lit kind turns pale and bright, and its words come up, so "prompts", "tools", "notes", "control flow" read in turn
+    const c: CardState = { kind, p, glow: kg, fresh: kg > 0.6 ? 1 : 0, word: kindWords[ki] };
+    EDITS.forEach((e, k) => {
+      if (i !== e.slot) return;
+      const [eo, ei] = editP[k];
+      if (ei > 0.01) {
+        c.kind = e.kind;
+        c.word = 1;
+        c.p = ei;
+        c.fresh = 1;
+        c.glow = bump(clamp(ei * 0.6));
+      } else c.out = eo;
+    });
     if (i === SLOT_RULE) {
       c.kind = 'note';
+      c.word = 1;
       c.fresh = 1;
       c.glow = bump(clamp(rule * 0.7));
     }
@@ -432,14 +473,15 @@ export function Render({ s }: { s: SceneState }) {
       ring = Math.max(brkRing, costPulse > 0.01 ? 0.7 + 0.3 * bump(costPulse) : 0);
       ringColor = BAD;
     }
-    if (i === T_FIX && s.get(scene.fixedL) > 0.01) {
-      ring = s.get(scene.fixedL);
+    if (i === T_FIX && Math.max(s.get(scene.fixedL), s.get(scene.fixRing)) > 0.01) {
+      ring = Math.max(s.get(scene.fixedL), s.get(scene.fixRing));
       ringColor = GOOD;
     }
     if (isFocus && focus > 0.01) {
       ring = focus * (1 - clear);
       ringColor = INK;
     }
+    const flick = isFocus ? bump(s.get(scene.flick)) : 0;
     const size = isFocus ? TS * (1 + 0.35 * focus) : TS;
     tiles.push(
       <Tile
@@ -451,7 +493,7 @@ export function Render({ s }: { s: SceneState }) {
         lit={lit}
         o={tileO}
         dim={Math.max(dim, fdim)}
-        glow={i === T_FIX ? Math.max(fixGlow, topGlow * 1.4) : 0}
+        glow={i === T_FIX ? Math.max(fixGlow, topGlow * 1.4) : flick}
         ring={ring}
         ringColor={ringColor}
       />,
@@ -480,11 +522,11 @@ export function Render({ s }: { s: SceneState }) {
   const [nx, ny] = tileXY(T_NOISE);
   const [bx, by] = tileXY(T_BRK);
 
-  // the coin: from the focused tile into the top of the shell
-  const shellTop: Pt = [pose.x + slotGeom(3).cx * pose.s, pose.y + slotGeom(3).cy * pose.s];
+  // the coin: from the focused tile onto the rule just added, at the shell's tip
+  const shellTop: Pt = [pose.x + slotGeom(SLOT_RULE).cx * pose.s, pose.y + slotGeom(SLOT_RULE).cy * pose.s];
   const cu = smooth(coin);
   const coinX = lerp(nx, shellTop[0], cu);
-  const coinY = lerp(ny - 60, shellTop[1], cu) - Math.sin(Math.PI * cu) * 120;
+  const coinY = lerp(ny - 60, shellTop[1], cu) - Math.sin(Math.PI * cu) * 16; // low, so it passes under "harness"
 
   // labels near the crab and its shell
   const names = s.get(scene.names);
@@ -531,7 +573,7 @@ export function Render({ s }: { s: SceneState }) {
           )}
           <Label x={gridL + gridW / 2} y={gridT - 34} text={full > 0.5 ? 'full suite' : 'tasks'} size={30} o={tasksL * (1 - clear) * (small > 0.3 ? 0 : 1)} />
           <Label x={tileXY(6)[0]} y={gridT - 34} text="small set" size={28} o={small} />
-          <Example x={gridL + gridW / 2} y={gridT + gridH + 66} o={exampleL * (1 - Math.max(clear, s.get(scene.gate)))} text="an example test suite" />
+          <Example x={gridL + gridW / 2} y={gridT + gridH + 66} o={exampleL * (1 - Math.max(clear, s.get(scene.gate)))} text="an illustration: made-up tasks, not data" />
           {legend > 0.01 && (
             <g opacity={legend}>
               <Tile id={ID} x={gridL + 92} y={gridT + gridH + 30} size={26} lit={1} />
@@ -558,7 +600,8 @@ export function Render({ s }: { s: SceneState }) {
           )}
         </g>
       )}
-      <Label x={GATE_X + 9} y={gridT - 40} text={s.get(scene.noisyL) > 0.5 ? 'noisy verifier' : 'verifier'} size={30} anchor="end" o={s.get(scene.verL) * (1 - clear)} />
+      <Label x={GATE_X + 9} y={gridT - 40} text="verifier" size={30} anchor="end" o={s.get(scene.verL) * (1 - clear)} />
+      <Label x={gridL + gridW / 2} y={gridT - 88} text="noisy runs: same agent, same task" size={28} o={s.get(scene.noisyL) * (1 - clear)} />
       <Stamp x={tFix[0] - 8} y={tFix[1] + 2} kind="PASS" p={s.get(scene.bigPass)} size={26} rot={-8} />
       <Stamp x={bx + 10} y={by - 4} kind="FAIL" p={s.get(scene.bigFail)} size={26} rot={-8} />
       {flips > 0 && clear < 0.99 && (
@@ -598,10 +641,10 @@ export function Render({ s }: { s: SceneState }) {
       )}
       <Label x={CARD0.x} y={CARD0.y - 222} text="patient record" size={28} o={s.get(scene.recLabel)} />
       <Example x={CARD0.x} y={CARD0.y + 214} o={s.get(scene.recLabel) * (1 - s.get(scene.sketch))} text="a made-up record" />
-      <Example x={CARD0.x} y={CARD0.y + 214} o={s.get(scene.recLabel) * s.get(scene.sketch)} text="a sketch of the risk, not a recorded run" />
-      <Stamp x={CARD0.x + 108} y={CARD0.y + 150} kind="DONE" p={done} size={40} rot={-10} />
+      <Label x={CARD0.x} y={CARD0.y + 214} text="a sketch, not a recorded run" size={22} color={INK} weight={600} italic o={s.get(scene.recLabel) * s.get(scene.sketch)} />
+      <Stamp x={CARD0.x + 108} y={CARD0.y + 150} kind="DONE" p={done} size={40} rot={-10} dashed />
       {doneBeat > 0.01 && doneBeat < 0.99 && (
-        <rect x={CARD0.x + 108 - 80} y={CARD0.y + 150 - 38} width={160} height={76} rx={14} fill="none" stroke={GOOD} strokeWidth={3} opacity={bump(doneBeat)} transform={`rotate(-10 ${CARD0.x + 108} ${CARD0.y + 150})`} />
+        <rect x={CARD0.x + 108 - 80} y={CARD0.y + 150 - 38} width={160} height={76} rx={14} fill="none" stroke={GOOD} strokeWidth={3} strokeDasharray="12 9" opacity={bump(doneBeat)} transform={`rotate(-10 ${CARD0.x + 108} ${CARD0.y + 150})`} />
       )}
       <Label x={CARD0.x - 172} y={CARD0.y + CHIP_AT[1] - 18} text="drawn" size={28} color={CHIP} anchor="end" o={s.get(scene.drawn)} />
       <Label x={CARD0.x - 172} y={CARD0.y + CHIP_AT[1] + 22} text="not saved" size={28} color={BAD} anchor="end" o={s.get(scene.notSaved)} />
@@ -609,7 +652,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* the crab and its shell */}
       <g opacity={crabIn}>
         <g transform={`translate(${pose.x} ${pose.y}) scale(${pose.s})`}>
-          <ShellCards id={ID} cards={cards} glow={s.get(scene.shellGlow)} ripple={L * 7} rippleAmp={bump(s.get(scene.shake))} />
+          <ShellCards id={ID} cards={cards} glow={s.get(scene.shellGlow)} ripple={L * 7} rippleAmp={bump(s.get(scene.shake))} words={kindLabels} wordSize={21 / pose.s} wide />
         </g>
         <Crab id={ID} x={pose.x} y={pose.y} s={pose.s} frost={s.get(scene.frost)} life={L * 0.9} />
         <CrabOutline x={pose.x} y={pose.y} s={pose.s} o={s.get(scene.outline) * 0.75} />
@@ -617,7 +660,7 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={pose.x - 250} y={pose.y - 40} text="stays put" size={26} color={ICE} anchor="end" o={s.get(scene.outline)} />
       {/* the coin of "progress" */}
       <Coin x={coinX} y={coinY} s={lerp(1, 0.7, cu)} o={coin > 0.01 ? 1 - clear : 0} />
-      <Label x={coinX + 40 * lerp(1, 0.7, cu)} y={coinY - 34} text="progress" size={26} color={GOLD} anchor="start" halo o={coin > 0.01 ? clamp(coin * 3) * (1 - clear) : 0} />
+      <Label x={shellTop[0] + 44} y={shellTop[1] + 6} text="progress" size={26} color={GOLD} anchor="start" halo o={clamp(cu * 6 - 5) * (1 - clear)} />
 
       {/* the prompt card, readable */}
       {showPrompt && (
@@ -653,21 +696,9 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* names beside the crab and the shell */}
       <Label x={crabLabel[0]} y={crabLabel[1]} text="model" size={30} o={names} />
-      <Label x={crabLabel[0]} y={crabLabel[1] + 34} text={never > 0.01 ? 'frozen: never changes' : 'frozen'} size={26} color={ICE} o={frozenL} />
+      <Label x={crabLabel[0]} y={crabLabel[1] + 34} text={never > 0.01 ? 'frozen = never changes' : 'frozen'} size={26} color={ICE} o={frozenL} />
       <Label x={harnessLabel[0]} y={harnessLabel[1]} text="harness" size={32} color={SHELL} o={names} anchor="start" />
-      {kindLabels > 0.01 &&
-        (['prompts', 'tools', 'notes'] as const).map((t, i) => (
-          <Label
-            key={t}
-            x={pose.x + 260 * pose.s}
-            y={pose.y - 160 * pose.s + i * 44}
-            text={t}
-            size={28}
-            anchor="start"
-            color={kinds[i] > 0.6 ? SHELL_HI : DIM}
-            o={kindLabels * clamp(kinds[i] * 3)}
-          />
-        ))}
+      <Label x={harnessLabel[0]} y={harnessLabel[1] + 44} text={`edit ${Math.max(1, s.get(scene.editN))}`} size={28} color={SHELL_HI} o={s.get(scene.editL)} anchor="start" />
 
       {/* the question */}
       <Label x={640} y={78} text="Better, with the model frozen?" size={40} weight={700} o={question} />

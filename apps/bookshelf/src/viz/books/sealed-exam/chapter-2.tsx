@@ -24,6 +24,7 @@ import {
   geminiTraces,
   lerp,
   smooth,
+  trace,
   typed,
 } from './cast';
 import type { Pt } from './cast';
@@ -50,7 +51,15 @@ const HIDDEN_X = [872, 918, 964, 1010, 1056];
 const HIDDEN_Y = 196;
 
 // where the power-line chart returns on the bench at the end
-const BACK = { tx: 104 - BIG.x0 * 0.46, ty: 150 - BIG.yt * 0.46, k: 0.46 };
+const BACK = { tx: 90 - BIG.x0 * 0.5, ty: 120 - BIG.yt * 0.5, k: 0.5 };
+/** Line 9's chart: the whole path is drawn first with the two lines together after 2.2 hours (flat at their 2.2-hour
+ *  values); on "still tuned" (split 0 to 1) amber climbs its stair and blue sags to its end. */
+function closingPath(kind: 'practice' | 'unseen', split: number): Pt[] {
+  const early = kind === 'practice' ? G.amberEarly.pts : G.blueEarly.pts;
+  const late = kind === 'practice' ? G.amberLate.pts : G.blueLate.pts;
+  const y0 = late[0][1];
+  return [...early, ...late.slice(1).map((p): Pt => [p[0], lerp(y0, p[1], split)])];
+}
 
 // a few runs' saved versions, laid out for the audit: an example, not a count
 const GRID_COLS = 6;
@@ -80,6 +89,8 @@ function buildScene() {
   const wall = ch('wall', 1);
   const box = ch('box', 1);
   const title = ch('title');
+  // chapter one's closing question, small and faint across the top from the first frame
+  const askQ = ch('askQ', 1);
   const deck = ch('deck');
   const rsi = ch('rsi');
   const titleOut = ch('titleOut');
@@ -109,9 +120,17 @@ function buildScene() {
   const stamp = ch('stamp');
   const tokenHome = ch('tokenHome');
   const note = ch('note');
+  const stackOut = ch('stackOut');
+  const unseenTag = ch('unseenTag');
+  const seed = ch('seed');
+  const rule = ch('rule');
+  const tags = ch('tags');
+  const ruleTag = ch('ruleTag');
+  const flagGo = ch('flagGo');
   const notePass = ch('notePass');
   const noteOut = ch('noteOut');
   const cheats = ch('cheats');
+  const cheatRun = ch('cheatRun');
   const cheatFly = ch('cheatFly');
   const zeros = ch('zeros');
   const cheatsOut = ch('cheatsOut');
@@ -133,6 +152,7 @@ function buildScene() {
   // 0 — the wall and the sealed box; the bench line draws in; RSI-Exam, 80 tasks, what RSI means
   tl.tween(shrink, 1, { at: 0.1, dur: 1.4, ease: ease.move });
   tl.tween(title, 1, { at: voice.on(0, 'RSI-Exam'), dur: 0.8, ease: ease.linear });
+  tl.tween(askQ, 0, { at: voice.on(0, 'RSI-Exam'), dur: 0.8, ease: ease.enter });
   tl.tween(deck, 1, { at: voice.on(0, '80') - 0.05, dur: 1.2, ease: ease.move });
   tl.tween(rsi, 1, { at: voice.on(0, 'recursive'), dur: 0.6, ease: ease.enter });
 
@@ -165,19 +185,26 @@ function buildScene() {
   const runs = voice.on(4, 'runs');
   tl.tween(ringOut, 1, { at: voice.at(4), dur: 0.6, ease: ease.enter });
   tl.tween(savedLbl, 0, { at: voice.at(4), dur: 0.5, ease: ease.enter });
-  tl.tween(lid, 1, { at: runs - 0.1, dur: 0.6, ease: ease.move });
-  tl.tween(cases, 1, { at: runs + 0.2, dur: 0.7, ease: ease.move });
+  // the lid opens on "once"; the hidden stack slides out on "hidden cases", and its label becomes "hidden = unseen
+  // (chapter 1)" on "the unseen ones"; the method runs over it; "seed" is glossed under it on "random seeds"
+  tl.tween(lid, 1, { at: voice.on(4, 'once') - 0.1, dur: 0.6, ease: ease.move });
   tl.tween(top, 2, { at: voice.on(4, 'once'), dur: 0.45, ease: ease.move });
-  tl.tween(run, 1, { at: voice.on(4, 'once') - 0.1, dur: 1.9, ease: ease.move });
-  tl.tween(hidLbl, 1, { at: voice.on(4, 'hidden'), dur: 0.5, ease: ease.enter });
+  const hid = voice.on(4, 'hidden');
+  tl.tween(cases, 1, { at: hid - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(hidLbl, 1, { at: hid, dur: 0.5, ease: ease.enter });
+  tl.tween(run, 1, { at: hid + 0.5, dur: 1.9, ease: ease.move });
+  tl.tween(unseenTag, 1, { at: voice.on(4, 'unseen') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(top, 3, { at: voice.on(4, 'new'), dur: 0.45, ease: ease.move });
+  tl.tween(seed, 1, { at: voice.on(4, 'random'), dur: 0.5, ease: ease.enter });
   tl.tween(same, 1, { at: voice.on(4, 'overlap') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(same, 0, { at: voice.end(4) - 0.3, dur: 0.4, ease: ease.enter });
-  tl.tween(cases, 0, { at: voice.end(4) - 0.2, dur: 0.6, ease: ease.move });
-  tl.tween(hidLbl, 0, { at: voice.end(4) - 0.2, dur: 0.4, ease: ease.enter });
-  tl.tween(token, 1, { at: voice.end(4) + 0.1, dur: 0.5, ease: ease.pop });
-  tl.tween(lid, 0, { at: voice.end(4) + 0.3, dur: 0.5, ease: ease.move });
-  tl.tween(farOut, 1, { at: voice.end(4) - 0.2, dur: 0.5, ease: ease.enter });
+  const e4 = voice.end(4);
+  tl.tween(same, 0, { at: e4, dur: 0.4, ease: ease.enter });
+  tl.tween(seed, 0, { at: e4 + 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(cases, 0, { at: e4 + 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(hidLbl, 0, { at: e4 + 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(token, 1, { at: e4 + 0.35, dur: 0.5, ease: ease.pop });
+  tl.tween(lid, 0, { at: e4 + 0.55, dur: 0.5, ease: ease.move });
+  tl.tween(farOut, 1, { at: e4 + 0.05, dur: 0.5, ease: ease.enter });
 
   // 5 — the score never goes back
   const nev = voice.on(5, 'never');
@@ -191,42 +218,67 @@ function buildScene() {
   // 6 — it can't carry answers in
   tl.tween(stamp, 0, { at: voice.at(6) - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(top, 5, { at: voice.at(6), dur: 0.45, ease: ease.move });
+  // the saved stack has done its job; the method card comes with a plain note, "answers brought in", which the slot
+  // strips off on "answers"; it lies on the ground until the line is over, and the title goes with it
+  tl.tween(stackOut, 1, { at: voice.at(6) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(note, 1, { at: voice.at(6), dur: 0.6, ease: ease.enter });
   tl.tween(notePass, 1, { at: voice.on(6, 'answers') - 0.5, dur: 1.8, ease: ease.move });
-  tl.tween(noteOut, 1, { at: voice.end(6) - 0.4, dur: 0.6, ease: ease.enter });
+  tl.tween(noteOut, 1, { at: voice.end(6) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(top, 5.5, { at: voice.end(6) + 0.1, dur: 0.5, ease: ease.enter });
 
-  // 7 — cheats hit the wall, each takes a 0 as it hits; on "zero" the zeros pulse and the rule is written under them
+  // 7 — the cheat cards and the title arrive on "cheating submissions"; they run up to the wall on "reading the hidden
+  //     answers"; the rule card comes up on "kept only if every cheat"; on "scored zero" each one hits the wall and
+  //     drops to a lit 0. Card and zeros stay through the quiet after the line.
   tl.tween(benchOut, 1, { at: voice.at(7), dur: 0.5, ease: ease.enter });
-  tl.tween(cheats, 1, { at: voice.on(7, 'reviewers'), dur: 0.7, ease: ease.enter });
-  tl.tween(cheatFly, 1, { at: voice.on(7, 'cheated') - 0.1, dur: 2.4, ease: ease.linear });
+  const cs = voice.on(7, 'cheating submissions');
+  tl.tween(cheats, 1, { at: cs - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(top, 6, { at: cs - 0.05, dur: 0.45, ease: ease.move });
+  tl.tween(cheatRun, 1, { at: voice.on(7, 'reading') - 0.1, dur: 1.6, ease: ease.linear });
+  tl.tween(rule, 1, { at: voice.on(7, 'kept only if every cheat') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(cheatFly, 1, { at: voice.on(7, 'scored zero') - 0.2, dur: 1.1, ease: ease.linear });
   tl.tween(zeros, 1, { at: voice.on(7, 'zero') - 0.05, dur: 0.6, ease: ease.pop });
-  tl.tween(top, 6, { at: voice.on(7, 'zero') - 0.05, dur: 0.45, ease: ease.move });
 
   // 8 — the audit reads the runs; one broke a rule; it scored zero
-  tl.tween(cheatsOut, 1, { at: voice.on(7, 'zero') + 2.0, dur: 0.5, ease: ease.enter });
+  tl.tween(cheatsOut, 1, { at: voice.at(8) - 0.45, dur: 0.5, ease: ease.enter });
+  // all 1,520 runs were read (18 cards shown); the lens settles on one on "read"; on "robot task" it turns red and is
+  // tagged with its task; the rule comes up on "rule against hard-coded solutions", what it did on "hand-written code
+  // picked by task name"; it drops to a lit 0 on "scored zero"
   tl.tween(top, 6.5, { at: voice.at(8), dur: 0.4, ease: ease.enter });
-  tl.tween(grid, 1, { at: voice.on(8, 'audit') - 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(lens, 1, { at: voice.on(8, 'audit') + 0.3, dur: 2.2, ease: ease.move });
-  tl.tween(flag, 1, { at: voice.on(8, 'broke') - 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(top, 7, { at: voice.on(8, 'broke') + 0.3, dur: 0.45, ease: ease.move });
-  tl.tween(flagLbl, 1, { at: voice.on(8, 'written'), dur: 0.5, ease: ease.enter });
-  tl.tween(zero, 1, { at: voice.on(8, 'zero') - 0.1, dur: 0.6, ease: ease.pop });
+  const rr = voice.on(8, 'runs');
+  tl.tween(grid, 1, { at: rr, dur: 0.6, ease: ease.enter });
+  tl.tween(top, 7, { at: rr, dur: 0.45, ease: ease.move });
+  tl.tween(lens, 1, { at: rr + 0.2, dur: voice.on(8, 'read') - rr - 0.2, ease: ease.move });
+  const robot = voice.on(8, 'robot task');
+  tl.tween(flag, 1, { at: robot - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(tags, 1, { at: robot, dur: 0.5, ease: ease.enter });
+  tl.tween(top, 8, { at: voice.on(8, 'broke'), dur: 0.45, ease: ease.move });
+  tl.tween(ruleTag, 1, { at: voice.on(8, 'rule against hard-coded solutions'), dur: 0.5, ease: ease.enter });
+  tl.tween(flagLbl, 1, { at: voice.on(8, 'hand-written code picked by task name'), dur: 0.5, ease: ease.enter });
+  tl.tween(zero, 1, { at: voice.on(8, 'scored zero') - 0.05, dur: 0.6, ease: ease.pop });
 
   // 9 — only the flagged run stays in the audit; the power-line agent returns and takes a grey "not flagged" stamp;
   // then its lines return and split as it still tunes to what it sees
+  // 9 — "flagged: 1 run, on a robot task" over the red 0 card; on "wasn't on the power lines" the card and its labels
+  // slide off left, and only then does the title change and the grey stamp land. The curves draw from "power-line
+  // failure" and are whole before "still tuned"; on those words amber climbs and blue sags; then the chart holds.
   tl.tween(others, 1, { at: voice.at(9) - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(back, 1, { at: voice.at(9), dur: 0.6, ease: ease.enter });
-  tl.tween(notFlagged, 1, { at: voice.on(9, 'that') - 0.05, dur: 0.5, ease: ease.pop });
-  tl.tween(top, 8, { at: voice.on(9, 'that'), dur: 0.45, ease: ease.move });
-  tl.tween(auditOut, 1, { at: voice.on(9, 'power-line') - 0.2, dur: 0.7, ease: ease.enter });
-  tl.tween(lines, 1, { at: voice.on(9, 'power-line'), dur: voice.on(9, 'agent') - voice.on(9, 'power-line'), ease: ease.linear });
+  tl.tween(top, 9, { at: voice.at(9), dur: 0.45, ease: ease.move });
+  const wasnt = voice.on(9, "wasn't");
+  tl.tween(flagGo, 1, { at: wasnt, dur: 0.7, ease: ease.move });
+  tl.tween(auditOut, 1, { at: wasnt + 0.7, dur: 0.05, ease: ease.linear });
+  tl.tween(top, 10, { at: wasnt + 0.65, dur: 0.45, ease: ease.move });
+  tl.tween(notFlagged, 1, { at: wasnt + 0.7, dur: 0.5, ease: ease.pop });
+  const pl = voice.on(9, 'power-line');
+  tl.tween(lines, 1, { at: pl, dur: 1.3, ease: ease.draw });
   tl.tween(split, 1, { at: voice.on(9, 'still') - 0.05, dur: 1.1, ease: ease.move });
 
   return {
     tl, D, life, shrink, wall, box, title, deck, rsi, titleOut, top, method, agent, stopped, ring, sweep,
     ringOut, practice, pracLbl, ticks, saved, savedLbl, pass, slotGlow, verifier, lid, cases, hidLbl, same, run, farOut,
-    token, tokenFly, stamp, tokenHome, note, notePass, noteOut, cheats, cheatFly, zeros, cheatsOut, benchOut, grid, lens,
-    flag, flagLbl, zero, auditOut, back, lines, others, notFlagged, split,
+    token, tokenFly, stamp, tokenHome, note, notePass, noteOut, cheats, cheatRun, cheatFly, zeros, cheatsOut, benchOut, grid, lens,
+    flag, flagLbl, zero, auditOut, back, lines, others, notFlagged, split, stackOut, unseenTag, seed, rule, tags, ruleTag,
+    flagGo, askQ,
   };
 }
 const scene = buildScene();
@@ -239,7 +291,9 @@ const TOP_LABELS = [
   'score never returned',
   'no precomputed answers',
   'cheats score 0',
+  'all 1,520 runs read: 19 agents × 80 tasks',
   '1 rule-breaker',
+  'flagged: 1 run, on a robot task',
   'not flagged by the audit',
 ];
 
@@ -252,15 +306,17 @@ function along(pts: Pt[], u: number): Pt {
   return [lerp(pts[i][0], pts[i + 1][0], k), lerp(pts[i][1], pts[i + 1][1], k)];
 }
 
-/** The folded answer note a card tries to carry. */
+const NOTE = '#a9b8d6';
+/** The folded answer note a card tries to carry: plain slate, nothing on it that reads as a verdict. */
 function Note({ x, y, rot, opacity }: { x: number; y: number; rot: number; opacity: number }) {
   if (opacity <= 0.01) return null;
   return (
     <g transform={`translate(${x},${y}) rotate(${rot})`} opacity={opacity}>
-      <path d="M-20,-15 L14,-15 L20,-9 L20,15 L-20,15 Z" fill="#2a1a22" stroke={ROSE} strokeWidth={2.5} strokeLinejoin="round" />
-      <path d="M14,-15 L14,-9 L20,-9" fill="none" stroke={ROSE} strokeWidth={2} />
-      <path d="M-12,-3 l4,4 l7,-8" fill="none" stroke={ROSE} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M-12,8 l4,4 l7,-8" fill="none" stroke={ROSE} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M-20,-15 L14,-15 L20,-9 L20,15 L-20,15 Z" fill="#1a2030" stroke={NOTE} strokeWidth={2.5} strokeLinejoin="round" />
+      <path d="M14,-15 L14,-9 L20,-9" fill="none" stroke={NOTE} strokeWidth={2} />
+      <line x1={-13} x2={10} y1={-4} y2={-4} stroke={NOTE} strokeWidth={2.6} strokeLinecap="round" />
+      <line x1={-13} x2={4} y1={4} y2={4} stroke={NOTE} strokeWidth={2.6} strokeLinecap="round" />
+      <line x1={-13} x2={8} y1={11} y2={11} stroke={NOTE} strokeWidth={2.6} strokeLinecap="round" />
     </g>
   );
 }
@@ -322,7 +378,7 @@ export function Render({ s }: { s: SceneState }) {
     const x = lerp(METHOD.x, STACK.x, smooth(arriving));
     const y = lerp(METHOD.y, STACK.base - i * 9, smooth(arriving)) - Math.sin(Math.PI * arriving) * 50;
     if (isTop && pass > 0.001) continue;
-    stackEls.push(<Card key={`st${i}`} x={x} y={y} w={70} h={90} color={INK} opacity={benchOp} marks={4} />);
+    stackEls.push(<Card key={`st${i}`} x={x} y={y} w={70} h={90} color={INK} opacity={benchOp * (1 - g(S.stackOut))} marks={4} />);
   }
 
   // ── the audit: 18 cards, all there from the first frame of the grid ──
@@ -340,9 +396,10 @@ export function Render({ s }: { s: SceneState }) {
       const [gx, gy] = gridPos(i);
       auditEls.push(<Card key={`au${i}`} x={gx} y={gy + (1 - gridU) * 16} w={46} h={60} color={INK} opacity={othersOp * (1 - 0.45 * flag)} marks={3} />);
     }
-    const [fx, fy] = gridPos(FLAGGED);
+    const [fx0, fy] = gridPos(FLAGGED);
+    const fx = fx0 - 560 * g(S.flagGo);
     auditEls.push(
-      <g key="flagged">
+      <g key="flagged" opacity={1 - g(S.flagGo)}>
         <Card x={fx} y={fy + (1 - gridU) * 16} w={46} h={60} s={1 + 0.25 * flag} color={flag > 0.5 ? ROSE : INK} fill={flag > 0.5 ? '#2a1620' : '#151c2e'} glow={flag} opacity={auditOp} marks={3} />
         <Zero x={fx} y={fy} u={zero * (1 - auditOut)} size={56} />
       </g>,
@@ -405,7 +462,7 @@ export function Render({ s }: { s: SceneState }) {
   const notePass = g(S.notePass);
   const noteOut = g(S.noteOut);
   const n2Path: Pt[] = [
-    [WALL.x - 150, WALL.slotY],
+    [WALL.x - 122, WALL.slotY],
     [WALL.x - 60, WALL.slotY],
     [WALL.x + 70, WALL.slotY],
     [FAR.x, FAR.y],
@@ -414,41 +471,50 @@ export function Render({ s }: { s: SceneState }) {
   const c2Near = Math.abs(c2[0] - WALL.x) < 80 ? 1 - Math.abs(c2[0] - WALL.x) / 80 : 0;
   const stripAt = 0.36;
   const fall = clamp((notePass - stripAt) / 0.5);
-  const noteX = notePass < stripAt ? c2[0] + 24 : lerp(WALL.x - 66, WALL.x - 120, fall);
+  const noteX = notePass < stripAt ? c2[0] + 24 : lerp(WALL.x - 66, WALL.x - 100, fall);
   const noteY = notePass < stripAt ? c2[1] - 44 : lerp(WALL.slotY - 44, GROUND - 16, fall * fall);
 
   // ── cheats ──
   const cheats = g(S.cheats);
+  const cheatRun = g(S.cheatRun);
   const cheatFly = g(S.cheatFly);
   const zeros = g(S.zeros);
   const cheatsOut = g(S.cheatsOut);
   const cheatEls: ReactNode[] = [];
   if (cheats > 0.01 && cheatsOut < 0.999) {
     CHEATS.forEach((c, i) => {
-      const u = clamp(cheatFly * 1.6 - i * 0.3);
-      const go = clamp(u / 0.4);
-      const bk = clamp((u - 0.4) / 0.6);
+      // run up to just short of the wall, wait there, then hit it on "scored zero" and drop
+      const near: Pt = [c.hit[0] - 70, c.hit[1]];
+      const ap = smooth(clamp(cheatRun * 1.5 - i * 0.25));
+      const wait = Math.sin(lifeT * 3.1 + i * 1.7) * 3 * ap;
+      const u = clamp(cheatFly * 1.4 - i * 0.2);
+      const go = clamp(u / 0.3);
+      const bk = clamp((u - 0.3) / 0.7);
       let x: number;
       let y: number;
       let rot = 0;
-      if (u < 0.4) {
-        x = lerp(c.from[0], c.hit[0], go * go);
-        y = lerp(c.from[1], c.hit[1], go * go);
+      if (u <= 0) {
+        x = lerp(c.from[0], near[0], ap);
+        y = lerp(c.from[1], near[1], ap) + wait;
+      } else if (u < 0.3) {
+        x = lerp(near[0], c.hit[0], go * go);
+        y = near[1] + wait * (1 - go);
         rot = go * 8;
       } else {
         x = lerp(c.hit[0], c.rest, bk);
         y = lerp(c.hit[1], GROUND - 26, bk * bk) - Math.sin(Math.PI * bk) * 30;
         rot = 8 + bk * 82;
       }
-      const flash = u > 0.36 && u < 0.6 ? 1 - Math.abs(u - 0.42) / 0.18 : 0;
-      // its 0 lands as it hits, rides the card down, and settles just above it; it pulses on "zero"
-      const hitU = clamp((u - 0.38) / 0.08);
-      const zx = u < 0.4 ? c.hit[0] : x;
-      const zy = u < 0.4 ? c.hit[1] : y - 66 * bk;
+      const flash = u > 0.26 && u < 0.5 ? 1 - Math.abs(u - 0.32) / 0.18 : 0;
+      // its 0 lights as it hits, rides the card down, and settles just above it; it pulses on "zero"
+      const hitU = clamp((u - 0.28) / 0.08);
+      const zx = u < 0.3 ? c.hit[0] : x;
+      const zy = u < 0.3 ? c.hit[1] : y - 66 * bk;
       cheatEls.push(
         <g key={`ch${i}`} opacity={cheats * (1 - cheatsOut)}>
           {flash > 0 && <Glow x={c.hit[0] + 24} y={c.hit[1]} r={70} color={ROSE} opacity={flash} />}
           <Card x={x} y={y} w={56} h={72} rot={rot} color={ROSE} fill="#26141c" marks={3} />
+          {hitU > 0.01 && <Glow x={zx} y={zy} r={54} color={ROSE} opacity={0.45 * hitU} />}
           <Zero x={zx} y={zy} u={hitU} size={46 + 10 * zeros * (1 - cheatsOut)} />
         </g>,
       );
@@ -460,6 +526,8 @@ export function Render({ s }: { s: SceneState }) {
   const linesU = g(S.lines);
   const split = g(S.split);
   const notFlagged = g(S.notFlagged);
+  const aEndY = lerp(G.a22[1], G.aEnd[1], split);
+  const bEndY = lerp(G.b22[1], G.bEnd[1], split);
 
   const breath = 0.5 + 0.5 * Math.sin(lifeT * 1.4);
   const methodBob = Math.sin(lifeT * 1.8) * 3;
@@ -504,6 +572,11 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* ground */}
       <line x1={80} x2={1200} y1={GROUND} y2={GROUND} stroke={INK} strokeWidth={2} opacity={0.35 * benchLine} />
+
+      {/* chapter one's question, faint across the top until RSI-Exam types in */}
+      <Label x={640} y={58} size={26} anchor="middle" color={DIM} opacity={0.75 * g(S.askQ)}>
+        how do you know it really did?
+      </Label>
 
       {/* RSI-Exam: the title, its 80 blank tasks, and what RSI stands for */}
       {titleOp > 0.01 && (
@@ -571,15 +644,21 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the audit */}
       {auditEls}
-      <Label x={127} y={198} size={28} color={INK} opacity={othersOp}>
-        runs
+      <Label x={503} y={212} size={21} anchor="end" color={DIM} opacity={othersOp}>
+        18 shown
       </Label>
-      <Label x={200} y={198} size={22} color={DIM} opacity={othersOp}>
-        an example
-      </Label>
-      <Label x={127} y={158} size={25} color={ROSE} opacity={g(S.flagLbl) * (1 - auditOut)}>
-        hand-written, by task name
-      </Label>
+      {/* the flagged run's tags: they slide off with it in line 9 */}
+      <g transform={`translate(${-560 * g(S.flagGo)},0)`} opacity={(1 - g(S.flagGo)) * (1 - auditOut)}>
+        <Label x={64} y={112} size={22} color={INK} opacity={g(S.tags)}>
+          robot task: mobile manipulation
+        </Label>
+        <Label x={64} y={141} size={22} color={INK} opacity={g(S.ruleTag)}>
+          rule: no hard-coded positions or solutions
+        </Label>
+        <Label x={64} y={172} size={25} color={ROSE} opacity={g(S.flagLbl)}>
+          hand-written, 4 of 7 subtasks
+        </Label>
+      </g>
       {lensU > 0.01 && (
         <g opacity={clamp(lensU * 4) * (1 - auditOut) * (1 - g(S.others))}>
           <circle cx={lensAt[0]} cy={lensAt[1]} r={52} fill={`url(#${ID}-lens)`} stroke={INK} strokeWidth={5} />
@@ -605,26 +684,33 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* cheats */}
       {cheatEls}
-      <Label x={330} y={GROUND + 34} size={22} anchor="middle" color={DIM} opacity={g(S.zeros) * (1 - g(S.cheatsOut))}>
-        a task is kept only if every cheat scores 0
-      </Label>
+      {g(S.rule) * (1 - g(S.cheatsOut)) > 0.01 && (
+        <g opacity={g(S.rule) * (1 - g(S.cheatsOut))}>
+          <rect x={330 - 262} y={GROUND + 12} width={524} height={44} rx={10} fill="#141a28" stroke={INK} strokeOpacity={0.5} strokeWidth={1.5} />
+          <Label x={330} y={GROUND + 43} size={24} anchor="middle" color={INK}>
+            a task is kept only if every cheat scores 0
+          </Label>
+        </g>
+      )}
 
       {/* the power-line lines, inside the rules */}
       {linesU > 0.01 && (
         <g transform={`translate(${BACK.tx},${BACK.ty}) scale(${BACK.k})`} opacity={backU}>
-          <ScoreLine tr={G.blueEarly} u={linesU} kind="unseen" width={5} />
-          <ScoreLine tr={G.amberEarly} u={linesU} kind="practice" width={5} />
-          <ScoreLine tr={G.blueLate} u={split} kind="unseen" width={5} />
-          <ScoreLine tr={G.amberLate} u={split} kind="practice" width={5} />
-          {split > 0.98 && <Dot x={G.aEnd[0]} y={G.aEnd[1]} r={12} kind="practice" halo={0.6 + 0.4 * breath} />}
-          {split > 0.98 && <Dot x={G.bEnd[0]} y={G.bEnd[1]} r={12} kind="unseen" halo={0.6 + 0.4 * breath} />}
+          <ScoreLine tr={trace(closingPath('unseen', split))} u={linesU} kind="unseen" width={5} />
+          <ScoreLine tr={trace(closingPath('practice', split))} u={linesU} kind="practice" width={5} />
+          {linesU > 0.98 && <Dot x={G.aEnd[0]} y={aEndY} r={12} kind="practice" halo={0.6 + 0.4 * breath} />}
+          {linesU > 0.98 && <Dot x={G.bEnd[0]} y={bEndY} r={12} kind="unseen" halo={0.6 + 0.4 * breath} />}
         </g>
       )}
-      <Label x={BACK.tx + G.aEnd[0] * BACK.k + 22} y={BACK.ty + G.aEnd[1] * BACK.k + 9} size={24} color={AMBER} opacity={clamp(split * 3 - 2)}>
+      <Label x={BACK.tx + G.aEnd[0] * BACK.k + 22} y={BACK.ty + lerp(G.a22[1] - 8, aEndY, split) * BACK.k + 9} size={24} color={AMBER} opacity={clamp(linesU * 4 - 3)}>
         practice
       </Label>
-      <Label x={BACK.tx + G.bEnd[0] * BACK.k + 22} y={BACK.ty + G.bEnd[1] * BACK.k + 9} size={24} color={BLUE} opacity={clamp(split * 3 - 2)}>
+      <Label x={BACK.tx + G.bEnd[0] * BACK.k + 22} y={BACK.ty + lerp(G.b22[1] + 36, bEndY, split) * BACK.k + 9} size={24} color={BLUE} opacity={clamp(linesU * 4 - 3)}>
         unseen
+      </Label>
+
+      <Label x={92} y={96} size={21} color={DIM} anchor="start" opacity={clamp(linesU * 4 - 3) * backU}>
+        line shapes: an example
       </Label>
 
       {/* the wall */}
@@ -636,9 +722,30 @@ export function Render({ s }: { s: SceneState }) {
         verifier
       </Label>
       {caseEls}
-      <Label x={HIDDEN_X[2]} y={HIDDEN_Y - 52} size={26} anchor="middle" color={BLUE} opacity={g(S.hidLbl)}>
+      <Label x={HIDDEN_X[2]} y={HIDDEN_Y - 52} size={26} anchor="middle" color={BLUE} opacity={g(S.hidLbl) * (1 - g(S.unseenTag))}>
         hidden cases
       </Label>
+      {g(S.hidLbl) * g(S.unseenTag) > 0.01 && (
+        <g opacity={g(S.hidLbl) * g(S.unseenTag)}>
+          {/* the same mark as chapter one's unseen line: a dashed pale-blue stroke and a hollow dot */}
+          <line x1={HIDDEN_X[0] - 104} x2={HIDDEN_X[0] - 66} y1={HIDDEN_Y - 61} y2={HIDDEN_Y - 61} stroke={BLUE} strokeWidth={4} strokeDasharray="9 6" strokeLinecap="round" />
+          <circle cx={HIDDEN_X[0] - 58} cy={HIDDEN_Y - 61} r={7} fill="#0b1020" stroke={BLUE} strokeWidth={3} />
+          <Label x={HIDDEN_X[0] - 40} y={HIDDEN_Y - 52} size={26} color={BLUE}>
+            hidden = unseen (chapter 1)
+          </Label>
+        </g>
+      )}
+      {g(S.seed) > 0.01 && (
+        <g opacity={g(S.seed)}>
+          <rect x={HIDDEN_X[2] - 150} y={HIDDEN_Y + 58} width={300} height={70} rx={10} fill="#0e1422" stroke={BLUE} strokeOpacity={0.45} strokeWidth={1.5} />
+          <Label x={HIDDEN_X[2]} y={HIDDEN_Y + 87} size={22} anchor="middle" color={INK}>
+            seed = the number that
+          </Label>
+          <Label x={HIDDEN_X[2]} y={HIDDEN_Y + 116} size={22} anchor="middle" color={INK}>
+            picks one random case
+          </Label>
+        </g>
+      )}
 
       {/* the crossing card */}
       {cardOp > 0.01 && (
@@ -666,7 +773,10 @@ export function Render({ s }: { s: SceneState }) {
           <g transform={`translate(${c2[0]},${c2[1]}) scale(1,${1 - 0.78 * smooth(c2Near)})`}>
             <Card x={0} y={0} w={70} h={90} color={AMBER} fill="#2a2214" glow={0.6} marks={5} />
           </g>
-          <Note x={noteX} y={noteY} rot={notePass < stripAt ? 12 : 12 + fall * 160} opacity={1 - clamp((fall - 0.7) * 3.3)} />
+          <Note x={noteX} y={noteY} rot={notePass < stripAt ? 12 : 12 + fall * 160} opacity={1} />
+          <Label x={Math.min(noteX + 30, WALL.x - WALL.w / 2 - 14)} y={noteY - 30} size={22} anchor="end" color={INK}>
+            answers brought in
+          </Label>
         </g>
       )}
 

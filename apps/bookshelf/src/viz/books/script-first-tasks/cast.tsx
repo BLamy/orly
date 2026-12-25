@@ -242,9 +242,14 @@ export function GearDefs({ id }: { id: string }) {
         <stop offset="0.5" stopColor="#4a3520" />
         <stop offset="1" stopColor="#33251a" />
       </linearGradient>
+      {/* the top of a strip too tall for the stage: transparent at the top, the strip's colour at the bottom */}
       <linearGradient id={`${id}-tapefade`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#000" stopOpacity={0} />
-        <stop offset="1" stopColor="#000" stopOpacity={0} />
+        <stop offset="0" stopColor="#43301d" stopOpacity={0} />
+        <stop offset="1" stopColor="#43301d" stopOpacity={1} />
+      </linearGradient>
+      <linearGradient id={`${id}-tapeedge`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={AMBER} stopOpacity={0} />
+        <stop offset="1" stopColor={AMBER} stopOpacity={0.7} />
       </linearGradient>
     </defs>
   );
@@ -289,9 +294,15 @@ const TAPE_ROWS = (() => {
   });
 })();
 
+/** the highest a strip may reach on the stage */
+export const TAPE_CEIL = 24;
+/** the local y that sits at stage y = TAPE_CEIL under a camera {x, y, k} */
+export const tapeCeil = (cam: { y: number; k: number }) => cam.y + (TAPE_CEIL - 360) / cam.k;
+
 /**
  * A strip of code lines that rises from (x, base): `rows` lines, `pitch` px apart, newest at the bottom.
- * Only rows on screen (above `clipTop`) are drawn.
+ * It never reaches above `clipTop` (a local y; pass `tapeCeil(cam)` under a camera): a strip taller than that fades
+ * out under a small "…" instead of leaving the stage.
  */
 export function Tape({
   id,
@@ -302,8 +313,9 @@ export function Tape({
   width = 112,
   opacity = 1,
   lit = 1,
-  clipTop = -40,
+  clipTop = TAPE_CEIL,
   mark,
+  scale = 1,
 }: {
   id: string;
   x: number;
@@ -316,36 +328,78 @@ export function Tape({
   clipTop?: number;
   /** red ticks on rows from this index on, with 0..1 progress */
   mark?: { from: number; p: number };
+  /** local units per stage px (1 / camera zoom), so the "…" and the fade keep their size on the stage */
+  scale?: number;
 }) {
   if (opacity <= 0.001 || rows <= 0.01) return null;
   const len = rows * pitch + 10;
   const top = base - len;
   const full = Math.floor(rows);
+  // a strip taller than the room above it: the "…" sits at the ceiling, the strip fades in below it
+  const dotsH = Math.min(26, Math.max(20, (width * 0.32) / scale)) * scale;
+  const fade = Math.min(64 * scale, (base - clipTop) * 0.35);
+  const clipped = top < clipTop + dotsH * 0.2;
+  const bodyTop = clipped ? clipTop + dotsH : top;
+  const fadeEnd = bodyTop + fade;
+  const rowA = (y: number) => (clipped ? clamp((y - bodyTop) / fade) : 1);
   const items: ReactNode[] = [];
-  const first = Math.max(0, Math.floor((clipTop - top - 5) / pitch));
+  const first = Math.max(0, Math.floor((bodyTop - top - 5) / pitch));
   let d = '';
   let red = '';
+  const faded: { y: number; d: string }[] = [];
   const thick = pitch > 7;
   for (let k = first; k < Math.min(full, TAPE_ROWS.length * 4); k++) {
     const y = top + 5 + (k + 0.5) * pitch;
     if (y > base) break;
+    if (y < bodyTop) continue;
     const row = TAPE_ROWS[k % TAPE_ROWS.length];
     const x0 = x + 12 + row.indent * 12;
     const w = width - 24 - row.indent * 12;
     const x1 = x0 + w * row.a;
-    d += `M${f1(x0)},${f1(y)}H${f1(x1)}`;
-    if (row.gap) d += `M${f1(x1 + w * row.gap)},${f1(y)}h${f1(w * row.b)}`;
-    if (mark && k >= mark.from) {
+    let seg = `M${f1(x0)},${f1(y)}H${f1(x1)}`;
+    if (row.gap) seg += `M${f1(x1 + w * row.gap)},${f1(y)}h${f1(w * row.b)}`;
+    if (clipped && y < fadeEnd) faded.push({ y, d: seg });
+    else d += seg;
+    if (mark && k >= mark.from && y >= fadeEnd - fade * 0.5) {
       const u = clamp(mark.p * 1.6 - ((k - mark.from) / Math.max(1, full - mark.from)) * 0.6);
       if (u > 0) red += `M${f1(x - 4 - 16 * u)},${f1(y)}h${f1(16 * u)}`;
     }
   }
-  items.push(<path key="rows" d={d} stroke={AMBER} strokeOpacity={0.35 + 0.55 * lit} strokeWidth={thick ? 3.4 : Math.max(1, pitch * 0.45)} strokeLinecap="round" fill="none" />);
+  const sw = thick ? 3.4 : Math.max(1, pitch * 0.45);
+  const so = 0.35 + 0.55 * lit;
+  items.push(<path key="rows" d={d} stroke={AMBER} strokeOpacity={so} strokeWidth={sw} strokeLinecap="round" fill="none" />);
+  // faded rows, grouped into a few bands so a long strip stays light
+  if (faded.length) {
+    const bands = new Map<number, string>();
+    for (const r of faded) {
+      const b = Math.round(rowA(r.y) * 5);
+      if (b > 0) bands.set(b, (bands.get(b) ?? '') + r.d);
+    }
+    bands.forEach((bd, b) => items.push(<path key={`f${b}`} d={bd} stroke={AMBER} strokeOpacity={so * (b / 5)} strokeWidth={sw} strokeLinecap="round" fill="none" />));
+  }
   if (red) items.push(<path key="red" d={red} stroke={RED} strokeWidth={Math.min(4, pitch * 0.4)} strokeLinecap="round" fill="none" />);
+  const edge = 0.3 + 0.5 * lit;
   return (
     <g opacity={opacity}>
-      <rect x={x} y={Math.max(top, clipTop)} width={width} height={base - Math.max(top, clipTop)} rx={4} fill={`url(#${id}-tape)`} stroke={AMBER} strokeOpacity={0.3 + 0.5 * lit} strokeWidth={1.5} />
-      {items}
+      {clipped ? (
+        <>
+          {/* the body below the fade, then the fade itself in slices; no top edge, so it reads as running on */}
+          <rect x={x} y={fadeEnd} width={width} height={Math.max(0, base - fadeEnd)} rx={4} fill={`url(#${id}-tape)`} stroke={AMBER} strokeOpacity={edge} strokeWidth={1.5} />
+          <rect x={x} y={bodyTop} width={width} height={fade + 1} fill={`url(#${id}-tapefade)`} />
+          <rect x={x - 0.75} y={bodyTop} width={1.5} height={fade + 1} fill={`url(#${id}-tapeedge)`} opacity={edge / 0.8} />
+          <rect x={x + width - 0.75} y={bodyTop} width={1.5} height={fade + 1} fill={`url(#${id}-tapeedge)`} opacity={edge / 0.8} />
+          {items}
+          {/* "…": the strip runs on */}
+          {[-1, 0, 1].map((j) => (
+            <circle key={j} cx={f1(x + width / 2 + j * dotsH * 0.34)} cy={f1(clipTop + dotsH * 0.45)} r={f1(dotsH * 0.1)} fill={AMBER} fillOpacity={0.6 + 0.4 * lit} />
+          ))}
+        </>
+      ) : (
+        <>
+          <rect x={x} y={top} width={width} height={base - top} rx={4} fill={`url(#${id}-tape)`} stroke={AMBER} strokeOpacity={edge} strokeWidth={1.5} />
+          {items}
+        </>
+      )}
     </g>
   );
 }
@@ -405,6 +459,7 @@ export function NameTag({
   num,
   numA = 0,
   size = 30,
+  badgeR = 24,
 }: {
   x: number;
   y: number;
@@ -416,16 +471,19 @@ export function NameTag({
   num?: string;
   numA?: number;
   size?: number;
+  /** the step badge's radius; its digit is a third larger */
+  badgeR?: number;
 }) {
   if (opacity <= 0.01) return null;
-  const shift = 46 * clamp(numA * 1.5);
+  // the step badge is 48px across and its digit 32px by default, never smaller than 85% of that while it pops in
+  const shift = badgeR * 2.5 * clamp(numA * 1.5);
   const dir = side === 'left' ? -1 : 1;
   return (
     <g opacity={opacity}>
       {num && numA > 0.01 && (
-        <g transform={`translate(${f1(x + dir * 17)},${f1(y)}) scale(${(0.6 + 0.4 * clamp(numA)).toFixed(3)})`} opacity={clamp(numA)}>
-          <circle r={18} fill={color} />
-          <text y={1} fontSize={24} fontWeight={800} textAnchor="middle" dominantBaseline="middle" fill={DARK} fontFamily={FONT}>
+        <g transform={`translate(${f1(x + dir * badgeR)},${f1(y)}) scale(${(0.85 + 0.15 * clamp(numA)).toFixed(3)})`} opacity={clamp(numA)}>
+          <circle r={badgeR} fill={color} />
+          <text y={1.5} fontSize={(badgeR * 4) / 3} fontWeight={800} textAnchor="middle" dominantBaseline="middle" fill={DARK} fontFamily={FONT}>
             {num}
           </text>
         </g>

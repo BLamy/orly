@@ -16,16 +16,17 @@ import {
   ErrorColumn,
   FILE,
   FileBook,
+  FONT,
   GAP,
   GLASS,
   Gauge,
   Haze,
   INK,
   Label,
+  Loupe,
   Mark,
   PASS,
   Padlock,
-  RecordLine,
   Seal,
   Stamp,
   clamp,
@@ -87,6 +88,16 @@ const PAPER_IN: Pt[] = [
 const RUN_LANE: Pt = [970, 444];
 const RUN_AT_LINE: Pt = [RULE_X, 444];
 
+// the reference: one line of amber handwriting, "16 to 24", with its padlock, parked left of the gauge's foot for the
+// whole chapter. In line 8 it slides off to the far left edge, smaller, well clear of the 0 to 100 scale, so it can't be
+// read as a number of points. (x, y) is the padlock.
+const PARK: Pt = [112, 412];
+const PARK8: Pt = [62, 226];
+const PARK8_S = 0.84;
+const REF_TEXT_DX = 26;
+const SCORE_X = RIGHT + 30; // where the score scale's words start, right of the glass
+const STAMP_SCORE_X = 1050; // the stamp steps right in line 8 so the score words have room
+
 // line 7: the proof checker and its proof steps
 const LIST = { x: 1084, top: 300, w: 216, pitch: 38, n: 5, bad: 2 };
 const listY = (i: number) => LIST.top + 26 + i * LIST.pitch;
@@ -97,9 +108,20 @@ function buildScene() {
   const D = voice.duration;
   const cam = tl.channel<CameraState>('cam', { x: 640, y: 300, k: 1 }, cameraInterp);
   const life = tl.channel('life', 0);
-  const amber = tl.channel('amber', 0);
+  const write = tl.channel('write', 0);
+  const write2 = tl.channel('write2', 0);
   const lock = tl.channel('lock', 0);
   const refName = tl.channel('refName', 0);
+  const refDim = tl.channel('refDim', 0);
+  const park = tl.channel('park', 0);
+  const codeNote = tl.channel('codeNote', 0);
+  const notePat = tl.channel('notePat', 0);
+  const noteLow = tl.channel('noteLow', 0);
+  const fromCh1 = tl.channel('fromCh1', 0);
+  const loupe = tl.channel('loupe', 0);
+  const loupeSweep = tl.channel('loupeSweep', 0);
+  const expert = tl.channel('expert', 0);
+  const kinds = tl.channel('kinds', 0);
   const stampIn = tl.channel('stampIn', 0);
   const stampX = tl.channel('stampX', ST_HOME);
   const press = tl.channel('press', 0);
@@ -146,7 +168,6 @@ function buildScene() {
   const scale = tl.channel('scale', 0);
   const n0 = tl.channel('n0', 0);
   const n20 = tl.channel('n20', 0);
-  const refName2 = tl.channel('refName2', 0);
   const n100 = tl.channel('n100', 0);
   const swing = tl.channel('swing', 0);
   const crack = tl.channel('crack', 0);
@@ -154,9 +175,10 @@ function buildScene() {
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(cam, { x: 640, y: 296, k: 1.03 }, { at: 0, dur: D, ease: ease.linear });
 
-  // 0 — write down an established result and freeze it: the reference
-  tl.tween(amber, 1, { at: voice.on(0, 'established'), dur: 1.0, ease: ease.draw });
-  tl.tween(lock, 1, { at: voice.on(0, 'freeze') - 0.1, dur: 0.45, ease: ease.pop });
+  // 0 — write down an established result and freeze it: one written line, locked, called the reference
+  tl.tween(write, 1, { at: voice.on(0, 'write down'), dur: 1.3, ease: ease.draw });
+  tl.tween(write2, 1, { at: voice.on(0, 'write down') + 1.2, dur: 0.9, ease: ease.draw });
+  tl.tween(lock, 1, { at: voice.on(0, 'frozen') - 0.1, dur: 0.45, ease: ease.pop });
   tl.tween(refName, 1, { at: voice.on(0, 'reference'), dur: 0.6, ease: ease.enter });
 
   // 1 — the verifier scores the evidence handed in; agents use it to test and refine their work
@@ -177,7 +199,6 @@ function buildScene() {
   tl.tween(agent, 0, { at: voice.end(1) + 0.2, dur: 0.6, ease: ease.move });
 
   // 2 — the method is up to the agent; within the rules; a run that breaks them is excluded
-  tl.tween(refName, 0, { at: voice.at(2), dur: 0.6, ease: ease.move });
   tl.tween(stampX, ST_AWAY, { at: voice.at(2), dur: 1.0, ease: ease.move });
   tl.tween(cloud, 1, { at: voice.on(2, 'read papers') - 0.1, dur: 0.9, ease: ease.enter });
   tl.tween(thin, 1, { at: voice.on(2, 'many routes'), dur: 1.0, ease: ease.move });
@@ -187,8 +208,8 @@ function buildScene() {
   tl.tween(runIn, 1, { at: voice.on(2, 'runs that break') - 0.05, dur: 1.0, ease: ease.move });
   tl.tween(audit, 1, { at: voice.on(2, 'break') + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(strike, 1, { at: voice.on(2, 'excluded') - 0.05, dur: 0.35, ease: ease.draw });
-  // the struck card and its word hold at least 1.5 s, until just before line 3, and only then drop away
-  const tDrop = Math.max(voice.on(2, 'excluded') + 1.5, voice.at(3) - 0.1);
+  // the struck card and its word hold through the whole quiet after the line, and drop away only when line 3 starts
+  const tDrop = voice.at(3);
   tl.tween(runDrop, 1, { at: tDrop, dur: 0.9, ease: ease.enter });
   tl.tween(rule, 0, { at: tDrop, dur: 0.6, ease: ease.move });
   tl.tween(ruleName, 0, { at: tDrop, dur: 0.6, ease: ease.move });
@@ -203,24 +224,32 @@ function buildScene() {
   tl.tween(coverCalc, 1, { at: voice.on(3, 'exact calculation') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(certBand, 1, { at: voice.on(3, 'certificate') - 0.05, dur: 0.45, ease: ease.pop });
 
-  // 4 — for our code: a pattern of errors, and a proof
+  // 4 — for our code: a pattern of errors, and a proof. "our code" is the one from chapter 1, and a tag says so.
+  tl.tween(fromCh1, 1, { at: voice.on(4, 'our code') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(fromCh1, 0, { at: voice.end(4) + 0.15, dur: 0.5, ease: ease.move });
   tl.tween(split, 1, { at: voice.on(4, 'two things') - 0.05, dur: 1.0, ease: ease.move });
   tl.tween(stampX, 790, { at: voice.on(4, 'two things'), dur: 1.0, ease: ease.move });
   tl.tween(patName, 1, { at: voice.on(4, 'pattern'), dur: 0.5, ease: ease.enter });
   tl.tween(proofName, 1, { at: voice.on(4, 'proof'), dur: 0.5, ease: ease.enter });
 
-  // 5 — the verifier tries the pattern; the proof goes to a formally verified checker
-  tl.tween(stampX, STRIP_C[0], { at: voice.at(5) - 0.3, dur: 0.8, ease: ease.move });
-  tl.tween(press, 88, { at: voice.on(5, 'try') - 0.05, dur: 0.3, ease: ease.move });
-  tl.tween(stripSeal, 1, { at: voice.on(5, 'try') + 0.22, dur: 0.45, ease: ease.enter });
-  tl.tween(press, 0, { at: voice.on(5, 'try') + 0.4, dur: 0.5, ease: ease.move });
+  // 5 — experts check the pattern (the loupe, as everywhere in the book); the proof goes to a formally verified checker
+  tl.tween(loupe, 1, { at: voice.on(5, 'Experts') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(loupeSweep, 1, { at: voice.on(5, 'check the pattern') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(expert, 1, { at: voice.on(5, 'check the pattern'), dur: 0.5, ease: ease.enter });
+  tl.tween(stripSeal, 1, { at: voice.on(5, 'pattern') + 0.1, dur: 0.45, ease: ease.enter });
+  tl.tween(loupe, 0, { at: voice.at(6) - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(expert, 0, { at: voice.at(6) - 0.1, dur: 0.6, ease: ease.move });
   tl.tween(stampX, ST_HOME - 40, { at: voice.on(5, 'proof') - 0.3, dur: 1.0, ease: ease.move });
   tl.tween(checker, 1, { at: voice.on(5, 'formally') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(proven, 1, { at: voice.on(5, 'proven correct') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(intoChk, 1, { at: voice.on(5, 'formally') + 0.1, dur: 0.8, ease: ease.move });
   tl.tween(ticks, STEPS, { at: voice.on(5, 'program whose'), dur: 2.2, ease: ease.linear });
 
-  // 6 — four runs handed in both, and both passed; exactly twenty-four, the top of the old range
+  // 6 — four runs handed in both, and both passed; exactly twenty-four, the top of the old range. The ticks say what
+  // kind of bound each is; on "exactly" the proved floor climbs to the tried ceiling.
+  tl.tween(kinds, 1, { at: 0.5, dur: 0.6, ease: ease.enter });
+  tl.tween(kinds, 0, { at: voice.at(1), dur: 0.5, ease: ease.move });
+  tl.tween(kinds, 1, { at: voice.on(6, 'handed'), dur: 0.6, ease: ease.enter });
   tl.tween(stampX, ST_HOME, { at: voice.on(6, 'Four'), dur: 0.8, ease: ease.move });
   tl.tween(merge, 1, { at: voice.on(6, 'Four') + 0.1, dur: 0.9, ease: ease.move });
   tl.tween(checker, 0, { at: voice.on(6, 'Four') + 0.3, dur: 0.7, ease: ease.move });
@@ -232,7 +261,9 @@ function buildScene() {
   tl.tween(errs24, 1, { at: voice.on(6, 'exactly'), dur: 0.5, ease: ease.enter });
   tl.tween(top24, 1, { at: voice.on(6, 'twenty-four'), dur: 0.6, ease: ease.pop });
 
-  // 7 — other checkers: a proof checker reads a proof step by step and rejects one
+  // 7 — other checkers: a proof checker reads a proof step by step and rejects one. The bound labels have done their
+  // work; only the 24 stays on the gauge.
+  tl.tween(kinds, 0, { at: voice.at(7), dur: 0.6, ease: ease.move });
   tl.tween(fileOut, 1, { at: voice.on(7, 'other checkers') - 0.3, dur: 0.6, ease: ease.move });
   tl.tween(runs, 0, { at: voice.on(7, 'other checkers') - 0.3, dur: 0.5, ease: ease.move });
   tl.tween(list, 1, { at: voice.on(7, 'other checkers') - 0.1, dur: 0.7, ease: ease.move });
@@ -240,22 +271,29 @@ function buildScene() {
   tl.tween(readK, LIST.bad, { at: voice.on(7, 'reads') - 0.1, dur: 1.2, ease: ease.linear });
   tl.tween(reject, 1, { at: voice.on(7, 'rejects') - 0.05, dur: 0.4, ease: ease.enter });
 
-  // 8 — scores are tied to the reference: start at 0, twenty for matching it, up to one hundred
+  // 8 — on most problems: the gauge becomes a plain score scale with nothing docked on it, and the locked 16 to 24
+  // slides off to the far left edge, small, so it can't be read as points. 20 = the reference on most problems,
+  // 100 = the target set in advance. Then one label by the card: this code is paid by milestones.
   tl.tween(list, 2, { at: voice.at(8) - 0.2, dur: 0.6, ease: ease.move });
   tl.tween(plate, 0, { at: voice.at(8) - 0.2, dur: 0.5, ease: ease.move });
   tl.tween(top24, 2, { at: voice.at(8), dur: 0.6, ease: ease.move });
-  tl.tween(scale, 1, { at: voice.on(8, 'reference') - 0.3, dur: 1.2, ease: ease.move });
-  tl.tween(refName2, 1, { at: voice.on(8, 'reference'), dur: 0.6, ease: ease.enter });
-  tl.tween(n0, 1, { at: voice.on(8, 'On most') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(n20, 1, { at: voice.on(8, 'twenty'), dur: 0.5, ease: ease.enter });
-  tl.tween(n100, 1, { at: voice.on(8, 'target') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(cam, { x: 625, y: 280, k: 1.12 }, { at: voice.at(9), dur: 2.0, ease: ease.move });
+  tl.tween(stampX, STAMP_SCORE_X, { at: voice.at(8), dur: 1.0, ease: ease.move });
+  tl.tween(park, 1, { at: voice.at(8), dur: 1.1, ease: ease.move });
+  tl.tween(scale, 1, { at: voice.at(8) + 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(n0, 1, { at: voice.at(8) + 0.8, dur: 0.5, ease: ease.enter });
+  tl.tween(n20, 1, { at: voice.on(8, 'matching the reference') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(n100, 1, { at: voice.on(8, 'a target set in advance') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(codeNote, 1, { at: voice.on(8, 'This code') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(notePat, 1, { at: voice.on(8, 'an explicit pattern') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(noteLow, 1, { at: voice.on(8, 'a proved lower bound') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(codeNote, 0, { at: voice.at(9), dur: 0.6, ease: ease.move });
+  tl.tween(cam, { x: 650, y: 284, k: 1.07 }, { at: voice.at(9), dur: 2.0, ease: ease.move });
 
   // 9 — a checker is only as good as its rules: a gap
   tl.tween(swing, 1, { at: voice.on(9, 'checker'), dur: 1.2, ease: ease.move });
   tl.tween(crack, 1, { at: voice.on(9, 'gap') - 0.1, dur: 0.9, ease: ease.draw });
 
-  return { tl, cam, life, amber, lock, refName, stampIn, stampX, press, verName, sheet, markRed, markGreen, agent, cloud, thin, rule, ruleName, papersIn, runIn, audit, strike, runDrop, claim, pop, gather, file, coverProof, coverCalc, certBand, split, patName, proofName, stripSeal, checker, proven, intoChk, ticks, runs, merge, fileSeal, climb, errs24, top24, fileOut, list, plate, readK, reject, scale, n0, n20, refName2, n100, swing, crack };
+  return { tl, cam, life, write, write2, lock, refName, refDim, park, codeNote, notePat, noteLow, fromCh1, loupe, loupeSweep, expert, kinds, stampIn, stampX, press, verName, sheet, markRed, markGreen, agent, cloud, thin, rule, ruleName, papersIn, runIn, audit, strike, runDrop, claim, pop, gather, file, coverProof, coverCalc, certBand, split, patName, proofName, stripSeal, checker, proven, intoChk, ticks, runs, merge, fileSeal, climb, errs24, top24, fileOut, list, plate, readK, reject, scale, n0, n20, n100, swing, crack };
 }
 const scene = buildScene();
 
@@ -284,25 +322,25 @@ function Scrap({ x, y, tilt, opacity, word, kind = 'paper', strike = 0 }: { x: n
   );
 }
 
-/** Exactly 24 lit beads in two equal rows of twelve: the pattern of errors. */
+/** Exactly 24 lit beads in three rows of eight, large enough to count: the pattern of errors. */
 function Strip({ x, y, s, opacity, life, glow }: { x: number; y: number; s: number; opacity: number; life: number; glow: number }) {
   if (opacity <= 0.001) return null;
   const out: ReactNode[] = [];
-  for (let r = 0; r < 2; r++)
-    for (let c = 0; c < 12; c++) {
-      const bx = (c - 5.5) * 16;
-      const by = (r - 0.5) * 18;
-      const tw = 0.8 + 0.2 * Math.sin(life * 3 + c * 0.7 + r * 2);
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 8; c++) {
+      const bx = (c - 3.5) * 25;
+      const by = (r - 1) * 25;
+      const tw = 0.85 + 0.15 * Math.sin(life * 3 + c * 0.7 + r * 2);
       out.push(
         <g key={`${r}-${c}`}>
-          <circle cx={bx} cy={by} r={9 + glow * 2} fill={ERR} opacity={(0.16 + glow * 0.14) * tw} />
-          <circle cx={bx} cy={by} r={5.5} fill={ERR} opacity={0.95 * tw} />
+          <circle cx={bx} cy={by} r={10.5 + glow * 1.5} fill={ERR} opacity={(0.14 + glow * 0.12) * tw} />
+          <circle cx={bx} cy={by} r={7.5} fill={ERR} opacity={0.95 * tw} />
         </g>,
       );
     }
   return (
     <g transform={`translate(${x},${y}) scale(${s})`} opacity={opacity}>
-      <rect x={-108} y={-30} width={216} height={60} rx={12} fill="#141b26" stroke={GLASS} strokeOpacity={0.35 + glow * 0.3} />
+      <rect x={-114} y={-48} width={228} height={96} rx={12} fill="#141b26" stroke={GLASS} strokeOpacity={0.35 + glow * 0.3} />
       {out}
     </g>
   );
@@ -374,16 +412,50 @@ function CoverWords({ x, y, s, proof, calc, band, opacity }: { x: number; y: num
   const bs = band < 1 ? 0.6 + 0.4 * band + Math.sin(band * Math.PI) * 0.2 : 1;
   return (
     <g transform={`translate(${x + 9 * s},${y}) scale(${s})`} opacity={opacity}>
-      <Label x={0} y={-58} text="proof" size={22} weight={700} color="#0d2a22" opacity={proof} />
-      <Label x={0} y={-34} text="or" size={18} weight={700} color="#0d2a22" opacity={calc} />
-      <Label x={0} y={-10} text="exact" size={18} weight={700} color="#0d2a22" opacity={calc} />
-      <Label x={0} y={12} text="calculation" size={18} weight={700} color="#0d2a22" opacity={calc} />
+      <Label x={0} y={-60} text="proof" size={20} weight={700} color="#0d2a22" opacity={proof} />
+      <Label x={0} y={-36} text="or" size={20} weight={700} color="#0d2a22" opacity={calc} />
+      <Label x={0} y={-12} text="exact" size={20} weight={700} color="#0d2a22" opacity={calc} />
+      <Label x={0} y={12} text="calculation" size={20} weight={700} color="#0d2a22" opacity={calc} />
       {band > 0.001 && (
         <g transform={`translate(0,56) rotate(-6) scale(${bs})`} opacity={clamp(band * 2)}>
-          <rect x={-66} y={-16} width={132} height={32} rx={5} fill="#0d2a22" stroke="#d8fff0" strokeWidth={2} />
-          <Label x={0} y={1} text="certificate" size={18} weight={800} color="#d8fff0" />
+          <rect x={-70} y={-17} width={140} height={34} rx={5} fill="#0d2a22" stroke="#d8fff0" strokeWidth={2} />
+          <Label x={0} y={1} text="certificate" size={20} weight={800} color="#d8fff0" />
         </g>
       )}
+    </g>
+  );
+}
+
+/** The reference: "16 to 24" in amber handwriting, written on from the left, a padlock at its head, its name "the
+ *  reference" above it and "for this code" below. (x, y) is the padlock; `dim` fades the whole of it to a quiet 40%. */
+function WrittenRef({ x, y, write, write2, lock, name, sub = 1, dim }: { x: number; y: number; write: number; write2: number; lock: number; name: number; sub?: number; dim: number }) {
+  if (write <= 0.001) return null;
+  const tx = x + REF_TEXT_DX;
+  const clipW = 190 * clamp(write);
+  const clipW2 = 200 * clamp(write2);
+  return (
+    <g opacity={1 - 0.6 * dim}>
+      <defs>
+        <clipPath id={`${ID}-write`}>
+          <rect x={tx - 4} y={y - 40} width={clipW} height={70} />
+        </clipPath>
+        <clipPath id={`${ID}-write2`}>
+          <rect x={tx - 4} y={y + 22} width={clipW2} height={40} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${ID}-write)`}>
+        <text x={tx} y={y + 2} fill={AMBER} fontFamily={FONT} fontStyle="italic" fontSize={44} fontWeight={600} dominantBaseline="middle">
+          16 to 24
+        </text>
+        <path d={`M${tx},${y + 26} q60,-6 120,-1 t52,-2`} fill="none" stroke={AMBER} strokeWidth={2.5} strokeLinecap="round" opacity={0.7} />
+      </g>
+      {write2 > 0.001 && sub > 0.001 && (
+        <g clipPath={`url(#${ID}-write2)`} opacity={sub}>
+          <Label x={tx} y={y + 44} text="for this code" size={24} color={AMBER} anchor="start" weight={500} />
+        </g>
+      )}
+      <Label x={tx} y={y - 46} text="the reference" size={30} color={AMBER} anchor="start" weight={700} opacity={name} />
+      {lock > 0.001 && <Padlock x={x} y={y} closed={lock} opacity={clamp(lock * 3)} s={1.15} />}
     </g>
   );
 }
@@ -398,9 +470,20 @@ const sheetPos = (u: number): number => {
 export function Render({ s }: { s: SceneState }) {
   const S = scene;
   const life = s.get(S.life);
-  const amber = s.get(S.amber);
+  const write = s.get(S.write);
+  const write2 = s.get(S.write2);
   const lock = s.get(S.lock);
   const refName = s.get(S.refName);
+  const refDim = s.get(S.refDim);
+  const park = s.get(S.park);
+  const codeNote = s.get(S.codeNote);
+  const notePat = s.get(S.notePat);
+  const noteLow = s.get(S.noteLow);
+  const fromCh1 = s.get(S.fromCh1);
+  const loupe = s.get(S.loupe);
+  const loupeSweep = s.get(S.loupeSweep);
+  const expert = s.get(S.expert);
+  const kinds = s.get(S.kinds);
   const stampIn = s.get(S.stampIn);
   const stampX = s.get(S.stampX);
   const press = s.get(S.press);
@@ -447,7 +530,6 @@ export function Render({ s }: { s: SceneState }) {
   const scale = s.get(S.scale);
   const n0 = s.get(S.n0);
   const n20 = s.get(S.n20);
-  const refName2 = s.get(S.refName2);
   const n100 = s.get(S.n100);
   const swing = s.get(S.swing);
   const crack = s.get(S.crack);
@@ -456,14 +538,15 @@ export function Render({ s }: { s: SceneState }) {
   const distFace = 1 - smooth(span(scale, 0, 0.5));
   const scoreFace = smooth(span(scale, 0.4, 1));
   const cl = smooth(climb);
+  const pk = smooth(park);
   const low = lerp(Y16, Y24, cl);
   const known = lerp(16, 24, cl);
   const hazeOp = 1 - smooth(span(climb, 0.7, 1));
   const big24 = top24 <= 1 ? top24 : 1;
-  const ruledOut = smooth(span(climb, 0.25, 0.7));
-  // the amber reference: two lines bounding the old range, sliding into the single line at 20 points
-  const aTop = lerp(Y24, SY20, smooth(scale));
-  const aBot = lerp(Y16, SY20, smooth(scale));
+  const ruledOut = smooth(span(climb, 0.3, 0.6));
+  // the low tick's label: proved: at least 16, which becomes proved: at least 24 as it arrives
+  const lowText = climb > 0.9 ? 'proved: at least 24' : 'proved: at least 16';
+  const lowSwap = climb > 0.8 && climb < 1 ? Math.abs((climb - 0.9) / 0.1) : 1;
 
   // the stamp
   const stampDrop = lerp(-320, 0, smooth(stampIn));
@@ -551,41 +634,44 @@ export function Render({ s }: { s: SceneState }) {
         <Label x={G.x} y={G.top - 40} text="distance" size={34} color={GLASS} weight={600} />
         <Mark g={G} y={low} size={88} opacity={1 - smooth(span(climb, 0.85, 1))} />
         <Label x={LEFT - 20} y={low + 2} text="16" size={88} weight={600} color={INK} anchor="end" opacity={1 - smooth(span(climb, 0, 0.3))} />
-        {ruledOut > 0.001 && (
-          <g opacity={ruledOut}>
-            <line x1={LEFT - 8} x2={LEFT - 8} y1={Y24 + 8} y2={Y16 - 4} stroke={ERR} strokeWidth={3} strokeLinecap="round" />
-            <Label x={LEFT - 34} y={Y16 - 30} text="16 to 23 ruled out" size={26} weight={600} color={ERR} anchor="end" />
+        {ruledOut * kinds > 0.001 && (
+          <g opacity={ruledOut * kinds}>
+            <line x1={LEFT - 8} x2={LEFT - 8} y1={Math.min(Y16 - 4, low + 8)} y2={Y16 - 4} stroke={ERR} strokeWidth={3} strokeLinecap="round" />
+            <Label x={LEFT - 30} y={Y16 - 20} text="proof:" size={26} weight={700} color={ERR} anchor="end" />
+            <Label x={LEFT - 30} y={Y16 + 10} text="16 to 23 ruled out" size={26} weight={600} color={ERR} anchor="end" />
           </g>
         )}
         <Mark g={G} y={Y24} label="24" size={lerp(88, 124, big24)} />
+        {/* what kind of bound each tick is */}
+        <Label x={RIGHT + 24} y={Y24 - 24} text="tried: at most 24" size={26} color={INK} anchor="start" weight={600} opacity={kinds} />
+        <Label x={RIGHT + 24} y={low + 26} text={lowText} size={26} color={PASS} anchor="start" weight={600} opacity={kinds * lowSwap} />
       </g>
-      {/* the amber reference */}
-      {amber > 0.001 && (
-        <g>
-          <RecordLine g={G} y={aTop} grow={amber} />
-          {scale < 0.999 && <RecordLine g={G} y={aBot} grow={amber} />}
-          {lock > 0.001 && scale < 0.999 && (
-            <g opacity={1 - scale}>
-              <line x1={RIGHT + 22} x2={RIGHT + 22} y1={aTop} y2={aBot} stroke={AMBER} strokeWidth={3} opacity={clamp(lock * 2)} />
-              <Padlock x={RIGHT + 44} y={(aTop + aBot) / 2} closed={lock} opacity={clamp(lock * 3)} s={1.3} />
-            </g>
-          )}
-          {lock > 0.001 && scale >= 0.999 && <Padlock x={RIGHT + 44} y={aTop} closed={1} />}
-          <Label x={RIGHT + 70} y={SY20} text="reference" size={32} color={AMBER} anchor="start" opacity={refName2} weight={600} />
-          <Label x={RIGHT + 76} y={(aTop + aBot) / 2} text="reference" size={32} color={AMBER} anchor="start" opacity={refName} weight={600} />
-        </g>
-      )}
-      {/* score face */}
+      {/* score face: a plain scale, 20 = matches the reference, 100 = the target set in advance, nothing docked on it */}
       {scoreFace > 0.001 && (
         <g opacity={scoreFace}>
           <Label x={G.x} y={G.top - 40} text="points" size={34} color={GLASS} weight={600} />
-          <Mark g={G} y={SY0} label="0" size={44} weight={600} color={INK} opacity={n0} />
-          <Label x={RIGHT + 30} y={SY0} text="start" size={28} color={GLASS} anchor="start" opacity={n0} weight={500} />
-          <Label x={LEFT - 34} y={SY20 + 2} text="20" size={88} weight={700} color={AMBER} anchor="end" opacity={n20} />
-          <Mark g={G} y={SY100} label="100" size={88} opacity={n100} grow={n100} />
-          <Label x={RIGHT + 30} y={SY100} text="target set in advance" size={26} color={GLASS} anchor="start" opacity={n100} weight={500} />
+          <Mark g={G} y={SY0} label="0" side="right" size={44} weight={600} color={INK} opacity={n0} />
+          <Mark g={G} y={SY20} side="right" color={INK} opacity={n20} grow={n20} />
+          <Label x={SCORE_X} y={SY20 + 2} text="most problems: the reference = 20" size={28} color={INK} anchor="start" weight={600} opacity={n20} />
+          <Mark g={G} y={SY100} side="right" color={INK} opacity={n100} grow={n100} />
+          <Label x={SCORE_X} y={SY100 + 2} text="target set in advance = 100" size={28} color={INK} anchor="start" weight={600} opacity={n100} />
         </g>
       )}
+
+      {/* the reference, locked, for the whole chapter; in line 8 it slides off to the far left edge, smaller */}
+      <g transform={`translate(${lerp(PARK[0], PARK8[0], pk)},${lerp(PARK[1], PARK8[1], pk)}) scale(${lerp(1, PARK8_S, pk)}) translate(${-PARK[0]},${-PARK[1]})`}>
+        <WrittenRef x={PARK[0]} y={PARK[1]} write={write} write2={write2} lock={lock} name={refName * (1 - clamp(park * 2))} sub={1 - codeNote} dim={refDim} />
+      </g>
+      {/* how this code is paid, by the card, from "an explicit pattern" to the end of line 8 */}
+      {codeNote > 0.001 && (
+        <g opacity={codeNote}>
+          <Label x={PARK8[0] + 4} y={PARK8[1] + 70} text="this code:" size={24} color={AMBER} anchor="start" weight={700} />
+          <Label x={PARK8[0] + 4} y={PARK8[1] + 100} text="a pattern +" size={24} color={INK} anchor="start" weight={500} opacity={notePat} />
+          <Label x={PARK8[0] + 4} y={PARK8[1] + 130} text="a proved lower bound" size={24} color={INK} anchor="start" weight={500} opacity={noteLow} />
+        </g>
+      )}
+      {/* "our code" is the one from chapter 1 */}
+      <Label x={LEFT - 30} y={Y16 + 66} text="the code from chapter 1" size={24} color={GLASS} anchor="end" weight={500} opacity={fromCh1} />
 
       {/* the agent that tests its own work, and the test sheet */}
       <Agent x={AG[0]} y={AG[1]} s={0.95} opacity={agent} work={life * 1.5} />
@@ -633,12 +719,15 @@ export function Render({ s }: { s: SceneState }) {
         <>
           <Strip x={stripPos[0]} y={stripPos[1]} s={0.5 + 0.5 * pieces} opacity={stripOp} life={life} glow={errs24 * (1 - fileGone)} />
           <Scroll x={scrollPos[0]} y={scrollPos[1]} s={scrollS} opacity={scrollOp} ticked={ticks} scan={ticks > 0.001 && ticks < STEPS ? ticks : 0} />
-          <Label x={STRIP_C[0]} y={STRIP_C[1] + 62} text="a pattern" size={30} color={ERR} opacity={patName * stripOp * (1 - errs24)} weight={600} />
-          <Label x={STRIP_C[0]} y={STRIP_C[1] + 62} text="24 errors" size={34} color={ERR} opacity={errs24 * stripOp} weight={700} />
+          <Label x={STRIP_C[0]} y={STRIP_C[1] + 78} text="a pattern" size={30} color={ERR} opacity={patName * stripOp * (1 - errs24)} weight={600} />
+          <Label x={STRIP_C[0]} y={STRIP_C[1] + 78} text="24 errors" size={34} color={ERR} opacity={errs24 * stripOp} weight={700} />
           <Label x={scrollBase[0]} y={SCROLL.y - SCROLL.h / 2 - 34} text="proof steps" size={30} color={INK} opacity={proofName * scrollOp * (1 - checker)} weight={600} />
-          <Seal x={STRIP_C[0] + 96} y={STRIP_C[1] - 36} r={22} u={stripSeal} opacity={stripOp} />
+          <Seal x={STRIP_C[0] + 142} y={STRIP_C[1] - 30} r={22} u={stripSeal} opacity={stripOp} />
+          <Label x={STRIP_C[0]} y={STRIP_C[1] - 82} text="expert check" size={26} color="#dfe8f2" opacity={expert * stripOp} weight={600} />
         </>
       )}
+      {/* the experts' loupe sweeps across the pattern */}
+      <Loupe id={ID} x={lerp(STRIP_C[0] - 120, STRIP_C[0] + 70, smooth(loupeSweep)) + Math.sin(life * 1.3) * 3} y={STRIP_C[1] - 4 + Math.cos(life * 1.1) * 3} r={44} angle={50} opacity={loupe * stripOp} />
       <CheckerFront opacity={checker} />
       <Label x={CHK.x - 10} y={CHK.y - CHK.h / 2 - 56} text="checker" size={32} color="#cfe0f0" opacity={checker} weight={700} />
       <Label x={CHK.x - 10} y={CHK.y - CHK.h / 2 - 24} text="proven correct" size={24} color={PASS} opacity={checker * proven} weight={600} />
@@ -694,7 +783,7 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         </g>
       )}
-      <Label x={stampX + 22} y={RAIL_Y + 44 + stampDrop * 0.3} text="verifier" size={32} color={BRASS} anchor="start" opacity={verName * stampIn * clamp((ST_AWAY - stampX) / 60 - 1)} weight={600} />
+      <Label x={stampX + 22} y={RAIL_Y + 44 + stampDrop * 0.3} text="verifier" size={32} color={BRASS} anchor="start" opacity={verName * stampIn * clamp((ST_AWAY - stampX) / 40 - 0.5)} weight={600} />
       <Label x={stampX - 104} y={DIE_Y - 60} text="gap" size={34} color={GAP} anchor="end" opacity={crack} weight={700} />
     </Camera>
   );

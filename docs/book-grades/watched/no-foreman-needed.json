@@ -2,1717 +2,299 @@
  "slug": "no-foreman-needed",
  "title": "No Foreman Needed",
  "gradedAt": "2026-12-25",
- "fingerprint": "62dd4bba192a06e8",
- "watchedAt": "2026-12-25T06:23:11.084Z",
+ "fingerprint": "14bd0ffbf1edb6e7",
+ "watchedAt": "2026-12-25T10:27:00.912Z",
  "model": "claude-haiku-5-5",
- "round": 3,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 5,
  "scores": {
   "accuracy": 7.5,
   "depth": 7.5,
-  "clarity": 7.83,
-  "story": 7.5,
-  "visual": 7.83,
-  "sync": 7.58,
+  "clarity": 8,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
   "sound": 8,
-  "curiosity": 7.67
+  "curiosity": 8
  },
- "mean": 7.68,
+ "mean": 7.94,
  "pass": false,
  "notes": {
-  "accuracy": "Almost every number on stage or in the narration matches its quote: 8.91 and 43.2% (ch4 0:10), 147 agents in 18 minutes (ch4 0:29-0:38), 484 (ch3 0:27-0:38), 2.34 (ch3 1:18), 9.76 and the 3.02-3.72 gains (ch3 1:30-1:42), and 51.1% and 47.4% against Table 4 (ch3 1:39). The 47% share now carries 'counting comments and blank lines' and checks out as 58,820 of 124,998 (ch4 0:38-0:49). The closing at ch4 1:25-1:40 goes past its sources: 'letting whoever saw the gap decide' is given as the reason SMAT won, but the quotes show the design and the scores, not that cause. The 25.0% fixed-size endpoint (ch3 1:39) and six contest numbers (ch4 1:03-1:15) cannot be traced to any quote in the evidence.",
-  "depth": "Mechanisms now work on screen: the handoff note and inherited context (ch2 0:10 to 0:21), retirement leaving finished work behind (ch2 0:39 to 0:50), wait and wake (ch2 0:51 to 1:00), the stale-claim count reaching zero (ch3 0:49 to 0:57), and the SMT example turning into a conflict (ch4 0:18 to 0:31). The FFmpeg chart with real spend values and labelled end rates (ch3 1:24 to 1:42) is the best depth in the book. Held back by three things: the cost of editing earlier turns is named with no mechanism (ch3 1:06 to 1:10), the orchestrator team is never shown working, and the contest scores have no metric name (ch4 0:51 to 1:15).",
-  "clarity": "Terms are defined before use: encoder (ch1 0:20), orchestrator (ch1 0:51), handoff note (ch2 0:10), claim with an example (ch3 0:07), and satisfiability modulo theories, now spoken in full (ch4 0:18 to 0:22). The sentences are short and speakable. Held back by words a newcomer will trip on: 'pull requests' (ch4 0:38), 'Ctags' (ch2 1:15), 'the model' (ch4 1:15) and 'tracks' (ch4 0:51). The panel heading at ch4 1:04 also contradicts the numbers beneath it.",
-  "story": "The question planted at ch1 1:21 returns at the close: ch4 1:25-1:33 answers 'whoever saw the gap decide and anyone fix the board', and the board now comes back as a cream note card at 99 s. The chapters chain well: ch2's 'old notes bury new ones' (ch2 1:33) opens ch3's board problem, and ch3's chart leads into ch4's 'team size doesn't explain it'. Held at 7.5 because the answer is on screen at ch1 1:33 (93.6 s), before any evidence; the closing reuses the same FFmpeg trace as ch1, so it recaps rather than adds; and the orchestrator alternative the question names is spoken at the close but never pictured.",
-  "visual": "Most round-two picture faults are gone. The ch3 bracket is about 31 px and labelled 51.1% and 47.4% (ch3 1:39-1:42). Only the Incremental ring turns red (ch4 1:04-1:15). The conflict picture colours only x > 3 and x < 2 (ch4 0:31). The 'recruit' and 'finish' labels name the dashed shapes (ch4 1:22-1:25). What remains is smaller: the grey memory bars and red X are unlabelled (ch3 0:26, 1:06), the 'an example' tag is faint (ch3 0:17), and the thumbnails at ch1 1:23-1:40 are about 130 px wide. The last frame is clean.",
-  "sync": "Most cues land within a word. The fixed-size line and its label start on 'fixed-size team' and the x3 bracket on 'tripled' (ch3 1:23-1:26). The cap ring draws on 'caps the total' (ch2 1:12). Red Incremental arrives on 'but one' (ch4 1:05). The misses left are one to two seconds. The recruiting-only x3 bracket lands at about 1:35, after 'tripling' at about 1:34 (ch3). The SMAT cost bar is still equal length while 'forty-three' is spoken (ch4 0:13). The definition sits still from about 0:22 to 0:27 while the narration explains it (ch4).",
-  "sound": "Pace is 142 to 160 wpm in all four chapters, loudness is even at -17.3 to -17.4 LUFS, there are no slips, and the longest pause is 1.29 s, so the voice read the script as written. 'SMT' is now expanded (ch4 0:21), and the clocks are spoken with units ('twelve hundred seconds a script', 'ten seconds', ch4 1:01 to 1:07). It stays at 8 because 'Ctags' (ch2 1:19) has no pronunciation cue, the MPEG-4 and AAC labels are on screen for about seven seconds and never spoken (ch1 0:27 to 0:34), and 'about ten more' and 'three to four more on top' (ch3 1:35, 1:39) drop the unit.",
-  "curiosity": "'Recruit, or just finish?' (ch4 1:21-1:25) is a real open question, and its two options are now labelled, so it is the book's best seed. The mental models hold: 'saw it, couldn't act' (ch1 1:14-1:21), the Ctags count going 6, 19, 5 (ch2 1:19-1:25), and 'old notes bury new ones' (ch2 1:33). Held at 8 because nothing on stage points to the paper or the code, so a viewer who wants to check 'act on the gap' has to find the article under the video."
+  "accuracy": "Nearly every number matches its quote: 16.5 vs 32 members and 8.91 points at 43.2% less cost (ch4 0:00-0:10), 147 agents at 18 min (ch4 0:30-0:39), 47.1% of the solver's lines (ch4 0:39-0:50), 484 retrievals (ch3 0:36), and +9.8 and +2.3 points from the ablation table (ch3 1:23-1:46). The one point held back is ch4 1:03-1:17, where 'SMAT led on every track but one' is stated against published scores without the paper's own caveat that the Single Query lead depends on counting inferred answers. That is a contested point shown as settled. The 'bet' at ch4 1:27 is labelled as the paper's, which is honest, but the comparisons shown do not isolate it.",
+  "depth": "The mechanisms are concrete: the four lifecycle operations (ch2 0:57-1:22), the 100-member cap, edit-in-place on the board, the split between private context and shared board with the cost of editing earlier turns (ch3 1:00-1:12), and the ablation that separates recruiting (+9.8) from board fixes (+3 to +4) (ch3 1:33-1:46). It is held back by trade-offs left out: recruiting is only shown on FFmpeg, the Single Query caveat is dropped (ch4 1:03), and the 44.1% cost saving against the orchestrator team is stated with no dollar figures, so the cost side is thin.",
+  "clarity": "Terms are defined where they first appear: encoder (ch1 0:20), orchestrator (ch1 0:53), SMT solver with a worked x>3 / x<9 / x even example (ch4 0:19–0:32), and 'the model' (ch4 1:21). Each beat carries one idea and the sentences are short enough to follow by ear. Held back at ch4 0:26–0:27, where the wrong guesses 'x = 2' and 'x = 3' flash up as if they were answers, and at ch3 1:23–1:46, where a dense chart is read aloud with many numbers in one line.",
+  "story": "The hook at ch1 1:25 asks who should decide that a team needs one more worker, and ch4 1:39 answers it with 'whoever sees the gap decides', so the arc closes. Each chapter hands its problem to the next: ch2 ends on notes piling up (ch2 1:41) and ch3 opens on the board. The open question on recruiting versus finishing (ch4 1:17) gives the ending a reason to keep thinking. It is held back by a closing line that stacks three claims instead of leaving one memorable sentence (ch4 1:27-1:45).",
+  "visual": "The visual language is consistent: film strips for the program, a network for the team, a corkboard for the notes, and plain charts for the numbers. The strongest frames carry the idea without the caption, such as 'audio: mine' struck through and rewritten as 'AAC only' (ch3 0:48) and the dead-end arrow (ch3 0:29). It is held back by the ch3 1:00-1:12 'kept from before' bars, which are cryptic; by the ch4 0:54-1:03 local-run plot, which shows position with no values; and by the ch4 1:19-1:28 network, which is cut off at the left edge of the stage.",
+  "sync": "Labels land within about half a second of the word: the counter reaches 147 as 'a hundred forty-seven' is said (ch4 0:37-0:39), the 'recruit, or just finish?' card appears on 'when to recruit and when to just finish' (ch4 1:24), and the chart lines draw as their numbers are named (ch3 1:23-1:46). Nothing appears before its word in a way that misleads. It is held back only slightly by the ch1 1:27-1:34 question card, which holds with little change for most of its length.",
+  "sound": "Pace is 135–148 wpm per chapter, no slips were heard, pauses reach at most 2.0 s, and AAC, SMT and SMAT were respelled for the ear. Held back because ch1's line range tops out at 175 wpm although the notes say the hurried lines were slowed to 168, because nine lines in ch2 were time-stretched so the delivered voice sits near the top of the band, and because FFmpeg, MPEG-4 and Ctags have no recorded respelling.",
+  "curiosity": "The question at ch1 1:25 is one a viewer will carry through the book, and ch4 1:17 leaves recruiting versus finishing open with a clear example to chew on. The book names no code, file, or board mechanism concretely enough to send a viewer to the source, so the pull toward the code is weaker than the pull toward the paper."
  },
  "issues": [
   {
-   "chapter": 1,
-   "at": "1:33",
-   "severity": "major",
-   "problem": "The title 'act on the gap you see' replaces the question at 93.6 s, ten seconds after it is asked and before any evidence. The later chapters only test it with the same FFmpeg trace, so the planted question is answered rather than kept open.",
-   "fix": "Keep the question on stage through ch1 with 'bet?' beside it, and put 'act on the gap you see' on the ch4 close as the paper's bet, or say 'a bet' in the ch1 title.",
-   "reviewer": "story"
-  },
-  {
    "chapter": 3,
-   "at": "1:39",
+   "at": "1:00",
    "severity": "major",
-   "problem": "The fixed-size endpoint is labelled 25.0% at $428. The quoted sources give only the 2.34-point gain from $132 to $428, not the level, so this figure on screen has no source in the brief.",
-   "fix": "Cite the paper's table row that gives the fixed-size pass rate, or drop the absolute label and keep the '+2 per hundred' gain.",
-   "reviewer": "story"
+   "problem": "The 'kept from before' bars, with a red line and the 'private memory, not shared board' label, are abstract. They never show what is kept or edited, so the trade-off about editing past messages does not come across.",
+   "fix": "Show the worker's own past messages as a stack of labelled turns. Edit one, then show the later turns redone, with 'redone after the edit' written beside them.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:25",
+   "at": "1:03",
    "severity": "major",
-   "problem": "The closing credits SMAT's wins to 'letting whoever saw the gap decide and anyone fix the board'. The quotes show SMAT's design and its scores against fixed-size and orchestrator teams, not that the decision rule caused them. The book's own source note says the paper does not test that argument on its own, and the board effect is measured only as the recruiting-only ablation.",
-   "fix": "Say what was measured: 'In these tests, SMAT beat fixed-size and orchestrator teams. The paper argues that letting the worker who sees a gap act is why; these tests do not isolate that.'",
-   "reviewer": "accuracy"
+   "problem": "'SMAT led on every track but one' is stated against the published winner scores with no qualification. The paper says the Single Query lead depends on counting inferred answers, and the book leaves that out, so a contested win is presented as clean.",
+   "fix": "Add the caveat to the narration and the stage (for example, 'the Single Query lead depends on counting inferred answers'), or narrow the claim to 'four of five tracks'.",
+   "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:04",
    "severity": "major",
-   "problem": "The panel heading 'authors' machine, not the contest's' sits over the local rows and the 'published winner' row, which holds the contest's own scores (40.4, 26.3, 40.4, 28.3, 0.6) and the 'contest 1,200 s' clock. A viewer can read the contest's numbers as the authors' machine.",
-   "fix": "Put 'authors' machine' over the local rows only, and give the published row its own heading, such as 'contest's published scores'.",
-   "reviewer": "teacher"
+   "problem": "'SMAT led on every track but one' is shown as a clean lead on Single Query (48.9 against 40.4). The paper's own caveat, which is in the book's sources, is that only the Single Query lead depends on counting inferred answers, and the narration drops it.",
+   "fix": "Add the caveat to the narration or as an on-screen note under the Single Query column, for example 'the Single Query lead depends on counting inferred answers'.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:36",
+   "at": "1:04",
    "severity": "major",
-   "problem": "The close says 'SMAT beat fixed-size and orchestrator teams'. The orchestrator team is the alternative the question names (ch1 1:21), but nothing on stage or in the narration gives its score. The paper's 11.94-point lead at 44.1% lower cost is not said.",
-   "fix": "Name the figure in the line, e.g. 'and beat the orchestrator team by 11.94 points at 44.1% lower cost', with its source on screen, or add a bar for it.",
-   "reviewer": "teacher"
+   "problem": "The published-versus-local chart has no row labels on the frames, and its header names 'published winner scores' first. The top row is SMAT (by colour), but a viewer reading the header in order sees the winner on top and SMAT losing on four tracks.",
+   "fix": "Label the two rows on the chart, 'SMAT, local run' and 'published winner', and keep the labels up from 1:04 to 1:17.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:25",
+   "at": "1:04",
    "severity": "major",
-   "problem": "'SMAT beat fixed-size and orchestrator teams' is spoken, but no picture or number on stage shows the orchestrator comparison, and the 11.94-point result the quote supports is not in the narration. Ch1 names the orchestrator design as the alternative, so it is never measured on screen.",
-   "fix": "Show the orchestrator comparison beside SMAT's (for example 'SMAT 11.94 points ahead, 44.1% less cost'), or narrow the line to fixed-size teams and say the orchestrator result is in the paper's table.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:22",
-   "severity": "major",
-   "problem": "From 'decides' to 'all hold at once' the 'x = ?' cards sit still for about 4.8 s (22.5-27.3 s) while the narrator defines the solver, so the definition is not pictured.",
-   "fix": "Bring the three cards in during 'decides whether logic conditions can all hold at once', so the check arrives with 'all hold'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:25",
-   "severity": "major",
-   "problem": "The question names the orchestrator team, and the closing says SMAT beat it (1:25-1:40). No picture measures that team. The FFmpeg chart and the contest panel compare only fixed-size teams and contest winners. The orchestrator team appears as a lead dot in ch1 and never runs.",
-   "fix": "Draw the orchestrator team's score next to SMAT's, using the paper's 11.94-point lead at 44.1% lower cost, or put on screen that only fixed-size teams were charted and the orchestrator case is untested here.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:05",
-   "severity": "major",
-   "problem": "The orchestrator team is named in the question (ch1 1:21) and the closing says SMAT beat orchestrator teams (ch4 1:25), but no number or picture for that comparison appears on stage. The 11.94-point result is only in the sources, and the contest and FFmpeg figures never test the orchestrator team.",
-   "fix": "Show the orchestrator comparison as a number beside SMAT's on the closing card (for example 'SMAT 11.94 points ahead of the orchestrator team, at 44.1% less cost'), or say on screen that only fixed-size teams were measured here.",
-   "reviewer": "sound"
+   "problem": "'SMAT led on every track but one' is shown without the paper's caveat that the Single Query lead depends on counting inferred answers.",
+   "fix": "Add to the caption and narration: 'The Single Query lead depends on counting answers the solver inferred.'",
+   "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:28",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "'Act on the gap you see' is on screen from 1:28 to 1:40, answering the planted question before any evidence. The chapter's question is answered rather than carried.",
-   "fix": "Keep the question on stage with 'bet?' beside it, and save the phrase for the chapter 4 close.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "'Picture encoder: MPEG-4' and 'sound encoder: AAC' stay up for about seven seconds, but the names are never spoken or glossed, so they are labels without meaning.",
-   "fix": "Add a gloss to the label, e.g. 'video encoder (MPEG-4)', or say the names as the labels appear.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:23",
-   "severity": "minor",
-   "problem": "The fixed-size and orchestrator thumbnails at right are about 130 px wide when the question is asked, so their gaps cannot be read.",
-   "fix": "Enlarge them, or mark each gap with a short count.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:27",
-   "severity": "minor",
-   "problem": "The thumbnails of the fixed-size and orchestrator teams are about 130 px wide when the question is asked, so the gaps the question is about cannot be read.",
-   "fix": "Enlarge the two thumbnails, or mark their gaps with a short count.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "'picture encoder: MPEG-4' and 'sound encoder: AAC' stay up for about seven seconds, and neither name is glossed or spoken.",
-   "fix": "Gloss the labels, for example 'video encoder (MPEG-4)', or say the names when the labels appear.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The planted question is replaced on screen by 'act on the gap you see' before any evidence is shown. The question is answered, not carried.",
-   "fix": "Keep the question on stage through chapter 1 and show 'act on the gap you see' only in chapter 4, or add 'the paper's bet?' to the chapter 1 title.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:23",
-   "severity": "minor",
-   "problem": "The fixed-size and orchestrator thumbnails at the right are about 130 px wide. Their gaps show only as black boxes while the question is asked.",
-   "fix": "Enlarge the thumbnails, or mark each gap with a short count.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "'picture encoder: MPEG-4' and 'sound encoder: AAC' stay on screen for about seven seconds, but neither name is spoken, so the names carry no meaning for the ear.",
-   "fix": "Say 'the MPEG-4 video encoder' and 'the AAC audio encoder' as the labels appear, or label them 'video encoder' and 'audio encoder'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "'act on the gap you see' appears on screen as the chapter's answer about 10 s after the question, before any evidence is shown. The later chapters then test a different question.",
-   "fix": "Keep the question on screen through chapter 1 and reveal 'act on the gap you see' at the chapter 4 close.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "1:23",
-   "severity": "minor",
-   "problem": "The fixed-size and orchestrator thumbnails at the right are about 130 px wide while the question is asked, so their gaps cannot be read.",
-   "fix": "Enlarge the thumbnails, or write each team's gap count beside it.",
-   "reviewer": "sound"
+   "problem": "Lines in chapters 1 to 3 run at 165 to 168 wpm, the top of the band. The hurried lines were slowed to fit, which may sound strained to a newcomer.",
+   "fix": "Re-read those lines at 150 to 160 wpm at source, as chapter 4 already is.",
+   "grader": 3
   },
   {
    "chapter": 2,
-   "at": "1:00",
+   "at": "1:07",
    "severity": "minor",
-   "problem": "'That is the whole kit' claims a complete list. Line 6's cited quote says 'general operations', and the four operations are each sourced separately (lines 2, 4 and 5). The 'four lifecycle operations' quote mentioned in the change notes is not among the quoted sources.",
-   "fix": "Add that quote to line 6's sources, or say 'the team's moves are recruit, retire, wait and wake'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "Ctags is spoken and shown as a counter, but the book never says what it is. A newcomer can follow the numbers but not what is being indexed or built.",
-   "fix": "Add one clause: 'the Ctags program, a tool that indexes code'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "The 'unclaimed' card is gone by 0:12, and the handoff note appears in a different spot. Nothing shows the card becoming the note.",
-   "fix": "Animate the card into the handoff note, or drop the card.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:00",
-   "severity": "minor",
-   "problem": "'That is the whole kit: recruit, retire, wait and wake' gives four operations. The quoted source in the packet says 'general operations' and does not list them.",
-   "fix": "Cite the paper's list of four, or write 'the team's moves are' and cite the list.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "The 'unclaimed' card at 9.7 s is gone by 11.8 s, when the handoff note appears in the same spot. Nothing shows the card becoming the note.",
-   "fix": "Animate the card into the handoff note, or drop the card.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 2,
-   "at": "0:09",
-   "severity": "minor",
-   "problem": "The 'unclaimed' card disappears, and the handoff note appears in a different spot at 0:11. Nothing turns the card into the note.",
-   "fix": "Animate the card into the handoff note, or drop the card.",
-   "reviewer": "picture"
+   "problem": "'The harness' appears in the narration and is never defined.",
+   "fix": "Say 'the harness, the system that runs the team, caps the total at a hundred members'.",
+   "grader": 3
   },
   {
    "chapter": 2,
    "at": "1:19",
    "severity": "minor",
-   "problem": "'Ctags' is spoken with no pronunciation cue. It is the one program name a listener has to sound out.",
-   "fix": "Write 'C tags' in the script, or introduce it once as 'Ctags, the C tags program'.",
-   "reviewer": "sound"
+   "problem": "The 'cap: 100 members' ring is drawn around six nodes, so the scale of the cap is misread.",
+   "fix": "Draw the 100 slots, or show a count inside the ring.",
+   "grader": 3
   },
   {
    "chapter": 2,
-   "at": "0:09",
+   "at": "0:31",
    "severity": "minor",
-   "problem": "The 'unclaimed' card is gone by 11.8 s, and the handoff note appears in the same spot with no visual link, so the viewer cannot see the card turn into the note.",
-   "fix": "Animate the card into the handoff note, or drop the card.",
-   "reviewer": "sound"
+   "problem": "The 'recruiter retired' label stays on a grey node for about ten seconds, across the 'more members, more organizers' beat where it no longer applies.",
+   "fix": "Remove the label once the handover has been shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The red note colour that buries new ones is never named.",
+   "fix": "Caption it: 'stale notes turn red'.",
+   "grader": 3
   },
   {
    "chapter": 3,
-   "at": "1:39",
+   "at": "1:00",
    "severity": "minor",
-   "problem": "The fixed-size endpoint is labelled 25.0%, and no quoted source gives that value. The cited line gives only the 2.34-point gain from $132 to $428.",
-   "fix": "Cite the Agensh FFmpeg row that gives 25.0% at $428, or drop the value label.",
-   "reviewer": "accuracy"
+   "problem": "The 'kept from before' bars, and the red bar that is struck through and redone, have no label saying what they are. A viewer cannot tell what is kept or what the edit forces to be redone.",
+   "fix": "Label the bars as earlier turns, mark which turn the edit touches, and show the redone bars with a short caption.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "'They also tried letting each worker edit its own past messages' reads as a run with a result. The quote says 'explored', and the consequences are argued ('can reduce KV cache reuse'), not measured.",
-   "fix": "Say 'The paper also considers letting each worker edit its own past messages.'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:10",
-   "severity": "minor",
-   "problem": "'Every later search returns the latest version' states as a rule what the quote gives as a possibility: 'can thus change what all later readers retrieve'.",
-   "fix": "Say 'So one correction can change what every later reader retrieves.'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "The card changes from 'audio: mine' to 'AAC only' while the narration says only 'rewrites the claim', so a listener cannot tell what was narrowed.",
-   "fix": "Say 'narrows audio to AAC' as the strike plays.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:06",
-   "severity": "minor",
-   "problem": "The five grey bars beside the card are unlabelled, and the 'reprocess' cost meter is not tied to them. The viewer is never told the bars are the model's earlier messages.",
-   "fix": "Label the bars 'earlier messages' and tie the cost meter to the struck one.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "The red dashed arc ends at a red X. The misled reader the narration describes is not drawn, and the X could be read as a blocked action.",
-   "fix": "Label the X 'misled reader', or show the reader taking the stale claim.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "'They also tried letting each worker edit its own past messages' reads as a reported experiment. The sources in the packet only argue that it would not stop stale reads and would cost more.",
-   "fix": "Say 'The paper also considers...' unless an experiment is cited.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:30",
-   "severity": "minor",
-   "problem": "The unit switches: fixed-size gains read '+2 per hundred', recruiting gains read '+10 points', and the narration says 'about ten more' and 'three to four more' with no unit.",
-   "fix": "Use 'points' throughout, in the chart and the narration.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "The fixed-size endpoint 25.0% is on stage, but no quoted source gives it. The packet's only fixed-team figure is the 2.34-point gain from $132 to $428.",
-   "fix": "Cite the paper's pass rate for that point, or drop the label.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:24",
-   "severity": "minor",
-   "problem": "The pass-rate axis has no numeric ticks, so '+2 per hundred' cannot be read against anything until the 25.0% and 51.1% labels appear at 1:39.",
-   "fix": "Add ticks on the pass-rate axis, e.g. at 0, 25 and 50.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:14",
-   "severity": "minor",
-   "problem": "The 'an example' tag is faint and sits on the caption bar.",
-   "fix": "Give the tag a solid background, clear of the caption bar.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:24",
-   "severity": "minor",
-   "problem": "The fixed-size line and its label are not on stage at 83.8 s, when 'fixed-size team' is spoken. They are complete by 86.9 s, so the chart trails the voice by a couple of seconds.",
-   "fix": "Start drawing the line on 'fixed-size' and finish it before 'tripled'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "The 'edit its own past messages' aside runs about 13 s on unlabelled grey bars and a red strike line, a dead end before the board fix the chapter is about.",
-   "fix": "Label the bars as earlier messages, or cut the aside to one sentence.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:42",
-   "severity": "minor",
-   "problem": "The board's gain, the chapter's subject, is the smallest bracket on the chart (about 30 px between 51.1% and 47.4%), and the chapter ends on it without saying that it adds to recruiting alone.",
-   "fix": "End the chart on the full SMAT endpoint and say on screen that the board fixes add 3 to 4 points on top of recruiting.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "The fixed-size endpoint is labelled 25.0%. No quoted source gives that value. The spoken line and the sources give only the 2.34-point gain from $132 to $428.",
-   "fix": "Cite the table row for 25.0%, or drop the endpoint label and keep '+2 per hundred'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:35",
-   "severity": "minor",
-   "problem": "The x3 bracket and the $118 and $388 ticks for recruiting-only appear about 1.5 s after 'tripling' is spoken. The fixed-size bracket was moved onto its word, but this one was not.",
-   "fix": "Draw the recruiting-only x3 bracket and its ticks on 'tripling'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:06",
-   "severity": "minor",
-   "problem": "The five grey bars and the cost meter are unlabelled. The only text is 'private memory ≠ shared board', and the bars are never said to be messages.",
-   "fix": "Label the bars as the model's earlier messages, and tie the cost meter to the re-read card.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:26",
-   "severity": "minor",
-   "problem": "The red dashed arc ends at a red X. The X could be read as a blocked action or a deleted note, and the misled reader is not drawn.",
-   "fix": "Label the X 'misled reader', or show the reader taking the stale claim at the card.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:17",
-   "severity": "minor",
-   "problem": "The 'an example' tag is faint, placed over the wood above the board.",
-   "fix": "Give the tag a solid background and a clear position.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:35",
-   "severity": "minor",
-   "problem": "'bought about ten more' and then 'three to four more on top' drop the unit ('of every hundred hidden tests') that was said about 12 s earlier, so the listener hears bare numbers.",
-   "fix": "Say 'about ten more of every hundred' and 'three to four more of every hundred on top', or add 'points'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "The fixed-size endpoint '25.0%' is drawn on the chart, but no quoted source line gives that value, and it adds to the labels crowding this frame (more than 18 labels at once, 99.0 s to 102.5 s).",
-   "fix": "Cite the table row that gives 25.0%, or drop the endpoint label to reduce the crowding.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:06",
-   "severity": "minor",
-   "problem": "The five grey bars beside the card, and the red strike through one of them, are unlabelled. The 'cost' meter is not tied to the card that gets re-read.",
-   "fix": "Label the bars 'earlier messages' and tie the cost meter to the card that is re-read.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "The red dashed arc ends on a red X that could read as a blocked or deleted action. The misled reader that the narration describes is never drawn.",
-   "fix": "Label the X 'misled reader', or show the reader taking the stale claim from the card.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "'They also tried letting each worker edit its own past messages' reads as a run that happened. The quoted sentences only argue that editing would not stop stale reads and would raise cost.",
-   "fix": "Say 'The paper also considers letting each worker edit its own past messages' unless the run is cited.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "Six numbers in the contest panel (50.5, 26.3, 36.6, 28.3, 3.4, 0.6) are not in any quoted table row. Only Single Query (48.9 and 40.4) and Incremental (17.2 and 40.4) trace to Table 11.",
-   "fix": "Quote the other rows of Table 11 beside the line that cites them, or cut the unsourced numbers from the panel.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "'The contest allowed twelve hundred seconds a script' drops 'up to' from the source's 'up to 1,200 seconds per script', which is a ceiling.",
-   "fix": "Say 'The contest allowed up to twelve hundred seconds a script.'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:41",
-   "severity": "minor",
-   "problem": "The last title, 'In these tests, whoever saw the gap decided', is in the past tense with no clear object (decided what?), and it differs from the narration's 'letting whoever saw the gap decide'. 'Anyone fix the board', the second half of the verdict, is not in the title.",
-   "fix": "Match the narration: 'In these tests, whoever saw the gap could decide', or name the act, e.g. 'could hire'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
    "at": "1:40",
    "severity": "minor",
-   "problem": "'Anyone fix the board' is carried only by a note card that turns from red to cream. Nothing says the card is the board or what changed, so the viewer has to remember ch3's red stale claims.",
-   "fix": "Label the card 'shared board: fixed' as it changes, or add a short caption.",
-   "reviewer": "teacher"
+   "problem": "On the FFmpeg chart the $118 and $132 tick labels sit about 13 px off their line starts, so they read more than twice as far apart as the scale allows. The $346, $388 and $428 ticks crowd together, and from 1:40 to 1:46 about 18 labels are on screen at once.",
+   "fix": "Place the spending ticks to scale and move or drop the crowded right-hand labels, so the chart shows fewer numbers at once.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'kept from before' bars, with one row struck through and then 'redone after the edit', are unlabelled. Nothing shows that the stale note lives in that private memory, so the reader has to infer why the bars matter.",
+   "fix": "Show the stale note being copied into one of the bars, and label that bar with the stale note.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "The closing line of the chapter, 'Let workers recruit ... Add the board fixes, and three to four points more', packs six numbers and three gains into one spoken sentence.",
+   "fix": "Split it into two beats: recruiting gives about ten points; the board fixes add three to four more. Let the chart pause on each.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The outdated-claims counter passes through 311, 343 and 455 on its way to 484, and none of those numbers is spoken.",
+   "fix": "Ramp the count faster, or start at zero and land on 484 as it is said.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:38",
+   "at": "1:27",
    "severity": "minor",
-   "problem": "'Pull requests' is used without a definition, so the viewer is not told they are proposed code changes.",
-   "fix": "Say 'their pull requests, the code changes they proposed'.",
-   "reviewer": "teacher"
+   "problem": "The 'paper's bet: whoever sees the gap decides' is closed on the SMAT-versus-orchestrator comparison, but that comparison mixes recruiting, board edits, and a 75-minute versus 24-hour budget, so it does not isolate the bet. The source notes the paper does not test the argument on its own.",
+   "fix": "Say the comparisons are consistent with the bet but do not isolate it, and name the test that would.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:15",
+   "at": "0:54",
    "severity": "minor",
-   "problem": "'What the model already learned' uses 'model' with no definition. Chapter 1 defines 'agent' but never the AI model underneath it.",
-   "fix": "Say 'the AI model under each agent' once.",
-   "reviewer": "teacher"
+   "problem": "The authors'-machine plot shows SMAT and winner as dot positions with no values, so 'SMAT scored higher on all five tracks' is readable only from position. The published-score plot next to it does print values.",
+   "fix": "Print the local score beside each dot, the way the published plot does.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:34",
+   "at": "1:19",
    "severity": "minor",
-   "problem": "The big number reads '18' with the caption '18 min' while the network shows about eighteen agents, then changes to '147' under the same '18 min'. The number is read as minutes and then as agents, so its unit changes mid-count.",
-   "fix": "Caption the count 'agents' and the clock 'minutes' separately.",
-   "reviewer": "teacher"
+   "problem": "The network is drawn so that its left arc runs off the left edge of the stage from about 1:19 to 1:28, which reads as clipping rather than as a deliberate crop.",
+   "fix": "Re-frame the camera so the whole arc sits inside the stage, or pull it in before the card appears.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:51",
+   "at": "1:39",
    "severity": "minor",
-   "problem": "The five columns are called 'tracks' in the narration but are never named on stage, and the scores (48.9, 40.4 and so on) carry no metric name or unit. A viewer can see which is higher, not what is measured.",
-   "fix": "Name the metric once in the panel and label the columns with their track names.",
-   "reviewer": "teacher"
+   "problem": "The closing bet, 'whoever sees the gap decides', rests on comparisons with other systems (the fixed-size and orchestrator teams differ in harness and budget, 24 h against 75 min) and one trace. The sources note says the paper does not test the argument on its own, and the caution from ch1 ('one trace is not proof') is not carried to the close.",
+   "fix": "Say that the wins do not isolate who decides, and point to the recruiting-only run in ch3 as the nearest test.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:14",
+   "at": "1:38",
    "severity": "minor",
-   "problem": "The SMAT cost bar stays the same length as the fixed-size bar until about 0:16, after 'forty-three' has been said.",
-   "fix": "Start the shrink on 'forty-three'.",
-   "reviewer": "teacher"
+   "problem": "'At 44.1% lower total cost' appears with no cost shown on the stage. The Table 9 rows quoted in the sources read $353 and $69, which do not obviously give 44.1%, so I could not confirm the measure behind the figure.",
+   "fix": "Check which total the 44.1% refers to in the paper, and label it on screen (for example 'five-program total cost') so it matches the number.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:25",
+   "at": "1:37",
    "severity": "minor",
-   "problem": "Nothing on stage points to the paper, its code or the FFmpeg trace, so a viewer who wants to check 'act on the gap' has no path from the film.",
-   "fix": "Add a two-second end card with the paper's arXiv id after the closing title.",
-   "reviewer": "story"
+   "problem": "In the final chart the Incremental column flips: the hollow winner value sits on top and SMAT's 17.2 below, while the other four columns put SMAT on top. No row labels ('SMAT' and 'winner') remain, so the viewer has to infer which dot is which.",
+   "fix": "Keep SMAT on the same side in all five columns and label the two rows.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:13",
+   "at": "0:26",
    "severity": "minor",
-   "problem": "Both cost bars are the same length while 'forty-three' is already being spoken. The SMAT bar shrinks at about 0:16.",
-   "fix": "Start shrinking the SMAT bar on 'forty-three', or drop the equal-length frame.",
-   "reviewer": "picture"
+   "problem": "Two wrong candidates appear as the solver's answer before 'x = 4': 'x = 2' at 0:26 and 'x = 3' at 0:27. The narration never says they are guesses, so a viewer may read 'x = 2' as the answer.",
+   "fix": "Caption the rejected values as 'ruled out' or 'try', or cut the wrong guesses and show only the correct answer.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:22",
+   "at": "1:37",
    "severity": "minor",
-   "problem": "For about five seconds (0:22-0:27) the 'x = ?' cards do not move while the narration explains the definition. The slow glow is too faint to count as movement.",
-   "fix": "Reveal one card or check at the start of the definition, not only at 0:27.",
-   "reviewer": "picture"
+   "problem": "The bars show 'team, 24 h' against 'SMAT, 75 min', but the narration never mentions that the time budgets differ.",
+   "fix": "Add to the narration: 'SMAT got there in 75 minutes; the orchestrator team had 24 hours.'",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:34",
+   "at": "0:26",
    "severity": "minor",
-   "problem": "The header '1 agent -> 147' stays up while the big number changes from 18 (minutes) to 147 (agents), and '18 min' stays under 147.",
-   "fix": "Change the header to match the number, or drop it once the count starts.",
-   "reviewer": "picture"
+   "problem": "The solver tries x = 2, which fails the x > 3 test, but nothing in the narration or caption says this is a wrong guess.",
+   "fix": "Caption it 'a wrong guess', or drop the step.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:11",
+   "at": "1:39",
    "severity": "minor",
-   "problem": "The 'contest 1,200 s' clock sits directly under the 40.4 published score, so the two labels crowd each other. The local 'here 10 s' clock sits in a different row.",
-   "fix": "Move the contest clock to the left margin below the published row, with space between it and the score.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:17",
-   "severity": "minor",
-   "problem": "The zoomed network runs off the left edge of the stage, and the caption box sits over its lower branches.",
-   "fix": "Pan or scale the network so it sits inside the stage and clear of the caption box.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:28",
-   "severity": "minor",
-   "problem": "The closing sentence stacks three clauses in one breath ('letting whoever saw the gap decide and anyone fix the board'). On screen the title says 'decided' while the voice says 'decide'.",
-   "fix": "Split it: 'In these tests, SMAT beat fixed-size and orchestrator teams. Whoever saw the gap could decide, and anyone could fix the board.' Then make the title tense match.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:11",
-   "severity": "minor",
-   "problem": "The 'contest 1,200 s' clock label sits directly under the 40.4 published value and touches it, in a panel that already exceeds the stage text limit.",
-   "fix": "Move the clock label down or to the side, clear of the published row.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:13",
-   "severity": "minor",
-   "problem": "The SMAT cost bar is still the same length as the fixed-size bar after 'forty-three' is spoken, and it does not shrink until about 0:16.",
-   "fix": "Start the shrink on 'forty-three'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:34",
-   "severity": "minor",
-   "problem": "The big number goes from 18 (minutes) to 147 (agents), but '18 min' stays under 147 and the header '1 agent → 147' is unchanged, so the unit under the big number is a time.",
-   "fix": "Label 147 'agents' and 18 'minutes' as each appears, or drop the '18 min' line once the count starts.",
-   "reviewer": "sound"
+   "problem": "'In these tests, SMAT beat ...' comes right before 'The paper's bet', so the win reads as support for a claim the paper does not test on its own.",
+   "fix": "Add to the caption: 'the paper does not test this on its own'.",
+   "grader": 3
   }
  ],
- "bestMoment": "ch2 1:33-1:42, 'Old notes bury new ones': the red stale notes pile onto the network while the narrator says 'notes that only pile up become a cost'. It is the one picture a viewer keeps, it names the cost the chapter has to answer, and it hands straight to ch3's board.",
- "confidence": "High on the pages and the measured evidence: I read all 27 pages and the brief, and I did not open the other reviewers' files. Medium on the orchestrator result (11.94 points) and the 25.0% fixed-size endpoint, which I could check only against the quoted lines, not the paper. I judged the audio only from the measurements in the brief, not by listening.",
- "each": {
-  "accuracy": {
+ "bestMoment": "Chapter 1 at 1:17–1:25: the three teams stacked on one screen, labelled 'saw it, couldn't act' and 'could act, didn't assign'. The same gap appears in each team and has a different outcome, and the whole argument fits in one still picture.",
+ "confidence": "High on visuals, timing, on-screen text and the chart numbers: I read all 27 pages and all 10 per-second sheets and checked the chart numbers against the quotes. Medium on sound, because I worked from the measured figures and not the audio, so I cannot judge delivery or the time-stretching. I checked the quotes and numbers in the brief, not the paper itself, and the Table 9 cost column is unresolved. I left the earlier grader files in the folder unread so this grade rests on the brief and pages alone.",
+ "each": [
+  {
    "accuracy": 7.5,
    "depth": 7.5,
-   "clarity": 8,
-   "story": 7.5,
+   "clarity": 8.5,
+   "story": 8.5,
    "visual": 7.5,
-   "sync": 7.5,
-   "sound": 8,
-   "curiosity": 7.5
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
   },
-  "teacher": {
+  {
    "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 7.5,
-   "visual": 7.5,
-   "sync": 7.5,
-   "sound": 8,
-   "curiosity": 7.5
-  },
-  "story": {
-   "accuracy": 7.5,
-   "depth": 7.5,
+   "depth": 8,
    "clarity": 8,
-   "story": 7.5,
-   "visual": 8,
-   "sync": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
    "sound": 8,
    "curiosity": 8
   },
-  "picture": {
+  {
    "accuracy": 7.5,
    "depth": 7.5,
-   "clarity": 8,
+   "clarity": 7,
    "story": 7.5,
-   "visual": 8,
-   "sync": 7.5,
-   "sound": 8,
-   "curiosity": 7.5
-  },
-  "sound": {
-   "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 8,
-   "story": 7.5,
-   "visual": 8,
+   "visual": 7,
    "sync": 8,
-   "sound": 8,
-   "curiosity": 7.5
+   "sound": 7.5,
+   "curiosity": 8
   }
- },
- "checked": [
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "The closing (ch4 1:25) says SMAT beat orchestrator teams, but it gives no number, and the 11.94-point, 44.1% figure from the change notes is not in the spoken line. The orchestrator team is still never drawn beside SMAT.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "'anyone fix the board' (ch4 1:25) names the board, but the 3.02-3.72 gain is not restated in the narration or the picture after ch3 1:42.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 3,
-   "now": "partly fixed",
-   "why": "The 51.1% and 47.4% endpoints (ch3 1:39) match Table 4 to rounding, and the gap bracket is taller. The 25.0% fixed-size endpoint has no quoted source.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "'the right one to decide' is gone and the title is hedged ('In these tests', ch4 1:36). The closing still gives 'letting whoever saw the gap decide' as the reason for the wins (ch4 1:25).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "The narration (ch4 0:38) and the on-screen caption (ch4 0:46-0:49) now say 47% and 'counting comments and blank lines'. 58,820 of 124,998 is 47.1%.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "The closing title reads 'In these tests, whoever saw the gap decided' (ch4 1:36-1:40).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "The published scores now show as numbers. Tracks 1 and 3 trace to Table 11 (40.4); the other published and local values (ch4 1:03-1:15) are not in the quotes.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "The closing title is hedged 'In these tests' (ch4 1:36-1:40), so the slogan no longer states a settled rule.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "The final title is 'In these tests, whoever saw the gap decided' (ch4 1:36-1:40), with the qualifier kept on screen.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 17,
-   "now": "partly fixed",
-   "why": "Recruit, retire, wait and wake are each sourced (lines 2, 4 and 5). 'Whole kit' still rests on a quote the book does not cite, since line 6's source says 'general operations'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "$346 is now in the sources of ch3 line 9 as Table 4's 'SMAT (full), FFmpeg 51.07 ($346)'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 25,
-   "now": "not fixed",
-   "why": "Ch3 0:57 still says 'They also tried'. The quote says 'explored' and gives argued costs, not a run.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 26,
-   "now": "the note was wrong",
-   "why": "The Section 2.3 quote in the book's sources (listed under chapter 4, line 8) says SMAT 'lets any member edit a note in place or delete it from future searches', which is what ch3 0:38 says.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "The ch4 0:48 narration says the authors 'couldn't match the contest's hardware or time limits' before the five-track comparison, so the caveat covers all five.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "The bar label (ch4 0:43-0:49) reads '47% of the solver's lines', with 'counting comments and blank lines' under it.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "The narration expands the term in the same sentence ('an SMT solver, short for satisfiability modulo theories', ch4 0:16-0:22), and the stage shows the expansion at 0:22.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "At ch4 0:31 only 'x > 3' and 'x < 2' are red under the conflict label, so the clashing pair is the one marked.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 48,
-   "now": "partly fixed",
-   "why": "'ten seconds' and 'twelve hundred seconds a script' now carry units (ch4 1:01-1:15), but the source's 'up to' is dropped.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 49,
-   "now": "fixed",
-   "why": "The expansion comes in the same sentence as the term (ch4 0:16-0:22), so the ear gets 'satisfiability modulo theories' in the same breath.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "ch4 1:36 says 'beat ... orchestrator teams' in words only. No score is on stage, and the 11.94-point lead is not said, so the orchestrator case is still untested on screen.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "ch4 1:36 to 1:40: 'anyone fix the board' is spoken and a note card turns red to cream, but the card is unlabelled.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 1:39 to 1:42: 51.1% and 47.4% are labelled at the $346 and $388 ticks, and the gap bracket is drawn between them.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "'the right one to decide' is gone and 'In these tests' hedges the close. The one-trace limit is not said at the close.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch4 0:38 to 0:48: the bar is at 47%, and the caption 'counting comments and blank lines' appears from 0:46.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch4 1:41: the closing title now begins 'In these tests,'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 0:57 to 1:04: the local dots stay amber in every frame. Red appears only on the Incremental published ring from 1:07.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 1:04: the published rings carry 40.4, 26.3, 40.4, 28.3 and 0.6.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch4 close: the title carries 'In these tests' on screen.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch4 close: the same hedged title holds to the end.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:27 to 0:29: 'x = 4', three checks and 'all hold' stay on screen for about two seconds.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "not fixed",
-   "why": "ch1 1:28 to 1:40: 'act on the gap you see' is still on stage before the evidence. The reason given for declining is a fair one, but the question is still answered early.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 0:37 and 0:41: '3 teams, same task' sits above the strips, clear of them.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "ch1 0:27 to 0:33: MPEG-4 and AAC are still labels only, never spoken or glossed.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "Same as note 13; the label is clear of the strips in the frames at 0:37 and 0:41.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "ch1 1:23: the thumbnails are still about 130 px and their gaps cannot be read.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "not fixed",
-   "why": "ch2 1:00: 'the whole kit' gives four operations, but the packet's quoted source says 'general operations' and lists none. The four-operation quote the makers cite is not in the packet.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch2 0:30: the dimmed node is labelled 'recruiter retired' as it leaves.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "not fixed",
-   "why": "ch2 0:10 to 0:12: the 'unclaimed' card still vanishes before the handoff note appears elsewhere.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch2 0:30 onward: the dark node is labelled 'recruiter retired' from 0:30, before the retire beat.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "ch2 1:12 to 1:15: 'cap: 100 members (rebuild tests)'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch2 0:30: the grey node in the equal-peers beat is labelled 'recruiter retired'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 23,
-   "now": "not fixed",
-   "why": "ch2 1:15: 'Ctags' is still spoken with no gloss, and the book never says what it is. The 'seatags' reason conflicts with the recording, which reports no slips in ch2.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch3 1:38: the $346 endpoint is now sourced to Table 4 (51.07 at $346) and quoted.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "not fixed",
-   "why": "ch3 0:57 to 1:00: 'tried' still reads as an experiment, and the sources argue by reasoning.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "the note was wrong",
-   "why": "The packet includes the Section 2.3 quote 'SMAT lets any member edit a note in place or delete it from future searches', which supports 'anyone can edit'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "not fixed",
-   "why": "ch3 1:06 to 1:10: the grey bars are still unlabelled.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "not fixed",
-   "why": "ch3 0:27: the red X is still unlabelled, and the misled reader is not drawn.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch3 1:24 to 1:27: the fixed-size line starts with its words and is drawn by 1:27.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch3 1:39: the $346 and $388 ticks are on the axis, so the comparison is labelled.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "Same as note 29.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 32,
-   "now": "not fixed",
-   "why": "ch3 0:14 to 0:17: the 'an example' tag is still faint on the caption bar.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "not fixed",
-   "why": "ch3 1:30: 'about ten more' and 'three to four more' still drop their unit.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "not fixed",
-   "why": "ch3 0:46: the narration still says 'rewrites the claim' without saying what was narrowed.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "ch3 1:25 to 1:27: the ×3 bracket and the $132 and $428 ticks come in on 'tripled'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 1:04: published scores are drawn, and the hardware caveat at 0:51 covers all five tracks.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "ch4 0:38 to 0:48: 'retired: 47% of the solver's lines' with the caption 'counting comments and blank lines'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "not fixed",
-   "why": "ch4 0:14 to 0:16: the SMAT cost bar is still the same length as the fixed-size bar until about 0:16.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "ch4 0:18 to 0:22: 'short for satisfiability modulo theories' is spoken in full.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "Same as note 11.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "Same as note 5.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 42,
-   "now": "partly fixed",
-   "why": "ch4 0:51 to 1:15: the published numbers are now on stage, but the tracks are unnamed, the metric is unnamed, and the panel still runs about 24 s.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "ch4 0:31: only 'x > 3' and 'x < 2' are red.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "ch4 1:04 to 1:07: the Incremental ring turns red on 'but one'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "ch4 1:22 to 1:25: 'recruit' and 'finish' are labelled on stage.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 46,
-   "now": "not fixed",
-   "why": "ch4 0:34: the big number reads '18' with '18 min' beneath, so it reads as minutes and then as agents.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 47,
-   "now": "fixed",
-   "why": "ch4 0:34 to 0:38: the '1 agent' label sits clear of the network in the sampled frames.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 48,
-   "now": "fixed",
-   "why": "ch4 1:01 to 1:15: 'ten seconds' and 'twelve hundred seconds a script' are spoken with units.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 49,
-   "now": "fixed",
-   "why": "Same as note 39.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 50,
-   "now": "fixed",
-   "why": "Same as note 6.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "ch4 1:25 now says SMAT beat orchestrator-led teams, hedged with 'In these tests', but no figure or number on stage shows it, so the alternative the question names is still unmeasured on screen.",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch4 1:25-1:33: the narration says 'anyone fix the board', and the note card beside the strip turns cream on 'fix the board' (99 s) and stays to the end.",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "partly fixed",
-   "why": "ch3 1:39-1:42: endpoints are labelled 51.1%, 47.4% and 25.0%, and the '+3 to +4 more' bracket is readable; but the board gain is still the smallest bracket at the chapter's end, and 25.0% has no quoted source.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 1:25-1:33: the closing narration is now 'letting whoever saw the gap decide and anyone fix the board', and the title is hedged with 'In these tests'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch4 96.5 s to the end: the title reads 'In these tests, whoever saw the gap decided'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 1:03: each published ring carries its score (40.4, 26.3, 40.4, 28.3, 0.6), and the SMAT scores sit above the dots.",
-   "reviewer": "story"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch4 1:31-1:33: the final title carries the 'In these tests' hedge.",
-   "reviewer": "story"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch4 1:31-1:33: the final title carries the 'In these tests' hedge.",
-   "reviewer": "story"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:27-0:29: 'x = 4', 'all hold' and three checks are on stage together for about two seconds, before 'x < 2' is added at 0:29.",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "not fixed",
-   "why": "ch1 1:33 (93.6 s): the title 'act on the gap you see' still answers the question before any evidence. The narration's 'the paper's bet. One trace is not proof' is the only hedge.",
-   "reviewer": "story"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "ch1 1:27-1:40: the fixed-size and orchestrator thumbnails are still about 130 px wide.",
-   "reviewer": "story"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch2 0:29: 'recruiter retired' is labelled beside the dimmed node as it leaves.",
-   "reviewer": "story"
-  },
-  {
-   "note": 19,
-   "now": "not fixed",
-   "why": "ch2 0:09-0:12: the 'unclaimed' card still vanishes, and the handoff note appears in the same spot with no link between them.",
-   "reviewer": "story"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch2 0:33: the dark node is labelled 'recruiter retired' from 0:29 on.",
-   "reviewer": "story"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "ch2 1:12-1:15: the ring reads 'cap: 100 members (rebuild tests)'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch2 0:29: the grey node before any retirement now carries the 'recruiter retired' label.",
-   "reviewer": "story"
-  },
-  {
-   "note": 31,
-   "now": "partly fixed",
-   "why": "ch3 1:23-1:26: the fixed-size line is not drawn at 83.8 s, when 'fixed-size team' is spoken, and is complete only by 86.9 s.",
-   "reviewer": "story"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:27-0:29: the satisfying case is held with three checks, as in note 11.",
-   "reviewer": "story"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "ch4 0:31: only 'x > 3' and 'x < 2' are red, and 'x < 9' and 'x even' are neutral.",
-   "reviewer": "story"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "ch4 1:04-1:07: the Incremental column turns red on 'Incremental' with 'led on every track but one'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "ch4 1:22 'recruit' is labelled beside the dashed ring, and 1:25 'finish' beside the dashed square.",
-   "reviewer": "story"
-  },
-  {
-   "note": 50,
-   "now": "fixed",
-   "why": "ch4 1:31-1:33: the final title carries the 'In these tests' hedge.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "Ch4 1:25-1:40 names the orchestrator team in words ('SMAT beat fixed-size and orchestrator teams'), but no picture measures it. The chart at ch3 1:20-1:42 and the contest panel at ch4 0:50-1:15 compare only fixed-size teams and contest winners. The 11.94-point figure the makers cite is not in the recorded line.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch4 1:25-1:40 ties the board to the answer: 'letting whoever saw the gap decide and anyone fix the board'. A red card turns cream on 'fix the board' (about ch4 1:39), echoing the red stale claims of ch3 0:27.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch3 1:39-1:42: the full-SMAT endpoint reads 51.1% and the recruiting-only endpoint 47.4%. The bracket is about 31 px tall, up from about 12 px, and a dotted line joins $346 to $388 as the paper pairs them.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch4 1:36-1:40 title reads 'In these tests, whoever saw the gap decided'. 'The right one to decide' is gone from the narration.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Ch4 0:42-0:48: the bar fills to 47% on 'forty-seven percent', is labelled 'retired: 47% of the solver's lines', and 'counting comments and blank lines' appears under it at 0:46.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "Ch4 1:36-1:40 title begins 'In these tests,' and stays on screen to the end of the chapter.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "Ch4 0:58-1:15: all five SMAT dots are amber. Only the Incremental ring and its label turn red, reading 'Incremental: published winner ahead'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Ch4 1:04-1:15: each published ring carries its value (40.4, 26.3, 40.4, 28.3, 0.6), and SMAT's local score sits above it (48.9, 50.5, 17.2, 36.6, 3.4).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "The closing title at ch4 1:36-1:40 carries 'In these tests,' on screen.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "The closing title at ch4 1:36-1:40 is 'In these tests, whoever saw the gap decided'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Ch4 0:27-0:29: 'x = 4', 'all hold' and three green checks show for about two seconds before 'x < 2' is added at 0:29.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 12,
-   "now": "not fixed",
-   "why": "Ch1 1:33-1:40: 'act on the gap you see' replaces the question on screen at 1:33, before any evidence is shown.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "Ch1 0:35-0:41: the '3 teams, same task' label sits above the top strip, clear of the strips.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "Ch1 0:27-0:34: 'picture encoder: MPEG-4' and 'sound encoder: AAC' appear with no gloss, and the narration does not say the names.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "Ch1 0:35-0:41: the label sits above the strips, clear of their edges.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "Ch1 1:23-1:40: the fixed-size and orchestrator thumbnails are still about 130 px wide. Their gaps read as black boxes only.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "Ch2 0:28-0:31: the dimmed recruiter is labelled 'recruiter retired' as it leaves.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "not fixed",
-   "why": "Ch2 0:09-0:11: the 'unclaimed' card is replaced by the handoff note at a new spot, and nothing carries the card into the note.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Ch2 0:28-0:38: the dark node is labelled 'recruiter retired' from the first frame it appears.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Ch2 1:12-1:15: the ring reads 'cap: 100 members (rebuild tests)' and draws on 'caps the total'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Ch2 0:28-0:31: the grey node is labelled 'recruiter retired' when it first appears.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 27,
-   "now": "not fixed",
-   "why": "Ch3 1:04-1:10: the five grey bars are unlabelled. Only 'private memory ≠ shared board' names them, and the cost meter is still unexplained.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 28,
-   "now": "not fixed",
-   "why": "Ch3 0:26-0:27: the red dashed arc ends at a red X, and no misled reader is drawn.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "Ch3 1:23-1:26: the fixed-size line and its label start on 'fixed-size team', and the x3 bracket appears on 'tripled'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "Ch3 1:23-1:26: the fixed-size line starts on 'fixed-size team' (about 1:24).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 32,
-   "now": "not fixed",
-   "why": "Ch3 0:17: the 'an example' tag is faint on the wood above the board.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "partly fixed",
-   "why": "Ch3 0:46-0:49: the card shows 'audio: mine' struck through with 'AAC only' written under it, so the narrowing can be seen. The narration still says only 'rewrites the claim'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Ch3 1:23-1:26: the fixed-size line and bracket come in on 'fixed-size team' and 'tripled'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Ch4 0:45-0:48: the bar label and the caption 'counting comments and blank lines' state the basis.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 38,
-   "now": "not fixed",
-   "why": "Ch4 0:13: both bars are still the same length while 'forty-three' is spoken. The SMAT bar shrinks at about 0:16.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "Ch4 0:21-0:22: 'satisfiability modulo theories' is set under 'SMT solver' as it is said.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "Ch4 0:27-0:31: the check card holds for about two seconds, and the conflict marks only the clashing pair.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "Ch4 0:45-0:48: the bar label and caption give the 47% basis.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "Ch4 1:04-1:15: the four published scores now appear as values. The contest panel is still about 25 s long.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "Ch4 0:31: only 'x > 3' and 'x < 2' turn red, and 'x < 9' and 'x even' stay neutral.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "Ch4 1:05: the red Incremental column appears on 'but one', before 'Incremental' is said.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "Ch4 1:22 and 1:25: 'recruit' and 'finish' are labelled beside the dashed ring and square.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 46,
-   "now": "not fixed",
-   "why": "Ch4 0:34-0:37: the header '1 agent -> 147' stays up while the big number changes from 18 (min) to 147 (agents). '18 min' stays under 147.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 50,
-   "now": "fixed",
-   "why": "The closing title at ch4 1:36-1:40 carries 'In these tests,' on screen.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "ch4 1:25: the closing names the orchestrator comparison in words only; no orchestrator number or picture appears on stage.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch4 1:28 to 1:40: the rust-red note card beside the strip turns cream on 'fix the board' (about 1:39); it is cream by the last frame.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 1:42: the '+3 to +4 more' bracket is about 30 px tall, between the 51.1% point and the dotted 47.4% line.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 1:25: the narration now reads 'In these tests, SMAT beat...' and drops 'the right one to decide'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch4 0:38 to 0:49: the narration and the bar label both carry 'counting comments and blank lines'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch4 1:36 to 1:40: the title reads 'In these tests, whoever saw the gap decided'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 0:48 to 1:15: all five local dots are amber; only the Incremental published ring and its label turn red.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 1:03 to 1:15: each published ring carries its score (40.4, 26.3, 40.4, 28.3, 0.6) under SMAT's score above it.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch4 1:36 to 1:40: the closing title carries 'In these tests'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch4 1:36 to 1:40: same hedged title as note 9.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:27 to 0:31: 'x = 4' with three green checks and 'all hold' is on screen for about two seconds.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "not fixed",
-   "why": "ch1 1:33 to 1:40: 'act on the gap you see' is still the on-screen answer before the evidence; the makers kept it.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 0:35 to 0:41: '3 teams, same task' sits above the top strip, clear of it.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "ch1 0:27 to 0:34: 'picture encoder: MPEG-4' and 'sound encoder: AAC' stay on screen; the narration never says either name.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch1 0:35 to 0:41: same as note 13.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "ch1 1:23 to 1:40: the fixed and orchestrator thumbnails are still about 130 px wide, and their gaps cannot be read.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch2 0:29: the dimmed node is labelled 'recruiter retired' as it leaves.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "not fixed",
-   "why": "ch2 0:09 to 0:12: the unclaimed card is gone by 11.8 s, and nothing shows it becoming the handoff note.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch2 0:33: the dark node is already labelled 'recruiter retired' from 0:29 onward.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "ch2 1:12 to 1:15: the ring label reads 'cap: 100 members (rebuild tests)'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch2 0:22 to 0:26: the unlabelled grey node is gone from the 'equal peers' frames.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 23,
-   "now": "not fixed",
-   "why": "ch2 1:19: 'Ctags' is still spoken with no cue. The makers' reason (a normal reading) does not address the spoken risk, and the transcript cannot settle how it sounds.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch3 1:38 quotes: the $346 endpoint is now sourced to Table 4 (full SMAT, FFmpeg, 51.07 at $346).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "the note was wrong",
-   "why": "ch3 0:38: the quoted Section 2.3 sentence says 'SMAT lets any member edit a note in place or delete it from future searches', which supports the line as written.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 27,
-   "now": "not fixed",
-   "why": "ch3 1:06 to 1:10: the five grey bars are still unlabelled and not called messages.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 28,
-   "now": "not fixed",
-   "why": "ch3 0:27: the red X is still unlabelled, and the misled reader is not drawn.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch3 1:24: the 'fixed-size team' label starts on the words at 1:24, as the stage list shows.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch3 1:39: $346 is now sourced to Table 4 in that line's quotes, and it is labelled on the chart.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "ch3 1:24 to 1:27: the fixed-size line and its label now come in with the words.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 32,
-   "now": "not fixed",
-   "why": "ch3 0:14 to 0:17: the 'an example' tag is still faint at 0:17, over the board.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "not fixed",
-   "why": "ch3 1:35 and 1:39: 'about ten more' and 'three to four more on top' still carry no unit.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "not fixed",
-   "why": "ch3 0:46: the strike and 'AAC only' appear on the card, but the narration still says only 'rewrites the claim'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "ch3 1:26 to 1:27: the '×3' bracket and the $132 and $428 ticks come in on 'tripled'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 1:01 to 1:07: the narration now says 'led on every track but one', and 'fell short' is gone.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "ch4 0:43 to 0:49: the bar label reads '47% of the solver's lines', with 'counting comments and blank lines' beneath it.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "not fixed",
-   "why": "ch4 0:13 to 0:16: the SMAT bar still matches the fixed-size bar after 'forty-three' is spoken, and shrinks by 0:16.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "ch4 0:21 to 0:22: 'satisfiability modulo theories' is spoken and written before 'SMT solver'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:27 to 0:29: 'x = 4, all hold' is held for about two seconds.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "ch4 0:46 to 0:49: the bar label includes 'counting comments and blank lines'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 42,
-   "now": "partly fixed",
-   "why": "ch4 0:48 to 1:15: the rings now show their values, but the panel still runs about 27 s with two clocks.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "ch4 0:30 to 0:31: only 'x > 3' and 'x < 2' turn red; 'x < 9' and 'x even' are neutral.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "ch4 1:05: the Incremental ring turns red on 'but one', not after the word 'Incremental'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "ch4 1:22 to 1:25: the 'recruit' and 'finish' labels sit beside the dashed ring and square.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 46,
-   "now": "partly fixed",
-   "why": "ch4 0:34 to 0:38: the big number changes to 147 with '18 min' still beneath it and the header '1 agent → 147' unchanged.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 48,
-   "now": "fixed",
-   "why": "ch4 1:01 to 1:07: the narration says 'twelve hundred seconds a script' and 'ten seconds', and the clocks match.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 49,
-   "now": "fixed",
-   "why": "ch4 0:21: 'satisfiability modulo theories' is expanded before 'SMT solver'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 50,
-   "now": "fixed",
-   "why": "ch4 1:36 to 1:40: the closing title is hedged with 'In these tests'.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number matches its quote: 16.5 vs 32 members and 8.91 points at 43.2% less cost (ch4 0:00-0:10), 147 agents at 18 min (ch4 0:30-0:39), 47.1% of the solver's lines (ch4 0:39-0:50), 484 retrievals (ch3 0:36), and +9.8 and +2.3 points from the ablation table (ch3 1:23-1:46). The one point held back is ch4 1:03-1:17, where 'SMAT led on every track but one' is stated against published scores without the paper's own caveat that the Single Query lead depends on counting inferred answers. That is a contested point shown as settled. The 'bet' at ch4 1:27 is labelled as the paper's, which is honest, but the comparisons shown do not isolate it.",
+   "depth": "The mechanisms are concrete: the four lifecycle operations (ch2 0:57-1:22), the 100-member cap, edit-in-place on the board, the split between private context and shared board with the cost of editing earlier turns (ch3 1:00-1:12), and the ablation that separates recruiting (+9.8) from board fixes (+3 to +4) (ch3 1:33-1:46). It is held back by trade-offs left out: recruiting is only shown on FFmpeg, the Single Query caveat is dropped (ch4 1:03), and the 44.1% cost saving against the orchestrator team is stated with no dollar figures, so the cost side is thin.",
+   "clarity": "Terms are defined before they are used: agent (ch1 0:00), encoder (ch1 0:20), orchestrator (ch1 0:53), satisfiability modulo theories (ch4 0:17-0:32), the model as the AI each member runs on (ch4 1:21). Each beat carries one idea and the sentences are speakable. It loses a little where several figures arrive in one line, as in ch3 1:21-1:46 and ch4 0:00-0:18.",
+   "story": "The hook at ch1 1:25 asks who should decide that a team needs one more worker, and ch4 1:39 answers it with 'whoever sees the gap decides', so the arc closes. Each chapter hands its problem to the next: ch2 ends on notes piling up (ch2 1:41) and ch3 opens on the board. The open question on recruiting versus finishing (ch4 1:17) gives the ending a reason to keep thinking. It is held back by a closing line that stacks three claims instead of leaving one memorable sentence (ch4 1:27-1:45).",
+   "visual": "The visual language is consistent: film strips for the program, a network for the team, a corkboard for the notes, and plain charts for the numbers. The strongest frames carry the idea without the caption, such as 'audio: mine' struck through and rewritten as 'AAC only' (ch3 0:48) and the dead-end arrow (ch3 0:29). It is held back by the ch3 1:00-1:12 'kept from before' bars, which are cryptic; by the ch4 0:54-1:03 local-run plot, which shows position with no values; and by the ch4 1:19-1:28 network, which is cut off at the left edge of the stage.",
+   "sync": "Labels land within about half a second of the word: the counter reaches 147 as 'a hundred forty-seven' is said (ch4 0:37-0:39), the 'recruit, or just finish?' card appears on 'when to recruit and when to just finish' (ch4 1:24), and the chart lines draw as their numbers are named (ch3 1:23-1:46). Nothing appears before its word in a way that misleads. It is held back only slightly by the ch1 1:27-1:34 question card, which holds with little change for most of its length.",
+   "sound": "The measured recording sits in the 110-170 wpm band: 135-148 wpm for each chapter, and 119-175 line by line, with no slips in any chapter. Names are respelled for the voice (AAC as 'A A C', SMT as 'S M T', SMAT as 'Smat') and numbers are written out for the ear. It is held back a little by long clauses that stack several numbers in one breath, such as ch4 1:27-1:45 and the ch3 1:00 line about editing earlier turns. I judged this from the measurements and transcript, not by listening.",
+   "curiosity": "The question at ch1 1:25 is one a viewer will carry through the book, and ch4 1:17 leaves recruiting versus finishing open with a clear example to chew on. The book names no code, file, or board mechanism concretely enough to send a viewer to the source, so the pull toward the code is weaker than the pull toward the paper."
+  },
+  {
+   "accuracy": "Nearly every line traces to a quote, and the on-stage numbers match the spoken ones (ch3 1:28–1:46: $132 to $428, 25.0% against 22.6%, +9.8 for recruiting). Held back at ch4 1:04–1:17, where 'SMAT led on every track but one' drops the caveat the paper attaches to that result: only the Single Query lead depends on counting inferred answers. The '44.1% lower total cost' at ch4 1:38 has no on-stage basis and I could not match it to the Table 9 row in the sources; the ch2 1:26 gloss 'a tool that indexes code' is unsourced but harmless.",
+   "depth": "The mechanisms are concrete: a recruit gets a handoff note and optionally a copy of private context, a waiting member keeps its memory and stops making calls, retired members still account for 47% of the solver's lines (ch4 0:39–0:50), and ch3 1:21–1:46 gives cost-matched gains against cost. Trade-offs are shown: the orchestrator team had 24 h against SMAT's 75 min (ch4 1:37), and the model-dependence limit is named (ch4 1:17). Held back a little by the missing Single Query caveat and by the undefined cost comparison at ch4 1:38.",
+   "clarity": "Terms are defined where they first appear: encoder (ch1 0:20), orchestrator (ch1 0:53), SMT solver with a worked x>3 / x<9 / x even example (ch4 0:19–0:32), and 'the model' (ch4 1:21). Each beat carries one idea and the sentences are short enough to follow by ear. Held back at ch4 0:26–0:27, where the wrong guesses 'x = 2' and 'x = 3' flash up as if they were answers, and at ch3 1:23–1:46, where a dense chart is read aloud with many numbers in one line.",
+   "story": "The planted question, 'who should get to decide that a team needs one more worker?' (ch1 1:25), is answered at ch1 1:34 and restated at ch4 1:39 as 'the paper's bet'. Each chapter picks up the last one's loose end: ch2's notes that pile up lead into ch3's board, and ch3's 'one fix, every reader' sets up the close. Ch4 ends on an open question, 'recruit, or just finish?' (1:24). Held from 9 because the closing bet is repeated rather than tested against anything new.",
+   "visual": "The frames are legible and the film-strip metaphor holds across the book: a dashed black slot is a missing encoder, a red note is a stale claim, and a grey node is a retired member. Held at 7.5 by three things: ch3 1:02–1:12, where the 'kept from before' bars are unlabelled; ch4 1:37–1:45, where the Incremental column flips which dot is SMAT and the rows lose their labels; and ch3 1:23–1:46, where the chart carries 18 labels at once and its $118 and $132 ticks are misplaced.",
+   "sync": "Labels appear 0.2–0.6 s after their word and no number shows early. Recruit, retire, wait and wake arrive with their words (ch2 1:05–1:13), and the 19 → 5 counter moves with 'nineteen' and 'five' (ch2 1:28–1:32). The only dead stretch I found is about four seconds of empty chart axes at ch3 1:24–1:28.",
+   "sound": "Pace is 135–148 wpm per chapter, no slips were heard, pauses reach at most 2.0 s, and AAC, SMT and SMAT were respelled for the ear. Held back because ch1's line range tops out at 175 wpm although the notes say the hurried lines were slowed to 168, because nine lines in ch2 were time-stretched so the delivered voice sits near the top of the band, and because FFmpeg, MPEG-4 and Ctags have no recorded respelling.",
+   "curiosity": "The planted question, the open 'recruit, or just finish?' problem and the Ctags 19 → 5 curve each leave a specific thing to chase, and the paper's arXiv ID is on screen. Held back because the book never shows a handoff note, a prompt or any code, so the viewer has no concrete picture of what a recruit call looks like and no reason yet to open the code."
+  },
+  {
+   "accuracy": "Sourcing is strong: the on-stage numbers I checked match their quotes (484 at 0:39, +2.34 from $132 to $428, +9.76 from $118 to $388, 16.5 against 32, 47.1% of lines, 1,200 s against 10 s, 11.94 points). Held back in chapter 4 at 1:04 to 1:17, where 'SMAT led on every track but one' omits the paper's own caveat that the Single Query lead depends on counting inferred answers. The closing bet at 1:39 is labelled as a bet, but it follows 'In these tests, SMAT beat...' and reads as if the tests supported it.",
+   "depth": "Real mechanisms and trade-offs: recruit, retire, wait and wake, each with its cost; handoff notes and fresh versus inherited context; editing past turns costs cache reuse; the 100-member cap; retired members still make up 47% of the solver. Held back by the orchestrator comparison: one system (Copilot Native Subagents) stands in for every orchestrator team (chapter 1 at 0:53, chapter 4 at 1:37), and the 75-minute versus 24-hour budgets appear on the chart but are never explained.",
+   "clarity": "Most terms are defined before use: agent, encoder, orchestrator, SMT solver, claim, pull request, retire, wait and wake. Held back by 'the harness' (chapter 2 at 1:07), which is never defined; by chapter 3's closing line at 1:33, which packs six numbers and three gains into one spoken sentence; and by chapter 4's published-versus-local chart at 1:04, which has no row labels and cannot be read without the narration.",
+   "story": "A good arc: chapter 1 plants 'who should get to decide that a team needs one more worker?' at 1:25, chapter 2 answers it (any member can recruit), chapter 4 tests it, and the close is memorable ('whoever sees the gap decides; anyone fixes the board'). Held back by chapter 3 standing as a detour until its last beat, and by a closing bet that claims more than the evidence, after chapter 1 had said one trace is not proof.",
+   "visual": "Frames are clean and legible at stage size. The board with its struck-through claims, the team strips and the retire and wait icons carry their ideas. Held back by the 'kept from before' bars (chapter 3 at 1:00 to 1:12), which are abstract and never explained; by the unlabelled chart rows at 1:04 to 1:17 in chapter 4; by the network graphs that repeat in chapters 2 and 4; and by the 'cap: 100 members' ring, drawn around six nodes.",
+   "sync": "Labels land within about 0.2 to 0.6 s of their words, and motion follows the narration: 'stale claim' at 0:20, '484' at 0:39 (the counter climbs 311, 455, 484 as it is spoken), 'saw it, couldn't act' at 1:17, and the 'paper's bet' title at 1:41. Nothing is cut off at a chapter's end. The one slip is that the counter passes through numbers nobody says (311, 343, 455) at chapter 3 0:36 to 0:39.",
+   "sound": "The measured recording is clean: no slips, loudness steady near -17 LUFS, the longest pause under 2 s, and the awkward names respelled for the voice (AAC, SMAT, SMT). Held back by pace: most lines in chapters 1 to 3 sit at 165 to 168 wpm, the top of the 110 to 170 band, and the hurried ones had to be slowed to fit. Chapter 4, at about 155 wpm, is the comfortable one. How FFmpeg and Ctags are said is not recorded.",
+   "curiosity": "The question is sharp, and the book leaves a usable model behind: a team that can grow, retire and pause, with a shared board whose notes get corrected. It ends on a real paper (arXiv 2612.34628, on the last frame), and the FFmpeg trace is concrete enough that a viewer would want to look at the traces themselves."
   }
  ],
  "rounds": [
@@ -1763,6 +345,38 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 7.82,
+   "scores": {
+    "accuracy": 7.42,
+    "depth": 7.67,
+    "clarity": 7.83,
+    "story": 7.75,
+    "visual": 7.92,
+    "sync": 7.75,
+    "sound": 8.17,
+    "curiosity": 8.08
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

@@ -57,6 +57,11 @@
        "label": "Section 3.1, resolution of the input",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "A location is first selected from the coarse peripheral view and then fixated"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "Humans do not perceive a visually complex image at a single glance."
       }
      ]
     },
@@ -227,6 +232,16 @@
        "label": "Section 3.2, ablation conditions",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "image with everything outside the box blacked out"
+      },
+      {
+       "label": "Section 4.1, A trained model does not need the content of focus",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "We next keep grounding and remove referring or replace focus"
+      },
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "With $R_{\\text{in}}$ and $R_{\\text{crop}}$ the functions that resize an image to the pixel budget of the model"
       }
      ]
     },
@@ -263,6 +278,11 @@
        "label": "Section 3.4, benchmarks",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "form the high-resolution benchmarks and the other nine the general benchmarks"
+      },
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "With $R_{\\text{in}}$ and $R_{\\text{crop}}$ the functions that resize an image to the pixel budget of the model"
       }
      ]
     },
@@ -363,7 +383,7 @@
     },
     {
      "id": "c2-9",
-     "claim": "Our reading, from the paper's finding that the gain depends on the resolution gap: if zooming pays only when the photo is bigger than the model's view, how much bigger it is should decide how much it pays.",
+     "claim": "Our reading, from the paper's finding that the gain depends on the resolution gap: the removal tests are consistent with pixels but do not prove it, since a trained model keeps most of its gain from grounding alone; if zooming pays only when the photo is bigger than the model's view, how much bigger it is should decide how much it pays.",
      "caption": 9,
      "status": "inferred",
      "sources": [
@@ -371,6 +391,16 @@
        "label": "Section 8, conclusion",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "The gain appears on high-resolution images and depends on the resolution gap between the input image and the crop"
+      },
+      {
+       "label": "Section 8, conclusion",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "a trained model retains most of this gain from grounding alone"
+      },
+      {
+       "label": "Section 4.1, high-resolution benchmarks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Grounding alone therefore retains most of the advantage of the full pipeline over direct VQA on these benchmarks"
       }
      ]
     }
@@ -413,6 +443,11 @@
        "label": "Section 4.3, resolution gap",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "We vary this gap in two ways on the high resolution questions of Section 4.2"
+      },
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "so that when $I$ exceeds the pixel budget the crop retains detail that the input image has lost"
       }
      ]
     },
@@ -439,6 +474,16 @@
        "label": "Section 4.3, resolution gap",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "widening the gap from $2\\times$ to $15\\times$"
+      },
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "raises the gain over the same model without TWI from $1.99\\%$ to $13.25\\%$ for CoF"
+      },
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "reducing the input from $3{,}840$ to $512$ px (widening the gap from $2\\times$ to $15\\times$ )"
       }
      ]
     },
@@ -524,12 +569,27 @@
        "label": "Section 6.1, super-resolution at test time",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "DeepEyes reaches 69.28% on the upscaled input, compared with 82.72% at full resolution"
+      },
+      {
+       "label": "Section 6.1, Setup",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "then apply a $4\\times$ upscale"
+      },
+      {
+       "label": "Section 6.1, Setup",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "report averages over the three sizes (App. C )"
+      },
+      {
+       "label": "Appendix C: the three sizes",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "side of $256$ , $512$ or $1{,}024$ px and then apply a $4\\times$ upscale"
       }
      ]
     },
     {
      "id": "c3-9",
-     "claim": "Our reading of the result: where the crop source is no bigger than the input, the gap is closed or absent, and the gain is small (0.66 points for CoF at a gap of 0.5 times).",
+     "claim": "Our reading of the result: where the crop source is smaller than the input, the crop adds no detail and the gain is small (0.66 points for CoF at a gap of 0.5 times, the nearest case the paper measured).",
      "caption": 9,
      "status": "inferred",
      "sources": [
@@ -537,6 +597,11 @@
        "label": "Section 4.3, resolution gap",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "Keeping the input at 512 px, enlarging the crop source from 256 to 7,680 px ... raises the gain of CoF from 0.66% to 13.25%"
+      },
+      {
+       "label": "Section 4, Finding 3 (Resolution Gap)",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "The improvement from TWI grows with the resolution gap until the input resolution becomes excessively low."
       }
      ]
     }
@@ -556,6 +621,11 @@
        "label": "Section 4.4, unnecessary grounding at test time",
        "url": "https://arxiv.org/abs/2612.12272v1",
        "quote": "We now examine when a trained model uses grounding."
+      },
+      {
+       "label": "Section 4.4, unnecessary grounding at test time",
+       "url": "https://arxiv.org/abs/2612.12272",
+       "quote": "A grounding step is unnecessary when the question is already answered correctly without TWI."
       }
      ]
     },
@@ -565,6 +635,11 @@
      "caption": 1,
      "status": "verified",
      "sources": [
+      {
+       "label": "Table 1, grounded questions",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "DeepEyes (RL) 100.00 73.97 71.13"
+      },
       {
        "label": "Section 4.4, unnecessary grounding at test time",
        "url": "https://arxiv.org/abs/2612.12272v1",

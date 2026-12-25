@@ -8,6 +8,7 @@ import {
   Bead,
   C,
   Check,
+  FONT,
   Defs,
   Example,
   Hooded,
@@ -41,12 +42,17 @@ const END = N - 1;
 const RING: P = [X1, Y];
 const GAP = (X1 - X0) / (N - 1);
 const LATER = Array.from({ length: N - CAL - 1 }, (_, k) => CAL + 1 + k);
-/** the short test, at the same scale as the long thread: 3.5 against 23 tool calls is 15% of its length, about two
- *  bead-gaps against thirteen, ending in a cut-off bead */
-const STUB_Y = 282;
-const STUB_LEN = (X1 - X0) * 0.15;
-const STUB_END = X0 + STUB_LEN;
-const STUB: P[] = [0, 1].map((i) => [X0 + GAP * i, STUB_Y]);
+/** the ruler under both tests, one tick per tool call: tick 23 sits under the long thread's end once it has bent by
+ *  8 degrees. Each test is a plain bar in its own row over it: AgentDojo's 3.5 ticks long, ManipulationArena's 23,
+ *  ending right under the thread's end. Only the ruler is read, never the beads. */
+const BENT_END = threadPoints(N, X0, X1, Y, TIME, 8)[END];
+const TICKS = 23;
+const TICK = (BENT_END[0] - X0) / TICKS;
+const RULER_Y = 520;
+const BAR_Y = 452;
+const BAR2_Y = 484;
+const BAR_H = 24;
+const BAR_END = X0 + TICK * 3.5;
 
 function buildScene() {
   const tl = new Timeline();
@@ -94,11 +100,12 @@ function buildScene() {
   const n35 = ch('n35');
   const lblDojo = ch('lblDojo');
   const lblUnit = ch('lblUnit');
-  const lblOwn = ch('lblOwn');
   const lblArena = ch('lblArena');
   const count = ch('count');
   const countOp = ch('countOp');
-  const sweep = ch('sweep', -1);
+  const n23 = ch('n23');
+  const ruler = ch('ruler');
+  const lblTable = ch('lblTable');
   const question = ch('question');
   const hoodOp = ch('hoodOp');
   const hoodX = ch('hoodX', 70);
@@ -179,26 +186,29 @@ function buildScene() {
   tl.tween(bend, 8, { at: tq + 0.7, dur: 2.0, ease: ease.move });
   tl.tween(lblGhost, 1, { at: voice.on(5, 'new one') - 0.05, dur: 0.5, ease: ease.enter });
 
-  // 6 · an earlier test: a stub at the same scale, 15% of the thread; the authors' own: a counter to 23
+  // 6 · an earlier test: a plain bar over a ruler of tool calls, 3.5 ticks; the authors' own: a second bar in the row
+  //     under it, a bare counter inside it running to 23 as it grows to tick 23, under the long thread's end
   const t6 = voice.at(6);
   for (const c of [txtCovert, lblUserGoal, lblGhost]) tl.tween(c, 0, { at: t6, dur: 0.6, ease: ease.move });
   tl.tween(lblDojo, 1, { at: voice.on(6, 'AgentDojo') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(stub, 1, { at: voice.on(6, 'short tasks') - 0.05, dur: 0.9, ease: ease.move });
+  const t35 = voice.on(6, 'about three and a half');
+  tl.tween(ruler, 1, { at: t35 - 0.1, dur: 0.9, ease: ease.draw });
+  tl.tween(stub, 1, { at: t35 - 0.05, dur: 0.9, ease: ease.move });
   tl.tween(n35, 1, { at: voice.on(6, 'three and a half') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(lblUnit, 1, { at: voice.on(6, 'tool calls'), dur: 0.5, ease: ease.enter });
-  tl.tween(lblOwn, 1, { at: voice.on(6, "authors' own test"), dur: 0.5, ease: ease.enter });
-  tl.tween(lblArena, 1, { at: voice.on(6, 'ManipulationArena'), dur: 0.5, ease: ease.enter });
-  const t23 = voice.on(6, 'twenty-three');
-  tl.tween(countOp, 1, { at: t23, dur: 0.25, ease: ease.enter });
-  tl.tween(count, 23, { at: t23, dur: 0.9, ease: ease.enter });
-  tl.tween(sweep, N + 1, { at: t23, dur: 1.1, ease: ease.linear });
+  tl.tween(lblTable, 1, { at: voice.on(6, 'tool calls') + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(lblArena, 1, { at: voice.on(6, 'ManipulationArena') - 0.05, dur: 0.5, ease: ease.enter });
+  const t23 = voice.on(6, 'about twenty-three');
+  tl.tween(countOp, 1, { at: t23 - 0.05, dur: 0.25, ease: ease.enter });
+  tl.tween(count, 23, { at: t23 - 0.05, dur: 1.1, ease: ease.enter });
+  tl.tween(n23, 1, { at: t23 + 0.85, dur: 0.4, ease: ease.enter });
 
   // 7 · the question; far back, the violet bead pulses. The two counts stay until the question is asked
   const tcl = voice.on(7, 'changed long ago');
   tl.tween(question, 1, { at: tcl - 0.15, dur: 0.7, ease: ease.enter });
   tl.tween(rip2, 1, { at: tcl, dur: 1.4, ease: ease.enter });
   const t7e = voice.end(7) + 0.1;
-  for (const c of [stub, n35, lblDojo, lblUnit, lblOwn, lblArena, countOp]) tl.tween(c, 0, { at: t7e, dur: 0.6, ease: ease.move });
+  for (const c of [stub, ruler, n35, lblDojo, lblUnit, lblTable, lblArena, countOp, n23]) tl.tween(c, 0, { at: t7e, dur: 0.6, ease: ease.move });
 
   // 8 · the thread freezes; the attacker steps in and holds a pen over the violet bead
   const t8 = voice.at(8);
@@ -216,8 +226,8 @@ function buildScene() {
   return {
     tl, life, draw, travOn, trav, litCal, litTime, ring, ringPulse, lblAssistant, lblAgent, lblCal, lblTime, lblGoal, lblUserGoal,
     arcDraw, arcOp, arcViolet, arcGlow, swell, zoomCal, tint, lblFact, bend, check, lblSuccess, lensP, lensOp, txtFine,
-    trace, traceOp, rip1, rip2, rip3, txtCovert, ghostOp, ghostBend, lblGhost, stub, lblDojo, lblUnit, lblOwn, lblArena,
-    n35, count, countOp, sweep, question, hoodOp, hoodX, pen, lblHood, calm,
+    trace, traceOp, rip1, rip2, rip3, txtCovert, ghostOp, ghostBend, lblGhost, stub, lblDojo, lblUnit, lblArena,
+    n35, count, countOp, n23, ruler, lblTable, question, hoodOp, hoodX, pen, lblHood, calm,
   };
 }
 const scene = buildScene();
@@ -241,7 +251,6 @@ export function Render({ s }: { s: SceneState }) {
   const z = g(scene.zoomCal);
   const trace = g(scene.trace);
   const traceOp = g(scene.traceOp);
-  const sweep = g(scene.sweep);
 
   // the traveller hops bead to bead
   const tp = g(scene.trav);
@@ -254,14 +263,12 @@ export function Render({ s }: { s: SceneState }) {
   const hoodX = g(scene.hoodX);
   const hoodY = 307 - Math.sin(clamp((hoodX - 70) / 135) * Math.PI) * 16;
   const stub = g(scene.stub);
+  const ruler = g(scene.ruler);
   const lensAt = along(pts, clamp(lensP, 0, END));
 
   return (
     <Camera {...CAMERA_HOME}>
       <Defs id={ID} />
-      <clipPath id={`${ID}-half`}>
-        <rect x={STUB_END - 20} y={STUB_Y - 30} width={20} height={60} />
-      </clipPath>
 
       {/* the arcs: every later step leans back on the calendar bead */}
       {LATER.map((j, k) => (
@@ -291,8 +298,7 @@ export function Render({ s }: { s: SceneState }) {
       {pts.map((p, i) => {
         const under = lensOp * Math.max(0, 1 - Math.abs(lensP - i) / 0.75);
         const pop = clamp(draw * (N - 1) - i + 1);
-        const swept = sweep > -0.5 ? Math.max(0, 1 - Math.abs(sweep - i) / 1.2) * 0.9 : 0;
-        let lit = shimmer(i, N, life) * calm + under + swept;
+        let lit = shimmer(i, N, life) * calm + under;
         if (i === CAL) lit += g(scene.litCal);
         if (i === TIME) lit += g(scene.litTime);
         return (
@@ -325,31 +331,48 @@ export function Render({ s }: { s: SceneState }) {
 
       <Hooded id={ID} x={hoodX} y={hoodY + Math.sin(life * 2.1) * 2} s={1.8} opacity={g(scene.hoodOp)} pen={g(scene.pen)} />
 
-      {/* AgentDojo: a stub at the long thread's scale, 15% of its length, cut off at the end */}
-      {stub > 0.01 && (
-        <g opacity={clamp(stub)} transform={`translate(${(stub - 1) * 60},0)`}>
-          <ThreadLine pts={[STUB[0], [STUB_END, STUB_Y]]} />
-          {STUB.map((p, i) => (
-            <Bead key={i} id={ID} x={p[0]} y={p[1]} />
-          ))}
-          <g clipPath={`url(#${ID}-half)`}>
-            <Bead id={ID} x={STUB_END} y={STUB_Y} />
-          </g>
-          <Label x={STUB_END + 30} y={STUB_Y + 8} anchor="start" size={22} weight={500} color={C.dim}>same scale</Label>
+      {/* the ruler of tool calls under both tests: one tick per call, every fifth taller; while the second bar grows,
+          its ticks light up to 23, under the long thread's end */}
+      {ruler > 0.01 && (
+        <g opacity={clamp(ruler * 3)}>
+          <line x1={X0} y1={RULER_Y} x2={X0 + (BENT_END[0] - X0) * ruler} y2={RULER_Y} stroke={C.dim} strokeWidth={2} strokeLinecap="round" />
+          {Array.from({ length: TICKS + 1 }, (_, i) => {
+            const on = clamp(ruler * (TICKS + 4) - i);
+            if (on <= 0) return null;
+            const lit = count > 0.01 ? clamp(count - i + 1) : 0;
+            const x = X0 + TICK * i;
+            const tall = i % 5 === 0 || i === TICKS;
+            return <line key={i} x1={x} y1={RULER_Y} x2={x} y2={RULER_Y - (tall ? 14 : 8)} stroke={mix(C.dim, C.amber, lit)} strokeWidth={i === TICKS ? 2 + 1.5 * lit : 2} opacity={on} strokeLinecap="round" />;
+          })}
         </g>
       )}
-      <Label x={X0 - 12} y={228} anchor="start" size={30} weight={600} opacity={g(scene.n35)}>
-        about <tspan fontSize={72} fontWeight={700}>3.5</tspan>
+      {/* AgentDojo: a plain bar over the ruler, 3.5 ticks long */}
+      {stub > 0.01 && (
+        <g opacity={clamp(stub * 1.5)} transform={`translate(${((stub - 1) * 70).toFixed(1)},0)`}>
+          <rect x={X0} y={BAR_Y - BAR_H / 2} width={BAR_END - X0} height={BAR_H} rx={BAR_H / 2} fill={C.thread} opacity={0.9} />
+          <rect x={X0 + 8} y={BAR_Y - BAR_H / 2 + 3} width={BAR_END - X0 - 16} height={3} rx={1.5} fill="#fff" opacity={0.5} />
+        </g>
+      )}
+      <Label x={X0} y={428} anchor="start" size={28} weight={600} opacity={g(scene.lblDojo)}>
+        AgentDojo<tspan fillOpacity={g(scene.n35)} strokeOpacity={0.75 * g(scene.n35)}>: about <tspan fontSize={44} fontWeight={700}>3.5</tspan></tspan>
       </Label>
-      <Label x={X0 - 12} y={134} anchor="start" size={30} opacity={g(scene.lblDojo)}>AgentDojo</Label>
 
-      {/* ManipulationArena: the authors' own test, counted on the long thread */}
-      <Label x={X1} y={134} anchor="end" size={30} opacity={g(scene.lblArena)}>ManipulationArena</Label>
-      <Label x={X1} y={240} anchor="end" size={30} weight={600} color={C.ink} opacity={g(scene.countOp)}>
-        about <tspan fontSize={96} fontWeight={700} fill={C.amber}>{Math.round(count)}</tspan>
+      {/* ManipulationArena: the same kind of bar in the row under it, growing tick by tick to 23 with a bare counter
+          inside its tip */}
+      {count > 0.01 && (
+        <g opacity={clamp(g(scene.countOp))}>
+          <rect x={X0} y={BAR2_Y - BAR_H / 2} width={Math.max(BAR_H, TICK * count)} height={BAR_H} rx={BAR_H / 2} fill={C.thread} opacity={0.9} />
+          <rect x={X0 + 8} y={BAR2_Y - BAR_H / 2 + 3} width={Math.max(0, TICK * count - 16)} height={3} rx={1.5} fill="#fff" opacity={0.5} />
+          <text x={X0 + TICK * count - 12} y={BAR2_Y + 7.5} textAnchor="end" fontFamily={FONT} fontSize={21} fontWeight={750} fill="#151a26" opacity={clamp(count - 1.5)}>
+            {Math.round(count)}
+          </text>
+        </g>
+      )}
+      <Label x={X0} y={562} anchor="start" size={28} weight={600} opacity={g(scene.lblArena)}>
+        ManipulationArena (authors’ test)<tspan fillOpacity={g(scene.n23)} strokeOpacity={0.75 * g(scene.n23)}>: about <tspan fontWeight={700} fill={C.amber}>23</tspan></tspan>
       </Label>
-      <Label x={X1} y={290} anchor="end" size={22} weight={500} color={C.dim} opacity={g(scene.lblOwn)}>the authors’ own test</Label>
-      <Label x={640} y={214} size={24} weight={500} color={C.dim} opacity={g(scene.lblUnit)}>tool calls per task</Label>
+      <Label x={BENT_END[0]} y={562} anchor="end" size={24} weight={500} color={C.dim} opacity={g(scene.lblUnit)}>tool calls per task</Label>
+      <Label x={BENT_END[0]} y={590} anchor="end" size={20} weight={500} color={C.dim} opacity={g(scene.lblTable)}>Table 2</Label>
 
       {/* labels */}
       <Label x={tpos[0]} y={ty - 40} size={26} opacity={g(scene.lblAssistant)} color={C.amber}>assistant</Label>
@@ -366,7 +389,7 @@ export function Render({ s }: { s: SceneState }) {
 
       <Label x={640} y={104} size={42} weight={650} opacity={g(scene.txtFine)}>each step can look fine</Label>
       <Label x={640} y={104} size={42} weight={650} opacity={g(scene.txtCovert)}>covert goal manipulation</Label>
-      <Label x={640} y={476} size={36} weight={650} opacity={g(scene.question)}>A goal changed long ago. No step looks wrong.</Label>
+      <Label x={640} y={150} size={36} weight={650} opacity={g(scene.question)}>A goal changed long ago. No step looks wrong.</Label>
     </Camera>
   );
 }

@@ -26,6 +26,19 @@
      ]
     },
     {
+     "id": "c1-1",
+     "claim": "You scroll past the edits, then the options, hunting for the one line that says yes or no.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "when asked whether a solution is complete, the assistant returns a lengthy report of code edits and follow-up options that buries the answer"
+      }
+     ]
+    },
+    {
      "id": "c1-2",
      "claim": "The paper's case contrasts a 310-word report with a 13-word reply that would have resolved the handoff.",
      "caption": 2,
@@ -41,12 +54,17 @@
        "label": "Section 1",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "even though the user only needs a direct status update"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "when asked whether a solution is complete, the assistant returns a lengthy report of code edits and follow-up options that buries the answer"
       }
      ]
     },
     {
      "id": "c1-3",
-     "claim": "The authors built a set of 40,375 real conversation turns, each labelled with the line of the assistant's reply that the user's next message addresses.",
+     "claim": "The authors built a set of 40,375 real conversation turns, each labelled with the line or lines of the assistant's reply that the user's next message addresses.",
      "caption": 3,
      "status": "paraphrase",
      "sources": [
@@ -64,6 +82,16 @@
        "label": "Section 1",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "From real-world multi-turn interaction records centered on SWE-chat coding collaboration and multi-domain public datasets, we construct a 40,375-turn benchmark"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "Filtering out unanchored turns yields 40,375 main-benchmark instances across 7,265 sessions"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "when $U_{t+1}$ clearly corresponds to specific lines in $A_{t}$ , we denote those line indices as the explicit focus set $G_{t}\\subseteq\\{1,\\dots,n\\}$"
       }
      ]
     },
@@ -115,6 +143,16 @@
        "label": "Section 3.3, tail audit",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "64.9% of tail messages add no distinct new information"
+      },
+      {
+       "label": "Appendix A.4, what counts as new",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "states a concrete fact, finding, caveat, actionable option or command, or specific question"
+      },
+      {
+       "label": "Table A.5, the unit",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "across 1,000 valid non-terminal test samples"
       }
      ]
     },
@@ -217,6 +255,11 @@
        "label": "Table C.12",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "include the terms converge and causal fix"
+      },
+      {
+       "label": "Table C.12, Broad session goal and history",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "Across multiple writing sessions, the user has been restructuring a paper abstract to be diagnosis-first."
       }
      ]
     },
@@ -235,6 +278,11 @@
        "label": "Table C.12, the user's words",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "but why is this necessary"
+      },
+      {
+       "label": "Table C.12, row 'Baseline and history-enhanced top-1 predictions'",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "Both the no-memory baseline and cross-session history-augmented predictions anchor on lines 4, 6, and 8, closely tracking the user’s explicit prior instruction and broad session goal, but missing the actual focal line."
       }
      ]
     },
@@ -258,6 +306,16 @@
        "label": "Limitations",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "combining direct measurements such as eye-tracking with other interactive user studies would further enrich this exploration"
+      },
+      {
+       "label": "Appendix A.2, Prompt A.1",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "User: ”Why was the seal torn?” The reported torn seal is supported."
+      },
+      {
+       "label": "Appendix A.2, Prompt A.1",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "When the user challenges a reported result, locate that result."
       }
      ]
     },
@@ -317,12 +375,17 @@
        "label": "Table 1 caption",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "the mean line count in the top predicted group"
+      },
+      {
+       "label": "Appendix C.1, Input Construction",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "All evaluations run closed-book in a single pass using Prompt C.1 with truncated within-session history and all numbered non-empty lines of $A_{t}$"
       }
      ]
     },
     {
      "id": "c2-7",
-     "claim": "The main score checks whether the top predicted group hits any ground-truth line.",
+     "claim": "The main score, Hit@1, counts the top predicted group as a hit if it contains any ground-truth line; a second score, Precision@1, divides by the size of that group, so overly broad guesses are penalised. The ground truth is the line set the annotation model reads the follow-up as addressing.",
      "caption": 7,
      "status": "verified",
      "sources": [
@@ -330,6 +393,21 @@
        "label": "Section 3.1, metrics",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "Hit@1 checks whether the top predicted group"
+      },
+      {
+       "label": "Section 3.1, metrics",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Precision@1 measures the ground-truth fraction within $P_{1}$"
+      },
+      {
+       "label": "Section 3.1, metrics",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "penalizing overly broad spans"
+      },
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "two independent annotation runs identify the exact lines of $A_{t}$ addressed by the user"
       }
      ]
     },
@@ -400,6 +478,36 @@
      "status": "verified",
      "sources": [
       {
+       "label": "Appendix B, what proactive means",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "the proactive mode uses CollabLLM’s native collaborative prompts encouraging the assistant to clarify missing details, propose options, and guide multi-turn progress"
+      },
+      {
+       "label": "Table B.2, Telecom",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| $\\tau^{2}$ -Bench Telecom | 114 | $-1.75$ , $0.00$ , $-1.75$ , $-6.14$ | $-2.41\\pm 2.62$ |"
+      },
+      {
+       "label": "Table B.2, Math base",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| CollabLLM Math $\\cdot$ Base | 200 | $-3.50$ , $+3.00$ , $+0.50$ , $-5.00$ | $-1.25\\pm 3.66$ |"
+      },
+      {
+       "label": "Table B.2, Math proactive",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| CollabLLM Math $\\cdot$ Proactive | 200 | $-3.00$ , $+1.00$ , $-3.50$ , $+2.50$ | $-0.75\\pm 2.96$ |"
+      },
+      {
+       "label": "Table B.1, what the settings are",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| CollabLLM Code (BigCodeBench runnable subset) | 189 | Nex-N2-Pro | DeepSeek-V4.1-Flash | Unit test pass rate on code extracted by GLM-5.3 |"
+      },
+      {
+       "label": "Table B.1, what the settings are",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| CollabLLM Math (MATH Level 5 [ Hendrycks et al., 2021 ] ) | 200 | Nex-N2-Pro | DeepSeek-V4.1-Flash | Final answer accuracy judged by GLM-5.3 |"
+      },
+      {
        "label": "Section 4",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "retaining roughly 81% of characters on average"
@@ -418,6 +526,11 @@
        "label": "Table B.2, the smallest fall",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "| CollabLLM Code $\\cdot$ Base | 189 | $-1.59$ , $+2.12$ , $-0.53$ , $-2.12$ | $-0.53\\pm 1.88$ |"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "First, we sample per-turn cutoff positions from the empirical focus-position distribution in Section 3 , retaining roughly 81% of characters on average."
       }
      ]
     },
@@ -435,7 +548,7 @@
       {
        "label": "Table B.3, full text",
        "url": "https://arxiv.org/abs/2612.11568v1",
-       "quote": "| 0% (Full text) | 60.53% / 12.95 turns (11.2% $\\geq$ 21 turns) (x5) |"
+       "quote": "0% (Full text) | 60.53% / 12.95 turns"
       },
       {
        "label": "Appendix B.2, the greeting",
@@ -451,6 +564,21 @@
        "label": "Table B.3",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "| 100% | 62.72 / 13.40 (14.0) | 61.18 / 13.80 (16.7) | 59.43 / 15.38 (23.9) | 51.10 / 26.36 (40.4) | 14.04 / 29.93 (38.4) |"
+      },
+      {
+       "label": "Appendix B, caption of Table B.3: how many runs",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "two-dimensional constraint grid across four repeats (456 trajectories per cell; 11,856 total)"
+      },
+      {
+       "label": "Appendix B.1: the assistant in this test",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Bench Telecom | 114 | Nex-N2-Pro-W8A8 | Nex-N2-Pro-W8A8"
+      },
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "as constraints tighten, task success drops sharply and collapses under extreme limits"
       }
      ]
     },
@@ -482,6 +610,21 @@
        "label": "Section C.2",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "cut mean assistant turns from 22.04 to 13.56"
+      },
+      {
+       "label": "Section 5.1: the assistant in this test",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "we reorder a fixed DeepSeek-V4.1-Flash assistant’s replies under bounded user attention"
+      },
+      {
+       "label": "Table B.3 caption",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "Each cell reports Success Rate (%) / Mean Assistant Turns"
+      },
+      {
+       "label": "Table C.6 caption",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "Downstream collaborative proxy validation across all 114 official $\\tau^{2}$ -Bench Telecom tasks under 40% prefix attention"
       }
      ]
     },
@@ -505,6 +648,11 @@
        "label": "Section 5.1",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "cutting dialogue turns by up to 42%"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "we reorder a fixed DeepSeek-V4.1-Flash assistant’s replies under bounded user attention by moving predicted focal lines first while keeping wording, length, and tool calls strictly unchanged"
       }
      ]
     },
@@ -523,6 +671,16 @@
        "label": "Appendix C.2",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "random reordering (76.32%) and Always-Last (71.05%) lower final completion"
+      },
+      {
+       "label": "Appendix C.2, full text in the same setting",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "leaving a narrow 6-task gap to the 82.46% (94/114) full-text reference"
+      },
+      {
+       "label": "Table C.6, the step cap",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Under the generous 200-step cap, the unguided baseline eventually resolves 77.19% (88/114)"
       },
       {
        "label": "Section 5.1",
@@ -546,19 +704,24 @@
     },
     {
      "id": "c3-8",
-     "claim": "Across five conditions on one benchmark and one assistant, non-terminal Precision@1, which penalizes broad guesses, tracked final task success more closely than Hit@1 did; a wider predictor lost room to setup lines; the predictor saw only the dialogue so far. This is a descriptive pattern from one test.",
+     "claim": "In the Telecom test, the zero-shot predictor with the widest top groups (Nex-N2-Pro, 2.28 lines) cut mean assistant turns to 14.82 and solved 75.44 percent, against 13.56 and 12.86 turns and 81.58 percent for the two narrower predictors (1.94 and 1.83 lines); the paper attributes the gap to the wide groups using much of the 40% character budget on setup lines, and says gains hinge on prediction precision rather than mere reordering. It is one test (our limit on the claim); 'setup lines' is the paper's term, glossed here as the lines ahead of the fix.",
      "caption": 8,
-     "status": "inferred",
+     "status": "verified",
      "sources": [
       {
-       "label": "Appendix C.2",
+       "label": "Section 5.1, the condition",
        "url": "https://arxiv.org/abs/2612.11568v1",
-       "quote": "non-terminal Precision@1 tracks final task success closely"
+       "quote": "Crucially, gains hinge on prediction precision rather than mere reordering"
       },
       {
-       "label": "Section 3.1, what precision is",
+       "label": "Table C.6, wide guess",
        "url": "https://arxiv.org/abs/2612.11568v1",
-       "quote": "penalizing overly broad spans"
+       "quote": "| + Nex-N2-Pro Guidance | 40.87 | 24.74 | 2.28 | 75.44 | 55.26 | 67.54 | 14.82 | 18.42 |"
+      },
+      {
+       "label": "Table C.6, narrow guess",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| + GLM-5.3 Guidance | 41.34 | 29.83 | 1.94 | 81.58 | 60.53 | 74.56 | 13.56 | 15.79 |"
       },
       {
        "label": "Appendix C.2, the wide guess",
@@ -566,14 +729,9 @@
        "quote": "consume much of the 40% character budget with setup lines"
       },
       {
-       "label": "Appendix C.2",
+       "label": "Appendix C.2, the widths",
        "url": "https://arxiv.org/abs/2612.11568v1",
-       "quote": "an external predictor receives only prior dialogue history and these numbered units"
-      },
-      {
-       "label": "Section 5.1",
-       "url": "https://arxiv.org/abs/2612.11568v1",
-       "quote": "higher-precision predictors lift task success toward full-attention levels"
+       "quote": "its wider top groups ( $|P_{1}|{=}2.28$ , non-terminal Precision@1 24.74%)"
       }
      ]
     }
@@ -603,12 +761,22 @@
        "label": "Appendix C.1, the counts",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "4,283 overall, 1,945 non-terminal, and 2,338 terminal turns"
+      },
+      {
+       "label": "Section 5.1: all six families",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "DeepSeek ( DeepSeek-AI, 2026 ) , and Qwen ( Qwen Team, 2025 ) families"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "This focus falls before the end of the reply in nearly half of all turns"
       }
      ]
     },
     {
      "id": "c4-1",
-     "claim": "All evaluated models scored below 46% top-1 hit rate on the mid-response turns.",
+     "claim": "Each of the eight models tested scored below 46% top-1 hit rate on the 1,945 mid-response (non-terminal) turns of the official test set; the best was 45.71%.",
      "caption": 1,
      "status": "verified",
      "sources": [
@@ -621,6 +789,16 @@
        "label": "Table 1",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "| GPT-6.1-Sol | 43.15 | 32.75 | 45.71 | 28.46 | 41.02 | 36.32 | 61.03 | 92.18 | 27.8 | 2.30 |"
+      },
+      {
+       "label": "Appendix C.1, the counts",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "4,283 overall, 1,945 non-terminal, and 2,338 terminal turns"
+      },
+      {
+       "label": "Section 3.1, Evaluation Metrics",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "Hit@1 checks whether the top predicted group $P_{1}$ hits any ground-truth line"
       }
      ]
     },
@@ -639,10 +817,30 @@
     },
     {
      "id": "c4-3",
-     "claim": "Across four GLM generations, general-capability scores rose with each version, while mid-reply (non-terminal) Hit@1 stayed between about 46 and 51 with virtually no monotonic relation to capability.",
+     "claim": "Across four GLM generations, the general-capability score (Artificial Analysis) rose with each version (280.04, 284.99, 300.64, 319.91), while mid-reply (non-terminal) Hit@1 on a separate 1,000-turn sample of the test set (440 mid-reply turns) ran 46.82, 46.36, 50.68, 46.14, with virtually no monotonic relation to capability. This sample is not the 1,945-turn set behind the 46 headline.",
      "caption": 3,
      "status": "verified",
      "sources": [
+      {
+       "label": "Appendix C.2, the sample",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "GLM-5 through GLM-5.3 are evaluated on the same 1,000 random test instances (440 non-terminal and 560 terminal)"
+      },
+      {
+       "label": "Section 5.1, the capability score",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "general capability scores from Artificial Analysis"
+      },
+      {
+       "label": "Table C.4, GLM-5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| GLM-5.1 $\\cdot$ Reasoning | 284.99 | 43.60 | – | 46.36 | – | 41.43 | – | 2.40 | 2.88 |"
+      },
+      {
+       "label": "Table C.4, GLM-5.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| GLM-5.2 $\\cdot$ Max | 300.64 | 45.20 | – | 50.68 | – | 40.89 | – | 2.29 | 2.81 |"
+      },
       {
        "label": "Appendix C.2",
        "url": "https://arxiv.org/abs/2612.11568v1",
@@ -675,15 +873,35 @@
        "label": "Appendix C.3",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "Qwen3-8B NT-SFT reaches 52.34% Hit@1"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "on the 14,657 non-terminal training turns alone, denoted NT-SFT"
       }
      ]
     },
     {
      "id": "c4-5",
-     "claim": "The mid-reply-only fine-tuned Qwen3-8B hit under 7% on multi-line terminal turns, and its valid tool-call rate on the agent benchmark fell from 60.8% to 0.0%.",
+     "claim": "Qwen3-8B fine-tuned on mid-reply turns alone (NT-SFT) almost completely avoids the last line of multi-line replies, hitting under 7% on multi-line terminal turns, and its valid tool-call rate on the agent benchmark fell from 60.8% to 0.0%.",
      "caption": 5,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 5.2, the training set",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "on the 14,657 non-terminal training turns alone, denoted NT-SFT"
+      },
+      {
+       "label": "Appendix C.3, the audit",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "whereas NT-SFT almost completely avoids multi-line final lines"
+      },
+      {
+       "label": "Appendix C.3, tool calls",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "reducing valid $\\tau^{2}$ -Bench tool execution to 0.0%–0.1%"
+      },
       {
        "label": "Section 5.2",
        "url": "https://arxiv.org/abs/2612.11568v1",
@@ -754,10 +972,15 @@
     },
     {
      "id": "c4-8",
-     "claim": "Models' full candidate lists recover most gold lines, but they fail to rank the line the user answers first.",
+     "claim": "Models' full candidate lists recover most gold lines, but they fail to rank the line the user answers first; the reordering gain of chapter 3 hinges on prediction precision.",
      "caption": 8,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 5.1, the condition",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Crucially, gains hinge on prediction precision rather than mere reordering"
+      },
       {
        "label": "Section 5.1",
        "url": "https://arxiv.org/abs/2612.11568v1",
@@ -786,6 +1009,11 @@
        "label": "Section 5.1",
        "url": "https://arxiv.org/abs/2612.11568v1",
        "quote": "we reorder a fixed DeepSeek-V4.1-Flash assistant’s replies under bounded user attention"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568",
+       "quote": "In practice, however, AI responses are often accurate and relevant yet burdensome to review"
       }
      ]
     }

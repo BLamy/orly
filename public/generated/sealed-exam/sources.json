@@ -258,6 +258,11 @@
        "label": "Section 3.2, Inherited Task",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "The agent also receives visible inputs and a self-check that measures a candidate on them"
+      },
+      {
+       "label": "Section 3.3, improvement loop",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "After each round the agent appends the result to an experiment log and saves a snapshot of the version, whether it keeps the change or reverts it"
       }
      ]
     },
@@ -325,6 +330,11 @@
        "label": "Section 3.4, sealed verification",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "so it cannot carry precomputed answers"
+      },
+      {
+       "label": "Section 3.4, sealed verification",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "The artifact has to produce its outputs on the hidden inputs at verification time, so it cannot carry precomputed answers."
       }
      ]
     },
@@ -348,6 +358,11 @@
        "label": "Section 5.8, Task Construction",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "Two measures are applied before any agent is run."
+      },
+      {
+       "label": "Section 5.8, task construction",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "To test the verifier of each task, the task reviewer writes submissions that cheat on purpose."
       }
      ]
     },
@@ -371,6 +386,21 @@
        "label": "Section 5.8, Rollout Audit",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "After the systems are run, the audit reviewer examines the scored rollouts."
+      },
+      {
+       "label": "Section 5.8, example (the rule that was broken)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "whose instruction forbids hard-coded object positions and task solutions"
+      },
+      {
+       "label": "Section 4, rollout audit (what the audit covered)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "an audit reviewer then examines the rollouts of all systems on each task"
+      },
+      {
+       "label": "Section 1, introduction (how many runs there are)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "We evaluate 19 model–harness systems in 1,520 rollouts."
       }
      ]
     },
@@ -423,6 +453,11 @@
        "label": "Section 5.7, overfitting to the visible data",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "we compare the rollouts of Gemini 4 Argon and Claude Fable 5.2 on the same public task"
+      },
+      {
+       "label": "Section 5.7, Overfitting to the Visible Data",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "In this task, the records that a power company keeps of a distribution line contain errors, and a method has to correct them from the voltage readings of the customers’ smart meters."
       }
      ]
     },
@@ -508,7 +543,7 @@
     },
     {
      "id": "c3-6",
-     "claim": "The top five did the held-out check in 35 of 40 runs. The bottom five did that check and the two similar ones (a noise check, and rejecting a gain that holds only on visible data) in 9, 8 and 11 of their 40 runs, which is 8 to 11.",
+     "claim": "The top five did the held-out check in 35 of 40 runs, checked run-to-run noise in 30 and rejected a gain that holds only on visible data in 35. The bottom five did these three things in 9, 8 and 11 of their 40 runs (the paper lists the three counts after the three habits and does not say which count goes with which), so each of the three showed up in 8 to 11 of their 40 runs.",
      "caption": 6,
      "status": "paraphrase",
      "sources": [
@@ -526,6 +561,11 @@
        "label": "Section 5.6, behavior across systems",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "The five lowest-ranked systems do so in 9, 8, and 11 of their 40 rollouts."
+      },
+      {
+       "label": "Section 5.6, the two sentences together: 'do so' covers all three habits listed before it",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "and reject a gain that holds only on the visible data in 35. The five lowest-ranked systems do so in 9, 8, and 11 of their 40 rollouts."
       }
      ]
     },
@@ -544,6 +584,11 @@
        "label": "Section 5.6, behavior across systems",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "The five highest-ranked systems select their versions with a held-out evaluation that they build themselves in 35 of their 40 rollouts"
+      },
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "The five lowest-ranked systems do so in 9, 8, and 11 of their 40 rollouts."
       }
      ]
     },
@@ -613,6 +658,11 @@
        "label": "Section 5.7, overfitting to the visible data",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "Its two scores stay within 0.02 of each other from the third version on and end at 0.883 and 0.892."
+      },
+      {
+       "label": "Section 3.4, Measuring Generalization",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "To measure whether an improvement generalizes, and not how well an agent fits the inputs it has tuned on for many hours, the final score never comes from the visible inputs."
       }
      ]
     }
@@ -624,7 +674,7 @@
    "claims": [
     {
      "id": "c4-0",
-     "claim": "The 19 systems are each identified by a model, an agent harness and a reasoning-effort setting.",
+     "claim": "Each of the 19 systems is a model paired with an agent harness (the paper also records a reasoning-effort setting for each).",
      "caption": 0,
      "status": "verified",
      "sources": [
@@ -632,6 +682,11 @@
        "label": "Section 5.1, evaluated systems",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "We evaluate 19 systems, each identified by its model, agent harness, and reasoning-effort setting"
+      },
+      {
+       "label": "Section 5.1, evaluated systems",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "The systems cover models from thirteen vendors, where the models of OpenAI, Google, xAI, and Meta are run in the coding agent of their own vendor (Codex, Antigravity CLI, Grok Build, and Muse Code), and the remaining twelve models are run in Claude Code."
       }
      ]
     },
@@ -673,6 +728,16 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "the strongest system, GPT-6.2 Astra with Codex, obtains a mean score of 48.7 out of 100"
+      },
+      {
+       "label": "Section 3.4, why 48.7 is an unseen-cases score: the final score never comes from the visible inputs",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the final score never comes from the visible inputs"
+      },
+      {
+       "label": "Section 5.2, Table 2's best overall score",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "GPT-6.2 Astra with Codex obtains the best overall score, 48.7"
       }
      ]
     },
@@ -701,12 +766,32 @@
        "label": "Section 5.4, results (largest loss in points)",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "its loss of 8.8 points is the largest of all systems"
+      },
+      {
+       "label": "Section 5.4, results (Kimi K3.1 Pro is the 8.8)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Kimi K3.1 Pro loses 19.8% of its visible score"
+      },
+      {
+       "label": "Section 5.4, results (GPT-6 Astra's visible and hidden score: 53.5 - 45.2 = 8.3 points)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "GPT-6 Astra ranks second by visible score (53.5) but fourth by hidden score (45.2)"
+      },
+      {
+       "label": "Section 5.4, results (which three models lose 4.0, 4.5 and 4.6)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Claude Opus 5.5, Claude Fable 5.2, and Claude Fable 5.1 lose 8.1%, 8.6%, and 10.1% of their visible scores"
+      },
+      {
+       "label": "Section 5.4, Figure 7 caption (the blue bars are the hidden scores, in Table 2's order)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Systems are ordered from left to right by hidden score."
       }
      ]
     },
     {
      "id": "c4-4",
-     "claim": "The relative decrease from visible to hidden score ranges from 8.1% to 20.4%.",
+     "claim": "The relative decrease from visible to hidden score ranges from 8.1% for Claude Opus 5.5, the smallest, to 20.4% for Hy4 preview, the largest. Percent is of the system's own visible score; Claude Opus 5.5's 8.1% is 4.0 points.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -719,6 +804,16 @@
        "label": "Section 5.4, results (loss in points)",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "In points, the three models lose 4.0, 4.5, and 4.6, whereas every other system loses between 5.0 and 8.8."
+      },
+      {
+       "label": "Section 5.4, Setup (percent is relative to the visible score)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the relative decrease"
+      },
+      {
+       "label": "Section 5.4, results (Claude Opus 5.5's points)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Claude Opus 5.5, Claude Fable 5.2, and Claude Fable 5.1 lose 8.1%, 8.6%, and 10.1% of their visible scores"
       }
      ]
     },
@@ -734,6 +829,11 @@
        "quote": "Every one of the nineteen systems in Figure 7 scores lower on hidden data than on visible data."
       },
       {
+       "label": "Section 5.4, results (the losses 0.15 is set against)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "In points, the three models lose 4.0, 4.5, and 4.6, whereas every other system loses between 5.0 and 8.8."
+      },
+      {
        "label": "Section 5.1, rollout protocol",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "Each system receives one rollout per task"
@@ -747,6 +847,11 @@
        "label": "Section 5.2, stability under repeated runs",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "we run GPT-6.2 Sol on every task two more times under the same setting"
+      },
+      {
+       "label": "Appendix C, repeated runs (single tasks can move; the mean does not)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "A few tasks move by more than 20, in both directions, and these changes cancel in the mean over 80 tasks."
       },
       {
        "label": "Section 5.2, stability under repeated runs",
@@ -780,10 +885,20 @@
     },
     {
      "id": "c4-7",
-     "claim": "Measuring a real improvement means running the submitted method once on hidden inputs and not returning the score to the agent. On the power-line task this showed that the Gemini 4 Argon rollout's visible gains did not carry over to the hidden set. This is our reading of the paper's design, not a recommendation the paper makes.",
+     "claim": "The paper's design measures whether an improvement generalizes by scoring the submitted method once on hidden inputs and never returning that score to the agent; on the power-line task it showed that the Gemini 4 Argon rollout's visible gains did not carry over to the hidden set. The book offers this as the answer to its question; the paper states the design's purpose, not a recommendation to readers.",
      "caption": 7,
-     "status": "inferred",
+     "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 3.4, Measuring Generalization (what the design is for)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "To measure whether an improvement generalizes, and not how well an agent fits the inputs it has tuned on for many hours, the final score never comes from the visible inputs."
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data (the power-line result)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so the visible score rises to 0.916 while the hidden score ends at 0.848"
+      },
       {
        "label": "Section 3.4, sealed verification",
        "url": "https://arxiv.org/abs/2612.12838v1",
@@ -793,6 +908,11 @@
        "label": "Figure 11 caption",
        "url": "https://arxiv.org/abs/2612.12838v1",
        "quote": "Gemini 4 Argon keeps improving on the visible set while its hidden score stays flat"
+      },
+      {
+       "label": "Figure 11 caption, Section 5.7",
+       "url": "https://arxiv.org/abs/2612.12838",
+       "quote": "Gemini 4 Argon keeps improving on the visible set while its hidden score stays flat, and Claude Fable 5.2 improves on both."
       }
      ]
     },

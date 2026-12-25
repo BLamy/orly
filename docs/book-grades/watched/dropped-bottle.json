@@ -2,1577 +2,347 @@
  "slug": "dropped-bottle",
  "title": "The Dropped Bottle",
  "gradedAt": "2026-12-25",
- "fingerprint": "32b44b5c5afea152",
- "watchedAt": "2026-12-25T06:22:01.563Z",
+ "fingerprint": "16d741f976e23763",
+ "watchedAt": "2026-12-25T10:28:11.058Z",
  "model": "claude-haiku-5-5",
- "round": 2,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 5,
  "scores": {
-  "accuracy": 7.83,
+  "accuracy": 8,
   "depth": 7.5,
-  "clarity": 7.75,
-  "story": 8.58,
+  "clarity": 8,
+  "story": 8.5,
   "visual": 7.5,
-  "sync": 7.75,
-  "sound": 8.5,
+  "sync": 8,
+  "sound": 7.5,
   "curiosity": 8
  },
- "mean": 7.93,
+ "mean": 7.88,
  "pass": false,
  "notes": {
-  "accuracy": "Every figure on the stage and in the narration traces to a quoted sentence: 10% of twenty tries (ch1 0:29 to 0:43), 15% and 95% (ch3 0:25 to 1:09), 73.56 to 93.56 with all five rounds labelled (ch4 0:31 to 0:35), 64 to 84 (ch4 0:45 to 0:58), and 32 to 71 (ch4 0:59 to 1:08). The faucet and fridge labels sit on the 8th and 11th bars, which matches T8 and T11 in Table 4. The round-2 overreaches are gone: 'ordinary code', 'recorded run', 'learning', '~1 ms' and 'more training' are fixed. It is held back by small attributions the cited text does not carry: 'People set the task's checkpoints' (ch2 1:29), 'Here the cause was a missing check' stated as the paper's finding (ch3 0:54, where the source list itself calls it 'our reading'), and 'the critics stepped in' for the GraspGen pose step (ch2 1:15).",
-  "depth": "Deeper than last round. Per-task bars and the rounds staircase carry real numbers (ch4 0:15 to 0:35), and the eight unchanged pairs now give a reason, 'already at the top' or 'stayed at zero' (ch4 1:09). The re-entry rule is shown: a refused 'too early' handover ghost at ch2 1:08, then 'cleared' and 'grip steady' lit with 'paused' gone at ch2 1:15. Still shallow on the retry count and on cost (ch2 0:51), and the bottle result's benchmark and base model are not stated where its 95% appears (ch4 1:33).",
-  "clarity": "Several terms are now explained on screen as well as in the words: GraspGen has a gloss (ch2 1:39), 'simulated' is on the chart (ch2 1:16), the six layers come in one at a time (ch3 0:36), and 'retry budget' drains as a bar (ch2 0:52). Held back by three things: the closing box (ch4 1:33 to 1:43) puts a LIBERO-Pro bottle gauge beside the RoboCasa wall; the blocks 'Goal T/S' and 'LIBERO-10 T/S' and the phrase 'task settings' are never explained (ch4 1:06); and ch2 1:15 says 'the critics stepped in' after ch2 0:18 said the critic 'doesn't act'.",
-  "story": "The arc now closes on the page. The question set at ch1 1:09 is answered at ch4 1:22, and the bottle gauge that starts at 10% (ch1 0:41) climbs to 15% and then 95% in ch3 (1:07), then comes back to 95% at ch4 1:38. That return was the payoff the last round said was missing. The skill folder from ch3 1:28 returns for the sink, cabinet and toaster transfer (ch4 0:35) and in the closing frames, and each chapter hands the next a question: ch1 ends 'something would have to watch the hand' and ch2 opens on the code that does it. It stays at 8.5 because the answer lands at 1:22 and the last 15 seconds are recap, and 'Every task improved' at 0:28 still does not say which suite it means.",
-  "visual": "Most frames now carry the idea without the caption: the critic ring on the grip (ch2 0:08), the chips 'cleared' and 'grip steady' (ch2 1:00 to 1:15), the layer ladder built one step at a time (ch3 0:40 to 0:47), the cream-cheese tanks (ch3 1:10), the from-to LIBERO bars with outlines (ch4 1:04 to 1:13), and the closing frozen policy beside its gauge. Each chapter's last frame is clean and its caption is legible (ch1 1:23, ch2 1:42, ch3 1:35, ch4 1:43). Held back by the 13 s where all eighteen kitchen bars sit at full height (ch4 0:03 to 0:19), by the bottle slip, which is a cut at ch1 0:04, and by the transfer columns, which stay empty for about seven seconds (ch4 0:37 to 0:44).",
-  "sync": "Labels now land on their words: the six layers one at a time (ch3 0:40 to 0:47), 'fresh run' and 'its group' (ch3 1:22 and 1:24), 'real robots' with the dashed arm on 'real' (ch4 1:19), 'touching?' and 'drifting?' at ch2 0:11 and 0:13, and the 95% jump at ch3 1:07. The misses: the slip is never drawn, so 'slips out of its fingers' (ch1 0:00) and 'the critic sees it that instant' (ch2 0:18) both play over a bottle already on the floor. 'Approach' appears before it is said (ch3 1:15), and 'force on the bottle' about one second before 'forces' (ch2 1:11).",
-  "sound": "Pace is 159, 155, 155 and 141 wpm, all inside 110 to 170. Loudness is -17.4 LUFS in every chapter, the longest pause is 1.09 s, and no slips were heard in any chapter. Numbers are spelled for the ear, and 'LIBERO-Pro' and 'GraspGen' now get a gloss on first use. Held back by two sentences a voice must rush: ch1 0:29 (27 words with a nested clause) and ch2 1:15 (34 words with a three-part list). Balance under the voice cannot be judged because no music was measured.",
-  "curiosity": "The model it leaves is sharp and easy to repeat: the brain stays frozen while an agent writes the code around it, and the skill is a folder of plain files a viewer might want to open (ch3 1:28, ch4 1:23). The open edge is 'Real robots are listed as future work', shown with the dashed arm sketch (ch4 1:16 to 1:22). It is held back because the central question is answered at 1:22, so no sharp question is left for the viewer to carry out after the closing line."
+  "accuracy": "The figures reconcile with the paper's tables: the RoboCasa averages 73.56 to 93.56 (ch4 0:15 to 0:36), the per-task pairs 74 to 96 and 92 to 98 (ch4 0:29), the stove transfer 64 to 84 (ch4 0:49), LIBERO-Pro 32 to 71 (ch4 1:00 to 1:10), the 8 of 40 unchanged split of 3 at 100, 1 at 95 and 4 at 0 (ch4 1:13 to 1:20), and the bottle task 10 to 95 (ch4 1:36). Held back by ch1 0:57, which says 'by then the bottle is already on the floor' inside a sentence framed as what the paper says, and the paper does not say that. Also ch2 0:19, 'the critic sees it that instant', overstates the paper's 'earliest signs of deviation'.",
+  "depth": "Real mechanisms are present: earliest-divergence clustering (ch3 0:09), priority-ordered diagnosis that never tunes low-level gains first (ch3 0:37 to 0:50), critic signals of touch, drift and grip retention (ch2 0:09), handback only when forces settle (ch2 1:05 to 1:23), bounded retries, held-out seeds, and the skill folder's contents. Held back because the book never says that the offline refinement loop is costly, and the reason the orchestrator needs an AI model is shown but not explained.",
+  "clarity": "Terms are defined before use: harness (ch2 0:00), critic (ch2 0:19), orchestrator (ch2 0:31), rollout (ch3 0:00), skill (ch3 1:40), and the sentences are short with one idea per beat. It is held back by the 40-bar LIBERO chart (ch4 1:01 to 1:20), where a newcomer must decode a small T and S key and the bars carry no numbers.",
+  "story": "Strong arc. The question is planted at ch1 1:14 ('Can a robot learn from its mistakes while its brain stays frozen?') and answered at ch4 1:26 ('In these simulated tests, yes'). The bottle task threads through all four chapters: 10% in ch1, 15% in ch3, 95% in ch3 and again in ch4. The cream-cheese detour in ch3 makes the lesson about the right layer concrete. The closing line, that the brain never changed, lands. Held back only slightly by the cream-cheese digression, which asks the viewer to hold two tasks at once.",
+  "visual": "Most frames carry the idea: the critic's ring on the grip (ch2 0:19 to 0:29), the policy box cracked when the grip fails and blue when the watch begins (ch1 1:02 to 1:31), the retry budget with the failure record (ch2 0:57 to 1:05), the bottle lying down under the gauge (ch3 0:37), and the skill folder (ch3 1:40). Held back by: the bottle held in the replay while the caption says it is on the floor (ch1 0:57 to 1:07); the 'success rate' caption hidden behind the bottle (ch1 1:16 to 1:31); a stretch of ch3 0:41 to 0:50 where a word list sits in the gauge in place of a picture; and the 40-bar LIBERO-Pro chart in ch4 1:05 to 1:20, where the eight unchanged settings are thin outlines near the baseline.",
+  "sync": "Labels land on the spoken word within about 0.1 to 0.4 s: the 10% at ch1 0:44, the 'critic' label at ch2 0:19, the 15% to 95% jump at ch3 1:16, the 32% to 71% at ch4 1:08. Motion matches the words: the bottle slips at ch1 0:04 to 0:07, and the watch ring appears on 'watch the hand' at ch1 1:25. Held back by ch1 0:57 to 1:07, where the replay keeps the bottle in hand while the narrator says it is already on the floor, and by ch4 0:36, where the 'stove task' label stands 2.9 s before the phrase is spoken.",
+  "sound": "Pace is 134 to 149 words a minute overall, with lines usually at 168 and inside the band; loudness holds at -17.3 to -17.5 LUFS; there are no slips; names are respelled (Libero Pro, Grasp Gen, Robo Casa). It is held back by six to seven lines per chapter that were time-stretched to 168 to fit, a line measured at 197 (ch1 0:00), and a near-constant top-of-band pace that will feel relentless to a newcomer.",
+  "curiosity": "The hook is the question at ch1 1:14. Each chapter ends on a sharp open thread: how to find the right layer, and what the harness does when the grip is lost. It closes on an honest limit (simulation only, real robots as future work) and on a skill folder with SKILL.md, which invites the reader to open the code. Held back slightly because the 'why this works' contrast is stated once and not developed."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "0:04",
+   "at": "0:57",
    "severity": "major",
-   "problem": "The slip is a cut. The bottle is in the grip at 0:03 and on the floor at 0:06 with the arm already moved, while the narration says 'On the way, the bottle slips out of its fingers.' The faint ghost replay tips a bottle only at 0:27.",
-   "fix": "Animate the bottle sliding out between the fingers for about a second, or hold the frame as the fingers open.",
-   "reviewer": "picture"
+   "problem": "Line 6 says 'By then the bottle is already on the floor' inside 'The paper says...', but the paper only says existing systems look back after the attempt ends. The replay keeps the bottle in the gripper until about 1:07, so the picture contradicts the caption for most of the line.",
+   "fix": "Let the replay drop the bottle before the line starts, or cut the floor clause and keep only what the paper says. Present the floor image as an illustration, not as the paper's claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "'Something would have to watch the hand' is drawn as a teal ring around an empty gripper over the bowl. The grip never goes wrong on screen, so 'step in the moment the grip goes wrong' has no picture.",
+   "fix": "Show the bottle in the grip starting to slip, the ring turning amber, and the policy pausing; or bring the slip replay from 0:27 into this line.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The replay arm's bottle leaves the stage's left edge around 1:00-1:05, and at 1:06 (the last frame of line 6) the bottle is still held up in the replay arm. The narration says 'By then the bottle is already on the floor', but nothing shows a fall, and that clause has no source.",
+   "fix": "Show the bottle landing on the table before the line ends, keep it inside the stage, or cut the clause. If the clause stays, cite the paper for it or present it as an example.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "A faded second arm carrying the bottle sits beside the live arm from 0:20 and drops it around 0:27-0:30 with no label. It is not named as a replay until 'replay' appears at 0:57, so a viewer reads two arms carrying the bottle.",
+   "fix": "Label the faded arm 'last attempt' when it first appears, or draw the lost-grip beat on the live arm alone.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The orchestrator is introduced as an AI model in the loop, straight after ch1 0:46 said a big AI model is too slow to keep watch. Nothing says the orchestrator wakes only when the critic posts a note.",
+   "fix": "Add one sentence before 0:29: the orchestrator does not watch; it is woken only when the critic reports a lost grip, so the always-on check stays code.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "On the cream-cheese task the 5% to 90% jump lands under the 'release gate' label, and the approach fix the narration credits is never drawn. The 'real cause: no progress before contact' card arrives about 3 s after the jump (1:29).",
+   "fix": "Draw the pre-contact approach change before the jump (a labelled approach path or node), show the 'real cause' card before the 90% appears, and clear the release-gate highlight once the stall is shown.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "The answer 'yes' comes without its cost. The source gives no compute figure for the critic or the orchestrator's calls, and the book shows no case where the harness stops a good run. Only the retry count is admitted as missing.",
+   "fix": "Add one sentence saying the paper gives no compute figure for the watcher or the orchestrator, and narrow 'yes' to 'yes, in these tests: one bottle task and 18 kitchen tasks'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "major",
+   "problem": "The answer to the planted question, 'yes', rests on one task (bottle, Goal-T2) in 20 simulated tries from the authors' own runs. The stage says 'final test, 20 tries', but the narration says 'In these simulated tests, yes' and the sample size is never spoken.",
+   "fix": "Say 'on one task, in 20 simulated tries' in the narration, then point to the 18-task RoboCasa average as the wider evidence. Keep the on-stage sample size visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'success rate' caption is partly hidden behind the bottle from 1:16 to 1:31, with the bottle sitting across the 's'.",
+   "fix": "Move the caption above the bar, or shift the bottle's rest position so it clears the text.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 is read at 197 words a minute, above the 110 to 170 band, and the chapter's hurried lines were slowed after recording, so the pace is uneven across lines (102 to 197).",
+   "fix": "Re-record line 0 at a slower pace and check the other chapters' hurried lines for the same problem.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'success rate' caption sits under the bottle, which covers its end from 1:16 to 1:31.",
+   "fix": "Lift the counter above the bottle, or move the bottle lower during the title card.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 'too slow' idea is an empty speech bubble beside the arm, with 'milliseconds' over a ticking ruler. Nothing shows the arm falling behind.",
+   "fix": "Show the policy's per-step ticks and the bottle slipping while the bubble is up, so slowness is seen.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening frame has the arm cut off at the left edge, and the replay arms at 0:27 and 0:36 are cropped the same way.",
+   "fix": "Start the arm fully on stage, or fade it in from the edge.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 measures 197 words a minute, and six to seven lines per chapter were time-stretched to 168 to fit. Stretched speech can sound smeared, and the whole book sits near the top of the band.",
+   "fix": "Regenerate the hurried lines at the target pace instead of stretching them, and let the pace vary a little from line to line.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "From 1:16 to 1:31 the bottle's neck sits on the 'success rate' caption and hides its first letters.",
+   "fix": "Move the caption or the bottle so they do not overlap.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "At the start the arm and bottle are clipped by the stage's left edge (the 1.6 s frame), so the opening frame is cut off.",
+   "fix": "Start the arm inside the stage, or fade it in from inside the frame.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 1 line 0 runs at 197 words a minute (3.8 syllables a second, above the chapter's 3.7), and six lines across the book were sped up and then time-stretched to 168 to fit the picture. A listener may hear the stretch.",
+   "fix": "Regenerate the hurried lines at a natural pace and time the picture to the audio, instead of stretching the audio.",
+   "grader": 3
   },
   {
    "chapter": 2,
    "at": "0:19",
-   "severity": "major",
-   "problem": "The critic is said to see the slip 'that instant', but the bottle is already standing on the floor under the open gripper at 0:20. The drop between 0:18 and 0:20 is never drawn.",
-   "fix": "Draw the bottle slipping out of the fingers for about a second before the critic ring changes state.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:33",
-   "severity": "major",
-   "problem": "The bottle gauge (10% to 95%, LIBERO-Pro with pi-0.5) sits in the same box as the RoboCasa wall ('with critics and repairs 93.56', 'plain brain 73.56') under 'simulation only'. No benchmark or base model is named beside the 95%, so a viewer can read it as another RoboCasa result.",
-   "fix": "Tag the gauge 'LIBERO-Pro · Goal T2 · pi-0.5' and give it its own box, apart from the RoboCasa wall, so the closing line 'the robot's brain never changed' is not read across two base models.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:03",
-   "severity": "major",
-   "problem": "All 18 kitchen bars stand at full height under a 0 to 100% axis from 0:03 to about 0:19, with lock icons from 0:11. A viewer reads 100% for every task until the real heights arrive at 0:20.",
-   "fix": "Draw the bars empty or hatched and labelled 'pending' until their values are shown, or start each bar at its plain-brain value as the 74% line appears.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:11",
-   "severity": "major",
-   "problem": "The LIBERO-Pro tags read 'already at 100%' (three) and 'stayed at 0%' (four) under '8 of 40 unchanged', and the spoken line says eight. At page size the 'stayed at 0%' bracket looks to cover about five outlined bars, so one of the counts is wrong.",
-   "fix": "Make the tag counts and the outlined bars agree with the eight, or print the counts in the tags.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:03",
-   "severity": "major",
-   "problem": "The 18-task chart is drawn as full-height grey bars under a 100% axis for about 14 s before any data appears. The 4.0 s frame also shows a different, shorter row before it resets to full height. A viewer can read every task as 100%.",
-   "fix": "Draw the placeholder columns as empty outlines with no 100% scale, or hold the chart until the plain-brain bars arrive at 0:20.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "0:53",
    "severity": "minor",
-   "problem": "'Existing AI-agent systems for robots only look back once the attempt is over' is broader than the source's 'existing embodied agent harnesses'.",
-   "fix": "Say 'Existing embodied agent harnesses only look back once the attempt is over'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "0:03",
-   "severity": "minor",
-   "problem": "The first slip is still a cut: the bottle is in the grip at 3.4 s and on the floor at 6.0 s. The fall appears only in the replay near 1:02.",
-   "fix": "Animate the slip between 3.4 s and 6.0 s.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "0:03",
-   "severity": "minor",
-   "problem": "The slip is still a cut. The bottle is in the grip at 3.4 s and on the floor at 6.0 s with the arm already gone, so the event the opening sentence names is never shown.",
-   "fix": "Animate the bottle sliding out of the fingers over about a second before the arm moves on.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:41",
-   "severity": "minor",
-   "problem": "From 0:41 to 0:53 the arm and bottle hold one pose under the 10% card while the narration covers the success rate and the AI model. The stage goes still for about 12 s.",
-   "fix": "Let the replay or the arm move during the 'success rate' and 'AI model' lines.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:14",
-   "severity": "minor",
-   "problem": "The policy arm and the bowl hold the same pose from 0:14 to about 1:24. Only the faint ghost replay moves, so the centre of the stage is still for about a minute.",
-   "fix": "Move the policy arm through a small motion during the 'robot data' and 'frozen brain' lines.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:03",
-   "severity": "minor",
-   "problem": "The opening slip is still a cut. The bottle is in the grip at 3.4 s and on the floor at 6.0 s, and the drop itself is not drawn. The falling bottle appears only later, in the replay.",
-   "fix": "Animate the bottle sliding out of the fingers between 3 and 6 s.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "Sound: the sentence 'On a bottle task from a test called LIBERO-Pro, with the instruction redirected, the plain robot succeeded on ten percent of its twenty tries' has 27 words and two nested clauses before the result. A voice has to rush it to get it in one breath.",
-   "fix": "Split it into two sentences: 'On a bottle task from a test called LIBERO-Pro, the instruction was redirected. The plain robot succeeded on ten percent of its twenty tries.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "1:29",
-   "severity": "minor",
-   "problem": "'People set the task's checkpoints' is not in the cited text, which says only 'pre-defined milestones'. 'Repairs can call tools like GraspGen' generalises from the one RoboCasa run.",
-   "fix": "Say 'The task's checkpoints are predefined', and 'In the RoboCasa run, a repair called GraspGen'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "'The critics stepped in ... when a regrip pose was invalid and got replaced.' Figure 12 says the invalid pose triggers GraspGen, not a critic.",
-   "fix": "Say the critics stepped in after a lost grip and for the final placement, and that an invalid regrip pose was replaced.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'The paper's fix is a piece of code beside the robot's brain' leaves out the AI orchestrator (0:27) and the evolving agent (1:29), which are also parts of the fix.",
-   "fix": "Say 'Part of the paper's fix is code beside the robot's brain'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "The narration says 'the critics stepped in three times', but ch2 0:18 said the critic 'doesn't act. It only sends up a note'. A newcomer is left unsure who acts.",
-   "fix": "Say 'the harness stepped in three times' or 'the recovery stepped in after three critic flags'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:20",
-   "severity": "minor",
-   "problem": "The bottle is in the grip at 20.2 s and upright on the table at 23.3 s. The drop falls between sampled frames, and the critic's amber state arrives after the bottle has already fallen, so the cause of the critic's reaction is not shown.",
-   "fix": "Draw the bottle sliding out over about a second, before the critic turns amber.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:58",
-   "severity": "minor",
-   "problem": "'The robot gives up and records the failure' is only half drawn. The bottle is still held at 58.4 s, and the 'failure' chip appears at 60.2 s, after the narration has moved on.",
-   "fix": "Bring the 'failure' chip in as the budget bar empties, and show the gripper release if the makers reconsider; otherwise tie the chip to the word 'failure'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "For a moment at 62.9 s the 'cleared' and 'failure' chips overlap and read as garbled text, because the cross-fade is caught mid-frame.",
-   "fix": "Finish the swap before the chip text changes, or hold the old chip for one beat.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:58",
-   "severity": "minor",
-   "problem": "The bottle stays in the grip when the retry budget empties, and the 'failure' chip is the only sign of the give-up. The paper's retry step releases residual contact, so a release at the last failed retry is supported.",
-   "fix": "Show the grip opening as the budget runs out, with the failure record dropping into place.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:11",
-   "severity": "minor",
-   "problem": "'Force on the bottle' appears about one to two seconds before 'forces' is spoken.",
-   "fix": "Delay the label to the word 'forces'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "A second, unlabelled outline bar sits on the floor under the retry budget bar from 0:53 to 0:58 and never fills.",
-   "fix": "Remove it or label it.",
-   "reviewer": "picture"
+   "problem": "'The critic sees it that instant' overstates the paper, which says the critics trigger at the earliest signs of deviation.",
+   "fix": "Say 'the critic sees it as soon as the grip starts to fail'.",
+   "grader": 1
   },
   {
    "chapter": 2,
    "at": "1:06",
    "severity": "minor",
-   "problem": "The 'recovery' label sits on the dashed ghost outline of the early handover, so the two shapes touch.",
-   "fix": "Move the label off the ghost.",
-   "reviewer": "picture"
+   "problem": "For about 17 s (1:06 to 1:23) the held bottle barely moves while only chips change. The 'force on the bottle' meter, the thing that settles, is a flat line for about 2 s.",
+   "fix": "Animate a force trace that visibly settles, and let the 'too early' ghost move rather than sit.",
+   "grader": 2
   },
   {
    "chapter": 2,
-   "at": "1:05",
+   "at": "0:01",
    "severity": "minor",
-   "problem": "Line 7 says 'the grip has settled and is steady' at about 1:05, but the 'grip steady' chip stays grey until about 1:13. It lights only on 'settle' in line 8.",
-   "fix": "Light the chip on the word 'steady', or drop 'and is steady' from line 7 so the chip's meaning is carried by line 8 alone.",
-   "reviewer": "sound"
+   "problem": "The 'harness' is a blank outlined box with two grey bars. The code the chapter is about never appears.",
+   "fix": "Show a few lines of the critic's checks (touching, drifting) as code, so the 'code, not an AI model' label has a picture.",
+   "grader": 2
   },
   {
    "chapter": 2,
-   "at": "1:15",
+   "at": "1:24",
    "severity": "minor",
-   "problem": "The narration says the critics stepped in three times, including when a regrip pose was invalid and got replaced. The source gives that replacement to GraspGen, triggered by the invalid pose; critics handled only the lost grasp and the final placement.",
-   "fix": "Say the critics stepped in twice, and that a grasp tool replaced the invalid regrip pose.",
-   "reviewer": "sound"
+   "problem": "The 'simulated kitchen run' is an abstract dotted path with flags. No kitchen, bottle or arm is drawn, and the 'invalid' X and 'new pose' glyphs are not connected to the three interventions.",
+   "fix": "Draw the three interventions on the bottle arm in a kitchen, with the invalid regrip pose and the GraspGen pose shown as the narration describes them.",
+   "grader": 3
   },
   {
    "chapter": 2,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "Sound: the sentence 'In one simulated kitchen run, the critics stepped in three times: after a lost grip, when a regrip pose was invalid and got replaced, and for the final placement. The brain drove the rest' has 34 words and a three-part list in a colon. It is too long for one breath.",
-   "fix": "Split it into two or three sentences, one per intervention.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "A thin unlabeled rule on the stage floor appears only during the retry countdown (0:53 to 0:58), and nothing connects it to the failure chip that appears at 0:59. The failure record never reaches it.",
-   "fix": "Label the rule as the failure record slot and fill it when the failure is written, or remove it.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "'Here the cause was a missing check' is presented as the paper's finding. The book's own source list marks it 'our reading of the fix', and the paper names grasp retention as the bottleneck.",
-   "fix": "Say the agent identified grasp retention as the bottleneck, then describe the check it added.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:09",
-   "severity": "minor",
-   "problem": "The narration still says 'Another task'. The cream-cheese name appears only as a label at 1:10, so a listener cannot tell which task is meant.",
-   "fix": "Say 'On the cream-cheese task' in the narration.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:09",
-   "severity": "minor",
-   "problem": "Chapter 3 takes the bottle task from 15% to 95%, which the intro gives for the evolution rounds. Chapter 4 takes it from 10% to 95%, the final held-out test. Both are sourced, but the book never says which is which, so the two starting points look contradictory.",
-   "fix": "Say 'during the evolution rounds' in chapter 3 and 'in the final held-out test' in chapter 4.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:09",
-   "severity": "minor",
-   "problem": "The narration says 'Another task' while the stage names it 'cream cheese'. The 'release gate' tag and 'the moment of letting go' are never explained.",
-   "fix": "Say 'On cream cheese' in the narration, and explain the release gate as the rule for when to let go.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "The narration says the critic checks the bottle 'during the carry', while the cited text says the retained-object critic 'verifies stability before transport'. The viewer is told a different mechanism from the one sourced.",
-   "fix": "Reword to 'before the carry' or 'before transport', as the source says.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:08",
-   "severity": "minor",
-   "problem": "The narration says 'Another task stalled' and never names it. 'cream cheese' appears on screen only from 1:11, so the spoken line and the picture do not name the same task.",
-   "fix": "Name the task in the narration, for example 'On the cream-cheese task, the agent stalled...'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "'Here the cause was a missing check' presents the book's reading as established fact. The paper says the retained-object critic 'verifies stability before transport'; the missing-check framing is an inference.",
-   "fix": "Say 'the fix was a check that the bottle stays in the hand before transport', or mark the cause as the reading of the fix.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "'Pre-contact approach' and its 90% label appear about two seconds before 'approach' is said.",
-   "fix": "Hold the tag until the word is spoken.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:07",
-   "severity": "minor",
-   "problem": "During the jump the tank fills to roughly 70% while the figure still reads 15% (66.8 s). The figure changes to 95% only at 69.5 s.",
-   "fix": "Update the figure as the fill passes, or fill the tank after the figure changes.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:11",
-   "severity": "minor",
-   "problem": "The '95%' figure runs right up to the tank's edge from 71 to 79 s, with no gap.",
-   "fix": "Shift or shrink the figure by a few pixels.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "The five 'unseen cases' icons turn from white to yellow with no key. Yellow means failure elsewhere in the book, so a viewer cannot tell what this change says.",
-   "fix": "Label the yellow state, for example 'hurt' or 'failed'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:54",
-   "severity": "minor",
-   "problem": "'Here the cause was a missing check' presents the authors' reading as the paper's finding. The source says that the check was missing before 'is our reading of the fix'.",
-   "fix": "Mark it as a reading: 'The fix that worked was a check on whether the bottle stayed in the hand during the carry.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:28",
-   "severity": "minor",
-   "problem": "The narration says the bottle 'was still lost on the way', but the frames from 0:29 to 0:34 show the bottle held in the gripper. The loss is not shown.",
-   "fix": "Show the bottle slipping during the approach, or reword the line to match what is pictured.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:09",
-   "severity": "minor",
-   "problem": "The narration says 'Another task' and never names the task. The stage labels it 'cream cheese', so a listener cannot connect the two.",
-   "fix": "Name the task in the narration: 'On the cream-cheese task...'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The bottle gauge (LIBERO-Pro, pi-0.5, final held-out 10% to 95%) sits inside the RoboCasa 'simulation only' panel, beside 'with critics and repairs 93.56' and 'plain brain 73.56'. No benchmark or base policy is named on that frame, so 95% reads as comparable to 93.56.",
-   "fix": "Tag the gauge 'LIBERO-Pro · pi-0.5' and keep it outside the RoboCasa wall.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
    "at": "1:14",
    "severity": "minor",
-   "problem": "The unchanged settings are tagged 'already at 100%' (three) and 'stayed at 0%' (four), which is seven, under the label '8 of 40 unchanged'. I could not count the outlines at this size to settle which is right.",
-   "fix": "Make the tags add to eight, or name the eight by block with their Table 3 values.",
-   "reviewer": "accuracy"
+   "problem": "The 'too early' ghost is a faint dashed outline of a tilting bottle and arm in the top right. At this size and contrast a viewer cannot tell what 'too early' refers to.",
+   "fix": "Show the handback as a clear drop of the bottle, drawn at full contrast for a moment.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The bottleneck, 'whether the bottle stays in the hand', is spoken while the gripper hovers above a standing bottle. The 'Is the bottle still held?' check appears only at about 1:06.",
+   "fix": "Show the grip closing and the bottle lifting before 'bottleneck' is spoken, and bring the check chip in with it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The cream-cheese fix the line credits ('fixed the approach') is never drawn. The stage shows the release gate and a 'real cause: no progress before contact' box, which a viewer cannot tie to the word 'approach'.",
+   "fix": "Show the approach revision on the cream-cheese arm, for example the pre-grasp staging from the bottle task, so the 5% to 90% jump has a visible cause.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:03",
+   "at": "0:36",
    "severity": "minor",
-   "problem": "From 0:03 to 0:14 the 18 bars stand dim at full height under a '100%' axis label while the narration introduces the tasks with no numbers. They read as a 100% score for every task.",
-   "fix": "Keep the bars at zero or empty until their values come in.",
-   "reviewer": "accuracy"
+   "problem": "The 'stove task' label appears 2.9 s before the phrase is spoken, at about 0:39.",
+   "fix": "Hold the label until 'stove task' is said.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:02",
+   "at": "0:38",
    "severity": "minor",
-   "problem": "The LIBERO-Pro block labels 'Goal T', 'Goal S', 'LIBERO-10 T' and 'LIBERO-10 S' are never explained, while the narration says 'changed instructions and moved objects'. Appendix B has T as the instruction redirect and S as the position swap.",
-   "fix": "Label T 'instruction changed' and S 'objects moved' once, on first use.",
-   "reviewer": "accuracy"
+   "problem": "An unlabelled dark pill sits under the skill folder from 0:38 to 0:50 and reads as a placeholder.",
+   "fix": "Label it or remove it.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:03",
+   "at": "1:05",
    "severity": "minor",
-   "problem": "The RoboCasa chart shows empty grey columns for about 17 s (0:00 to 0:17) before any per-task value or plain-brain tick appears, so the viewer cannot tell what is measured.",
-   "fix": "Show the plain-brain ticks as the 18 tasks appear, or label the empty columns with task names during the opening lines.",
-   "reviewer": "teacher"
+   "problem": "In the 40-bar LIBERO-Pro chart, the eight unchanged settings are thin outlines near the baseline and are hard to pick out at book scale, even with the callouts.",
+   "fix": "Colour the eight unchanged bars, or put their values directly on the chart.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:15",
+   "at": "0:36",
    "severity": "minor",
-   "problem": "The per-task bars have no task names or values. The faucet and fridge pointers (0:07 to 0:09) vanish once the bars are drawn, so the two tasks the narration names cannot be found again.",
-   "fix": "Keep the faucet and fridge labels under their own columns, and add a value to each of those two bars.",
-   "reviewer": "teacher"
+   "problem": "The 'stove task' icon is an empty dark rounded box, and its label appears about 3 s before the narration names the stove.",
+   "fix": "Draw a recognisable stove top and bring the label in with the spoken words.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:06",
+   "at": "1:01",
    "severity": "minor",
-   "problem": "The LIBERO-Pro block labels 'Goal T', 'Goal S', 'LIBERO-10 T' and 'LIBERO-10 S' and the phrase 'task settings' are never explained. A newcomer cannot tell what T and S mean.",
-   "fix": "Add a short caption under the chart: 'T: the instruction is redirected. S: the object positions are swapped.'",
-   "reviewer": "teacher"
+   "problem": "The LIBERO-Pro chart draws 40 unlabelled bars with the T and S key in small type. The '8 of 40 unchanged' and '3 already at 100%' callouts land 1 to 2 s after their words.",
+   "fix": "Label one bar per group with its setting, and bring each callout in on its word.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:24",
+   "at": "0:36",
    "severity": "minor",
-   "problem": "Small collisions: the 'with critics and repairs' label overlaps the 100% axis label at 0:24. At 1:33 the grey '10%' is partly covered by the RoboCasa bars.",
-   "fix": "Move the label clear of the axis, and place the grey 10% so the bars do not cover it.",
-   "reviewer": "teacher"
+   "problem": "The 'stove task' skill sits over a blank dark pill with nothing in it, so the placeholder reads as an empty shape.",
+   "fix": "Draw a stove icon there, or remove the placeholder.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:28",
+   "at": "0:04",
    "severity": "minor",
-   "problem": "'Every task improved' is still unqualified. It comes right after the RoboCasa numbers and before the LIBERO-Pro section, and at 1:09 the narration says eight of forty settings did not change, so a newcomer can read the two lines as contradicting each other.",
-   "fix": "Say 'On the RoboCasa tasks, every task improved' at 0:28.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:03",
-   "severity": "minor",
-   "problem": "For about 10 seconds the RoboCasa chart is grey bars drawn at full height under a '100%' axis, before any value arrives at about 0:17. A viewer can read 100% per task during that stretch.",
-   "fix": "Draw the bars as empty outlines with no height until the first values are shown, or bring them in with the words 'eighteen kitchen tasks' and move the first value forward.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The bottle gauge (10% to 95%) sits in the same box as the RoboCasa wall, which reads 'with critics and repairs 93.56', and it carries only the label 'bottle task' with no benchmark or base policy. At the climax, 95% can be read as a RoboCasa average.",
-   "fix": "Label the gauge with its benchmark and base policy, for example 'LIBERO-Pro bottle task, pi-0.5', and fade the RoboCasa wall out before the gauge fills.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:37",
-   "severity": "minor",
-   "problem": "The sink, cabinet and toaster columns are empty for about seven seconds (0:37 to 0:44) while the narration introduces the three transfers. Their values arrive only with the 64 and 84 lines at 0:47.",
-   "fix": "Reveal each column as its name is said.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:31",
-   "severity": "minor",
-   "problem": "The rounds staircase uses its own zoomed scale with no axis. Twenty points climb about 97 px there but about 38 px on the bar chart beside it, and the labels 73.56, 78.71 and 84.85 sit on the risers.",
-   "fix": "Draw the staircase on the bar chart's 0 to 100 scale, or mark it as zoomed, and move the labels off the risers.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The dimmed '10%' of the bottle gauge sits under the first RoboCasa bars at 93 s, so the % sign is partly hidden for a moment.",
-   "fix": "Move the chart right or the gauge left.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "The block names 'Goal T', 'Goal S', 'LIBERO-10 T' and 'LIBERO-10 S' are small at the 0.85 scale used from 1:18 and are never explained, so the T and S suffixes mean nothing to a newcomer.",
-   "fix": "Enlarge the block names and gloss T and S once, using the perturbation names from Appendix B.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:37",
-   "severity": "minor",
-   "problem": "The sink, cabinet and toaster columns are empty grey tracks for about 11 s while the transfer is described. The bars only fill at 0:48, after 'eighty-four' is said.",
-   "fix": "Fill each column as its number is spoken, or show the 64% baseline bars before the narration reaches the transfer.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The end gauge shows 'bottle task' 10% to 95% beside the RoboCasa 'with critics and repairs 93.56', with no benchmark named. A viewer may read 95% as a RoboCasa score.",
-   "fix": "Label the gauge as the LIBERO-Pro bottle task, as chapter 1 does, and keep it visibly apart from the RoboCasa panel.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The '10%' label runs under the first RoboCasa bars, and the '%' is partly hidden.",
-   "fix": "Move the gauge clear of the bar chart before the 10% label appears.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "The LIBERO-Pro block labels 'Goal T', 'Goal S', 'LIBERO-10 T' and 'LIBERO-10 S' are never explained on screen. A newcomer cannot tell which perturbation T or S stands for.",
-   "fix": "Put the perturbation under each block label, for example 'Goal: instruction changed (T)', taken from Appendix B.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:13",
-   "severity": "minor",
-   "problem": "The unchanged-pair tags say 'already at 100%' (three) and 'stayed at 0%' (four). That sums to seven, not the eight the 'of 40 unchanged' tag states. The outlined bars are too small to count on the pages.",
-   "fix": "Check the outline count against Table 3, and make the bracket counts add up to eight.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:48",
-   "severity": "minor",
-   "problem": "The sink, cabinet and toaster bar heights are not given in any quoted source. Only the macro-average 64% to 84% is quoted, so the per-task values cannot be checked.",
-   "fix": "Quote the per-task transfer values in the sources, or show only the 64% and 84% averages.",
-   "reviewer": "sound"
+   "problem": "The 18-task chart labels only 'faucet' and 'fridge'. The other 16 bars have no names, so the viewer cannot tell which task is which.",
+   "fix": "Label each bar in small type, or name the tasks in the article beside the chart.",
+   "grader": 3
   }
  ],
- "bestMoment": "Ch3 1:02 to 1:09. The 'bottle still held?' critic appears on the bottle in the gripper, and the success gauge jumps from 15% to 95% on the same beat. The cause and the effect share one frame, so a viewer sees why the number moved. It is the clearest case of the chapter's claim, and the bottle thread from ch1 pays off here before it returns at the end of ch4.",
- "confidence": "High on the arc, the chapter hand-offs and the checked notes, which I read from the pages. Medium on the per-pair LIBERO bar heights, which I did not check against Table 3. I did not hear the recording, so sound rests on the measured figures, and no music was reported.",
- "each": {
-  "accuracy": {
-   "accuracy": 8,
-   "depth": 7.5,
-   "clarity": 8,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8.5,
-   "curiosity": 8
-  },
-  "teacher": {
+ "bestMoment": "Chapter 3 at 1:05 to 1:16. The bottle is carried into the bowl under the caption 'Is the bottle still held?' with a check mark, and the success gauge jumps from 15% to 95%. The whole fix is one question on screen, and the number moves with it. It is the clearest picture of the idea in the book, and the sync is exact.",
+ "confidence": "High on accuracy: I checked the table figures and the on-stage numbers against the cited quotes. High on visuals and sync, from the big frames and the small sheets. Medium on sound: judged from the measured pace, loudness and slip counts, not by listening. I did not open the grader-*.jsonl or round-*.jsonl files in the folder, so this grade is independent of them.",
+ "each": [
+  {
    "accuracy": 8,
    "depth": 7.5,
    "clarity": 7.5,
    "story": 8.5,
    "visual": 7.5,
    "sync": 8,
-   "sound": 8.5,
+   "sound": 8,
    "curiosity": 8
   },
-  "story": {
-   "accuracy": 8,
+  {
+   "accuracy": 8.5,
    "depth": 7.5,
    "clarity": 8,
    "story": 8.5,
    "visual": 7.5,
    "sync": 8,
-   "sound": 8.5,
+   "sound": 7.5,
    "curiosity": 8
   },
-  "picture": {
+  {
    "accuracy": 7.5,
    "depth": 7.5,
    "clarity": 8,
-   "story": 9,
-   "visual": 7.5,
-   "sync": 7.5,
-   "sound": 8.5,
-   "curiosity": 8
-  },
-  "sound": {
-   "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 7.5,
-   "sound": 8.5,
-   "curiosity": 8
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
   }
- },
- "checked": [
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch2 0:00 now says 'the paper's fix is a piece of code', with no 'ordinary' or 'small'. ch2 1:29 says an AI agent wrote the code between runs.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch2 1:15 says 'In one simulated kitchen run', and the stage labels it 'simulated kitchen run' from 1:16.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 0:34 to 0:47: each layer appears as its name is spoken (critics, object positions, planning, recovery, fine-tuned numbers), and all six are narrated.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 0:14 to 0:34: 18 bars with their own values, plain-brain ticks, and average lines at 74 and 94. Faucet and fridge point at the 8th and 11th bars (Table 4, T8 and T11). Per-task heights cannot be checked against Table 2 from the evidence.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "ch4 1:02 to 1:22: each pair is now a from-to bar with the 32% and 71% lines, and the unchanged eight are outlined. But the tags 'already at 100%' (three) and 'stayed at 0%' (four) add to seven, under '8 of 40 unchanged'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch4 0:20 to 0:57: the bars are per task for RoboCasa and per transfer task for sink, cabinet and toaster, not a flat row at 100%.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 1:22: 'an AI agent rewrote the code around it'. ch2 1:29 places the work between runs, and the brain is shown as untouched.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch4 0:14 to 0:34: the bars carry their own values, so 'every task improved' at 0:28 rests on the teal bars set against the ticks.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch1 0:53 to 1:01 keeps only the scarcity and brittleness claim. The 'more training' sentence is gone.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 10,
-   "now": "partly fixed",
-   "why": "ch1 0:53 now reads 'Existing AI-agent systems for robots', which is wider than the paper's 'existing embodied agent harnesses'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 0:43 says 'within milliseconds', and the '~1 ms' label is gone.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "ch1 0:03 to 0:06 is still a cut: the bottle is in the grip at 3.4 s and on the floor at 6.0 s. The fall is drawn in the replay near 1:02.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 13,
-   "now": "partly fixed",
-   "why": "ch1 0:38 names 'LIBERO-Pro · pi-0.5', and ch4 0:15 names 'RoboCasa · brain: GR00T'. The ch4 bottle gauge at 1:33 to 1:43 carries no benchmark name.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 14,
-   "now": "partly fixed",
-   "why": "Same sentence as note 10: 'Existing AI-agent systems for robots' is still broader than 'embodied agent harnesses'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 16,
-   "now": "partly fixed",
-   "why": "Same sentence as note 10, attributed to 'existing AI-agent systems' rather than the harnesses the paper compares against.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch2 1:36: 'checkpoints' is glossed in the narration as the task's checkpoints, and GraspGen is glossed as 'makes grasps'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch2 0:00 drops 'ordinary' and 'small'. The claim about the paper's code is no longer stretched to the general case.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "ch2 1:39 to 1:42: 'GraspGen · makes grasps' is on screen and in the narration at the point it is named.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "ch2 1:15 now says 'a regrip pose was invalid and got replaced', which matches Figure 12, but it credits that step to 'the critics'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch2 1:39: GraspGen is glossed as 'makes grasps' at the moment it is named.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch3 0:34 to 0:47: the layers appear one at a time as they are narrated, and no layer is shown without being named.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 31,
-   "now": "partly fixed",
-   "why": "ch3 0:54 still says 'during the carry'. Appendix D's 'stop transport before the empty gripper reaches the target' supports a check during transport, but the Section 4.2.1 wording 'verifies stability before transport' is not used.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Same as note 30: planning and recovery are now named as they appear.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "The stage names 'cream cheese' at ch3 1:10. The narration still says 'Another task' at 1:09.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch3 1:22 and 1:24: 'fresh run' and 'its group' appear as they are said.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "ch4 1:19: the 'real robots' drawing comes in on the word 'Real'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:59: 'a second suite of tests with changed instructions and moved objects' gives the name a description.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "ch4 0:14 opens 'On the RoboCasa tasks', so 'Every task improved' at 0:28 is read in that context. LIBERO-Pro is named at 0:59 and 'Eight of the forty' at 1:09.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "ch4 1:19: the drawing and the word 'real' now arrive together.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:31 to 0:35: 73.56, 78.71, 84.85, 90.54 and 93.56 are all labelled on the staircase.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "The stove folder stays on screen through the transfer narration and dims only at 0:59.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "ch4 1:22 names the AI agent as the one that rewrote the code. ch2 1:29 places this between runs, and the brain is untouched.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch2 0:00 now reads 'The paper's fix is a piece of code beside the robot's brain'; 'ordinary' is gone.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch2 1:15 says 'In one simulated kitchen run', and the chart is labelled 'simulated kitchen run' from ch2 1:16.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 0:36 to 0:47: the layers appear one at a time and 'planning' and 'recovery' are now narrated. Some reveals lag the words by 2 to 3 s but none run ahead.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "ch4 0:20 to 0:35: each of the 18 bars has its own height with a plain-brain tick and 74/94 lines. The faucet and fridge pointers (ch4 0:07 to 0:09) vanish before the bars are drawn, and no bar carries a number.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch4 1:06 to 1:14: 40 per-pair bars with 32% and 71% lines, and the eight unchanged pairs are outlined and tagged.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "ch4 0:20 to 0:57: bars now show real heights, but the first ~17 s (0:00 to 0:17) are still empty columns, which the makers chose to keep.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 1:19 to 1:43: 'an AI agent rewrote the code around it', and ch4 1:38 'The robot's brain never changed'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "ch4 0:24 to 0:30: each teal bar rises above its plain-brain tick, so 'every task improved' reads from heights. No bar has a task name or value.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch1 0:53 narration now reads 'Robot data is scarce, and a brain trained on limited data can break...' with no claim about more training.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 0:53 now reads 'Existing AI-agent systems for robots only look back once the attempt is over'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 0:43 says 'within milliseconds'; the '~1 ms' label is gone and 'milliseconds' is shown instead.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "not fixed",
-   "why": "ch1 0:03: the bottle is in the grip at 3.4 s and on the floor at 6.0 s with the arm already lifted. The slip is still a cut.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 13,
-   "now": "partly fixed",
-   "why": "ch1 0:38 shows 'LIBERO-Pro · pi-0.5' and ch4 0:15 shows 'RoboCasa · brain: GR00T, frozen'. The ch4 bottle gauge (1:33 to 1:43) names neither.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Same as note 10: ch1 0:53 now names 'Existing AI-agent systems for robots'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "partly fixed",
-   "why": "ch1 0:54 to 1:09 adds a replay ghost and the 'robot data' stack, but 0:41 to 0:53 still holds the arm and bottle at rest under the 10% card.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Same as note 10: the claim is now attributed to 'Existing AI-agent systems for robots' (ch1 0:53).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "The captions on the last sampled frames (ch1 1:23 and ch2 1:42) are legible.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch2 0:52 to 0:58: the dots are now a 'retry budget' bar that drains from full to near-empty, so the budget reads as being spent.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch2 1:31 to 1:42: the 'GraspGen · makes grasps' gloss is on screen and 'which makes grasps' is in the narration. 'checkpoints' and 'AI agent' each get a tag.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same as note 1: 'ordinary' is removed (ch2 0:00).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "ch2 0:58 to 1:00: the 'failure' chip appears once the budget empties, but the arm still holds the bottle at 58.4 s and no give-up is drawn.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch2 1:15: 'paused' and the dashed control line disappear and both chips light when control returns. The refused handover is shown as a ghost arm at ch2 1:08.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "Same as note 19: the GraspGen gloss is on screen at ch2 1:39.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 24,
-   "now": "not fixed",
-   "why": "ch2 0:20 to 0:23: the bottle is in the grip at 20.2 s and upright on the table at 23.3 s. The slip is still a cut, and the critic's amber state comes after the drop.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "Same as note 21: the failure chip appears at ch2 1:00, but the give-up act is not drawn.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch2 1:15: 'cleared' and 'grip steady' are lit, 'paused' is gone and the control line has cleared, so the handover is visible.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch2 0:11 to 0:13: the chips appear about a second after 'touching' is said, and are absent at 0:10.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch2 1:17 says 'when a regrip pose was invalid and got replaced', and the 'invalid' and 'new pose' tags show at ch2 1:22 to 1:24.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "Same as note 19: GraspGen is glossed as 'makes grasps' (ch2 1:39).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch3 0:36 to 0:47: each layer is revealed on its name, and 'planning' and 'recovery' are now narrated.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch3 0:54 still says 'Nothing made sure the bottle stayed in the hand during the carry'. The cited text says 'verifies stability before transport'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Same as note 30: all six layers are narrated in order.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "ch3 1:11: 'cream cheese' is on the chart, but the narration still says 'Another task stalled'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch3 1:22 'fresh run' and 1:24 'its group' land on their words; 'unseen runs' lands on 'never saw' at 1:28.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "ch4 1:18 'simulation only' and the dashed arm appear on 'simulation' and 'Real' (1:19).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:59 names 'LIBERO-Pro' with 'a second suite of tests with changed instructions and moved objects', and the title card follows at 1:01.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "ch4 0:14 scopes the claim to 'the RoboCasa tasks' before 'Every task improved' at 0:28. The 1:09 line says 'task settings'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Same as note 35: the drawing arrives on 'Real' (ch4 1:19).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "Same as note 5: the 40 LIBERO-Pro bars carry their own heights, and the highlight sits on the unchanged eight.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:35: the staircase is labelled 73.56, 78.71, 84.85, 90.54 and 93.56.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "ch4 0:56 'grip firm' appears on the gripper ring; ch4 0:59 'item drifting from gripper' appears on the drift check.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "ch4 0:50 to 0:59: the stove skill folder stays on screen as the origin of the transfer, dimming only at the end.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "ch4 1:19 says an AI agent rewrote the code around the brain, and ch4 1:38 says the brain never changed.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch4 1:22 (page 6, 84.8 to 88.9 s): the line now reads 'an AI agent rewrote the code around it', with an agent arrow pointing to the skill box. The 'robot learns' claim is gone.",
-   "reviewer": "story"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "ch4 1:22 names the agent as the one who rewrote the code, and ch4 1:38 (page 7) keeps the policy box as the unchanged brain under 'The robot's brain never changed'. 'Between runs' is said at ch2 1:29, which is enough.",
-   "reviewer": "story"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "ch4 0:28 still says 'Every task improved' with no RoboCasa qualifier. The suite is set by the 0:14 line and the 'RoboCasa · brain: GR00T, frozen' chart title, and the 1:09 line now names 'Eight of the forty task settings', so the clash is much smaller, but the 0:28 line is unchanged.",
-   "reviewer": "story"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "ch3 1:11 (page 5): 'cream cheese' appears on screen with its own 5% to 90% gauge. The narration at 1:08 still says 'Another task' and never names it.",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 0:40 to 0:45 (page 3): critics appear at 0:40, object positions and planning by 0:41 to 0:42, recovery at 0:43 and fine-tuned numbers at 0:45, each on its word. The narration names all six layers.",
-   "reviewer": "story"
-  },
-  {
-   "note": 13,
-   "now": "partly fixed",
-   "why": "ch1 0:38 onward (page 3) puts 'LIBERO-Pro · pi-0.5' on screen beside the bottle. At ch4 1:33 to 1:43 the bottle gauge says only 'bottle task', with no benchmark or base policy. GR00T is named only on the RoboCasa chart (ch4 0:15).",
-   "reviewer": "story"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "ch2 0:52 to 1:00 (page 4): the retry bar drains to empty while the arm still holds the bottle, and the 'failure' chip appears at 1:00. The give-up is labelled, but no release is shown. Leaving out the release is defensible, since the paper's 'release residual contact' belongs to the first recovery, not the give-up.",
-   "reviewer": "story"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch2 1:15 (page 5, 75.0 s): the 'paused' label and the grey policy box clear, the 'cleared' and 'grip steady' chips turn teal, and the policy arm returns to its normal colour as control hands back.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "ch4 0:20 to 0:29 (page 2): each task's bar now has its own height, with a tick for the plain brain. The faucet and fridge labels appear only over the grey placeholders at 0:07 to 0:09 and are gone before the bars take their values.",
-   "reviewer": "story"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:31 to 0:35 (page 3): the staircase is labelled with all five values, 73.56, 78.71, 84.85, 90.54 and 93.56.",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "'simulated kitchen run' is labelled from ch2 1:16 and stays up for the whole illustration.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "The ladder builds one layer at a time: success rules and critics by 0:40, object positions and planning by 0:43, recovery at 0:43, fine-tuned numbers at 0:47, each on its word.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "The faucet and fridge ticks sit on bars 8 and 11 by 0:09, and per-task bars with 74 and 94 lines appear from 0:20. The first 13 s still show eighteen full-height grey bars.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "The forty LIBERO-Pro pairs are from-to bars at 1:04 to 1:09: grey before at 32%, teal after at 71%. The eight unchanged pairs are outlined at 1:13, after 'didn't change' is said.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "The RoboCasa and LIBERO bars now have real heights. The transfer columns stay empty until 0:47, and the first 13 s of RoboCasa are full-height placeholders.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "In the picture, from 1:30 to 1:43 the AI agent has a dashed arrow to the skill folder and the policy box is unchanged. The narration is judged elsewhere.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Each kitchen task has its own teal bar with a grey tick, and every teal top stands above its tick at 0:28 and 0:30. The carets are gone. Per-task values are not printed.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "The '~1 ms' label is gone. 'milliseconds' appears from 0:49 to 0:53 with no number.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 12,
-   "now": "not fixed",
-   "why": "At 0:03 to 0:06 the bottle is in the grip at 3.4 s and on the floor at 6.0 s. The ghost tip appears only at 0:27.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "'LIBERO-Pro · pi-0.5' is on screen with the 10% from ch1 0:38 to 1:23. 'RoboCasa · brain: GR00T, frozen' appears from ch4 0:15.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "partly fixed",
-   "why": "The faint replay moves behind lines 2 to 8 and the robot-data stack changes, but the main arm stays at the bowl until about 1:24.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "The last caption is crisp in every chapter's final frame: ch1 1:23, ch2 1:42, ch3 1:35, ch4 1:43.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 18,
-   "now": "partly fixed",
-   "why": "The dots became a 'retry budget' bar that drains from 0:53 to 0:58. There is no 'tries left' label, and a stray floor bar sits under it.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "The 'GraspGen · makes grasps' tag appears at ch2 1:39.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "The 'failure' chip appears at 0:59 as the budget empties, but the gripper never releases the bottle.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "'paused' and the grey policy box clear at 1:15, the halo turns teal, and 'cleared' and 'grip steady' light up.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "The GraspGen tag appears at ch2 1:39, as the narration names it.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 24,
-   "now": "not fixed",
-   "why": "The bottle is already on the floor by 0:20 and no slip is drawn between 0:18 and 0:20.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "The failure chip appears at 0:59. The gripper does not release, so the give-up is shown only by the chip.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "The policy box re-activates at 1:15: 'paused' goes, the halo turns teal, and the chips light.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "'touching?' appears at 0:11 and 'drifting?' at 0:13, as the words are said.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "In the picture, 'invalid' and 'new pose' appear at ch2 1:23 to 1:24, showing the replaced grasp.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "The GraspGen tag appears at ch2 1:39, as the narration names it.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "The layers appear one by one with their words, and planning and recovery are named in the narration.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Planning and recovery appear with the words that name them (ch3 0:42 and 0:43).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "'cream cheese' is on the chart from ch3 1:10, but the narration still says only 'another task'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "'fresh run' appears at 1:22 and 'its group' at 1:24, each on its word.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "The dashed real arm appears on 'real' at ch4 1:19.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "The RoboCasa chart is named from 0:17. At 0:28 the narration still says 'every task improved' without naming the suite.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "The dashed real arm appears on 'real' at ch4 1:19.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "The pairs are drawn per bar, with outlines on the unchanged eight. The tag count is now wrong (see issue at ch4 1:11).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "All five steps of the staircase are labelled from 0:31 to 0:35.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "'grip firm' appears at 0:56 and 'item drifting from gripper' at 0:58, on the transferred stove skill.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "The stove folder stays on screen through 0:58.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "In the picture, the AI agent acts on the skill folder while the policy box is unchanged (see note 7).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch2 0:00 now says 'The paper's fix is a piece of code beside the robot's brain', without 'ordinary' or 'small'. Ch2 1:29 says an AI agent wrote the code between runs.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch2 1:15 says 'In one simulated kitchen run', and the stage tags it 'simulated kitchen run' from 1:16.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "The six layers appear one at a time at ch3 0:38 (success rules), 0:40 (critics), 0:41 (object positions), 0:42 (planning), 0:43 (recovery) and 0:45 (fine-tuned numbers), each as its word is spoken.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch4 0:24 onward shows each task's own bar against its grey plain-brain cap, with 74 and 94 lines across. Faucet (bar 8) and fridge (bar 11) labels sit over their bars at 0:09.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Ch4 1:06 to 1:12 shows per-pair before and after bars, with the 32 and 71 lines. The unchanged pairs are outlined and tagged, and the '=' marks are gone.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "Real per-task heights replace the 100% bars from 0:24. The full-height grey placeholder bars from 0:03 to 0:17 remain, which is why the editor's rejection of an earlier fill is only partly sound.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "Ch4 1:22 to 1:30 says 'an AI agent rewrote the code around it', and 1:38 says 'The robot's brain never changed'. The 'yes' still answers the question as posed, but who changes is named.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Each kitchen task now has its own filled bar from 0:24, with its cap showing the plain-brain value. The 'every task improved' claim is drawn, though the per-task values are not in the quoted sources.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Ch1 1:01 says only that robot data is scarce and a brain trained on limited data can break. The 'more training' claim is gone.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "Ch1 0:53 reads 'Existing AI-agent systems for robots only look back once the attempt is over'. The source's scope is kept.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Ch1 0:43 says 'milliseconds', and the stage label reads 'milliseconds', not '~1 ms'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "The opening drop is still a cut: the bottle is in the grip at 3.4 s and on the floor at 6.0 s. A replay that shows a falling bottle appears later (1:02), so the slip is pictured only once.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "Chapter 1 names 'LIBERO-Pro · pi-0.5' on screen and 'a test called LIBERO-Pro' in the narration. Chapter 4 names 'RoboCasa · brain: GR00T, frozen' on screen. The end gauge is the exception, noted as an issue.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Same wording as note 10: 'Existing AI-agent systems for robots'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "A faint replay of the carry moves behind lines 2 to 8 (ch1 0:15 to 0:38 and 0:54 to 1:02), so the stage is no longer still for the whole stretch.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Same wording as note 10: 'Existing AI-agent systems for robots'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "The last frames of chapters 1 to 4 (1:24, 1:42, 1:35 and 1:43) show the caption at full contrast. The final fade is in the engine and cannot be seen on the pages.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "partly fixed",
-   "why": "The dots are now a labelled 'retry budget' bar that drains from full to empty over 0:52 to 0:58. Filled reads as tries remaining, but 'tries left' is not written.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "Ch2 1:29 to 1:42 says 'checkpoints' and 'tools like GraspGen, which makes grasps', glossing both terms.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same change as note 1: 'ordinary' is removed and an AI agent wrote the code.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "The budget drains (0:52 to 0:58) and a 'failure' chip appears (0:59). The arm does not release, and no failure record enters a visible slot. The editor's reason is fair: the paper does not describe a release.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "The 'paused' label on the policy clears at about 1:15, the policy box returns to normal, and the 'cleared' and 'grip steady' chips light up at handover.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "GraspGen is glossed as 'tools like GraspGen, which makes grasps' (ch2 1:36 to 1:42).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 24,
-   "now": "partly fixed",
-   "why": "The bottle is held at 0:20 and on the floor at 0:23, so the slide falls between samples and is not shown. The critic ring turns yellow at the fall.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "Same as note 21: the budget drains and the failure chip appears, but the gripper release that the note asked for is not shown.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "The 'paused' label on the policy clears when control returns, around 1:15, which is a visible change at handover.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "'touching?' appears at about 0:11, when the narrator says 'touching', and 'drifting?' appears at about 0:14.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "Ch2 1:15 says 'when a regrip pose was invalid and got replaced'. The wording is looser than the source but no longer claims a regrip that would not work.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "Same as note 23: GraspGen is glossed as 'tools like GraspGen, which makes grasps'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "All six layers are named in narration (ch3 0:34 to 0:47) and appear on their words.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 31,
-   "now": "the note was wrong",
-   "why": "Appendix D's Goal-T2 quote covers transport with an empty or slipping gripper, so 'during the carry' is sourced. The 'before transport' wording is in Figure 4; the book does not contradict it.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Planning and recovery are now named in the narration, in order with the other four layers.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "The stage now labels the task 'cream cheese' (ch3 1:10). The narration still says 'Another task' (1:09).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "'fresh run' appears at about 1:23 with 'pass a fresh run', and 'its group' at about 1:26 with 'fix every failure in its group'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "The 'simulation only' box appears at 1:18 on 'simulation', and the dashed 'real robots' arm draws in at 1:19 on 'Real'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch4 0:59 reads 'On LIBERO-Pro, a second suite of tests with changed instructions and moved objects', so the name has its gloss in the same breath.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "Line 2 now opens with 'On the RoboCasa tasks', and the chart is labelled RoboCasa. Line 3 still says 'Every task improved' without the qualifier, but the LIBERO-Pro contrast in line 7 is signposted.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Same as note 35: the dashed arm comes in on the word 'Real' at about 1:19.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 39,
-   "now": "fixed",
-   "why": "The LIBERO-Pro bars now have their own heights, and the highlight sits on the eight unchanged pairs when they are named (1:13 to 1:16).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "All five rounds are labelled: 73.56, 78.71, 84.85, 90.54 and 93.56.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "The 'grip firm' and 'item drifting from gripper' tags sit on a gripper ring, timed to the narration at 0:56 and 0:59.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 42,
-   "now": "partly fixed",
-   "why": "The stove task no longer fades out as a bar. It is a folder that stays on screen and dims only at 0:59, when 'not the stove' is said. It has no value of its own.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "Ch2 1:29 says 'Between runs, an AI agent wrote this code', and ch4 1:38 says 'The robot's brain never changed'.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "The figures reconcile with the paper's tables: the RoboCasa averages 73.56 to 93.56 (ch4 0:15 to 0:36), the per-task pairs 74 to 96 and 92 to 98 (ch4 0:29), the stove transfer 64 to 84 (ch4 0:49), LIBERO-Pro 32 to 71 (ch4 1:00 to 1:10), the 8 of 40 unchanged split of 3 at 100, 1 at 95 and 4 at 0 (ch4 1:13 to 1:20), and the bottle task 10 to 95 (ch4 1:36). Held back by ch1 0:57, which says 'by then the bottle is already on the floor' inside a sentence framed as what the paper says, and the paper does not say that. Also ch2 0:19, 'the critic sees it that instant', overstates the paper's 'earliest signs of deviation'.",
+   "depth": "Real mechanisms are present: earliest-divergence clustering (ch3 0:09), priority-ordered diagnosis that never tunes low-level gains first (ch3 0:37 to 0:50), critic signals of touch, drift and grip retention (ch2 0:09), handback only when forces settle (ch2 1:05 to 1:23), bounded retries, held-out seeds, and the skill folder's contents. Held back because the book never says that the offline refinement loop is costly, and the reason the orchestrator needs an AI model is shown but not explained.",
+   "clarity": "Terms are defined on first use: policy (ch1 0:16), rollout (ch3 0:00), critic (ch2 0:09), recovery as a short scripted repair (ch2 0:39), skill (ch3 1:40). The sentences are speakable, and the on-screen labels match the narration. Held back at ch2 0:29: the orchestrator is an AI model in the loop, yet ch1 0:46 has just said a big AI model is too slow to keep watch. Nothing says it wakes only when the critic posts a note, so a newcomer is left with a contradiction at the heart of the mechanism.",
+   "story": "Strong arc. The question is planted at ch1 1:14 ('Can a robot learn from its mistakes while its brain stays frozen?') and answered at ch4 1:26 ('In these simulated tests, yes'). The bottle task threads through all four chapters: 10% in ch1, 15% in ch3, 95% in ch3 and again in ch4. The cream-cheese detour in ch3 makes the lesson about the right layer concrete. The closing line, that the brain never changed, lands. Held back only slightly by the cream-cheese digression, which asks the viewer to hold two tasks at once.",
+   "visual": "Most frames carry the idea: the critic's ring on the grip (ch2 0:19 to 0:29), the policy box cracked when the grip fails and blue when the watch begins (ch1 1:02 to 1:31), the retry budget with the failure record (ch2 0:57 to 1:05), the bottle lying down under the gauge (ch3 0:37), and the skill folder (ch3 1:40). Held back by: the bottle held in the replay while the caption says it is on the floor (ch1 0:57 to 1:07); the 'success rate' caption hidden behind the bottle (ch1 1:16 to 1:31); a stretch of ch3 0:41 to 0:50 where a word list sits in the gauge in place of a picture; and the 40-bar LIBERO-Pro chart in ch4 1:05 to 1:20, where the eight unchanged settings are thin outlines near the baseline.",
+   "sync": "Labels land on the spoken word within about 0.1 to 0.4 s: the 10% at ch1 0:44, the 'critic' label at ch2 0:19, the 15% to 95% jump at ch3 1:16, the 32% to 71% at ch4 1:08. Motion matches the words: the bottle slips at ch1 0:04 to 0:07, and the watch ring appears on 'watch the hand' at ch1 1:25. Held back by ch1 0:57 to 1:07, where the replay keeps the bottle in hand while the narrator says it is already on the floor, and by ch4 0:36, where the 'stove task' label stands 2.9 s before the phrase is spoken.",
+   "sound": "Chapter-level pace is 134 to 149 words a minute, inside the 110 to 170 band. Loudness holds steady at -17.3 to -17.5 LUFS. No slips in any chapter, pauses run 1.6 to 2.2 s, and names are respelled for the voice ('Libero Pro', 'Grasp Gen', 'Robo Casa'). Held back by unevenness: line pace runs from 102 wpm (ch3) to 197 wpm (ch1 line 0), and 22 lines hurried enough that the audio had to be slowed after recording. Judged from the measurements, not by listening.",
+   "curiosity": "The hook is the question at ch1 1:14. Each chapter ends on a sharp open thread: how to find the right layer, and what the harness does when the grip is lost. It closes on an honest limit (simulation only, real robots as future work) and on a skill folder with SKILL.md, which invites the reader to open the code. Held back slightly because the 'why this works' contrast is stated once and not developed."
+  },
+  {
+   "accuracy": "Numbers trace to the paper: 10% of 20 tries (ch1 0:44), 74 to 94 and 64 to 84 (ch4 0:23 to 0:52), 32 to 71 (ch4 1:08), and the eight unchanged settings split 3, 1 and 4 as Table 3 gives them (ch4 1:13 to 1:20). The retry count is honestly marked as a sketch (ch2 0:57). The soft spot is the 'yes' at ch4 1:26, which rests on one 20-try bottle task and the 18-task average.",
+   "depth": "Mechanisms are explained, not just named: the settle rule before control returns (ch2 1:05 to 1:23), grouping by earliest divergence (ch3 0:09), the six-layer order that bars low-level fixes (ch3 0:37 to 0:50), and held-out seeds with the skill packaging (ch3 1:30 to 1:47). It is held back by never saying what the watcher or the orchestrator costs to run, nor where the harness stops a good run; only the retry count is admitted as missing.",
+   "clarity": "Terms are defined before use: harness (ch2 0:00), critic (ch2 0:19), orchestrator (ch2 0:31), rollout (ch3 0:00), skill (ch3 1:40), and the sentences are short with one idea per beat. It is held back by the 40-bar LIBERO chart (ch4 1:01 to 1:20), where a newcomer must decode a small T and S key and the bars carry no numbers.",
+   "story": "The bottle task runs through all four chapters: plain 10% (ch1 0:44), the critic that catches the slip (ch2), 15% to 95% during evolution (ch3 1:11), and 10% to 95% in the final test (ch4 1:36 to 1:48). The question set at ch1 1:14 is answered at ch4 1:26, and the close ends on the honest limit: 'The robot's brain never changed' (ch4 1:39).",
+   "visual": "Several frames carry the idea alone: the failed grip ghosted with an X (ch2 0:50 to 0:56), 'one case' ticked while 'unseen cases: fail' lights (ch3 0:55 to 0:59), and the 20-dot row (ch4 1:36 to 1:48). The weak frames are the cream-cheese 90% jump under the release-gate label with the approach never drawn (ch3 1:19 to 1:30), the 'watch' ring around an empty gripper with no slip shown (ch1 1:23 to 1:31), and the blank 'harness' box (ch2 0:01 to 0:09).",
+   "sync": "Labels land within about 0.1 to 0.4 s of the word they show: 'critic' (ch2 0:19), 'evidence: grip lost' (ch2 0:27), 'cleared' (ch2 1:11), 'GraspGen' (ch2 1:45), and no number appears before it is said. It is held back by ch2 1:06 to 1:23, where the held bottle barely moves for about 17 s while only chips change, and by the 8-of-40 and 3-at-100% callouts landing 1 to 2 s late (ch4 1:13 and 1:17).",
+   "sound": "Pace is 134 to 149 words a minute overall, with lines usually at 168 and inside the band; loudness holds at -17.3 to -17.5 LUFS; there are no slips; names are respelled (Libero Pro, Grasp Gen, Robo Casa). It is held back by six to seven lines per chapter that were time-stretched to 168 to fit, a line measured at 197 (ch1 0:00), and a near-constant top-of-band pace that will feel relentless to a newcomer.",
+   "curiosity": "The book closes on open questions: real robots are future work (ch4 1:20 to 1:27), and the paper gives no retry count (ch2 0:57). The skill folder with SKILL.md, tools, plans and params (ch3 1:40 to 1:47) makes a viewer want to open the code. A sharp viewer would ask what the watcher costs to run, and the book does not raise that."
+  },
+  {
+   "accuracy": "The numbers match the cited tables: 73.56 to 93.56 over 18 RoboCasa tasks (I re-added the rows), 64 to 84 for the skill transfer, 32 to 71 on LIBERO-Pro, and the 8-of-40 split (3 at 100%, 1 at 95%, 4 at 0%) in chapter 4 at 1:08-1:20. It is held back by chapter 4 at 1:26, which answers the planted question 'yes' on one task's 20 simulated tries without giving the sample size, and by chapter 1 at 0:57-1:07, where 'By then the bottle is already on the floor' has no source.",
+   "depth": "Chapter 2 gives the re-entry rule (control returns only when the failure is cleared and contact forces settle, 1:05-1:14), chapter 3 gives the six-layer diagnosis order and why low-level edits are risky (0:37-0:59), and the held-out seeds and cumulative repair rounds are real detail. It is held back because nothing says what the critic costs, how much the offline agent's loop costs, or how much a 20-try test can tell apart 10% from 95%.",
+   "clarity": "Terms are introduced before use: policy at ch1 0:16, harness and critic in ch2 0:00 and 0:09, rollout in ch3 0:00, and skill at ch3 1:40. Sentences are short and speakable, with one idea per beat. It slips in chapter 4 at 0:29-0:50 and 1:00-1:20, where the narration and the chart carry many numbers at once.",
+   "story": "The question planted in chapter 1 at 1:14 ('learn from mistakes with a frozen brain?') is paid off in chapter 4 at 1:26, and each chapter hands the next one a question: what fixes the grip, which layer to fix, and does it transfer. The closing line ('The robot's brain never changed') works, though it reads more as a caveat than a memorable image.",
+   "visual": "Several frames carry the idea without the caption: the critic ring and 'evidence: grip lost' (ch2 0:19-0:29), the orchestrator check and 'paused' (ch2 0:36), the retry budget with its failure record (ch2 0:57-1:05), the layer ladder (ch3 0:41-0:50), and the skill folder with its four files (ch3 1:44). It is held back by the faded replay arm that goes unlabelled from 0:20 to 0:30 in chapter 1, by the bottle clipped at the replay's left edge around 1:00-1:05, and by the abstract 'simulated kitchen run' path with no kitchen in chapter 2 at 1:24-1:35.",
+   "sync": "Labels and motion land close to the named word, roughly 0.1-0.4 s: 'critic' at ch2 0:19, 'LIBERO-Pro' at ch1 0:38, 'policy' at ch1 0:24, 'grip steady' at ch2 1:12, and the 95% at ch3 1:16. Nothing numeric comes early. It is held back by the approach fix that is never drawn in chapter 3 at 1:19-1:30, and by the replay bottle still held in the air when the chapter 1 line says it is on the floor.",
+   "sound": "Pace over the whole chapters is 134-149 words a minute, loudness is steady at -17.3 to -17.5 LUFS, there are no slips, and the identifiers are respelled for the voice (Libero Pro, Grasp Gen, Robo Casa). It is held back by chapter 1 line 0 at 197 words a minute, and by six lines the player sped up and then time-stretched to 168. I could not hear whether the stretch sounds unnatural, so that part is a risk rather than a verdict.",
+   "curiosity": "It ends on a real open question (real robots are future work), and 'code, not an AI model' is a clean hook that makes a viewer want to know what the code is. It is held back because no code or example of a critic is shown, and the system's name never appears on screen, so a viewer has nothing to search for."
   }
  ],
  "rounds": [
@@ -1607,6 +377,54 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7.5,
+    "clarity": 7.75,
+    "story": 8.5,
+    "visual": 7.75,
+    "sync": 7.63,
+    "sound": 8.42,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 7.9,
+   "scores": {
+    "accuracy": 7.96,
+    "depth": 7.54,
+    "clarity": 7.83,
+    "story": 8.5,
+    "visual": 7.63,
+    "sync": 7.71,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 7.88,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

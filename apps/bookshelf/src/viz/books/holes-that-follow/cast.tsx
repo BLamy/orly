@@ -144,6 +144,8 @@ export interface FlangeProps {
   hinge?: { x0: number; a: number; gap?: number } | null;
   /** 0..1: the ribs glow red where a hole cuts them */
   cut?: number;
+  /** px: draw the red cut edges this thick, with a glow round them (default 3, no glow) */
+  cutWidth?: number;
   /** 0..1: the hole rims light up in `rimColor` */
   rim?: number;
   rimColor?: string;
@@ -229,7 +231,7 @@ export function Flange(p: FlangeProps) {
       out.push(<path key={`rs${pi}-${ri}`} d={pathD(proj(pose, shPts))} fill="#000" fillOpacity={0.3} />);
     });
     ribs.filter((c) => c > a && c < b).forEach((c, ri) => {
-      out.push(<Rib key={`rib${pi}-${ri}`} c={c} holes={myHoles} pose={pose} cam={cam} cut={cut} />);
+      out.push(<Rib key={`rib${pi}-${ri}`} c={c} holes={myHoles} pose={pose} cam={cam} cut={cut} cutWidth={p.cutWidth} />);
     });
   });
 
@@ -237,7 +239,7 @@ export function Flange(p: FlangeProps) {
 }
 
 /** One rib: a bar across the plate, split where a hole passes through it. */
-function Rib({ c, holes, pose, cam, cut }: { c: number; holes: number[]; pose: Pose; cam: Cam; cut: number }) {
+function Rib({ c, holes, pose, cam, cut, cutWidth }: { c: number; holes: number[]; pose: Pose; cam: Cam; cut: number; cutWidth?: number }) {
   const { P, eye } = cam;
   const x0 = c - RW / 2;
   const x1 = c + RW / 2;
@@ -303,8 +305,13 @@ function Rib({ c, holes, pose, cam, cut }: { c: number; holes: number[]; pose: P
     out.push(<path key="rb1" d={band(-1)} fill={BAD} fillOpacity={0.85 * red} />);
     out.push(<path key="rb2" d={band(1)} fill={BAD} fillOpacity={0.85 * red} />);
     const edge = (sgn: number) => pathD(xsS.filter((x) => h(x) > 0.01).map((x) => P(pose([x, sgn * h(x), z1]))), false);
-    out.push(<path key="re1" d={edge(-1)} fill="none" stroke={BAD} strokeWidth={3} strokeOpacity={red} />);
-    out.push(<path key="re2" d={edge(1)} fill="none" stroke={BAD} strokeWidth={3} strokeOpacity={red} />);
+    const cw = cutWidth ?? 3;
+    if (cutWidth !== undefined) {
+      out.push(<path key="rg1" d={edge(-1)} fill="none" stroke={BAD} strokeWidth={cw * 3} strokeOpacity={0.3 * red} strokeLinecap="round" />);
+      out.push(<path key="rg2" d={edge(1)} fill="none" stroke={BAD} strokeWidth={cw * 3} strokeOpacity={0.3 * red} strokeLinecap="round" />);
+    }
+    out.push(<path key="re1" d={edge(-1)} fill="none" stroke={BAD} strokeWidth={cw} strokeOpacity={red} strokeLinecap="round" />);
+    out.push(<path key="re2" d={edge(1)} fill="none" stroke={BAD} strokeWidth={cw} strokeOpacity={red} strokeLinecap="round" />);
   }
   return <g>{out}</g>;
 }
@@ -699,6 +706,8 @@ export interface SkinProps {
   tear?: number;
   /** where the skin tears (mm along the plate) */
   tearX?: number;
+  /** 0..1: the loose triangles at the rip drift apart along the seam and fade; at 1 they are gone */
+  drift?: number;
 }
 
 /** The triangle skin, posed with the flange. */
@@ -725,26 +734,34 @@ export function Skin(p: SkinProps) {
   const loose: { d: string; k: number }[] = [];
   const peel: { d: string; k: number }[] = [];
   const tear = p.tear ?? 0;
+  const drift = p.drift ?? 0;
   MESH.tris.forEach(([a, b, c], i) => {
     const xa = MESH.pts[a][0];
     const xb = MESH.pts[b][0];
     const xc = MESH.pts[c][0];
     const tx = p.tearX ?? poses.x0;
     const straddle = tx < Infinity && Math.min(xa, xb, xc) < tx && Math.max(xa, xb, xc) > tx;
-    if (tear > 0 && lift <= 0 && tx < Infinity) {
+    const atRip = tear > 0 && tx < Infinity && (straddle || Math.abs(MESH.cx[i] - tx) < 2.4);
+    // once they have drifted away, the loose triangles are gone for good
+    if (atRip && drift >= 1) return;
+    if (atRip && lift <= 0) {
       const dist = MESH.cx[i] - tx;
-      if (straddle || Math.abs(dist) < 2.4) {
+      {
         // a loose triangle at the rip: it goes with one side, juts ragged over the gap, and some of them fall
         const r = MESH.rnd[i];
         const side = straddle ? (r < 0.5 ? -1 : 1) : Math.sign(dist);
         const ps = side > 0 ? poses.right : poses.base;
         const fall = straddle && r > 0.3 ? smooth(clamp(tear * 1.5 - (r - 0.3) * 0.9)) : 0;
         const shake = tear * (straddle ? 1 : 0.45);
+        // drifting: spread out along the seam (y), a little away from it, and up, while fading
+        const dr = smooth(drift);
+        const cyMid = (MESH.pts[a][1] + MESH.pts[b][1] + MESH.pts[c][1]) / 3;
+        const along = dr * ((cyMid >= 0 ? 1 : -1) * (2 + r * 6));
         const q = [a, b, c].map((v) => {
           const w = MESH.pts[v];
-          return P(ps([w[0] + side * shake * (0.3 + r * 0.9) * 0.6, w[1] + fall * (r - 0.5) * 3, w[2] + shake * r * 0.9 - fall * 7]));
+          return P(ps([w[0] + side * shake * (0.3 + r * 0.9) * 0.6 + side * dr * 1.5, w[1] + fall * (r - 0.5) * 3 + along, w[2] + shake * r * 0.9 - fall * 7 + dr * 3]));
         });
-        loose.push({ d: pathD(q), k: fall });
+        loose.push({ d: pathD(q), k: Math.max(fall, dr) });
         return;
       }
     }
@@ -788,6 +805,63 @@ export function Skin(p: SkinProps) {
           <path key={'rim' + i} d={pathD(idx.map((v) => screen[v]))} fill="none" stroke={p.rimColor ?? INK} strokeWidth={3}
             strokeOpacity={p.rim} strokeLinejoin="round" />
         ))}
+    </g>
+  );
+}
+
+// ───────────────────────── the photo ─────────────────────────
+
+/** A photograph of the flange, tilted on the table: what a model must estimate numbers from. The same card in chapters
+ *  3 and 4. `ribQ` and `spaceQ` (0..1) draw a dashed bracket with a ? over the rib height and over the hole spacing:
+ *  values that can only be read off the picture. `w` is the card's width in px; (x, y) its center. */
+export function PhotoCard({ id, x, y, w = 300, rot = -6, op, ribQ = 0, spaceQ = 0, qSize = 26, qStroke = 2.2, ribText, spaceText, textK = 0, textSize }: {
+  id: string; x: number; y: number; w?: number; rot?: number; op: number; ribQ?: number; spaceQ?: number;
+  /** the size of the ? marks, and the width of the dashed brackets */
+  qSize?: number; qStroke?: number;
+  /** words that take the place of each ? as `textK` goes 0..1 */
+  ribText?: string; spaceText?: string; textK?: number;
+  /** the size of those words (default: the size of the ? marks) */
+  textSize?: number;
+}) {
+  const ts = textSize ?? qSize;
+  if (op <= 0.001) return null;
+  const h = w * 0.74;
+  const pad = w * 0.05;
+  const k = w / 300;
+  const v: View = { cx: 0, cy: 8 * k, s: 5.6 * k, yaw: 0, elev: 0.62 };
+  const { P } = camera(v);
+  const rx = ribsFor(40)[1] + RW / 2 + 0.9;
+  const r0 = P([rx, W / 2, T - 0.3]);
+  const r1 = P([rx, W / 2, T + RH + 0.3]);
+  const sy = -W / 2 - 3.2;
+  const s0 = P([-10, sy, T]);
+  const s1 = P([10, sy, T]);
+  const tick = 7 * k;
+  /** arrowheads grow with the stroke, so a heavier arrow still reads as one */
+  const hd = Math.max(5, qStroke * 2.3);
+  return (
+    <g opacity={op} transform={`translate(${x},${y}) rotate(${rot})`}>
+      <rect x={-w / 2 + 6} y={-h / 2 + 10} width={w} height={h} rx={4} fill="#000" opacity={0.35} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={4} fill="#f3f1ec" />
+      <rect x={-w / 2 + pad} y={-h / 2 + pad} width={w - 2 * pad} height={h - 2 * pad * 1.6} fill="#1d2630" />
+      <Flange id={id} view={v} L={40} holes={ruleHoles(40)} ribs={ribsFor(40)} shadow={false} />
+      {ribQ > 0.001 && (
+        <g opacity={ribQ} stroke={INK} strokeWidth={qStroke} fill="none" strokeLinecap="round">
+          {/* a dashed arrow with a head at each end (a bar with ticks reads as a text cursor) */}
+          <path d={`M${r0[0] + 4},${r0[1]}L${r1[0] + 4},${r1[1]}`} strokeDasharray="4 4" />
+          <path d={`M${r0[0] + 4 - hd},${r0[1] - hd}L${r0[0] + 4},${r0[1]}L${r0[0] + 4 + hd},${r0[1] - hd}M${r1[0] + 4 - hd},${r1[1] + hd}L${r1[0] + 4},${r1[1]}L${r1[0] + 4 + hd},${r1[1] + hd}`} strokeLinejoin="round" />
+          <Txt x={r0[0] + 22 * k} y={(r0[1] + r1[1]) / 2} size={qSize} anchor="start" weight={800} opacity={ribText ? 1 - textK : 1}>?</Txt>
+          {ribText && <Txt x={r0[0] + 4} y={r0[1] + 22 * k} size={ts} weight={750} opacity={textK}>{ribText}</Txt>}
+        </g>
+      )}
+      {spaceQ > 0.001 && (
+        <g opacity={spaceQ} stroke={INK} strokeWidth={qStroke} fill="none" strokeLinecap="round">
+          <path d={`M${s0[0]},${s0[1]}L${s1[0]},${s1[1]}`} strokeDasharray="5 5" />
+          <path d={`M${s0[0]},${s0[1] - tick}L${s0[0]},${s0[1] + tick}M${s1[0]},${s1[1] - tick}L${s1[0]},${s1[1] + tick}`} />
+          <Txt x={(s0[0] + s1[0]) / 2} y={s0[1] - 18 * k} size={qSize} weight={800} opacity={spaceText ? 1 - textK : 1}>?</Txt>
+          {spaceText && <Txt x={(s0[0] + s1[0]) / 2} y={s0[1] - 18 * k} size={ts} weight={750} opacity={textK}>{spaceText}</Txt>}
+        </g>
+      )}
     </g>
   );
 }

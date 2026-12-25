@@ -19,7 +19,6 @@ import {
   StageLight,
   TEAL,
   TokenCard,
-  clamp01,
   lerp,
   rulerX,
 } from './cast';
@@ -31,21 +30,30 @@ const ui = colors.font.ui;
 
 // ---- the sentence on a tape: the card being read sits in the middle, large ------------------------------------
 const WORDS = ['The', 'capital', 'of', 'France', 'is'];
-const HX = 640;
+// the card being read stands left of centre, so the four words still to come fit beside the ring at full strength
+const HX = 510;
+const CX = 640;
 const HY = 300;
 const RING_R = 236;
+const TAPE_S = 0.38;
 // layout of a card by its distance d from the one being read
 const LAY: Record<number, { x: number; s: number; o: number }> = {
-  [-2]: { x: 60, s: 0.32, o: 0 },
-  [-1]: { x: 250, s: 0.42, o: 0.9 },
+  [-2]: { x: -60, s: 0.32, o: 0 },
+  [-1]: { x: 150, s: 0.42, o: 1 },
   0: { x: HX, s: 1, o: 1 },
-  1: { x: 1010, s: 0.42, o: 0.75 },
-  2: { x: 1140, s: 0.32, o: 0.5 },
-  3: { x: 1300, s: 0.26, o: 0 },
+  1: { x: 832, s: TAPE_S, o: 1 },
+  2: { x: 941, s: TAPE_S, o: 1 },
+  3: { x: 1050, s: TAPE_S, o: 1 },
+  4: { x: 1159, s: TAPE_S, o: 1 },
+  5: { x: 1300, s: TAPE_S, o: 0 },
 };
+const TAPE_MID = (832 + 1159) / 2;
+// the two earlier designs, named on line 4 beside the ring before they split out under their cards
+const PAIR_X = 1000;
+const PAIR_Y = [282, 332];
 function layout(d: number) {
-  const c = Math.max(-2, Math.min(3, d));
-  const i = Math.min(2, Math.floor(c));
+  const c = Math.max(-2, Math.min(5, d));
+  const i = Math.min(4, Math.floor(c));
   const u = c - i;
   const a = LAY[i];
   const b = LAY[i + 1];
@@ -55,8 +63,8 @@ function layout(d: number) {
 // ---- the two earlier designs and the looped model with no note -------------------------------------------------
 const MULT_GREY = '#bdb8ae';
 const DESIGNS = {
-  adds: { name: 'adds the note', paper: 'Recycler', glyph: '+', color: AMBER },
-  mult: { name: 'multiplies the note in', paper: 'Full-bandwidth', glyph: '×', color: MULT_GREY },
+  adds: { name: 'adds the note', full: 'Recycler = adds the note', glyph: '+', color: AMBER },
+  mult: { name: 'multiplies the note in', full: 'Full-bandwidth = multiplies it in', glyph: '×', color: MULT_GREY },
   looped: { name: 'looped model, no note', color: TEAL },
 };
 // where the cards stand: act 5 (two designs), act 6 (three side by side), act 7 (waiting above the ruler)
@@ -84,8 +92,13 @@ function buildScene() {
 
   const life = tl.channel('life', 0);
   const cardIn = tl.channel('cardIn', 0);
-  const tapeIn = tl.channel('tapeIn', 0);
   const tapeOut = tl.channel('tapeOut', 0);
+  const rightOut = tl.channel('rightOut', 0);
+  const lightX = tl.channel('lightX', HX);
+  const pairLbl = tl.channel('pairLbl', 0);
+  const pairMove = tl.channel('pairMove', 0);
+  const shutLbl = tl.channel('shutLbl', 0);
+  const paperTag = tl.channel('paperTag', 0);
   const trace = tl.channel('trace', 0);
   const tokenLbl = tl.channel('tokenLbl', 0);
   const ring = tl.channel('ring', 0);
@@ -146,9 +159,9 @@ function buildScene() {
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
-  // 0: one card, the word "The"; the next words wait faintly to the right. On [token] its edge is traced.
+  // 0: one card, the word "The"; the next words wait to the right, at full strength from the first frame.
+  //    On [token] its edge is traced.
   tl.tween(cardIn, 1, { at: 0.1, dur: 1.0, ease: ease.enter });
-  tl.tween(tapeIn, 1, { at: V.on(0, 'sentence'), dur: 1.4, ease: ease.enter });
   tl.tween(trace, 1, { at: V.on(0, 'token'), dur: 1.1, ease: ease.draw });
   tl.tween(tokenLbl, 1, { at: V.on(0, 'token'), dur: 0.5, ease: ease.enter });
   tl.tween(trace, 0, { at: V.on(1, 'some designs'), dur: 0.6, ease: ease.move });
@@ -174,7 +187,7 @@ function buildScene() {
   const thr = V.on(3, 'throws');
   tl.tween(core, 0, { at: thr, dur: 0.5, ease: ease.move });
   tl.tween(peel, { x: HX, y: HY + 28, r: 0, o: 1, s: 0.8 }, { at: thr, dur: 0.2, ease: ease.enter });
-  tl.tween(peel, { x: 830, y: 190, r: 10, o: 1, s: 0.95 }, { at: thr + 0.15, dur: 0.6, ease: ease.move });
+  tl.tween(peel, { x: 700, y: 150, r: 10, o: 1, s: 0.95 }, { at: thr + 0.15, dur: 0.6, ease: ease.move });
   tl.tween(fall, 1, { at: thr + 0.8, dur: 1.3, ease: ease.linear });
   tl.tween(thrown, 1, { at: V.on(3, 'away'), dur: 0.5, ease: ease.enter });
   tl.tween(thrown, 0, { at: V.at(4) - 0.3, dur: 0.5, ease: ease.move });
@@ -186,43 +199,54 @@ function buildScene() {
   tl.tween(glow, 0, { at: shift, dur: 0.8, ease: ease.move });
   tl.tween(turns, 11, { at: shift, dur: 4, ease: ease.linear });
 
-  // 4: this time the note is kept and travels along a thread to the next card. [two earlier designs]: the card
-  //    splits into two copies and the note goes to both; the ring goes on [don't loop].
-  tl.tween(note, { x: 250, y: 178, r: -6, o: 1, s: 0.62 }, { at: V.on(4, 'keep'), dur: 0.7, ease: ease.enter });
+  // 4: this time the note is kept and travels along a thread to the next card; on [hand it to the next token] the
+  //    words still to come step aside for the two earlier designs' names. [two earlier designs]: the card splits
+  //    into two copies, the note goes to both, the ring goes, and each name glides under its copy.
+  tl.tween(note, { x: 150, y: 178, r: -6, o: 1, s: 0.62 }, { at: V.on(4, 'keep'), dur: 0.7, ease: ease.enter });
   const handT = V.on(4, 'hand it');
   tl.tween(thread, 1, { at: handT, dur: 0.9, ease: ease.draw });
-  tl.tween(note, { x: 752, y: 150, r: 9, o: 1, s: 0.9 }, { at: handT + 0.25, dur: 1.2, ease: ease.move });
+  tl.tween(note, { x: HX + 112, y: 150, r: 9, o: 1, s: 0.9 }, { at: handT + 0.25, dur: 1.2, ease: ease.move });
+  tl.tween(rightOut, 1, { at: handT, dur: 0.4, ease: ease.move });
+  tl.tween(pairLbl, 1, { at: handT + 0.1, dur: 0.6, ease: ease.enter });
   const two = V.on(4, 'two earlier');
   tl.tween(threadOut, 1, { at: two, dur: 0.8, ease: ease.move });
   tl.tween(tapeOut, 1, { at: two, dur: 0.9, ease: ease.move });
+  // the names step out of the way while the copies split, and come back under them once they stand
+  tl.tween(pairLbl, 0, { at: two, dur: 0.3, ease: ease.move });
+  tl.set(pairMove, 1, two + 0.35);
+  tl.tween(pairLbl, 1, { at: two + 1.0, dur: 0.5, ease: ease.enter });
+  tl.tween(lightX, CX, { at: two, dur: 1.3, ease: ease.move });
   tl.set(sideL, { x: HX, y: HY, s: 1, o: 1 }, two);
   tl.set(sideR, { x: HX, y: HY, s: 1, o: 1 }, two);
   tl.tween(sideL, { ...L5, s: S5, o: 1 }, { at: two, dur: 1.3, ease: ease.move });
   tl.tween(sideR, { ...R5, s: S5, o: 1 }, { at: two + 0.1, dur: 1.3, ease: ease.move });
   tl.set(split, 1, two);
-  tl.set(noteL, { x: 752, y: 150, r: 9, o: 1, s: 0.9 }, two);
-  tl.set(noteR, { x: 752, y: 150, r: 9, o: 1, s: 0.9 }, two);
+  tl.set(noteL, { x: HX + 112, y: 150, r: 9, o: 1, s: 0.9 }, two);
+  tl.set(noteR, { x: HX + 112, y: 150, r: 9, o: 1, s: 0.9 }, two);
   const cornerL = { x: L5.x + 112 * S5, y: L5.y - 150 * S5, r: 9, o: 1, s: 0.9 };
   const cornerR = { x: R5.x + 112 * S5, y: R5.y - 150 * S5, r: 9, o: 1, s: 1.05 };
   tl.tween(noteL, cornerL, { at: two + 0.1, dur: 1.3, ease: ease.move });
   tl.tween(noteR, cornerR, { at: two + 0.2, dur: 1.3, ease: ease.move });
   tl.tween(turns, 12.5, { at: two, dur: 4, ease: ease.linear });
-  const noLoop = V.on(4, "don't loop");
-  tl.tween(ring, 0, { at: noLoop, dur: 0.8, ease: ease.move });
-  tl.tween(hero, { x: HX, y: HY + 20, s: 0.9, o: 0 }, { at: noLoop, dur: 0.8, ease: ease.move });
+  tl.tween(ring, 0, { at: two, dur: 0.8, ease: ease.move });
+  tl.tween(hero, { x: HX, y: HY + 20, s: 0.9, o: 0 }, { at: two, dur: 0.8, ease: ease.move });
 
   // 5: [adds the note]: it sinks into the left copy and its letters blur. [multiplies the note]: on the right, the
-  //    token sets the note's shutters on [filter that the token sets]; [either way] it presses the card flat.
+  //    token's shutters open and close across the note from [a filter that the token sets], named, for about three
+  //    seconds; [either way] it presses the card flat.
   const add = V.on(5, 'adds the note');
   tl.tween(addLbl, 1, { at: add, dur: 0.5, ease: ease.enter });
   tl.tween(noteL, { x: L5.x, y: L5.y, r: 0, o: 0, s: 1.1 }, { at: add, dur: 0.9, ease: ease.move });
   tl.tween(smudgeL, 1, { at: add + 0.3, dur: 0.8, ease: ease.move });
   const mult = V.on(5, 'multiplies the note');
   tl.tween(multLbl, 1, { at: mult, dur: 0.5, ease: ease.enter });
-  tl.tween(noteR, { ...cornerR, x: R5.x + 178, y: R5.y - 60, r: 0, s: 1.25 }, { at: mult, dur: 0.8, ease: ease.move });
-  tl.tween(gate, 1, { at: V.on(5, 'filter'), dur: 0.8, ease: ease.move });
+  tl.tween(noteR, { ...cornerR, x: R5.x + 190, y: R5.y - 5, r: 0, s: 1.25 }, { at: mult, dur: 0.8, ease: ease.move });
+  const filt = V.on(5, 'a filter') - 0.05;
+  tl.tween(gate, 1, { at: filt, dur: 0.6, ease: ease.move });
+  tl.tween(shutLbl, 1, { at: filt, dur: 0.45, ease: ease.enter });
   tl.tween(traceR, 1, { at: V.on(5, 'token sets'), dur: 0.7, ease: ease.draw });
-  tl.tween(gate, 2, { at: V.on(5, 'token sets') + 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(gate, 2, { at: V.on(5, 'token sets') + 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(gate, 1, { at: V.on(5, 'token sets') + 1.0, dur: 0.7, ease: ease.move });
   const eith = V.on(5, 'either way');
   tl.tween(traceR, 0, { at: eith, dur: 0.5, ease: ease.move });
   tl.tween(noteR, { x: R5.x, y: R5.y - 20, r: 0, o: 0, s: 1.5 }, { at: eith, dur: 0.9, ease: ease.move });
@@ -236,9 +260,11 @@ function buildScene() {
   tl.tween(glyphs, 0, { at: a6, dur: 0.5, ease: ease.move });
   tl.tween(sideL, { x: X6[0], y: Y6, s: S6, o: 1 }, { at: a6, dur: 1.1, ease: ease.move });
   tl.tween(sideR, { x: X6[2], y: Y6, s: S6, o: 1 }, { at: a6, dur: 1.1, ease: ease.move });
-  tl.set(hero, { x: HX, y: Y6 + 40, s: S6, o: 0 }, a6);
+  tl.set(hero, { x: X6[1], y: Y6 + 40, s: S6, o: 0 }, a6);
+  tl.tween(paperTag, 1, { at: V.on(6, 'The authors'), dur: 0.5, ease: ease.enter });
+  tl.tween(paperTag, 0, { at: V.end(6) + 0.15, dur: 0.5, ease: ease.move });
   const small = V.on(6, 'small looped model');
-  tl.tween(hero, { x: HX, y: Y6, s: S6, o: 1 }, { at: small, dur: 0.8, ease: ease.enter });
+  tl.tween(hero, { x: X6[1], y: Y6, s: S6, o: 1 }, { at: small, dur: 0.8, ease: ease.enter });
   tl.tween(loopedLbl, 1, { at: V.on(6, 'looped model'), dur: 0.5, ease: ease.enter });
   tl.tween(budgetO, 1, { at: V.on(6, 'giving'), dur: 0.5, ease: ease.enter });
   tl.tween(budget, 1, { at: V.on(6, 'same budget'), dur: 1.3, ease: ease.move });
@@ -280,6 +306,7 @@ function buildScene() {
   tl.set(heroBack, 1, a9);
   tl.set(hero, { x: rulerX(2.098), y: GLYPH_Y, s: GLYPH_S, o: 1 }, a9);
   tl.tween(hero, { x: 420, y: 300, s: 1, o: 1 }, { at: a9 + 0.2, dur: 1.5, ease: ease.move });
+  tl.tween(lightX, 420, { at: a9 + 0.2, dur: 1.5, ease: ease.move });
   tl.tween(heroInk, 1, { at: a9 + 0.8, dur: 0.8, ease: ease.enter });
   tl.tween(smudge, 0.22, { at: a9 + 0.6, dur: 1.2, ease: ease.move });
   tl.tween(lastNote, { x: 610, y: 150, r: 12, o: 1, s: 0.85 }, { at: a9 + 1.0, dur: 1.0, ease: ease.enter });
@@ -289,7 +316,7 @@ function buildScene() {
 
   return {
     tl,
-    ch: { life, cardIn, tapeIn, tapeOut, trace, tokenLbl, ring, turns, lit, glow, core, loopLbl, eightLbl, write1, pos },
+    ch: { life, cardIn, tapeOut, rightOut, lightX, pairLbl, pairMove, shutLbl, paperTag, trace, tokenLbl, ring, turns, lit, glow, core, loopLbl, eightLbl, write1, pos },
     ch2: { peel, fall, thrown, note, thread, threadOut, split, hero, heroInk, sideL, sideR, sideInk, noteL, noteR },
     ch3: { addLbl, multLbl, paperLbl, glyphs, smudgeL, flatR, gate, traceR, listLbl, loopedLbl, budget, budgetO, flopsLbl },
     ch4: { hand, heroBack, ruler, rulerDraw, lossLbl, better, landC, landL, landR, n0, n12, worse, gap, tag113, why, smudge, q1, q2, lastNote },
@@ -302,8 +329,8 @@ export function Render({ s }: { s: SceneState }) {
   const t = s.get(c.life);
   const pos = s.get(c.pos);
   const cardIn = s.get(c.cardIn);
-  const tapeIn = s.get(c.tapeIn);
   const tapeOut = s.get(c.tapeOut);
+  const rightOut = s.get(c.rightOut);
   const hero = s.get(c2.hero);
   const bob = Math.sin(t * 0.9) * 3;
   const ring = s.get(c.ring);
@@ -321,8 +348,8 @@ export function Render({ s }: { s: SceneState }) {
     let y = HY + bob * L.s;
     let sc = L.s;
     let o = L.o;
-    // the words still to come are written faintly; "capital" darkens when it is picked
-    let ink = i === 0 ? 1 : i === 1 ? lerp(0.5, 1, write1) : 0.5;
+    // every word on the tape is printed at full strength; "capital" lights up when it is picked
+    let ink = 1;
     if (i === 1 && pos >= 0.999) {
       x = hero.x;
       y = hero.y + bob * hero.s;
@@ -330,10 +357,9 @@ export function Render({ s }: { s: SceneState }) {
       o = hand ? 0 : hero.o;
       ink = s.get(c2.heroInk);
     } else {
-      if (Math.abs(d) > 0.5) o *= tapeIn * (1 - tapeOut);
+      if (d > 0.5) o *= 1 - rightOut;
       if (i === 0) o = Math.abs(d) < 0.5 ? cardIn * L.o : L.o * (1 - tapeOut);
       if (i === 0 && Math.abs(d) < 0.5) sc *= lerp(0.9, 1, cardIn);
-      if (i === 1 && pos > 0.001) ink = lerp(ink, 1, pos);
     }
     return { word, i, x, y, sc, o, isHero, ink };
   });
@@ -351,7 +377,7 @@ export function Render({ s }: { s: SceneState }) {
   const slats = gate > 0.001 ? GATE_A.map((a, k) => (gate <= 1 ? lerp(1, a, gate) : lerp(a, GATE_B[k], gate - 1))) : undefined;
   const glyphs = s.get(c3.glyphs);
   const paperO = s.get(c3.paperLbl);
-  const lightX = back ? lerp(HX, 420, clamp01((hero.s - GLYPH_S) / (1 - GLYPH_S))) : HX;
+  const lightX = s.get(c.lightX);
 
   // the peeled core: lifts out to the right, then drops out through the bottom of the frame
   const peelY = peel.y + fall * fall * 640;
@@ -398,19 +424,23 @@ export function Render({ s }: { s: SceneState }) {
     },
   ];
 
-  // a design's name under its card, with the paper's name small beneath it in act 5
-  const sideName = (p: Pose, d: typeof DESIGNS.adds, o: number) => {
-    if (o <= 0.002 || onRuler) return null;
-    const y = nameY(p);
+  // a design's name: on line 4 "paper's name = what it does" beside the ring, then under its copy of the card;
+  // from line 6 just what it does
+  const pairO = s.get(c.pairLbl);
+  const pairMove = s.get(c.pairMove);
+  const sideName = (p: Pose, d: typeof DESIGNS.adds, k: number, glyphO: number) => {
+    if (pairO <= 0.002 || onRuler) return null;
     const fs = 26;
-    const w = d.name.length * fs * 0.5;
+    const x = lerp(PAIR_X, p.x, pairMove);
+    const y = lerp(PAIR_Y[k], nameY(p), pairMove);
+    const w = d.full.length * fs * 0.5;
     return (
-      <g opacity={o}>
-        <Label x={p.x} y={y} text={d.name} size={fs} color={d.color} />
-        <text x={p.x - w / 2 - 14} y={y + 1} textAnchor="end" fontFamily={ui} fontWeight={700} fontSize={36} fill={d.color} opacity={glyphs}>
+      <g opacity={pairO}>
+        <Label x={x} y={y} text={d.full} size={fs} color={d.color} opacity={paperO} />
+        <Label x={p.x} y={nameY(p)} text={d.name} size={fs} color={d.color} opacity={1 - paperO} />
+        <text x={x - w / 2 - 14} y={y + 1} textAnchor="end" fontFamily={ui} fontWeight={700} fontSize={36} fill={d.color} opacity={glyphs * glyphO}>
           {d.glyph}
         </text>
-        <Label x={p.x} y={y + 30} text={d.paper} size={21} color={DIM} weight={500} opacity={paperO} />
       </g>
     );
   };
@@ -442,6 +472,7 @@ export function Render({ s }: { s: SceneState }) {
           scale={k.sc}
           word={k.word}
           ink={k.ink}
+          fontSize={k.word === 'capital' ? 58 : undefined}
           opacity={k.o}
           lit={k.isHero ? 0.35 + 0.65 * s.get(c.glow) : k.i === 1 ? 0.6 * write1 * (1 - pos) : 0}
           core={k.isHero ? s.get(c.core) : 0}
@@ -452,14 +483,14 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the thinking thrown away */}
       <Note uid={UID} x={peelX} y={peelY} w={120 * peel.s} h={84 * peel.s} rot={peel.r + fall * 70} opacity={peel.o * (peelY < 800 ? 1 : 0)} crumple={fall * 0.5} />
-      <Label x={900} y={142} text="thrown away" anchor="start" size={30} color={LABEL} opacity={s.get(c2.thrown)} />
+      <Label x={790} y={122} text="thrown away" anchor="start" size={30} color={LABEL} opacity={s.get(c2.thrown)} />
 
       {/* the note, kept and handed on along a thread */}
       {(() => {
         const draw = s.get(c2.thread);
         const out = s.get(c2.threadOut);
         if (draw <= 0 || out >= 1) return null;
-        const d = `M250 178 Q500 40 752 150`;
+        const d = `M150 178 Q${(150 + HX + 112) / 2} 40 ${HX + 112} 150`;
         return (
           <g opacity={1 - out}>
             <path d={d} fill="none" stroke={AMBER} strokeOpacity={0.22} strokeWidth={10} pathLength={1} strokeDasharray={`${draw} 1`} strokeLinecap="round" />
@@ -471,17 +502,20 @@ export function Render({ s }: { s: SceneState }) {
       <Note uid={UID} x={noteL.x} y={noteL.y + bob * 0.5} w={120 * noteL.s} h={84 * noteL.s} rot={noteL.r} opacity={noteL.o} />
       <Note uid={UID} x={noteR.x} y={noteR.y + bob * 0.5} w={120 * noteR.s} h={84 * noteR.s} rot={noteR.r} opacity={noteR.o} slats={slats} />
       {slats && noteR.o > 0.05 && (
-        <Label x={noteR.x} y={noteR.y - 84 * noteR.s * 0.5 - 18} text="shutters set by the token" size={22} color={DIM} weight={500} opacity={clamp01(gate) * noteR.o} />
+        <g opacity={s.get(c.shutLbl) * noteR.o}>
+          <Label x={noteR.x} y={noteR.y - 84 * noteR.s * 0.5 - 46} text="shutters set" size={26} color={LABEL} />
+          <Label x={noteR.x} y={noteR.y - 84 * noteR.s * 0.5 - 16} text="by the token" size={26} color={LABEL} />
+        </g>
       )}
 
       {/* labels */}
       <Label x={HX} y={528} text="token" opacity={s.get(c.tokenLbl)} />
-      <Label x={HX - RING_R - 28} y={HY - 6} text="looped model" anchor="end" color={TEAL} opacity={s.get(c.loopLbl)} />
-      <Label x={HX - RING_R - 28} y={HY + 42} text="eight turns" anchor="end" color={DIM} opacity={s.get(c.eightLbl)} />
-      <Label x={1240} y={560} text="an example" size={22} color={DIM} anchor="end" weight={500} opacity={tapeIn * (1 - tapeOut)} />
+      <Label x={HX - RING_R - 34} y={HY - 6} text="looped model" anchor="end" size={30} color={TEAL} opacity={s.get(c.loopLbl)} />
+      <Label x={HX - RING_R - 34} y={HY + 40} text="eight turns" anchor="end" size={30} color={DIM} opacity={s.get(c.eightLbl)} />
+      <Label x={TAPE_MID} y={HY + (340 * TAPE_S) / 2 + 44} text="an invented example sentence" size={22} color={DIM} weight={500} opacity={1 - rightOut} />
 
-      {sideName(sideL, DESIGNS.adds, s.get(c3.addLbl))}
-      {sideName(sideR, DESIGNS.mult, s.get(c3.multLbl))}
+      {sideName(sideL, DESIGNS.adds, 0, s.get(c3.addLbl))}
+      {sideName(sideR, DESIGNS.mult, 1, s.get(c3.multLbl))}
       {!onRuler && <Label x={hero.x} y={nameY(hero)} text={DESIGNS.looped.name} size={26} color={TEAL} opacity={s.get(c3.loopedLbl) * hero.o} />}
 
       {/* both designs end up as one list of numbers */}
@@ -491,10 +525,10 @@ export function Render({ s }: { s: SceneState }) {
         const y = L5.y + 10;
         return (
           <g opacity={o} stroke={LABEL} strokeWidth={2.5} strokeLinecap="round" fill="none">
-            <Label x={HX} y={y} text="one list of numbers" size={30} />
-            <line x1={HX - 150} x2={L5.x + 112} y1={y - 10} y2={y - 10} strokeOpacity={0.6} />
+            <Label x={CX} y={y} text="one list of numbers" size={30} />
+            <line x1={CX - 150} x2={L5.x + 112} y1={y - 10} y2={y - 10} strokeOpacity={0.6} />
             <path d={`M${L5.x + 124} ${y - 20} L${L5.x + 110} ${y - 10} L${L5.x + 124} ${y}`} strokeOpacity={0.6} />
-            <line x1={HX + 150} x2={R5.x - 112} y1={y - 10} y2={y - 10} strokeOpacity={0.6} />
+            <line x1={CX + 150} x2={R5.x - 112} y1={y - 10} y2={y - 10} strokeOpacity={0.6} />
             <path d={`M${R5.x - 124} ${y - 20} L${R5.x - 110} ${y - 10} L${R5.x - 124} ${y}`} strokeOpacity={0.6} />
           </g>
         );
@@ -514,7 +548,7 @@ export function Render({ s }: { s: SceneState }) {
                 <rect x={x - 95} y={y} width={190 * b} height={14} rx={7} fill={LABEL} opacity={0.85} />
               </g>
             ))}
-            <Label x={HX} y={y + 66} text="FLOPs = additions and multiplications" size={30} opacity={s.get(c3.flopsLbl)} />
+            <Label x={CX} y={y + 66} text="FLOPs = additions and multiplications" size={30} opacity={s.get(c3.flopsLbl)} />
           </g>
         );
       })()}
@@ -531,7 +565,24 @@ export function Render({ s }: { s: SceneState }) {
         markers={markers}
       />
       {/* which test this is, under the ruler's title, and a pointer ahead to the reason */}
-      <Label x={RULER.x1} y={RULER.y + 106} text="113M model" anchor="end" size={24} weight={600} color={LABEL} opacity={s.get(c4.tag113) * s.get(c4.ruler)} />
+      {s.get(c4.tag113) * s.get(c4.ruler) > 0.002 && (
+        <text x={RULER.x1} y={RULER.y + 106} textAnchor="end" fontFamily={ui} fontSize={24} fill={LABEL} opacity={s.get(c4.tag113) * s.get(c4.ruler)}>
+          <tspan fontWeight={600}>113M model</tspan>
+          <tspan fontWeight={500} fill={DIM}>{'  ·  '}</tspan>
+          <tspan fontWeight={500}>one run each (single-seed)</tspan>
+        </text>
+      )}
+      {/* the paper the authors wrote */}
+      {(() => {
+        const o = s.get(c.paperTag);
+        if (o <= 0.002) return null;
+        return (
+          <g opacity={o}>
+            <rect x={CX - 252} y={58} width={504} height={40} rx={20} fill="#11141b" stroke={LABEL} strokeOpacity={0.35} strokeWidth={1.5} />
+            <Label x={CX} y={86} text="Recurloop Transformer · arXiv 2612.03907" size={22} weight={500} color={LABEL} />
+          </g>
+        );
+      })()}
       {(() => {
         const w = s.get(c4.why) * s.get(c4.ruler);
         if (w <= 0.002) return null;

@@ -218,56 +218,60 @@ counts. After a fix, five reviewers come back with the last round's notes, one f
 its reviewer's own field. The rubric and the bar are the same as before.
 
 These scores are not comparable with the ones above. The graders now see faults that a transcript hides, so older books
-come out lower: 5 of the older books below had a grade before, 7.09 on average, and get 6.74 now without a change.
+come out lower: 5 of the older books below had a grade before, 7.09 on average, and get 6.74 now.
 
 [2026-12-25-watched.json](2026-12-25-watched.json) holds 34 books that were played and 150 that keep their grade of 2026-10-15
 (marked as read, not played). **0 of the 34 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
 
 ### The 28 daily papers of August and December 2026
 
-| book | rounds | mean | below 8 |
-|---|---|---|---|
-| tilted-room | 7.81 → 8.16 → 8.23 | **8.23** | visual 7.9 |
-| the-fighter-stays-down | 7.81 → 7.98 → 8.09 | **8.09** | accuracy 7.5, depth 7.9, clarity 7.9, visual 7.6 |
-| checked-before-written | 8.06 → 8.11 → 8.06 | **8.06** | depth 7.7, visual 7.5, sound 7.9 |
-| same-model-new-shell | 7.81 → 8.04 | **8.04** | accuracy 7.5, depth 7.9, visual 7.6 |
-| code-plays-video-paints | 7.44 → 8.03 | **8.03** | accuracy 7.9, depth 7.5, clarity 7.8 |
-| the-room-around-the-model | 7.94 → 8.02 | **8.02** | accuracy 7.4, depth 7.6, visual 7.9 |
-| nine-to-six | 7.50 → 7.92 → 8.00 | **8.00** | accuracy 7.9, depth 7.9, clarity 7.8, sync 7.9 |
-| seats-stay-taken | 7.81 → 7.96 | **7.96** | accuracy 7.8, depth 7.7, clarity 7.8, visual 7.5, sync 7.9 |
-| dropped-bottle | 7.75 → 7.93 | **7.93** | accuracy 7.8, depth 7.5, clarity 7.8, visual 7.5, sync 7.8 |
-| grading-the-unknown | 7.38 → 7.75 → 7.90 | **7.90** | accuracy 7.4, depth 7.5, clarity 7.5, visual 7.9 |
-| the-reader-who-draws | 7.63 → 7.77 → 7.89 | **7.89** | accuracy 7.6, clarity 7.8, visual 7.9, sound 7.8, curiosity 7.7 |
-| script-first-tasks | 7.56 → 7.86 | **7.86** | accuracy 7.7, depth 7.5, clarity 7.8, visual 7.5, curiosity 7.7 |
-| holes-that-follow | 7.75 → 7.83 → 7.85 | **7.85** | accuracy 7.8, depth 7.5, clarity 7.8, visual 7.8, sound 7.7 |
-| two-models-one-log | 7.69 → 7.81 → 7.83 | **7.83** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.7 |
-| the-quiet-detour | 7.63 → 7.77 → 7.83 | **7.83** | accuracy 7.7, depth 7.8, clarity 7.8, story 7.6, visual 7.8 |
-| an-earned-pass | 7.19 → 7.79 → 7.82 | **7.82** | accuracy 7.7, depth 7.5, clarity 7.5, visual 7.8, sound 7.7 |
-| voices-it-never-heard | 7.50 → 7.82 | **7.82** | accuracy 7.3, depth 7.4, clarity 7.4, visual 7.4 |
-| where-examples-end | 7.56 → 7.76 → 7.82 | **7.82** | accuracy 7.8, depth 8.0, clarity 7.5, visual 7.7, sound 7.5 |
-| where-they-look | 7.63 → 7.80 | **7.80** | accuracy 7.2, depth 7.5, clarity 7.8, visual 7.3 |
-| the-turn-that-mattered | 7.50 → 7.75 | **7.75** | accuracy 7.1, depth 7.6, clarity 7.5, visual 7.5, sound 7.7 |
-| sealed-exam | 7.63 → 7.69 → 7.73 | **7.73** | accuracy 7.3, depth 7.3, clarity 7.6, visual 7.5, sync 7.8, sound 8.0 |
-| the-work-map | 7.38 → 7.56 → 7.70 | **7.70** | depth 7.4, clarity 7.6, story 7.5, visual 7.7, sync 7.9, curiosity 7.5 |
-| shared-map | 7.44 → 7.69 | **7.69** | accuracy 7.7, depth 7.4, clarity 7.8, visual 7.5, sync 7.9, curiosity 7.1 |
-| ran-clean | 7.44 → 7.63 → 7.68 | **7.68** | accuracy 7.4, depth 7.5, clarity 7.8, story 7.9, visual 7.7, sync 7.6, sound 7.8, curiosity 7.6 |
-| no-foreman-needed | 7.19 → 7.58 → 7.68 | **7.68** | accuracy 7.5, depth 7.5, clarity 7.8, story 7.5, visual 7.8, sync 7.6, curiosity 7.7 |
-| notes-between-tokens | 7.38 → 7.59 → 7.63 | **7.63** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.6, sync 7.5, sound 7.2 |
-| what-the-zoom-adds | 7.69 → 7.56 → 7.62 | **7.62** | accuracy 7.2, depth 7.5, clarity 7.4, story 7.8, visual 7.5, sync 7.7, curiosity 7.5 |
-| practice-that-pushes-back | 7.06 → 7.48 | **7.48** | accuracy 7.1, depth 6.2, clarity 7.8, visual 7.4, sync 7.8, sound 7.8, curiosity 7.8 |
+Each book was judged when it was new, improved over two to six rounds with reviewers who came back, and then judged once more by
+three graders who had never seen it. That last look is the grade that counts. On average the books went from
+7.58 to 7.89; 26 of 28 rose. Why none reaches 8.5 is in [paper-books.md](../paper-books.md#how-the-grade-works).
 
-By dimension: accuracy 7.58, depth 7.57, clarity 7.74, story 8.22, visual 7.67, sync 8.01, sound 8.03, curiosity 7.95.
+| book | new | rounds with returning reviewers | last look | below 8 |
+|---|---|---|---|---|
+| the-turn-that-mattered | 7.50 | 7.75 → 7.84 → 7.94 → 7.90 | **8.19** | clarity 7.5 |
+| grading-the-unknown | 7.38 | 7.75 → 7.90 → 8.01 → 8.09 → 8.00 → 7.75 | **8.13** | depth 7.5, visual 7.5 |
+| the-reader-who-draws | 7.63 | 7.77 → 7.89 → 8.04 → 8.02 → 7.86 | **8.13** | depth 7.5 |
+| same-model-new-shell | 7.81 | 8.04 → 8.17 → 8.22 → 8.24 → 8.18 | **8.06** | accuracy 7.5, depth 7.5 |
+| seats-stay-taken | 7.81 | 7.96 → 8.05 → 8.03 → 8.10 → 7.92 | **8.06** | depth 7.5, clarity 7.5, visual 7.5 |
+| the-fighter-stays-down | 7.81 | 7.98 → 8.09 → 7.97 → 8.02 → 7.81 | **8.06** | clarity 7.5, visual 7.5 |
+| code-plays-video-paints | 7.44 | 8.03 → 8.10 → 7.98 → 8.13 → 8.05 | **8.00** | accuracy 7.5, depth 7.5 |
+| holes-that-follow | 7.75 | 7.83 → 7.85 → 7.85 → 8.06 → 8.08 → 7.93 | **8.00** | depth 7.5, clarity 7.5, visual 7.5 |
+| script-first-tasks | 7.56 | 7.86 → 7.95 → 8.01 → 7.97 | **8.00** | depth 7.5, clarity 7.5, visual 7.5 |
+| nine-to-six | 7.50 | 7.92 → 8.00 → 8.10 → 8.08 → 8.10 | **7.94** | visual 7.5 |
+| no-foreman-needed | 7.19 | 7.58 → 7.68 → 7.82 | **7.94** | accuracy 7.5, depth 7.5, visual 7.5 |
+| dropped-bottle | 7.75 | 7.93 → 7.94 → 7.90 | **7.88** | depth 7.5, visual 7.5, sound 7.5 |
+| ran-clean | 7.44 | 7.63 → 7.68 → 7.68 | **7.88** | depth 7.5, visual 7.5, curiosity 7.5 |
+| shared-map | 7.44 | 7.69 → 7.79 → 7.73 | **7.88** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5 |
+| the-room-around-the-model | 7.94 | 8.02 → 8.03 → 7.90 | **7.88** | accuracy 7.5, sound 7.5, curiosity 7.5 |
+| tilted-room | 7.81 | 8.16 → 8.23 → 8.23 → 8.35 → 8.36 | **7.88** | accuracy 7.5, clarity 7.5, visual 7.5 |
+| checked-before-written | 8.06 | 8.11 → 8.06 → 8.14 → 8.03 → 8.22 | **7.81** | accuracy 7.5, depth 7.5, clarity 7.5, sound 7.5 |
+| notes-between-tokens | 7.38 | 7.59 → 7.63 → 7.80 | **7.81** | accuracy 7.5, depth 7.5, clarity 7.0, visual 7.0 |
+| the-quiet-detour | 7.63 | 7.77 → 7.83 → 7.82 → 7.91 → 7.96 → 7.80 | **7.81** | depth 7.5, clarity 7.5, visual 7.5, sound 7.5 |
+| two-models-one-log | 7.69 | 7.81 → 7.83 → 8.00 → 8.04 → 8.05 | **7.81** | depth 7.5, clarity 7.5, visual 7.5 |
+| an-earned-pass | 7.19 | 7.79 → 7.82 → 7.97 → 7.89 → 7.84 | **7.75** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5 |
+| practice-that-pushes-back | 7.06 | 7.48 → 7.75 | **7.75** | depth 6.5, visual 7.0, curiosity 7.5 |
+| the-work-map | 7.38 | 7.56 → 7.70 → 7.76 | **7.75** | accuracy 7.5, depth 6.5, visual 7.5, curiosity 7.5 |
+| what-the-zoom-adds | 7.69 | 7.56 → 7.62 → 7.62 | **7.75** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5 |
+| where-they-look | 7.63 | 7.80 → 7.82 → 7.96 → 8.16 → 8.00 | **7.75** | accuracy 7.0, depth 7.5, visual 7.5, sync 7.5 |
+| sealed-exam | 7.63 | 7.69 → 7.73 → 7.85 → 7.98 | **7.69** | accuracy 7.5, depth 7.0, clarity 7.5, visual 7.5 |
+| voices-it-never-heard | 7.50 | 7.82 → 7.90 → 7.85 → 7.76 | **7.69** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.0, sound 7.5 |
+| where-examples-end | 7.56 | 7.76 → 7.82 → 7.76 | **7.63** | accuracy 7.5, depth 7.5, visual 7.5, sync 7.5, sound 7.0 |
+
+By dimension: accuracy 7.82, depth 7.52, clarity 7.73, story 8.29, visual 7.55, sync 8.25, sound 7.91, curiosity 8.04.
 
 ### 6 older books, played for comparison
 
-| book | rounds | mean | below 8 |
-|---|---|---|---|
-| jeva-fresh-decisions | 7.50 | **7.50** | accuracy 7.5, clarity 7.0, story 7.5, visual 6.5, sync 7.5 |
-| deepseek-v41-kv-cache | 6.88 | **6.88** | accuracy 4.5, depth 7.5, clarity 6.5, visual 6.0, sync 7.0, curiosity 7.5 |
-| key-value-store | 6.88 | **6.88** | accuracy 5.5, depth 6.5, clarity 7.0, visual 6.5, sync 7.0, sound 7.5, curiosity 7.0 |
-| explained-inference | 6.75 | **6.75** | accuracy 5.5, depth 6.5, clarity 7.0, story 7.5, visual 6.5, sync 6.5, sound 7.5, curiosity 7.0 |
-| social-feed | 6.63 | **6.63** | accuracy 5.0, depth 6.0, clarity 7.0, story 7.5, visual 6.5, sync 7.0, sound 7.5, curiosity 6.5 |
-| react-server-components | 6.56 | **6.56** | accuracy 5.5, depth 6.5, clarity 7.0, story 7.5, visual 6.0, sync 6.5, sound 6.0, curiosity 7.5 |
+| book | mean | below 8 |
+|---|---|---|
+| jeva-fresh-decisions | **7.50** | accuracy 7.5, clarity 7.0, story 7.5, visual 6.5, sync 7.5 |
+| deepseek-v41-kv-cache | **6.88** | accuracy 4.5, depth 7.5, clarity 6.5, visual 6.0, sync 7.0, curiosity 7.5 |
+| key-value-store | **6.88** | accuracy 5.5, depth 6.0, clarity 7.5, visual 7.0, sync 7.0, sound 7.0, curiosity 7.0 |
+| explained-inference | **6.75** | accuracy 5.5, depth 6.5, clarity 7.0, story 7.5, visual 6.5, sync 6.5, sound 7.5, curiosity 7.0 |
+| social-feed | **6.63** | accuracy 5.0, depth 6.0, clarity 7.0, story 7.5, visual 6.5, sync 7.0, sound 7.5, curiosity 6.5 |
+| react-server-components | **6.56** | accuracy 5.5, depth 7.0, clarity 6.5, story 7.5, visual 6.0, sync 6.5, sound 6.0, curiosity 7.5 |
 
 What holds the older books back, in the graders' words: claims without a source (no `sources.json`), labels of 9 to 12 pixels, crowded
 stages, and stretches where nothing moves.

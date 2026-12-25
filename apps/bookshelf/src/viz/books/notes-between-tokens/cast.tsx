@@ -732,6 +732,7 @@ export function LossRuler({
   gap = 0,
   gapTo = 2.118,
   markers,
+  zoomNote = 'zoomed in',
 }: {
   uid: string;
   opacity?: number;
@@ -745,6 +746,8 @@ export function LossRuler({
   gap?: number;
   gapTo?: number;
   markers: RulerMarker[];
+  /** the small line under "loss": what the ruler shows */
+  zoomNote?: string;
 }) {
   if (opacity <= 0.002) return null;
   const { y, x0, x1 } = RULER;
@@ -772,7 +775,7 @@ export function LossRuler({
         loss
       </text>
       <text x={x1} y={y + 74} textAnchor="end" fontSize={22} fontWeight={500} fill={DIM} opacity={loss}>
-        zoomed in
+        {zoomNote}
       </text>
       {worse > 0.01 && <circle cx={x0} cy={y} r={30} fill={RIGHT} opacity={0.22 * worse} />}
       <circle cx={x0} cy={y} r={7} fill={RIGHT} opacity={better} />

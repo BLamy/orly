@@ -12,6 +12,7 @@ import {
   Check,
   DIM,
   Eye,
+  FONT,
   GREEN,
   Ghost,
   INK,
@@ -124,7 +125,11 @@ function buildScene() {
   const rankOp = tl.channel('rankOp', 0);
   const top = tl.channel('top', 0);
   const hit = tl.channel('hit', 0);
-  const share = tl.channel('share', 0);
+  const keyTab = tl.channel('keyTab', 0);
+  const wide = tl.channel('wide', 0);
+  const meter = tl.channel('meter', 0);
+  const meterFall = tl.channel('meterFall', 0);
+  const ring = tl.channel('ring', 0);
   const split = tl.channel('split', 0);
   const lastA = tl.channel('lastA', 0);
   const earlyB = tl.channel('earlyB', 0);
@@ -238,20 +243,31 @@ function buildScene() {
   tl.tween(sevLbl, 1, { at: voice.on(6, 'a guess'), dur: 0.5, ease: ease.enter });
   tl.tween(hidLbl, 0, { at: voice.on(6, 'a guess') - 0.2, dur: 0.4, ease: ease.move });
 
-  // 7 — the top pick is a hit
-  tl.tween(top, 1, { at: voice.on(7, 'top'), dur: 0.6, ease: ease.move });
-  tl.tween(sevLbl, 0, { at: voice.on(7, 'top'), dur: 0.5, ease: ease.move });
-  tl.tween(mk, ANS, { at: voice.on(7, 'top'), dur: 0.8, ease: ease.move });
-  tl.tween(cover, 0, { at: voice.on(7, 'hit'), dur: 0.7, ease: ease.move });
-  tl.tween(hidLbl, 0, { at: voice.on(7, 'hit'), dur: 0.4, ease: ease.move });
+  // 7 — the top pick is a hit if it lands on the answer key's line; a guess naming all lines always hits
+  const tTop = voice.on(7, 'top');
+  tl.tween(top, 1, { at: tTop, dur: 0.6, ease: ease.move });
+  tl.tween(sevLbl, 0, { at: tTop, dur: 0.5, ease: ease.move });
+  tl.tween(mk, ANS, { at: tTop, dur: 0.6, ease: ease.move });
+  tl.tween(several, 0, { at: tTop, dur: 0.6, ease: ease.move });
+  // the black bar lifts off the card, which is now the answer key
+  tl.tween(cover, 0, { at: voice.on(7, 'pick'), dur: 0.5, ease: ease.move });
+  tl.tween(keyTab, 1, { at: voice.on(7, 'pick') + 0.15, dur: 0.4, ease: ease.enter });
   tl.tween(amb, 1, { at: voice.on(7, 'hit'), dur: 0.5, ease: ease.enter });
   tl.tween(hit, 1, { at: voice.on(7, 'hit'), dur: 0.5, ease: ease.pop });
-  tl.tween(share, 1, { at: voice.on(7, 'share'), dur: 0.6, ease: ease.enter });
+  // the meter (share of the named lines that are right) comes with the hit: full, 1 right of 1 named
+  tl.tween(meter, 1, { at: voice.on(7, 'hit') + 0.3, dur: 0.5, ease: ease.enter });
+  // the guess swells over all twelve lines and still hits; the box and the meter move together, so the meter never
+  // reads 1 of 1 beside the twelve-line box: it falls to one twelfth while the box is still widening
+  const tAll = voice.on(7, 'naming all lines');
+  tl.tween(wide, 1, { at: tAll, dur: 1.0, ease: ease.move });
+  tl.tween(meterFall, 1, { at: tAll, dur: 0.8, ease: ease.move });
+  // the paper marks down broad guesses: the meter's reading is circled
+  tl.tween(ring, 1, { at: voice.on(7, 'marks down broad guesses'), dur: 0.7, ease: ease.draw });
 
   // 8 — last line half the time; earlier lines carry the corrections
   const t8 = voice.at(8);
   tl.tween(hit, 0, { at: t8, dur: 0.5, ease: ease.move });
-  tl.tween(share, 0, { at: t8, dur: 0.5, ease: ease.move });
+  for (const c of [keyTab, wide, meter, ring]) tl.tween(c, 0, { at: t8, dur: 0.5, ease: ease.move });
   tl.tween(next, 0, { at: t8, dur: 0.5, ease: ease.move });
   tl.tween(outl, 0, { at: t8, dur: 0.5, ease: ease.move });
   tl.tween(rankOp, 0, { at: t8, dur: 0.5, ease: ease.move });
@@ -275,7 +291,7 @@ function buildScene() {
   return {
     tl, cam, life, enter, n310, nextLbl, hidLbl, hunt, huntOp, mk, mkOp, wob, which, ask, phrases, count, lines12, done, doneThr, amb,
     squeeze, next, nextThr, bright, ride, w1, w2, w3, numsOn, realLbl, attOp, attUp, eye, eyeX, stamp, several, sevLbl, modelLbl, twin, agree, shelf, key, cover, outl, nums,
-    rank, rankOp, top, hit, share, split, lastA, earlyB, corr, qType, win, shade,
+    rank, rankOp, top, hit, keyTab, wide, meter, meterFall, ring, split, lastA, earlyB, corr, qType, win, shade,
   };
 }
 const scene = buildScene();
@@ -286,6 +302,20 @@ function Key({ x, y, op }: { x: number; y: number; op: number }) {
     <g opacity={clamp(op)} transform={`translate(${x} ${y}) scale(${0.6 + 0.4 * clamp(op)})`}>
       <circle cx={-12} cy={0} r={11} fill="none" stroke={AMBER} strokeWidth={4} />
       <path d="M-1,0 H22 M14,0 V8 M20,0 V6" stroke={AMBER} strokeWidth={4} strokeLinecap="round" fill="none" />
+    </g>
+  );
+}
+
+/** A small tab sitting on a card's top edge, naming the card. */
+function CardTab({ x, y, text, op, amber = false }: { x: number; y: number; text: string; op: number; amber?: boolean }) {
+  if (op <= 0.003) return null;
+  const w = text.length * 9.6 + 28;
+  return (
+    <g opacity={clamp(op)}>
+      <path d={rr(x, y - 30, w, 34, 10)} fill={amber ? AMBER : '#b9c3d6'} />
+      <text x={x + 14} y={y - 7} fontSize={20} fontWeight={700} fill="#141a28" fontFamily={FONT}>
+        {text}
+      </text>
     </g>
   );
 }
@@ -360,6 +390,7 @@ export function Render({ s }: { s: SceneState }) {
   const rankOp = s.get(S.rankOp);
   const top = s.get(S.top);
   const several = s.get(S.several);
+  const wide = s.get(S.wide);
 
   // the unknown answered line drifting
   const hunt = s.get(S.hunt);
@@ -379,6 +410,7 @@ export function Render({ s }: { s: SceneState }) {
   const winH = rowY(WIN_ROWS - 1) + COL.h + 16 - (SHEET.y + 10);
 
   return (
+    <>
     <Camera {...s.get(S.cam)}>
       <Motes life={life} />
 
@@ -396,7 +428,7 @@ export function Render({ s }: { s: SceneState }) {
         {huntOp > 0.003 && <path d={rr(COL.x - 10, hy - 10, COL.w + 20, COL.h + 20, 10)} fill="none" stroke={AMBER} strokeWidth={2.6} opacity={huntOp} strokeDasharray="10 7" />}
         {/* shade below the window */}
         {shade > 0.003 && <path d={rr(SHEET.x + 2, rowY(WIN_ROWS) - 12, SHEET.w - 4, SHEET.y + SHEET.h - rowY(WIN_ROWS) + 10, 24)} fill="#04060a" opacity={0.55 * shade} />}
-        <Marker x={MARK_X} y={split > 0.003 ? rowMid(N - 1) + float : markerY} op={split > 0.003 ? lastA : mkOp} life={life} />
+        <Marker x={MARK_X} y={split > 0.003 ? rowMid(N - 1) + float : markerY} op={split > 0.003 ? lastA : mkOp * (1 - wide)} life={life} />
         <Label x={MARK_X} y={markerY - 30} text="model" size={24} color={CYAN} op={s.get(S.modelLbl) * (1 - split)} anchor="middle" />
         <Label x={MARK_X} y={markerY + 46} text="your eye" size={24} color={CYAN} op={mkOp * clamp((s.t - voice.on(2, 'check')) / 0.4) * clamp((voice.on(2, 'ask') - s.t) / 0.4)} anchor="middle" />
         <Label x={SHEET.x + 30} y={SHEET.y + SHEET.h - 16} text="a real case, text left out" size={20} color={MUTED} op={s.get(S.realLbl)} weight={500} />
@@ -435,14 +467,14 @@ export function Render({ s }: { s: SceneState }) {
           const p = clamp((rank - k) * 3);
           const keep = k === 0 ? 1 - split : 1 - top;
           if (p <= 0 || keep <= 0) return null;
-          const len = k === 0 ? Math.max(SQUEEZED * squeeze + LEN[ANS] * (1 - squeeze), LEN[ANS + 1] * several) : LEN[row];
+          const len0 = k === 0 ? Math.max(SQUEEZED * squeeze + LEN[ANS] * (1 - squeeze), LEN[ANS + 1] * several) : LEN[row];
+          const len = k === 0 ? lerp(len0, Math.max(...LEN), wide) : len0;
           const pad = 15;
-          const y0 = rowY(row) - pad + float;
-          const h = COL.h + 2 * pad + (k === 0 ? several * COL.gap : 0);
+          const y0 = (k === 0 ? lerp(rowY(row), rowY(0), wide) : rowY(row)) - pad + float;
+          const h = COL.h + 2 * pad + (k === 0 ? several * COL.gap + wide * (N - 1) * COL.gap : 0);
           return <path key={k} d={rr(COL.x - pad, y0, COL.w * len + 2 * pad, h, 12)} fill={CYAN} fillOpacity={0.06} stroke={CYAN} strokeWidth={2.2} strokeDasharray="7 5" opacity={p * keep * rankOp} />;
         })}
       <Label x={MARK_X + 80} y={346} text="a guess can be several lines" size={28} color={CYAN} op={s.get(S.sevLbl)} />
-      <Label x={MARK_X + 80} y={rowMid(RANKS[2].row) + 8} text="an example" size={20} color={MUTED} op={rankOp * (1 - top) * clamp(rank - 2)} weight={500} />
 
       {/* green threads: the phrases going in */}
       {DONE.map((row, k) => (
@@ -492,8 +524,10 @@ export function Render({ s }: { s: SceneState }) {
       <Eye x={NEXT.x + 52} y={NEXT.y + NEXT_H + 150} s={0.6} op={s.get(S.eye)} cross={s.get(S.eyeX)} look={Math.sin(life * 60) * 0.6} />
       <Label x={NEXT.x + 112} y={NEXT.y + NEXT_H + 142} text="a stand-in," size={28} color={INK} op={s.get(S.eye)} />
       <Label x={NEXT.x + 112} y={NEXT.y + NEXT_H + 176} text="not eye tracking" size={28} color={INK} op={s.get(S.eye) * clamp(s.get(S.eyeX) * 3)} />
-      <Label x={NEXT.x} y={NEXT.y - 16} text="the real reply, shortened" size={24} color={MUTED} op={s.get(S.nextLbl)} weight={500} />
       <Label x={NEXT.x} y={NEXT.y + NEXT_H + 38} text="follow-up hidden" size={26} color={INK} op={s.get(S.hidLbl)} weight={700} />
+      {/* the card's own tab, on its top edge: whose words these are, then what the card has become */}
+      <CardTab x={nx + 16} y={NEXT.y} text="the user's real follow-up, shortened" op={s.get(S.nextLbl) * next} />
+      <CardTab x={nx + 16} y={NEXT.y} text="answer key, as two runs read it" op={s.get(S.keyTab) * next * (1 - split)} amber />
       <Card x={nx} y={NEXT.y} text={NEXT.text} size={NEXT_SIZE} op={next * (1 - split)} cover={cover} />
 
       {/* two runs agree */}
@@ -524,19 +558,43 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* hit */}
       <Label x={MARK_X + 34} y={rowMid(ANS) + 17 + float} text="hit" size={48} color={AMBER} op={s.get(S.hit)} weight={800} />
-      {s.get(S.share) > 0.003 && (
-        <g opacity={s.get(S.share)}>
-          <Label x={NEXT.x} y={400} text="share of turns that hit" size={26} color={INK} />
-          <path d={rr(NEXT.x, 420, 400, 26, 13)} fill="#2a3244" stroke="#ffffff" strokeOpacity={0.18} />
-          <Label x={NEXT.x + 200} y={442} text="?" size={24} color={MUTED} anchor="middle" />
-        </g>
-      )}
+      {/* a guess that names every line still hits, so the paper also scores the share of named lines that are right */}
+      {s.get(S.meter) > 0.003 && (() => {
+        const mx = MARK_X + 44;
+        const mw = 320;
+        const mh = 22;
+        const fall = s.get(S.meterFall);
+        const v = lerp(1, 1 / N, fall);
+        const my = rowMid(6.6) + float;
+        return (
+          <g opacity={s.get(S.meter)}>
+            <path d={rr(mx, my, mw, mh, mh / 2)} fill="#2a3244" />
+            <path d={rr(mx, my, Math.max(mh, mw * v), mh, mh / 2)} fill={CYAN} />
+            <path d={rr(mx, my, mw, mh, mh / 2)} fill="none" stroke="#ffffff" strokeOpacity={0.2} strokeWidth={1.2} />
+            {/* its two ends */}
+            <line x1={mx} x2={mx} y1={my + mh + 8} y2={my + mh + 15} stroke={MUTED} strokeWidth={2} />
+            <line x1={mx + mw} x2={mx + mw} y1={my + mh + 8} y2={my + mh + 15} stroke={MUTED} strokeWidth={2} />
+            <Label x={mx} y={my + mh + 38} text="0" size={24} color={MUTED} anchor="middle" weight={600} />
+            <Label x={mx + mw} y={my + mh + 38} text="1" size={24} color={MUTED} anchor="middle" weight={600} />
+            {/* the reading is our worked example, not a measurement; it swaps early in the fall, while the box is still narrow */}
+            <Label x={mx} y={my + mh + 84} text="worked example · 1 right of 1 named" size={26} color={INK} weight={600} op={1 - clamp(fall * 3)} />
+            <Label x={mx} y={my + mh + 84} text="worked example · 1 right of 12 named" size={26} color={INK} weight={600} op={clamp(fall * 3 - 1)} />
+            {/* marked down: the reading circled */}
+            {s.get(S.ring) > 0.003 && (
+              <ellipse cx={mx + 12} cy={my + mh / 2} rx={30} ry={17} fill="none" stroke={INK} strokeWidth={2.6} pathLength={1} strokeDasharray={`${clamp(s.get(S.ring))} 2`} transform={`rotate(180 ${mx + 12} ${my + mh / 2})`} />
+            )}
+          </g>
+        );
+      })()}
 
       {/* the reading window */}
       {win > 0.003 && <WindowFrame x={SHEET.x + 10} y={SHEET.y + 10 - (1 - win) * 60 + float} w={SHEET.w - 20} h={winH} op={win} />}
       <Label x={MARK_X + 70} y={370} text={typed('What does a', qType * 1.7)} size={44} color={INK} weight={700} />
       <Label x={MARK_X + 70} y={426} text={typed('missed line cost?', qType * 1.7 - 0.7)} size={44} color={INK} weight={700} />
     </Camera>
+    {/* one quiet note, while the 310-word report (our picture of it) is on the stage */}
+    <Label x={40} y={34} text="the report is our picture; the numbers are the paper's" size={20} color={MUTED} weight={500} op={enter * (1 - s.get(S.numsOn))} />
+    </>
   );
 }
 export const vizScene = () => scene;

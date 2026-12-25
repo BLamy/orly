@@ -42,6 +42,16 @@
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "the median system in the Speech Anti-Spoofing Arena reaches an EER of about 1%."
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "On ASVspoof 2019 LA, the benchmark most detectors are trained on, the median system in the Speech Anti-Spoofing Arena reaches an EER of about 1%."
+      },
+      {
+       "label": "Section 5.5, Threshold transfer",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "The EER is measured at a threshold chosen separately for each test set, with knowledge of its labels."
       }
      ]
     },
@@ -65,6 +75,11 @@
        "label": "Section 5.5, Threshold transfer",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "The EER is measured at a threshold chosen separately for each test set, with knowledge of its labels."
+      },
+      {
+       "label": "Section 1.1, Task formulation",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "We evaluate with the equal error rate (EER), on each test set"
       }
      ]
     },
@@ -91,6 +106,16 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "break down on audio from new generators, languages"
+      },
+      {
+       "label": "Section 1.1, Task formulation",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "generators, languages, speakers and channels that are absent from training"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "Speech deepfake detectors that look solved on their own benchmark break down on audio from new generators, languages and channels, which is exactly where they are needed."
       }
      ]
     },
@@ -104,6 +129,21 @@
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "change the front-end, the back-end, the training data and the augmentations at once"
+      },
+      {
+       "label": "Section 4.7.1, With and without augmentation",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "Our training pipeline degrades a share of the training audio before it reaches the model"
+      },
+      {
+       "label": "Section 4.7.2, One group at a time",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "SpliceOut, additive noise, room impulse responses, pitch shift, speed change, time masking,"
+      },
+      {
+       "label": "Section 4.7.1, With and without augmentation",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "each utterance is kept clean with probability 0.7, and otherwise passes through codec simulation and waveform augmentations."
       }
      ]
     },
@@ -146,10 +186,15 @@
    "claims": [
     {
      "id": "c2-0",
-     "claim": "Our picture: many kinds of generator leave artefacts specific to their kind (the paper shows it for classical and GAN vocoders), while stitched-together speech lacks them.",
+     "claim": "Some speech generators leave artefacts that differ by kind (the paper shows it for classical and GAN vocoders and says families share some); the paper's detectors are built on the idea that spoofing artefacts live in frequency and in time; stitched-together speech lacks them.",
      "caption": 0,
-     "status": "inferred",
+     "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 4.6.2, A missing family is the largest gap",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "Families share some artefacts, so breadth across families helps"
+      },
       {
        "label": "Section 4.6.2, Unseen vocoders",
        "url": "https://arxiv.org/abs/2612.23279v1",
@@ -238,6 +283,11 @@
        "label": "Section 1, Introduction",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "On ASVspoof 2019 LA, the benchmark most detectors are trained on"
+      },
+      {
+       "label": "Section 5.5, Threshold transfer",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "The EER is measured at a threshold chosen separately for each test set, with knowledge of its labels."
       }
      ]
     },
@@ -266,6 +316,11 @@
        "label": "Section 4.7.2, Augmentation groups",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "The augmentation pipeline of Section 2.6 combines three groups of transformations: codec simulation,"
+      },
+      {
+       "label": "Section 5.5, Threshold transfer",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "The EER is measured at a threshold chosen separately for each test set, with knowledge of its labels."
       }
      ]
     },
@@ -279,6 +334,21 @@
        "label": "Section 4.5.2, Same architecture, different data",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "The other three pairs give 2.4 to 4.6 times lower pooled test EER."
+      },
+      {
+       "label": "Section 4.5.2, Table 14 (XLSR+SLS row, pooled test)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "16.29 | 14.91"
+      },
+      {
+       "label": "Section 4.5.2, Table 14 (AI4TRUST 300M row, pooled test)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "30.81 | 18.03"
+      },
+      {
+       "label": "Section 4.5.2, Table 14 (weighted XLS-R 300M + AASIST row, pooled test)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "\\best 6.77 | \\best 4.31"
       }
      ]
     },
@@ -305,6 +375,11 @@
        "label": "Section 4.5.2, What this means",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "changing the training data moves test EER by 10 pp or more"
+      },
+      {
+       "label": "Section 4.5.2, What this means (Arena pair)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "ranges from 24.6% (trained on ASVspoof 2019) to 9.4% (trained on CodecFake together with"
       },
       {
        "label": "Section 4.3.1, back-end family",
@@ -411,6 +486,11 @@
        "label": "Section 4.6.2, Unseen vocoders",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "class, although the same runs detect the seen vocoders at 0.2–4.0%."
+      },
+      {
+       "label": "Section 4.1, Model selection and evaluation",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "the EER is taken at the threshold where the false-acceptance and false-rejection rates are closest"
       }
      ]
     },
@@ -429,12 +509,32 @@
        "label": "Section 4.6.3, Within vocoders",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "does not transfer at all (49%, chance)"
+      },
+      {
+       "label": "Section 4.6.1, Taxonomy (Table 15, neural flow row)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "Neural flow | WaveGlow"
+      },
+      {
+       "label": "Section 4.6.1, Taxonomy (Table 15, neural GAN row)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "Neural GAN | HiFi-GAN, MelGAN"
+      },
+      {
+       "label": "Section 4.6.1, Detector and evaluation",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "every EER in this section measures how well the detector"
+      },
+      {
+       "label": "Section 4.1, Model selection and evaluation",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "the EER is taken at the threshold where the false-acceptance and false-rejection rates are closest"
       }
      ]
     },
     {
      "id": "c3-5",
-     "claim": "All three voice conversion classes failed when held out, at 22.5 to 40.6% error, because each comes from few systems.",
+     "claim": "All three voice conversion classes failed when held out, at 22.5 to 40.6% error; each class comes from few systems (the paper gives both facts, not a link between them).",
      "caption": 5,
      "status": "verified",
      "sources": [
@@ -447,6 +547,11 @@
        "label": "Section 4.6.2, Unseen voice conversion",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "Each VC class comes from few systems"
+      },
+      {
+       "label": "Section 4.1, Model selection and evaluation",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "the EER is taken at the threshold where the false-acceptance and false-rejection rates are closest"
       }
      ]
     },
@@ -480,9 +585,34 @@
        "quote": "the sets with the most varied attacks and channel conditions"
       },
       {
+       "label": "Section 4.5.1, The hard sets keep improving",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "improve steadily with more data: ASVspoof 5 from 14.0% at 10% to 10.7% at 100%, SONAR from 1.5 to 0.16%, and"
+      },
+      {
+       "label": "Section 4.5.1, The hard sets keep improving",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "VoiceWukong from 7.3 to 6.2–6.7%"
+      },
+      {
+       "label": "Section 4.5.1, The hard sets keep improving",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "are solved with 5–10% of the data"
+      },
+      {
+       "label": "Section 4.5.1, Table 13 (5% row)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "5% | 1,310 | 2.96 | 1.55 | 0.88 | 2.52 | 19.47 | 8.77 | 17.22 | 1.38 | 12.79 | 0.06 | 0.02 | 0.53 | 8.30 | 1.90 | 0.24"
+      },
+      {
        "label": "Section 4.6.4, Coverage matters more than volume",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "More utterances of the same architectures cannot close this gap; adding the missing"
+      },
+      {
+       "label": "Section 4.5.1, The hard sets keep improving",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "The easy sets — LibriSeVoc, DFADD, CD-ADD, EmoFake and ASVspoof 2019 — are solved with 5–10% of the data."
       }
      ]
     },
@@ -496,6 +626,29 @@
        "label": "Section 4.6.4, Takeaway",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "generator families as possible, prioritise sources that transfer, and test on architectures that were never seen."
+      },
+      {
+       "label": "Section 4.6.3, Within vocoders",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "it detects flow vocoders at 8.7%, diffusion vocoders at 13% and AR vocoders at 14%."
+      },
+      {
+       "label": "Section 4.6.4, Some sources are worth more",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "GAN vocoders, normalizing-flow TTS, and TTS for voice conversion teach cues that carry over to other classes"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Follow that rule as far as it goes, and you have a detector worth testing on makers nobody trained it on.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.6.4, Takeaway",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "test on architectures that were never seen."
       }
      ]
     }
@@ -555,9 +708,34 @@
        "quote": "Some of these six were trained on our test sets"
       },
       {
+       "label": "Section 5.1, Comparison with released systems (which of the six, which sets)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "DF Arena on ASVspoof 2019, ASVspoof 5, DFADD and LibriSeVoc, and"
+      },
+      {
+       "label": "Section 5.1, Comparison with released systems (which of the six, which sets)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "AntiDeepfake on the evaluation data of ASVspoof 2019, ASVspoof 5 and DFADD."
+      },
+      {
        "label": "Section 5.1, Comparison with released systems (Table 19)",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "These cells are n/a, so their pooled EER over all fifteen sets cannot be computed."
+      },
+      {
+       "label": "Section 5.1, Comparison with released systems",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "we also pool the nine test sets that"
+      },
+      {
+       "label": "Section 2.1, Overview",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "checkpoints, and 15 test sets measure the results"
+      },
+      {
+       "label": "Section 5.1, Table 19 caption",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "n/a: the model was trained on this set, or no result is available."
       }
      ]
     },
@@ -571,6 +749,11 @@
        "label": "Section 5.1, AASIST4 is three times better",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "Among the systems scored on all fifteen sets, the best, XLSR-SLS, reaches 16.29% against 4.05% for AASIST4."
+      },
+      {
+       "label": "Section 5.5, Threshold transfer",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "The EER is measured at a threshold chosen separately for each test set, with knowledge of its labels."
       }
      ]
     },
@@ -589,6 +772,11 @@
        "label": "Section 5.3, The ASVspoof 5 attacks",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "pass it through a filter optimised to fool a target system"
+      },
+      {
+       "label": "Section 5.3, The ASVspoof 5 attacks",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "Its evaluation set is built from 16 known attacks, which lets us see where the errors come from."
       }
      ]
     },
@@ -607,6 +795,11 @@
        "label": "Section 5.3, Unit selection",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "of generating a waveform with a neural vocoder, so it lacks the vocoder artefacts that a detector trained mostly on neural"
+      },
+      {
+       "label": "Section 5.3, Adversarial attacks are AASIST4's main weakness",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "its mean EER is 10.8% on the adversarial attacks against 7.4% on the others."
       }
      ]
     },
@@ -625,6 +818,36 @@
        "label": "Section 5.3, VoiceWukong",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "systems are detected best: StarGAN-VC (1.5%), DiffGAN-TTS (1.5%)"
+      },
+      {
+       "label": "Section 5.3, VoiceWukong (the other three commercial services)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "(11.9%), ElevenLabs (9.5%) and SpeechGen (8.7%), followed by a group of other online services at 5–7%."
+      },
+      {
+       "label": "Section 5.3, VoiceWukong (the rest of the research range)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "DDM-VC (1.6%), DiffHierVC (1.8%) and VALL-E X"
+      },
+      {
+       "label": "Section 5.3, VoiceWukong (VALL-E X, the 2.0% end of the range)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "(2.0%). Commercial systems are under-represented in public training corpora"
+      },
+      {
+       "label": "Section 5.3, VoiceWukong: commercial generators are the hardest",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "On VoiceWukong, AASIST4 is better on Chinese (2.39%) than on English (5.66%)."
+      },
+      {
+       "label": "Section 4.1, Model selection and evaluation",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "the EER is taken at the threshold where the false-acceptance and false-rejection rates are closest"
+      },
+      {
+       "label": "Section 5.3, VoiceWukong: commercial generators are the hardest",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "Research systems are detected best: StarGAN-VC (1.5%), DiffGAN-TTS (1.5%), DDM-VC (1.6%), DiffHierVC (1.8%) and VALL-E X (2.0%)."
       }
      ]
     },
@@ -653,12 +876,17 @@
        "label": "Section 5.5, The balance between the errors does not",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "would need its threshold re-tuned on local bona fide data"
+      },
+      {
+       "label": "Section 5.5, The balance between the errors does not",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "On ASVspoof 5 almost all errors are rejections of bona fide speech: one bona fide utterance in six is rejected (17.0%) while only 1.3% of the spoofs pass."
       }
      ]
     },
     {
      "id": "c4-7",
-     "claim": "Two weak spots come from thin coverage: commercial generators are under-represented in public training corpora, and adversarial filtering is not covered by the augmentations. Unit selection fails because it lacks vocoder artefacts.",
+     "claim": "Two weak spots come from thin coverage: commercial generators are under-represented in public training corpora, and adversarial filtering is not covered by the augmentations. Unit selection fails because it lacks vocoder artefacts. A single fixed cutoff transfers on average but not in balance, and on some sets a deployment needs to re-tune it on local real speech.",
      "caption": 7,
      "status": "inferred",
      "sources": [
@@ -681,12 +909,22 @@
        "label": "Section 5.5, The balance between the errors does not",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "would need its threshold re-tuned on local bona fide data"
+      },
+      {
+       "label": "Section 5.5, Takeaway",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "A single threshold transfers on average, but not in balance."
+      },
+      {
+       "label": "Limitations, Known weaknesses of AASIST4",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "deployments should tune the threshold or recalibrate the scores on in-domain data"
       }
      ]
     },
     {
      "id": "c4-8",
-     "claim": "In the study's cross-architecture runs, a detector is reliable on the architectures it has seen and unreliable on most others; more utterances of the same architectures cannot close the gap, adding the missing architecture can.",
+     "claim": "In the study's cross-architecture runs, a detector is reliable on the architectures it has seen and unreliable on most others; more utterances of the same architectures cannot close the gap, adding the missing architecture can. Language is a separate shift: with the same voices, one released detector rejected 99.9% of Danish fakes and 0.2% of Welsh ones.",
      "caption": 8,
      "status": "verified",
      "sources": [
@@ -699,6 +937,26 @@
        "label": "Section 4.6.4, Coverage matters more than volume",
        "url": "https://arxiv.org/abs/2612.23279v1",
        "quote": "More utterances of the same architectures cannot close this gap; adding the missing"
+      },
+      {
+       "label": "Section 6.1, LRLspoof: 66 languages (Results)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "AASIST3 rejects 99.9% of Danish"
+      },
+      {
+       "label": "Section 6.1, LRLspoof: 66 languages (Results)",
+       "url": "https://arxiv.org/abs/2612.23279v1",
+       "quote": "fakes but 0.2% of Welsh ones. Language is therefore a source of domain shift"
+      },
+      {
+       "label": "Section 4.6.2, Unseen vocoders are hit or miss",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "Classical vocoders (32.2%) and GAN vocoders (37.8%) are not: their artefacts are not covered by any other vocoder class, although the same runs detect the seen vocoders at 0.2–4.0%."
+      },
+      {
+       "label": "Section 6.1, LRLspoof: 66 languages",
+       "url": "https://arxiv.org/abs/2612.23279",
+       "quote": "with the same Piper [ 100 ] voices, AASIST3 rejects 99.9% of Danish"
       }
      ]
     },

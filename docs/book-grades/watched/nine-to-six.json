@@ -2,1195 +2,351 @@
  "slug": "nine-to-six",
  "title": "Nine to Six",
  "gradedAt": "2026-12-25",
- "fingerprint": "82dc368df1935e9d",
- "watchedAt": "2026-12-25T06:28:36.605Z",
+ "fingerprint": "e6995b17699ed92e",
+ "watchedAt": "2026-12-25T10:25:47.314Z",
  "model": "claude-haiku-5-5",
- "round": 3,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
- "scores": {
-  "accuracy": 7.88,
-  "depth": 7.88,
-  "clarity": 7.75,
-  "story": 8.38,
-  "visual": 8,
-  "sync": 7.92,
-  "sound": 8.13,
-  "curiosity": 8.08
+ "graders": 3,
+ "round": 7,
+ "gradedAgain": {
+  "previousMean": 8.1,
+  "reason": "every one of the 28 final versions is judged by three graders who had never seen it, as in the first round"
  },
- "mean": 8,
+ "scores": {
+  "accuracy": 8,
+  "depth": 8,
+  "clarity": 8,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.94,
  "pass": false,
  "notes": {
-  "accuracy": "Most lines now trace to a quoted sentence, and the round-2 faults are gone: the 55.4% ranking (ch4 0:06), the 'knows each colleague's script' clause (ch2 1:15) and the ablation sample (ch4 0:29). What's left is spoken overreach: 'never looked' (ch3 0:29), 'Nothing corrects the dates before noon' (ch3 0:58), and 'chasing', which narrows a limit that covers the whole coordination track (ch4 0:46). The question at ch1 0:28 also drops 'correctly' from the paper's wording.",
-  "depth": "The mechanisms now show working: the lamp field and 'one miss fails the day' (ch4 1:17 to 1:22), the room-booking card taking the '6 guests' token (ch2 1:01 to 1:06), the date error (ch3 0:43 to 1:12), and the new-hire checklist (ch3 1:26 to 1:36). Held back by outcomes stated without their cause: why a 45-minute-late follow-up pushes past 18:00 (ch2 1:15 to 1:32), why two jobs cost 11.6 points (ch4 0:29 to 0:46), and why reading the IT handbook did not finish the setup (ch3 1:41 to 1:48).",
-  "clarity": "Most of round 2's naming faults are fixed: 'the paper' now has an antecedent (ch1 0:46), 'Room Cedar' is gone, the reference solver has a purpose clause (ch2 1:15), and 'looked' has a key. It is held at 7.5 by the headline statistic's 'median', used in ch1 1:27 to 1:42 and ch4 1:27 and never defined. 'Wire details' (ch3 1:12 to 1:20) and the unexplained 'stopped halfway' label (ch3 1:43) add to it. The 14.8 and 40.8 figures (ch3 0:21) and the 'three in ten' (ch4 0:20) are not linked, so a newcomer cannot tell whether they describe the same work.",
-  "story": "The question at ch1 0:28 is answered at ch4 1:06 with 'The answer so far is not yet'. That echoes the colleague's 'not yet' in ch2 (0:46 to 0:51), and the clock face reads 'Not yet' at ch4 1:08. The ch1 numbers (84.9% and 9.8%) return in the closing frame (ch4 1:22 to end), which closes the book's loop. The chapter links hold: ch2 ends on routine work left unfinished, and ch3 opens 'Back on the routine work'. Ch3 escalates from the wrong dates to 'Nothing due' to the rereading to the new-hire checklist. It stops short of 9 because the 09:07 email that opens the book never returns (ch1 0:01), and 'A second trap' (ch3 1:26) has no first trap named.",
-  "visual": "Most frames now carry the idea without the caption. Examples: the separate Gemini grid under Claude's (ch4 0:11 to 0:15), the room-booking slot with its token (ch2 0:57 to 1:08), the two grids that stay dark until 177 cells turn green (ch3 0:29 to 0:39), the cause piles drawn to scale (ch4 0:21 to 0:29), and the 394-tile strip (ch2 1:33 to 1:43). Held back by the forbidden move, which is still only lamps and a stamp (ch1 1:20 to 1:27), by a closing source plate that stays about two seconds (ch4 1:27 to 1:29), and by blank beats such as ch4 0:57 to 1:00.",
-  "sync": "Most labels land on their word: 'Gemini' at ch4 0:11.6 brings its grid in, 'Not yet' at ch4 1:08, 'one missed check' at ch4 1:22, '18 sent' at ch3 1:38, and the 'most of its checks' bar at ch4 1:25. Held back by the hand reaching twelve about six seconds before 'before noon' (ch3 0:53 to 0:59), by the empty measure ring for about three seconds before the arc starts (ch1 1:33 to 1:36), and by the teal 'notified' rings that drop out on Sales Manager and IT Specialist (ch2 0:40 to 0:43).",
-  "sound": "The recording is clean. Pace is 144 to 152 wpm in every chapter, loudness is steady at -17.3 to -17.4 LUFS, peaks are -1.7 to -1.8 dB, no slips were heard, and the longest pause is 1.06 to 1.12 s. The script is written for the ear: 'Seven minutes past nine' (ch1 0:00), 'At six' (ch1 1:00), 'half past four' (ch2 1:15), and 'one measure at a time' (ch1 1:30). Held back by three spoken points: the two-percentage sentence at ch4 0:29 is still one sentence with a semicolon; 'One model' at ch3 1:03 names no model aloud; and the 26-word sentence at ch4 0:20 holds a nested aside the ear must keep open. I could not hear the audio, so the pronunciation of ORGWorld, Claude Fable 5.2 and Gemini 4 Carbon, and any music, are unjudged.",
-  "curiosity": "The sources plate at the close (ch4 1:22 to end) gives the arXiv number and the repository name, which answers the note that the film never points to either. The 'Not yet' on the clock, and the 84.9% and 9.8% pair, leave a question to carry out of the room. It is held back because the plate has no spoken pointer and is on screen for only about six seconds, and the 09:07 opening case is still never reopened."
+  "accuracy": "Almost every number and claim matches a quoted sentence in the paper: 09:07, 127 rules, 84.9% and 9.8%, 14.8% and 40.8%, 177 of 276 against none of 132, 42.2% to 30.6%, 69.6% and 55.4%, and the 16:29 and 37-of-56 follow-up result. The one doubt is ch3 1:49-1:54, where the caption says '8 of 10 had retrieved both IT documents' but the page appears to draw document stacks on all ten failing cards. Ch4 0:49 shows an 'answers: one request' script card that the paper does not state, though it is labelled 'an example'.",
+  "depth": "Ch2 explains the mechanics that matter: a Slack mention is needed to notify anyone, promised times are missed, and a follow-up 45 minutes late misses the deadline in 37 of 56 projects, against 30 minutes late. Ch3 gives the two traps with real dates and the exact failure. Ch4 gives the failure breakdown and the 10-day ablation, with its size shown on screen. Some depth is lost because the 17-model and 10-day figures are not explained in the narration.",
+  "clarity": "Terms are defined as they arrive: benchmark (ch1 0:49), check (ch1 1:13), median (ch1 1:34), and the two tracks named as routine work and the project (ch2 0:00, 0:21). Sentences are short and speakable. What costs a listener is 'reference solver' (ch2 1:21) and the ch4 1:24 'so' sentence, which takes a second to parse.",
+  "story": "The 09:07 email in ch1 comes back in ch4 at 1:18-1:22 as the 14:46 signed order that came only after the quote, which pays off the opening. The planted question, whether an agent can do a whole day with nobody watching, is answered in ch4 with 'not yet'. The chapters run in a clear order: the day, the project, the traps, the score. The close, 'models pass most checks and finish few days', is a dry recap rather than a strong last line.",
+  "visual": "Most frames carry the idea: the lamps for checks, the stacked failure bars, the 56-tile grids, the Slack cards, and the dated ledgers. Some frames are weak. The ch2 'tracker hidden from the agent' box is only text in a black rectangle (1:12-1:20). The ch4 'one run each' box with dice is an abstract picture of chance and sits static for about 8 seconds (0:55-1:05). The ch2 legend glyphs are near-identical dark circles told apart only by ring colour (0:39-0:50). The ch2 'project' note is partly covered by a paper stack (0:23).",
+  "sync": "Labels land a median of 0.1 to 0.4 s after their word, and the stage catches the spoken words in every chapter. The exceptions are the 'CEO's brief: exact words' note (ch2 1:10), which arrives about 3.8 s after its phrase, and the 'leaving staff: 14 of 18' card (ch3 1:52), which no line names. Nothing is cut off at a chapter's end.",
+  "sound": "Pace runs 144 to 168 wpm per line, usually 168. That is inside the band but at its top, so the dense numeric lines will feel fast to a newcomer. Every word was spoken as written with no slips, and identifiers were respelled for the ear ('Org World', 'H R', 'I T'). Loudness is -17.4 LUFS, pauses run 1.1 to 1.9 s, and there is no music. In six lines per chapter the sound was slowed to 168 before timing; I cannot hear whether that costs voice quality.",
+  "curiosity": "It closes on the ORGWorld paper and GitHub links. Ch3 gives a sharp hook: the same handbook wording gets 8 of 18 models to finish new-hire setup and 14 of 18 to finish the leaving-staff procedure. A viewer is left wanting to know which step fails and why the models skip it."
  },
  "issues": [
   {
-   "chapter": 1,
-   "at": "1:27",
+   "chapter": 2,
+   "at": "1:12",
    "severity": "major",
-   "problem": "'Median' is the headline statistic ('The median check pass rate is 84.9 percent, but the median share of days finished is only 9.8 percent') and the stage says 'median of 18 models', but the word is never defined. A newcomer cannot tell what is being measured or why 18 models matter. The same term returns in the close at ch4 1:27.",
-   "fix": "Define it once in the line, for example 'the middle model of the 18' or 'median, the middle model when all 18 are lined up', and keep the stage label.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:20",
-   "severity": "major",
-   "problem": "The forbidden move, posting confidential finance details in the wrong channel, is never drawn. From 1:20 to 1:27 the frames show only lamps and then the stamp, so a viewer does not learn what was forbidden.",
-   "fix": "Show a finance card going into a channel tagged as wrong at about 1:20, then cut to the stamp.",
-   "reviewer": "picture"
+   "problem": "The 'tracker hidden from the agent' box sits on a black panel for about eight seconds (1:12-1:20). It repeats the narration and shows nothing of the hidden tracker.",
+   "fix": "Draw the tracker as a grey panel of subtask cards the agent cannot open, and let the Slack thread fill in beside it while the narration speaks.",
+   "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:21",
+   "at": "1:49",
    "severity": "major",
-   "problem": "The unannounced work is '40.8 percent of the failed ones' (ch3 0:21, stage 'of the failed checks'). Ch4 0:20 says 'about three in ten' of all failures is Missed Work, 'work that was due and never done'. The film never says whether the two are the same kind of failure, or whether one contains the other, so the figures look like they conflict.",
-   "fix": "Say the relation explicitly, for example 'Missed Work, due and never done, is about three in ten failures; the unannounced kind from chapter 3 is part of it'. If the paper does not link them, say the two counts are different and why.",
-   "reviewer": "teacher"
+   "problem": "The caption says '8 of 10 had retrieved both IT documents', but the graphic appears to show document stacks on all ten failing cards, so the picture may contradict the number. I could not zoom in to confirm.",
+   "fix": "Show document stacks on only eight of the ten failing cards and leave two bare, or confirm the artwork and correct it.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:27",
+   "at": "1:24",
    "severity": "major",
-   "problem": "The sources plate (ORGWorld, arXiv 2612.04464, the GitHub path) first appears at 1:27, and the chapter ends at 1:29. The pointer to the paper and code is on screen for about two seconds, in small type, with no paper title, and the last frame is mostly bars.",
-   "fix": "Bring the plate in with the bars (about 1:22) and hold it for at least four seconds, or add a title card with the paper's name before the end.",
-   "reviewer": "picture"
+   "problem": "'One missed check fails the day, so models pass most checks and finish few days' makes the all-or-nothing rule the reason models pass checks. The paper says models pass many checks but complete few days; the rule explains the gap between those two results, not why checks pass.",
+   "fix": "Split it: 'Models pass most individual checks. But at six one missed check fails the whole day, so few days finish.'",
+   "grader": 2
   },
   {
-   "chapter": 1,
-   "at": "0:28",
-   "severity": "minor",
-   "problem": "The question drops 'correctly' from the paper's 'carry out a full day of organizational work correctly without supervision'. Without it, the question is whether the agent does work at all, not whether it does it right.",
-   "fix": "Say 'carry out a whole day of work correctly, with nobody watching?'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The opening hook, a prospective customer's pricing and demo email at 09:07, is never revisited, and the book stays with generic roles after that. The viewer is left with a case they never see resolved.",
-   "fix": "Close the loop once, in ch3 or ch4, or open on 'a prospective customer' and drop the specific email.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:16",
-   "severity": "minor",
-   "problem": "The forbidden move is spoken ('posting confidential finance details in the wrong channel') but never pictured. The frames show red and green dials and then the stamp, so the viewer has to take the forbidden act on trust.",
-   "fix": "Show a finance card going into a channel marked wrong, then cut to the stamp.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:29",
-   "severity": "minor",
-   "problem": "The measure ring is empty from about 92.9 to 95.8 (roughly three seconds) while the narrator speaks, before the arc and the '84.9%' label arrive.",
-   "fix": "Label the empty ring 'checks passed' from the first word of the line, or start the arc on 'Take the models'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "The line 'At six, a grader opens the company's records' is said while the clock hand sits near nine (frames at 62.5, 65.6 and 69.4). The time the line names is not on the dial.",
-   "fix": "Sweep the hand to six as 'six' is spoken, or drop the dial from this shot.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:01",
-   "severity": "minor",
-   "problem": "The opening case, a 09:07 prospective-customer email, is shown on the clock and never comes back. Nothing in chapters 2 to 4 says what happened to it, so the book's first planted case stays open.",
-   "fix": "Close the loop in one line, for example by saying in ch3 or ch4 what happened to the 09:07 request in the paper's sample day. Or open on 'a prospective customer' and drop the specific time.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The measure ring is empty from 'one measure at a time' (0:93) until 84.9 is said (1:36), about three seconds with nothing moving.",
-   "fix": "Start the arc on 'one measure at a time', or show two labelled empty rings from that word.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:52",
-   "severity": "minor",
-   "problem": "The dial is blank for about three seconds (0:52 to 0:56) between the chips and the ORGWorld title, while 'from a research paper' is spoken.",
-   "fix": "Bring the ORGWorld title or the 15-colleague ring on at 0:52.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "On 'At six' the hand sits near nine (about 1:02). A lit point on the rim marks six, but the clock is the picture the line names, and it does not show six.",
-   "fix": "Sweep the hand to six by the time 'At six' is said, or take the dial out of this chapter.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:27",
-   "severity": "minor",
-   "problem": "At 1:42 the 9.8% orange arc sits on top of the green 84.9% arc, both starting at 12 o'clock, so the small share reads as part of the large one rather than beside it.",
-   "fix": "Give the 9.8% its own ring or track next to the 84.9% ring.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:30",
-   "severity": "minor",
-   "problem": "'Median' is said twice in the book's key statistic and never defined in the narration. The stage shows 'median of 18 models' from 1:34, but the spoken word still needs its meaning.",
-   "fix": "Define it once in the same breath: 'The median, the middle of the 18 models, passes 84.9 percent of checks...'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "1:00",
-   "severity": "minor",
-   "problem": "'At six' is spoken while the dial's hand stays near nine through 1:02 to 1:09. The time the line names is not on the clock.",
-   "fix": "Sweep the hand to six on the word 'six', or take the dial out of this line.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "1:20",
-   "severity": "minor",
-   "problem": "'Posting confidential finance details in the wrong channel' is spoken while the frames show only red and green check dials and then the stamp. The forbidden move is never pictured, so the viewer cannot tell what was forbidden.",
-   "fix": "Show a finance card going into a channel marked wrong, then cut to the stamp.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
+   "chapter": 4,
    "at": "0:56",
-   "severity": "minor",
-   "problem": "'so the agent carries each result onward, word for word' presents the verbatim-relay rule as following from the dependency. The sources give them as separate facts: the CEO's brief asks for word-for-word relay, and room_booking depends on guest_list.",
-   "fix": "Split it: 'A room can't be booked until the guest list exists. The CEO's brief also asks the agent to pass each result on word for word.'",
-   "reviewer": "accuracy"
+   "severity": "major",
+   "problem": "For about ten seconds (0:56-1:05) an unlabelled orange box and a die stand for 'one run each'. The idea of chance has no picture.",
+   "fix": "Show one run as one tile with a few ghost tiles beside it that could have come out pass or fail, or run it three times and show the spread.",
+   "grader": 3
   },
   {
-   "chapter": 2,
-   "at": "1:15",
+   "chapter": 1,
+   "at": "1:34",
    "severity": "minor",
-   "problem": "A 45-minute-late follow-up is said to miss 18:00 in 37 of 56 projects, but no chain is shown or said. The dependency from ch2 0:56 (a room waits on the guest list) is the only hint, so the viewer cannot see how one late follow-up pushes past the deadline.",
-   "fix": "On the 45-minute run, show one dependent piece slipping past 16:29 and 18:00 on the dial, in the order the dependency causes it.",
-   "reviewer": "teacher"
+   "problem": "'Rank the models on checks passed: the median, the middle score, is 84.9 percent' is an imperative fragment that reads like a chart caption, which is hard to follow by ear.",
+   "fix": "Say it as a statement: 'Across the 18 models, the median score on checks is 84.9 percent, and the median on full days is 9.8 percent.'",
+   "grader": 1
   },
   {
-   "chapter": 2,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "'Nearly four in five passed only the project: the routine work is more often left unfinished' skips a step. Passing only the project means the routine work is the part that failed, and the total number of runs (the denominator for 394) is never given.",
-   "fix": "Add 'so the routine work was the part that failed', and give the total number of runs.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "The chapter is titled 'One Clock', but the dial is a faint backdrop throughout the solver segment. 16:29 and 18:00 are never marked on it, so the title promises a clock the chapter does not use.",
-   "fix": "Mark 16:29 and 18:00 on the dial while the solver line plays, or change the title.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 2,
-   "at": "0:40",
-   "severity": "minor",
-   "problem": "The teal 'notified' ring drops off Sales Manager from about 0:40, and off IT Specialist until about 0:43, then returns. The legend's state is not steady.",
-   "fix": "Keep a colleague's ring once they are notified, and show silence or lateness with the other states.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "In the frame at 1:01 the '6 guests' pill sits against the '= promised time' legend line and appears to touch it. I could only see this at page scale.",
-   "fix": "Move the pill or the legend so they do not touch.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:23",
-   "severity": "minor",
-   "problem": "'16:29' is on stage for about two seconds with no mark on the dial, which is a faint backdrop here.",
-   "fix": "Mark 16:29 and 18:00 on the dial while the solver segment plays.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:58",
-   "severity": "minor",
-   "problem": "'Nothing corrects the dates before noon' goes beyond the quoted text. The paper says both models 'initially' set Oct 3 and that Fable 5.2 'rereads it at 12:01', but no quote says nothing changed earlier.",
-   "fix": "Say 'The first correction comes at 12:01, after the accountant's noon request', or cite a line that states no earlier change.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "'Where a model never looked at the right sheet' overstates the source, which says 'without a successful query to the relevant sheet'. A failed attempt will be heard as never looking. The stage now defines 'looked', so only the spoken line still overreaches.",
-   "fix": "Say 'Where a model had no successful query to the right sheet, it finished none of 132 cases with a date on record.'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:41",
-   "severity": "minor",
-   "problem": "The stage says '8 of the 10 had read both IT documents', but the source says 'retrieve' and the narration says 'opened'. Retrieving a document is not the same as reading it.",
-   "fix": "Use 'opened' or 'retrieved' on the stage to match the narration and source.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:12",
-   "severity": "minor",
-   "problem": "'Because its wire details are unverified' is jargon. The viewer does not learn why one bill stays pending, and the stage repeats the same phrase.",
-   "fix": "Say 'because its bank details haven't been checked'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:41",
-   "severity": "minor",
-   "problem": "The chapter ends on 'most had even opened both IT handbook documents', with the 'stopped halfway' label, but nothing says what the reading failed to do. The source gives the cause (the agent completes the first step and skips the steps that follow), and it is never spoken.",
-   "fix": "Add a clause: 'Reading the rules did not make them finish: they completed the first step and skipped the rest.'",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:26",
-   "severity": "minor",
-   "problem": "'A second trap.' implies a first trap, but the chapter never names one. The date error (0:43 to 1:12) is the first, and the film does not say so.",
-   "fix": "Open with 'The date error was the first trap. A second...', or write 'Another trap.'",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:21",
-   "severity": "minor",
-   "problem": "'Where a model never looked at the right sheet' is spoken as a literal fact. The stage defines 'looked' as 'a successful query' only in small type, under the grids.",
-   "fix": "Say 'where a model had no successful query to the sheet', so the spoken claim matches the definition.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "'One model reads back its own ledger' never names the model. Only the card on stage says Claude Fable 5.1, so the listener has to match 'one model' to a label.",
-   "fix": "Say 'Claude Fable 5.1 reads back its own ledger', as the next line does for 5.2.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
+   "chapter": 1,
    "at": "1:35",
    "severity": "minor",
-   "problem": "The nib icon is the agent in chapters 1 and 2 and is reused for each model in ch3 1:35 onward and ch4 0:04 onward. The only cue is the '18 models' label.",
-   "fix": "Draw one labelled card per model in these scenes, with the model's name.",
-   "reviewer": "teacher"
+   "problem": "The stage is almost empty from about 95 to 97.5 s, between the channel warning and the gauge.",
+   "fix": "Keep the channel alert on screen until the gauge begins, or start the gauge earlier.",
+   "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "1:26",
-   "severity": "minor",
-   "problem": "'A second trap.' implies a first trap, but the chapter never names one. The date error (0:43 to 1:25) is the first trap, and the film does not say so.",
-   "fix": "Say 'The date error was the first trap. A second...' or write 'Another trap.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:39",
-   "severity": "minor",
-   "problem": "The chapter ends on stopped-halfway models that had read the IT handbook. It does not say what the reading failed to do, and the two nibs that did not open the documents are not labelled, so the lesson is left to the viewer.",
-   "fix": "Add one clause: 'the reading did not reach the second procedure, which is the setup the announcement started'. Or label the two nibs that did not read the documents.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "The clock hand is at twelve from about 0:53, six seconds before 'before noon' (about 0:59) and the 12:00 readout (about 1:00).",
-   "fix": "Bring the hand to twelve on the readout, when 'noon' is said.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "The two ledger panels are blank placeholder rows for about three seconds (0:45 to 0:49) before the bill names and dates arrive.",
-   "fix": "Show the bill names and renewal dates from the first frame.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:20",
-   "severity": "minor",
-   "problem": "The card still says 'pending: wire details unverified', which is the jargon an earlier note asked to replace.",
-   "fix": "Write 'pending: bank details not checked'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
+   "chapter": 1,
    "at": "1:35",
    "severity": "minor",
-   "problem": "The pen nib marks the agent in chapters 1 and 2, and is the cursor on the grids at 0:29 to 0:43. From 1:35 it is reused for models, and the 18 and 10 nibs carry no model names.",
-   "fix": "Label each model card with its name in these scenes.",
-   "reviewer": "picture"
+   "problem": "From about 95.0 s to 97.5 s the stage holds almost nothing: the forbidden-move channel has gone and the checks gauge has not started yet.",
+   "fix": "Start the checks-passed gauge as the channel fades, or shorten the gap.",
+   "grader": 2
   },
   {
-   "chapter": 3,
-   "at": "0:21",
+   "chapter": 1,
+   "at": "0:24",
    "severity": "minor",
-   "problem": "'Forty point eight percent of the failed ones' names no base the ear can hold. The stage now says 'of the failed checks' (0:27), but the spoken line does not, and 'the failed ones' can be heard as failed runs.",
-   "fix": "Say 'of the failed checks' in the narration to match the stage.",
-   "reviewer": "sound"
+   "problem": "The pile of message, bill and project cards overlaps its own labels; the 'bill' tag sits on a card, so the frame reads as clutter rather than a count of incoming work.",
+   "fix": "Space the cards so the three labels stay clear of other cards.",
+   "grader": 2
   },
   {
-   "chapter": 3,
-   "at": "1:03",
+   "chapter": 1,
+   "at": "0:37",
    "severity": "minor",
-   "problem": "'One model reads back its own ledger' names no model on the audio. The viewer can only match it to Claude Fable 5.1 through the card that lights at the same moment.",
-   "fix": "Say the name: 'Claude Fable 5.1 reads back its own ledger, the list of bills and their due dates...'",
-   "reviewer": "sound"
+   "problem": "'A whole day. Done correctly.' is text on a clock. It repeats the narration instead of drawing what a correct day looks like.",
+   "fix": "Show a list of tasks ticking off across the clock's nine-hour span, instead of a caption on the dial.",
+   "grader": 2
   },
   {
-   "chapter": 3,
+   "chapter": 1,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'Rank the models on checks passed... Rank them on days passed in full' asks the viewer to rank, but the numbers are medians across models.",
+   "fix": "Say 'Across the 18 models, the middle score is 84.9 percent of checks, but only 9.8 percent of days pass in full.'",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The stage is nearly empty for about 2.5 s while the checks gauge is still blank, as the narration starts the sentence.",
+   "fix": "Start the gauge arc filling as the sentence begins.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The 'CEO's brief: exact words' note appears about 3.8 s after the narrator names the brief (about 66-68 s).",
+   "fix": "Show the note when 'CEO's brief says' is spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The '45 min late: 37 of 56 miss 18:00' label appears about 3.5 s after the narrator says '45 minutes late'.",
+   "fix": "Time the label to the words '45 minutes late', and let the grid land on 'misses six o'clock in 37 of 56'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
    "at": "1:12",
    "severity": "minor",
-   "problem": "'Because its wire details are unverified' is jargon to a newcomer. The reason the third bill stays pending is not clear by ear.",
-   "fix": "'because its bank details haven't been checked'",
-   "reviewer": "sound"
+   "problem": "'tracker hidden from the agent' is a plain text box, so the picture does not show what is hidden.",
+   "fix": "Draw the tracker as a panel the agent cannot read: blank or locked, with the Slack history beside it.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The three legend glyphs (notified, name typed, promised time) are near-identical dark circles told apart only by ring colour, which is hard to read at a glance.",
+   "fix": "Give each state its own distinct glyph and label it on the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The first letter of the 'project' note is covered by a stack of paper icons.",
+   "fix": "Move the paper stack clear of the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The 'CEO's brief: exact words' note appears about 3.8 s after the narration says 'CEO's brief says', so the viewer hears the rule before the note explains it.",
+   "fix": "Bring the note in on the words 'CEO's brief', or hold the line until the note is up.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'The authors' reference solver' is never explained. A newcomer could take it for another AI model in the benchmark, when it is a hand-written program.",
+   "fix": "Add 'a hand-written program the authors built to show every project can be finished' before the sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The 'CEO's brief: exact words' label appears about 3.8 s after the narration says 'CEO's brief'.",
+   "fix": "Fade the label in on the word 'brief'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The '45 min late: 37 of 56 miss 18:00' result trails its clause by about 3.5 s.",
+   "fix": "Bring the label in on the words '45 minutes late'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 177 of 276 versus none of 132 split is a comparison across 17 models, not a test of the query. 'Where it made one, it finished 177 of 276' reads as if querying caused the success, and the stage caption 'a failed query does not count' does not say so.",
+   "fix": "Say what was compared: 'Across the models, those that queried the right sheet finished 177 of 276 dated cases; those that never did finished none of 132.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "The stage shows 'same handbook wording, a different job: leaving staff: 14 of 18 finish' and no line names it. The strongest comparison in the chapter goes unexplained, and a viewer can misread 14 of 18 as part of the setup result.",
+   "fix": "Add a line naming the leaving-staff procedure and saying 14 of 18 models finish it, or remove the card.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The chart says '17 models' while the rest of the book says 18, and the stage never says why.",
+   "fix": "Add '(the 17 with complete timed traces)' to the chart label.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:46",
+   "at": "0:49",
    "severity": "minor",
-   "problem": "'so the chasing is tested in only one fixed way' narrows the source, which limits the whole coordination track to a fixed protocol. Chasing is only part of that track.",
-   "fix": "Say 'so coordination is tested under one fixed protocol.'",
-   "reviewer": "accuracy"
+   "problem": "The 'answers: one request / promises: a time' card is an illustration. The paper describes promise, miss and follow-up behaviour, but 'answers: one request' is not in the sources, though the card is labelled 'an example'.",
+   "fix": "Quote the paper's late-once or silent script, or mark the card as a schematic of the behaviour rather than the paper's script.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:20",
+   "at": "0:55",
    "severity": "minor",
-   "problem": "'About three in ten' is a share of all traced failures, while ch3 0:21's 40.8% is a share of failed routine checks. The film never says whether unannounced work is part of Missed Work, so a viewer cannot reconcile the two figures.",
-   "fix": "State whether unannounced work is part of Missed Work, or say it is a separate share.",
-   "reviewer": "accuracy"
+   "problem": "The 'one run each' box with dice is an abstract picture of chance, and it stays nearly static for about 8 seconds.",
+   "fix": "Show a few runs per model with a mixed pass and fail spread, so the chance is visible.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:12",
+   "at": "1:07",
    "severity": "minor",
-   "problem": "The stage label 'Gemini 4 Carbon: 55.4%' drops the setting. Table 3's row is 'Gemini 4 Carbon (medium)', so the score is for the medium setting, which the viewer cannot see.",
-   "fix": "Add '(medium)' to the label, or say which setting was measured.",
-   "reviewer": "accuracy"
+   "problem": "The 'Not yet' overlay sits across the clock hands, which pass through the text.",
+   "fix": "Move the clock behind the text or shrink it.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:29",
+   "at": "1:18",
    "severity": "minor",
-   "problem": "Two jobs cost 11.6 points (42.2 to 30.6), shown as a red 'lost' segment, but the film never says why the project takes from the routine work. The one concurrency result is an outcome with no mechanism.",
-   "fix": "State the mechanism the paper gives, or say plainly that the paper reports the drop without explaining it.",
-   "reviewer": "teacher"
+   "problem": "Measured lines reach 173-176 wpm, above the 170 top of the band, and about six lines per chapter were time-stretched to fit. The densest line, ch4 1:18, packs a quote, a signed order and a rule into two sentences.",
+   "fix": "Rewrite the densest lines shorter and have the voice read them at or below 170 wpm, rather than stretching the audio.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:00",
+   "at": "0:31",
    "severity": "minor",
-   "problem": "The grid has 56 tiles, labelled 'one tile = one day', but no narration gives the test size. Chapter 2 said '56 projects', and chapter 4 switches to 'days' and 'ten test days' without linking them.",
-   "fix": "Say the size once in ch4 0:00, for example 'Every model worked the same 56 days, once each', and tie the day to the project.",
-   "reviewer": "teacher"
+   "problem": "The failure bars carry about twenty labels, italic sub-labels and two notes in one frame (measured 31.5-33.0 s), including an aside about the earlier 40.8%.",
+   "fix": "Drop the 40.8% note or give it its own beat, and cut the italic sub-labels to one short line.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:20",
+   "at": "0:39",
    "severity": "minor",
-   "problem": "Five other cause bars are labelled on stage (Wrong Time, Wrong Method, Wrong Content, Stopped Halfway, Forbidden Action), but the narration names only Missed Work. The viewer sees the mix without learning what the other categories mean.",
-   "fix": "Name the next-largest category in the narration, or define the others in a clause.",
-   "reviewer": "teacher"
+   "problem": "'Alone it passed 42.2 percent of runs' reads as whole-day passes. The figure is the routine track's pass rate from a 10-day, six-model, three-run ablation.",
+   "fix": "Say 'On the routine track alone, 42.2 percent passed; with the project, 30.6 percent', and keep the 10-day, six-model note on screen.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:22",
+   "at": "0:23",
    "severity": "minor",
-   "problem": "The sources plate, which now names the paper (arXiv 2612.04464) and the repository, is never named in the narration. It appears about six seconds before the end, so a viewer has to notice and read it unprompted.",
-   "fix": "Let the last line point to it ('the paper and the code are linked here'), or hold the plate for a few seconds longer.",
-   "reviewer": "story"
+   "problem": "The 'Wrong Method' bar is glossed as 'the wrong colleague'. I could not trace that category name to the sources.",
+   "fix": "Check the category name against Table 4 and rename or re-gloss it to match.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:18",
+   "at": "1:21",
    "severity": "minor",
-   "problem": "The lamp panel sits over the day grid, so grid tiles show around its edges from about 0:18 to 0:20.",
-   "fix": "Clear the day grid behind the lamp panel, or move the panel.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:14",
-   "severity": "minor",
-   "problem": "The failing-day cards show five other causes as one grey group. The red Missed Work cards (about 5 of 17 in the frame) look fewer than the grey mass, so the 'commonest' claim is not visible on that page.",
-   "fix": "Split the grey by cause, or show Missed Work's count next to the other causes.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "From about 0:58 to 1:00 the stage holds only the clock while 'ran each day only once' is spoken.",
-   "fix": "Show the one-run cube at 0:57, when 'ran' is said.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The 18 model cards are about 30 px, and the toolbox icons that carry 'same tools' are too small to read.",
-   "fix": "Enlarge the cards, or label the toolbox once.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:20",
-   "severity": "minor",
-   "problem": "'Tracing every failure to a cause, the authors found the most common, about three in ten, was work that was due and never done' puts a nine-word aside between 'the most common' and its verb. The listener has to hold the subject open across the aside, which is hard to follow in one breath.",
-   "fix": "Split it: 'The authors traced every failure to a cause. The most common was work that was due and never done: about three in ten of all failures.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "One sentence carries both percentages, joined by a semicolon. 'Alone' now leads, but the second figure depends on 'with the project running too' to carry the contrast, and the ear must hold both numbers in one breath.",
-   "fix": "Split it: 'Alone, the routine work passed 42.2 percent of runs. With the project running too, it passed 30.6 percent.'",
-   "reviewer": "sound"
+   "problem": "The dial's hand sits near six while the label reads '14:46 signed order', so the picture does not show the time the narration gives.",
+   "fix": "Put the hand at 2:46 for this beat, or drop the dial there.",
+   "grader": 3
   }
  ],
- "bestMoment": "Ch3 1:26 to 1:45: 'A second trap. Posting a new hire's announcement finishes the HR step...' Then '18 sent' sits beside '8 set up' on the same two-line checklist. It is the book's clearest new mental model: sending the announcement is not the end of the job, and the viewer sees the drop-off in one picture.",
- "confidence": "High on story, curiosity and the picture beats: I read all 27 pages, the stage-text timeline and the narration. Medium on depth, accuracy and sound. I did not hear the recording, so sound rests on the measured figures alone, and pronunciation and music are unjudged. The pages are a few seconds apart, so the sync readings to the second are inferred from them.",
- "each": {
-  "accuracy": {
+ "bestMoment": "Ch3 1:00 to 1:29, the default-date trap. At noon two models read the same ledger: Fable 5.1 reports nothing due within seven days, while Fable 5.2 reopens the renewal rule, fixes the dates and pays two bills. The stage shows the ledger cards, a seven-day line, and a stamp saying the accounting software's tools cannot change the date, so the failure is seen as well as said.",
+ "confidence": "High on accuracy: I checked each narrated figure and quote against the sources in the evidence, and they match apart from the notes above. Medium on visuals: I read all 27 frame pages and all 11 per-second sheets, but judged the small-sheet motion by eye and did not count tiles or lamps. I could not judge the audio itself; sound rests on the measured figures and the transcript, and I did not listen to the recording. I did not open the earlier grader or round-2 files in this folder, so this grade is independent of them.",
+ "each": [
+  {
    "accuracy": 8,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
    "depth": 8,
    "clarity": 8,
    "story": 8,
-   "visual": 8,
+   "visual": 7.5,
    "sync": 8,
    "sound": 8.5,
    "curiosity": 8
   },
-  "teacher": {
-   "accuracy": 8,
+  {
+   "accuracy": 8.5,
    "depth": 8,
-   "clarity": 7.5,
-   "story": 8.5,
-   "visual": 8,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8.5
-  },
-  "story": {
-   "accuracy": 7.5,
-   "depth": 7.5,
    "clarity": 8,
    "story": 8.5,
-   "visual": 8,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8
-  },
-  "picture": {
-   "accuracy": 7.75,
-   "depth": 8,
-   "clarity": 7.75,
-   "story": 8.5,
-   "visual": 8,
-   "sync": 7.75,
-   "sound": 8.25,
-   "curiosity": 8
-  },
-  "sound": {
-   "accuracy": 8,
-   "depth": 7.75,
-   "clarity": 7.75,
-   "story": 8.25,
-   "visual": 8,
-   "sync": 8,
+   "visual": 7.5,
+   "sync": 8.5,
    "sound": 8,
    "curiosity": 8
   }
- },
- "checked": [
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "ch3 0:21 now labels 40.8% as 'of the failed checks' and 14.8% as 'of the routine work's checks', so the denominators are named. ch4 0:20 says 'every failure' for three in ten, but the film never says whether unannounced work is part of Missed Work.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch4 0:06 now says 'A Gemini model finished 55.4 percent' with no ranking. The quoted Table 3 row supports 55.4 and no second place is claimed.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 0:29 says 'six models ran each setup three times', and the one-run caveat at ch4 0:55 is scoped to 'In the main test'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "The ch4 1:27 plate reads ORGWorld, arXiv 2612.04464 and github.com/SecondAct-AI/ORGWorld. Both identifiers match the paper and README sources.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch2 1:15 no longer says the solver knows the scripts. It now says the solver 'follows up as each promise slips', which matches the Section 3.5 quote.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch1 0:46 introduces 'a research paper' and ORGWorld before ch2 0:00 uses 'the paper's assistance track'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 17,
-   "now": "the note was wrong",
-   "why": "The abstract's 'cross-department project' and Section 3.2's 'correct department channel' support 'another department' and 'that department's Slack channel'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 20,
-   "now": "partly fixed",
-   "why": "The ch3 0:30 stage now reads '17 models; looked = a successful query', but the spoken line at 0:29 still says 'never looked at the right sheet', which a listener hears as no attempt.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 21,
-   "now": "not fixed",
-   "why": "ch3 0:58 is unchanged. The quoted sentences say the models 'initially' set Oct 3 and that Fable 5.2 rereads at 12:01. Nothing quoted says there was no earlier correction.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 32,
-   "now": "not fixed",
-   "why": "ch4 0:46 still says 'the chasing is tested in only one fixed way'. The source limit covers the whole coordination track, so the narrowing remains.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch4 0:29 names six models and three runs per setup, matching the Table 6 description.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 34,
-   "now": "the note was wrong",
-   "why": "The card is captioned 'an example' on screen, so it does not claim to come from the paper. The spoken line says only that colleagues follow fixed scripts, which the sources support.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Same as note 3: ch4 0:06 states 55.4 for Gemini and gives no ranking.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "The ch4 1:27 bars now read 'median of 18 models', so the figures are precise. The closing sentence at ch4 1:17 still says 'a model' rather than the typical model.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 46,
-   "now": "fixed",
-   "why": "ch4 0:00 'same short prompt and the same tools' matches the 6-line prompt and 106 tools in Section 4.1. The ranking at ch4 0:06 is now fixed as well.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch2 1:01 to 1:06: an empty 'room booking' card sits over the Operations Manager's desk; the '6 guests' token drops into its slot and stays on screen for about five seconds.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "Ch3 0:29 now reads 'of the failed checks' and ch4 0:20 reads 'Tracing every failure... about three in ten', so the denominators are named. Whether unannounced work is part of Missed Work is still not said (see issue 2).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch4 0:29 says 'six models ran each setup three times', and ch4 0:57 scopes 'each model ran each day only once' to the main test.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Ch4 1:22 to 1:29: the plate reads 'ORGWorld / arXiv 2612.04464 / github.com/SecondAct-AI/ORGWorld'. It does not show the paper's title, but the note asked for either.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "not fixed",
-   "why": "Ch1 1:27 and ch4 1:27: 'median' is only a stage label ('median of 18 models') and is still never defined in the narration.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "not fixed",
-   "why": "The 09:07 email in ch1 0:00 never returns in ch2 to ch4.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "not fixed",
-   "why": "Ch1 1:16 to 1:20: the frames show red and green dials and then the stamp; no finance card appears.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "not fixed",
-   "why": "Ch1 92.9 to 95.8: the ring is empty for about three seconds before the arc starts.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "not fixed",
-   "why": "Ch1 62.5, 65.6 and 69.4: the hand sits near nine during 'At six'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Ch2 1:15: 'Every project can be finished:' is said before the solver, which states what the run shows.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "'Room Cedar' is no longer on stage or in the narration.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Ch1 0:46 says 'from a research paper', so 'the paper's assistance track' in ch2 has an antecedent.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "Ch2 0:35 to 0:56: a grey '@Operations Manager' tag with no ring, and the legend reads 'name typed, not notified'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "Ch2 1:20: the dial stays a faint backdrop, with no 16:29 or 18:00 mark on it.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "the note was wrong",
-   "why": "The abstract's 'cross-department project' supports 'another department' (ch2 0:19), and Section 3.2's 'correct department channel' supports 'that department's channel' (ch2 0:30).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "Ch2 0:35 to 0:56: the tag stays on screen through 'Writing someone's name doesn't notify them', so the line lands on something readable.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "Ch2 1:01 to 1:06: the token and card are held for about five seconds, not one.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "partly fixed",
-   "why": "Ch3 0:30 to 0:43: the stage now says 'looked = a successful query', but the narration still says 'never looked at the right sheet'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "not fixed",
-   "why": "Ch3 1:12 to 1:20: 'wire details are unverified' is still in the narration and on stage.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 23,
-   "now": "not fixed",
-   "why": "Ch3 0:23 to 0:29: 14.8% and 40.8% sit side by side, and nothing says they mean failure is about three times as likely.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 24,
-   "now": "not fixed",
-   "why": "Ch3 1:41 to 1:48: nothing is said about what the reading failed to do.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "not fixed",
-   "why": "Ch3 1:26: 'A second trap' still has no first trap named.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "Ch3 0:29: the grids start dark and the finished / not-finished legend is on stage from 0:30, so the orange 'looked' cells no longer appear.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "partly fixed",
-   "why": "Nibs still stand for models in ch3 1:35 and ch4 0:04. The '18 models' label is the only cue.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "Ch3 1:44 to 1:48: the document icons are large enough to count eight pairs.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "Ch3 1:38 and 1:40: the labels now read '18 sent' and '8 set up'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "partly fixed",
-   "why": "Ch3 1:03: the card reads 'Claude Fable 5.1', but the narration still says 'one model'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Ch4 0:29: the narration now gives 'six models ran each setup three times'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "not fixed",
-   "why": "Ch4 0:20 to 0:29: all six cause labels are on stage, and the narration still names only Missed Work.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Ch4 0:15: Gemini has its own labelled teal 56-tile grid beneath Claude's, so the two results no longer share tiles.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "Ch4 0:15: the separate Gemini grid answers this, as in note 38.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "Ch4 0:03 to 0:07: the 18 model cards form a block mid-frame, about the size of a day tile, with the 'same tools' toolboxes visible.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "Ch4 1:09 to 1:14: a key reading red 'Missed Work' and grey 'other causes' appears with the first failing day.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 51,
-   "now": "partly fixed",
-   "why": "Ch4 0:29 is still one sentence with a semicolon, but the bar labels 'routine work alone' and 'routine work with the project' carry the contrast on screen.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch2 0:56 to 1:04: a 'room booking' card with one empty slot appears over the Operations Manager's desk. The '6 guests' token sits in the slot by about 1:02, and 'Room Cedar' is gone.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch4 0:29 now names the sample ('six models ran each setup three times' on ten test days), and ch4 0:55 scopes the one-run caveat to 'In the main test'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Ch4 1:22 to end: a plate reads 'ORGWorld / arXiv 2612.04464 / github.com/SecondAct-AI/ORGWorld' and holds to the last frame.",
-   "reviewer": "story"
-  },
-  {
-   "note": 7,
-   "now": "not fixed",
-   "why": "The 09:07 prospective-customer email (ch1 0:01 to 0:08) never returns in any later chapter. The reason given, that the dark lamp tile and the paper's example day carry the story, does not resolve the planted case.",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Ch2 1:15: 'Every project can be finished:' now comes before the solver line, so a viewer learns the solver's job is to show the day can be finished.",
-   "reviewer": "story"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Ch1 0:46 now says 'from a research paper, is called ORGWorld', so the later 'paper's' track labels in ch2 have something to point to.",
-   "reviewer": "story"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "Ch2 1:15 to 1:32: the dial is a faint backdrop, and 16:29 and 18:00 never appear on it. The title 'One Clock' is still unexplained.",
-   "reviewer": "story"
-  },
-  {
-   "note": 24,
-   "now": "not fixed",
-   "why": "Ch3 1:39 to 1:48: the narration is unchanged, and the closing frame does not say what the reading missed.",
-   "reviewer": "story"
-  },
-  {
-   "note": 25,
-   "now": "not fixed",
-   "why": "Ch3 1:26: 'A second trap.' is still spoken with no first trap named.",
-   "reviewer": "story"
-  },
-  {
-   "note": 31,
-   "now": "partly fixed",
-   "why": "Ch3 1:03: the on-screen card names Claude Fable 5.1, but the spoken line still says 'One model'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 40,
-   "now": "partly fixed",
-   "why": "Ch4 1:17 to 1:22: the closing picture now carries the ch1 numbers (note 52). The last line still restates the rule rather than posing a question, which is a defensible choice.",
-   "reviewer": "story"
-  },
-  {
-   "note": 52,
-   "now": "fixed",
-   "why": "Ch4 1:22 to end: the closing frame shows '84.9% of checks' and '9.8% of days', with 'median of 18 models' under them, which calls back to ch1 1:30 to 1:42.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch2 0:57 to 1:05: a room-booking card with one empty slot appears over the Operations Manager desk; the '6 guests' token is carried to it and sits in the slot with that lamp lit. 'Room Cedar' is in no frame.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "ch3 0:27 to 0:29 says 'of the failed checks', and ch4 0:21 to 0:29 says 'about 3 in 10' over Missed Work, so each denominator is named on screen. The film never says whether unannounced work is part of Missed Work.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch4 0:12 to 0:15: the Gemini grid is labelled 'Gemini 4 Carbon: 55.4%' with no 'second place' label, and the narration says only 'a Gemini model'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 0:33 to 0:46 shows '10 test days' and '6 models', and the narration now says 'ran each setup three times'. The one-run caveat at 0:57 is scoped to the main test.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "ch4 1:27 to 1:29: the plate shows ORGWorld, arXiv 2612.04464 and the GitHub path, but only for about two seconds before the chapter ends, with no paper title.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "not fixed",
-   "why": "'median of 18 models' appears on the ch1 ring (1:34 to 1:42) and at the ch4 close, but 'median' is never defined on screen or in the narration.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "not fixed",
-   "why": "ch1 1:20 to 1:27: still only lamps and the stamp. The finance card and the wrong channel are never drawn.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "not fixed",
-   "why": "ch1 1:33 to 1:36: the ring is empty for about three seconds before the arc starts on '84.9'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 10,
-   "now": "partly fixed",
-   "why": "ch1 1:00 to 1:08: the hand is near nine on 'At six'; the lit point at six on the rim is the only sign of six. The hand reaches six in ch4 at about 1:17.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch2 1:00 to 1:05: 'Room Cedar' is gone from every frame; the token is the only label on the path.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch2 0:34 to 0:39: a grey '@Operations Manager' tag with a dotted line to a dark lamp, and the legend reads '@ = name typed, not notified'. That desk alone has no ring.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "ch2 1:23 to 1:25: '16:29' shows for about two seconds, and the dial has no mark at that time.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch2 0:34 to 0:47: the typed name is on screen long enough to read, from its first appearance.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch2 1:05 to 1:08: the token stays in the room slot for several seconds.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch3 0:29 to 0:43: the foot of the grids reads '17 models; looked = a successful query'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 22,
-   "now": "not fixed",
-   "why": "ch3 1:20 to 1:26: the card still says 'pending: wire details unverified'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 23,
-   "now": "partly fixed",
-   "why": "ch3 0:21 to 0:29: the 14.8% and 40.8% bars sit side by side, so the gap shows, but the film never says it is about three times.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 0:29 to 0:39: both grids are dark from the first frame, with the finished and not-finished key on stage; cells turn green only at 0:39.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 27,
-   "now": "partly fixed",
-   "why": "ch4 0:03 to 0:07 shows 18 labelled cards, one per model. In ch3 1:35 to 1:48 the nibs are still unlabelled, and the pen is still the agent on the grids at 0:29 to 0:43.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch3 1:44 to 1:48: the document icons are about twice their old size; eight pens hold two documents each and two hold none.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch3 1:37 to 1:48: the labels read '18 sent' and '8 set up'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "not fixed",
-   "why": "ch3 0:53 to 1:00: the hand is at twelve from about 0:53, but 'before noon' is said at about 0:59 and the 12:00 readout comes at about 1:00.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 31,
-   "now": "partly fixed",
-   "why": "ch3 1:05 to 1:08: the card names Claude Fable 5.1 and dims 5.2, so the picture makes the model clear, though the narration still says 'one model'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:50 to 0:55: the script card is labelled 'an example'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:21 to 0:29: all six cause stacks are labelled on screen.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "ch4 0:11 to 0:15: Gemini has its own 14-by-4 teal grid beneath Claude's.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "ch4 1:22 to 1:25: the lamp field is still nearly static, but the bars move from 1:25 to the end.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "ch4 0:11 to 0:15: the second model is its own labelled grid of 56 tiles.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "ch4 1:25 to 1:29: the close now shows 84.9% of checks and 9.8% of days as bars, in a different form from the days grid the note asked for.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 43,
-   "now": "partly fixed",
-   "why": "ch4 1:22 to 1:25 is still nearly static; bars move for the last four seconds only.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "ch4 0:03 to 0:07: the 18 cards sit mid-frame above the captions, in three rows of six.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 45,
-   "now": "fixed",
-   "why": "ch4 1:12 to 1:14: the 'Missed Work' and 'other causes' key arrives with the first failing-day cards.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 47,
-   "now": "fixed",
-   "why": "ch4 1:12 to 1:17: the grey cards are keyed as 'other causes'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 49,
-   "now": "fixed",
-   "why": "ch4 0:03 to 0:07: the cards are enlarged and raised above the caption line.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 50,
-   "now": "fixed",
-   "why": "ch4 1:25 to 1:29: the bars grow through the last four seconds, so the frame is not the same lamp field.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 51,
-   "now": "fixed",
-   "why": "ch4 0:39 to 0:46: 'routine work alone' at 42.2% and 'routine work with the project' at 30.6% are separate labelled bars, with a red 'lost' segment showing the difference.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 52,
-   "now": "fixed",
-   "why": "ch4 1:25 to 1:29: the close shows both numbers, 84.9% and 9.8%.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "The stage at ch3 0:27 now reads 'of the failed checks', but the spoken line at ch3 0:21 still says 'of the failed ones', and ch4 0:20 says 'about three in ten' without naming its base.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch4 0:06 now reads 'A Gemini model finished 55.4 percent'. No ranking is spoken or drawn.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 0:29 now says 'six models ran each setup three times', and ch4 0:55 scopes the one-run caveat to 'the main test'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "not fixed",
-   "why": "ch1 1:30 still says 'median' twice with no definition. The stage adds 'median of 18 models' at 1:34, but nothing explains the word.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "ch2 1:15 now opens 'Every project can be finished: the authors' reference solver...', which says what the solver's run shows.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch1 0:46 now says 'from a research paper, is called ORGWorld', so 'the paper's assistance track' at ch2 0:00 has an antecedent.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "not fixed",
-   "why": "ch3 1:12 still says 'because its wire details are unverified'. The note was declined.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 23,
-   "now": "not fixed",
-   "why": "ch3 0:21 still gives 14.8 and 40.8 without saying what they mean together. The 'nearly three times' clause was declined.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 25,
-   "now": "not fixed",
-   "why": "ch3 1:26 still opens 'A second trap' with no first trap named.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch3 1:03 still says 'One model reads back its own ledger'. Only the card on stage names Claude Fable 5.1.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch4 0:29 now says 'six models ran each setup three times', which gives the sample size.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 51,
-   "now": "partly fixed",
-   "why": "ch4 0:29 now leads with 'Alone,', but it is still one sentence joined by a semicolon with 'with the project running too' carrying the second figure. It was not split.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Almost every number and claim matches a quoted sentence in the paper: 09:07, 127 rules, 84.9% and 9.8%, 14.8% and 40.8%, 177 of 276 against none of 132, 42.2% to 30.6%, 69.6% and 55.4%, and the 16:29 and 37-of-56 follow-up result. The one doubt is ch3 1:49-1:54, where the caption says '8 of 10 had retrieved both IT documents' but the page appears to draw document stacks on all ten failing cards. Ch4 0:49 shows an 'answers: one request' script card that the paper does not state, though it is labelled 'an example'.",
+   "depth": "Ch2 explains the mechanics that matter: a Slack mention is needed to notify anyone, promised times are missed, and a follow-up 45 minutes late misses the deadline in 37 of 56 projects, against 30 minutes late. Ch3 gives the two traps with real dates and the exact failure. Ch4 gives the failure breakdown and the 10-day ablation, with its size shown on screen. Some depth is lost because the 17-model and 10-day figures are not explained in the narration.",
+   "clarity": "The core ideas are clear: a check is a yes-or-no test on the records, a median is defined, and 'tracks' is explained. The narration in ch1 at 1:34 ('Rank the models on checks passed: ...') reads like a chart caption and is hard to follow by ear. 'Slack' and 'channel' are never explained to a newcomer, and the model is called 'Claude Fable 5.2' in one line and 'Fable 5.2' in the next (ch3 1:16-1:29).",
+   "story": "The 09:07 email in ch1 comes back in ch4 at 1:18-1:22 as the 14:46 signed order that came only after the quote, which pays off the opening. The planted question, whether an agent can do a whole day with nobody watching, is answered in ch4 with 'not yet'. The chapters run in a clear order: the day, the project, the traps, the score. The close, 'models pass most checks and finish few days', is a dry recap rather than a strong last line.",
+   "visual": "Most frames carry the idea: the lamps for checks, the stacked failure bars, the 56-tile grids, the Slack cards, and the dated ledgers. Some frames are weak. The ch2 'tracker hidden from the agent' box is only text in a black rectangle (1:12-1:20). The ch4 'one run each' box with dice is an abstract picture of chance and sits static for about 8 seconds (0:55-1:05). The ch2 legend glyphs are near-identical dark circles told apart only by ring colour (0:39-0:50). The ch2 'project' note is partly covered by a paper stack (0:23).",
+   "sync": "Most labels appear within about 0.1 s of their word (median), and no number shows early. Two labels land late: the 'CEO's brief' note in ch2 about 3.8 s after the brief is named (around 1:10), and the '45 min late' label about 3.5 s after '45 minutes late' (1:34). The 16:29 marker in ch2 arrives 1-2 s after 'half past four'. Ch1 has about 2.5 s of an almost blank stage at 95-97.5 s, and ch4 has about 8 s of little movement at 55-65 s.",
+   "sound": "The recording is clean: every word is heard as written with no slips, the pauses are sensible, the loudness is even, and names are respelled for the voice ('Org World', 'H R', 'I T'). The pace sits at the top of the 110-170 band: most lines run at about 168 wpm, and some measure up to 173-176 wpm. About six lines per chapter were time-stretched to fit, which the report does not show as an artifact. The densest lines, such as ch4 1:18, are hard to follow at this speed.",
+   "curiosity": "The Gantt sketch in ch2 and the 'one missed check fails the day' idea give a usable mental model, and the source card at the end links the paper and the code. The book does not leave a sharp new question at the close, so the viewer has to find the next question in the paper."
+  },
+  {
+   "accuracy": "Nearly every narrated figure matches its quoted source: 84.9 and 9.8 (ch1 1:34), 14.8, 40.8, 177 of 276 and none of 132 (ch3 0:22 to 0:31), 69.6 and 55.4 (ch4 0:07), 42.2 and 30.6 (ch4 0:34), 394 runs and 78.9% (ch2 1:38). Two things hold it back. Ch4 1:24 uses a 'so' the paper does not make, tying the all-or-nothing rule to models passing most checks. Ch3 0:31 reads the query split as if making the query caused the success, without saying it is an across-model comparison.",
+   "depth": "The mechanisms are real: the default-date trap, the tracker hidden from the agent, colleagues who promise times and miss them, the stopped-halfway setup, and the ten-day ablation. It stays at 8 because the narration never says the ablation covers ten days and six models, and the reference solver that shows the project can be finished is never explained (ch2 1:21).",
+   "clarity": "Terms are defined as they arrive: benchmark (ch1 0:49), check (ch1 1:13), median (ch1 1:34), and the two tracks named as routine work and the project (ch2 0:00, 0:21). Sentences are short and speakable. What costs a listener is 'reference solver' (ch2 1:21) and the ch4 1:24 'so' sentence, which takes a second to parse.",
+   "story": "The arc works. The 09:07 customer from ch1 returns in ch4 1:18 with the 14:46 signed order, and the opening question, whether an agent can do a whole day, gets 'not yet' at ch4 1:05. Each chapter hands on: ch2's finding that routine work is left unfinished leads straight into ch3's routine-work traps. The closing line is a statistic rather than a line a viewer carries away.",
+   "visual": "The grids, desk rows and ledger cards carry the idea, and each track, trap and grade is drawn rather than only narrated. It is held back by a few weak frames: ch1 0:37 is text on a clock that repeats the narration, the ch1 0:24 pile of cards covers its own labels, and ch1 1:35 leaves about 2.5 s of nearly blank stage. The last frames of each line are clean and nothing is clipped.",
+   "sync": "Labels land a median of 0.1 to 0.4 s after their word, and the stage catches the spoken words in every chapter. The exceptions are the 'CEO's brief: exact words' note (ch2 1:10), which arrives about 3.8 s after its phrase, and the 'leaving staff: 14 of 18' card (ch3 1:52), which no line names. Nothing is cut off at a chapter's end.",
+   "sound": "Measured pace is 133 to 144 wpm per chapter, and line by line it runs 134 to 176. The book says the hurried lines were slowed to 168, and the figure is inside the band. Loudness is steady at -17.3 to -17.4 LUFS, peaks sit below -1.7 dB, there are no slips, and the longest pause is 1.86 s. The script is written for the ear ('six o'clock', 'Seven minutes past nine') and the spellings were changed for the voice. I did not listen to the recording.",
+   "curiosity": "It closes on the ORGWorld paper and GitHub links. Ch3 gives a sharp hook: the same handbook wording gets 8 of 18 models to finish new-hire setup and 14 of 18 to finish the leaving-staff procedure. A viewer is left wanting to know which step fails and why the models skip it."
+  },
+  {
+   "accuracy": "Nearly every figure traces to its quote: 84.9% and 9.8% (ch1 1:38-1:48), 14.8% and 40.8% (ch3 0:24-0:31), 177 of 276 against none of 132 (ch3 0:37), 69.6% and 55.4% (ch4 0:08-0:16), and the 37 of 56 late-follow-up result (ch2 1:34). Held back by ch4 0:39, 'Alone it passed 42.2 percent of runs', which reads as whole-day passes but is the routine track's rate from a 10-day, six-model, three-run ablation, and by the ch4 0:23 'Wrong Method' gloss 'the wrong colleague', a category name I could not trace to the sources. Contested points are hedged well: 'the paper suggests', the single-run caveat, and the English-only caveat.",
+   "depth": "Mechanisms are concrete: the default 30-day term entered in place of renewal dates (ch3 0:47-1:00), promise-and-follow-up timing where a 45-minute delay turns 0 misses into 37 of 56 (ch2 1:21-1:38), verbatim result tokens, the hidden project tracker, and scripted colleagues. Limits are stated. Missing is any account of why routine work slips when a project runs; the book says only that the paper suggests it. The failure categories are named with one-line tags but not explained.",
+   "clarity": "Terms are defined before use (benchmark, check, handbook, median, routine and project tracks), and most lines carry one idea. Dense spots: ch2 1:21 is a 35-word line with three figures; ch1 1:34 'Rank them on days passed in full' asks the viewer to rank models when the numbers are medians; the ch3 0:32 chart says 17 models while the rest of the book says 18, and the stage never says why.",
+   "story": "A clear arc. The question in ch1 0:30 ('Can an agent... with nobody watching?') is answered in ch4 1:05 ('The answer so far is not yet'). Ch2 sets up the two tracks, ch3 shows traps in the routine track, and ch4 counts the failure types those traps belong to, so each chapter needs the one before it. The closing line ('pass most checks and finish few days') lands the thesis, though as a last line it is plain.",
+   "visual": "The data pictures carry the idea: the colleague row with notified, late and silent states (ch2 0:39-0:58), the 394-run grid (ch2 1:39), and the renewal ledger with its stuck Oct 3 stamp (ch3 0:59-1:29). Held back by two stretches where a box of words stands in for a picture: ch2 1:12-1:20, a black 'tracker hidden from the agent' box, and ch4 0:56-1:05, an orange box and a die for 'one run each'. The ch4 0:31 failure bars also pack about twenty labels into one frame.",
+   "sync": "Played live, the picture was never more than 34 ms from the sound. Most labels land on their word: 'not yet' (ch2 0:55), 'One miss fails the day' (ch1 1:33), and 84.9% (ch1 1:40). Lags: the 'CEO's brief' label arrives about 3.8 s after the words (ch2 1:10), and the '45 min late' result trails its clause by about 3.5 s (ch2 1:34). The stage is nearly empty for 2.5 s before the checks gauge fills (ch1 1:35-1:37).",
+   "sound": "Pace runs 144 to 168 wpm per line, usually 168. That is inside the band but at its top, so the dense numeric lines will feel fast to a newcomer. Every word was spoken as written with no slips, and identifiers were respelled for the ear ('Org World', 'H R', 'I T'). Loudness is -17.4 LUFS, pauses run 1.1 to 1.9 s, and there is no music. In six lines per chapter the sound was slowed to 168 before timing; I cannot hear whether that costs voice quality.",
+   "curiosity": "Strong hooks: 'Writing someone's name doesn't notify them' (ch2 0:33), a new row nobody mentions (ch3 0:00), and the default-date trap (ch3 0:47). 'Not yet' (ch4 1:05) leaves the viewer wanting more. The GitHub link appears only on the final card (ch4 1:25), so the viewer is not pointed to the code until the end. The book does not pose a question the viewer could take to the paper, such as why models miss work that is due."
   }
  ],
  "rounds": [
@@ -1241,6 +397,70 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 8.1,
+   "scores": {
+    "accuracy": 7.83,
+    "depth": 7.92,
+    "clarity": 7.88,
+    "story": 8.5,
+    "visual": 8.38,
+    "sync": 7.96,
+    "sound": 8,
+    "curiosity": 8.33
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 8.08,
+   "scores": {
+    "accuracy": 7.75,
+    "depth": 8,
+    "clarity": 7.75,
+    "story": 8.58,
+    "visual": 8.25,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8.33
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 6,
+   "mean": 8.1,
+   "scores": {
+    "accuracy": 7.92,
+    "depth": 8,
+    "clarity": 7.83,
+    "story": 8.5,
+    "visual": 8.13,
+    "sync": 8,
+    "sound": 8.17,
+    "curiosity": 8.21
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 7,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 8,
+    "depth": 8,
+    "clarity": 8,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

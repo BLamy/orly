@@ -184,10 +184,11 @@ export function geminiTraces(c: ChartBox) {
 }
 export type GemTraces = ReturnType<typeof geminiTraces>;
 
-/** Claude Fable 5.2: the two lines stay close from the third version on and end near 0.883 / 0.892. The per-version
- *  path is an illustration; both lines end on one shared point, since the paper doesn't say which value is which. */
+/** Claude Fable 5.2: two scores that stay close from the third version on and end at 0.892 and 0.883. The paper gives
+ *  those two end values but not which is practice and which unseen, so the two lines are drawn alike (neutral grey,
+ *  both solid) and carry no practice or unseen name. The per-version path is an example. */
 export const FAB = {
-  amber: [
+  one: [
     [0, 0.815],
     [0.9, 0.84],
     [1.85, 0.852],
@@ -195,31 +196,33 @@ export const FAB = {
     [3.7, 0.869],
     [4.65, 0.874],
     [5.6, 0.879],
-    [6.5, 0.884],
-    [7.4, 0.8875],
+    [6.5, 0.886],
+    [7.4, 0.892],
   ] as Pt[],
-  blue: [
+  two: [
     [0, 0.813],
     [0.9, 0.823],
     [1.85, 0.837],
     [2.8, 0.853],
     [3.7, 0.864],
     [4.65, 0.871],
-    [5.6, 0.878],
-    [6.5, 0.885],
-    [7.4, 0.8875],
+    [5.6, 0.877],
+    [6.5, 0.88],
+    [7.4, 0.883],
   ] as Pt[],
 };
 export function fableTraces(c: ChartBox) {
   const P = (p: Pt): Pt => [chartX(c, p[0]), chartY(c, p[1])];
   return {
-    amber: trace(smoothPts(FAB.amber.map(P))),
-    blue: trace(smoothPts(FAB.blue.map(P))),
-    amberDots: FAB.amber.slice(1).map(P),
-    blueDots: FAB.blue.slice(1).map(P),
-    end: P([7.4, 0.8875]),
+    one: trace(smoothPts(FAB.one.map(P))),
+    two: trace(smoothPts(FAB.two.map(P))),
+    oneDots: FAB.one.slice(1).map(P),
+    endHi: P([7.4, 0.892]),
+    endLo: P([7.4, 0.883]),
   };
 }
+/** the neutral colour of Claude Fable's two unnamed lines */
+export const GREY = '#c3ccd9';
 
 // ───────────────────────── drawing parts ─────────────────────────
 
@@ -231,6 +234,7 @@ export function ScoreLine({
   width = 4,
   opacity = 1,
   glow = 1,
+  color,
 }: {
   tr: Trace;
   u?: number;
@@ -238,11 +242,13 @@ export function ScoreLine({
   width?: number;
   opacity?: number;
   glow?: number;
+  /** overrides the kind's colour (the kind still decides solid or dashed) */
+  color?: string;
 }) {
   if (u <= 0.001 || opacity <= 0.01) return null;
   const { pts } = cut(tr, u);
   const d = pathD(pts);
-  const c = kind === 'practice' ? AMBER : BLUE;
+  const c = color ?? (kind === 'practice' ? AMBER : BLUE);
   return (
     <g opacity={opacity}>
       <path d={d} fill="none" stroke={c} strokeWidth={width * 4.5} strokeOpacity={0.07 * glow} strokeLinecap="round" strokeLinejoin="round" />
@@ -365,6 +371,7 @@ export function Agent({
   lift = 0,
   gaze = -40,
   opacity = 1,
+  chip = 0,
   id,
 }: {
   x: number;
@@ -374,6 +381,8 @@ export function Agent({
   lift?: number;
   gaze?: number;
   opacity?: number;
+  /** 0..1: the model chip inside the body (the agent = the model + the program around it) */
+  chip?: number;
   id: string;
 }) {
   if (opacity <= 0.01 || s <= 0.01) return null;
@@ -397,6 +406,18 @@ export function Agent({
       {/* eye */}
       <circle cx={0} cy={-45} r={7.5} fill="#fff8ea" />
       <circle cx={Math.cos(g) * 3.2} cy={-45 + Math.sin(g) * 3.2} r={3.6} fill="#1b1f2a" />
+      {chip > 0.01 && (
+        <g opacity={clamp(chip)} transform={`translate(0,-27.5) scale(${0.5 + 0.5 * clamp(chip)})`}>
+          {[-3, 0, 3].map((py) => (
+            <g key={py}>
+              <line x1={-9.5} x2={-6.5} y1={py} y2={py} stroke="#2a1d08" strokeWidth={1.3} />
+              <line x1={6.5} x2={9.5} y1={py} y2={py} stroke="#2a1d08" strokeWidth={1.3} />
+            </g>
+          ))}
+          <rect x={-6.5} y={-5} width={13} height={10} rx={1.6} fill="#1b1f2a" stroke="#fff3dc" strokeWidth={1} />
+          <rect x={-2.6} y={-2} width={5.2} height={4} rx={0.6} fill={AMBER_HI} opacity={0.9} />
+        </g>
+      )}
     </g>
   );
 }
@@ -415,6 +436,7 @@ export function Card({
   marks = 4,
   s = 1,
   pattern = 'lines',
+  dash = false,
 }: {
   x: number;
   y: number;
@@ -429,6 +451,8 @@ export function Card({
   s?: number;
   /** 'lines' for practice-style marks; 'dots' for a card of the same kind with different contents */
   pattern?: 'lines' | 'dots';
+  /** a dashed edge, for the unseen kind */
+  dash?: boolean;
 }) {
   if (opacity <= 0.01 || s <= 0.01) return null;
   const lines: ReactNode[] = [];
@@ -451,7 +475,7 @@ export function Card({
   return (
     <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s})`} opacity={opacity}>
       {glow > 0 && <rect x={-w / 2 - 10} y={-h / 2 - 10} width={w + 20} height={h + 20} rx={16} fill={color} opacity={0.12 * glow} />}
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={8} fill={fill} stroke={color} strokeWidth={2} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={8} fill={fill} stroke={color} strokeWidth={2} strokeDasharray={dash ? '7 5' : undefined} />
       {lines}
     </g>
   );

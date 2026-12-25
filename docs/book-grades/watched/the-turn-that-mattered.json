@@ -2,1699 +2,307 @@
  "slug": "the-turn-that-mattered",
  "title": "The Turn That Mattered",
  "gradedAt": "2026-12-25",
- "fingerprint": "49a0a8278656c905",
- "watchedAt": "2026-12-25T06:07:22.337Z",
+ "fingerprint": "1f781c28489e1eac",
+ "watchedAt": "2026-12-25T10:24:36.564Z",
  "model": "claude-haiku-5-5",
- "round": 2,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 6,
  "scores": {
-  "accuracy": 7.08,
-  "depth": 7.58,
+  "accuracy": 8,
+  "depth": 8.5,
   "clarity": 7.5,
-  "story": 8.33,
-  "visual": 7.5,
-  "sync": 8.17,
-  "sound": 7.67,
-  "curiosity": 8.17
+  "story": 8.5,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8.5
  },
- "mean": 7.75,
+ "mean": 8.19,
  "pass": false,
  "notes": {
-  "accuracy": "Most claims now trace to their quotes: 50 turns (ch1 0:13), 81.2 vs 89.1 from matching Table 1 rows (ch4 0:07), the 49.2/49.0/49.0 Search-QA averages (confirmed by the cited header, ch4 1:09), and the ablation order 78.9 < 80.5 < 82.8 < 85.9 (ch3 1:06-1:28). It is held back by five things. The weight sweep is narrated as 'smaller weights did worse' (ch3 1:28-1:40), but the plotted 0.1 point beats 0.25. The push rule (ch3 0:57) holds only for winning attempts. 'Credit' is a size in ch2 (0:53), yet the ch3 push bars are coloured by direction. 'Two closest rivals' (ch4 1:09) and the per-turn rate (ch4 0:35) go beyond the quotes. The rare-success caveat (ch4 0:47) is never applied to the 81-89% headline.",
-  "depth": "The update is now shown in the film: the 0.95 decay and the log-odds total at ch2 1:23, the ±10% cap in ch3, the ablation ranking with reasons, and the sweep. Three things hold it at 7.5. No gap value or per-turn number is ever shown, so an expert cannot check one turn's update from the film. The turn-3 dip (ch2 0:59) appears before its cause, the decay, which is only formalised at 1:23. The ch4 slope chart has no x-scale.",
-  "clarity": "Most of the last round's clarity faults are gone: ALFWorld is named at ch1 0:00, GRPO and OPSD are expanded, 'fridge' no longer names two turns, and the ch2 belief has a legend and starts at 50%. What is left or new: ch2 defines credit on a percent gauge and then switches to log-odds ticks at 1:15 without redrawing it; ch3 1:28-1:37 says 'smaller weights did worse' while the plotted 0.1 point sits above 0.25; RLSD, SDAR and AgentOPSD are never expanded in ch4.",
-  "story": "The running example now carries the arc. The question appears in ch1 (ch1 1:39-1:44, bathroom and cool tomato lit under 'Which turns earned it?'). Ch2 answers it with the belief jump at 1:02-1:08 and ends on 'the surprise is how gently the training uses it' (1:34). Ch3 pays that off at 0:57 with the ten-percent cap and at 1:28 with the weight result. Ch4 closes on the cool-tomato credit diagram (1:33-1:39). Held back only because the answer is 'an estimate, not a check' (ch4 1:21-1:31), which is honest but settles the arc rather than surprising, and because ch3 ends on a four-point plot rather than a line that carries the viewer forward.",
-  "visual": "Most frames carry their idea without the caption: the S-curve with brackets (ch3 0:16-0:30), the bead row with 'bigger bead = belief moved more' (ch2 1:36-1:40), the two-row 'same score, different turns' pair (ch4 1:22-1:31), and the weight plot with the authors' value marked (ch3 1:37-1:40). It is held below 8 by the unscaled log-odds bar (ch2 1:15-1:26), by hint text shown as the agent's action (ch2 0:19), by the household ruler with no values (ch3 1:07-1:28), and by the stage caption, which still repeats the subtitle at small size on every frame (ch1 0:00 onward; unchanged since the last round).",
-  "sync": "Labels land within a few tenths of a second of their words, and the sync faults from the last round are fixed: 'no extra attempts' now appears on its words (ch2 1:29), the belief starts at 50% for the group that won 4 of 8 (ch2 0:44), and 'log-odds scale' appears on the frame where the axis changes (ch2 1:15). It is held back by ch3 0:52-1:07, where the push bars hold almost still for about 15 seconds with only a highlight changing.",
-  "sound": "Measured pace is 160–163 wpm, loudness −17.3 to −17.4 LUFS in all four chapters, the longest pause is 1.3 s (ch1), and no slips were heard in any chapter. Names are now expanded on first use (ALFWorld at ch1 0:00, GRPO at ch1 0:33, OPSD at ch2 0:47), and the rival acronyms appear on screen only. It is held back by the clipped ch3 1:19 line, by 'AgentOPSD' (ch2 0:47) spoken with no pronunciation cue, and by long clause-heavy sentences such as ch4 0:47 and ch4 1:21 that need a breath in the middle.",
-  "curiosity": "The belief dip is a sharp, checkable surprise: a winning attempt's belief falls below its starting point before the pivotal turn (ch2 1:02-1:08, with the turn-3 zoom at 0:57). The tiny-versus-big S-curve (ch3 0:16-0:38) and the closing 'credit = how far the belief moved' gauge (ch4 1:33-1:39) give the viewer a usable model. 'An estimate, not a check' (ch4 1:30) and the linked code invite the viewer to go and look for the check."
+  "accuracy": "Almost every claim is tied to a quote, and the numbers match the quoted table: the Table 2 ablations (89.1, 78.9, 80.5, 82.8, 85.9), the weight sweep (83.6, 85.9, 84.4 against 89.1), GRPO at 81.2, and the 49.2 against 49.0 Search-QA edge. I re-derived the chapter 2 belief path from the 0.95 decay and the gap values, and it gives 67.8%, 29.3%, 82.7%, −0.9 and +53.4, all as shown. Held back by chapter 4 at 0:31–0:52, where the −2.91 and −0.54 lines start at zero and run out to ten 'extra turns' as if they were measured per-turn costs; they come from a fit across six task categories, and the narration only half-hedges that. Also chapter 4 at 1:31, where the 89.1% headline sits above one example trajectory.",
+  "depth": "The mechanism runs end to end: per-token log-prob gap, summed into turn evidence, a log-odds recursion with γ=0.95, belief change as credit, a bounded multiplier, then ablations and a sweep. It states its own limits: the proxy is exact only when success is rare (ch 4, 0:53 to 1:07), the slope is a trend over six task types, and the Search-QA lead is 0.2 points. Held back slightly by the loss side of the credit rule, which is stated on screen but never reasoned (ch 3, 1:11), and by a single one-line example of how a hint is built.",
+  "clarity": "Most beats carry one idea and terms are defined as they arrive (self-teacher, log-odds, GRPO, belief as a running guess). Held back by a vocabulary that shifts between evidence, belief, credit, push and bead, and by the ch 3 multiplier (0:54 to 1:14), where a 50/50 split and two pairs of factors (0.8 to 1.2, 0.9 to 1.1) come before the 90 to 110% result. The loss half of the rule appears only as small on-screen text at 1:11 to 1:14 and is never spoken.",
+  "story": "Strong arc. Ch 1 poses 'which turns earned it?' (1:44 to 1:53), ch 2 answers it with the belief, ch 3 tests the parts, and ch 4 says what it buys and what it does not. The cool-tomato and bathroom examples recur in all four chapters, and the last line returns to the tomato (ch 4, 1:42). The closer restates the idea rather than sharpening it, so it lands without surprising.",
+  "visual": "The picture carries each idea: equal lamps for the GRPO push (ch 1, 0:58 to 1:09), the belief track and its jump (ch 2, 1:13 to 1:19), the S-curve for same gap, different credit (ch 3, 0:16 to 0:41), and the slope chart (ch 4, 0:33 to 0:52). Frames are clean and the captions read at 22 px. Held back by a lone proxy bar left on stage with nothing to compare (ch 4, 1:08 to 1:11) and by a crowded bead track on the S-curve (ch 3, 0:43 to 0:52).",
+  "sync": "Labels and highlights land on the words they name: GRPO at 0:38, not piece by piece at 0:52, pivotal turn at 1:16, same outcome, same score at 1:22. The belief line leaps as the narrator says cools the tomato. Lags are small: the 78.9 bar appears about a second after it is spoken (ch 3, 1:22 to 1:23), and the Search-QA chart about three seconds after its line starts, leaving the stage nearly empty meanwhile (ch 4, 1:19 to 1:22).",
+  "sound": "Clean recording: about −17 LUFS, no slips, and names respelled for the voice (ALFWorld, GRPO, AgentOPSD). Chapter pace is 134 to 147 words a minute, inside the band. Held back by uneven line pace: chapter 4's lines range from 77 to 184 words a minute, a slow outlier and a fast one. The 77 line could not be matched to a time, so it is not in the issues list. Each chapter's longest pause is fine, the longest being 2.74 s in chapter 3.",
+  "curiosity": "Ends on an honest limit: a final score cannot show which turn mattered, and the hint's gap is an estimate. It leaves a model you can carry out of the room, that credit is how far the belief moved. 'Same score, different turns' and 'a gap is not credit' are sharp. The film never shows the code, so the pull to open the repo comes from the source list rather than the picture."
  },
  "issues": [
   {
    "chapter": 2,
-   "at": "0:53",
-   "severity": "major",
-   "problem": "Chapter 2 defines credit as a size: 'How far it moves is that turn's credit' and 'credit = how far the belief moved'. In chapter 3 the push bars are red for belief-up turns and blue for belief-down turns (frame at 66.6s), so a belief-down turn in a winning attempt looks pushed less. The book never says whether the push depends on direction. The quoted importance in Section 2.3 is signed, so the colours may be right, but the words do not say so.",
-   "fix": "Decide which it is. If the push uses the signed revision, say so in ch2 ('the sign says which way it pushes') and key the ch3 colours (red = belief up, blue = belief down). If it uses size, drop the colour meaning in ch3.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:57",
-   "severity": "major",
-   "problem": "The 'net: belief dips' example is drawn on a bar cut off at the bottom (wavy break). The visible older evidence is about 4-5 times turn 3's new evidence. Under gamma = 0.95 the fade is 0.05 × older, so a dip needs older evidence more than about 20 times the new. The picture shows neither the numbers nor the scale, so the dip cannot be checked.",
-   "fix": "Give the example's numbers on the zoom (old total, new evidence, 0.05 × old), or choose numbers where the dip is visibly possible.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:59",
-   "severity": "major",
-   "problem": "Credit is defined on a linear percent gauge ('= how far the belief moved', 0:59-1:13). The source defines the per-turn move in log-odds (ℓk − ℓk−1 = ek − (1−γ)ck−1). The gauge switches to log-odds ticks at 1:15 without redrawing the credit bars, so the definition on screen is not the one in the source.",
-   "fix": "Introduce the log-odds axis before credit is defined, or draw the credit bars on the log-odds axis from 0:59 and say the belief moved in log-odds.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:57",
-   "severity": "major",
-   "problem": "The turn-3 zoom stacks the new evidence on older evidence and labels the result 'net: belief dips'. The 5% decay that causes the dip is never drawn as a step; it is only formalised in the formula at 1:23, about 25 s later. A viewer sees a positive push and a fall with no visible cause.",
-   "fix": "Draw the 5% shrink of the older stack as its own step before the new segment is added, and say at 0:59 that the fade outweighs this turn's push.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:36",
-   "severity": "major",
-   "problem": "'Bigger bead = belief moved more' does not hold in the closing frame. Turn 1 (about 50% to 80%, roughly 30 points on the credit stalk) and turn 8 (about 38% to 93%, roughly 55 points) are drawn at nearly the same size, about 40 px and 48 px by eye. The claim that the pivotal turn 'shows itself' is not visible in the chapter's own last frame.",
-   "fix": "Size the beads by credit on one scale, with diameter or area proportional to the stalk values, and check them against the stalks before the closing line.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:02",
-   "severity": "major",
-   "problem": "In the example the belief gauge falls from about 73% to about 39% across turns 5 to 7, below its 50% start, and nothing narrates those turns. The only line about the early turns is the bathroom stroll barely moving it. A viewer cannot tell why a winning attempt drops that far before the pivotal turn.",
-   "fix": "Narrate the dip, e.g. 'Three turns that pull the belief down take it to about 40%. Then the cool turn lifts it back.' Tie it to chapter 1's 'a win with wasted moves'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 2,
-   "at": "0:19",
-   "severity": "major",
-   "problem": "Under 'pieces of the action text' the chips read 'cool', 'tomato', 'with', 'fridge'. These are the hint's words, not a turn the agent wrote, yet the narration says 'the exact text the agent wrote'. The agent's own move never appears, and 'with' carries a negative gap that is never explained.",
-   "fix": "Show a real agent turn in whole words (for example 'take the tomato') in the chips, keep the hint on its note, and say what the negative pin means.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:15",
-   "severity": "major",
-   "problem": "The 'evidence, added up' bar runs from about 40% to about 92% on a 10/50/90 probability axis, so its height has no readable zero or unit. The 0.95 decay it is meant to show appears only in the text formula.",
-   "fix": "Give the evidence bar its own labelled zero, or draw the 0.95 decay as segments that shrink each turn beside the belief scale.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:37",
-   "severity": "major",
-   "problem": "The narration says 'smaller weights did worse on long household tasks', but the plot shows 0.01 at 83.6, 0.1 at 85.9, 0.25 at 84.4 and 0.5 at 89.1, so the 0.1 point beats the 0.25 point. The source (Section 3.4) says only that every smaller weight scored below 89.1. The quote '84.4/85.9/83.6' does not say which weight each value belongs to, so the plotted mapping is itself unverified.",
-   "fix": "Say only that each smaller weight scored below the authors' 0.5 setting. Cite the weight-to-value mapping from the table, or drop the mapping. Cite a source that names lambda=0 for the 'weight 0 = plain GRPO' tag.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "0:57",
-   "severity": "major",
-   "problem": "'More if its credit beats its attempt's average, less if not' is stated for every attempt. The quoted code (opsd_utils.py:475-495, as cited in the sources) computes clamp(1 + b * sign(attempt advantage) * z_k, 1-b, 1+b). For a failing attempt the sign is negative, so a high-credit turn gets less push-down, not more. The stage shows only a winning attempt.",
-   "fix": "Say 'in a winning attempt', then add one line on a losing attempt, or show a losing row where the sign flips the bars.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:28",
-   "severity": "major",
-   "problem": "The sweep is narrated as 'smaller weights did worse', but the plotted points are 83.6 at 0.01, 85.9 at 0.1, 84.4 at 0.25 and 89.1 at 0.5, so 0.1 beats 0.25. The dial tag 'weight 0 = plain GRPO' has no matching point, and GRPO's 81.2 is never drawn. 'Of three settings' names only weight; the other two never appear.",
-   "fix": "Say 'every smaller weight scored below 0.5'; draw the GRPO 81.2 reference at weight 0; name the other two settings or drop 'of three'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:28",
-   "severity": "major",
-   "problem": "'GRPO loses 2.91 points per extra turn' reads as a per-turn cost. The fit (Section 3.2) regresses per-sub-task success on the mean turns of successful episodes across task categories. The '-2.91 / turn' label is on screen from 0:35, and the 'trend' caveat arrives at 0:46, about 11 s later.",
-   "fix": "Say: 'Across household task types, tasks that need more turns lose more success: GRPO about 2.91 points per extra turn on average, AgentOPSD 0.54.' Put 'a trend across task types, not a law' on the label itself.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:09",
-   "severity": "major",
-   "problem": "'It leads its two closest rivals by a fraction of a point' rests on RLSD and SDAR (both 49.0), the only two Search-QA values quoted. GRPO+OPSD and Skill-SD appear in no quote and no Search-QA number is shown for them, so 'two closest' cannot be checked.",
-   "fix": "Show all rivals' Search-QA averages, or say 'it leads RLSD and SDAR, the two rivals whose Search-QA numbers we show, by 0.2 points'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:00",
-   "severity": "major",
-   "problem": "The narration says the gap is 'exact only when success is rare' (0:47-1:00, Appendix A.1, A2), but the headline numbers, 81.2% and 89.1%, are where success is common. The book never applies the caveat to them, so a viewer may take 89.1 as evidence that each turn's credit is right.",
-   "fix": "Add one line after 1:00: at these success rates the gap is only an approximation, so 89.1 shows the method helps, not that each turn's credit is correct.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:09",
-   "severity": "major",
-   "problem": "The Search-QA bar says AgentOPSD's 49.2 leads RLSD and SDAR (49.0) 'by a fraction of a point'. From the quoted rows, RLSD's and SDAR's seven dataset cells average to 49.0, but AgentOPSD's average to 48.8 by the same rule, so 49.2 is not confirmed. On a 0-100 bar a 0.2 gap is invisible in any case.",
-   "fix": "Check AgentOPSD's average against the paper's weighting and state it. If it cannot be confirmed, drop the lead claim or show the seven dataset values in a small table instead of a 0-100 bar.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:28",
-   "severity": "major",
-   "problem": "'GRPO loses 2.91 points per extra turn' still reads as a per-turn rule. The bold '-2.91 / turn' label appears at 0:35 and the 'trend, not a law' caveat only at 0:41.",
-   "fix": "Put the scope and the trend on the same beat as the number, e.g. 'Across six task types, GRPO's success falls about 2.91 points for each extra turn, on average. That is a trend across task types, not a law.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:46",
-   "severity": "major",
-   "problem": "The rare-success caveat is shown ('exact only when success is rare') but never applied to the headline 81.2% and 89.1% results, where success is common. A viewer can take 89.1 as evidence that each turn's credit is exact.",
-   "fix": "Add one sentence after 0:55: 'At these success rates the gap is only an approximation, so 89.1 shows the method helps, not that each turn's credit is right.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:47",
-   "severity": "major",
-   "problem": "The rare-success assumption behind the teacher gap is named ('needs success to be rare', with 'exact only when success is rare' on screen at 0:58) but never applied to the headline results. The 81.2% and 89.1% success rates are where it does not hold, so a viewer will take 89.1 as the gap's exact credit.",
-   "fix": "Add one sentence after line 5 or in line 8: 'At success rates this high, the gap is only an approximation, so 89.1 shows the method helps, not that each turn's credit is right.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:28",
-   "severity": "major",
-   "problem": "'GRPO loses two point nine one points per extra turn' is a per-turn rate. The bold '−2.91 / turn' label appears at 0:35, and the trend caveat ('read it as a trend, not a law') does not come until 0:41. The number is kept before its limit.",
-   "fix": "Put the scope and the caveat in the same sentence as the number, e.g. 'Across task types, tasks that need more turns lose more: GRPO about 2.91 points per extra turn, AgentOPSD 0.54. That is a trend, not a law.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
    "at": "0:00",
-   "severity": "minor",
-   "problem": "The caption on the stage repeats the narration at about 10 px in a 776 px panel. The 'answer' label at 0:18 is faint against the background.",
-   "fix": "Drop the stage caption (the subtitle below carries the words) or enlarge it, and raise the contrast of the 'answer' label.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The stage caption at the bottom of every ch1 frame repeats the narration in small type. This is unchanged from the last round.",
-   "fix": "Remove it from the stage, or set it at a size that reads at page scale.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "In 'same outcome, same score', the spread row's beads add up to more total size than the one-turn row, so the frame suggests the two wins differ in total progress.",
-   "fix": "Give both rows the same total size, or make the one-turn row's big bead equal the sum of the spread row.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The small in-stage caption that repeats the narration is still under every frame, carried over from round 1.",
-   "fix": "Drop it from the stage; the subtitle below the video already carries the words.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The stage caption at the bottom repeats the narration at page-small size on every frame, the same as in the last round.",
-   "fix": "Drop it, since the subtitle below the video already carries the words.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "In the verifier frame, the 'failure' label sits against the top of the tomato.",
-   "fix": "Move the verifier labels clear of the tomato.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Every frame carries a small caption at the bottom of the stage that repeats the narration line word for word. It is small type, and it duplicates the caption under the video.",
-   "fix": "Drop the on-stage caption, or set it large enough to read at page size.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "The belief is introduced as 'the agent's running guess that it will win' on a 0-100% axis. Section 1 defines it as a probability of success, while Section 2.3 says it is relative support, not a calibrated chance. The caveat first appears in ch4 at 0:47, three chapters later.",
-   "fix": "On first mention say 'a relative score for winning, not a calibrated chance'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:27",
-   "severity": "minor",
-   "problem": "'Positive means the turn looks like something a winning attempt would do' presents resemblance as the sign's meaning. The sign is the sign of the summed gap and says whether the action raises support for success (Section 2.2, eq. 3). 'More characteristic of successful behaviour' is the teacher's design intent.",
-   "fix": "'Positive means the turn raises support for winning.' Optionally add: 'the teacher is built to score successful behaviour higher'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "1:26",
-   "severity": "minor",
-   "problem": "'A second network' overlaps the strike-through on the 'critic' circle, so the label is hard to read from 1:27 to 1:34.",
-   "fix": "Move the label below the circle.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:19",
-   "severity": "minor",
-   "problem": "The strip reads 'cool tomato with fridge' and the caption says 'real pieces can be parts of words', but no split is ever shown and the strip is not labelled as turn 8's text.",
-   "fix": "Label the strip as turn 8's action text, and drop the caption about parts of words unless a split is shown.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "1:27",
-   "severity": "minor",
-   "problem": "'critic' and 'a second network' overlap inside the dashed circle. Similarly in ch3 0:35-0:38, 'tiny credit' runs into 'a gap is not credit'.",
-   "fix": "Move the labels apart so no two text runs overlap.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:45",
-   "severity": "minor",
-   "problem": "'AgentOPSD' is spoken as one unfamiliar word and is not respelled for the ear.",
-   "fix": "Add a spoken respelling at the first mention, or a short clause on screen that says how to say it.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 2,
-   "at": "1:27",
-   "severity": "minor",
-   "problem": "The 'critic' label and 'a second network' text overlap inside the dashed circle and cannot be read.",
-   "fix": "Move 'a second network' below the circle, or drop it, since the narration says it.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 2,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "The turn-3 dip is visible only in the zoom: a blue bead, '+ new' in red, and 'net: belief dips' in very small type. The before and after marks beside the gauge are also small.",
-   "fix": "Enlarge the net label and mark the dip on the main gauge.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:27",
-   "severity": "minor",
-   "problem": "'a second network' runs past the dashed 'critic' circle, and the red strike crosses 'critic'.",
-   "fix": "Put the caption under the circle, outside its border.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "0:55",
-   "severity": "minor",
-   "problem": "Turn 1 ('take the tomato') moves the belief from about 50% to about 82% (frame at 0:55), a larger move than the bathroom step and second only to the cool-tomato jump. The narration names only the bathroom (small) and the cool turn (big), so the first move is unexplained.",
-   "fix": "Name turn 1's move in the narration, or change the example numbers so that turn 1 is small and the cool turn is the clear largest jump.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "0:47",
-   "severity": "minor",
-   "problem": "'AgentOPSD' is spoken as one unfamiliar nine-letter token. It is expanded right after, but the voice has no pronunciation cue for it.",
-   "fix": "Add a pronunciation cue to the voice script (e.g. 'A-gent O-P-S-D') and keep the expansion.",
-   "reviewer": "sound"
+   "severity": "major",
+   "problem": "The typical line is timed at 168 wpm, the top of the 110–170 band. In 8 lines the voice was slowed after the fact to reach that figure, so the listener hears stretched speech.",
+   "fix": "Shorten the densest lines or regenerate them at about 140–155 wpm so nothing has to be slowed after the fact. Apply the same change to the stretched lines in chapters 1, 3 and 4.",
+   "grader": 2
   },
   {
    "chapter": 3,
-   "at": "1:31",
-   "severity": "minor",
-   "problem": "The tag 'weight 0 = plain GRPO' is on screen for about one second. Its source (Proposition 3) says the AgentOPSD gradient equals the GRPO gradient but does not name lambda = 0.",
-   "fix": "Hold the tag for about two seconds and cite the lambda = 0 condition.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "0:49",
-   "severity": "minor",
-   "problem": "The bars are red for positive and blue for negative, but the colour key appears only in ch2. A viewer starting at ch3 has no key for the sign.",
-   "fix": "Repeat the short key on the ch3 bar frames.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:37",
-   "severity": "minor",
-   "problem": "The weight plot spaces 0.01, 0.1, 0.25 and 0.5 evenly, so the 0.01-to-0.1 step looks the same as 0.1-to-0.25. The 0.25 point (84.4) sits below 0.1 (85.9), which the narration does not mention.",
-   "fix": "Use a numeric (log) axis, and say that every smaller weight scored below 89.1 rather than implying a steady trend.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "0:02",
-   "severity": "minor",
-   "problem": "The 'gap alone' glyphs (three tick stacks with balls that then tumble off the corner) are labelled 'did worse', but nothing shows what they are compared with.",
-   "fix": "Show the gap-alone result as a short marker on the S-curve, or cut the glyphs and make the point in words.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "In the push-bar scene, bar 1 turns red at 1:04 with no label, and red and blue have no key on this scene. Nothing moves in this stretch except the highlights.",
-   "fix": "Label bar 1, add a red/blue key, and give the stretch a small motion beat.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:07",
-   "severity": "minor",
-   "problem": "The household ruler has tick marks but no values. The 89.1, 85.9, 82.8 and 78.9 positions can be read only from the labels, and the spacing between them is not readable.",
-   "fix": "Add value ticks (for example 78, 82, 86, 90) to the ruler.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:33",
-   "severity": "minor",
-   "problem": "The weight plot uses equal spacing for 0.01, 0.1, 0.25 and 0.5, which is a categorical axis that makes 0.1 to 0.25 look as wide as 0.25 to 0.5. At 1:37 the faded push bar and its 110% and 90% labels still sit over the plot.",
-   "fix": "Space the x values to scale or label the axis as categorical, and fade the push bar before the plot appears.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:19",
-   "severity": "minor",
-   "problem": "'Scoring each turn by its gap alone hurt less, adding up piece by piece least' drops its verbs and ranks by ear, so a listener must rebuild the ranking from the screen.",
-   "fix": "Split it into short sentences: 'Dropping the outcome sign came next. Scoring each turn by its gap alone hurt less. Adding up piece by piece hurt least.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "The 'tiny credit' label sits directly on 'a gap is not credit' over the dotted guide lines, so the two read as one cluttered block.",
-   "fix": "Move the sentence below the S-curve, clear of the brackets and labels.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:17",
-   "severity": "minor",
-   "problem": "'Beat three of them in every head-to-head' misstates the source, which reports eight aggregate comparisons across two model scales (Section 3.2). SDAR, the 'close rival', is on screen but never named in speech.",
-   "fix": "'In all eight aggregate comparisons across two model sizes', and name SDAR as the close rival.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "The y-axis is labelled 'success lost, points' but runs from 0 to -30, so the sign conflicts with 'loses'. The x-axis 'turns a task needs' has no tick values, so -2.91 per turn cannot be read off the chart.",
-   "fix": "Label the axis 'change in success, points' with ticks, and mark x-ticks such as 1 and 10 turns.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:09",
-   "severity": "minor",
-   "problem": "'Search-QA: 4 turns at most' comes from the Table 4 row 'Max interaction turns | 50 | 15 | 4', quoted without its column header. The sources do not show that the 4 belongs to Search-QA.",
-   "fix": "Quote Table 4's column header with the row.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:17",
-   "severity": "minor",
-   "problem": "'Beat three of them in every head-to-head' does not match the stage, which now shows eight overall comparisons (8 of 8 and 6 of 8). The source counts aggregate comparisons, not head-to-heads.",
-   "fix": "Say 'in all eight overall comparisons across the two model sizes'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:28",
-   "severity": "minor",
-   "problem": "The per-turn slope is spoken as a rate ('loses two point nine one points per extra turn'), and the trend caveat comes about 11 s later at 0:41. The slope chart has no x-scale, so 'per turn' cannot be read off the picture.",
-   "fix": "Put 'across task types, on average' in the same sentence as the number, and add tick values to the x-axis.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:08",
-   "severity": "minor",
-   "problem": "'Other methods use the same teacher gap in other ways' names no difference. The sources give the contrast (gate, magnitude scale, auxiliary loss), but the film never shows it, so a viewer cannot see why the rivals lose.",
-   "fix": "Add one line per rival, or a short legend beside the head-to-head panel, giving its mechanism.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "The narration says the teacher gap is exact only when success is rare, but the headline 81.2 and 89.1 results are where success is common. Nothing says that at these rates 89.1 shows the method helps without showing each turn's credit is right; line 8 covers only the turn-by-turn check.",
-   "fix": "Add one sentence after 0:59: at these success rates the gap is an approximation, so 89.1 shows the method helps, not that each turn's credit is right.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:08",
-   "severity": "minor",
-   "problem": "RLSD, SDAR and AgentOPSD are named and never expanded or respelled for the ear, although ch4 is where they carry the comparison.",
-   "fix": "Expand each once in the narration or on the stage, and give AgentOPSD a spoken respelling.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:17",
-   "severity": "minor",
-   "problem": "'Beat three of them in every head-to-head' is looser than the source's 'all eight aggregate comparisons'. The rivals now appear on screen but are never glossed for the ear.",
-   "fix": "Say 'in all eight aggregate comparisons, at both model sizes; SDAR is the closest, at six of eight', and gloss each rival once at first use.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:09",
-   "severity": "minor",
-   "problem": "Four balls against about thirteen shows a count of turns, not that little history builds up, so the thin-edge claim rests on the bars alone.",
-   "fix": "Show one short task as two or three turns in a row, as the earlier note suggested, so the picture matches the claim.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "The slope chart's 'turns a task needs' axis has no tick values, so the -2.91 slope cannot be read from the picture. The dots are invented, and their only label, 'a sketch, not data', is small italic.",
-   "fix": "Add x ticks, and set the 'illustrative' label at the size of the main labels or drop the dots.",
-   "reviewer": "picture"
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The narration covers only winning attempts. The loss rule, that a turn whose belief fell counts for it and one whose belief rose is punished least (90% vs 110%), appears only as small on-screen text and is never spoken or explained. A viewer sees a good idea in a losing attempt punished least with no reason given.",
+   "fix": "Add one spoken sentence for the loss side, e.g. In a loss it reverses: a turn whose belief fell is punished more, and a turn whose belief rose, the good idea in a losing attempt, is punished least. This also ties back to chapter one.",
+   "grader": 1
   },
   {
    "chapter": 4,
    "at": "0:31",
+   "severity": "major",
+   "problem": "The long-task slopes are drawn as two straight lines reaching 10 extra turns, with no points for the six task types they are fitted to. The −2.91 vs −0.54 contrast therefore reads like a measurement, although the fit is across six categories and the only disclosure is the words at 0:47.",
+   "fix": "Plot the six task types as points for each method, draw each fit only across the range those points cover, and show n = 6 on screen next to the slopes.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "The −2.91 and −0.54 lines start at zero and run to ten 'extra turns' as if each turn's cost were measured. They come from a fit across six task categories, and the stage shows no data points, so the picture reads as a dose-response. The narration says 'goes with' and line 4 says 'a trend', but the chart does not show that.",
+   "fix": "Plot the six task categories as points with the fitted line, relabel the x-axis as mean turns of successful episodes across categories, and say 'correlates with' in the narration at 0:31.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
    "severity": "minor",
-   "problem": "The 'real thing' is an empty dashed outline beside the solid proxy bar. The caveat 'exact only when success is rare' at 0:58 is about 11 px.",
-   "fix": "Put something in the outline or enlarge the caveat.",
-   "reviewer": "picture"
+   "problem": "The verifier shows a 1 for success and a 0 for failure together, so it reads as two results rather than one of two outcomes.",
+   "fix": "Light only the counter that matches the outcome, or show a legend (1 = success, 0 = failure) before the values.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The 'cool tomato' step label appears at 0:10, about 5 seconds after the phrase 'a cool tomato' is said at about 0:05. The title 'Cool the tomato' already shows the phrase by then.",
+   "fix": "Bring the step labels in with the verb each one follows ('take it', 'cool it') rather than as a block after the title.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'more turns, more blur' is drawn as two rows both marked 'win'. The denser row is the long one, but nothing on screen says how many turns each row has.",
+   "fix": "Label each row with its turn count, for example 12 and 50.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The on-stage total reads −0.84, but the equation beside it (0.95 × (−0.88) + 2.4 = +1.56) and the 1:26 readout both use −0.88, which is the value the sum gives.",
+   "fix": "Change the total label to −0.88 so the bar, the equation and the earlier readout agree.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'three wasted moves' is labelled under turns 5–7, and the bracket on ch3 0:54 repeats the word. The narration never mentions waste, and the method only yields the sign of the evidence, so the label implies a detection the paper does not make.",
+   "fix": "Label those turns 'belief went down three times' or narrate the label as the book's own illustration, and keep 'wasted' for the ch1 example.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'log-odds' is on screen at 0:59 and 1:01, about 18 seconds before the narration explains log-odds at 1:19.",
+   "fix": "Move the explanation before the first on-screen use, or label the axis 'log-odds (explained below)'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The turn-4 inset, the legend, the bracket labels and the per-bead values are stacked on one chart from 0:59 to 1:05, and the evidence measured more than 18 labels there.",
+   "fix": "Fade the bead values before the inset opens, or move the inset off the belief line.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "Two different totals for the same step appear without labels: the bar says 'total −0.84', while the formula above it uses −0.88 as the old total.",
+   "fix": "Label the bar 'after × 0.95' or write the formula's old total as −0.84 so the screen agrees with itself.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The belief is shown as a percent (29.3% → 82.7%) from ch2 on. The paper's own word, 'relative support, not a true chance', arrives only at ch4 0:53, after the viewer has learned belief as a probability.",
+   "fix": "Use 'relative support' on the gauge from ch2 on, and state the caveat beside the first percent figure.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'three wasted moves' bracket takes the belief from about 68% to 29%, the largest fall in the chapter, but the narration names only the bathroom stroll and says it 'barely moves' the belief.",
+   "fix": "Add a clause around 1:02 naming the three wasted moves and the drop they cause.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'take tomato' and 'bathroom' labels overlap while they fade in.",
+   "fix": "Stagger the two labels or offset them so they do not collide.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The push math is shown as two factor pairs (half the push fixed, half scaled 0.8 to 1.2 gives 0.9 to 1.1) before the viewer sees the result. The sentence that matters, the push moves by at most ten percent, comes after the arithmetic.",
+   "fix": "Lead with the result: the push stays within 90 to 110%. Then show the split as the reason.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "Around twelve coloured beads sit on the S-curve at once and overlap, so it is hard to see which bead is which turn.",
+   "fix": "Space the beads along the curve or label every fifth turn.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'push' means evidence at ch3 0:22 ('the same push hardly moves it'), update size at 1:02 ('a turn's push shifts by at most ten percent'), and the GRPO push in ch1.",
+   "fix": "Use 'nudge' or 'evidence' for the bead, and reserve 'update weight' for the 0.9–1.1 factor.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The ablation ranking and the weight sweep present single numbers with 2–4 point gaps as ordered results ('hurt least', 'scored lower'). Nothing on stage says how many runs each number comes from. The evidence I was given does not show seed counts, so this may be fine in the paper but is not shown here.",
+   "fix": "State the number of runs on stage, or add a note that gaps under about 3 points may be noise.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The 'attempt's push' bar and the weight dial sit unlabelled for about three seconds, and the needle is not read against any value before the chart replaces them.",
+   "fix": "Sweep the dial to 0.5 while the narrator says 'every weight below zero point five', or cut the dial.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The proxy bar from the previous beat stays on stage with nothing to compare, while the skill-bank card fades in. The stage is nearly empty for about four seconds.",
+   "fix": "Remove the proxy bar when the skill-bank card arrives, or link the bar to the hint it stands for.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The stage is almost empty while the line about the thin Search-QA edge begins. The 49.2, 49.0 and 49.0 bars arrive about three seconds after the line starts.",
+   "fix": "Reveal the Search-QA bars as the line starts, or shorten the lead-in so the numbers land with the words the edge is thin.",
+   "grader": 1
   },
   {
    "chapter": 4,
    "at": "1:09",
    "severity": "minor",
-   "problem": "The household row is labelled 'up to 50 turns' but draws about 12 balls, while chapter 1 drew all 50.",
-   "fix": "Draw the row to scale, or label the balls as a sample of the turns.",
-   "reviewer": "picture"
+   "problem": "The 'a proxy' bar stays on stage for about 2 seconds after the narration has moved to the skill bank, and the stage is nearly empty from 1:19 to 1:22.",
+   "fix": "Clear the proxy bar when the skill-note stack appears, and bring the Search-QA axis in sooner.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:22",
+   "at": "1:31",
    "severity": "minor",
-   "problem": "In the 'same score, different turns' picture the spread-evenly row turns red for 'the estimate', but red means 'belief up' in chapter 2.",
-   "fix": "Show the estimate in a neutral colour.",
-   "reviewer": "picture"
+   "problem": "The 89.1% headline sits above one example trajectory beside 'the method helps', so a viewer may read it as that attempt's score.",
+   "fix": "Show 89.1% as a separate all-tasks panel rather than on the one-attempt diagram.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:33",
+   "at": "1:20",
    "severity": "minor",
-   "problem": "In the final frame, the swelling bead sits on top of the cool-tomato bead with sparkle marks crowding it, and the lower half of the frame is empty.",
-   "fix": "Move the swelling bead clear of the row and balance the frame's lower half.",
-   "reviewer": "picture"
+   "problem": "The Search-QA axis starts at 47, which is disclosed, so the 0.2-point edge the narrator calls thin is drawn as a clear separation.",
+   "fix": "Start the axis at 0, or show the three values as numbers with the 0.2 label, and keep the 'fraction of a point' line.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:09",
+   "at": "1:08",
    "severity": "minor",
-   "problem": "'Its two closest rivals' ranks the rivals on Search-QA. Only RLSD and SDAR are quoted; GRPO+OPSD and Skill-SD are not, so the claim that these two are the closest is unsupported by the sources.",
-   "fix": "Quote the Search-QA averages for GRPO+OPSD and Skill-SD, or say 'the two rivals shown' and drop 'closest'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:17",
-   "severity": "minor",
-   "problem": "'Beat three of them in every head-to-head' does not match the source, which reports eight aggregate comparisons across two model sizes. The stage shows '8 of 8', so the narration and the picture disagree in wording.",
-   "fix": "Say 'in all eight comparisons, at both model sizes' and keep the 8-of-8 tally on screen.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:37",
-   "severity": "minor",
-   "problem": "The scatter dots and the shaded trend band on the slope chart are invented points, not data from the paper. The only label is 'the dots: a sketch, not data' in small italic, so a viewer may read the points as evidence.",
-   "fix": "Remove the dots and keep the two fitted lines with their labelled slopes, or enlarge the 'sketch' label so it is read before the lines.",
-   "reviewer": "sound"
+   "problem": "For about four seconds (68.5–73.0 s) the stage holds one bar labelled 'a proxy' while the hint note fades in, and the bar is not tied to the hint.",
+   "fix": "Bring the note and the bar in together, or drop the bar until the 'proxy' line at 0:52.",
+   "grader": 3
   }
  ],
- "bestMoment": "Chapter 2 at 1:02-1:08. The belief gauge lurches up when the cool-tomato bead is named, with the credit bracket beside it. It shows the idea of the whole book, that credit is how far the belief moved, in one picture, and it pays off the bathroom-versus-cool beat set up in chapter 1.",
- "confidence": "High on what the pages show: I read all 28 pages in order. Medium on the belief readings (about 73%, 39% and 94%), which I estimated by eye from the gauge positions. I could not hear the audio, so sound rests on the measurements. I checked the source quotes as they appear in the brief, not against the paper, and the Search-QA column reading rests on the quoted header and row positions.",
- "each": {
-  "accuracy": {
-   "accuracy": 6.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 7.5,
-   "curiosity": 8
-  },
-  "teacher": {
-   "accuracy": 7,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 7.5,
-   "curiosity": 8
-  },
-  "story": {
-   "accuracy": 7.5,
-   "depth": 8,
+ "bestMoment": "Chapter 2 at 1:13–1:19: the turn that cools the tomato jumps the belief from 29.3% to 82.7%, labelled 'big jump: +53.4 points', and the first-order check '0.21 × 2.44 ≈ +51 points' sits beside it. A viewer sees the mechanism move and the arithmetic agree with it, on the same bead that the narration called the pivotal turn.",
+ "confidence": "High on the frames and the arithmetic, since I re-derived the chapter 2 belief path from the quoted 0.95 decay and gap values. Medium on sound: I had the measurements and transcript, not the audio, so pace and slips come from the measurement. I could not confirm the on-stage text list is complete: chapter 1 frames at 1:52–1:53 show 'bathroom' and 'cool tomato' labels the list omits, and the list gives only tiles 1–5. I checked the quotes only against the excerpts supplied, not the papers themselves.",
+ "each": [
+  {
+   "accuracy": 8.5,
+   "depth": 8.5,
    "clarity": 7.5,
    "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 7.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
    "curiosity": 8.5
   },
-  "picture": {
+  {
    "accuracy": 7.5,
    "depth": 7.5,
-   "clarity": 7.5,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8,
+   "depth": 8.5,
+   "clarity": 8,
    "story": 8.5,
    "visual": 7.5,
    "sync": 8.5,
-   "sound": 7.5,
-   "curiosity": 8
-  },
-  "sound": {
-   "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
    "sound": 8,
-   "curiosity": 8
+   "curiosity": 8.5
   }
- },
- "checked": [
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Chapter 1 numbers 'take tomato' (turn 3), 'cool tomato' (turn 8) and 'on counter' (turn 11). No fridge turn is numbered, and ch4 1:31 says 'the turn that cooled the tomato'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch2 0:19 shows whole-word pieces 'cool / tomato / with / fridge', with the caption 'real pieces can be parts of words'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch3 0:57 states the cap in plain words, and the 90-110% band is on screen from 0:49. The rule still needs a winning-attempt qualifier (issue 2).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch4 1:31 says 'how far it moved the belief that the attempt would win', and the 1:33 on-stage line matches it. 'Odds' is gone.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "Ch4 0:28 now leads with 'Across the household task types', but 'loses 2.91 points per extra turn' stays, and the '-2.91 / turn' label is on screen from 0:35 before the 'trend' caveat at 0:46.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "The causal reason for the Search-QA result is cut. Ch4 1:09 reports only the 0.2-point lead.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "The stage now reads '7B, Search-QA average' (ch4 1:11), and the header is cited. The Avg reading is consistent with the cited header order.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ALFWorld is named in ch1 0:00, so 'again' in ch4 0:00 has a referent.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 8: the benchmark is named in the first chapter.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 10,
-   "now": "not fixed",
-   "why": "Ch4 0:47-1:00 states that the gap is exact only when success is rare, but the 81.2% and 89.1% headline is where success is common. Line 8 (1:21) addresses the estimate, not the rare-success assumption.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "The causal explanation was removed. Ch4 1:09 reports only the scores.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 12,
-   "now": "the note was wrong",
-   "why": "The cited header 'MuS | Bam | Avg | Score | Acc' puts Avg after Bam, and the AgentOPSD, RLSD and SDAR rows each have ten values after ALFWorld. So 49.2, 49.0 and 49.0 are the Search-QA averages, not a middle value of a group.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "The GRPO and AgentOPSD rows are both quoted under the Qwen2.5-7B-Instruct block (ch4 0:07), so the 81.2 vs 89.1 comparison is on one backbone.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Ch4 1:21 says the final score cannot say which turn mattered and that the evidence is better scores, not a turn-by-turn check. This is the substance of Proposition 6.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "The closing line uses 'belief' (ch4 1:31), and the relative-support caveat stands at 0:47.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Chapter 1 gives distinct labels, and 'fridge' no longer numbers a turn anywhere.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "'Cool tomato' labels turn 8 throughout, and line 5 names the turn it means.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "GRPO is expanded at ch1 0:33 and OPSD at ch2 0:38.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "ALFWorld is named in ch1 0:00. AgentOPSD is still spoken as one word at ch2 0:38 before its expansion.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "The ch2 0:44 marker sits at 50% and is labelled 'starts at: group won 4 of 8'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 22: the start belief is 50%, matching chapter 1's group.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 26,
-   "now": "not fixed",
-   "why": "Ch2 0:27 still says the sign means 'looks like something a winning attempt would do'. Section 2.2 supports the teacher's design intent, but the sign measures support for success, so the line should say that.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "'No extra attempts' appears at 1:29, on its words.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 30,
-   "now": "partly fixed",
-   "why": "The sweep is now a plot (ch3 1:37) with 0.5 marked. The narration still says 'smaller weights did worse', which the 0.1 and 0.25 points do not show.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 35,
-   "now": "partly fixed",
-   "why": "The rivals are now named on screen. The narration still says 'every head-to-head', where the paper reports aggregate comparisons.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 36,
-   "now": "partly fixed",
-   "why": "ALFWorld, GRPO and AgentOPSD are expanded. RLSD and SDAR appear on screen only and are never expanded or spoken.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "GRPO+OPSD, Skill-SD, RLSD and SDAR are named with '8 of 8' and '6 of 8' (ch4 0:17-0:27).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "The closing uses 'belief' at ch4 1:31, not odds.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Same as note 5: the scope is added, but the per-turn rate stays, and the caveat comes about 11 s after the number.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "'Search-QA: 4 turns at most' shows four balls against thirteen for the household task, and the causal claim is gone.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "No ch1 stage label says 'fridge' any more; ch1 0:56 and the ch4 1:31 line both use 'cool tomato' for ball 8. The 'put the tomato in the fridge' step was not added, but nothing now depends on it.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "ch2 0:19 strip is whole words (cool, tomato, with, fridge) with no tom|ato split; but the strip is not labelled as turn 8's text, and the caption about parts of words shows no split.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 0:57 says 'at most ten percent', and the bars sit in the 90-110% band with the lock labelled (ch3 0:49-1:07).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 1:31 says 'how far it moved the belief that the attempt would win'; the stage reads 'credit = how far the belief moved'. No odds wording is left.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "ch4 0:28 now leads with 'Across the household task types', but '2.91 points per extra turn' still reads as a rate, and the trend caveat sits at 0:41.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch4 1:09 drops the 'little history builds up' reason; the only reason left is 'the paper says it is built for long tasks'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "partly fixed",
-   "why": "The stage now reads '7B, Search-QA average' with cited headers. RLSD's and SDAR's 49.0 match the mean of their seven dataset cells; AgentOPSD's 49.2 gives 48.8 on that rule.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ALFWorld is named at ch1 0:00 (stage tag and narration), so ch4's 'again' points at something the viewer has seen.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 8.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "partly fixed",
-   "why": "The narration keeps 'exact only when success is rare' and line 8 says 'not a turn-by-turn check', but no sentence applies the rare-success limit to the 81.2 and 89.1 numbers.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "The 'little history builds up' causal line is gone; the 49.2 vs 49.0 gap is reported without a stated cause.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "Same as note 7: RLSD's and SDAR's 49.0 checks out on their seven cells; AgentOPSD's 49.2 does not on the same rule.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 13,
-   "now": "the note was wrong",
-   "why": "The quoted AgentOPSD (89.1) and GRPO (81.2) rows sit under the same Qwen2.5-7B-Instruct block header, and the stage now labels that block.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch4 1:21 reads 'The final score alone can't say which turn mattered... not a turn-by-turn check', with 'an estimate, not a check' on the stage. Proposition 6 is not quoted on screen, but the line no longer claims the question is answered.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch4 0:48 shows 'relative support, not a true chance' on screen; the closing line says 'belief', not odds.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Same as note 1: no ch1 turn is labelled 'fridge' any more.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "not fixed",
-   "why": "The stage caption under each ch1 frame still repeats the narration in the same small type.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "No ch1 turn is labelled 'fridge'; line 5 names 'the turn that cooled the tomato', and ball 8 is labelled 'cool tomato'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "'GRPO, group relative policy optimization' at ch1 0:33; 'AgentOPSD, for on-policy self-distillation' at ch2 0:38, with 'OPSD: on-policy self-distillation' on stage at 0:47.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "not fixed",
-   "why": "The stage caption at the bottom of each frame is still there at the same small size.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "ALFWorld is named in ch1 and GRPO is expanded; AgentOPSD still has no spoken respelling.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch2 0:43 'starts at: group won 4 of 8', with the belief marker at 50%.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "The ch2 0:54 legend 'belief up' / 'belief down' appears before the first move, and the highlighted bead shows + or -.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "The strip shows whole words; the leftover caption about word parts is raised under the issues.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 22: the belief starts at 50%, the group that won 4 of 8.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "the note was wrong",
-   "why": "Section 2.2 states the teacher branch should be 'more characteristic of successful behavior'; 'looks like something a winning attempt would do' is that idea in plain words.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch2 1:29 'no extra attempts' starts on its word; this round's measurement finds no late label in ch2.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "The 'log-odds scale' label appears at the 1:15 switch, but the ticks change at once with no cross-fade, and credit was defined earlier on the linear gauge.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "The ch3 1:31 row is labelled 'the belief's memory of earlier turns: not the biggest piece'; the narration no longer says 'headline idea'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "The ch3 1:37 sweep plot (83.6, 85.9, 84.4, 89.1, labelled axes) replaces the dials; the narration's reading of it is still off (see issues).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "The bars are labelled 'each turn's push', the lock 'sign locked', and the axis line is gone (ch3 0:49).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "The dashed line is gone; ch3 0:02 shows 'gap alone' drops instead.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch3 0:49 shows the 90% and 110% labels from the start, with 'sign locked' and 'each turn's push'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "Same as note 29: the row is labelled, and the narration no longer calls it 'the headline idea'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 35,
-   "now": "partly fixed",
-   "why": "The rivals and counts are on screen (GRPO+OPSD, Skill-SD and RLSD 8 of 8; SDAR the close rival at 6 of 8), but the narration still says 'head-to-head'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "partly fixed",
-   "why": "ALFWorld and GRPO are handled; ch4 still never expands RLSD, SDAR or AgentOPSD.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "The ch4 0:17 stage names GRPO+OPSD, Skill-SD, RLSD and SDAR.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Same as note 4: 'belief', not odds, at ch4 1:31 and on screen.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Same as note 5.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 1:09 shows 'Search-QA: 4 turns at most' as four balls beside a twelve-ball 'household: up to 50 turns' row.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch1 0:00 and the 12-turn chart label turn 3 'take tomato', turn 8 'cool tomato', turn 11 'on counter'; 'fridge' no longer labels a turn. ch4 1:31 refers to 'the turn that cooled the tomato'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch2 0:17-0:27 shows whole words with 'real pieces can be parts of words'. 'cool tomato with fridge' is an ALFWorld-style action string that matches ch1's turn 8, so the note's premise was partly wrong, but the fix is still right.",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch3 0:57 says the push shifts by at most ten percent; the 90-110% band is visible from 0:49; the 'gentle' payoff follows at 1:28.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 1:31 says 'how far it moved the belief'; the stage reads 'credit = how far the belief moved' (1:33-1:39).",
-   "reviewer": "story"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "ch4 0:28 now says 'across the household task types', but the 'trend, not a law' caveat comes at 0:41, after the bold '-2.91 / turn' label at 0:35.",
-   "reviewer": "story"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "The causal sentence is gone; ch4 1:09-1:21 says only that the paper built the method for long tasks.",
-   "reviewer": "story"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "The source quotes now include the 'MuS | Bam | Avg' header; in each row the 8th Search-QA value is 49.2, 49.0 or 49.0. The stage labels it '7B, Search-QA average' (ch4 1:11).",
-   "reviewer": "story"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ch1 0:00 opens 'Picture an AI agent in ALFWorld, a text-only house'; ALFWorld is on screen from 0:01.",
-   "reviewer": "story"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 8: ALFWorld is named in ch1, so 'again' in ch4 0:00 has a referent.",
-   "reviewer": "story"
-  },
-  {
-   "note": 10,
-   "now": "partly fixed",
-   "why": "ch4 0:58-1:00 still shows 'exact only when success is rare' beside the proxy bar. Nothing in 0:46-0:55 or the closing says the gap is only approximate at 81-89% success.",
-   "reviewer": "story"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Same as note 6: the 'little history builds up' reason is removed (ch4 1:09-1:21).",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Same as note 7: 49.0 is the Avg position in both rival rows, and 49.2 is in AgentOPSD's Avg position (ch4 1:11-1:21).",
-   "reviewer": "story"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "The quotes now show the GRPO and AgentOPSD rows in the same Qwen2.5-7B-Instruct block (ch4 0:07).",
-   "reviewer": "story"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch4 1:21 says 'the final score alone can't say which turn mattered... not a turn-by-turn check'; 'an estimate, not a check' is on screen at 1:30.",
-   "reviewer": "story"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "The closing uses 'the belief that the attempt would win' (ch4 1:31), not odds, matching the 'relative support' caveat at 0:53.",
-   "reviewer": "story"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "The credit row is labelled 'cool tomato' and 'bathroom'; no 'fridge' label collides with a turn number.",
-   "reviewer": "story"
-  },
-  {
-   "note": 17,
-   "now": "not fixed",
-   "why": "The small in-stage caption repeating the narration is still under every ch1 frame (0:00-1:44).",
-   "reviewer": "story"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "Same as note 16.",
-   "reviewer": "story"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch1 0:33 shows 'GRPO, group relative policy optimization' on screen; ch2 0:47 shows 'OPSD: on-policy self-distillation'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 20,
-   "now": "not fixed",
-   "why": "The same small caption is still in every frame. It is legible at this page size but small, and it still repeats the narration.",
-   "reviewer": "story"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "ALFWorld is named at ch1 0:00 and GRPO is expanded, but AgentOPSD is still not respelled or given a spoken pronunciation (ch2 0:45).",
-   "reviewer": "story"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "The gauge starts at 50% with 'starts at: group won 4 of 8' (ch2 0:39-0:54), matching the ch1 group.",
-   "reviewer": "story"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "A key reads 'belief up' and 'belief down' (ch2 0:55-1:13), and the arrows are coloured to match.",
-   "reviewer": "story"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "Same as note 2: whole words, with the caption that real pieces can be parts of words.",
-   "reviewer": "story"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 22.",
-   "reviewer": "story"
-  },
-  {
-   "note": 26,
-   "now": "the note was wrong",
-   "why": "Section 2.2 says the hinted gap should be 'more characteristic of successful behavior', which is the gloss the narrator gives. 'Raises support for winning' would be the tighter reading of the sign, but the gloss has a source.",
-   "reviewer": "story"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "The 'no extra attempts' label appears at 1:29 with the words.",
-   "reviewer": "story"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "The axis switch to '10% / 50% / 90%' comes with a 'log-odds scale' label at 1:15. There is no cross-fade, but the change is named.",
-   "reviewer": "story"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "The 'headline idea' line is gone. The 82.8 row is labelled 'the belief's memory of earlier turns: not the biggest piece' (ch3 1:25-1:28).",
-   "reviewer": "story"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "The weight sweep is a plot with four points and the authors' setting marked at 89.1 (ch3 1:37-1:40).",
-   "reviewer": "story"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "The lock is labelled 'sign locked', and the bar label sits clear of the axis (ch3 0:49-1:07).",
-   "reviewer": "story"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "The dashed line is removed; 'gap alone' bars with 'did worse' replace it (ch3 0:02-0:10).",
-   "reviewer": "story"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Bars are labelled 'bar heights: an example' and 'each turn's push', and the band shows from 0:49.",
-   "reviewer": "story"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "Same as note 29.",
-   "reviewer": "story"
-  },
-  {
-   "note": 35,
-   "now": "partly fixed",
-   "why": "The rivals are on screen with counts (ch4 0:17-0:28), but the narration still says 'in every head-to-head' rather than 'all eight aggregate comparisons'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 36,
-   "now": "partly fixed",
-   "why": "ALFWorld and GRPO are expanded, but RLSD, SDAR, Skill-SD and AgentOPSD are still not expanded or respelled in ch4.",
-   "reviewer": "story"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "The panel names GRPO+OPSD, Skill-SD, RLSD and SDAR, with 8 of 8 and 6 of 8 counts (ch4 0:17-0:28).",
-   "reviewer": "story"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Same as note 4.",
-   "reviewer": "story"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Same as note 5: the scope is in the sentence, but the caveat still follows the number.",
-   "reviewer": "story"
-  },
-  {
-   "note": 40,
-   "now": "partly fixed",
-   "why": "Search-QA shows four balls against about thirteen for household (ch4 1:09-1:21). That shows a count, not a history of little build-up.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "The house sequence uses take tomato (3), cool tomato (8) and on counter (11) at ch1 0:09-0:22, the same numbers as the 12-turn diagram at ch1 0:56. 'fridge' is gone from the stage, and ch4 1:31 says 'the turn that cooled the tomato'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "ch2 0:19 now shows whole-word chips (cool, tomato, with, fridge), but they are the hint's words, not an agent turn, while the narration says 'the exact text the agent wrote'. The agent's own move ('take the tomato') never appears.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "From ch3 0:50 the 90%-110% band is drawn and labelled, with 'sign locked' on the lock. Bars 1 and 8 reach 110% and the rest stay in the band. The cap is stated in plain words at 0:57.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "The on-stage line at ch4 1:33-1:39 reads 'credit = how far the belief moved', and the narration at 1:31 says 'the belief that the attempt would win'. 'Odds' is gone from both.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "ch4 0:31 puts 'a fit across 6 task types' on the chart beside '-2.91 / turn' (0:35), so the scope is visible at the number. But 'trend, not a law' comes at 0:46, after the number, and the narration still says 'loses ... per extra turn'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "The causal line is gone. ch4 1:09-1:21 shows 'Search-QA: 4 turns at most' as a four-ball row beside 'household: up to 50 turns', and the narration says only that the paper built the method for long tasks.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ALFWorld is on screen from the first frame of chapter 1 (title at 0:00-0:12), and chapter 1's line 0 names it, so 'again' in ch4 0:00 has a referent.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 8: ALFWorld is named in chapter 1 on screen and in the narration.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Same as note 6: the 'little history builds up' explanation is removed, and ch4 1:09-1:21 shows the four-turn and fifty-turn rows.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch4 1:30-1:31 shows 'an estimate, not a check' over the two-attempt picture, and the narration now says the method estimates the turn rather than answering the question.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "Same as note 4: 'credit = how far the belief moved' appears at ch4 1:33-1:39.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "The chapter 1 labels take tomato (3), cool tomato (8) and on counter (11) are used in every chapter, and no 'fridge' label is left.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 17,
-   "now": "not fixed",
-   "why": "The bottom caption that repeats the narration is still drawn at the same small size on every chapter 1 frame (ch1 0:00-1:44).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "Line 5 names 'the turn that cooled the tomato', and the stage puts 'cool tomato' on ball 8 at ch1 1:00-1:04.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch1 0:36-0:39 shows 'group relative policy optimization' beside GRPO, and ch2 0:47-0:53 shows 'OPSD: on-policy self-distillation' under AgentOPSD.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 20,
-   "now": "not fixed",
-   "why": "Same as note 17: the stage caption is still drawn at page-small size under every frame.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "ALFWorld is named on screen from ch1 0:00 and GRPO is expanded at ch1 0:36. AgentOPSD has no spoken respelling, which is a sound point and not one I can judge from the pages.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "ch2 0:44 starts the belief marker at 50%, labelled 'starts at: group won 4 of 8', the same group chapter 1 showed.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "ch2 0:55 adds a 'belief up' and 'belief down' key, and each bead carries a '+' or '-' sign through 1:13.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch2 0:19 uses whole-word chips with the caption 'real pieces can be parts of words', so the 'tom | ato' split is gone.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 22: the belief starts at 50% for the group that won 4 of 8.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "'no extra attempts' appears at ch2 1:29, on its words, and the measurement reports no label late.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "The axis changes to 10/50/90 at ch2 1:15, and the 'log-odds scale' label appears on that same frame. The label is not shown before the switch, and the change is not cross-faded.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch3 1:25-1:28 names the 82.8 row 'gap alone, no memory' and puts 'the belief's memory of earlier turns: not the biggest piece' beside it, so the row meant is on screen.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch3 1:37-1:40 shows the four weight points on a labelled axis (83.6, 85.9, 84.4, and 89.1 marked 'authors' setting').",
-   "reviewer": "picture"
-  },
-  {
-   "note": 31,
-   "now": "partly fixed",
-   "why": "The lock is labelled 'sign locked' (ch3 0:50-1:07). The segmented 'added up turn by turn' bar still sits on the 'evidence added up' axis line at ch3 0:45-0:48.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 32,
-   "now": "partly fixed",
-   "why": "The dashed line is gone. The gap-alone glyphs at ch3 0:02-0:10 are labelled 'gap alone' and 'did worse', but they do not show what 'did worse' is measured against.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "From ch3 0:50 the bars read 'each turn's push' and 'attempt's own push = 100%', the 90%-110% scale is drawn, and the lock reads 'sign locked'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "The row is labelled at ch3 1:25, the line no longer says 'headline idea', and the label lands on 'gap alone'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "ch4 0:17-0:27 names GRPO+OPSD, Skill-SD and RLSD, marks SDAR as 'the close rival' at '6 of 8', and shows the counts.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Same as note 5: the chart carries the scope, and the 'trend, not a law' caveat comes after the number.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 1:09-1:21 shows the four-turn Search-QA row beside the household row, and the causal claim it used to illustrate is removed.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "The 12-turn row now labels turn 8 'cool tomato' and turn 4 'bathroom' (ch1 1:02, 1:44), and the 'fridge' label has gone from the opener. Line 5 says 'the turn that cooled the tomato' (ch1 0:54).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 2,
-   "now": "partly fixed",
-   "why": "The tom/ato split is gone and the pieces are whole words, with 'real pieces can be parts of words' on screen (ch2 0:19). The example still mixes hint words ('fridge', 'with') with the agent's move ('cool tomato'), so it is not the agent's real turn text.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch3 0:57 states the cap plainly: 'shifts by at most ten percent: more if its credit beats its attempt's average, less if not'. The 90–110% band is shown from 0:49 (ch3 0:49–0:59).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "The closing line now says 'how far it moved the belief that the attempt would win' (ch4 1:31), and the on-screen label reads 'credit = how far the belief moved' (ch4 1:33).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "The scope now leads ('Across the household task types', ch4 0:28), but the bold '−2.91 / turn' label shows at 0:35 and the 'trend, not a law' caveat only at 0:41 (ch4 0:41).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "The causal reason is cut. Ch4 1:09 says only that the edge is thin and that the paper 'is built for long tasks', which the source supports.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "The quoted rows put 49.0 (RLSD, SDAR) and 49.2 (AgentOPSD) as the eighth of eight per-task values, before the WebShop pair. The header 'MuS | Bam | Avg' confirms that position as the Search-QA average. The stage labels it '7B, Search-QA average' (ch4 1:11).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "ALFWorld is named at ch1 0:00 ('ALFWorld, a text-only house'), so 'the test is ALFWorld again' at ch4 0:00 now points at something the viewer has seen.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 8: ALFWorld is named in ch1 0:00 and shown on the chapter-1 stage tag.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 10,
-   "now": "partly fixed",
-   "why": "Line 8 says the evidence is 'better scores, not a turn-by-turn check' (ch4 1:21). Nothing says the teacher gap is only approximate at the 81–89% success rates, and 'exact only when success is rare' still sits on screen at 0:58.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Same as note 6: the 'little history' claim is removed (ch4 1:09).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Same as note 7: 49.0 is confirmed as the eighth value of each row and as the Search-QA average by the header (ch4 1:11–1:21).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "Per the quoted rows, the GRPO and AgentOPSD rows both sit under the 'Qwen2.5-7B-Instruct (x18)' block header, and the stage names Qwen2.5-7B-Instruct (ch4 0:04). I could not open the table to confirm this myself.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "'Still, it gives the question an answer' is replaced by 'the method estimates it from the hint's gap, and its evidence is ... not a turn-by-turn check' (ch4 1:21). The on-screen line reads 'an estimate, not a check' (ch4 1:30).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "The closing line uses 'how far it moved the belief that the attempt would win' (ch4 1:31), matching 'relative support, not a true chance' at ch4 0:50.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "Ch1 now labels the same turns the same way throughout: 'take tomato' at 3, 'cool tomato' at 8, 'bathroom' at 4 (ch1 0:56–1:44).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 17,
-   "now": "not fixed",
-   "why": "The small caption that repeats the narration is still under every stage frame in chapter 1 (0:00–1:44).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "The opener no longer uses 'fridge' as a turn label. Turn 8 is 'cool tomato' throughout (ch1 0:49, ch1 1:00).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "GRPO is expanded at first use ('GRPO, group relative policy optimization', ch1 0:33). OPSD is expanded at AgentOPSD's first use ('for on-policy self-distillation', ch2 0:47) and on screen ('OPSD: on-policy self-distillation').",
-   "reviewer": "sound"
-  },
-  {
-   "note": 20,
-   "now": "not fixed",
-   "why": "Same caption as note 17: still a small line at the bottom of every frame that repeats the narration.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 21,
-   "now": "partly fixed",
-   "why": "GRPO is expanded and ALFWorld is named in ch1 0:00–0:33. AgentOPSD is expanded in ch2 0:47 but has no pronunciation cue.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "The marker now starts at 50%, labelled 'starts at: group won 4 of 8' (ch2 0:44), matching the chapter-1 group.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "A legend 'belief up' / 'belief down' appears at ch2 0:55, and each bead carries a + or − sign when it is highlighted.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "The example is in whole words, with 'real pieces can be parts of words' on screen (ch2 0:19).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "The belief starts at 50% for the same group of 4 of 8 (ch2 0:40–0:44).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "the note was wrong",
-   "why": "The paper says the skill-conditioned teacher's behaviour 'should be more characteristic of successful behavior than of unsuccessful behavior' (Section 2.2). So 'looks like something a winning attempt would do' is sourced, and the maker's reason holds (ch2 0:27).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "The 'no extra attempts' label starts at 1:29 (ch2 1:29), about when the phrase is spoken. I cannot time it more finely from frames 2.5 s apart.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "The axis now reads 'log-odds scale' from ch2 1:15, with evenly spaced 10 / 50 / 90 ticks, which is the right spacing for log-odds.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "The headline idea is no longer named. The ablation row reads 'the belief's memory of earlier turns: not the biggest piece' (ch3 1:25), which the 82.8 supports.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "The three dials are replaced by a scatter of the four weight settings (0.01 → 83.6, 0.1 → 85.9, 0.25 → 84.4, 0.5 → 89.1) with 'authors' setting 89.1' marked (ch3 1:37–1:40).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "The lock is captioned 'sign locked' (ch3 0:49), and 'each turn's push' sits clear of the axis.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "The dashed line is dropped. The comparison is made in words with three labelled stacks and 'gap alone did worse' (ch3 0:02–0:10).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "The bars are labelled 'each turn's push' with 'bar heights: an example', and the 90–110% band is visible from the start of the frame (ch3 0:49).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "The narration no longer says 'the headline idea'. The label 'not the biggest piece' sits by the 82.8 row (ch3 1:25), which matches the narration at 1:19–1:28.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 35,
-   "now": "partly fixed",
-   "why": "The rivals are named with 8-of-8 tallies on screen (ch4 0:17–0:27). The narration still says 'in every head-to-head' and never says 'eight aggregate comparisons'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "partly fixed",
-   "why": "ALFWorld, GRPO and OPSD are expanded by the narration. SDAR, RLSD and Skill-SD appear on screen only, and the narration never says them.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "The rivals are named on screen at ch4 0:17, with their tallies and 'the close rival' marked on SDAR (ch4 0:27).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Same as note 4: the narration says 'how far it moved the belief' (ch4 1:31), not 'odds'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Same as note 5: the scope leads, but the per-turn rate still comes before the 'trend, not a law' caveat (ch4 0:28–0:41).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 40,
-   "now": "partly fixed",
-   "why": "The 'little history' claim is cut, and the stage now shows four turns for Search-QA against 'up to 50' for household (ch4 1:09). The household row still shows about 13 balls under the 'up to 50 turns' label.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every number traces to its quote and the figures hold: 89.1 against 81.2, the ablations 82.8, 80.5, 78.9 and 85.9, the sweep 83.6, 85.9, 84.4 and 89.1, and the chapter 2 arithmetic (gaps sum to +2.4, belief 67.8% to 82.7%, +53.4 points). The ±10% push factors match λ=0.5 and b=0.2. Held back by one on-stage total that reads −0.84 at 1:30 where the equation beside it, and the sum, need −0.88 (ch 2, 1:30), and by the loose GRPO wording 'compared with the group's average' (ch 1, 0:35).",
+   "depth": "The mechanism runs end to end: per-token log-prob gap, summed into turn evidence, a log-odds recursion with γ=0.95, belief change as credit, a bounded multiplier, then ablations and a sweep. It states its own limits: the proxy is exact only when success is rare (ch 4, 0:53 to 1:07), the slope is a trend over six task types, and the Search-QA lead is 0.2 points. Held back slightly by the loss side of the credit rule, which is stated on screen but never reasoned (ch 3, 1:11), and by a single one-line example of how a hint is built.",
+   "clarity": "Most beats carry one idea and terms are defined as they arrive (self-teacher, log-odds, GRPO, belief as a running guess). Held back by a vocabulary that shifts between evidence, belief, credit, push and bead, and by the ch 3 multiplier (0:54 to 1:14), where a 50/50 split and two pairs of factors (0.8 to 1.2, 0.9 to 1.1) come before the 90 to 110% result. The loss half of the rule appears only as small on-screen text at 1:11 to 1:14 and is never spoken.",
+   "story": "Strong arc. Ch 1 poses 'which turns earned it?' (1:44 to 1:53), ch 2 answers it with the belief, ch 3 tests the parts, and ch 4 says what it buys and what it does not. The cool-tomato and bathroom examples recur in all four chapters, and the last line returns to the tomato (ch 4, 1:42). The closer restates the idea rather than sharpening it, so it lands without surprising.",
+   "visual": "The picture carries each idea: equal lamps for the GRPO push (ch 1, 0:58 to 1:09), the belief track and its jump (ch 2, 1:13 to 1:19), the S-curve for same gap, different credit (ch 3, 0:16 to 0:41), and the slope chart (ch 4, 0:33 to 0:52). Frames are clean and the captions read at 22 px. Held back by a lone proxy bar left on stage with nothing to compare (ch 4, 1:08 to 1:11) and by a crowded bead track on the S-curve (ch 3, 0:43 to 0:52).",
+   "sync": "Labels and highlights land on the words they name: GRPO at 0:38, not piece by piece at 0:52, pivotal turn at 1:16, same outcome, same score at 1:22. The belief line leaps as the narrator says cools the tomato. Lags are small: the 78.9 bar appears about a second after it is spoken (ch 3, 1:22 to 1:23), and the Search-QA chart about three seconds after its line starts, leaving the stage nearly empty meanwhile (ch 4, 1:19 to 1:22).",
+   "sound": "Clean recording: about −17 LUFS, no slips, and names respelled for the voice (ALFWorld, GRPO, AgentOPSD). Chapter pace is 134 to 147 words a minute, inside the band. Held back by uneven line pace: chapter 4's lines range from 77 to 184 words a minute, a slow outlier and a fast one. The 77 line could not be matched to a time, so it is not in the issues list. Each chapter's longest pause is fine, the longest being 2.74 s in chapter 3.",
+   "curiosity": "Ends on an honest limit: a final score cannot show which turn mattered, and the hint's gap is an estimate. It leaves a model you can carry out of the room, that credit is how far the belief moved. 'Same score, different turns' and 'a gap is not credit' are sharp. The film never shows the code, so the pull to open the repo comes from the source list rather than the picture."
+  },
+  {
+   "accuracy": "Every on-stage number I checked matches the cited tables: 89.1, 82.8, 78.9, 80.5, 85.9, 81.2, 49.2 vs 49.0, and the −2.91 and −0.54 slopes. The ch2 worked example is internally consistent (0.95 × (−0.88) + 2.4 = +1.56 → 82.7%; 0.79 × 0.95 = 0.75). It is held back by ch4 0:31–0:52, where the slopes are drawn as clean lines even though they are fitted to six task types, and by ch3 1:40–1:48, where 2–4 point ablation and sweep gaps are ranked without any note on how many runs they come from.",
+   "depth": "The mechanism is real and checkable: turn evidence as a sum of log-probability gaps, the log-odds recursion with γ = 0.95, the increment formula (the −0.9 and +53.4 steps reproduce from it), the bounded 0.9–1.1 multiplier, and a four-way ablation. It is held back because why a log-probability gap counts as evidence is never argued on stage and is only hedged at ch4 0:52, and no turn is shown where the method gets the credit wrong.",
+   "clarity": "The sentences are short and speakable, and the tomato example carries through all four chapters. It is held back by 'push' meaning three things (evidence at ch3 0:22, update size at ch3 1:02, the GRPO push in ch1), by 'log-odds' appearing on screen at ch2 0:59 but not explained until 1:19, and by a dense 168 wpm delivery in ch3 1:02–1:34.",
+   "story": "The arc is clear: uniform credit (ch1), one score per turn (ch2), why a raw gap is not credit and why the design choices matter (ch3), and what the method buys and does not buy (ch4). The ch1 question, 'how can an agent tell which of its turns earned it?', is answered at ch4 1:42 with the same tomato turn, and the closing line lands. It loses a little because ch3 covers four design choices in one chapter.",
+   "visual": "Most frames carry the idea without the caption: the GRPO bars and the 'same push' lamp in ch1, the bead on the S-curve in ch3, the critic and no-critic frames at ch2 1:36–1:42, and the bead-size chart at ch2 1:47. It is held back by the ch4 slope chart, which has no data points, by a crowded belief chart at ch2 0:59–1:05 (legend, inset, bracket and per-bead numbers together), and by a leftover 'a proxy' bar at ch4 1:09.",
+   "sync": "Motion lands on the words almost everywhere, usually within about a second: the ch2 gap numbers at 0:28, the evidence total at 0:35, the −0.9 and +53.4 steps at 1:09 and 1:13, the ch3 'flat top' label at 0:23, and the ch4 bars at 0:09 and 0:13. The only real dead air is ch4 1:19–1:22, and the ch2 'no critic' frame arrives about two seconds after the narration names it.",
+   "sound": "The measured recording is clean: 134–147 wpm per chapter, about −17 LUFS, no slips, and names spelled for the ear. It is held back by pace: the typical line runs at 168 wpm, the top of the band, and 6, 8, 6 and 3 lines in ch1–ch4 were slowed after the fact to reach that figure, so the listener hears stretched speech. ch4 also has a line timed at 77 wpm, and the evidence does not say which line it is.",
+   "curiosity": "Each chapter ends on a question or a caveat that pulls you on: which turns earned it, whether belief is a true chance (ch4's 'relative support'), and 'a trend, not a law'. The sources link to the paper and to exact lines of opsd_utils.py, so a viewer will want to look at the code. It is held back because the book names 3B results without showing them and says nothing about where the method fails."
+  },
+  {
+   "accuracy": "Almost every claim is tied to a quote, and the numbers match the quoted table: the Table 2 ablations (89.1, 78.9, 80.5, 82.8, 85.9), the weight sweep (83.6, 85.9, 84.4 against 89.1), GRPO at 81.2, and the 49.2 against 49.0 Search-QA edge. I re-derived the chapter 2 belief path from the 0.95 decay and the gap values, and it gives 67.8%, 29.3%, 82.7%, −0.9 and +53.4, all as shown. Held back by chapter 4 at 0:31–0:52, where the −2.91 and −0.54 lines start at zero and run out to ten 'extra turns' as if they were measured per-turn costs; they come from a fit across six task categories, and the narration only half-hedges that. Also chapter 4 at 1:31, where the 89.1% headline sits above one example trajectory.",
+   "depth": "Real mechanisms are explained: the belief recursion in log-odds with the 0.95 fade (chapter 2, 1:19–1:34), the first-order step B(1−B)·Δℓ (2, 1:14), the bounded 0.9–1.1 push (3, 0:52–1:13), the ablation ranking with its own caveat (3, 1:26), and the admission that the gap is only exact when success is rare (4, 0:52). It stops short of 9 because it never says what happens at the edges, such as a group that won 0 or 8 of 8, where the starting belief would sit at 0% or 100%.",
+   "clarity": "Terms are defined before use: GRPO, verifier, self-teacher, OPSD, log-odds, and belief as 'a running guess, not a measured chance'. It loses ground where the picture carries several readings at once: chapter 2 at 1:07–1:19 stacks a percent gauge, a log-odds axis and a bar stack, and chapter 3 at 0:54–1:14 needs orange, blue, 110% and 90% read together. 'First-order' appears on the stage at 1:14 with no explanation.",
+   "story": "A clear arc: chapter 1 poses the question of how to credit turns when only the end scores, chapter 2 answers it, chapter 3 defends the design choices, and chapter 4 measures the result and returns to the cooled tomato. The closing line 'like the turn that cooled the tomato' pays off the planted example, and chapter 1 ends on the bathroom-versus-cool-tomato question. It holds back from 9 because chapter 3 spends about 40 seconds on the S-curve before its next idea, and chapter 4 reaches its payoff only after several caveat lines.",
+   "visual": "The core images work: the bead on the S-curve, the lamp that shows 'same push, every turn', the 50-dot run, and the 'credit = how far the belief moved' sequence. It loses points where the picture goes flat or crowded: chapter 4 at 1:08–1:13 has a lone unexplained bar, chapter 4's slope lines have no data on screen, chapter 3 at 1:35 holds an unlabelled dial, chapter 2 at 0:59–1:19 is busy with three scales, and chapter 1 at 1:25 has two rows marked 'win' with no sign of which is the longer run.",
+   "sync": "Labels arrive within about half a second of the words they name (chapter 2 median 0.3 s, chapter 4 median 0 s), and the stage agrees with the narration on every page I checked. The chapter 2 'pivotal turn' and chapter 4 'credit +53.4 points' arrive with their words. The one label measured late, 'cool tomato' at 0:10 in chapter 1, names the cooling move the narrator is saying at that moment, so it is not really late.",
+   "sound": "Pace is 147, 145, 142 and 134 words a minute by chapter, all within band, with no slips across the book, steady loudness at −17.3 to −17.5 LUFS, and no pause longer than 2.8 s. It loses ground on evenness: chapter 4 runs from 77 to 184 words a minute line by line, and chapter 1 reaches 178 against a band top of 170. The respelled 'G R P O plus O P S D' is hard on the ear.",
+   "curiosity": "The chapter 4 closing point (the headline shows the method helps, not that each credit is right) is a sharp open question, and the source list points at the exact belief-recursion lines in the code. Nothing on screen shows the code, so the pull to look comes only from the sources list."
   }
  ],
  "rounds": [
@@ -1729,6 +337,70 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.84,
+   "scores": {
+    "accuracy": 7.42,
+    "depth": 7.92,
+    "clarity": 7.5,
+    "story": 8.38,
+    "visual": 7.63,
+    "sync": 8.04,
+    "sound": 7.5,
+    "curiosity": 8.29
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.67,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.67,
+    "sync": 8.17,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 7.9,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.67,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 6,
+   "mean": 8.19,
+   "scores": {
+    "accuracy": 8,
+    "depth": 8.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

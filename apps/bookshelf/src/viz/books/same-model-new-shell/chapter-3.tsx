@@ -1,6 +1,7 @@
 // Same Model, New Shell, chapter 3: runs drawn as strings of turn-beads. The evolved agent writes down what done looks
 // like, reloads, and checks before it stops; on Terminal-Bench every added skill is a check; it spends extra turns only
-// where the first try fell short; 36 tasks got better and 9 got worse; and a door to tasks it never saw.
+// where the first try fell short (on the 69 tasks both already solved its turns barely move); 36 tasks got better and 9
+// got worse; and a door to tasks it never saw.
 import type { ReactElement } from 'react';
 import { Timeline, ease, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
@@ -12,6 +13,7 @@ import {
   DIM,
   Defs,
   Example,
+  FAINT,
   FONT,
   GOLD,
   GOOD,
@@ -116,20 +118,6 @@ function Checklist({ x, y, o, ticks, draw }: { x: number; y: number; o: number; 
   );
 }
 
-function Dial({ x, y, u, o }: { x: number; y: number; u: number; o: number }) {
-  if (o <= 0.01) return null;
-  const a = Math.PI * (1 - lerp(0.15, 0.92, u));
-  const R = 44;
-  return (
-    <g transform={`translate(${x} ${y})`} opacity={o}>
-      <path d={`M ${-R} 0 A ${R} ${R} 0 0 1 ${R} 0`} fill="none" stroke="#3a342e" strokeWidth={10} strokeLinecap="round" />
-      <path d={`M ${-R} 0 A ${R} ${R} 0 0 1 ${R * Math.cos(a)} ${-R * Math.sin(a)}`} fill="none" stroke={GOLD} strokeWidth={10} strokeLinecap="round" />
-      <line x1={0} y1={0} x2={(R - 10) * Math.cos(a)} y2={-(R - 10) * Math.sin(a)} stroke={INK} strokeWidth={4} strokeLinecap="round" />
-      <circle r={6} fill={INK} />
-    </g>
-  );
-}
-
 // ── the three piles: 88 tasks measured both ways ──
 const IMPROVED = 36;
 const WORSE = 9;
@@ -157,11 +145,17 @@ const pileXY = (g: number, k: number): [number, number] => [PILE_X[g] + ((k % 6)
 const gridXY88 = (i: number): [number, number] => [640 + ((i % 11) - 5) * 38, 160 + Math.floor(i / 11) * 38];
 // the Terminal-Bench skills the evolved harness added
 const SKILLS = 7;
-// line 7: bars from a zero baseline, percent of the cluster's tasks solved
-const BAR_X0 = 470;
-const BAR_K = 5.2;
-const RUN_X = 470;
-const RUN_Y = 452;
+// line 3: one shared effort track, a bar under each strip; longer = thinks longer
+const TRK_X0 = 320;
+const TRK_W = 560;
+const EVO_EFFORT = 0.75; // high: three quarters along
+// line 7: one shared 0–100 percent axis, before (grey) and after (green), from a zero baseline
+const AX0 = 140;
+const AXK = 8.4; // px per percentage point: 100% at x = 980
+const CHIPS = ['long dependency installs', 'environment setup', 'output verification'];
+const CHIP_W = [330, 250, 270];
+const CHIP_GAP = 22;
+const CHIP_Y = 506;
 // line 8: the tasks the search used, and the ones held back
 const USED = { x: 124, y: 196 };
 const HELD = { x: 812, y: 230 };
@@ -173,12 +167,35 @@ const FROST: [number, number, number][] = Array.from({ length: 34 }, (_, i) => {
   return [(a - Math.floor(a)) * 330, (b - Math.floor(b)) * 272, 1.2 + (i % 4) * 0.7];
 });
 
-// the stack of 69 pairs: rows under the long pair
-const STACK_N = 69;
-const STACK_Y0 = 250;
-const STACK_PITCH = 3.3;
-const TURN = 40; // px per turn in the turn-count view
+// the turn-count view: one bead per turn
+const TURN = 40; // px per turn
 const TX0 = 200;
+const C_ORIG_Y = 250;
+const C_EVO_Y = 380;
+// line 5: on the 69 tasks both already solved, the average run: 12 turns before, 13 after
+const SAME_ORIG = 12;
+const SAME_EVO = 13;
+// line 5: a dim thumbnail of the six-task case, top right
+const TH = { x: 884, tiles: 182, orig: 222, evo: 240, sp: 12, r: 4.2 };
+// the arrow from the evolved strip's end up to the thumbnail's frame
+const ARROW: [number, number][] = [
+  [772, 350],
+  [880, 336],
+  [930, 270],
+];
+const ARROW_HEAD = (() => {
+  const [[, ], [cx, cy], [ex, ey]] = ARROW;
+  const len = Math.hypot(ex - cx, ey - cy);
+  const [dx, dy] = [(ex - cx) / len, (ey - cy) / len];
+  const k = 13;
+  const side = (a: number) => {
+    const c = Math.cos(a);
+    const sn = Math.sin(a);
+    return [ex - k * (dx * c - dy * sn), ey - k * (dx * sn + dy * c)];
+  };
+  const [l, r] = [side(0.5), side(-0.5)];
+  return `M ${l[0].toFixed(1)} ${l[1].toFixed(1)} L ${ex} ${ey} L ${r[0].toFixed(1)} ${r[1].toFixed(1)}`;
+})();
 
 function buildScene() {
   const tl = new Timeline();
@@ -221,30 +238,43 @@ function buildScene() {
   tl.tween(tick1, 1, { at: voice.on(1, 'page'), dur: 0.35, ease: ease.pop });
   tl.tween(tick2, 1, { at: voice.on(1, 'saved'), dur: 0.35, ease: ease.pop });
 
-  // line 2 — Terminal-Bench: the same pair on a command-line task; the evolved strip carries seven extra checks
+  // line 2 — Terminal-Bench: the same pair on a command-line task; the evolved strip carries seven extra checks, which
+  // come in one by one from "seven skills"
   const tb = tl.channel('tb', 0);
   const extra = tl.channel('extra', 0);
   const pulse = tl.channel('pulse', 0);
   const tbDone = tl.channel('tbDone', 0);
   const l2 = voice.at(2);
   tl.tween(tb, 1, { at: l2 - 0.5, dur: 1.2, ease: ease.move });
-  tl.tween(extra, 1, { at: voice.on(2, 'seven'), dur: 1.4, ease: ease.linear });
+  tl.tween(extra, SKILLS, { at: voice.on(2, 'seven') - 0.05, dur: SKILLS * 0.24, ease: ease.linear });
   tl.tween(pulse, 1, { at: voice.on(2, 'check'), dur: 1.0, ease: ease.linear });
   tl.tween(tbDone, 1, { at: voice.on(2, 'done') - 0.1, dur: 0.45, ease: ease.enter });
 
-  // line 3 — the original makes way for a plain harness; its effort dial turns past the evolved one's; 78.0 and 83.2
+  // line 3 — the original makes way for a plain harness; its effort bar grows past the evolved one's; 78.0 and 83.2
+  // the track arrives with the evolved bar in it (high, three quarters along); on "turned higher" the plain bar
+  // grows past it to the end of the track (xhigh), while the plain strip stays short
   const plain = tl.channel('plain', 0);
   const dial = tl.channel('dial', 0);
   const effort = tl.channel('effort', 0);
   const score1 = tl.channel('score1', 0);
   const score2 = tl.channel('score2', 0);
   const gap = tl.channel('gap', 0);
+  const evoBar = tl.channel('evoBar', 0);
+  const skillsOut = tl.channel('skillsOut', 0);
   tl.tween(plain, 1, { at: voice.on(3, 'plain'), dur: 0.8, ease: ease.move });
-  tl.tween(dial, 1, { at: voice.on(3, 'effort'), dur: 0.6, ease: ease.enter });
-  tl.tween(effort, 1, { at: voice.on(3, 'turned'), dur: 1.2, ease: ease.move });
-  tl.tween(score1, 1, { at: voice.on(3, 'scored'), dur: 0.6, ease: ease.enter });
-  tl.tween(score2, 1, { at: voice.on(3, 'scored') + 0.15, dur: 0.6, ease: ease.enter });
-  tl.tween(gap, 1, { at: voice.on(3, 'five'), dur: 0.6, ease: ease.enter });
+  tl.tween(skillsOut, 1, { at: voice.on(3, 'effort') - 0.3, dur: 0.3, ease: ease.linear });
+  tl.tween(dial, 1, { at: voice.on(3, 'effort'), dur: 0.5, ease: ease.enter });
+  tl.tween(evoBar, 1, { at: voice.on(3, 'effort'), dur: 0.8, ease: ease.move });
+  tl.tween(effort, 1, { at: voice.on(3, 'turned higher'), dur: 1.2, ease: ease.move });
+  tl.tween(score1, 1, { at: voice.on(3, 'five points lower'), dur: 0.5, ease: ease.enter });
+  tl.tween(score2, 1, { at: voice.on(3, 'five points lower') + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(gap, 1, { at: voice.on(3, 'lower'), dur: 0.6, ease: ease.enter });
+  // "a sketch, not a run" belongs to the bead rows: it moves down onto them as the bars arrive, and the measured
+  // scores get their own heading
+  const sketchMove = tl.channel('sketchMove', 0);
+  const measuredL = tl.channel('measuredL', 0);
+  tl.tween(sketchMove, 1, { at: voice.on(3, 'effort'), dur: 0.8, ease: ease.move });
+  tl.tween(measuredL, 1, { at: voice.on(3, 'five points lower'), dur: 0.5, ease: ease.enter });
 
   // line 4 — six tasks turn gold above one strip pair; the evolved strip doubles
   const turns = tl.channel('turns', 0);
@@ -261,17 +291,25 @@ function buildScene() {
   tl.tween(doubled, 1, { at: voice.on(4, 'twice'), dur: 1.4, ease: ease.linear });
   tl.tween(twiceL, 1, { at: voice.on(4, 'twice'), dur: 0.5, ease: ease.enter });
 
-  // line 5 — the pair slides up over a stack of many equal thin pairs; the extra beads glow where it fell short
-  const stack = tl.channel('stack', 0);
-  const rows = tl.channel('rows', 0);
-  const solvedL = tl.channel('solvedL', 0);
-  const short = tl.channel('short', 0);
-  tl.tween(six, 0, { at: voice.at(5) - 0.3, dur: 0.5, ease: ease.linear });
-  tl.tween(twiceL, 0, { at: voice.at(5) - 0.3, dur: 0.5, ease: ease.linear });
-  tl.tween(stack, 1, { at: voice.at(5) - 0.2, dur: 1.1, ease: ease.move });
-  tl.tween(rows, 1, { at: voice.at(5) + 0.3, dur: 1.6, ease: ease.linear });
-  tl.tween(solvedL, 1, { at: voice.on(5, 'both'), dur: 0.5, ease: ease.enter });
-  tl.tween(short, 1, { at: voice.on(5, 'fell'), dur: 0.5, ease: ease.enter });
+  // line 5 — the six-task strips leave completely before "tasks"; one new pair for the 69 tasks both already solved,
+  // 12 beads against 13, the same length to the eye on "barely moved"; on "fell short" an arrow points to a dim
+  // thumbnail of the six-task case
+  const sixOut = tl.channel('sixOut', 0);
+  const sameL = tl.channel('sameL', 0);
+  const sameBuild = tl.channel('sameBuild', 0);
+  const sameCounts = tl.channel('sameCounts', 0);
+  const sameGlow = tl.channel('sameGlow', 0);
+  const thumb = tl.channel('thumb', 0);
+  const thumbArrow = tl.channel('thumbArrow', 0);
+  tl.tween(six, 0, { at: voice.at(5) - 0.45, dur: 0.5, ease: ease.linear });
+  tl.tween(twiceL, 0, { at: voice.at(5) - 0.45, dur: 0.5, ease: ease.linear });
+  tl.tween(sixOut, 1, { at: voice.at(5) - 0.45, dur: 0.5, ease: ease.linear });
+  tl.tween(sameL, 1, { at: voice.on(5, 'tasks'), dur: 0.5, ease: ease.enter });
+  tl.tween(sameBuild, 1, { at: voice.on(5, 'tasks') + 0.1, dur: voice.on(5, 'count') - voice.on(5, 'tasks') - 0.1, ease: ease.linear });
+  tl.tween(sameCounts, 1, { at: voice.on(5, 'count'), dur: 0.5, ease: ease.enter });
+  tl.tween(sameGlow, 1, { at: voice.on(5, 'barely'), dur: 0.6, ease: ease.enter });
+  tl.tween(thumb, 1, { at: voice.on(5, 'extra'), dur: 0.6, ease: ease.enter });
+  tl.tween(thumbArrow, 1, { at: voice.on(5, 'fell'), dur: 0.5, ease: ease.draw });
 
   // line 6 — everything collapses into 88 tasks, which sort into three piles
   const collapse = tl.channel('collapse', 0);
@@ -282,26 +320,32 @@ function buildScene() {
   tl.tween(better, 1, { at: voice.on(6, '36'), dur: 1.0, ease: ease.move });
   tl.tween(worse, 1, { at: voice.on(6, '9'), dur: 0.9, ease: ease.move });
   tl.tween(level, 1, { at: voice.on(6, 'rest') - 0.1, dur: 0.8, ease: ease.move });
+  // what the paper does say about the nine, once "9 got worse" has been said
+  const notes = tl.channel('notes', 0);
+  tl.tween(notes, 1, { at: voice.after(6, 'got worse') + 0.1, dur: 0.6, ease: ease.enter });
 
-  // line 7 — the clusters, drawn to scale: two grow a lot, one barely; then a run's installs and checks
+  // line 7 — two before-and-after pairs on one 0–100% axis; a dimmed third; the paper's list of what is hard
   const setup = tl.channel('setup', 0);
   const mlGrow = tl.channel('mlGrow', 0);
   const dbGrow = tl.channel('dbGrow', 0);
-  const saGrow = tl.channel('saGrow', 0);
   const mlL = tl.channel('mlL', 0);
   const dbL = tl.channel('dbL', 0);
-  const runStrip = tl.channel('runStrip', 0);
-  const inst = tl.channel('inst', 0);
-  const chks = tl.channel('chks', 0);
   tl.tween(setup, 1, { at: voice.at(7) - 0.3, dur: 1.2, ease: ease.move });
-  tl.tween(mlGrow, 1, { at: voice.on(7, 'machine'), dur: 1.3, ease: ease.move });
+  tl.tween(mlGrow, 1, { at: voice.on(7, 'machine'), dur: 1.8, ease: ease.linear });
   tl.tween(mlL, 1, { at: voice.on(7, '15'), dur: 0.5, ease: ease.enter });
-  tl.tween(dbGrow, 1, { at: voice.on(7, 'database'), dur: 1.3, ease: ease.move });
+  tl.tween(dbGrow, 1, { at: voice.on(7, 'database'), dur: 1.6, ease: ease.linear });
   tl.tween(dbL, 1, { at: voice.on(7, '14'), dur: 0.5, ease: ease.enter });
-  tl.tween(saGrow, 1, { at: voice.after(7, '14') + 0.2, dur: 0.9, ease: ease.move });
-  tl.tween(runStrip, 1, { at: voice.on(7, 'Their'), dur: 0.8, ease: ease.linear });
-  tl.tween(inst, 1, { at: voice.on(7, 'installs'), dur: 0.5, ease: ease.enter });
-  tl.tween(chks, 1, { at: voice.on(7, 'checking'), dur: 0.5, ease: ease.enter });
+  // three chips in the paper's own words: they come in unlit on "procedure", then light on "installs", "setup",
+  // "checking output"
+  const chipsP = tl.channel('chipsP', 0);
+  tl.tween(chipsP, 1, { at: voice.on(7, 'procedure'), dur: 0.6, ease: ease.enter });
+  const CHIP_ON = [voice.on(7, 'installs'), voice.on(7, 'setup'), voice.on(7, 'checking')];
+  const chipLit = CHIP_ON.map((t, i) => {
+    const c = tl.channel(`chipLit${i}`, 0);
+    tl.tween(c, 1, { at: t - 0.05, dur: 0.35, ease: ease.enter });
+    return c;
+  });
+
 
   // line 8 — the tasks the search used, lit; a second block held back behind frosted glass, and it stays shut
   const door = tl.channel('door', 0);
@@ -320,9 +364,10 @@ function buildScene() {
   return {
     tl, life, oldS, newS, rules, chk, rel, sweep, stuck, newDone,
     focus1, listBead, listDraw, contractL, listMove, tick1, tick2,
-    tb, extra, pulse, tbDone, plain, dial, effort, score1, score2, gap,
-    turns, build, doubled, six, sixLit, twiceL, stack, rows, solvedL, short,
-    collapse, better, worse, level, setup, mlGrow, dbGrow, saGrow, mlL, dbL, runStrip, inst, chks,
+    tb, extra, pulse, tbDone, plain, dial, effort, score1, score2, gap, evoBar, skillsOut, notes, chipsP, chipLit,
+    sketchMove, measuredL,
+    turns, build, doubled, six, sixLit, twiceL, sixOut, sameL, sameBuild, sameCounts, sameGlow, thumb, thumbArrow,
+    collapse, better, worse, level, setup, mlGrow, dbGrow, mlL, dbL,
     door, usedL, wave, held, heldL, shut,
   };
 }
@@ -374,6 +419,7 @@ export function Render({ s }: { s: SceneState }) {
   const plainU = smooth(s.get(scene.plain));
   const effort = smooth(s.get(scene.effort));
   const dialO = s.get(scene.dial);
+  const evoBar = smooth(s.get(scene.evoBar));
   const TSP = 50;
   const TBX = 320;
   const TR = 24;
@@ -381,29 +427,36 @@ export function Render({ s }: { s: SceneState }) {
   const plainBeads: BeadSpec[] = [0, 1, 2].map(() => ({ icon: 'think', p: 1, glow: effort * 0.7 }));
   const evoBeads: BeadSpec[] = [
     ...[0, 1, 2].map(() => ({ icon: 'act' as BeadIcon, p: 1 })),
-    ...Array.from({ length: SKILLS }, (_, k) => ({ icon: 'check' as BeadIcon, p: clamp(extra * (SKILLS + 1) - k), tint: GOOD, glow: bump(clamp(pulse * (SKILLS + 2) - k)) })),
+    ...Array.from({ length: SKILLS }, (_, k) => ({ icon: 'check' as BeadIcon, p: clamp((extra - k) / 0.9), tint: GOOD, glow: bump(clamp(pulse * (SKILLS + 2) - k)) })),
   ];
-  const DIAL_X = 948;
 
   // ── phase C: turns (lines 4–5) ──
   const phaseC = span(turns, 0.4, 1) * (1 - span(collapse, 0.3, 0.7));
   const doubled = s.get(scene.doubled);
-  const stackU = smooth(s.get(scene.stack));
-  const rowsU = s.get(scene.rows);
-  const short = s.get(scene.short);
   const sixO = s.get(scene.six);
   const sixLit = s.get(scene.sixLit);
-  const cOrigY = lerp(250, 172, stackU);
-  const cEvoY = lerp(380, 206, stackU);
-  const cR = lerp(18, 8, stackU);
+  const sixStrips = 1 - s.get(scene.sixOut);
+  const cOrigY = C_ORIG_Y;
+  const cEvoY = C_EVO_Y;
+  const cR = 18;
   const build = s.get(scene.build);
+  // one bead = one turn, one trip back to the model: plain beads, no glyphs
   const evoTurnBeads: BeadSpec[] = Array.from({ length: 22 }, (_, i) => ({
-    icon: i < 11 ? 'act' : i % 2 ? 'check' : 'reload',
+    icon: 'none',
     p: i < 11 ? clamp(build * 12 - i) : clamp(doubled * 11 - (i - 11)),
-    tint: i >= 11 && i % 2 ? GOOD : undefined,
-    glow: i >= 11 ? short * (0.6 + 0.4 * Math.sin(L * 3 + i)) : 0,
   }));
-  const origTurnBeads: BeadSpec[] = Array.from({ length: 11 }, (_, i) => ({ icon: 'act', p: clamp(build * 12 - i) }));
+  const origTurnBeads: BeadSpec[] = Array.from({ length: 11 }, (_, i) => ({ icon: 'none', p: clamp(build * 12 - i) }));
+  // line 5: the 69 tasks both already solved, 12 turns against 13; the one extra bead glows
+  const sameBuild = s.get(scene.sameBuild);
+  const sameGlow = s.get(scene.sameGlow);
+  const sameOrig: BeadSpec[] = Array.from({ length: SAME_ORIG }, (_, i) => ({ icon: 'none', p: clamp(sameBuild * SAME_EVO - i) }));
+  const sameEvo: BeadSpec[] = Array.from({ length: SAME_EVO }, (_, i) => ({
+    icon: 'none',
+    p: clamp(sameBuild * SAME_EVO - i),
+    glow: i === SAME_EVO - 1 ? sameGlow * (0.75 + 0.25 * Math.sin(L * 3)) : 0,
+  }));
+  const thumb = s.get(scene.thumb);
+  const thumbArrow = s.get(scene.thumbArrow);
 
   // ── phase D: the 88 tasks and their piles (line 6) ──
   const better = smooth(s.get(scene.better));
@@ -429,14 +482,22 @@ export function Render({ s }: { s: SceneState }) {
 
   // ── phase E: the clusters, to scale (line 7) ──
   const phaseE = span(setup, 0.3, 1) * (1 - span(door, 0, 0.5));
-  const inst = s.get(scene.inst);
-  const chks = s.get(scene.chks);
-  const runStrip = s.get(scene.runStrip);
+  const chipsP = s.get(scene.chipsP);
+  // each pair grows on its words: the grey bar to "before", then the green extension to "after"
   const clusters = [
-    { y: 150, label: 'machine learning + science', from: 60.1, to: 74.9, g: smooth(s.get(scene.mlGrow)), tag: 'about +15', l: s.get(scene.mlL), quiet: false },
-    { y: 238, label: 'databases', from: 83.9, to: 97.8, g: smooth(s.get(scene.dbGrow)), tag: 'about +14', l: s.get(scene.dbL), quiet: false },
-    { y: 326, label: 'system administration', from: 92, to: 98, g: smooth(s.get(scene.saGrow)), tag: 'barely moved', l: smooth(s.get(scene.saGrow)), quiet: true },
+    { y: 162, ly: 108, label: 'ML + science: 60.1 to 74.9', from: 60.1, to: 74.9, g: s.get(scene.mlGrow), tag: '+14.8', l: s.get(scene.mlL) },
+    { y: 314, ly: 260, label: 'databases: 83.9 to 97.8', from: 83.9, to: 97.8, g: s.get(scene.dbGrow), tag: '+13.8', l: s.get(scene.dbL) },
   ];
+  const ax = (v: number) => AX0 + v * AXK;
+  const chipX: number[] = [];
+  {
+    const total = CHIP_W.reduce((a, b) => a + b, 0) + CHIP_GAP * (CHIPS.length - 1);
+    let x = 640 - total / 2;
+    for (const w of CHIP_W) {
+      chipX.push(x);
+      x += w + CHIP_GAP;
+    }
+  }
 
   // ── phase F: the tasks the search used, and the ones held back (line 8) ──
   const phaseF = span(door, 0.3, 1);
@@ -458,6 +519,7 @@ export function Render({ s }: { s: SceneState }) {
             <Strip x0={BX} y={oldY} beads={oldBeads} sp={SP} r={34} color={OLD_BEAD} t={L} />
             <Patient id={ID} x={oldCardX} y={oldY} s={0.4} o={s.get(scene.oldS)} chip={1} />
             <Stamp x={oldCardX + 150} y={oldY} kind="DONE" p={clamp(s.get(scene.oldS) * 2 - 1)} size={30} rot={-8} />
+            <Label x={BX - 40} y={oldY - 100} text="old" size={28} anchor="start" color={DIM} o={1 - s.get(scene.rules)} />
             <Label x={BX - 40} y={oldY - 100} text="old: screenshot, stop" size={28} anchor="start" color={DIM} o={s.get(scene.rules)} />
           </g>
           <Owner x={185} y={newY + 12} s={ownerS} cards={7} o={s.get(scene.newS)} life={L} />
@@ -471,7 +533,10 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
           <Label x={newCardX} y={newY + 104} text="stuck" size={28} color={GOOD} o={stuck} />
+          {/* both strips are a sketch of what each rule tells the agent to do, not a recorded run */}
+          <Example x={BX + 180} y={newY0 + 160} o={s.get(scene.oldS) * (1 - f1)} text="a sketch, not a run" />
           <Stamp x={newCardX + 150} y={newY} kind="DONE" p={s.get(scene.newDone)} size={30} rot={-8} />
+          <Label x={BX - 40} y={newY - 100} text="new" size={28} anchor="start" color={INK} o={clamp(s.get(scene.newS) * 3) * (1 - s.get(scene.rules))} />
           <Label x={BX - 40} y={newY - 100} text="new: reload, confirm, stop" size={28} anchor="start" color={INK} o={s.get(scene.rules) * (1 - f1)} />
           <Label x={BX - 40} y={newY - 100} text="evolved" size={28} anchor="start" color={INK} o={f1} />
           <Checklist x={listX} y={listY} o={s.get(scene.listDraw) > 0.01 ? 1 : 0} draw={s.get(scene.listDraw)} ticks={[s.get(scene.tick1), s.get(scene.tick2)]} />
@@ -485,7 +550,9 @@ export function Render({ s }: { s: SceneState }) {
       {phaseB > 0.01 && (
         <g opacity={phaseB}>
           <Label x={640} y={64} text="Terminal-Bench" size={32} weight={700} o={1} />
-          <Example x={640} y={100} o={1} text="a sketch, not a run" />
+          {/* the bead rows are a sketch; once the bars arrive the note moves down onto them */}
+          <Example x={lerp(640, 370, smooth(s.get(scene.sketchMove)))} y={lerp(100, 134, smooth(s.get(scene.sketchMove)))} o={1} text="a sketch, not a run" />
+          <Label x={1236} y={164} text="measured: Terminal-Bench 2.1" size={22} anchor="end" color={DIM} weight={500} o={s.get(scene.measuredL)} />
           <Owner x={185} y={tOrigY + 12} s={ownerS} cards={5} o={1 - plainU} life={L} />
           <Owner x={185} y={tOrigY + 12} s={ownerS} cards={3} o={plainU} life={L} />
           <Strip x0={TBX} y={tOrigY} beads={origBeads} sp={TSP} r={TR} color={OLD_BEAD} t={L} o={1 - plainU} />
@@ -494,16 +561,25 @@ export function Render({ s }: { s: SceneState }) {
           <Strip x0={TBX} y={tEvoY} beads={evoBeads} sp={TSP} r={TR} t={L} />
           <Stamp x={TBX + (2 + SKILLS) * TSP + 80} y={tEvoY} kind="DONE" p={s.get(scene.tbDone)} size={24} rot={-8} />
           <Label x={TBX - 40} y={tOrigY - 62} text="original" size={28} anchor="start" color={DIM} o={1 - plainU} />
-          <Label x={TBX - 40} y={tOrigY - 62} text={effort > 0.4 ? 'plain harness: higher effort' : 'plain harness'} size={28} anchor="start" color="#e3d3b4" o={plainU} />
-          <Label x={TBX - 40} y={tEvoY - 62} text={dialO > 0.5 ? 'evolved: high effort' : 'evolved'} size={28} anchor="start" />
-          <Label x={TBX + 6 * TSP} y={tEvoY + 52} text={`${SKILLS} added skills`} size={28} color={GOOD} o={span(extra, 0.3, 0.8)} />
-          <Dial x={DIAL_X} y={tOrigY + 14} u={lerp(0.6, 0.95, effort)} o={dialO} />
-          <Dial x={DIAL_X} y={tEvoY + 14} u={0.6} o={dialO} />
-          <Label x={DIAL_X} y={tOrigY - 92} text="effort" size={28} color={GOLD} o={dialO} />
-          <Label x={DIAL_X} y={tOrigY - 62} text="how long it thinks" size={22} color={DIM} o={dialO} />
-          <Label x={1236} y={tOrigY + 2} text="78.0%" size={60} weight={800} color={DIM} anchor="end" o={s.get(scene.score1)} />
-          <Label x={1236} y={tEvoY + 2} text="83.2%" size={60} weight={800} color={INK} anchor="end" o={s.get(scene.score2)} />
-          <Label x={1154} y={(tOrigY + tEvoY) / 2 + 4} text="about 5 points" size={26} color={GOLD} o={s.get(scene.gap)} />
+          <Label x={TBX - 40} y={tOrigY - 62} text="plain harness" size={28} anchor="start" color="#e3d3b4" o={plainU * (1 - clamp(effort * 3))} />
+          <Label x={TBX - 40} y={tEvoY - 62} text="evolved" size={28} anchor="start" o={1 - dialO} />
+          <Label x={TBX + 6 * TSP} y={tEvoY + 52} text={`${SKILLS} added skills`} size={28} color={GOOD} o={span(extra, 2, 5) * (1 - s.get(scene.skillsOut))} />
+          {/* effort: one shared track, a bar under each strip; longer means it thinks longer */}
+          {dialO > 0.01 && (
+            <g opacity={dialO}>
+              {[tOrigY, tEvoY].map((y) => (
+                <rect key={y} x={TRK_X0} y={y + 56 - 7} width={TRK_W} height={14} rx={7} fill="#2e2924" stroke="#4a433b" strokeWidth={1.5} />
+              ))}
+              <rect x={TRK_X0} y={tEvoY + 56 - 7} width={Math.max(14, TRK_W * EVO_EFFORT * evoBar)} height={14} rx={7} fill={GOLD} />
+              {effort > 0.01 && <rect x={TRK_X0} y={tOrigY + 56 - 7} width={Math.max(14, TRK_W * effort)} height={14} rx={7} fill={GOLD} />}
+              <Label x={TBX - 40} y={tOrigY + 108} text="effort = how long it thinks" size={24} anchor="start" color={GOLD} />
+            </g>
+          )}
+          <Label x={TRK_X0 + TRK_W + 16} y={tEvoY + 56} text="evolved: high" size={24} anchor="start" color={INK} o={span(evoBar, 0.6, 1)} />
+          <Label x={TRK_X0 + TRK_W + 16} y={tOrigY + 56} text="plain harness: xhigh" size={24} anchor="start" color="#e3d3b4" o={span(effort, 0.7, 1)} />
+          <Label x={1236} y={tOrigY - 14} text="78.0%" size={56} weight={800} color={DIM} anchor="end" o={s.get(scene.score1)} />
+          <Label x={1236} y={tEvoY - 14} text="83.2%" size={56} weight={800} color={INK} anchor="end" o={s.get(scene.score2)} />
+          <Label x={640} y={552} text="78.0% vs 83.2%" size={32} weight={700} color={INK} o={s.get(scene.gap)} />
         </g>
       )}
 
@@ -515,31 +591,56 @@ export function Render({ s }: { s: SceneState }) {
               <Tile key={i} id={ID} x={640 + (i - 2.5) * 62} y={128} size={48} lit={clamp(sixLit * 7 - i)} glow={bump(clamp(sixLit * 7 - i)) * 0.8} o={sixO} />
             ))}
           <Label x={640} y={70} text="6 newly solved tasks" size={30} color={GOLD} o={sixO} />
-          <Owner x={118} y={cOrigY + 10} s={0.5} cards={5} o={1 - stackU} life={L} />
-          <Owner x={118} y={cEvoY + 10} s={0.5} cards={7} o={1 - stackU} life={L} />
-          <Label x={TX0 - cR} y={cOrigY - 44} text="original" size={28} anchor="start" color={DIM} o={1 - stackU} />
-          <Label x={TX0 - cR} y={cEvoY - 44} text="evolved" size={28} anchor="start" o={1 - stackU} />
-          <Label x={TX0 - 30} y={cOrigY} text="original" size={20} anchor="end" color={DIM} o={stackU} />
-          <Label x={TX0 - 30} y={cEvoY} text="evolved" size={20} anchor="end" o={stackU} />
-          <Strip x0={TX0} y={cOrigY} beads={origTurnBeads} sp={TURN} r={cR} color={OLD_BEAD} t={L} />
-          <Strip x0={TX0} y={cEvoY} beads={evoTurnBeads} sp={TURN} r={cR} t={L} />
+          {/* the key: one bead is one turn */}
+          <Bead id={ID} x={92} y={128} r={13} icon="none" p={1} />
+          <Label x={116} y={129} text="turn = one trip back to the model" size={21} anchor="start" color={INK} weight={500} />
+          <Owner x={118} y={cOrigY + 10} s={0.5} cards={5} o={1} life={L} />
+          <Owner x={118} y={cEvoY + 10} s={0.5} cards={7} o={1} life={L} />
+          <Label x={TX0 - cR} y={cOrigY - 44} text="original" size={28} anchor="start" color={DIM} o={1} />
+          <Label x={TX0 - cR} y={cEvoY - 44} text="evolved" size={28} anchor="start" o={1} />
+          {/* the six newly solved tasks: these strips leave completely before line 5's first noun */}
+          <Strip x0={TX0} y={cOrigY} beads={origTurnBeads} sp={TURN} r={cR} color={OLD_BEAD} t={L} o={sixStrips} />
+          <Strip x0={TX0} y={cEvoY} beads={evoTurnBeads} sp={TURN} r={cR} t={L} o={sixStrips} />
           <Label x={TX0 + 16 * TURN} y={cEvoY + 52} text="about twice the turns" size={28} color={GOLD} o={s.get(scene.twiceL)} />
-          {/* the tasks both already solved: many near-equal thin pairs */}
-          {rowsU > 0.01 &&
-            Array.from({ length: STACK_N }, (_, i) => {
-              const u = clamp(rowsU * 2 - i / STACK_N);
-              if (u <= 0.01) return null;
-              const y = STACK_Y0 + i * STACK_PITCH;
-              return (
-                <g key={i} opacity={u}>
-                  <line x1={TX0} y1={y} x2={TX0 + 12 * TURN * u} y2={y} stroke={OLD_BEAD} strokeWidth={1.1} opacity={0.7} />
-                  <line x1={TX0} y1={y + 1.5} x2={TX0 + 12.5 * TURN * u} y2={y + 1.5} stroke={BEAD} strokeWidth={1.1} opacity={0.85} />
-                </g>
-              );
-            })}
-          <Label x={TX0 + 13 * TURN + 40} y={STACK_Y0 + 100} text="tasks both" size={30} anchor="start" o={s.get(scene.solvedL)} />
-          <Label x={TX0 + 13 * TURN + 40} y={STACK_Y0 + 138} text="already solved" size={30} anchor="start" o={s.get(scene.solvedL)} />
-          <Label x={TX0 + 16.5 * TURN} y={cEvoY + 30} text="where it fell short" size={22} color={GOLD} o={short} />
+          <Label x={TX0 + 16 * TURN} y={cEvoY + 86} text="median per task" size={22} color={DIM} weight={500} o={s.get(scene.twiceL)} />
+          {/* the 69 tasks both already solved: one pair, 12 turns against 13 */}
+          <Label x={640} y={70} text="69 tasks both already solved" size={30} o={s.get(scene.sameL)} />
+          {/* the counts are medians, as the paper gives them */}
+          <Label x={640} y={106} text="turns: median per task" size={22} color={DIM} weight={500} o={s.get(scene.sameCounts)} />
+          {sameBuild > 0.01 && (
+            <g>
+              <Strip x0={TX0} y={cOrigY} beads={sameOrig} sp={TURN} r={cR} color={OLD_BEAD} t={L} />
+              <Strip x0={TX0} y={cEvoY} beads={sameEvo} sp={TURN} r={cR} t={L} />
+            </g>
+          )}
+          <Label x={TX0 + (SAME_ORIG - 1) * TURN + 40} y={cOrigY} text={`${SAME_ORIG} turns`} size={26} anchor="start" color={DIM} o={s.get(scene.sameCounts)} />
+          <Label x={TX0 + (SAME_EVO - 1) * TURN + 40} y={cEvoY} text={`${SAME_EVO} turns`} size={26} anchor="start" o={s.get(scene.sameCounts)} />
+          {/* where the extra work went: a dim thumbnail of the six-task case, and an arrow to it on "fell short" */}
+          {thumb > 0.01 && (
+            <g opacity={thumb}>
+              <g opacity={0.6}>
+                {Array.from({ length: 6 }, (_, i) => (
+                  <Tile key={i} id={ID} x={TH.x + 4 + i * 22} y={TH.tiles} size={16} lit={1} />
+                ))}
+                <line x1={TH.x - 6} y1={TH.orig} x2={TH.x + 10 * TH.sp + 6} y2={TH.orig} stroke={OLD_BEAD} strokeWidth={1.5} opacity={0.5} />
+                <line x1={TH.x - 6} y1={TH.evo} x2={TH.x + 21 * TH.sp + 6} y2={TH.evo} stroke={BEAD} strokeWidth={1.5} opacity={0.5} />
+                {Array.from({ length: 11 }, (_, i) => (
+                  <circle key={`o${i}`} cx={TH.x + i * TH.sp} cy={TH.orig} r={TH.r} fill={OLD_BEAD} />
+                ))}
+                {Array.from({ length: 22 }, (_, i) => (
+                  <circle key={`e${i}`} cx={TH.x + i * TH.sp} cy={TH.evo} r={TH.r} fill={BEAD} />
+                ))}
+                <rect x={TH.x - 22} y={TH.tiles - 24} width={22 * TH.sp + 30} height={TH.evo - TH.tiles + 40} rx={12} fill="none" stroke={FAINT} strokeWidth={1.5} />
+              </g>
+              <Label x={TH.x + 10.5 * TH.sp} y={TH.tiles - 46} text="the 6 new tasks: twice the turns" size={20} color={DIM} weight={500} />
+            </g>
+          )}
+          {thumbArrow > 0.01 && (
+            <g stroke={GOLD} strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={clamp(thumbArrow * 3)}>
+              <path d={`M ${ARROW[0][0]} ${ARROW[0][1]} Q ${ARROW[1][0]} ${ARROW[1][1]} ${ARROW[2][0]} ${ARROW[2][1]}`} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - thumbArrow} />
+              {thumbArrow > 0.9 && <path d={ARROW_HEAD} />}
+            </g>
+          )}
         </g>
       )}
 
@@ -552,49 +653,60 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={PILE_X[2]} y={topOf(WORSE) - 80} text="9" size={84} weight={800} color={BAD} o={worse} />
           <Label x={PILE_X[2]} y={topOf(WORSE) - 14} text="worse" size={28} color={BAD} o={worse} />
           <Label x={PILE_X[1]} y={PILE_BASE + 46} text="level" size={28} color={DIM} o={level} />
+          <Label x={1236} y={PILE_BASE + 46} text="moves of 10+ points: 30 better, 6 worse" size={21} anchor="end" color={DIM} weight={500} o={s.get(scene.notes)} />
+          <Label x={1236} y={PILE_BASE + 80} text="no task group fell beyond noise" size={21} anchor="end" color={DIM} weight={500} o={s.get(scene.notes)} />
           <Label x={640} y={78} text="88 tasks measured both ways" size={30} o={1} />
         </g>
       )}
 
-      {/* ── E: the clusters, to scale, and what their runs spend time on ── */}
+      {/* ── E: two before-and-after pairs on one 0–100% axis; a dimmed third; the paper's list of what is hard ── */}
       {phaseE > 0.01 && (
         <g opacity={phaseE}>
+          {/* the axis arrives with the first pair */}
+          {clusters[0].g > 0.01 && (
+            <g opacity={clamp(clusters[0].g * 4)}>
+              <line x1={AX0} y1={128} x2={AX0} y2={360} stroke={DIM} strokeWidth={2} opacity={0.7} />
+              <line x1={ax(100)} y1={128} x2={ax(100)} y2={360} stroke={DIM} strokeWidth={1.5} strokeDasharray="4 6" opacity={0.45} />
+              <Label x={AX0} y={384} text="0" size={22} color={DIM} weight={500} />
+              <Label x={ax(100)} y={384} text="100%" size={22} color={DIM} weight={500} />
+            </g>
+          )}
           {clusters.map((c, k) => {
-            const u = clamp(setup * 2.2 - k * 0.4);
-            const v = lerp(c.from, c.to, c.g);
-            const h = 40;
+            if (c.g <= 0.01) return null;
+            const gGrey = smooth(clamp(c.g * 2));
+            const gGreen = smooth(clamp(c.g * 2 - 1));
+            const v = lerp(c.from, c.to, gGreen);
+            const h = 58;
             return (
-              <g key={k} opacity={u * (c.quiet ? 0.75 : 1)}>
-                <Label x={BAR_X0 - 24} y={c.y} text={c.label} size={26} anchor="end" color={c.quiet ? DIM : INK} />
-                <rect x={BAR_X0} y={c.y - h / 2} width={c.from * BAR_K} height={h} rx={6} fill={OLD_BEAD} opacity={0.55} />
-                {c.g > 0.01 && <rect x={BAR_X0 + c.from * BAR_K - 2} y={c.y - h / 2} width={(v - c.from) * BAR_K + 2} height={h} rx={6} fill={c.quiet ? '#7fae92' : GOOD} />}
-                {c.g > 0.01 && c.g < 0.99 && !c.quiet && <circle cx={BAR_X0 + v * BAR_K} cy={c.y} r={26} fill={`url(#${ID}-okglow)`} />}
-                <Label x={BAR_X0 + v * BAR_K + 18} y={c.y} text={c.tag} size={c.quiet ? 24 : 30} weight={c.quiet ? 600 : 800} anchor="start" color={c.quiet ? DIM : GOOD} o={c.l} />
+              <g key={k}>
+                <Label x={AX0 + 12} y={c.ly} text={c.label} size={32} anchor="start" color={INK} o={clamp(c.g * 4)} />
+                <rect x={AX0} y={c.y - h / 2} width={c.from * AXK * gGrey} height={h} rx={8} fill={OLD_BEAD} opacity={0.7} />
+                {gGreen > 0.01 && <rect x={ax(c.from) - 2} y={c.y - h / 2} width={(v - c.from) * AXK + 2} height={h} rx={8} fill={GOOD} />}
+                {gGreen > 0.01 && gGreen < 0.99 && <circle cx={ax(v)} cy={c.y} r={34} fill={`url(#${ID}-okglow)`} />}
+                <Label x={ax(c.to) + 20} y={c.y} text={c.tag} size={38} weight={800} anchor="start" color={GOOD} o={c.l} />
               </g>
             );
           })}
-          <line x1={BAR_X0} y1={110} x2={BAR_X0} y2={366} stroke={DIM} strokeWidth={2} opacity={0.6 * clamp(setup * 2)} />
-          <Label x={BAR_X0 + 30 * BAR_K} y={150} text="original" size={22} color="#e8edf3" o={clamp(setup * 2)} />
-          {/* one run of such a task: installs and checks, around one act */}
-          {runStrip > 0.01 && (
-            <g opacity={runStrip}>
-              <Strip
-                x0={RUN_X}
-                y={RUN_Y}
-                beads={[
-                  { icon: 'install', p: clamp(runStrip * 6), tint: GOLD, glow: inst * 0.8 },
-                  { icon: 'install', p: clamp(runStrip * 6 - 1), tint: GOLD, glow: inst * 0.8 },
-                  { icon: 'act', p: clamp(runStrip * 6 - 2) },
-                  { icon: 'check', p: clamp(runStrip * 6 - 3), tint: GOOD, glow: chks * 0.8 },
-                  { icon: 'check', p: clamp(runStrip * 6 - 4), tint: GOOD, glow: chks * 0.8 },
-                ]}
-                sp={92}
-                r={26}
-                t={L}
-              />
-              <Label x={RUN_X + 46} y={RUN_Y - 52} text="install" size={26} color={GOLD} />
-              <Label x={RUN_X + 2 * 92} y={RUN_Y - 52} text="act" size={26} color={BEAD} />
-              <Label x={RUN_X + 3.5 * 92} y={RUN_Y - 52} text="check" size={26} color={GOOD} />
+          {/* the paper's own list of what makes these tasks hard: not steps, so no beads */}
+          {chipsP > 0.01 && (
+            <g>
+              <Label x={640} y={CHIP_Y - 52} text="three of the four the paper names" size={22} color={DIM} weight={500} o={chipsP} />
+              {CHIPS.map((t, i) => {
+                const lit = s.get(scene.chipLit[i]);
+                const x = chipX[i];
+                const w = CHIP_W[i];
+                // unlit: a quiet outline; lit on its word, with a brief flare, and it stays lit
+                const flare = bump(lit);
+                return (
+                  <g key={t} opacity={chipsP} transform={`translate(${x + w / 2} ${CHIP_Y}) scale(${1 + 0.06 * bump(lit)}) translate(${-x - w / 2} ${-CHIP_Y})`}>
+                    {lit > 0.01 && <rect x={x - 7} y={CHIP_Y - 31} width={w + 14} height={62} rx={31} fill={GOLD} opacity={0.14 * lit + 0.16 * flare} />}
+                    <rect x={x} y={CHIP_Y - 24} width={w} height={48} rx={24} fill="#1d1913" stroke={lit > 0.5 ? GOLD : FAINT} strokeWidth={2} />
+                    <text x={x + w / 2} y={CHIP_Y + 1} fontSize={24} fontFamily={FONT} fontWeight={600} fill={lit > 0.5 ? INK : DIM} textAnchor="middle" dominantBaseline="middle">
+                      {t}
+                    </text>
+                  </g>
+                );
+              })}
             </g>
           )}
         </g>

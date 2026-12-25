@@ -13,7 +13,7 @@ export const FRAME = '#f4efe6'; // the window's rim
 export const PLAYER = '#c9ccd1';
 export const COAT = '#5fbf6a'; // the only green, ever
 export const BLOCK = '#8a93a6';
-export const PAINT = '#ff8a65'; // the video model, the paint, Vidu
+export const PAINT = '#ff8a65'; // the video model (the painter), Vidu
 export const CODE = '#7fb2ff'; // code and rules
 export const STATE = '#a78bfa'; // the agents that keep the world's state
 export const UNTESTED = '#fbbf24'; // what the tests never touched
@@ -39,7 +39,8 @@ export function mix(a: string, b: string, u: number): string {
   const A = hexRgb(a);
   const B = hexRgb(b);
   const c = A.map((v, i) => Math.round(lerp(v, B[i], clamp(u))));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+  // hex out, so a mixed colour can be mixed again
+  return `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 const gray = (v: number) => {
   const g = Math.round(clamp(v) * 255);
@@ -85,6 +86,10 @@ export interface Actor {
   judder?: number;
   /** a sideways twitch of the head alone, for a rival model's unsteady figure */
   headJitter?: number;
+  /** how much the body rises and falls with each step, 1 by default */
+  bob?: number;
+  /** 0..1 a plain blue jacket over the torso (the player only) */
+  jacket?: number;
 }
 
 export interface View {
@@ -126,6 +131,8 @@ interface Solid {
   c: V3[]; // 8 corners, bit 0 = x, bit 1 = y, bit 2 = z
   alpha: number;
   wire: number;
+  /** 0..1 how far the torso is a blue jacket */
+  tint?: number;
 }
 
 const FACES = [
@@ -214,11 +221,12 @@ export interface Face {
   alpha: number;
   wire: number;
   seed: number;
+  tint?: number;
 }
 
 function figure(a: Actor, owner: Owner): Solid[] {
   const sw = Math.sin(a.phase) * 0.55 * a.stride;
-  const bob = Math.abs(Math.cos(a.phase)) * 0.05 * a.stride;
+  const bob = Math.abs(Math.cos(a.phase)) * 0.05 * a.stride * (a.bob ?? 1);
   const ch = Math.cos(a.heading);
   const sh = Math.sin(a.heading);
   const jx = a.judder ?? 0;
@@ -244,7 +252,7 @@ function figure(a: Actor, owner: Owner): Solid[] {
       const x = p[0] + hx;
       return [a.x + jx + x * ch + z * sh, y + bob + (kind === 'skin' ? Math.abs(hj) * 0.4 : 0), a.z - x * sh + z * ch];
     });
-    return { kind, owner, c: cs, alpha: show, wire };
+    return { kind, owner, c: cs, alpha: show, wire, tint: kind === 'body' ? a.jacket ?? 0 : 0 };
   });
 }
 
@@ -293,6 +301,7 @@ export function courtFaces(v: View): Face[] {
         alpha: s.alpha,
         wire: s.wire,
         seed,
+        tint: s.tint,
       });
     }
     if (!faces.length) continue;
@@ -346,6 +355,11 @@ const FLAT: Record<Kind, string> = {
   coat: COAT,
 };
 const SKY_FLAT = '#131722';
+/** the player's plain blue jacket, as the blocks, the painter and a rival draw it */
+const JACKET = { flat: '#3f6fd6', paper: '#5a86d8', rival: '#5878c0' };
+/** a face's colour in one look, with the jacket over the torso when it has one */
+const tinted = (table: Record<Kind, string>, f: Face, jacket: string) =>
+  f.tint && f.tint > 0 ? mix(table[f.kind], jacket, f.tint) : table[f.kind];
 
 /** tag colours of the label map (arbitrary, like any label map) */
 const TAG: Record<Kind, string> = {
@@ -406,7 +420,7 @@ function Faces({ faces, look, ids, solid = 1 }: { faces: Face[]; look: Look; ids
     if (look === 'flat') {
       if (a > 0) {
         els.push(
-          <path key={i} d={f.d} fill={FLAT[f.kind]} fillOpacity={a * solid} stroke="#0e111a" strokeOpacity={0.5 * a} strokeWidth={1} strokeLinejoin="round" />,
+          <path key={i} d={f.d} fill={tinted(FLAT, f, JACKET.flat)} fillOpacity={a * solid} stroke="#0e111a" strokeOpacity={0.5 * a} strokeWidth={1} strokeLinejoin="round" />,
         );
       }
       if (solid < 1 && f.kind !== 'floor') {
@@ -438,11 +452,11 @@ function Faces({ faces, look, ids, solid = 1 }: { faces: Face[]; look: Look; ids
       els.push(<path key={i} d={f.d} fill={TAG[f.kind]} fillOpacity={a} stroke={TAG[f.kind]} strokeOpacity={a} strokeWidth={0.8} />);
     } else if (look === 'rival') {
       if (a <= 0) return;
-      els.push(<path key={i} d={f.d} fill={mix(RIVALC[f.kind], '#1c2333', (1 - f.light) * 0.5)} fillOpacity={a} />);
+      els.push(<path key={i} d={f.d} fill={mix(tinted(RIVALC, f, JACKET.rival), '#1c2333', (1 - f.light) * 0.5)} fillOpacity={a} />);
     } else {
       if (a <= 0) return;
-      const base = PAPER[f.kind];
-      const tone = mix(base, '#3a332d', (1 - f.light) * (f.kind === 'coat' ? 0.45 : 0.55));
+      const base = tinted(PAPER, f, JACKET.paper);
+      const tone = mix(base, '#3a332d', (1 - f.light) * (f.kind === 'coat' || (f.tint ?? 0) > 0 ? 0.45 : 0.55));
       els.push(<path key={i} d={f.d} fill={tone} fillOpacity={a} />);
       if (f.kind !== 'floor' && f.light < 0.78) els.push(<path key={`h${i}`} d={f.d} fill={`url(#${ids}-h1)`} fillOpacity={a} />);
       if (f.kind !== 'floor' && f.light < 0.52) els.push(<path key={`k${i}`} d={f.d} fill={`url(#${ids}-h2)`} fillOpacity={a} />);
@@ -1056,15 +1070,19 @@ const BOAT = (() => {
   return { water, hatch };
 })();
 
+// rows of V stitches, with a diamond worked in a second yarn in the middle
 const KNIT = (() => {
   let d = '';
+  let motif = '';
   for (let row = 0; row < 9; row++)
     for (let col = 0; col < 9; col++) {
       const x = 12 + col * 16;
       const y = 14 + row * 16;
-      d += `M${x},${y}l6,10l6,-10`;
+      const st = `M${x},${y}l6,10l6,-10`;
+      if (Math.abs(col - 4) + Math.abs(row - 4) === 2 || (col === 4 && row === 4)) motif += st;
+      else d += st;
     }
-  return d;
+  return { d, motif };
 })();
 
 /** The one style picture, a 160-unit square. `knit` turns it to knitted cloth; `court` shows a polished courtyard frame. */
@@ -1102,8 +1120,10 @@ export function StyleCard({
       </g>
       {knit > 0 ? (
         <g opacity={knit}>
-          <rect width={160} height={160} rx={6} fill="#c86f55" />
-          <path d={KNIT} stroke="#f3d9c6" strokeWidth={3} fill="none" strokeLinejoin="round" />
+          {/* light wool, as light as the paper of the sketch, so it reads on the dark stage; the stitches dark enough to see */}
+          <rect width={160} height={160} rx={6} fill="#ead9c4" />
+          <path d={KNIT.d} stroke="#a8745c" strokeWidth={3} fill="none" strokeLinejoin="round" />
+          <path d={KNIT.motif} stroke="#b4442f" strokeWidth={3.4} fill="none" strokeLinejoin="round" />
         </g>
       ) : null}
       {court}

@@ -61,6 +61,7 @@ const T = {
   front: voice.on(2, 'glass front'),
   pick: voice.on(2, 'what you can pick'),
   press: voice.on(2, 'press a button'),
+  happens: voice.on(2, 'happens inside'),
   l3: voice.at(3),
   signup: voice.on(3, 'sign-up'),
   boxes: voice.on(3, 'boxes'),
@@ -68,7 +69,7 @@ const T = {
   entries: voice.on(3, 'which entries'),
   later: voice.on(3, 'still there later'),
   l4: voice.at(4),
-  pressThings: voice.on(4, 'press things'),
+  pressing: voice.on(4, 'pressing'),
   book: voice.on(4, 'Book a seat'),
   thisPage: voice.on(4, 'this page'),
   otherPages: voice.on(4, 'other pages'),
@@ -77,9 +78,11 @@ const T = {
   paths: voice.on(5, 'pick which paths'),
   missed: voice.on(5, 'missed'),
   l6: voice.at(6),
+  goBack: voice.on(6, 'go back'),
   realSite: voice.on(6, 'real site'),
   builds: voice.on(6, 'builds'),
-  never: voice.on(6, 'never gets'),
+  noScore: voice.on(6, 'no score'),
+  hidden: voice.on(6, 'hidden tests run'),
   frozen: voice.on(6, 'frozen'),
   l7: voice.at(7),
   three: voice.on(7, 'three kinds'),
@@ -88,34 +91,62 @@ const T = {
   restart: voice.on(7, 'survives a restart'),
   l8: voice.at(8),
   quarter: voice.on(8, 'quarter'),
-  marked: voice.on(8, 'marked'),
-  original: voice.on(8, 'with the original'),
+  marked: voice.on(8, 'marked screenshot regions'),
   fallShort: voice.on(8, 'Fall short'),
-  test: voice.on(8, 'test'),
-  zero: voice.on(8, 'zero'),
-  works: voice.after(8, 'everything else works'),
+  zero: voice.on(8, 'scores zero'),
+  works: voice.on(8, 'everything else works'),
+  out8: voice.end(8) + 0.6,
   l9: voice.at(9),
-  eightyFive: voice.on(9, 'eighty-five'),
-  browserTests: voice.on(9, 'browser tests'),
-  run: voice.on(9, 'run workflows'),
-  does: voice.on(9, 'does'),
+  eightyFive: voice.on(9, 'eighty-five percent'),
+  run: voice.on(9, 'workflows in a real browser'),
+  ourCount: voice.on(9, 'by our count'),
+  does: voice.on(9, 'what a site does'),
+  lastWord: voice.on(9, 'does'),
 };
 
 // ───────────────────────── geometry ─────────────────────────
-const K = 0.85;
-const SOLO: CabPose = { x: 640, y: 54, scale: K };
-const LEFT: CabPose = { x: 420, y: 54, scale: K };
-const RIGHTP: CabPose = { x: 860, y: 54, scale: K };
-// line 8: both slide left to leave a column for the result
-const L8_REAL: CabPose = { x: 290, y: 54, scale: K };
-const L8_COPY: CabPose = { x: 612, y: 54, scale: K };
-const RING: CabPose = { x: 470, y: 74, scale: K };
+// The cabinet at full scale is 440 tall: 61% of the stage, its foot and shadow ending near y = 512.
+const SOLO: CabPose = { x: 640, y: 50, scale: 1 };
+// from line 6: the real site on the left, the copy beside it, a column on the right for what is said about them
+const PAIR_REAL: CabPose = { x: 240, y: 50, scale: 1 };
+const PAIR_COPY: CabPose = { x: 600, y: 50, scale: 1 };
+const COL_X = 812;
+const COL_C = 1030;
 const GLASS_C = { x: GLASS.x + GLASS.w / 2, y: GLASS.y + GLASS.h / 2 };
 const BAY_C = { x: BAY.x + BAY.w / 2, y: BAY.y + BAY.h / 2 };
 
 const seatAt = (r: number, c: number): Pt => [seatX(CAB_MAP, c), seatY(CAB_MAP, r)];
-const BOOK_SEAT: [number, number] = [2, 5];
+/** E3, pressed; E2 and E4 beside it, as in chapter 1. */
+const BOOK_SEAT: [number, number] = [ROW_E, 2];
+const isBooked = (r: number, c: number) => r === ROW_E && c >= 1 && c <= 3;
 const PRESS_SEAT: [number, number] = [5, 2];
+// the marked screenshot region: row E's three booked seats, in glass units
+const REGION = (() => {
+  const x0 = seatX(CAB_MAP, 1) - CAB_MAP.pitch * 0.37 - 7;
+  const x1 = seatX(CAB_MAP, 3) + CAB_MAP.pitch * 0.37 + 7;
+  const yc = seatY(CAB_MAP, ROW_E) + CAB_MAP.pitch * 0.04;
+  return { x: x0, y: yc - CAB_MAP.pitch * 0.3 - 7, w: x1 - x0, h: CAB_MAP.pitch * 0.6 + 14 };
+})();
+// row E's band on the glass, for drawing the copy's row a few pixels off
+const BAND = { y0: seatY(CAB_MAP, ROW_E) - CAB_MAP.pitch * 0.5, y1: seatY(CAB_MAP, ROW_E) + CAB_MAP.pitch * 0.5 };
+const OFF_PX = 5;
+
+// line 9: a hundred test cards, 85 of them browser workflows, 21 of those also comparing screenshots
+const G9 = { x0: 112, y0: 44, pitch: 46, card: 38 };
+const card9 = (i: number): Pt => [G9.x0 + (i % 10) * G9.pitch + G9.card / 2, G9.y0 + Math.floor(i / 10) * G9.pitch + G9.card / 2];
+const LIT9 = 85;
+const CAM9 = 21; // cards 0..20: rows 0 and 1, and the first card of row 2
+const THREAD9: Pt[] = [[-14, 13], [-6, 1], [3, 9], [14, -5]];
+const CAM_OUTLINE: Pt[] = (() => {
+  const p = G9.pitch;
+  const x0 = G9.x0 - 6;
+  const y0 = G9.y0 - 6;
+  const x1 = G9.x0 + 9 * p + G9.card + 6;
+  const yRow2 = G9.y0 + p + G9.card + 4;
+  const yEnd = G9.y0 + 2 * p + G9.card + 6;
+  const xCol1 = G9.x0 + G9.card + 4;
+  return [[x0, y0], [x1, y0], [x1, yRow2], [xCol1, yRow2], [xCol1, yEnd], [x0, yEnd]];
+})();
 
 // line 5: the front as a grid of small unlabeled buttons, in glass units
 const GRID = { x0: GLASS.x + 30, y0: GLASS.y + 34, cols: 11, rows: 8, pitch: 24 };
@@ -141,29 +172,12 @@ const WALK: Pt[] = (
   ] as Pt[]
 );
 
-// a hundred probes around the copy: 85 aimed at the levers, 15 at the front
-const PROBES = 100;
-const SLIVER = 15;
-const ringCenter: Pt = onCab(RING, CABW / 2, 220);
-const RING_RX = 250;
-const RING_RY = 220;
 // line 8: the result column, right of the copy
-const RESULT_X = 800;
-const CARD_X0 = 826;
-const CARD_Y = 86;
-const CHECK_Y = 348;
-const ZERO_Y = 446;
-const probeAngle = (i: number) => {
-  // the sliver sits at the top, centred on twelve o'clock
-  const a = i < SLIVER ? (i - (SLIVER - 1) / 2) / PROBES : (i - (SLIVER - 1) / 2) / PROBES;
-  return a * 2 * Math.PI;
-};
-
-// regions of the screenshot that must match, in glass units
-const REGIONS = [
-  { x: GLASS.x + 18, y: GLASS.y + 26, w: 140, h: 82 },
-  { x: GLASS.x + 166, y: GLASS.y + 120, w: 118, h: 96 },
-];
+const CARD_X0 = COL_X + 6;
+const CARD_Y = 60;
+const SIM_Y = 248;
+const ZERO_Y = 368;
+const CHECK_Y = 462;
 
 // ───────────────────────── timeline ─────────────────────────
 function buildScene() {
@@ -172,28 +186,21 @@ function buildScene() {
   const clock = tl.channel('clock', 0);
   tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  const glassC = onCab(SOLO, GLASS_C.x, GLASS_C.y);
-  const cam = tl.channel<CameraState>('cam', { x: glassC[0], y: glassC[1], k: 1.6 }, cameraInterp);
-  tl.tween(cam, CAMERA_HOME, { at: T.browser, dur: 2.0, ease: ease.move });
-  tl.tween(cam, { x: glassC[0], y: glassC[1] + 40, k: 1.25 }, { at: T.signup - 0.3, dur: 1.2, ease: ease.move });
-  // at first only the glass is there; the machine around it shows as the camera pulls back
-  const bodyIn = tl.channel('bodyIn', 0);
-  tl.tween(bodyIn, 1, { at: T.browser + 0.2, dur: 1.6, ease: ease.enter });
-  tl.tween(cam, CAMERA_HOME, { at: T.l4, dur: 1.1, ease: ease.move });
+  // the camera stays home: the cabinet is at its final size, foot and shadow in view, from the first frame
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const bodyIn = tl.channel('bodyIn', 1);
 
   const real = tl.channel('real', { ...SOLO });
-  tl.tween(real, { ...LEFT }, { at: T.realSite, dur: 1.3, ease: ease.move });
-  tl.tween(real, { ...L8_REAL }, { at: T.l8, dur: 1.0, ease: ease.move });
+  tl.tween(real, { ...PAIR_REAL }, { at: T.goBack, dur: 1.2, ease: ease.move });
   const realSign = tl.channel('realSign', 0);
   tl.tween(realSign, 1, { at: T.realSite, dur: 0.5, ease: ease.enter });
   const realOut = tl.channel('realOut', 0);
-  tl.tween(realOut, 1, { at: T.l9, dur: 0.7, ease: ease.enter });
-  const twin = tl.channel('twin', { ...RIGHTP, y: RIGHTP.y + 50 });
-  tl.tween(twin, { ...RIGHTP }, { at: T.builds, dur: 1.2, ease: ease.move });
-  tl.tween(twin, { ...L8_COPY }, { at: T.l8, dur: 1.0, ease: ease.move });
-  tl.tween(twin, { ...RING }, { at: T.l9 + 0.2, dur: 1.3, ease: ease.move });
+  tl.tween(realOut, 1, { at: T.out8, dur: 0.4, ease: ease.enter });
+  const twin = tl.channel('twin', { ...PAIR_COPY, y: PAIR_COPY.y + 60 });
+  tl.tween(twin, { ...PAIR_COPY }, { at: T.builds, dur: 1.2, ease: ease.move });
   const twinIn = tl.channel('twinIn', 0);
   tl.tween(twinIn, 1, { at: T.builds, dur: 1.0, ease: ease.enter });
+  tl.tween(twinIn, 0, { at: T.out8, dur: 0.4, ease: ease.enter });
 
   // cursor, in glass units of the real cabinet (except where noted)
   const cur = tl.channel('cur', { x: 250, y: 260 });
@@ -225,7 +232,7 @@ function buildScene() {
   const shot = tl.channel('shot', 0);
   tl.tween(shot, 1, { at: T.shots, dur: 0.8, ease: ease.linear });
   const browserTag = tl.channel('browserTag', 0);
-  tl.tween(browserTag, 1, { at: T.browser + 1.4, dur: 0.6, ease: ease.enter });
+  tl.tween(browserTag, 1, { at: T.browser, dur: 0.5, ease: ease.enter });
   tl.tween(browserTag, 0, { at: T.l1, dur: 0.5, ease: ease.enter });
 
   // line 1: the machinery, then three locked plates
@@ -255,7 +262,7 @@ function buildScene() {
   const dot = tl.channel('dot', 0);
   tl.tween(dot, 1, { at: T.press + 0.1, dur: 1.1, ease: ease.move });
   const hiddenTag = tl.channel('hiddenTag', 0);
-  tl.tween(hiddenTag, 1, { at: T.press + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(hiddenTag, 1, { at: T.happens, dur: 0.5, ease: ease.enter });
   tl.tween(hiddenTag, 0, { at: T.l3, dur: 0.5, ease: ease.enter });
 
   // line 3: the sign-up form
@@ -267,10 +274,12 @@ function buildScene() {
   const q2 = tl.channel('q2', 0);
   tl.tween(q2, 1, { at: T.later, dur: 0.5, ease: ease.pop });
 
-  // line 4: press, then look in three places
+  // line 4: press, then look in three places. E3 fills first, then E2 and E4; the three stay booked from here on
   const booked = tl.channel('booked', 0);
-  tl.tween(booked, 1, { at: T.book, dur: 0.4, ease: ease.enter });
-  tl.tween(booked, 0, { at: T.l5, dur: 0.5, ease: ease.enter });
+  tl.tween(booked, 1, { at: T.book, dur: 0.7, ease: ease.linear });
+  const pressTag = tl.channel('pressTag', 0);
+  tl.tween(pressTag, 1, { at: T.pressing, dur: 0.5, ease: ease.enter });
+  tl.tween(pressTag, 0, { at: T.l5, dur: 0.5, ease: ease.enter });
   const look1 = tl.channel('look1', 0);
   tl.tween(look1, 1, { at: T.thisPage, dur: 0.6, ease: ease.enter });
   const look2 = tl.channel('look2', 0);
@@ -292,15 +301,19 @@ function buildScene() {
   tl.tween(noList, 1, { at: T.l5 + 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(noList, 0, { at: T.l6, dur: 0.5, ease: ease.enter });
 
-  // line 6: the copy, the cursor going back and forth, no score until it is frozen
-  const hop = tl.channel('hop', 0);
-  tl.tween(hop, 3, { at: T.builds + 0.8, dur: 3.2, ease: ease.linear });
-  const dial = tl.channel('dial', 0);
-  tl.tween(dial, 1, { at: T.never, dur: 0.5, ease: ease.enter });
-  tl.tween(dial, 2, { at: T.frozen, dur: 0.6, ease: ease.enter });
+  // line 6: the cursor goes back to the real site; the copy rises; no score while it builds; tests once frozen
+  const hopOn = tl.channel('hopOn', 0);
+  tl.tween(hopOn, 1, { at: T.goBack - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(hopOn, 0, { at: T.noScore + 0.9, dur: 0.4, ease: ease.enter });
+  const hop = tl.channel('hop', 0); // 0 on the real site, 1 on the copy, 2 back on the real site
+  tl.tween(hop, 1, { at: T.builds + 0.25, dur: 0.9, ease: ease.linear });
+  tl.tween(hop, 2, { at: T.builds + 1.2, dur: 0.9, ease: ease.linear });
+  const dial = tl.channel('dial', 0); // 1 blank and crossed, 2 lit
+  tl.tween(dial, 1, { at: T.noScore, dur: 0.5, ease: ease.enter });
+  tl.tween(dial, 2, { at: T.hidden, dur: 0.6, ease: ease.enter });
   tl.tween(dial, 3, { at: T.l7, dur: 0.5, ease: ease.enter });
   const freeze = tl.channel('freeze', 0);
-  tl.tween(freeze, 1, { at: T.frozen, dur: 0.6, ease: ease.pop });
+  tl.tween(freeze, 1, { at: T.frozen, dur: 0.7, ease: ease.move });
   tl.tween(freeze, 2, { at: T.l7 + 0.2, dur: 0.6, ease: ease.enter });
 
   // line 7: three kinds of test
@@ -318,42 +331,51 @@ function buildScene() {
   const kindsShow = tl.channel('kindsShow', 0);
   tl.tween(kindsShow, 1, { at: T.three, dur: 0.5, ease: ease.enter });
 
-  // line 8: four browser tests, one with a screenshot check; marked regions; a thin edge that differs; a zero
+  // line 8: four browser tests, one with a screenshot check; row E marked on both; the copy's row a few pixels off
   const cards = tl.channel('cards', 0);
   tl.tween(cards, 1, { at: T.l8 + 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(cards, 2, { at: T.l9, dur: 0.5, ease: ease.enter });
+  tl.tween(cards, 2, { at: T.out8, dur: 0.4, ease: ease.enter });
   const camGlyph = tl.channel('camGlyph', 0);
   tl.tween(camGlyph, 1, { at: T.quarter, dur: 0.45, ease: ease.pop });
-  const regions = tl.channel('regions', 0);
-  tl.tween(regions, 1, { at: T.marked, dur: 0.5, ease: ease.enter });
-  tl.tween(regions, 2, { at: T.original - 0.1, dur: 1.1, ease: ease.move });
-  tl.tween(regions, 3, { at: T.l9, dur: 0.5, ease: ease.enter });
+  const regions = tl.channel('regions', 0); // the dashed rectangles round row E, and the similarity scale
+  tl.tween(regions, 1, { at: T.marked, dur: 0.9, ease: ease.draw });
+  const sim = tl.channel('sim', 0);
+  tl.tween(sim, 1, { at: T.marked + 0.5, dur: 1.0, ease: ease.move });
+  const shift = tl.channel('shift', 0); // the copy's row E slides a few pixels off
+  tl.tween(shift, 1, { at: T.fallShort, dur: 0.5, ease: ease.move });
   const edge = tl.channel('edge', 0);
-  tl.tween(edge, 1, { at: T.fallShort, dur: 0.4, ease: ease.enter });
-  tl.tween(edge, 0, { at: T.l9, dur: 0.5, ease: ease.enter });
-  const check = tl.channel('check', 0);
-  tl.tween(check, 1, { at: T.test - 0.1, dur: 0.4, ease: ease.pop });
-  tl.tween(check, 0, { at: T.l9, dur: 0.5, ease: ease.enter });
+  tl.tween(edge, 1, { at: T.fallShort + 0.15, dur: 0.4, ease: ease.enter });
   const stamp = tl.channel('stamp', 0);
   tl.tween(stamp, 1, { at: T.zero, dur: 0.35, ease: ease.enter });
-  tl.tween(stamp, 2, { at: T.l9, dur: 0.5, ease: ease.enter });
+  const check = tl.channel('check', 0);
+  tl.tween(check, 1, { at: T.works, dur: 0.45, ease: ease.pop });
+  const l8Out = tl.channel('l8Out', 0);
+  tl.tween(l8Out, 1, { at: T.out8, dur: 0.4, ease: ease.enter });
 
-  // line 9: probes press in from every side
-  const probes = tl.channel('probes', 0);
-  tl.tween(probes, 1, { at: T.eightyFive - 0.1, dur: 1.4, ease: ease.move });
-  const share = tl.channel('share', 0);
-  tl.tween(share, 1, { at: T.eightyFive - 0.05, dur: 0.6, ease: ease.enter });
-  // then the ring closes in on the levers behind the glass; a thin sliver stays on the front
-  const press = tl.channel('press', 0);
-  tl.tween(press, 1, { at: T.run - 0.1, dur: 1.8, ease: ease.move });
-  const does = tl.channel('does', 0);
-  tl.tween(does, 1, { at: T.does, dur: 0.9, ease: ease.enter });
+  // line 9: a hundred cards; 85 light row by row so the counter lands on "eighty-five percent"; each walks its thread;
+  // 21 of them turn to cameras; they pulse on "what a site does", and on the last word the question comes up
+  const grid = tl.channel('grid', 0);
+  tl.tween(grid, 1, { at: T.l9 - 0.05, dur: 0.45, ease: ease.enter });
+  const light = tl.channel('light', 0);
+  const lightAt = T.l9 + 0.1;
+  // the counter reads 85 at light = 0.92, half a second into "eighty-five percent"
+  tl.tween(light, 1, { at: lightAt, dur: (T.eightyFive + 0.5 - lightAt) / 0.92, ease: ease.linear });
+  const walk9 = tl.channel('walk9', 0);
+  tl.tween(walk9, 1, { at: T.run, dur: 1.4, ease: ease.linear });
+  const pulse = tl.channel('pulse', 0);
+  tl.tween(pulse, 1, { at: T.does, dur: T.lastWord + 0.15 - T.does, ease: ease.linear });
+  const cams = tl.channel('cams', 0);
+  tl.tween(cams, 1, { at: T.run, dur: 0.9, ease: ease.linear });
+  const reading = tl.channel('reading', 0);
+  tl.tween(reading, 1, { at: T.ourCount, dur: 0.5, ease: ease.enter });
+  const ask = tl.channel('ask', 0);
+  tl.tween(ask, 1, { at: T.lastWord, dur: 0.5, ease: ease.enter });
 
   return {
     tl, clock, cam, bodyIn, real, realSign, realOut, twin, twinIn, cur, curOn, curGrid, swipe, shot, browserTag, peek,
-    plates, platesOut, blocked, bulbs, vend, seen, seenTag, dot, hiddenTag, form, q1, q2, booked, look1, look2, look3,
-    looksOut, dark, tries, blink, noList, hop, dial, freeze, blade, walk, restart, off, kindsOut, kindsShow, cards,
-    camGlyph, regions, edge, check, stamp, probes, share, press, does,
+    plates, platesOut, blocked, bulbs, vend, seen, seenTag, dot, hiddenTag, form, q1, q2, booked, pressTag, look1, look2,
+    look3, looksOut, dark, tries, blink, noList, hopOn, hop, dial, freeze, blade, walk, restart, off, kindsOut, kindsShow,
+    cards, camGlyph, regions, sim, shift, edge, check, stamp, l8Out, grid, light, walk9, pulse, cams, reading, ask,
   };
 }
 const scene = buildScene();
@@ -407,6 +429,114 @@ function MiniCard({ x, y, w, h, children, opacity }: { x: number; y: number; w: 
   );
 }
 
+const MINI_ARROW = 'M0,0 L0,23 L6.2,17.2 L10.4,26.4 L14.2,24.8 L10.1,15.8 L18,15.6 Z';
+
+function CameraGlyph({ x, y, k, opacity = 1 }: { x: number; y: number; k: number; opacity?: number }) {
+  if (k <= 0.01 || opacity <= 0.01) return null;
+  return (
+    <g transform={`translate(${x},${y}) scale(${k})`} opacity={opacity} fill="none" stroke={AMBER_HI} strokeWidth={2.2}>
+      <rect x={-12} y={-7} width={24} height={16} rx={3} />
+      <rect x={-5} y={-11} width={10} height={4} rx={1} fill={AMBER_HI} stroke="none" />
+      <circle cx={0} cy={1} r={4.5} />
+    </g>
+  );
+}
+
+/**
+ * Line 9: a hundred test cards, one per percent. 85 light violet row by row (browser workflows), each walks a tiny
+ * thread once, all pulse together, and 21 of them (a quarter of the 85) turn to a camera: they also check how it looks.
+ */
+function Grid9({ t, grid, light, walk, pulse, cams, reading, ask }: { t: number; grid: number; light: number; walk: number; pulse: number; cams: number; reading: number; ask: number }) {
+  const cards: ReactNode[] = [];
+  const glyphs: ReactNode[] = [];
+  const pul = bump(pulse, 0, 1);
+  for (let i = 0; i < 100; i++) {
+    const [cx, cy] = card9(i);
+    const row = Math.floor(i / 10);
+    const col = i % 10;
+    const appear = clamp(grid * 2.4 - (row + col) / 18);
+    const li = i < LIT9 ? clamp((light * 9.6 - (row + col * 0.06)) * 1.8) : 0;
+    const life = li > 0 && light >= 1 ? 0.12 * Math.max(0, Math.sin(t * 1.6 - (row + col) * 0.45)) : 0;
+    const h = G9.card / 2;
+    cards.push(
+      <g key={i} opacity={appear}>
+        {pul > 0.01 && li > 0.5 && <rect x={cx - h - 5} y={cy - h - 5} width={G9.card + 10} height={G9.card + 10} rx={9} fill={TEST} opacity={0.22 * pul} />}
+        <rect
+          x={cx - h}
+          y={cy - h}
+          width={G9.card}
+          height={G9.card}
+          rx={6}
+          fill={li > 0 ? TEST : '#1a2030'}
+          fillOpacity={li > 0 ? 0.18 + 0.3 * li + life + 0.25 * pul : 1}
+          stroke={li > 0 ? TEST : '#323c50'}
+          strokeOpacity={li > 0 ? 0.5 + 0.5 * li : 1}
+          strokeWidth={1.5 + 1.5 * pul * li}
+        />
+      </g>,
+    );
+    if (i >= LIT9 || walk <= 0.001) continue;
+    const ci = i < CAM9 ? clamp(cams * 1.7 - (i / CAM9) * 0.7) : 0;
+    const w = clamp(walk * 1.4 - (row + col) / 18 * 0.4);
+    {
+      // every lit card keeps its thread; on "what a site does" all 85 pulse together
+      const pts = THREAD9.map(([x, y]) => [cx + x, cy + y] as Pt);
+      const cut = cutPolyline(pts, w);
+      glyphs.push(
+        <g key={`t${i}`} opacity={clamp(walk * 8)}>
+          {pul > 0.01 && <path d={pathD(cut.pts)} stroke={TEST} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.55 * pul} />}
+          <path d={pathD(cut.pts)} stroke="#efeaff" strokeWidth={1.8 + 1.2 * pul} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.85 + 0.15 * pul} />
+          <path d={MINI_ARROW} transform={`translate(${cut.tip[0] - 2},${cut.tip[1] - 3}) scale(0.5)`} fill="#ffffff" stroke="#1a1533" strokeWidth={2.4} />
+        </g>,
+      );
+    }
+    // a small camera in the card's top-left corner: this one also compares looks
+    if (ci > 0.01) glyphs.push(<CameraGlyph key={`c${i}`} x={cx - 10} y={cy - 11} k={(0.4 + 0.15 * ci)} opacity={ci} />);
+  }
+  const n = Math.round(LIT9 * clamp(light / 0.92));
+  const litO = clamp(light * 6);
+  const camO = clamp(cams * 2.5);
+  const camPerim = 2 * (G9.pitch * 10 + G9.pitch * 3);
+  const right = G9.x0 + 9 * G9.pitch + G9.card;
+  const bottom = card9(90)[1] + G9.card / 2;
+  return (
+    <g>
+      {cards}
+      {glyphs}
+      {camO > 0.01 && (
+        <g opacity={camO}>
+          <path d={pathD(CAM_OUTLINE, true)} fill="none" stroke={AMBER_HI} strokeWidth={2.5} strokeLinejoin="round" strokeDasharray={`${camPerim * clamp(cams * 1.6)} ${camPerim}`} />
+          <Label x={right + 40} y={card9(0)[1]} size={28} anchor="start" color={AMBER_HI}>
+            1 in 4 of these
+          </Label>
+          <Label x={right + 40} y={card9(10)[1]} size={28} anchor="start" color={AMBER_HI}>
+            also compares looks
+          </Label>
+        </g>
+      )}
+      {litO > 0.01 && (
+        <g opacity={litO}>
+          <Label x={right + 300} y={262} size={120} weight={800} color={TEST}>
+            {`${n}%`}
+          </Label>
+          <Label x={right + 300} y={346} size={30} color={INK}>
+            of tests: browser workflows
+          </Label>
+          <Label x={right + 300} y={390} size={22} color={DIM} weight={500} opacity={1 - reading}>
+            1 card = 1% of tests
+          </Label>
+        </g>
+      )}
+      <Tag x={right + 300} y={398} size={24} chars={27} anchor="middle" color={DIM} opacity={reading}>
+        our reading of these numbers
+      </Tag>
+      <Label x={(G9.x0 + right) / 2} y={bottom + 44} size={30} weight={700} color={INK} opacity={ask}>
+        Can an agent reach what a site does?
+      </Label>
+    </g>
+  );
+}
+
 // ───────────────────────── render ─────────────────────────
 export function Render({ s }: { s: SceneState }) {
   const t = s.get(scene.clock);
@@ -441,25 +571,43 @@ export function Render({ s }: { s: SceneState }) {
   const blade = s.get(scene.blade);
   const walk = s.get(scene.walk);
   const restart = s.get(scene.restart);
-  const off = s.get(scene.off);
+  const off7 = s.get(scene.off);
   const kindsOut = s.get(scene.kindsOut);
   const kindsShow = s.get(scene.kindsShow);
   const regions = s.get(scene.regions);
   const edge = s.get(scene.edge);
   const cards = s.get(scene.cards);
   const camGlyph = s.get(scene.camGlyph);
-  const pressIn = s.get(scene.press);
   const bodyIn = s.get(scene.bodyIn);
   const curGrid = s.get(scene.curGrid);
   const check = s.get(scene.check);
   const stamp = s.get(scene.stamp);
-  const probes = s.get(scene.probes);
-  const share = s.get(scene.share);
-  const does = s.get(scene.does);
+  const sim = s.get(scene.sim);
+  const shift = s.get(scene.shift);
+  const l8O = 1 - s.get(scene.l8Out);
+  const hopOn = s.get(scene.hopOn);
+  const pressTag = s.get(scene.pressTag);
+  const grid = s.get(scene.grid);
+  const light = s.get(scene.light);
+  const walk9 = s.get(scene.walk9);
+  const pulse = s.get(scene.pulse);
+  const cams = s.get(scene.cams);
 
-  const presses = [T.click, T.press, T.book];
+  const presses = [T.click, T.press, T.book, T.realSite];
   let press = 0;
   for (const a of presses) press = Math.max(press, bump(t, a, a + 0.45));
+
+  // the marked region round row E: dashed amber, drawn round as it arrives; red on the copy when its row is off
+  const regionRect = (red: number) => {
+    if (regions <= 0.001 || l8O <= 0.001) return null;
+    const perim = 2 * (REGION.w + REGION.h);
+    return (
+      <g opacity={l8O}>
+        <rect x={REGION.x} y={REGION.y} width={REGION.w} height={REGION.h} rx={5} fill="none" stroke={AMBER_HI} strokeWidth={2} strokeDasharray={regions < 1 ? `${perim * regions} ${perim}` : '6 4'} />
+        {red > 0.01 && <rect x={REGION.x} y={REGION.y} width={REGION.w} height={REGION.h} rx={5} fill="none" stroke={FAIL} strokeWidth={2.2} opacity={red} />}
+      </g>
+    );
+  };
 
   const triesCut = cutPolyline(TRY_PTS, tries);
   const tipIdx = tries * (TRY_PTS.length - 1);
@@ -473,9 +621,12 @@ export function Render({ s }: { s: SceneState }) {
       look.glow = Math.max(look.glow ?? 0, bump(seen, d * 0.6, d * 0.6 + 0.4) * 0.8);
     }
     if (r === PRESS_SEAT[0] && c === PRESS_SEAT[1]) look.glow = Math.max(look.glow ?? 0, bump(t, T.press, T.press + 0.6));
-    if (r === BOOK_SEAT[0] && c === BOOK_SEAT[1]) look.amber = booked;
+    // E3 first, then E2 and E4
+    if (isBooked(r, c)) look.amber = c === 2 ? clamp(booked * 2.2) : clamp(booked * 2.2 - 1.2);
     return look;
   };
+  // the copy looks the same: the same three seats, amber
+  const twinSeat = (r: number, c: number): SeatLook => (isBooked(r, c) ? { amber: 1 } : {});
 
   // line 5: the buttons
   const buttons: ReactNode[] = [];
@@ -542,6 +693,7 @@ export function Render({ s }: { s: SceneState }) {
         {dark > 0.01 && <g opacity={dark}>{buttons}</g>}
         {tries > 0 && dark > 0.01 && <Trail pts={triesCut.pts} width={2.4} opacity={dark} />}
       </g>
+      {regionRect(0)}
       {/* a screenshot frame */}
       {shot > 0 && shot < 1 && (
         <g opacity={bump(shot, 0, 1)} stroke="#ffffff" strokeWidth={3} fill="none">
@@ -559,22 +711,28 @@ export function Render({ s }: { s: SceneState }) {
     </g>
   );
 
-  const realLever = (i: number): LeverLook | null => {
-    if (does > 0) return { touched: does * 0.6 * (0.6 + 0.4 * Math.sin(i * 1.7 + t * 2)) };
-    return null;
-  };
-
-  // the copy's glass: the same seat map, and marked regions
+  // the copy's glass: the same seat map; in line 8 its row E slides a few pixels off the marked region
+  const offE = OFF_PX * shift;
   const twinGlass = (
     <g>
-      <SeatMap id={`${ID}-twinmap`} {...CAB_MAP} letters={twin.scale > 0.8} onlyRow={ROW_E} letterSize={24} />
-      {regions > 0 && regions < 3 && (
-        <g opacity={regions <= 1 ? regions : 1 - clamp(regions - 2)} fill="none" stroke={AMBER_HI} strokeWidth={2} strokeDasharray="6 4">
-          {REGIONS.map((g, i) => (
-            <rect key={i} x={g.x} y={g.y} width={g.w} height={g.h} rx={6} />
-          ))}
+      <defs>
+        <clipPath id={`${ID}-notE`}>
+          <rect x={GLASS.x} y={GLASS.y} width={GLASS.w} height={BAND.y0 - GLASS.y} />
+          <rect x={GLASS.x} y={BAND.y1} width={GLASS.w} height={GLASS.y + GLASS.h - BAND.y1} />
+        </clipPath>
+        <clipPath id={`${ID}-onlyE`}>
+          <rect x={GLASS.x} y={BAND.y0} width={GLASS.w} height={BAND.y1 - BAND.y0} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${ID}-notE)`}>
+        <SeatMap id={`${ID}-twinmap`} {...CAB_MAP} seat={twinSeat} letters={false} />
+      </g>
+      <g clipPath={`url(#${ID}-onlyE)`}>
+        <g transform={`translate(${offE},${offE * 0.4})`}>
+          <SeatMap id={`${ID}-twinmapE`} {...CAB_MAP} seat={twinSeat} letters onlyRow={ROW_E} letterSize={24} />
         </g>
-      )}
+      </g>
+      {regionRect(s.get(scene.edge))}
     </g>
   );
   const walkCut = cutPolyline(WALK, walk);
@@ -584,7 +742,6 @@ export function Render({ s }: { s: SceneState }) {
       const d = Math.hypot(L.x - walkCut.tip[0], (L.y0 + L.y1) / 2 - walkCut.tip[1]);
       if (d < 14) return { solid: 0.8 };
     }
-    if (probes > 0.5) return { solid: share * (0.2 + (0.35 + 0.4 * pressIn + 0.2 * does) * Math.max(0, Math.sin(t * 2.6 - i * 0.21)) ** 4) };
     return null;
   };
 
@@ -597,21 +754,22 @@ export function Render({ s }: { s: SceneState }) {
     curPt = realGlassPt([triesCut.tip[0] + 2 + wob, triesCut.tip[1] + 2]);
     curShow = curGrid;
   }
-  if (hop > 0 && hop < 3) {
-    const leg = Math.floor(hop);
-    const u = hop - leg;
-    const a = leg % 2 === 0 ? onCab(real, 200, 160) : onCab(twin, 200, 160);
-    const b = leg % 2 === 0 ? onCab(twin, 200, 160) : onCab(real, 200, 160);
+  if (hopOn > 0.001) {
+    // 0 on the real site, 1 on the copy, 2 back on the real site
+    const leg = Math.min(1, Math.floor(hop));
+    const u = clamp(hop - leg);
+    const a = leg === 0 ? onCab(real, 200, 160) : onCab(twin, 200, 160);
+    const b = leg === 0 ? onCab(twin, 200, 160) : onCab(real, 200, 160);
     const e = u * u * (3 - 2 * u);
     curPt = [lerp(a[0], b[0], e), lerp(a[1], b[1], e) - Math.sin(e * Math.PI) * 70];
-    curShow = Math.min(1, hop * 4, (3 - hop) * 4);
+    curShow = hopOn;
   }
 
   // the three looks of line 4, in stage units
   const seatStage = realGlassPt(seatAt(...BOOK_SEAT));
   const looksO = 1 - looksOut;
   const card2 = { x: 880, y: 120, w: 220, h: 130 };
-  const card3 = { x: 170, y: 300, w: 220, h: 130 };
+  const card3 = { x: 170, y: 330, w: 220, h: 130 };
   const thread = (b: Pt, u: number, bow: number) => {
     const a = seatStage;
     const c: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - bow];
@@ -623,103 +781,27 @@ export function Render({ s }: { s: SceneState }) {
     return cutPolyline(pts, u).pts;
   };
 
-  // the dial
-  const dialC: Pt = [640, 150];
+  // the dial, in the right-hand column
+  const dialC: Pt = [COL_C, 118];
   const dialO = dial <= 2 ? clamp(dial) : 1 - clamp(dial - 2);
-  const frozen = clamp(dial - 1);
+  const lit = clamp(dial - 1);
 
-  // probes
-  const probeEls: ReactNode[] = [];
-  if (probes > 0.01) {
-    const bayT = onCab(twin, BAY_C.x, BAY_C.y);
-    const glassT = onCab(twin, GLASS_C.x, GLASS_C.y);
-    for (let i = 0; i < PROBES; i++) {
-      const a = probeAngle(i);
-      const u = clamp(probes * 1.6 - (i / PROBES) * 0.6);
-      const flow = i >= SLIVER;
-      const wave = probes >= 1 && pressIn < 0.05 ? Math.max(0, Math.sin(t * 2.2 - i * 0.37)) ** 3 * 12 : 0;
-      const rx = RING_RX + (1 - u) * 90 - wave;
-      const ry = RING_RY + (1 - u) * 90 - wave;
-      let ox = ringCenter[0] + Math.sin(a) * rx;
-      let oy = ringCenter[1] - Math.cos(a) * ry;
-      let dir: Pt | null = null;
-      let dirK = 0;
-      if (flow && pressIn > 0) {
-        // close in on the lever bay: a comb down the right side, along the bottom, up the left side
-        const f = (i - SLIVER) / (PROBES - SLIVER - 1);
-        const k = smoothStep(clamp(pressIn * 1.5 - f * 0.5));
-        const push = Math.max(0, Math.sin(t * 3.1 - i * 0.55)) ** 4 * 10 * clamp(pressIn * 2 - 1);
-        const [bx0, by0] = onCab(twin, BAY.x + 6, BAY.y + 6);
-        const [bx1, by1] = onCab(twin, BAY.x + BAY.w - 6, BAY.y + BAY.h - 4);
-        const right = (CABW / 2) * twin.scale + 30;
-        const below = twin.y + 440 * twin.scale + 30;
-        let px: number;
-        let py: number;
-        let d: Pt;
-        if (f < 0.2) {
-          px = twin.x + right - push;
-          py = lerp(by0, by1, f / 0.2);
-          d = [-1, 0];
-        } else if (f < 0.8) {
-          px = lerp(bx1, bx0, (f - 0.2) / 0.6);
-          py = below - push;
-          d = [0, -1];
-        } else {
-          px = twin.x - right + push;
-          py = lerp(by1, by0, (f - 0.8) / 0.2);
-          d = [1, 0];
-        }
-        ox = lerp(ox, px, k);
-        oy = lerp(oy, py, k);
-        dir = d;
-        dirK = k;
-      }
-      const target = i < SLIVER ? glassT : bayT;
-      const L0 = Math.hypot(target[0] - ox, target[1] - oy);
-      const ax = (target[0] - ox) / L0;
-      const ay = (target[1] - oy) / L0;
-      const mx = dir ? lerp(ax, dir[0], dirK) : ax;
-      const my = dir ? lerp(ay, dir[1], dirK) : ay;
-      const L = Math.hypot(mx, my) || 1;
-      const dx = mx;
-      const dy = my;
-      const len = 26;
-      probeEls.push(
-        <line
-          key={i}
-          x1={ox}
-          y1={oy}
-          x2={ox + (dx / L) * len}
-          y2={oy + (dy / L) * len}
-          stroke={flow ? TEST : '#7d889e'}
-          strokeWidth={flow ? 3 : 2.4}
-          strokeLinecap="round"
-          opacity={u * (flow ? 0.55 + 0.45 * share : 0.8)}
-        />,
-      );
-    }
-  }
-
-  const twinPower = 1 - 0.85 * off;
+  const twinPower = 1 - 0.85 * off7;
   const realShow = 1 - realOut;
   const twinShow = twinIn;
-  const regionsFly = clamp(regions - 1);
 
   return (
     <Camera {...s.get(scene.cam)}>
       <defs>
       </defs>
 
-      {probeEls}
-
       {/* the real cabinet */}
       {realShow > 0.01 && (
         <Cabinet
           id={`${ID}-real`}
           {...real}
-          bayOpen={Math.max(peek, does * 0.0)}
-          glass={bodyIn < 0.999 ? undefined : realGlass}
-          lever={realLever}
+          bayOpen={peek}
+          glass={realGlass}
           bulbs={s.get(scene.bulbs) / 10 + vend * 0.5}
           sign="Real site"
           signOpacity={s.get(scene.realSign)}
@@ -783,7 +865,13 @@ export function Render({ s }: { s: SceneState }) {
               opacity={0.7 * Math.min(freeze, 1)}
             />
           )}
-          <Snowflake x={onCab(twin, GLASS_C.x, GLASS_C.y)[0]} y={onCab(twin, GLASS_C.x, GLASS_C.y)[1]} size={56 * Math.min(1, freeze)} opacity={freeze <= 1 ? freeze : 1 - (freeze - 1)} />
+          {/* the snowflake closes in over the copy as it freezes */}
+          <Snowflake x={onCab(twin, GLASS_C.x, GLASS_C.y)[0]} y={onCab(twin, GLASS_C.x, GLASS_C.y)[1]} size={lerp(170, 84, Math.min(1, freeze))} opacity={freeze <= 1 ? freeze : 1 - (freeze - 1)} />
+          {freeze > 0.01 && (
+            <Label x={COL_X} y={onCab(twin, 0, 250)[1]} size={28} anchor="start" color="#dff3ff" opacity={freeze <= 1 ? clamp(freeze * 2) : 1 - (freeze - 1)}>
+              Frozen: no more changes
+            </Label>
+          )}
         </g>
       )}
 
@@ -866,6 +954,12 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
+      {pressTag > 0.01 && (
+        <Label x={real.x - (CABW / 2) * real.scale - 28} y={onCab(real, 0, 170)[1]} size={30} anchor="end" weight={700} opacity={pressTag}>
+          Press. Then look.
+        </Label>
+      )}
+
       {/* line 5 */}
       {s.get(scene.noList) > 0.01 && (
         <g opacity={s.get(scene.noList)}>
@@ -878,27 +972,37 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* line 6: the score dial */}
+      {/* line 6: the score dial, blank and crossed through while it builds; lit once the hidden tests run */}
       {dialO > 0.01 && (
         <g opacity={dialO}>
-          <circle cx={dialC[0]} cy={dialC[1]} r={44} fill="#0e121b" stroke={frozen > 0 ? TEST : '#5a6782'} strokeWidth={4} />
-          {frozen > 0 && <circle cx={dialC[0]} cy={dialC[1]} r={44} fill="none" stroke={TEST} strokeWidth={14} opacity={0.18 * frozen} />}
-          <line x1={dialC[0] - 30} y1={dialC[1] + 30} x2={dialC[0] + 30} y2={dialC[1] - 30} stroke={DIM} strokeWidth={4} strokeLinecap="round" opacity={1 - frozen} />
-          <Label x={dialC[0]} y={dialC[1] + 72} size={24} color={frozen > 0.5 ? TEST : DIM}>
-            {frozen > 0.5 ? 'Tests run' : 'No score'}
+          <circle cx={dialC[0]} cy={dialC[1]} r={50} fill="#0e121b" stroke={lit > 0 ? TEST : '#5a6782'} strokeWidth={4} />
+          {lit > 0.01 && (
+            <>
+              <circle cx={dialC[0]} cy={dialC[1]} r={50} fill="none" stroke={TEST} strokeWidth={16} opacity={0.16 * lit} />
+              {Array.from({ length: 12 }, (_, k) => {
+                const a = (k / 12) * 2 * Math.PI + t * 0.6;
+                return <line key={k} x1={dialC[0] + Math.sin(a) * 30} y1={dialC[1] - Math.cos(a) * 30} x2={dialC[0] + Math.sin(a) * 40} y2={dialC[1] - Math.cos(a) * 40} stroke={TEST} strokeWidth={3} strokeLinecap="round" opacity={lit * (0.35 + 0.65 * ((k + 1) / 12))} />;
+              })}
+            </>
+          )}
+          <line x1={dialC[0] - 34} y1={dialC[1] + 34} x2={dialC[0] + 34} y2={dialC[1] - 34} stroke={DIM} strokeWidth={4} strokeLinecap="round" opacity={1 - lit} />
+          <Label x={dialC[0]} y={dialC[1] + 82} size={28} color={lit > 0.5 ? DIM : INK}>
+            No score while it builds
+          </Label>
+          <Label x={dialC[0]} y={dialC[1] + 120} size={28} color={TEST} opacity={lit}>
+            Hidden tests run
           </Label>
         </g>
       )}
 
-      {/* line 7: three kinds of test */}
+      {/* line 7: three kinds of test, named as in chapter 1 */}
       {kindsShow > 0.01 && kindsOut < 1 && (
         <g opacity={1 - kindsOut}>
           {blade > 0.01 && (
             <g opacity={clamp(blade * 3)}>
               {(() => {
                 const tip = onCab(twin, GLASS.x + GLASS.w - 30, GLASS_C.y);
-                const x0 = lerp(1290, tip[0] + 150, 0);
-                const x = lerp(x0, tip[0], blade);
+                const x = lerp(1290, tip[0], blade);
                 return (
                   <>
                     <line x1={x + 170} y1={tip[1]} x2={x} y2={tip[1]} stroke={TEST} strokeWidth={3} strokeLinecap="round" />
@@ -906,8 +1010,8 @@ export function Render({ s }: { s: SceneState }) {
                   </>
                 );
               })()}
-              <Label x={twin.x + (CABW / 2) * twin.scale + 22} y={onCab(twin, 0, GLASS_C.y)[1] - 30} size={28} anchor="start" color={TEST}>
-                Pages
+              <Label x={COL_X} y={onCab(twin, 0, GLASS_C.y)[1] - 32} size={28} anchor="start" color={TEST}>
+                Single-page tests
               </Label>
             </g>
           )}
@@ -915,23 +1019,29 @@ export function Render({ s }: { s: SceneState }) {
             <g>
               <Trail pts={walkCut.pts.map((p) => onCab(twin, p[0], p[1]))} color={TEST} width={2.2} />
               <Cursor x={onCab(twin, walkCut.tip[0], walkCut.tip[1])[0]} y={onCab(twin, walkCut.tip[0], walkCut.tip[1])[1]} size={0.85} color={TEST} />
-              <Label x={twin.x + (CABW / 2) * twin.scale + 22} y={onCab(twin, 0, BAY_C.y)[1]} size={28} anchor="start" color={TEST} opacity={clamp(walk * 6)}>
-                Workflows
+              <Label x={COL_X} y={onCab(twin, 0, BAY_C.y)[1]} size={28} anchor="start" color={TEST} opacity={clamp(walk * 6)}>
+                Workflow tests
               </Label>
             </g>
           )}
           {restart > 0.01 && (
             <g opacity={restart}>
-              <PowerGlyph x={twin.x + (CABW / 2) * twin.scale + 48} y={onCab(twin, 0, 30)[1] + 6} size={40} on={1 - off} color={TEST} />
-              <Label x={twin.x + (CABW / 2) * twin.scale + 82} y={onCab(twin, 0, 30)[1] + 6} size={28} anchor="start" color={TEST}>
-                Restart
+              <PowerGlyph x={COL_X + 22} y={onCab(twin, 0, 40)[1]} size={40} on={1 - off7} color={TEST} />
+              <Label x={COL_X + 56} y={onCab(twin, 0, 40)[1]} size={28} anchor="start" color={TEST}>
+                System checks
+              </Label>
+              <Label x={COL_X + 4} y={onCab(twin, 0, 40)[1] + 40} size={22} anchor="start" color={DIM} weight={500}>
+                starts · restarts
+              </Label>
+              <Label x={COL_X + 4} y={onCab(twin, 0, 40)[1] + 67} size={22} anchor="start" color={DIM} weight={500}>
+                and more: offline build, health, security
               </Label>
             </g>
           )}
         </g>
       )}
 
-      {/* line 8: four browser tests; one in four also checks a screenshot */}
+      {/* line 8: four browser tests; one in four also compares a screenshot */}
       {cards > 0.01 && cards < 2 && (
         <g opacity={cards <= 1 ? cards : 2 - cards}>
           {[0, 1, 2, 3].map((k) => {
@@ -939,9 +1049,10 @@ export function Render({ s }: { s: SceneState }) {
             const y = CARD_Y;
             const u = clamp(cards * 2.4 - k * 0.35);
             const isShot = k === 1;
+            const darkK = isShot ? 0.6 * clamp(stamp) : 0;
             return (
-              <g key={k} opacity={u} transform={`translate(0,${(1 - u) * 14})`}>
-                <rect x={x} y={y} width={56} height={72} rx={8} fill="#141a28" stroke={TEST} strokeWidth={isShot ? 2.4 * Math.max(1, 1 + camGlyph * 0.2) : 1.6} strokeOpacity={isShot ? 0.6 + 0.4 * camGlyph : 0.6} />
+              <g key={k} opacity={u * (1 - darkK)} transform={`translate(0,${(1 - u) * 14})`}>
+                <rect x={x} y={y} width={56} height={72} rx={8} fill="#141a28" stroke={isShot && darkK > 0.05 ? FAIL : TEST} strokeWidth={isShot ? 2.4 + camGlyph * 0.6 : 1.6} strokeOpacity={isShot ? 0.6 + 0.4 * camGlyph : 0.6} />
                 <Cursor x={x + 16} y={y + 12} size={0.62} color={TEST} />
                 <rect x={x + 10} y={y + 50} width={36} height={4} rx={2} fill={TEST} opacity={0.45} />
                 <rect x={x + 10} y={y + 59} width={24} height={4} rx={2} fill={TEST} opacity={0.3} />
@@ -956,95 +1067,52 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-        </g>
-      )}
-
-      {/* the marked regions fly from the copy to the real front */}
-      {regionsFly > 0 && regions < 3 && (
-        <g opacity={regions < 2.01 ? 1 : 1 - clamp(regions - 2)} fill="none" stroke={AMBER_HI} strokeWidth={2} strokeDasharray="6 4">
-          {REGIONS.map((g, i) => {
-            const a = onCab(twin, g.x, g.y);
-            const b = onCab(real, g.x, g.y);
-            const u = smoothStep(clamp(regionsFly * 1.2 - i * 0.2));
-            return <rect key={i} x={lerp(a[0], b[0], u)} y={lerp(a[1], b[1], u) - Math.sin(u * Math.PI) * 40} width={g.w * real.scale} height={g.h * real.scale} rx={6} />;
-          })}
-        </g>
-      )}
-      {regions > 0.01 && regions < 3 && (
-        <g opacity={regions <= 1 ? regions : 1 - clamp(regions - 2)}>
-          {(() => {
-            const g = REGIONS[1];
-            const tip = onCab(twin, g.x + g.w, g.y + g.h / 2);
-            return (
-              <>
-                <Label x={RESULT_X} y={tip[1]} size={28} anchor="start" color={AMBER_HI}>
-                  Marked regions
-                </Label>
-                <Leader a={[RESULT_X - 10, tip[1]]} b={[tip[0] + 4, tip[1]]} color={AMBER_HI} />
-              </>
-            );
-          })()}
-        </g>
-      )}
-      {/* one region off by a thin edge */}
-      {edge > 0.01 && (
-        <g opacity={edge}>
-          {(() => {
-            const g = REGIONS[1];
-            const [x0, y0] = onCab(real, g.x, g.y);
-            const w = g.w * real.scale;
-            const h = g.h * real.scale;
-            const off = 7 * edge;
-            return (
-              <>
-                <line x1={x0 + w - off} y1={y0 + 6} x2={x0 + w - off} y2={y0 + h - 6} stroke={FAIL} strokeWidth={2.5} strokeLinecap="round" />
-                <line x1={x0 + 6} y1={y0 + h - off} x2={x0 + w - off} y2={y0 + h - off} stroke={FAIL} strokeWidth={2.5} strokeLinecap="round" />
-              </>
-            );
-          })()}
-        </g>
-      )}
-      {/* the result: everything else passes, the test still scores zero */}
-      {check > 0.01 && (
-        <g opacity={check}>
-          <CheckMark x={RESULT_X + 32} y={CHECK_Y} size={30} color={RIGHT} opacity={1} />
-          <Label x={RESULT_X + 76} y={CHECK_Y} size={26} anchor="start" color={INK}>
-            Other checks: pass
+          <Label x={COL_X} y={CARD_Y + 106} size={26} anchor="start" color={INK} opacity={camGlyph}>
+            1 in 4 browser tests (24.6%)
           </Label>
         </g>
       )}
-      {stamp > 0.01 && (
-        <g opacity={stamp <= 1 ? stamp : 1 - (stamp - 1)}>
-          <g transform={`translate(${RESULT_X + 32},${ZERO_Y}) scale(${lerp(1.8, 1, Math.min(1, stamp))})`}>
+      {/* the similarity scale beside the marked row */}
+      {sim > 0.01 && l8O > 0.01 && (
+        <g opacity={clamp(sim * 2) * l8O}>
+          <Label x={COL_X} y={SIM_Y - 32} size={26} anchor="start" color={AMBER_HI}>
+            Screenshot match (SSIM)
+          </Label>
+          <Label x={COL_X} y={SIM_Y} size={26} anchor="start" color={AMBER_HI}>
+            must reach 0.99
+          </Label>
+          <rect x={COL_X} y={SIM_Y + 30} width={330} height={10} rx={5} fill="#1b2231" stroke="#3a4459" />
+          <rect x={COL_X} y={SIM_Y + 30} width={330 * 0.99 * sim} height={10} rx={5} fill={AMBER_HI} opacity={0.85} />
+          <line x1={COL_X + 330 * 0.99} x2={COL_X + 330 * 0.99} y1={SIM_Y + 22} y2={SIM_Y + 48} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+        </g>
+      )}
+      {/* the result: the test scores zero, even though everything else passes */}
+      {stamp > 0.01 && l8O > 0.01 && (
+        <g opacity={Math.min(1, stamp) * l8O}>
+          <g transform={`translate(${COL_X + 30},${ZERO_Y}) scale(${lerp(1.8, 1, Math.min(1, stamp))})`}>
             <text x={0} y={0} fontSize={100} fontWeight={800} fill={FAIL} textAnchor="middle" dominantBaseline="middle" fontFamily={FONT}>
               0
             </text>
           </g>
-          <Label x={RESULT_X + 76} y={ZERO_Y} size={26} anchor="start" color={INK}>
-            Region off: test = 0
+          <Label x={COL_X + 82} y={ZERO_Y - 17} size={26} anchor="start" color={INK}>
+            Region differs:
+          </Label>
+          <Label x={COL_X + 82} y={ZERO_Y + 17} size={26} anchor="start" color={INK}>
+            test = 0 (example)
+          </Label>
+        </g>
+      )}
+      {check > 0.01 && l8O > 0.01 && (
+        <g opacity={Math.min(1, check) * l8O}>
+          <CheckMark x={COL_X + 30} y={CHECK_Y} size={30} color={RIGHT} opacity={1} />
+          <Label x={COL_X + 82} y={CHECK_Y} size={26} anchor="start" color={INK}>
+            Other checks: pass
           </Label>
         </g>
       )}
 
-      {/* line 9 */}
-      {share > 0.01 && (
-        <g opacity={share}>
-          <Label x={1000} y={250} size={120} weight={800} color={TEST}>
-            85%
-          </Label>
-          <Label x={1000} y={336} size={32} color={INK}>
-            Browser tests
-          </Label>
-        </g>
-      )}
-
-      {/* at first only the glass: the machine around it shows as the camera pulls back */}
-      {bodyIn < 0.999 && (
-        <g transform={`translate(${real.x - (CABW / 2) * real.scale},${real.y}) scale(${real.scale})`}>
-          <rect x={GLASS.x} y={GLASS.y} width={GLASS.w} height={GLASS.h} rx={10} fill="#0d121c" stroke="#4a5570" strokeWidth={1.5} />
-          {realGlass}
-        </g>
-      )}
+      {/* line 9: a sketch of proportions, one card for each percent of the tests */}
+      {grid > 0.01 && <Grid9 t={t} grid={grid} light={light} walk={walk9} pulse={pulse} cams={cams} reading={s.get(scene.reading)} ask={s.get(scene.ask)} />}
 
       {/* the agent */}
       <Cursor x={curPt[0]} y={curPt[1]} size={1.1} opacity={curShow} press={press} />

@@ -6,7 +6,6 @@ import type { ChannelRef, SceneState } from '../../core';
 import {
   AMBER,
   CHECK,
-  DARK,
   DIM,
   FONT,
   GLASS,
@@ -97,21 +96,22 @@ const BARS = [
   { name: 'LiteCoder', v: 42.7 },
   { name: 'Nemotron', v: 39.7 },
   { name: 'SETA', v: 40.45 },
-  { name: '', v: 46.82 },
+  { name: "the paper's data", v: 46.82 },
 ];
 const BW = 52;
-const barX = (j: number) => 398 + j * 76;
+const barX = (j: number) => 380 + j * 84 + (j === 5 ? 10 : 0);
 
-// ── the other two tests (RL run): Qwen vs DeepSeek ──
-const SMALL = [
-  { x: 330, q: 32.0, d: 36.0 },
-  { x: 470, q: 22.07, d: 30.0 },
+// ── the RL run on three tests, Qwen after RL vs DeepSeek: three ladders of the same size, 0 to 100 ──
+const TRIO = [
+  { x: 520, name: 'Terminal-Bench 2', q: 49.44, d: 51.68, qs: '49.4', ds: '51.7' },
+  { x: 780, name: 'Terminal-Bench Hard', q: 32.0, d: 36.0, qs: '32.0', ds: '36.0' },
+  { x: 1040, name: 'Long-Horizon Terminal Bench', q: 22.07, d: 30.0, qs: '22.1', ds: '30.0' },
 ];
-const sy = (v: number) => 500 - 2 * v;
 
-// ── accepted jobs per 1,000 seeds tried, one bar per round ──
+// ── accepted jobs per 1,000 seeds tried, one bar per round, on its own axis above the staircase ──
 const YB = 228;
-const YK = 0.12;
+const YK = 0.11;
+const YAX = SX - 12;
 const Y_R1 = 551.6;
 const Y_R15 = 530.0;
 const Y_LO = 498.2;
@@ -130,22 +130,31 @@ const PILE = (() => {
   return out;
 })();
 
-// two example jobs: rows shared by both are lit amber
+// a made-up pair of jobs, eight lines each: six lines are the same on both (lit amber), two differ (grey)
 const ROWS = [
-  { w: 64, shared: true, ind: 0 },
-  { w: 48, shared: true, ind: 1 },
-  { w: 56, shared: true, ind: 1 },
-  { w: 40, shared: false, ind: 0 },
-  { w: 60, shared: true, ind: 1 },
-  { w: 44, shared: true, ind: 2 },
-  { w: 52, shared: false, ind: 0 },
+  { w: 56, shared: true, ind: 0 },
+  { w: 44, shared: true, ind: 1 },
+  { w: 50, shared: true, ind: 1 },
+  { w: 36, shared: false, ind: 0 },
+  { w: 54, shared: true, ind: 1 },
+  { w: 40, shared: true, ind: 2 },
+  { w: 46, shared: false, ind: 0 },
+  { w: 30, shared: true, ind: 0 },
 ];
-const CARD_A = { x: 990, y: 330 };
-const CARD_B = { x: 1110, y: 330 };
-const BIN = { x: 1176, top: 446, w: 84, h: 54 };
+const CARD = { w: 92, h: 132 };
+const CARD_A = { x: 982, y: 330 };
+const CARD_B = { x: 1100, y: 330 };
+const BIN = { x: 1198, top: 352, w: 66, h: 46 };
+/** line 1's chips, beside the round-15 gauge */
+const CHIP_X = 802;
+/** line 6's reward meter, and the verifier gear that feeds it */
+const RW = { x: 410, y: 250, w: 200, gx: 350 };
 
 const BOXRING: Ring = { cx: 1040, cy: 330, r: 54 };
 const FOOT: Ring = { cx: 150, cy: 458, r: 22 };
+
+/** ladders 2 and 3 join once the first has slid past */
+const trioIn = (trio: number, j: number) => clamp((trio - 0.55 - (j - 1) * 0.15) / 0.3);
 
 function buildScene() {
   const tl = new Timeline();
@@ -159,7 +168,6 @@ function buildScene() {
   const arrow = c('arrow');
   const arrowA = c('arrowA', 1);
   const s479lbl = c('s479lbl');
-  const s479r = c('s479r');
   const arrowLit = c('arrowLit');
   const rounds = c('rounds');
   const ds = c('ds');
@@ -178,7 +186,6 @@ function buildScene() {
   const same = c('same');
   const harder = c('harder');
   const corner = c('corner');
-  const cornerTick = c('cornerTick');
   const pile = c('pile');
   const pileNum = c('pileNum');
   const pileWord = c('pileWord');
@@ -214,7 +221,6 @@ function buildScene() {
   const s494 = c('s494');
   const dsMark = c('dsMark');
   const gap = c('gap');
-  const small = c('small');
   const mist = c('mist');
   const ceiling = c('ceiling');
   const yieldBars = c('yieldBars');
@@ -234,6 +240,22 @@ function buildScene() {
   const pile2 = c('pile2');
   const proof1 = c('proof1');
   const proof2 = c('proof2');
+  const keyA = c('keyA', 1);
+  const solvedDef = c('solvedDef');
+  const chips = c('chips');
+  const gpt = c('gpt');
+  const rlLbl = c('rlLbl');
+  const trio = c('trio');
+  const source = c('source');
+  const source2 = c('source2');
+  const failChip = c('failChip');
+  const sameOut = c('sameOut');
+  const qTag = c('qTag');
+  const tuned = c('tuned');
+  const mLamp = c('mLamp');
+  const rewardNote = c('rewardNote');
+  const lift = c('lift');
+  const whoOut = c('whoOut');
 
   const fade = (chs: ReturnType<typeof c>[], at: number, dur = 0.5, to = 0) => {
     for (const ch of chs) tl.tween(ch, to, { at, dur, ease: ease.enter });
@@ -245,10 +267,12 @@ function buildScene() {
   tl.tween(stairs, 1, { at: 0, dur: 2.2, ease: ease.move });
   tl.tween(ds, 1, { at: 0, dur: 0.6, ease: ease.enter });
   tl.tween(who, 1, { at: on(0, 'solver') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(arrow, 1, { at: on(0, 'climb') - 0.1, dur: 1.0, ease: ease.draw });
-  tl.tween(rounds, 1, { at: on(0, 'rounds') - 0.1, dur: 0.5, ease: ease.enter });
+  // the arrow and the round names arrive with the staircase; its key is up from the first frame
+  tl.tween(rounds, 1, { at: 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(arrow, 1, { at: on(0, 'model') - 0.1, dur: 1.0, ease: ease.draw });
   tl.tween(g1, 1, { at: on(0, 'Given') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(tries, 4, { at: on(0, 'four') - 0.05, dur: 0.8, ease: ease.linear });
+  tl.tween(solvedDef, 1, { at: on(0, 'four') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(who, 2, { at: on(0, 'DeepSeek') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(wrote, 1, { at: on(0, 'wrote') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(g1fill, 0.9, { at: on(0, '90') - 0.1, dur: 0.8, ease: ease.move });
@@ -257,26 +281,39 @@ function buildScene() {
 
   // 1 — round 15's gauge, same scale, holds a sliver; the jobs did get harder
   tl.tween(g15, 1, { at: on(1, 'last') - 0.1, dur: 0.6, ease: ease.enter });
+  // the staircase key steps aside while both gauges stand, and returns when they go
+  tl.tween(keyA, 0, { at: on(1, 'last') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(wrote, 0, { at: on(1, 'last') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(same, 1, { at: on(1, 'same') - 0.1, dur: 0.6, ease: ease.draw });
   tl.tween(g15fill, 0.025, { at: on(1, '2.5') - 0.1, dur: 0.5, ease: ease.move });
   tl.tween(g15num, 1, { at: on(1, '2.5') - 0.1, dur: 0.4, ease: ease.pop });
-  tl.tween(g15smp, 1, { at: on(1, 'sample') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(corner, 1, { at: on(1, 'So') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(g15smp, 1, { at: on(1, '2.5') + 0.3, dur: 0.4, ease: ease.enter });
+  // the notes of the line before give way as the new ones come, so the stage stays readable
+  fade([solvedDef], on(1, 'last') - 0.1, 0.4);
+  fade([g1smp], on(1, 'Few') - 0.15, 0.4);
+  tl.tween(sameOut, 1, { at: on(1, 'Few') - 0.15, dur: 0.4, ease: ease.enter });
+  // the paper's own measure of how near the failures came, on "Few failures came close"
+  tl.tween(failChip, 1, { at: on(1, 'Few') - 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(corner, 1, { at: on(1, 'did') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(harder, 1, { at: on(1, 'did') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(arrowLit, 1, { at: on(1, 'did') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(cornerTick, 1, { at: on(1, 'harder') - 0.1, dur: 0.4, ease: ease.pop });
+  tl.tween(chips, 1, { at: on(1, 'did') - 0.1, dur: 0.7, ease: ease.move });
+  // the second solver's check takes the sample note's place under the 2.5% gauge
+  tl.tween(g15smp, 0, { at: on(1, 'harder') - 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(gpt, 1, { at: on(1, 'harder') - 0.05, dur: 0.4, ease: ease.enter });
 
   // 2 — tens of thousands of verified jobs, at pennies each
-  fade([corner, cornerTick], on(2, 'tens') - 0.3);
+  fade([corner, chips, failChip, gpt], on(2, 'tens') - 0.3);
   tl.tween(pile, 1, { at: on(2, 'tens') - 0.1, dur: 2.2, ease: ease.move });
   tl.tween(pileNum, 1, { at: on(2, 'tens') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(pileWord, 1, { at: on(2, 'verified') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(stamps, 1, { at: on(2, 'verified') - 0.1, dur: 3.2, ease: ease.linear });
-  tl.tween(price, 1, { at: on(2, 'pennies') - 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(price, 1, { at: on(2, 'five cents') - 0.05, dur: 0.5, ease: ease.pop });
 
   // 3 — fine-tuning: a second model, Qwen, keeps its successful runs as worked examples
   const t3 = voice.at(3);
   fade([gauges, tries, harder, arrowLit], t3 - 0.3, 0.6);
+  tl.tween(keyA, 1, { at: t3 + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(arrowA, 0.35, { at: t3 - 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(ft, 1, { at: on(3, 'Fine') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(notebook, 1, { at: on(3, 'worked') - 0.1, dur: 0.5, ease: ease.pop });
@@ -290,14 +327,16 @@ function buildScene() {
   // 4 — Terminal-Bench 2: grey to 41.2 before tuning, teal to 47.9 after
   const t4 = voice.at(4);
   fade([pile, pileNum, pileWord, stamps, price, ft, notebook, cards, wrote], t4 - 0.3, 0.6);
+  // Qwen steps back down to the foot of the staircase before the line starts, and stays there for all of it: the paper
+  // says three rounds of examples, not which three
+  tl.tween(qClimb, 3, { at: voice.end(3) - 0.15, dur: 1.0, ease: ease.move });
   tl.tween(s479lbl, 1, { at: on(4, 'After') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(s479r, 1, { at: on(4, 'three') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(qTag, 1, { at: on(4, 'After') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(stairA, 0.3, { at: t4 - 0.2, dur: 0.8, ease: ease.enter });
   tl.tween(meter, 1, { at: t4 - 0.15, dur: 0.6, ease: ease.enter });
-  tl.tween(toLadder, 1, { at: t4, dur: 1.2, ease: ease.move });
-  tl.tween(grey, 1, { at: t4, dur: 1.2, ease: ease.move });
-  tl.tween(lit3, 1, { at: on(4, 'three') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(qScore, 47.9, { at: on(4, '47.9') - 0.1, dur: 0.9, ease: ease.move });
+  // on "averaged 47.9 percent" a teal fill rises to 47.9 and a small lamp lights on the meter's mark
+  tl.tween(tuned, 1, { at: on(4, 'averaged') - 0.05, dur: 1.0, ease: ease.move });
+  tl.tween(mLamp, 1, { at: on(4, 'averaged') + 0.85, dur: 0.4, ease: ease.pop });
   tl.tween(s479, 1, { at: on(4, '47.9') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(tbGlow, 1, { at: on(4, 'Terminal') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(tbGlow, 0, { at: on(4, 'Terminal') + 0.9, dur: 0.8, ease: ease.enter });
@@ -307,10 +346,12 @@ function buildScene() {
   // 5 — a separate run: six datasets, equal budgets; the paper's beats the best public set by about four points
   const t5 = voice.at(5);
   tl.tween(stairA, 0, { at: t5 - 0.3, dur: 0.6, ease: ease.enter });
-  fade([lit3], t5 - 0.3);
   tl.tween(others, 1, { at: on(5, 'terminal') - 0.1, dur: 0.7, ease: ease.move });
-  fade([fills, s479, s479lbl, s479r, s412, s412b, qw], on(5, 'separate') - 0.1);
-  tl.tween(qScore, 41.2, { at: on(5, 'separate') + 0.6, dur: 0.1, ease: ease.linear });
+  fade([fills, s479, s479lbl, qTag, mLamp, s412, s412b, qw], on(5, 'separate') - 0.1);
+  // while Qwen is away, it is set on the meter at its untuned 41.2, ready for the next line
+  tl.set(tuned, 0, on(5, 'separate') + 0.6);
+  tl.set(grey, 1, on(5, 'separate') + 0.6);
+  tl.set(toLadder, 1, on(5, 'separate') + 0.6);
   tl.tween(qGrow, 0, { at: on(5, 'separate') + 0.6, dur: 0.1, ease: ease.linear });
   tl.tween(budget, 1, { at: on(5, 'equal') - 0.1, dur: 1.2, ease: ease.move });
   tl.tween(ours, 1, { at: on(5, 'paper') - 0.1, dur: 0.6, ease: ease.move });
@@ -325,34 +366,54 @@ function buildScene() {
   fade([others, budget, ours, pub, bracket, four], t6 - 0.3, 0.6);
   tl.tween(fills, 1, { at: t6 - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(qw, 1, { at: t6 - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(reward, 1, { at: on(6, 'rewards') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(verif, 1, { at: on(6, 'verifier') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(ticks, 6, { at: on(6, 'checks') - 0.1, dur: 1.6, ease: ease.linear });
-  tl.tween(qScore, 49.44, { at: on(6, 'close') - 0.1, dur: 1.0, ease: ease.move });
+  // the lift is named from the first word
+  tl.tween(rlLbl, 1, { at: t6 - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rewardNote, 1, { at: on(6, 'rewards') - 0.05, dur: 0.5, ease: ease.enter });
+  // "passing the verifier's checks": a verifier gear sends checks, one by one, into a reward meter that arrives with
+  // the first of them
+  tl.tween(verif, 1, { at: on(6, 'passing') - 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(reward, 1, { at: on(6, 'passing') + 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(ticks, 6, { at: on(6, 'passing'), dur: voice.after(6, 'checks') - on(6, 'passing'), ease: ease.linear });
+  // "Trained that way": the meter's fill flows into Qwen and lifts it
+  tl.tween(lift, 1, { at: on(6, 'Trained') - 0.05, dur: 1.3, ease: ease.move });
+  tl.tween(qScore, 49.44, { at: on(6, 'Trained'), dur: 1.3, ease: ease.move });
+  fade([reward, verif, rewardNote], on(6, 'close') - 0.2, 0.4);
   tl.tween(s494, 1, { at: on(6, 'close') - 0.1, dur: 0.4, ease: ease.enter });
+  // "close to DeepSeek": the ladder slides left and two more of the same size join it
+  tl.tween(trio, 1, { at: on(6, 'close') - 0.05, dur: 1.1, ease: ease.move });
   tl.tween(dsMark, 1, { at: on(6, 'DeepSeek') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(gap, 1, { at: on(6, 'not') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(small, 1, { at: on(6, 'not') - 0.1, dur: 0.8, ease: ease.move });
 
   // 7 — the paper stopped at round 15: about half the seeds accepted in every round; a few jobs very alike
   const t7 = voice.at(7);
-  fade([meter, fills, qw, reward, verif, s494, dsMark, gap, small], t7 - 0.3, 0.6);
+  fade([meter, fills, qw, s494, dsMark, gap, rlLbl, trio], t7 - 0.3, 0.6);
   tl.tween(stairA, 1, { at: t7 - 0.2, dur: 0.8, ease: ease.enter });
   tl.tween(arrowA, 1, { at: t7 - 0.2, dur: 0.8, ease: ease.enter });
+  // the key stays hidden through this line; on "its last round" the top fades into mist and the staircase dims
+  tl.tween(keyA, 0, { at: t7 - 0.3, dur: 0.3, ease: ease.enter });
+  // the solver is not talked about from here on; its name gives way so the limits can be read
+  tl.tween(whoOut, 1, { at: t7 - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(mist, 1, { at: on(7, 'last') - 0.1, dur: 1.4, ease: ease.move });
-  tl.tween(ceiling, 1, { at: on(7, 'last') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(yieldBars, 1, { at: on(7, 'every') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(stairA, 0.3, { at: on(7, 'last') - 0.1, dur: 0.8, ease: ease.enter });
+  tl.tween(ceiling, 1, { at: on(7, 'may not') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(yieldBars, 1, { at: on(7, 'about') - 0.1, dur: 1.0, ease: ease.move });
   tl.tween(half, 1, { at: on(7, 'half') - 0.1, dur: 0.5, ease: ease.draw });
   tl.tween(ghost, 1, { at: on(7, 'may') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(cardsIn, 1, { at: on(7, 'few') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(very, 1, { at: on(7, 'very') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(bin, 1, { at: on(7, 'would') - 0.1, dur: 0.3, ease: ease.enter });
-  tl.tween(weed, 1, { at: on(7, 'weeding') - 0.1, dur: 0.7, ease: ease.move });
+  // both cards stand side by side under the bracket from "very alike" until "weeding out", two seconds in all; only
+  // then does the bin take the right-hand one, and the bracket and its gloss go with it
+  tl.tween(very, 1, { at: on(7, 'very') - 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(bin, 1, { at: on(7, 'need') - 0.1, dur: 0.3, ease: ease.enter });
+  tl.tween(weed, 1, { at: on(7, 'out'), dur: 0.7, ease: ease.move });
 
   // 8 — script first, the rest agrees, a fresh sandbox decides; what passes seeds the next round
   const t8 = voice.at(8);
-  fade([yieldBars, half, ghost, cardsIn, very, bin, weed, ceiling], t8 - 0.25);
+  fade([yieldBars, half, ghost, ceiling], t8 - 0.25);
+  // the kept card stays a moment longer, so "kept" can be read
+  fade([cardsIn, very, bin], t8 + 0.15);
   tl.tween(mist, 0.35, { at: t8 - 0.2, dur: 0.8, ease: ease.enter });
+  tl.tween(stairA, 1, { at: t8 - 0.2, dur: 0.8, ease: ease.enter });
+  tl.tween(keyA, 1, { at: t8 + 0.4, dur: 0.5, ease: ease.enter });
   tl.tween(machine, 1, { at: on(8, 'longer') - 0.15, dur: 0.6, ease: ease.enter });
   tl.tween(agree, 1, { at: on(8, 'agree') - 0.1, dur: 0.6, ease: ease.pop });
   tl.tween(box, 1, { at: on(8, 'fresh') - 0.1, dur: 0.9, ease: ease.move });
@@ -372,13 +433,16 @@ function buildScene() {
   tl.tween(pileWord, 1, { at: on(9, 'pile') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(proof1, 1, { at: on(9, 'carries') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(proof2, 1, { at: on(9, 'proof') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(source, 1, { at: on(9, 'carries') + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(source2, 1, { at: on(9, 'grown') + 0.6, dur: 0.5, ease: ease.enter });
 
   return {
-    tl, life, stairs, stairA, arrow, arrowA, s479lbl, s479r, arrowLit, rounds, ds, who, wrote, tries, gauges, g1, g1fill, g1num, g1smp, g15, g15fill, g15num,
-    g15smp, same, harder, corner, cornerTick, pile, pileNum, pileWord, stamps, price, ft, notebook, qw, qName, qClimb, cards, books,
+    tl, life, stairs, stairA, arrow, arrowA, s479lbl, arrowLit, rounds, ds, who, wrote, tries, gauges, g1, g1fill, g1num, g1smp, g15, g15fill, g15num,
+    g15smp, same, harder, corner, pile, pileNum, pileWord, stamps, price, ft, notebook, qw, qName, qClimb, cards, books,
     qGrow, lit3, meter, tbGlow, toLadder, grey, fills, qScore, s479, s412b, s412, others, budget, ours, pub, bracket, four, reward,
-    verif, ticks, s494, dsMark, gap, small, mist, ceiling, yieldBars, half, ghost, cardsIn, very, bin, weed, machine, agree, box,
-    lamp, kept, toFoot, longTape, pile2, proof1, proof2,
+    verif, ticks, s494, dsMark, gap, mist, ceiling, yieldBars, half, ghost, cardsIn, very, bin, weed, machine, agree, box,
+    lamp, kept, toFoot, longTape, pile2, proof1, proof2, keyA, solvedDef, chips, gpt, rlLbl, trio, source, source2,
+    failChip, sameOut, qTag, tuned, mLamp, rewardNote, lift, whoOut,
   };
 }
 const scene = buildScene();
@@ -411,13 +475,13 @@ function JobCard({ x, y, s = 1, lit, variant, opacity = 1 }: { x: number; y: num
   if (opacity <= 0.01) return null;
   return (
     <g transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${s.toFixed(3)})`} opacity={opacity}>
-      <rect x={-50} y={-65} width={100} height={130} rx={8} fill="#141a26" stroke={TXT} strokeOpacity={0.7} strokeWidth={2} />
+      <rect x={-CARD.w / 2} y={-CARD.h / 2} width={CARD.w} height={CARD.h} rx={8} fill="#141a26" stroke={TXT} strokeOpacity={0.7} strokeWidth={2} />
       {ROWS.map((r, k) => {
-        const w = r.shared ? r.w : variant ? 70 - r.w * 0.5 : r.w;
+        const w = r.shared ? r.w : variant ? 62 - r.w * 0.6 : r.w;
         return (
           <path
             key={k}
-            d={`M${-36 + r.ind * 8},${-46 + k * 15} h${w}`}
+            d={`M${-32 + r.ind * 8},${-CARD.h / 2 + 15 + k * 14.5} h${w}`}
             stroke={r.shared ? mix(DIM, AMBER, lit) : DIM}
             strokeOpacity={r.shared ? 0.6 + 0.4 * lit : 0.6}
             strokeWidth={5}
@@ -449,13 +513,21 @@ export function Render({ s }: { s: SceneState }) {
   const meter = g(scene.meter);
   const toLadder = g(scene.toLadder);
   const grey = g(scene.grey);
+  const tuned = g(scene.tuned);
   const fills = g(scene.fills);
   const qScore = g(scene.qScore);
   const budget = g(scene.budget);
   const ours = g(scene.ours);
   const ticks = g(scene.ticks);
+  const lift = g(scene.lift);
   const gap = g(scene.gap);
-  const small = g(scene.small);
+  const trio = g(scene.trio);
+  const chips = g(scene.chips);
+  const rlLbl = g(scene.rlLbl);
+  // the Terminal-Bench 2 ladder: at LX, then slid left to make room for the other two
+  const T1X = lerp(LX, TRIO[0].x, trio);
+  // where each of the three ladders stands, and how far in the two newcomers are
+  const trioAt = (j: number) => (j === 0 ? { x: T1X, u: 1 } : { x: TRIO[j].x + 40 * (1 - trioIn(trio, j)), u: trioIn(trio, j) });
   const mist = g(scene.mist);
   const yieldBars = g(scene.yieldBars);
   const very = g(scene.very);
@@ -472,7 +544,7 @@ export function Render({ s }: { s: SceneState }) {
   const level = 41.2 * grey + (qScore - 41.2);
   // Qwen: on the lower steps, then beside the meter at its level
   const [qx0, qy0] = onStairs(qClimb);
-  const qX = lerp(qx0, QWX, toLadder);
+  const qX = lerp(qx0, T1X - (LX - QWX), toLadder);
   const qY = lerp(qy0, ly(level), toLadder);
   const qS = 0.56 * (1 + 0.12 * qGrow);
   const qLamp = 0.35 + 0.5 * clamp((level - 41.2) / 10) + 0.15 * qGrow;
@@ -506,8 +578,8 @@ export function Render({ s }: { s: SceneState }) {
       {/* mist past the last step */}
       {mist > 0.01 && (
         <g opacity={mist}>
-          <ellipse cx={860} cy={250} rx={210} ry={110} fill={`url(#${ID}-mist)`} />
-          <ellipse cx={930} cy={210} rx={170} ry={80} fill={`url(#${ID}-mist)`} opacity={0.7 + 0.3 * Math.sin(life * 0.8)} />
+          <ellipse cx={740} cy={286} rx={150} ry={90} fill={`url(#${ID}-mist)`} />
+          <ellipse cx={790} cy={256} rx={110} ry={60} fill={`url(#${ID}-mist)`} opacity={0.7 + 0.3 * Math.sin(life * 0.8)} />
         </g>
       )}
 
@@ -535,7 +607,7 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-          <Label x={stepX(0)} y={BASE + 24} text="round 1" size={20} color={DIM} opacity={g(scene.rounds)} weight={600} />
+          <Label x={stepX(0)} y={BASE + 24} text="round 1" size={20} color={DIM} opacity={g(scene.rounds) * (1 - lit3)} weight={600} />
           <Label x={stepX(N - 1)} y={BASE + 24} text="round 15" size={20} color={DIM} opacity={g(scene.rounds)} weight={600} />
           {/* the arrow along the edge */}
           {g(scene.arrow) > 0.01 && (
@@ -565,23 +637,18 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             </g>
           )}
-          {/* a sixteenth step nobody has climbed */}
-          {g(scene.ghost) > 0.01 && (
-            <g opacity={g(scene.ghost)}>
-              <rect x={stepL(N)} y={TOPS[N - 1] - RISE[N]} width={SW - 2} height={BASE - TOPS[N - 1] + RISE[N]} fill="none" stroke={TXT} strokeOpacity={0.6} strokeWidth={2} strokeDasharray="6 6" />
-              <Label x={stepX(N)} y={TOPS[N - 1] - RISE[N] - 26} text="?" size={32} color={TXT} weight={800} />
-            </g>
-          )}
         </g>
       )}
-      <Label x={stepX(0) + 36} y={446} text="rounds 1–3" size={22} color={QWEN} anchor="start" opacity={lit3 * stairA} weight={700} />
-
-      {/* accepted jobs per 1,000 seeds, one bar over each step */}
+      {/* what the staircase's height means: a sketch, not a measurement; hidden whenever the staircase is dimmed */}
+      <Label x={(stepX(0) + stepX(N - 1)) / 2} y={BASE + 24} text="taller step = harder jobs (a sketch)" size={20} color={DIM} opacity={g(scene.keyA) * clamp((stairA - 0.7) / 0.3)} weight={600} />
+      {/* accepted jobs per 1,000 seeds, one bar per round, on its own baseline and its own 0 to 1,000 axis */}
       {yieldBars > 0.01 && (
         <g opacity={clamp(yieldBars * 2)}>
-          <Label x={500} y={88} text="accepted jobs per 1,000 seeds tried" size={22} color={TXT} weight={700} />
-          <Label x={500} y={116} text="rounds 2–14: shaded, between 498 and 572" size={20} color={DIM} weight={500} />
-          <path d={`M${stepL(0) - 6},${YB} H${stepL(N) - 2}`} stroke={DIM} strokeWidth={2} />
+          <Label x={500} y={78} text="accepted jobs per 1,000 seeds tried" size={22} color={TXT} weight={700} />
+          <path d={`M${YAX},${YB} V${YB - 1000 * YK} M${YAX - 6},${YB - 1000 * YK} h6 M${YAX - 6},${YB} h6`} stroke={DIM} strokeWidth={2} fill="none" />
+          <Label x={YAX - 10} y={YB} text="0" size={20} color={DIM} anchor="end" weight={600} />
+          <Label x={YAX - 10} y={YB - 1000 * YK} text="1,000" size={20} color={DIM} anchor="end" weight={600} />
+          <path d={`M${YAX},${YB} H${stepL(N + 1) - 2}`} stroke={DIM} strokeWidth={2} />
           {TOPS.map((_, i) => {
             const u = clamp(yieldBars * 1.6 - (i / N) * 0.6);
             const x = stepX(i) - 11;
@@ -595,24 +662,31 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-          <Label x={stepX(0)} y={YB - Y_R1 * YK - 16} text="552" size={20} color={TXT} opacity={clamp(yieldBars * 2 - 1)} weight={700} />
-          <Label x={stepX(N - 1)} y={YB - Y_R15 * YK - 16} text="530" size={20} color={TXT} opacity={clamp(yieldBars * 2 - 1)} weight={700} />
+          <Label x={stepX(0)} y={YB - Y_R1 * YK - 16} text="551.6" size={20} color={TXT} opacity={clamp(yieldBars * 2 - 1)} weight={700} />
+          <Label x={stepX(N - 1)} y={YB - Y_R15 * YK - 16} text="530.0" size={20} color={TXT} opacity={clamp(yieldBars * 2 - 1)} weight={700} />
           {g(scene.half) > 0.01 && (
             <g opacity={g(scene.half)}>
-              <path d={`M${stepL(0) - 6},${YB - 500 * YK} H${lerp(stepL(0) - 6, stepL(N) - 2, g(scene.half))}`} stroke={AMBER} strokeWidth={2.5} strokeDasharray="8 6" />
-              <Label x={stepL(N) + 6} y={YB - 500 * YK} text="half" size={22} color={AMBER} anchor="start" weight={700} />
+              <path d={`M${YAX},${YB - 500 * YK} H${lerp(YAX, stepL(N) - 2, g(scene.half))}`} stroke={AMBER} strokeWidth={2.5} strokeDasharray="8 6" />
+              <Label x={YAX - 10} y={YB - 500 * YK} text="half" size={20} color={AMBER} anchor="end" weight={700} />
+            </g>
+          )}
+          {/* after round 15: an empty dashed slot */}
+          {g(scene.ghost) > 0.01 && (
+            <g opacity={g(scene.ghost)}>
+              <rect x={stepX(N) - 11} y={YB - 1000 * YK} width={22} height={1000 * YK} rx={2} fill="none" stroke={TXT} strokeOpacity={0.7} strokeWidth={2} strokeDasharray="5 5" />
+              <Label x={stepX(N) + 22} y={YB - 500 * YK} text="rounds beyond 15: not measured" size={20} color={TXT} anchor="start" weight={600} opacity={1 - g(scene.cardsIn)} />
             </g>
           )}
         </g>
       )}
       <g opacity={g(scene.ceiling)}>
-        <Label x={1010} y={150} text="no ceiling seen yet" size={32} color={TXT} weight={700} />
-        <Label x={1010} y={186} text="up to round 15" size={22} color={DIM} weight={500} />
+        <Label x={1010} y={100} text="the paper: no ceiling seen yet" size={28} color={TXT} weight={700} />
       </g>
 
-      {/* two jobs, very alike: an example */}
+      {/* two jobs, very alike: a made-up pair, side by side */}
       {g(scene.cardsIn) > 0.01 && (
         <g opacity={g(scene.cardsIn)}>
+          <Label x={(CARD_A.x + CARD_B.x) / 2} y={CARD_A.y - CARD.h / 2 - 18} text="a made-up pair, for the picture" size={18} color={DIM} weight={500} />
           <JobCard x={CARD_A.x} y={CARD_A.y} lit={very} variant={0} />
           {g(scene.bin) > 0.01 && (
             <g opacity={g(scene.bin)}>
@@ -622,7 +696,7 @@ export function Render({ s }: { s: SceneState }) {
           <JobCard
             x={lerp(CARD_B.x, BIN.x, wB)}
             y={lerp(CARD_B.y, BIN.top + 18, wB) - 50 * Math.sin(Math.PI * clamp(weed * 1.2))}
-            s={lerp(1, 0.42, wB)}
+            s={lerp(1, 0.4, wB)}
             lit={very}
             variant={1}
             opacity={1 - clamp(weed * 5 - 4)}
@@ -630,11 +704,14 @@ export function Render({ s }: { s: SceneState }) {
           {g(scene.bin) > 0.01 && (
             <path d={`M${BIN.x - BIN.w / 2 + 3},${BIN.top + 10} h${BIN.w - 6} l-6,${BIN.h - 10} h${-BIN.w + 18} Z`} fill="#1a2030" stroke={DIM} strokeWidth={2.5} strokeLinejoin="round" opacity={g(scene.bin)} />
           )}
-          <Label x={CARD_A.x} y={CARD_A.y + 88} text="an example" size={20} color={DIM} weight={500} />
-          <g opacity={very}>
-            <path d={`M${CARD_A.x},${CARD_A.y - 74} v-12 H${CARD_B.x} v12`} fill="none" stroke={AMBER} strokeWidth={3} strokeLinejoin="round" />
-            <Label x={(CARD_A.x + CARD_B.x) / 2} y={CARD_A.y - 110} text="very alike" size={28} color={AMBER} weight={700} />
+          {/* one bracket under both cards, edge to edge; what alike means, and how alike they typically are */}
+          <g opacity={very * (1 - clamp(weed * 2.5))}>
+            <path d={`M${CARD_A.x - CARD.w / 2},${CARD_A.y + CARD.h / 2 + 8} v10 H${CARD_B.x + CARD.w / 2} v-10`} fill="none" stroke={AMBER} strokeWidth={3} strokeLinejoin="round" />
+            <Label x={(CARD_A.x + CARD_B.x) / 2} y={CARD_A.y + CARD.h / 2 + 40} text="very alike" size={28} color={AMBER} weight={700} />
+            <Label x={(CARD_A.x + CARD_B.x) / 2} y={CARD_A.y + CARD.h / 2 + 72} text="alike = most of their text is the same" size={20} color={TXT} weight={500} />
+            <Label x={(CARD_A.x + CARD_B.x) / 2} y={CARD_A.y + CARD.h / 2 + 98} text="typical: under half shared; top 5%: over 70%" size={18} color={DIM} weight={500} />
           </g>
+          <Label x={CARD_A.x} y={CARD_A.y + CARD.h / 2 + 32} text="kept" size={26} color={PASS} opacity={clamp(weed * 2 - 0.8)} weight={700} />
         </g>
       )}
 
@@ -645,14 +722,14 @@ export function Render({ s }: { s: SceneState }) {
             <g opacity={g(scene.g1)}>
               <path d={`M${G1},${GAUGE.bot} V${TOPS[0] - 8}`} stroke={DIM} strokeWidth={2} strokeDasharray="4 6" />
               <Gauge x={G1} fill={g(scene.g1fill)} color={TXT} />
-              <Label x={G1} y={64} text="solved, in 4 tries" size={20} color={DIM} weight={600} />
+              <Label x={G1} y={64} text="solved" size={20} color={DIM} weight={600} />
             </g>
           )}
           {g(scene.g15) > 0.01 && (
             <g opacity={g(scene.g15)}>
               <path d={`M${G15},${GAUGE.bot} V${TOPS[N - 1] - 8}`} stroke={DIM} strokeWidth={2} strokeDasharray="4 6" />
               <Gauge x={G15} fill={g(scene.g15fill)} color={AMBER} />
-              <Label x={G15} y={64} text="solved, in 4 tries" size={20} color={DIM} weight={600} />
+              <Label x={G15} y={64} text="solved" size={20} color={DIM} weight={600} />
             </g>
           )}
           <g opacity={g(scene.g1num)}>
@@ -660,31 +737,58 @@ export function Render({ s }: { s: SceneState }) {
               90%
             </text>
           </g>
-          <Label x={G1 + 42} y={190} text="sample of round-1 jobs" size={20} color={DIM} anchor="start" opacity={g(scene.g1smp)} weight={500} />
+          <Label x={G1 + 42} y={190} text="sample of round-1 jobs, size not given" size={20} color={DIM} anchor="start" opacity={g(scene.g1smp)} weight={500} />
+          {/* what "solved" means, beside the round-1 gauge */}
+          <g opacity={g(scene.solvedDef)}>
+            <Label x={G1 - 36} y={132} text="solved =" size={20} color={DIM} anchor="end" weight={600} />
+            <Label x={G1 - 36} y={158} text="fully completed" size={20} color={DIM} anchor="end" weight={500} />
+            <Label x={G1 - 36} y={184} text="within 4 tries" size={20} color={DIM} anchor="end" weight={500} />
+          </g>
           <g opacity={g(scene.g15num)}>
             <text x={G15 + 40} y={200} fontSize={80} fontFamily={FONT} fontWeight={800} fill={AMBER} dominantBaseline="middle">
               2.5%
             </text>
           </g>
-          <Label x={G15 + 42} y={256} text="sample of round-15 jobs" size={20} color={DIM} anchor="start" opacity={g(scene.g15smp)} weight={500} />
+          <Label x={G15 + 42} y={256} text="sample of round-15 jobs, size not given" size={20} color={DIM} anchor="start" opacity={g(scene.g15smp)} weight={500} />
+          {/* the paper's check that the drop is not one model favouring the jobs it wrote */}
+          <Label x={G15 + 42} y={256} text="a different solver, GPT-5.6-sol, seed → round 15," size={18} color={DIM} anchor="start" opacity={g(scene.gpt)} weight={500} />
+          <Label x={G15 + 42} y={280} text="strictest test: 72.2% → 7%" size={18} color={DIM} anchor="start" opacity={g(scene.gpt)} weight={500} />
           {g(scene.same) > 0.01 && (
             <g>
               <path d={`M${G1 + GAUGE.w / 2},${GAUGE.bot + 12} H${lerp(G1 + GAUGE.w / 2, G15 - GAUGE.w / 2, g(scene.same))}`} stroke={TXT} strokeOpacity={0.6} strokeWidth={2} />
-              <Label x={500} y={GAUGE.bot - 4} text="same solver, same settings" size={22} color={TXT} opacity={clamp(g(scene.same) * 2 - 1)} weight={600} />
+              <Label x={500} y={GAUGE.bot - 4} text="same solver, same settings" size={22} color={TXT} opacity={clamp(g(scene.same) * 2 - 1) * (1 - g(scene.sameOut))} weight={600} />
             </g>
           )}
         </g>
       )}
-      {/* chapter 3's question, answered */}
+      {/* chapter 3's question stays open: two facts under it, but length alone was never isolated */}
       <g opacity={g(scene.corner)}>
-        <Label x={1200} y={64} text="longer = harder?" size={24} color={TXT} anchor="end" weight={600} />
-        {g(scene.cornerTick) > 0.01 && (
-          <g transform={`translate(972,64) scale(${(0.5 + 0.5 * g(scene.cornerTick)).toFixed(3)})`} opacity={g(scene.cornerTick)}>
-            <circle r={16} fill={PASS} />
-            <path d={CHECK} transform="scale(0.62)" stroke="#06261a" strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        )}
+        <Label x={1230} y={64} text="longer = harder?" size={26} color={AMBER} anchor="end" weight={700} />
       </g>
+      {/* beside the gauges: how near the failures came (the paper's own measure), and how much longer the script grew;
+          one bracket joins the two, because length alone was never isolated */}
+      {g(scene.failChip) > 0.01 &&
+        (() => {
+          const u = g(scene.failChip);
+          return (
+            <g opacity={u} transform={`translate(${(24 * (1 - u)).toFixed(1)},0)`}>
+              <rect x={CHIP_X} y={338} width={432} height={32} rx={16} fill="#141a26" stroke={TXT} strokeOpacity={0.8} strokeWidth={2} />
+              <Label x={CHIP_X + 216} y={354} text="failures that met 75%+ of checks: 86% → 1%" size={18} color={TXT} weight={700} />
+            </g>
+          );
+        })()}
+      {chips > 0.01 && (
+        <g opacity={chips * g(scene.corner)}>
+          <g opacity={clamp(chips * 1.6)} transform={`translate(${(24 * (1 - clamp(chips * 1.6))).toFixed(1)},0)`}>
+            <rect x={CHIP_X} y={382} width={196} height={32} rx={16} fill="#141a26" stroke={AMBER} strokeOpacity={0.8} strokeWidth={2} />
+            <Label x={CHIP_X + 98} y={398} text="script 5.6× longer" size={20} color={AMBER} weight={700} />
+          </g>
+          <g opacity={clamp(chips * 2 - 1)}>
+            <path d={`M${CHIP_X - 4},340 h-8 V412 h8`} fill="none" stroke={TXT} strokeOpacity={0.8} strokeWidth={2.5} strokeLinejoin="round" />
+            <Label x={CHIP_X} y={442} text="length alone not isolated" size={20} color={TXT} anchor="start" weight={600} />
+          </g>
+        </g>
+      )}
 
       {/* the pile of verified jobs */}
       {pile > 0.01 &&
@@ -721,29 +825,68 @@ export function Render({ s }: { s: SceneState }) {
       {/* the Terminal-Bench 2 meter */}
       {meter > 0.01 && (
         <g opacity={meter}>
-          <rect x={LX - 190} y={42} width={380} height={94} rx={10} fill="#141a26" stroke={mix('#5a6680', TXT, g(scene.tbGlow))} strokeWidth={2} />
-          <Label x={LX} y={66} text="Terminal-Bench 2" size={28} color={TXT} weight={800} />
-          <Label x={LX} y={96} text="a standard test of 89 terminal tasks" size={20} color={DIM} weight={500} />
-          <Label x={LX} y={121} text="score, 0 to 100" size={20} color={DIM} weight={500} />
-          <rect x={LX - 24} y={LTOP} width={48} height={L0 - LTOP} rx={10} fill="#121826" stroke={TXT} strokeOpacity={0.6} strokeWidth={2.5} />
+          {trio < 0.99 && (
+            <g opacity={1 - trio}>
+              <rect x={T1X - 240} y={42} width={480} height={80} rx={10} fill="#141a26" stroke={mix('#5a6680', TXT, g(scene.tbGlow))} strokeWidth={2} />
+              <Label x={T1X} y={68} text="Terminal-Bench 2" size={28} color={TXT} weight={800} />
+              <Label x={T1X} y={100} text="89 tasks, pass rate 0 to 100, mean of its runs" size={20} color={DIM} weight={500} />
+            </g>
+          )}
+          <rect x={T1X - 24} y={LTOP} width={48} height={L0 - LTOP} rx={10} fill="#121826" stroke={TXT} strokeOpacity={0.6} strokeWidth={2.5} />
           {Array.from({ length: 11 }, (_, j) => (
-            <path key={j} d={`M${LX - 24},${ly(j * 10).toFixed(1)} h${j % 5 ? 7 : 12}`} stroke={TXT} strokeOpacity={0.55} strokeWidth={2} />
+            <path key={j} d={`M${T1X - 24},${ly(j * 10).toFixed(1)} h${j % 5 ? 7 : 12}`} stroke={TXT} strokeOpacity={0.55} strokeWidth={2} />
           ))}
-          <Label x={LX - 34} y={ly(100)} text="100" size={20} color={DIM} anchor="end" weight={600} />
-          <Label x={LX - 34} y={ly(0)} text="0" size={20} color={DIM} anchor="end" weight={600} />
+          <Label x={T1X - 34} y={ly(100)} text="100" size={20} color={DIM} anchor="end" weight={600} />
+          <Label x={T1X - 34} y={ly(0)} text="0" size={20} color={DIM} anchor="end" weight={600} />
           {fills > 0.01 && (
             <g opacity={fills}>
-              <rect x={LX - 20} y={ly(41.2 * grey)} width={40} height={Math.max(0, L0 - 4 - ly(41.2 * grey))} rx={4} fill={GREY} />
-              {level > 41.25 && <rect x={LX - 20} y={ly(level)} width={40} height={ly(41.2) - ly(level)} fill={QWEN} />}
+              {tuned > 0.001 && <rect x={T1X - 20} y={ly(47.9 * tuned)} width={40} height={Math.max(0, L0 - 4 - ly(47.9 * tuned))} rx={4} fill={QWEN} />}
+              {grey > 0.001 && <rect x={T1X - 20} y={ly(41.2 * grey)} width={40} height={Math.max(0, L0 - 4 - ly(41.2 * grey))} rx={4} fill={GREY} />}
+              {grey > 0.5 && level > 41.25 && <rect x={T1X - 20} y={ly(level)} width={40} height={ly(41.2) - ly(level)} fill={QWEN} />}
+            </g>
+          )}
+          {/* the tuned model's lamp, lit on the meter's 47.9 mark */}
+          {g(scene.mLamp) > 0.01 && (
+            <g opacity={clamp(g(scene.mLamp))}>
+              <circle cx={T1X - 40} cy={ly(47.9)} r={16 + 2 * Math.sin(life * 4)} fill={QWEN} opacity={0.22} />
+              <circle cx={T1X - 40} cy={ly(47.9)} r={7 * Math.min(1.2, g(scene.mLamp))} fill="#bff7ee" stroke={QWEN} strokeWidth={2} />
             </g>
           )}
           {/* Qwen's ledge */}
-          {qw > 0.01 && toLadder > 0.95 && <path d={`M${QWX + 22},${ly(level).toFixed(1)} H${LX - 24}`} stroke={QWEN} strokeOpacity={0.6 * qw} strokeWidth={2.5} />}
+          {qw > 0.01 && toLadder > 0.95 && <path d={`M${qX + 22},${ly(level).toFixed(1)} H${T1X - 24}`} stroke={QWEN} strokeOpacity={0.6 * qw} strokeWidth={2.5} />}
+          {/* the RL run's other two tests: ladders of the same size join on "close to DeepSeek" */}
+          {trio > 0.01 && (
+            <g>
+              <Label x={T1X} y={526} text={TRIO[0].name} size={19} color={TXT} opacity={trio} weight={600} />
+              {TRIO.slice(1).map((t, j) => {
+                const u = trioIn(trio, j + 1);
+                const fy = ly(t.q * smooth(u));
+                return (
+                  <g key={j} opacity={u} transform={`translate(${(40 * (1 - u)).toFixed(1)},0)`}>
+                    <rect x={t.x - 24} y={LTOP} width={48} height={L0 - LTOP} rx={10} fill="#121826" stroke={TXT} strokeOpacity={0.6} strokeWidth={2.5} />
+                    {Array.from({ length: 11 }, (_, k) => (
+                      <path key={k} d={`M${t.x - 24},${ly(k * 10).toFixed(1)} h${k % 5 ? 7 : 12}`} stroke={TXT} strokeOpacity={0.55} strokeWidth={2} />
+                    ))}
+                    <rect x={t.x - 20} y={fy} width={40} height={Math.max(0, L0 - 4 - fy)} rx={4} fill={QWEN} />
+                    <Label x={t.x - 34} y={ly(t.q) + 14} text={t.qs} size={30} color={QWEN} anchor="end" opacity={clamp(u * 2 - 1)} weight={800} />
+                    <Label x={t.x} y={526} text={t.name} size={19} color={TXT} weight={600} />
+                  </g>
+                );
+              })}
+            </g>
+          )}
         </g>
       )}
+      {/* what the colours on the three ladders mean */}
+      <g opacity={trio}>
+        <text x={60} y={110} fontSize={20} fontFamily={FONT} fontWeight={600} dominantBaseline="middle">
+          <tspan fill={QWEN}>teal = Qwen after RL</tspan>
+          <tspan fill={DIM}>, </tspan>
+          <tspan fill={TXT}>white = DeepSeek</tspan>
+        </text>
+      </g>
       {/* 47.9 after, 41.2 before */}
       <Label x={LX + 100} y={214} text="after tuning" size={22} color={QWEN} anchor="start" opacity={g(scene.s479lbl)} weight={600} />
-      <Label x={LX + 100} y={240} text="on 3 rounds" size={22} color={QWEN} anchor="start" opacity={g(scene.s479r)} weight={600} />
       <g opacity={g(scene.s479)}>
         <path d={`M${LX + 26},${ly(47.9)} H${LX + 90}`} stroke={QWEN} strokeWidth={2.5} />
         <text x={LX + 96} y={ly(47.9) - 40} fontSize={72} fontFamily={FONT} fontWeight={800} fill={QWEN} dominantBaseline="middle">
@@ -751,7 +894,7 @@ export function Render({ s }: { s: SceneState }) {
         </text>
       </g>
       <g opacity={Math.max(g(scene.s412b), g(scene.s412))}>
-        <path d={`M${LX + 26},${ly(41.2)} H${LX + 90}`} stroke={GREY} strokeWidth={2.5} />
+        <path d={`M${LX - 20},${ly(41.2)} H${LX + 90}`} stroke={GREY} strokeWidth={3} />
       </g>
       <g opacity={g(scene.s412)}>
         <text x={LX + 96} y={ly(41.2) + 40} fontSize={72} fontFamily={FONT} fontWeight={800} fill={TXT} dominantBaseline="middle">
@@ -763,10 +906,10 @@ export function Render({ s }: { s: SceneState }) {
       {/* six datasets, the same budget, on the same 0–100 scale */}
       {(g(scene.others) > 0.01 || budget > 0.01) && (
         <g opacity={g(scene.others)}>
-          <Label x={560} y={160} text="same budget, six datasets" size={28} color={TXT} opacity={budget} weight={700} />
-          <path d="M372,246 v-10 H728 v10" fill="none" stroke={DIM} strokeWidth={2} />
-          <Label x={550} y={218} text="public datasets" size={22} color={DIM} weight={600} />
-          <path d={`M360,${L0} H${barX(5) + BW / 2 + 12}`} stroke={DIM} strokeWidth={2} />
+          <Label x={540} y={160} text="same budget = same amount of training text" size={26} color={TXT} opacity={budget} weight={700} />
+          <path d={`M${barX(0) - BW / 2},246 v-10 H${barX(4) + BW / 2} v10`} fill="none" stroke={DIM} strokeWidth={2} />
+          <Label x={(barX(0) + barX(4)) / 2} y={218} text="public datasets" size={22} color={DIM} weight={600} />
+          <path d={`M350,${L0} H${barX(5) + BW / 2 + 12}`} stroke={DIM} strokeWidth={2} />
           {BARS.map((b, j) => {
             const u = j === 5 ? ours : clamp(budget * 1.5 - j * 0.1);
             const x = barX(j) - BW / 2;
@@ -781,13 +924,7 @@ export function Render({ s }: { s: SceneState }) {
                   </g>
                 )}
                 {u > 0.01 && <rect x={x} y={L0 - h} width={BW} height={h} rx={3} fill={j === 5 ? AMBER : GREY} opacity={0.95} />}
-                {b.name && (
-                  <g transform={`translate(${barX(j) + 7},${L0 - 5}) rotate(-90)`} opacity={clamp(u * 2 - 1)}>
-                    <text x={0} y={0} fontSize={20} fontFamily={FONT} fontWeight={600} letterSpacing={-0.4} fill={DARK}>
-                      {b.name}
-                    </text>
-                  </g>
-                )}
+                <Label x={barX(j)} y={L0 + 22 + (j % 2) * 24} text={b.name} size={18} color={j === 5 ? AMBER : TXT} opacity={Math.max(clamp(u * 2 - 1), j < 5 ? 1 - budget : 0)} weight={600} />
               </g>
             );
           })}
@@ -796,7 +933,6 @@ export function Render({ s }: { s: SceneState }) {
             <Label x={barX(2)} y={314} text="42.7" size={30} color={TXT} weight={800} />
           </g>
           <g opacity={ours}>
-            <Label x={barX(5)} y={268} text="the paper's data" size={22} color={AMBER} weight={700} />
             <Label x={barX(5)} y={308} text="46.8" size={36} color={AMBER} weight={800} />
           </g>
           {g(scene.bracket) > 0.01 && (
@@ -809,68 +945,81 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* reinforcement learning: verifier checks fill a reward meter */}
+      {/* reinforcement learning: a verifier gear sends checks into a reward meter; then the fill flows into Qwen */}
+      <g opacity={g(scene.rewardNote)}>
+        <Label x={RW.x} y={RW.y - 58} text="reward: verifier checks," size={20} color={PASS} anchor="start" weight={600} />
+        <Label x={RW.x} y={RW.y - 34} text="customized shaping" size={20} color={PASS} anchor="start" weight={600} />
+      </g>
       {g(scene.reward) > 0.01 && (
         <g opacity={g(scene.reward)}>
-          <Label x={590} y={136} text="reward" size={22} color={PASS} anchor="start" weight={700} />
-          <rect x={590} y={160} width={184} height={22} rx={6} fill="#121826" stroke={TXT} strokeOpacity={0.6} strokeWidth={2} />
+          <rect x={RW.x} y={RW.y - 11} width={RW.w} height={22} rx={6} fill="#121826" stroke={TXT} strokeOpacity={0.6} strokeWidth={2} />
           {Array.from({ length: 6 }, (_, k) => {
-            const u = clamp(ticks - k);
-            const tx = 605 + 31 * k;
-            if (u <= 0) return null;
-            const landed = u >= 1;
-            const x = lerp(500, tx, u);
-            const y = lerp(170, 171, u) - Math.sin(Math.PI * u) * 46;
-            return (
-              <g key={k}>
-                {landed && <rect x={tx - 13} y={163} width={27} height={16} rx={3} fill={PASS} opacity={0.8} />}
-                <path d={CHECK} transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(0.55)`} stroke={landed ? '#06261a' : PASS} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-              </g>
-            );
+            const tx = RW.x + 18 + 33 * k;
+            return clamp(ticks - k) >= 1 ? <rect key={k} x={tx - 14} y={RW.y - 8} width={28} height={16} rx={3} fill={PASS} opacity={0.85 * (1 - 0.6 * smooth(lift))} /> : null;
           })}
         </g>
       )}
+      {/* the checks in flight, from the gear to their slot */}
+      {g(scene.verif) > 0.01 &&
+        Array.from({ length: 6 }, (_, k) => {
+          const u = clamp(ticks - k);
+          if (u <= 0 || u >= 1) return null;
+          const tx = RW.x + 18 + 33 * k;
+          const x = lerp(RW.gx, tx, u);
+          const y = RW.y - Math.sin(Math.PI * u) * 46;
+          return <path key={k} d={CHECK} transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(0.55)`} stroke={PASS} strokeWidth={6} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+        })}
       {g(scene.verif) > 0.01 && (
         <g>
-          <Gear id={ID} kind="verifier" x={500} y={170} r={26} angle={life * 0.5} opacity={g(scene.verif)} tests={Array.from({ length: 14 }, (_, t) => (t < ticks * 2.3 ? 1 : 0))} />
-          <Label x={500} y={232} text="verifier" size={20} color={DIM} opacity={g(scene.verif)} weight={600} />
+          <Gear id={ID} kind="verifier" x={RW.gx} y={RW.y} r={26} angle={life * 0.5} opacity={g(scene.verif)} tests={Array.from({ length: 14 }, (_, t) => (t < ticks * 2.3 ? 1 : 0))} />
+          <Label x={RW.gx} y={RW.y + 52} text="verifier" size={20} color={DIM} opacity={g(scene.verif)} weight={600} />
         </g>
       )}
-      {/* 49.4 vs 51.7: headroom */}
-      <Label x={LX - 34} y={ly(49.44) - 22} text="49.4" size={36} color={QWEN} anchor="end" opacity={g(scene.s494)} weight={800} />
+      {/* the meter's fill flows into Qwen, at the foot of its arrow */}
+      {lift > 0.01 && lift < 0.99 && qw > 0.01 &&
+        (() => {
+          const x0 = RW.x + RW.w + 4;
+          const x1 = qX - 46;
+          const y1 = qY + 40;
+          const u = smooth(lift);
+          return [0, 1, 2, 3].map((k) => {
+            const v = clamp(u * 1.6 - k * 0.2);
+            if (v <= 0 || v >= 1) return null;
+            return <circle key={k} cx={lerp(x0, x1, v)} cy={lerp(RW.y, y1, v) - Math.sin(Math.PI * v) * 30} r={6} fill={PASS} opacity={0.9} />;
+          });
+        })()}
+      {/* Qwen's lift, named */}
+      {rlLbl > 0.01 && qw > 0.01 && (
+        <g opacity={rlLbl * qw}>
+          <path d={`M${qX - 46},${qY + 40} V${qY - 44}`} stroke={QWEN} strokeWidth={3} strokeLinecap="round" />
+          <path d={`M${qX - 56},${qY - 34} L${qX - 46},${qY - 46} L${qX - 36},${qY - 34}`} fill="none" stroke={QWEN} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+          <Label x={qX - 46} y={qY + 66} text="reinforcement learning" size={22} color={QWEN} weight={700} />
+        </g>
+      )}
+      {/* Qwen after RL vs DeepSeek, on each ladder; the gap still left lit amber */}
+      <Label x={T1X - 34} y={ly(49.44) - 20} text="49.4" size={30} color={QWEN} anchor="end" opacity={g(scene.s494)} weight={800} />
       {g(scene.dsMark) > 0.01 && (
         <g opacity={g(scene.dsMark)}>
-          <path d={`M${LX - 20},${ly(51.68)} H${LX + 38}`} stroke={TXT} strokeWidth={2.5} />
-          <g transform={`translate(${LX + 54},${ly(51.68)})`}>
-            <rect x={-13} y={-10} width={26} height={20} rx={4} fill="#141a26" stroke={TXT} strokeWidth={2.5} />
-            <path d="M-6,-5 L-1,0 L-6,5" fill="none" stroke={TXT} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-          <Label x={LX + 76} y={ly(51.68) - 32} text="DeepSeek" size={22} color={TXT} anchor="start" weight={600} />
-          <Label x={LX + 76} y={ly(51.68)} text="51.7" size={36} color={TXT} anchor="start" weight={800} />
+          {TRIO.map((t, j) => {
+            const { x, u } = trioAt(j);
+            return (
+              <g key={j} opacity={u}>
+                <path d={`M${x - 24},${ly(t.d)} H${x + 30}`} stroke={TXT} strokeWidth={3} />
+                <Label x={x + 36} y={ly(t.d) - 14} text={t.ds} size={30} color={TXT} anchor="start" weight={800} />
+              </g>
+            );
+          })}
         </g>
       )}
       {gap > 0.01 && (
         <g opacity={gap}>
-          <rect x={LX - 20} y={ly(51.68)} width={40} height={ly(49.44) - ly(51.68)} fill={AMBER} opacity={0.55 + 0.35 * Math.sin(life * 5)} />
-          <Label x={LX + 76} y={ly(49.44) + 30} text="headroom" size={28} color={AMBER} anchor="start" weight={700} />
-        </g>
-      )}
-      {small > 0.01 && (
-        <g opacity={small}>
-          <Label x={400} y={272} text="the other two tests" size={22} color={DIM} weight={600} />
-          {SMALL.map((t, j) => {
-            const u = clamp(small * 1.4 - j * 0.3);
-            return (
-              <g key={j} opacity={u}>
-                <rect x={t.x - 11} y={sy(100)} width={22} height={200} rx={6} fill="#121826" stroke={DIM} strokeOpacity={0.6} strokeWidth={2} />
-                <rect x={t.x - 8} y={sy(t.q * u)} width={16} height={Math.max(0, sy(0) - 3 - sy(t.q * u))} rx={2} fill={QWEN} opacity={0.75} />
-                <rect x={t.x - 8} y={sy(t.d)} width={16} height={sy(t.q) - sy(t.d)} fill={AMBER} opacity={0.55} />
-                <path d={`M${t.x - 11},${sy(t.d)} h22`} stroke={TXT} strokeWidth={2.5} />
-                <Label x={t.x - 16} y={sy(t.q) + 8} text={t.q.toFixed(1)} size={20} color={QWEN} anchor="end" weight={700} />
-                <Label x={t.x + 16} y={sy(t.d) - 8} text={t.d.toFixed(1)} size={20} color={TXT} anchor="start" weight={700} />
-              </g>
-            );
+          {TRIO.map((t, j) => {
+            const { x, u } = trioAt(j);
+            return <rect key={j} x={x - 20} y={ly(t.d)} width={40} height={ly(t.q) - ly(t.d)} fill={AMBER} opacity={(0.78 + 0.15 * Math.sin(life * 5)) * u} />;
           })}
+          <Label x={T1X + 36} y={ly(100) + 36} text="headroom =" size={22} color={AMBER} anchor="start" weight={700} />
+          <Label x={T1X + 36} y={ly(100) + 62} text="the gap still left" size={22} color={AMBER} anchor="start" weight={700} />
+          <path d={`M${T1X + 40},${ly(100) + 80} L${T1X + 24},${ly(51.68) + 4}`} stroke={AMBER} strokeWidth={2} strokeLinecap="round" />
         </g>
       )}
 
@@ -889,7 +1038,7 @@ export function Render({ s }: { s: SceneState }) {
               );
             })}
           <Label x={DS.x} y={364} text="the solver" size={26} color={TXT} opacity={clamp(who) * (1 - clamp(who - 1))} weight={700} />
-          <Label x={DS.x} y={364} text="DeepSeek" size={26} color={TXT} opacity={clamp(who - 1)} weight={700} />
+          <Label x={DS.x} y={364} text="DeepSeek" size={26} color={TXT} opacity={clamp(who - 1) * (1 - g(scene.whoOut))} weight={700} />
           <Label x={DS.x} y={390} text="also wrote the jobs" size={20} color={DIM} opacity={g(scene.wrote)} weight={500} />
         </g>
       )}
@@ -899,6 +1048,7 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={qw}>
           <Solver id={`${ID}-q`} x={qX} y={qY} s={qS} lamp={qLamp} color={QWEN} lampColor="#bff7ee" cursor={blink} />
           <Label x={qX} y={qY - 150 * qS - 16} text="Qwen3.5-27B" size={22} color={QWEN} weight={700} opacity={g(scene.qName)} />
+          <Label x={qX + 20} y={qY - 150 * qS - 44} text="examples from 3 rounds" size={22} color={QWEN} weight={600} opacity={g(scene.qTag)} />
           {cards > 0.01 &&
             [0, 1, 2].map((j) => {
               const u = clamp(cards * 3 - j);
@@ -924,7 +1074,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* the machine: script first, the rest agrees, a fresh sandbox decides; then the next round's first step */}
       {machine > 0.01 && (
         <g opacity={machine}>
-          <Tape id={ID} x={mc[1][0] + mr.r + 3} base={mc[1][1] - 2} rows={tapeRows} pitch={tapePitch} width={Math.max(26, 96 * mk)} clipTop={-60} lit={1} />
+          <Tape id={ID} x={mc[1][0] + mr.r + 3} base={mc[1][1] - 2} rows={tapeRows} pitch={tapePitch} width={Math.max(26, 96 * mk)} lit={1} />
           {KINDS.map((kd, i) => (
             <Gear key={kd} id={ID} kind={kd} x={mc[i][0]} y={mc[i][1]} r={mr.r} angle={ringAngle(i, theta)} lit={i === 1 ? 1 : 0.5 + 0.5 * agree} glow={toFoot > 0.5 ? 0.6 : 1} />
           ))}
@@ -943,6 +1093,8 @@ export function Render({ s }: { s: SceneState }) {
       {/* the last words */}
       <Label x={1075} y={150} text="Every job carries" size={34} color={TXT} opacity={g(scene.proof1)} weight={700} />
       <Label x={1075} y={194} text="proof it can be done." size={34} color={TXT} opacity={g(scene.proof2)} weight={700} />
+      <Label x={1075} y={232} text="arXiv 2608.05466 · Section 1" size={18} color={DIM} opacity={g(scene.source)} weight={500} />
+      <Label x={FOOT.cx + 2 * FOOT.r + 60} y={194} text="Table 7: this job's steps" size={18} color={DIM} anchor="start" opacity={g(scene.source2)} weight={500} />
       {g(scene.proof2) > 0.01 && (
         <g transform="translate(1075,96)" opacity={g(scene.proof2)}>
           <circle r={20} fill={PASS} />
