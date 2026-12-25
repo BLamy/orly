@@ -109,9 +109,21 @@ Reviewers who come back might grow kinder, so the last look at each book is by t
 with the ones who came back: 7.89 on average, against 7.90. On its own first look, by the same kind of graders, a book had
 averaged 7.58; 26 of the 28 rose, and the critical faults are gone.
 
-The one title on the shelf that passes, the film `neural-net-history` (8.57), was judged by another panel with other
-questions (`.claude/workflows/film-review.js`). Three panels of book graders gave the same film 6.81, 7.31 and 7.19. So the
-two numbers don't measure the same thing: compare books with books.
+The one title on the shelf that passes, the film `neural-net-history` (8.57), had other critics: five Opus reviewers who
+came back for six rounds (`.claude/workflows/film-review.js`). Three panels of book graders gave its first four chapters
+6.81, 7.31 and 7.19. The questions aren't the reason. Asked the film's own questions, at first sight, Haiku reviewers gave:
+
+| | its own critics | Haiku, the film's questions |
+|---|---|---|
+| film `neural-net-history` (first four chapters) | 8.57 (all of it) | 7.00 |
+| film `perceptron-short` | 8.15 | 6.83 |
+| film `replay-qa-promo` | 6.84 | 6.40 |
+| `the-turn-that-mattered`, the best of the 28 | | 7.54 |
+| `dropped-bottle`, in the middle | | 7.33 |
+| `where-examples-end`, the lowest | | 7.44 |
+
+So it matters who judges. By the same reviewers, with either set of questions, these books stand above the film that passes.
+Compare books with books, and never a book's grade with a film's.
 
 ## What it needs
 
