@@ -27,6 +27,7 @@ import {
   Wall,
   braidPts,
   clamp,
+  glowUrl,
   hangAt,
   holdX,
   holdY,
@@ -103,6 +104,15 @@ const DECISIONS: { tooth: number; word: string; tip: number; w: number; lean: nu
   { tooth: 4, word: 'where', tip: 1.07, w: 0.32, lean: -0.12 },
   { tooth: 3, word: 'how to judge', tip: 1.11, w: 0.15, lean: 0.12 },
 ];
+/** line 6: the lone system re-cuts one of its own teeth (tooth k = 2, the one left lit), a new shape each time */
+const RECUTS: { tip: number; w: number; lean: number }[] = [
+  { tip: 1.24, w: 0.1, lean: -0.18 },
+  { tip: 1.04, w: 0.34, lean: 0.14 },
+  { tip: 1.2, w: 0.2, lean: 0.24 },
+  { tip: 1.12, w: 0.28, lean: -0.08 },
+];
+/** where the log rests, above the gear, while "log" is being explained */
+const LOG_PARK: Pt = [GEAR_BIG[0] + 10, 138];
 const GHOSTS: { x: number; y: number; r: number; sp: number }[] = [
   { x: 1150, y: 150, r: 42, sp: 50 },
   { x: 1190, y: 470, r: 34, sp: -70 },
@@ -163,6 +173,10 @@ function buildScene() {
   const sysIn = tl.channel('sysIn', 0);
   const logIn = tl.channel('logIn', 0);
   const logLbl = tl.channel('logLbl', 0);
+  const logPark = tl.channel('logPark', 0);
+  const lone = tl.channel('lone', 0);
+  const recut = tl.channel('recut', 0);
+  const idle = tl.channel('idle', 0);
   const sysOut = tl.channel('sysOut', 0);
   const renew = tl.channel('renew', 0);
   const inner = tl.channel('inner', 0);
@@ -170,7 +184,6 @@ function buildScene() {
   const logIn2 = tl.channel('logIn2', 0);
   const teethIn = tl.channel('teethIn', 0);
   const reshape = tl.channel('reshape', 0);
-  const teethLbl = tl.channel('teethLbl', 0);
   // RQGM
   const rqgm = tl.channel('rqgm', 0);
   const toAgent = tl.channel('toAgent', 0);
@@ -269,19 +282,23 @@ function buildScene() {
   tl.tween(big, 1, { at: n4, dur: 1.4, ease: ease.move });
   tl.tween(bp, V1, { at: n4 + 0.6, dur: 10, ease: ease.linear });
   tl.tween(metaLbl, 1, { at: voice.on(4, 'meta') - 0.05, dur: 0.6, ease: ease.enter });
-  const r1 = voice.on(4, 'A rule');
-  tl.tween(f1, 1, { at: r1 - 0.05, dur: 0.5, ease: ease.enter });
+  // the log peels off the braid on "log" and rests, named, above the gear while it is explained ("the record of its
+  // agents' work"); then it goes into the gear with the system, and the formula comes on "next system"
   tl.tween(sysIn, 1, { at: voice.on(4, 'the system') - 0.1, dur: 1.1, ease: ease.move });
-  tl.tween(logIn, 1, { at: voice.on(4, 'log') - 0.2, dur: 1.7, ease: ease.move });
-  tl.tween(logLbl, 1, { at: voice.on(4, 'log'), dur: 0.4, ease: ease.enter });
-  tl.tween(logLbl, 0, { at: voice.on(4, 'log') + 1.1, dur: 0.3, ease: ease.enter });
+  const logW = voice.on(4, 'log');
+  tl.tween(logPark, 1, { at: logW - 0.15, dur: 0.7, ease: ease.move });
+  tl.tween(logLbl, 1, { at: logW, dur: 0.4, ease: ease.enter });
+  const work = voice.after(4, 'work');
+  tl.tween(logLbl, 0, { at: work, dur: 0.3, ease: ease.enter });
+  tl.tween(logIn, 1, { at: work, dur: 0.6, ease: ease.move });
   const nextSys = voice.on(4, 'next system');
+  tl.tween(f1, 1, { at: nextSys - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(rot, 540, { at: nextSys - 0.3, dur: 0.9, ease: ease.move });
   tl.tween(sysOut, 1, { at: nextSys, dur: 1.0, ease: ease.move });
   tl.tween(renew, 1, { at: nextSys + 0.5, dur: 1.0, ease: ease.linear });
   const second = voice.on(4, 'A second');
   tl.tween(f1, 0, { at: second - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(f2, 1, { at: second + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(f2, 1, { at: voice.on(4, 'new rule') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(inner, 1, { at: voice.on(4, 'second') - 0.05, dur: 0.7, ease: ease.pop });
   tl.tween(rot, 720, { at: second + 0.3, dur: voice.on(4, 'new rule') - second - 0.3, ease: ease.linear });
   tl.tween(sysIn2, 1, { at: voice.on(4, 'system#3') - 0.1, dur: 0.9, ease: ease.move });
@@ -289,10 +306,8 @@ function buildScene() {
   tl.tween(teethIn, 1, { at: voice.on(4, 'rule#2') - 0.1, dur: 0.7, ease: ease.move });
   const newRule = voice.on(4, 'new rule');
   tl.tween(reshape, 1, { at: newRule - 0.05, dur: 0.9, ease: ease.move });
-  tl.tween(teethLbl, 1, { at: newRule, dur: 0.6, ease: ease.enter });
   tl.tween(metaLbl, 0, { at: voice.at(5) + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(f2, 0, { at: voice.on(5, 'RQGM') - 0.4, dur: 0.4, ease: ease.enter });
-  tl.tween(teethLbl, 0, { at: voice.on(5, 'RQGM') - 0.4, dur: 0.4, ease: ease.enter });
   tl.tween(inner, 0, { at: voice.on(5, 'RQGM'), dur: 0.6, ease: ease.enter });
 
   // 5 — RQGM, named on its word: task agents and their judges evolve together; a meta-agent steers from both
@@ -314,6 +329,14 @@ function buildScene() {
   tl.tween(oneTooth, 1, { at: voice.on(6, 'early') - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(limitedLbl, 1, { at: voice.on(6, 'Only limited'), dur: 0.5, ease: ease.enter });
   tl.tween(ghosts, 1, { at: voice.on(6, 'precursor') - 0.1, dur: 0.9, ease: ease.enter });
+  // the climbers keep a small sway through the line; then a lone system: rival, judge and wall step back, leaving the
+  // amber climber and the gear, which re-cuts one of its own teeth, a new shape about every second, to the line's end
+  tl.tween(idle, 1, { at: n6 - 0.4, dur: 1.0, ease: ease.move });
+  const loneW = voice.on(6, 'a lone system');
+  tl.tween(lone, 1, { at: loneW - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(recut, RECUTS.length - 1, { at: loneW + 0.2, dur: voice.end(6) + 0.3 - loneW - 0.2, ease: ease.linear });
+  tl.tween(lone, 0, { at: voice.at(7), dur: 0.7, ease: ease.move });
+  tl.tween(idle, 0, { at: voice.at(8), dur: 0.8, ease: ease.move });
   tl.tween(limitedLbl, 0, { at: voice.at(7) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(ghosts, 0, { at: voice.at(7) - 0.2, dur: 0.6, ease: ease.enter });
 
@@ -334,7 +357,6 @@ function buildScene() {
   tl.tween(cam, { x: 600, y: 344, k: 1.0 }, { at: n8, dur: 1.4, ease: ease.move });
   tl.tween(braid, 0, { at: n8, dur: 0.8, ease: ease.enter });
   tl.tween(ghostWall, 1, { at: n8 + 0.2, dur: 1.0, ease: ease.enter });
-  tl.tween(tile, 1, { at: voice.on(8, 'list ran dry') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(cLit, 0, { at: n8, dur: 0.6, ease: ease.enter });
   tl.tween(gaugeLit, 0.15, { at: n8, dur: 0.6, ease: ease.enter });
   tl.tween(gearLit, 0.15, { at: n8, dur: 0.6, ease: ease.enter });
@@ -352,7 +374,8 @@ function buildScene() {
 
   // 9 — a fixed list runs dry (the list fades); practice that pushes back: the opponent leans in, the climber answers,
   // the trails braid; until scores level off, along a plateau (a sketch, not data)
-  tl.tween(tile, 0, { at: voice.on(9, 'fixed list'), dur: 0.7, ease: ease.enter });
+  tl.tween(tile, 1, { at: voice.on(9, 'fixed list') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(tile, 0, { at: voice.after(9, 'dry') + 0.1, dur: 0.6, ease: ease.enter });
   const push = voice.on(9, 'pushes back');
   tl.tween(finalLbl, 1, { at: voice.on(9, 'practice') - 0.05, dur: 0.6, ease: ease.enter });
   tl.tween(orbit, 0, { at: voice.on(9, 'practice') - 0.3, dur: 1.0, ease: ease.move });
@@ -365,7 +388,7 @@ function buildScene() {
   tl.tween(flatOn, 1, { at: flat - 0.4, dur: 0.9, ease: ease.draw });
   tl.tween(flatLbl, 1, { at: flat - 0.1, dur: 0.5, ease: ease.enter });
 
-  return { tl, life, cam, split, ice, frozenLbl, cFrozen, evolveLbl, cEvolve, twins, papers, paperFrame, other, reachOver, pL, pR, plateau, sketchLbl, shrinkLbl, evidenceOut, gear, bolt, gearGlow, hand, handLbl, rods, slack, rot, big, braid, bp, climbers, metaLbl, f1, f2, sysIn, logIn, logLbl, sysOut, renew, inner, sysIn2, logIn2, teethIn, reshape, teethLbl, rqgm, toAgent, toEval, gauge, meta, flow, flowOn, oneTooth, limitedLbl, ghosts, blur, slots, ghostWall, cLit, regrow, gaugeLit, gearLit, orbit, tile, finalLbl, aTop, lean, flatOn, flatLbl };
+  return { tl, logPark, lone, recut, idle, life, cam, split, ice, frozenLbl, cFrozen, evolveLbl, cEvolve, twins, papers, paperFrame, other, reachOver, pL, pR, plateau, sketchLbl, shrinkLbl, evidenceOut, gear, bolt, gearGlow, hand, handLbl, rods, slack, rot, big, braid, bp, climbers, metaLbl, f1, f2, sysIn, logIn, logLbl, sysOut, renew, inner, sysIn2, logIn2, teethIn, reshape, rqgm, toAgent, toEval, gauge, meta, flow, flowOn, oneTooth, limitedLbl, ghosts, blur, slots, ghostWall, cLit, regrow, gaugeLit, gearLit, orbit, tile, finalLbl, aTop, lean, flatOn, flatLbl };
 }
 const scene = buildScene();
 
@@ -456,6 +479,7 @@ export function Render({ s }: { s: SceneState }) {
   const rot = s.get(scene.rot);
   const reshape = s.get(scene.reshape);
   const oneTooth = s.get(scene.oneTooth);
+  const recut = s.get(scene.recut);
   const toothLit = (k: number) => reshape * (k === 2 ? 1 : 1 - oneTooth);
 
   // ---- climbers and their braid
@@ -478,6 +502,10 @@ export function Render({ s }: { s: SceneState }) {
   const cy = lerp(bC[1], orbC[1], orbit);
   const climbers = s.get(scene.climbers);
   const cLit = s.get(scene.cLit);
+  const lone = s.get(scene.lone);
+  const idle = s.get(scene.idle);
+  const swayA = idle * Math.sin(t * 1.3) * 5;
+  const swayC = idle * Math.sin(t * 1.1 + 2) * 6;
 
   // ---- evidence climbers, each on its own wall
   const pL = s.get(scene.pL);
@@ -528,6 +556,7 @@ export function Render({ s }: { s: SceneState }) {
   // ---- the mechanism: things flying into and out of the gear
   const sysIn = s.get(scene.sysIn);
   const logIn = s.get(scene.logIn);
+  const logPark = s.get(scene.logPark);
   const sysOut = s.get(scene.sysOut);
   const sysIn2 = s.get(scene.sysIn2);
   const logIn2 = s.get(scene.logIn2);
@@ -567,7 +596,7 @@ export function Render({ s }: { s: SceneState }) {
       );
     });
 
-  const wallOpacity = 1 - blur * 0.6;
+  const wallOpacity = (1 - blur * 0.6) * (1 - 0.7 * lone);
   const slots = s.get(scene.slots);
   const tile = s.get(scene.tile);
   const reachOver = s.get(scene.reachOver);
@@ -678,7 +707,7 @@ export function Render({ s }: { s: SceneState }) {
           value={value}
           ticks={Array.from({ length: 9 }, (_, i) => ({ u: i / 8 + orbit * 0.04 * Math.sin(t + i) }))}
           tickLit={0.6 * gaugeLit}
-          opacity={gauge * (0.25 + 0.75 * gaugeLit) * (1 - blur)}
+          opacity={gauge * (0.25 + 0.75 * gaugeLit) * (1 - blur) * (1 - lone)}
           glow={gaugeLit * orbit * 0.4}
         />
 
@@ -705,12 +734,30 @@ export function Render({ s }: { s: SceneState }) {
                 const u = reshape;
                 const a = (d.tooth / 10) * Math.PI * 2;
                 const w = (Math.PI * 2) / 10;
-                const tipR = GEAR_R * lerp(1, d.tip, u);
-                const tw = lerp(0.22, d.w, u);
+                let tipK = lerp(1, d.tip, u);
+                let tw = lerp(0.22, d.w, u);
+                let tlean = d.lean * u;
+                let spark = 0;
+                if (k === 2 && recut > 0.001) {
+                  // each step is a new cut: a quick morph from the last shape to the next, with a spark, then it holds
+                  const seq = [{ tip: d.tip, w: d.w, lean: d.lean }, ...RECUTS];
+                  const i = Math.min(seq.length - 2, Math.floor(recut));
+                  const f = smooth(clamp((recut - i) / 0.35));
+                  tipK = lerp(seq[i].tip, seq[i + 1].tip, f);
+                  tw = lerp(seq[i].w, seq[i + 1].w, f);
+                  tlean = lerp(seq[i].lean, seq[i + 1].lean, f);
+                  spark = pulse(((recut - i) / 0.2) * 2) * (recut - i < 0.999 ? 1 : 0);
+                }
+                const tipR = GEAR_R * tipK;
                 const P = (aa: number, rr: number) => `${(Math.cos(aa) * rr).toFixed(1)},${(Math.sin(aa) * rr).toFixed(1)}`;
-                const pts = [P(a - w * 0.3, GEAR_R * 0.8), P(a - w * tw + d.lean * u * w, tipR), P(a + w * tw + d.lean * u * w, tipR), P(a + w * 0.3, GEAR_R * 0.8)].join(' ');
+                const pts = [P(a - w * 0.3, GEAR_R * 0.8), P(a - w * tw + tlean * w, tipR), P(a + w * tw + tlean * w, tipR), P(a + w * 0.3, GEAR_R * 0.8)].join(' ');
                 const lit = toothLit(k);
-                return <polygon key={d.word} points={pts} fill={mix('#171a21', '#cfd5df', lit * 0.85)} stroke={WHITE} strokeWidth={2} strokeLinejoin="round" opacity={u > 0.01 ? 1 : 0} />;
+                return (
+                  <g key={d.word} opacity={u > 0.01 ? 1 : 0}>
+                    <polygon points={pts} fill={mix('#171a21', '#cfd5df', clamp(lit * 0.85 + spark * 0.3))} stroke={WHITE} strokeWidth={2} strokeLinejoin="round" />
+                    {spark > 0.01 && <circle cx={Math.cos(a + tlean * w) * tipR} cy={Math.sin(a + tlean * w) * tipR} r={10 + 14 * spark} fill={glowUrl(ID, WHITE)} opacity={spark} />}
+                  </g>
+                );
               })}
             </g>
             {/* the second, smaller gear inside the first: it rewrites the rule */}
@@ -752,9 +799,10 @@ export function Render({ s }: { s: SceneState }) {
           const p = fly(wallC, [gx, gy], sysIn, 70);
           return <MiniWall x={p[0]} y={p[1]} k={lerp(0.9, 0.12, smooth(sysIn))} opacity={clamp(sysIn * 4) * (1 - clamp((sysIn - 0.85) / 0.15))} />;
         })()}
-        {logIn > 0.01 && logIn < 0.999 && (() => {
-          const p = fly(logFrom, [gx + 20, gy + 10], logIn, -50);
-          return <Ribbon x={p[0]} y={p[1]} k={lerp(1.5, 0.3, smooth(logIn))} opacity={clamp(logIn * 4) * (1 - clamp((logIn - 0.85) / 0.15))} />;
+        {logPark > 0.01 && logIn < 0.999 && (() => {
+          const p0 = fly(logFrom, LOG_PARK, logPark, 40);
+          const p = logIn > 0 ? fly(LOG_PARK, [gx + 10, gy], logIn, 0) : p0;
+          return <Ribbon x={p[0]} y={p[1]} k={lerp(lerp(1.0, 1.5, smooth(logPark)), 0.3, smooth(logIn))} opacity={clamp(logPark * 4) * (1 - clamp((logIn - 0.85) / 0.15))} />;
         })()}
         {sysOut > 0.01 && sysOut < 0.999 && (() => {
           const p = fly([gx, gy], wallC, sysOut, 90);
@@ -785,8 +833,8 @@ export function Render({ s }: { s: SceneState }) {
             );
           })}
 
-        <Climber id={ID} x={cx} y={cy} color={CYAN} pose={0} phase={bp * Math.PI + 1 + orbit * ang * 3} tilt={lean * 16} opacity={climbers * (0.15 + 0.85 * cLit) * wallOpacity + blur * 0.2} glow={cLit * orbit * 0.4 + Math.abs(lean) * 0.5} />
-        <Climber id={ID} x={ax} y={ay} color={AMBER} pose={aTop} phase={bp * Math.PI + orbit * ang * 3} tilt={-lean * 10} opacity={climbers * wallOpacity + blur * 0.2} glow={Math.max(0, -lean) * 0.6} />
+        <Climber id={ID} x={cx + swayC} y={cy} color={CYAN} pose={0} phase={bp * Math.PI + 1 + orbit * ang * 3 + swayC * 0.08} tilt={lean * 16 + swayC * 0.6} opacity={(climbers * (0.15 + 0.85 * cLit) * wallOpacity + blur * 0.2) * (1 - lone)} glow={cLit * orbit * 0.4 + Math.abs(lean) * 0.5} />
+        <Climber id={ID} x={ax + swayA} y={ay} color={AMBER} pose={aTop} phase={bp * Math.PI + orbit * ang * 3 + swayA * 0.08} tilt={-lean * 10 + swayA * 0.5} opacity={climbers * (1 - blur * 0.6) + blur * 0.2} glow={Math.max(0, -lean) * 0.6 + lone * 0.5} />
       </Camera>
 
       {/* precursors: lone gears, no wall, no rival */}
@@ -803,10 +851,10 @@ export function Render({ s }: { s: SceneState }) {
         <g>
           {[0, 1, 2, 3].map((k) => {
             const g = stag(slots, k, 4, 1.2);
-            return <rect key={k} x={922 + (k % 2) * 108} y={150 + Math.floor(k / 2) * 108} width={84} height={84} rx={14} fill="#0b0d12" fillOpacity={0.85} stroke={WHITE} strokeWidth={2} strokeDasharray="7 6" opacity={g} />;
+            return <rect key={k} x={922 + (k % 2) * 108} y={176 + Math.floor(k / 2) * 108} width={84} height={84} rx={14} fill="#0b0d12" fillOpacity={0.85} stroke={WHITE} strokeWidth={2} strokeDasharray="7 6" opacity={g} />;
           })}
-          <Label x={1018} y={418} text="safeguards:" size={32} opacity={clamp(slots * 2 - 0.4)} />
-          <Label x={1018} y={456} text="not built" size={32} opacity={clamp(slots * 2 - 0.4)} />
+          <Label x={1018} y={112} text="this paper:" size={28} weight={500} color="#c3c9d4" opacity={clamp(slots * 2 - 0.2)} />
+          <Label x={1018} y={150} text="safeguards not built" size={30} opacity={clamp(slots * 2 - 0.2)} />
         </g>
       )}
 
@@ -825,7 +873,8 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={leftTop[0]} y={leftTop[1]} text="frozen" size={32} color={ICE} opacity={s.get(scene.frozenLbl)} />
       <Label x={rightTop[0]} y={rightTop[1]} text="evolving" size={32} color={CYAN} opacity={s.get(scene.evolveLbl)} />
       <Label x={paperTop[0]} y={paperTop[1]} text="from earlier papers" size={26} color="#c3c9d4" weight={500} opacity={s.get(scene.papers)} />
-      <Label x={otherTop[0]} y={otherTop[1]} text="another paper" size={24} color="#c3c9d4" weight={500} opacity={s.get(scene.other)} />
+      <Label x={otherTop[0]} y={otherTop[1] - 30} text="another paper" size={24} color="#c3c9d4" weight={500} opacity={s.get(scene.other)} />
+      <Label x={otherTop[0]} y={otherTop[1] - 2} text="a sketch, not data" size={22} color={MUTED} weight={500} opacity={s.get(scene.other)} />
       <Label x={plateauEnd[0]} y={plateauEnd[1]} text="a sketch, not data" size={22} anchor="start" color={MUTED} weight={500} opacity={s.get(scene.sketchLbl)} />
       <Label x={1120} y={392} text="Gains shrink" size={34} opacity={s.get(scene.shrinkLbl)} />
       <Label x={1120} y={434} text="near a plateau" size={34} opacity={s.get(scene.shrinkLbl)} />
@@ -837,17 +886,12 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={1072} y={290} text="system + log + rule" size={32} opacity={s.get(scene.f2)} />
       <Label x={1072} y={332} text="→ new rule" size={32} opacity={s.get(scene.f2)} />
       {s.get(scene.logLbl) > 0.01 && (() => {
-        const p = fly(logFrom, [gx + 20, gy + 10], s.get(scene.logIn), -50);
-        const at = toStage(cam, p[0], p[1] - 26);
-        return <Label x={at[0]} y={at[1]} text="log" size={28} opacity={s.get(scene.logLbl)} />;
+        const p = fly(logFrom, LOG_PARK, logPark, 40);
+        const at = toStage(cam, p[0], p[1] - 30);
+        return <Label x={at[0] + 40} y={at[1]} text="log: what the agents did" size={26} opacity={s.get(scene.logLbl)} />;
       })()}
-      {DECISIONS.map((d, k) => {
-        const a = ((d.tooth * 36 + rot) * Math.PI) / 180;
-        const x = gearStage[0] + Math.cos(a) * (gR * d.tip + 18);
-        const y = gearStage[1] + Math.sin(a) * (gR * d.tip + 18) + 10;
-        return <Label key={d.word} x={x} y={y} text={d.word} size={28} anchor="end" opacity={s.get(scene.teethLbl) * clamp(reshape * 5 - k * 0.6)} />;
-      })}
-      <Label x={gearStage[0]} y={gearStage[1] - gR - 34} text="RQGM" size={48} weight={700} opacity={s.get(scene.rqgm)} />
+      <Label x={1112} y={180} text="RQGM" size={48} weight={700} opacity={s.get(scene.rqgm)} />
+      <Label x={1112} y={216} text="survey section 5.2" size={22} color={MUTED} weight={500} opacity={s.get(scene.rqgm)} />
       <Label x={gearStage[0]} y={gearStage[1] + gR + 44} text="meta-agent" size={30} opacity={s.get(scene.meta)} />
       {s.get(scene.toAgent) * s.get(scene.rqgm) > 0.01 && (
         <line x1={agentAt[0]} y1={agentAt[1] + 8} x2={agentHead[0]} y2={agentHead[1] - 14} stroke={AMBER} strokeWidth={1.6} strokeOpacity={0.7} opacity={s.get(scene.toAgent) * s.get(scene.rqgm)} />

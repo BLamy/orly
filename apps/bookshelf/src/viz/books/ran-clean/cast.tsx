@@ -641,6 +641,26 @@ export function Label({
   );
 }
 
+/** A red tag (a pill with a line of text) and a short pointer line from it to one cell: the same shape wherever a
+ *  failed cell is named. (x, y) is the pill's centre; `to` the point it points at. */
+export function PointerTag({ x, y, w, text, to, opacity = 1 }: { x: number; y: number; w: number; text: string; to: Pt; opacity?: number }) {
+  if (opacity <= 0.001) return null;
+  const h = 36;
+  // leave the pill from the edge facing the cell
+  const fromX = clamp(to[0], x - w / 2 + 18, x + w / 2 - 18);
+  const fromY = to[1] < y ? y - h / 2 : y + h / 2;
+  return (
+    <g opacity={opacity}>
+      <path d={`M${fromX.toFixed(1)},${fromY.toFixed(1)} L${to[0].toFixed(1)},${to[1].toFixed(1)}`} stroke={FAIL} strokeWidth={2} strokeLinecap="round" />
+      <circle cx={to[0]} cy={to[1]} r={3.5} fill={FAIL} />
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill="#1a0d0c" stroke={FAIL} strokeWidth={1.6} />
+      <text x={x} y={y + 7.5} textAnchor="middle" fontFamily={FONT} fontSize={21} fontWeight={600} fill="#ffb0a8">
+        {text}
+      </text>
+    </g>
+  );
+}
+
 /** The pointer the plan calls "a small cursor". */
 export function Cursor({ x, y, opacity = 1, scale = 1 }: { x: number; y: number; opacity?: number; scale?: number }) {
   if (opacity <= 0.001) return null;

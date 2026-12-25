@@ -4,6 +4,7 @@ import { Camera, Timeline, ease, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
 import {
   BAD,
+  BOX,
   BlackSquare,
   CROP,
   CropFrame,
@@ -27,11 +28,11 @@ import {
   VIEWS,
   ZoomSwitch,
   clamp,
+  everydayTiles,
   lerp,
   lerpRect,
   mugRect,
   smooth,
-  span,
   subRect,
 } from './cast';
 import type { Rect } from './cast';
@@ -50,8 +51,13 @@ const E_OFF: Rect = { x: -420, y: 110, w: 352, h: 220 };
 const S_LOOK: Rect = { x: 400, y: 104, w: 480, h: 300 };
 const E_FINAL: Rect = { x: 60, y: 190, w: 400, h: 250 };
 const S_FINAL: Rect = { x: 520, y: 130, w: 700, h: 437.5 };
-const S_GAP: Rect = { x: 40, y: 80, w: 560, h: 350 };
-const V_GAP: Rect = { x: 880, y: 80, w: 320, h: 200 };
+const S_GAP: Rect = { x: 40, y: 130, w: 480, h: 300 };
+const V_GAP: Rect = { x: 880, y: 130, w: 320, h: 200 };
+/** line 9: where the box sits on the street photo, for the tag that points down at it */
+const GAP_BOX = subRect(S_GAP, SIGN_BOX);
+// the squeezed whole picture, as the model gets it: the street at the model's view, the cup picture at as coarse a grid
+const SQ_STREET = VIEWS[32];
+const SQ_EVERY = everydayTiles(24, 15);
 
 type Layout = { s: Rect; e: Rect; eOp: number; slot: Rect };
 const L_MAIN: Layout = { s: S_MAIN, e: E_OFF, eOp: 0, slot: SLOT_MAIN };
@@ -109,31 +115,37 @@ function buildScene() {
   const tagS = tl.channel('tagS', 0);
   const tagLook = tl.channel('tagLook', 0);
 
-  // line 0: the loop from chapter 1, briefly: the box draws on the sign and the sharp crop lifts into the slot; then
-  // pieces are taken away: the crop breaks into blocks that drift out, and the slot waits empty
+  // line 0: the loop from chapter 1, briefly: the box draws on the sign and the sharp crop lifts into the slot, tagged
+  // as the normal case; on "something different back" the crop slides out and the slot stands outlined, empty
   const cropLift = tl.channel('cropLift', 0);
   tl.tween(sBox, 1, { at: 0.05, dur: 0.45, ease: ease.draw });
   tl.tween(link, 1, { at: 0.2, dur: 0.3, ease: ease.enter });
   tl.tween(cropLift, 1, { at: 0.2, dur: 0.75, ease: ease.move });
-  const shatter = tl.channel('shatter', 0);
-  const tBreak = voice.on(0, 'away');
-  tl.tween(shatter, 1, { at: tBreak, dur: 1.5, ease: ease.linear });
-  tl.set(crop, 0, tBreak + 1.5);
-  tl.set(shatter, 0, tBreak + 1.52);
-  tl.tween(link, 0.35, { at: tBreak, dur: 0.6, ease: ease.enter });
+  const tagNormal = tl.channel('tagNormal', 0);
+  tl.tween(tagNormal, 1, { at: 0.5, dur: 0.5, ease: ease.enter });
+  const tOut = voice.on(0, 'something different back');
+  const cropOut = tl.channel('cropOut', 0);
+  tl.tween(cropOut, 1, { at: tOut, dur: 0.8, ease: ease.move });
+  tl.set(crop, 0, tOut + 0.8);
+  tl.tween(tagNormal, 0, { at: tOut, dur: 0.25, ease: ease.enter });
+  tl.tween(header, 1, { at: tOut + 0.25, dur: 0.4, ease: ease.enter });
+  const emptyLit = tl.channel('emptyLit', 0);
+  tl.tween(emptyLit, 1, { at: tOut + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(link, 0.35, { at: tOut, dur: 0.6, ease: ease.enter });
 
-  // line 1: the box again; what comes back isn't the crop: the whole photo, then a black square
+  // line 1: the box again; what comes back isn't the crop: the whole photo as the model got it, then a black square
   tl.set(sBox, 0, voice.on(1, 'draws') - 0.02);
   tl.tween(sBox, 1, { at: voice.on(1, 'draws'), dur: 0.9, ease: ease.draw });
-  tl.tween(header, 1, { at: voice.on(1, 'what comes back') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(link, 1, { at: voice.on(1, 'what comes back'), dur: 0.4, ease: ease.enter });
   tl.set(cropDrop, 0, voice.on(1, "isn't") - 0.02);
+  tl.set(cropOut, 0, voice.on(1, "isn't") - 0.02);
+  tl.tween(emptyLit, 0, { at: voice.on(1, "isn't"), dur: 0.3, ease: ease.enter });
   tl.tween(crop, 1, { at: voice.on(1, "isn't"), dur: 0.3, ease: ease.enter });
   tl.tween(slotLbl, 1, { at: voice.on(1, "isn't"), dur: 0.3, ease: ease.enter });
   tl.tween(xCrop, 1, { at: voice.on(1, 'crop'), dur: 0.45, ease: ease.enter });
-  tl.tween(whole, 1, { at: voice.on(1, 'whole photo') - 0.05, dur: 0.45, ease: ease.enter });
-  tl.tween(xCrop, 0, { at: voice.on(1, 'whole photo') - 0.05, dur: 0.3, ease: ease.enter });
-  tl.set(crop, 0, voice.on(1, 'whole photo') + 0.45);
+  tl.tween(whole, 1, { at: voice.on(1, 'squeezed view') - 0.05, dur: 0.45, ease: ease.enter });
+  tl.tween(xCrop, 0, { at: voice.on(1, 'squeezed view') - 0.05, dur: 0.3, ease: ease.enter });
+  tl.set(crop, 0, voice.on(1, 'squeezed view') + 0.45);
   tl.tween(black, 1, { at: voice.on(1, 'black square') - 0.05, dur: 0.45, ease: ease.enter });
 
   // line 2: two predictions on two pictures
@@ -163,34 +175,33 @@ function buildScene() {
   tl.tween(link, 1, { at: voice.on(3, 'swapping'), dur: 0.4, ease: ease.enter });
   tl.tween(crop, 1, { at: voice.on(3, 'swapping'), dur: 0.4, ease: ease.enter });
   tl.tween(slotLbl, 1, { at: voice.on(3, 'swapping'), dur: 0.4, ease: ease.enter });
-  // "crop" leaves before the slot changes, so only "whole photo" is written while the whole picture shows
-  const cropOff = tl.channel('cropOff', 0);
-  tl.tween(cropOff, 1, { at: voice.on(3, 'whole photo') - 0.4, dur: 0.3, ease: ease.enter });
-  tl.tween(whole, 1, { at: voice.on(3, 'whole photo') - 0.05, dur: 0.35, ease: ease.enter });
+  tl.tween(whole, 1, { at: voice.on(3, 'the squeezed view') - 0.05, dur: 0.35, ease: ease.enter });
   tl.tween(black, 1, { at: voice.on(3, 'black square') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(ruler, 1, { at: voice.on(3, 'accuracy') - 0.1, dur: 0.9, ease: ease.draw });
   tl.tween(val, 0.04, { at: voice.on(3, '0.04') - 0.05, dur: 0.5, ease: ease.move });
   tl.tween(n004, 1, { at: voice.on(3, '0.04') - 0.05, dur: 0.5, ease: ease.enter });
-  // the slot keeps cycling, whole photo then black square, while the needle stays on its hairline
-  const cycle = [
-    voice.end(3) - 1.2,
-    voice.at(4) + 0.4,
-    voice.at(4) + 2.2,
-    voice.on(4, 'black square') - 0.05,
-    voice.on(4, 'once'),
-    voice.on(4, 'box it states') - 0.1,
-  ];
-  cycle.forEach((t, i) => tl.tween(black, i % 2 === 0 ? 0 : 1, { at: t, dur: 0.35, ease: ease.enter }));
-  // the slot's name is written only while the narrator names what is in it
-  tl.tween(slotLbl, 0, { at: cycle[0] - 0.35, dur: 0.35, ease: ease.enter });
-  tl.tween(slotLbl, 1, { at: voice.on(4, 'black square') - 0.05, dur: 0.35, ease: ease.enter });
-  tl.tween(slotLbl, 0, { at: cycle[4] - 0.35, dur: 0.35, ease: ease.enter });
+  // the three swaps keep cycling in the small picture (crop, squeezed photo, black square), evenly, landing on the
+  // black square as line 4 says it; the 0.04 hairline pulses on every swap once it is there
+  const pulse = tl.channel('pulse', 0);
+  const c0 = voice.on(3, 'black square') - 0.05;
+  const c1 = voice.on(4, 'black square') - 0.05;
+  let pulses = 0;
+  for (let i = 1; i <= 6; i++) {
+    const t = c0 + ((c1 - c0) * i) / 6;
+    const kind = i % 3; // 1 crop, 2 squeezed photo, 0 black square
+    if (kind === 1) {
+      tl.set(whole, 0, t);
+      tl.tween(black, 0, { at: t, dur: 0.35, ease: ease.enter });
+    } else if (kind === 2) tl.tween(whole, 1, { at: t, dur: 0.35, ease: ease.enter });
+    else tl.tween(black, 1, { at: t, dur: 0.35, ease: ease.enter });
+    if (t > voice.on(3, '0.04')) tl.tween(pulse, ++pulses, { at: t, dur: 0.7, ease: ease.linear });
+  }
 
   // line 4: the same black square on the huge-photo tile for one beat, and its hairline under a point; then the
   // authors' hedged reading, and the stated box glows
   const sBlack = tl.channel('sBlack', 0);
   tl.tween(sBlack, 1, { at: voice.on(4, 'black square') - 0.05, dur: 0.3, ease: ease.enter });
-  tl.tween(sBlack, 0, { at: voice.on(4, 'black square') + 1.0, dur: 0.35, ease: ease.enter });
+  tl.tween(sBlack, 0, { at: voice.on(4, 'hypothesize') - 0.35, dur: 0.35, ease: ease.enter });
   const huge = tl.channel('huge', 0);
   tl.tween(huge, 1, { at: voice.on(4, 'black square') - 0.05, dur: 0.6, ease: ease.move });
   const enough = tl.channel('enough', 0);
@@ -201,6 +212,9 @@ function buildScene() {
   const t5 = voice.at(5);
   for (const c of [n004, enough, huge, eGlow, link, tagE, tagS, slotLbl]) tl.tween(c, 0, { at: t5, dur: 0.5, ease: ease.enter });
   tl.tween(val, 0, { at: t5, dur: 0.6, ease: ease.move });
+  // the zero the stubs are measured from: one name for "a single look" and "answering directly"
+  const baseTag = tl.channel('baseTag', 0);
+  tl.tween(baseTag, 1, { at: t5, dur: 0.5, ease: ease.enter });
   tl.tween(slotOp, 0, { at: voice.on(5, 'extra rounds'), dur: 0.7, ease: ease.move });
   tl.tween(lay, L_LOOK, { at: voice.on(5, 'extra rounds'), dur: 1.3, ease: ease.move });
   tl.tween(focus, 0, { at: voice.on(5, 'extra rounds'), dur: 0.8, ease: ease.move });
@@ -217,7 +231,7 @@ function buildScene() {
 
   // line 6: the general test, zoom switched off: the bar steps just past a point
   const t6 = voice.at(6);
-  for (const c of [orbitOp, stubDE, stubCF, nUnder, tagLook]) tl.tween(c, 0, { at: t6, dur: 0.5, ease: ease.enter });
+  for (const c of [orbitOp, stubDE, stubCF, nUnder, tagLook, baseTag]) tl.tween(c, 0, { at: t6, dur: 0.5, ease: ease.enter });
   tl.tween(lay, L_PAIR, { at: t6, dur: 1.2, ease: ease.move });
   tl.tween(focus, 1, { at: t6, dur: 0.8, ease: ease.move });
   tl.tween(tagE, 1, { at: voice.on(6, 'nine general') - 0.05, dur: 0.5, ease: ease.enter });
@@ -257,22 +271,29 @@ function buildScene() {
   tl.tween(names, 1, { at: voice.on(8, 'general boost'), dur: 0.6, ease: ease.enter });
   tl.tween(sGlow, 1, { at: voice.on(8, 'pays off'), dur: 0.6, ease: ease.pop });
 
-  // line 9: the huge photo and its blocky view; how big is the gap?
+  // line 9: a hint, not proof; the box alone keeps most of the gain; then the huge photo, its blocky view, and how
+  // big the gap between them is. The two test names leave before the line starts.
   const t9 = voice.at(9);
+  tl.tween(names, 0, { at: voice.end(8) + 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(lay, L_GAP, { at: t9, dur: 1.3, ease: ease.move });
-  tl.tween(names, 0, { at: t9, dur: 0.5, ease: ease.enter });
   tl.tween(sGlow, 0.3, { at: t9, dur: 0.8, ease: ease.move });
+  const hint = tl.channel('hint', 0);
+  tl.tween(hint, 1, { at: voice.on(9, 'hints at pixels') - 0.05, dur: 0.5, ease: ease.enter });
+  const boxTag = tl.channel('boxTag', 0);
+  tl.tween(boxTag, 1, { at: voice.on(9, 'changed little') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(sGlow, 1, { at: voice.on(9, 'changed little'), dur: 0.6, ease: ease.pop });
   const view = tl.channel('view', 0);
-  tl.tween(view, 1, { at: voice.on(9, "model's view"), dur: 0.9, ease: ease.move });
+  tl.tween(view, 1, { at: voice.on(9, 'pixels'), dur: 0.9, ease: ease.move });
   const bracket = tl.channel('bracket', 0);
   tl.tween(bracket, 1, { at: voice.on(9, 'how much bigger'), dur: 0.9, ease: ease.move });
   tl.tween(ruler, 1, { at: voice.on(9, 'how much bigger'), dur: 0.8, ease: ease.draw });
-  tl.tween(nQ, 1, { at: voice.on(9, 'decide'), dur: 0.5, ease: ease.enter });
+  tl.tween(nQ, 1, { at: voice.on(9, 'photo is'), dur: 0.5, ease: ease.enter });
 
   return {
     tl, drift, lay, enter, focus, sBox, sGlow, eBox, eGlow, slotOp, crop, cropDrop, xCrop, whole, black, link, slotLbl,
     header, ruler, val, stubDE, stubCF, n004, nUnder, n645, nQ, barLbl6, barLbl7, tagE, tagS, tagLook, pLbl1, pLbl2,
-    downE, downS, enough, sBlack, huge, cropLift, shatter, examples, cropOff, orbit, orbitOp, eSw, eOn, sSw, sOn, names, view, bracket, both,
+    downE, downS, enough, sBlack, huge, cropLift, examples, orbit, orbitOp, eSw, eOn, sSw, sOn, names, view, bracket, both,
+    tagNormal, cropOut, emptyLit, pulse, baseTag, hint, boxTag,
   };
 }
 const scene = buildScene();
@@ -323,8 +344,9 @@ export function Render({ s }: { s: SceneState }) {
   const slotR = lerpRect({ x: SL.x + SL.w / 2, y: SL.y + SL.h / 2, w: 0, h: 0 }, SL, smooth(slotOp));
   const cropDrop = smooth(g<number>(scene.cropDrop));
   const cropLift = smooth(g<number>(scene.cropLift));
-  const shatter = g<number>(scene.shatter);
-  const cropR = lerpRect(sBoxR, { ...slotR, y: slotR.y + 90 * cropDrop }, cropLift);
+  const cropOut = g<number>(scene.cropOut);
+  const cropR = lerpRect(sBoxR, { ...slotR, x: slotR.x + 0.55 * slotR.w * cropOut, y: slotR.y + 90 * cropDrop }, cropLift);
+  const emptyLit = g<number>(scene.emptyLit);
   const crop = g<number>(scene.crop);
   const whole = g<number>(scene.whole);
   const black = g<number>(scene.black);
@@ -333,9 +355,13 @@ export function Render({ s }: { s: SceneState }) {
   const from = onE ? eBoxR : sBoxR;
   // what shows, for the slot's name
   const slotLbl = g<number>(scene.slotLbl) * slotOp;
-  const wB = black;
-  const wW = whole * (1 - black);
-  const wC = crop * (1 - whole) * (1 - black);
+  // each name shows only while its picture clearly holds the slot, so two names never sit half-faded on each other
+  const only = (w: number) => clamp((w - 0.5) * 2);
+  const wB = only(black);
+  const wW = only(whole * (1 - black));
+  const wC = only(crop * (1 - whole) * (1 - black));
+  const pulse = g<number>(scene.pulse);
+  const pf = pulse % 1;
 
   // the ruler
   const ruler = g<number>(scene.ruler);
@@ -402,40 +428,26 @@ export function Render({ s }: { s: SceneState }) {
         {/* the slot: an empty dashed outline, then the crop, the whole photo with its box, or a black square */}
         <Group opacity={enter * (slotOp > 0.01 ? 1 : 0)}>
           <rect x={slotR.x} y={slotR.y} width={slotR.w} height={slotR.h} fill="#05070a" stroke={MUTED} strokeWidth={1.5} strokeDasharray="8 7" />
-          <Group opacity={crop * (shatter > 0 ? 0 : 1)}>
-            <Lift r={cropR} />
-            {onE ? <Everyday pre={PRE} id="slotcropE" r={cropR} src={MUG_BOX} /> : <PhotoWindow pre={PRE} id="slotcrop" r={cropR} src={SIGN_BOX} />}
-            <CropFrame r={cropR} />
+          {/* line 0: once the crop has slid out, the empty slot is outlined */}
+          <rect x={slotR.x} y={slotR.y} width={slotR.w} height={slotR.h} fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="14 9" opacity={emptyLit * 0.9} />
+          <clipPath id={`${PRE}-slotclip`}>
+            <rect x={slotR.x - 12} y={slotR.y - 12} width={slotR.w + 24} height={slotR.h + 24} />
+          </clipPath>
+          <Group opacity={crop * (1 - cropOut)}>
+            <g clipPath={cropOut > 0 ? `url(#${PRE}-slotclip)` : undefined}>
+              <Lift r={cropR} />
+              {onE ? <Everyday pre={PRE} id="slotcropE" r={cropR} src={MUG_BOX} /> : <PhotoWindow pre={PRE} id="slotcrop" r={cropR} src={SIGN_BOX} />}
+              <CropFrame r={cropR} />
+            </g>
             <Cross x={cropR.x + cropR.w / 2} y={cropR.y + cropR.h / 2} size={44} p={g<number>(scene.xCrop)} />
           </Group>
+          {/* the whole photo again, as the model got it: squeezed into blocks, the sign a smudge */}
           <Group opacity={whole * (1 - black)}>
-            {onE ? <Everyday pre={PRE} id="slotwholeE" r={slotR} /> : <PhotoWindow pre={PRE} id="slotwhole" r={slotR} />}
+            <TileView t={onE ? SQ_EVERY : SQ_STREET} r={slotR} />
             <FocusBox r={onE ? mugRect(slotR) : subRect(slotR, SIGN_BOX)} draw={1} glow={0.5} width={2} />
             <rect x={slotR.x} y={slotR.y} width={slotR.w} height={slotR.h} fill="none" stroke={CROP} strokeWidth={2.5} />
           </Group>
           <BlackSquare r={slotR} opacity={black} />
-          {/* line 0: the crop breaks into blocks that drift out of the slot */}
-          {shatter > 0 &&
-            shatter < 1 &&
-            [0, 1, 2, 3, 4, 5].map((i) => {
-              const cx = i % 3;
-              const cy = Math.floor(i / 3);
-              const u = clamp(shatter * 1.25 - (((i * 7) % 6) / 6) * 0.2);
-              const e = u * u;
-              const src = { x: SIGN_BOX.x + (cx * SIGN_BOX.w) / 3, y: SIGN_BOX.y + (cy * SIGN_BOX.h) / 2, w: SIGN_BOX.w / 3, h: SIGN_BOX.h / 2 };
-              const bw = slotR.w / 3 - 4;
-              const bh = slotR.h / 2 - 4;
-              const dx = (cx - 1) * 50 + ((i * 13) % 5) * 5;
-              const dy = 150 + cy * 40 + ((i * 11) % 4) * 10;
-              const r = { x: slotR.x + cx * (slotR.w / 3) + 2 + dx * e, y: slotR.y + cy * (slotR.h / 2) + 2 + dy * e, w: bw, h: bh };
-              const rot = (cx - 1 + (cy ? 0.5 : -0.5)) * 18 * e;
-              return (
-                <g key={i} opacity={1 - span(u, 0.35, 1)} transform={`rotate(${rot} ${r.x + bw / 2} ${r.y + bh / 2})`}>
-                  <PhotoWindow pre={PRE} id={`shard${i}`} r={r} src={src} />
-                  <rect x={r.x} y={r.y} width={bw} height={bh} fill="none" stroke={CROP} strokeWidth={1.5} />
-                </g>
-              );
-            })}
         </Group>
         {/* line 4: the same black square on the huge-photo tile, for one beat */}
         <BlackSquare r={S} opacity={g<number>(scene.sBlack)} />
@@ -478,6 +490,13 @@ export function Render({ s }: { s: SceneState }) {
             ) : null,
           )}
           <Bar v={val} y={RY} h={14} />
+          {/* lines 3 and 4: the 0.04 hairline pulses on every swap: the slot changes, the needle stays */}
+          {pf > 0 && val > 0.01 && (
+            <g>
+              <circle cx={RX0 + val * PX} cy={RY} r={10 + 22 * pf} fill="none" stroke={GOOD} strokeWidth={2.5} opacity={0.85 * (1 - pf)} />
+              <line x1={RX0 + val * PX} y1={RY - 22} x2={RX0 + val * PX} y2={RY + 22} stroke={GOOD} strokeWidth={4} opacity={Math.sin(Math.PI * pf)} />
+            </g>
+          )}
           {/* line 4: a second hairline, just short of a point, for the huge photos */}
           {g<number>(scene.huge) > 0.001 && (
             <line
@@ -501,9 +520,10 @@ export function Render({ s }: { s: SceneState }) {
       </Camera>
 
       {/* words */}
+      <Label x={SLOT_MAIN.x + SLOT_MAIN.w / 2} y={SLOT_MAIN.y - 22} text="normal: the crop" size={30} opacity={g<number>(scene.tagNormal)} />
       <Label x={SLOT_MAIN.x + SLOT_MAIN.w / 2} y={SLOT_MAIN.y - 22} text="what comes back" size={30} opacity={g<number>(scene.header)} />
-      <Label x={SL.x + SL.w / 2} y={SL.y + SL.h + 40} text="crop" size={28} opacity={wC * slotLbl * (1 - g<number>(scene.cropOff))} />
-      <Label x={SL.x + SL.w / 2} y={SL.y + SL.h + 40} text="whole photo" size={28} opacity={wW * slotLbl} />
+      <Label x={SL.x + SL.w / 2} y={SL.y + SL.h + 40} text="crop" size={28} opacity={wC * slotLbl} />
+      <Label x={SL.x + SL.w / 2} y={SL.y + SL.h + 40} text="whole photo, squeezed" size={28} opacity={wW * slotLbl} />
       <Label x={SL.x + SL.w / 2} y={SL.y + SL.h + 40} text="black square" size={28} opacity={wB * slotLbl} />
       <Label x={640} y={72} text="reasoning step?" size={34} opacity={g<number>(scene.pLbl1)} />
       <Label x={640} y={72} text="pixels?" size={34} opacity={g<number>(scene.pLbl2)} />
@@ -512,13 +532,21 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={S_LOOK.x + S_LOOK.w / 2} y={S_LOOK.y - 22} text="four tests with huge photos" size={28} opacity={g<number>(scene.tagLook)} />
       <Label x={(E_PAIR.x + SLOT_PAIR.x + SLOT_PAIR.w) / 2} y={66} text="authors hypothesize: the box is largely enough" size={28} color="#8fd3ff" opacity={g<number>(scene.enough)} />
       <Label x={(E_PAIR.x + S_PAIR.x + S_PAIR.w) / 2} y={418} text="examples, not the test images" size={20} color={MUTED} weight={500} opacity={g<number>(scene.examples)} />
-      <Label x={RX0 + 0.92 * PX} y={RY - 36} text="huge photos: under 1 point" size={22} color={GOOD} opacity={g<number>(scene.huge)} />
+      <Label x={RX0 + 0.92 * PX} y={RY - 36} text="huge photos too: under 1 point" size={22} color={GOOD} opacity={g<number>(scene.huge)} />
       <Label x={S_LOOK.x + S_LOOK.w / 2} y={S_LOOK.y + 52} text="more rounds, no zoom" size={30} opacity={orbitOp} />
       {/* the ruler's names */}
       <Group opacity={clamp(ruler * 2 - 1)}>
         <Label x={RX0 - 16} y={RY + 8} text="accuracy, points" size={22} anchor="end" color={MUTED} weight={500} />
         <Label x={RX0} y={RY + 40} text="0" size={22} color={MUTED} weight={500} />
         <Label x={RX0 + PX} y={RY + 40} text="1 point" size={22} color={INK} weight={500} />
+      </Group>
+      {/* line 5: what the zero is */}
+      <Label x={RX0 - 8} y={RY + 74} text="baseline: answering directly, one look" size={22} anchor="start" color="#c7d3df" weight={500} opacity={g<number>(scene.baseTag)} />
+      {/* line 9 */}
+      <Label x={GAP_BOX.x + GAP_BOX.w / 2} y={S_GAP.y - 52} text="a hint, not proof" size={28} opacity={g<number>(scene.hint)} />
+      <Group opacity={g<number>(scene.boxTag)}>
+        <Label x={GAP_BOX.x + GAP_BOX.w / 2} y={S_GAP.y - 14} text="box alone keeps most of the gain" size={24} color={BOX} />
+        <line x1={GAP_BOX.x + GAP_BOX.w / 2} y1={S_GAP.y - 4} x2={GAP_BOX.x + GAP_BOX.w / 2} y2={GAP_BOX.y - 10} stroke={BOX} strokeWidth={2} strokeOpacity={0.9} />
       </Group>
       <Label x={RX0 + PX + 14} y={RY - 28} text="DeepEyes" size={22} anchor="start" opacity={clamp(stubDE * 2)} />
       <Label x={RX0 + PX + 14} y={RY - 4} text="Chain-of-Focus" size={22} anchor="start" opacity={clamp(stubCF * 2)} />

@@ -6,6 +6,7 @@ import type { CameraState, SceneState } from '../../core';
 import {
   AMBER,
   Arm,
+  BENCH_Y,
   Bench,
   Bottle,
   BowlBack,
@@ -20,7 +21,6 @@ import {
   Label,
   Rail,
   SIGNAL,
-  SLIDE_T,
   Shadow,
   TEAL,
   armJoints,
@@ -30,7 +30,8 @@ import {
   pathD,
   quadAt,
   quadD,
-  slipPose,
+  rot,
+  smooth,
   span,
   stag,
 } from './cast';
@@ -40,40 +41,95 @@ import recording from './chapter-1.voice.json';
 const voice = voiceTrack(recording);
 const ID = 'dropped-bottle-1';
 
-// ── the carry: the arm comes to rest mid-stage as the bottle slips, then glides on ──
+// ── the carry: the arm slows to a steady crawl as the bottle slips, never reacting, and keeps going right ──
 const CX0 = -90;
+/** where the carriage is at the moment of the slip */
 const CX_STOP = 426;
 const CX_END = 960;
 const HX_OFF = 30;
 const T_SLIP = voice.on(0, 'slips') - 0.05;
 const DECEL = 0.7;
-const V = (CX_STOP - CX0) / (T_SLIP - DECEL / 2);
-/** the carriage x during the carry, coming to rest at T_SLIP (also drives the faint replays) */
+/** the crawl after the slip, px/s: the arm keeps moving right, unaware */
+const V2 = 40;
+const V = (CX_STOP - CX0 - (V2 * DECEL) / 2) / (T_SLIP - DECEL / 2);
+/** the carriage x during the carry (also drives the faint replays) */
 function carryX(t: number) {
   if (t <= 0) return CX0;
   const t1 = T_SLIP - DECEL;
   if (t < t1) return CX0 + V * t;
   if (t < T_SLIP) {
     const d = t - t1;
-    return CX0 + V * t1 + V * d - (V * d * d) / (2 * DECEL);
+    return CX0 + V * t1 + V * d - ((V - V2) * d * d) / (2 * DECEL);
   }
-  return CX_STOP;
+  return CX_STOP + V2 * (t - T_SLIP);
 }
-const X_RELEASE = CX_STOP + HX_OFF;
 const HY = 250;
 const HY_LOW = 352;
 const BOWL_X = CX_END + HX_OFF;
 const BOWL_Y = 405;
-/** seconds the bottle takes to slide out of the fingers before it drops */
-const SLOW = 0.8;
-/** real seconds since the slip → the slip pose's own clock (a slow slide, then real time) */
-const slipTau = (r: number) => (r <= 0 ? 0 : r < SLOW ? SLIDE_T * (r / SLOW) ** 2 : SLIDE_T + (r - SLOW));
-const fallenAt = (r: number, hx: number, hy: number) => (r > 0 ? slipPose(slipTau(r), hx, X_RELEASE, HY, 0) : { x: hx, y: hy, angle: 0 });
-/** the fingers close on nothing once the bottle has left them */
-const gapAfter = (r: number) => lerp(56, 14, span(r, SLOW, SLOW + 0.3));
+// ── the slip, seen whole over about two and a half seconds: the fingers part, the bottle slides slowly down through
+// them (a little lower every half second, leaning as the hand moves on), drops the last few centimetres onto its
+// front corner, tips over onto its side and settles ──
+/** seconds of the slow slide through the parted fingers */
+const SLIDE = 1.6;
+const SLIDE_DY = 70;
+const SLIDE_A = 10;
+/** the short drop from the fingers to the bench */
+const DROP = 0.3;
+/** the tip over the front corner onto its side */
+const TIP = 0.62;
+const X_RELEASE = carryX(T_SLIP + SLIDE) + HX_OFF;
+const A_HIT = 22;
+const CORNER = rot([27, 112], A_HIT);
+const Y_HIT = BENCH_Y - CORNER[1];
+function fallenAt(r: number, hx: number, hy: number) {
+  if (r <= 0) return { x: hx, y: hy, angle: 0 };
+  if (r < SLIDE) {
+    const u = r / SLIDE;
+    const e = 0.6 * u + 0.4 * u * u;
+    return { x: hx, y: hy + SLIDE_DY * e, angle: SLIDE_A * e };
+  }
+  const yr = HY + SLIDE_DY;
+  const dt = r - SLIDE;
+  if (dt < DROP) {
+    const q = dt / DROP;
+    return { x: X_RELEASE + V2 * dt, y: yr + (Y_HIT - yr) * q * q, angle: lerp(SLIDE_A, A_HIT, q) };
+  }
+  const C: Pt = [X_RELEASE + V2 * DROP + CORNER[0], BENCH_Y];
+  const k = dt - DROP;
+  if (k < TIP) {
+    const q = k / TIP;
+    const a = lerp(A_HIT, 90, q * q);
+    const o = rot([-27, -112], a);
+    return { x: C[0] + o[0], y: C[1] + o[1], angle: a };
+  }
+  const q = clamp((k - TIP) / 0.6);
+  const o = rot([-27, -112], 90);
+  return { x: C[0] + o[0] + 16 * (1 - (1 - q) * (1 - q)), y: C[1] + o[1] - 7 * Math.sin(Math.PI * q) * (1 - q), angle: 90 };
+}
+/** the fingers part a little as the bottle starts to slide, then close on nothing once it has left them */
+const gapAfter = (r: number) => (r < SLIDE + 0.25 ? 56 + 12 * span(r, 0, 0.3) : lerp(68, 14, span(r, SLIDE + 0.25, SLIDE + 0.6)));
 
-// ── the faint replays of the same carry and slip, behind lines 2 to 7 ──
+// ── the empty hand's slow cycle over the bowl, lines 2 to 8: lift, glide left, lower, come back ──
+const CYC_LIFT = 30;
+const CYC_LEFT = 62;
+/** offset of the hand from its rest point over the bowl, for a cycle position c (integers are the low rest point) */
+function cycleOffset(c: number): [number, number] {
+  const f = c - Math.floor(c);
+  const q = f * 4;
+  const k = Math.floor(q);
+  const u = smooth(q - k);
+  if (k === 0) return [0, -CYC_LIFT * u];
+  if (k === 1) return [-CYC_LEFT * u, -CYC_LIFT];
+  if (k === 2) return [-CYC_LEFT, -CYC_LIFT * (1 - u)];
+  return [-CYC_LEFT * (1 - u), 0];
+}
+
+// ── the faint replays of the same carry and slip, behind lines 2 to 7: kept to the upper left, well clear of the 10%,
+// and gone as the bottle starts to tip ──
 const LOOP_P = 7.4;
+const REPLAY_DX = -170;
+const REPLAY_FADE = T_SLIP + SLIDE - 0.3;
 
 // ── the scene frame (what the policy looks at) ──
 const FRAME = { x: 535, y: 140, w: 210, h: 130 };
@@ -130,6 +186,7 @@ function buildScene() {
   const ice = tl.channel('ice', 0);
   const dim = tl.channel('dim', 0);
   const ring = tl.channel('ring', 0);
+  const cyc = tl.channel('cyc', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   const lastLine = voice.at(9);
@@ -141,6 +198,17 @@ function buildScene() {
   tl.tween(glide, 1, { at: voice.on(1, 'arm') - 0.1, dur: voice.on(1, 'lowers') - voice.on(1, 'arm'), ease: ease.move });
   tl.tween(hy, HY_LOW, { at: voice.on(1, 'lowers') - 0.05, dur: 1.2, ease: ease.move });
   tl.tween(open, 1, { at: voice.on(1, 'lets go') - 0.05, dur: 0.55, ease: ease.enter });
+  // 2–8: the empty hand cycles slowly over the bowl, resting at its low point on "policy", "can't check" and "frozen"
+  {
+    let t = voice.at(2);
+    let c = 0;
+    for (const stop of [voice.on(2, 'policy'), voice.on(3, "can't"), voice.on(8, 'frozen')]) {
+      const n = Math.max(1, Math.round((stop - t) / 4));
+      tl.tween(cyc, c + n, { at: t, dur: stop - t, ease: ease.linear });
+      c += n;
+      t = stop + 1.0;
+    }
+  }
   tl.tween(example, 0, { at: voice.on(4, 'ten') - 0.1, dur: 0.5, ease: ease.enter });
 
   // 2–7: the same carry and slip replays faintly behind the lines about the policy, the replay and the data
@@ -201,10 +269,12 @@ function buildScene() {
 
   return {
     tl, cam, life, glide, hy, open, drop, example, dots, dotsOut, loopOn, brainGlow, brainLabel, frame, sight, pulses, arrows, back, backOut, tag, num, bar,
-    numMove, bubble, bubbleOn, ticks, replay, head, data, dataLbl, crack, shift, question, frozenWord, ice, dim, ring,
+    numMove, bubble, bubbleOn, ticks, replay, head, data, dataLbl, crack, shift, question, frozenWord, ice, dim, ring, cyc,
   };
 }
 const scene = buildScene();
+/** where the carriage is when the glide to the bowl takes over from the crawl */
+const G0 = carryX(voice.on(1, 'arm') - 0.1);
 
 interface World {
   pose: ArmPose;
@@ -242,7 +312,7 @@ function Replay({ tau, opacity }: { tau: number; opacity: number }) {
   const b = fallenAt(r, hx, HY);
   const { W } = armJoints(pose);
   return (
-    <g opacity={opacity}>
+    <g opacity={opacity} transform={`translate(${REPLAY_DX},0)`}>
       <path d={quadD(cableCurve(cx, 110, W))} fill="none" stroke="#4b5462" strokeWidth={5} strokeLinecap="round" />
       <Bottle id={ID} x={b.x} y={b.y} angle={b.angle} />
       <Arm pose={pose} />
@@ -254,18 +324,19 @@ function Replay({ tau, opacity }: { tau: number; opacity: number }) {
 export function Render({ s }: { s: SceneState }) {
   const life = s.get(scene.life);
   const glide = s.get(scene.glide);
-  const cx = glide > 0 ? lerp(CX_STOP, CX_END, glide) : carryX(life);
+  const cx = glide > 0 ? lerp(G0, CX_END, glide) : carryX(life);
   const swayX = 2 * Math.sin(life * 1.7);
   const swayY = 2 * Math.sin(life * 1.1 + 1);
-  const hx = cx + HX_OFF + swayX;
-  const hy = s.get(scene.hy) + swayY;
+  const [cyX, cyY] = cycleOffset(s.get(scene.cyc));
+  const hx = cx + HX_OFF + swayX + cyX;
+  const hy = s.get(scene.hy) + swayY + cyY;
   const drop = s.get(scene.drop);
   const pose: ArmPose = { cx, hx, hy, gap: lerp(gapAfter(drop), 92, s.get(scene.open)) };
   const bottle = fallenAt(drop, hx, hy);
   const loopOn = s.get(scene.loopOn);
   const loopT0 = voice.at(2);
   const tau = life >= loopT0 ? (life - loopT0) % LOOP_P : 0;
-  const replayOp = 0.42 * loopOn * (1 - span(tau, LOOP_P - 0.9, LOOP_P - 0.2));
+  const replayOp = 0.42 * loopOn * (1 - span(tau, REPLAY_FADE, REPLAY_FADE + 0.5));
   const example = s.get(scene.example);
   const dots = s.get(scene.dots);
   const dotsOut = s.get(scene.dotsOut);
@@ -417,7 +488,7 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={tag}>
           <path d={`M${bowlX},${485} l-9,12 h18 Z`} fill={INK} />
           <Label x={bowlX} y={526} text="new target" size={26} color={INK} />
-          <Label x={bowlX - 92} y={526} text="LIBERO-Pro · pi-0.5" size={24} color={DIM} anchor="end" weight={500} />
+          <Label x={bowlX - 92} y={526} text="LIBERO-Pro · brain: pi-0.5 model" size={24} color={DIM} anchor="end" weight={500} />
         </g>
       )}
 
@@ -459,10 +530,10 @@ export function Render({ s }: { s: SceneState }) {
       {/* the replay bar: it only moves once the attempt is over */}
       {replay > 0.01 && (
         <g opacity={replay}>
-          <Label x={588} y={168} text="replay" size={28} color={DIM} anchor="end" />
-          <line x1={606} x2={850} y1={159} y2={159} stroke="#3a4250" strokeWidth={6} strokeLinecap="round" />
-          <line x1={606} x2={606 + 244 * head} y1={159} y2={159} stroke={DIM} strokeWidth={6} strokeLinecap="round" />
-          <circle cx={606 + 244 * head} cy={159} r={11} fill={INK} />
+          <Label x={548} y={168} text="replay" size={28} color={DIM} anchor="end" />
+          <line x1={566} x2={790} y1={159} y2={159} stroke="#3a4250" strokeWidth={6} strokeLinecap="round" />
+          <line x1={566} x2={566 + 224 * head} y1={159} y2={159} stroke={DIM} strokeWidth={6} strokeLinecap="round" />
+          <circle cx={566 + 224 * head} cy={159} r={11} fill={INK} />
         </g>
       )}
 

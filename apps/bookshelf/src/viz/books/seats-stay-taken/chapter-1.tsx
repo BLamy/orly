@@ -68,7 +68,10 @@ const T = {
   l4: voice.at(4),
   workflow: voice.on(4, 'workflow'),
   copy: voice.on(4, 'copy'),
-  identical: voice.on(4, 'identical'),
+  lookSame: voice.on(4, 'look the same'),
+  whileRuns: voice.on(4, 'only while it runs'),
+  wipes: voice.on(4, 'a restart wipes it'),
+  end4: voice.end(4),
   l5: voice.at(5),
   books: voice.on(5, 'books'),
   restarts: voice.on(5, 'restarts'),
@@ -89,6 +92,7 @@ const T = {
   twentyTwo: voice.on(8, 'twenty-two'),
   l9: voice.at(9),
   rebuild: voice.on(9, 'rebuild'),
+  end8: voice.end(8),
 };
 
 // ───────────────────────── geometry ─────────────────────────
@@ -209,11 +213,11 @@ function buildScene() {
   const twinFrame = tl.channel('twinFrame', 0);
   tl.tween(twinFrame, 1, { at: T.build + 0.3, dur: 1.6, ease: ease.draw });
   const twinGhost = tl.channel('twinGhost', 0);
-  tl.tween(twinGhost, 1, { at: T.build + 1.2, dur: T.copy - T.build - 1.2, ease: ease.linear });
+  tl.tween(twinGhost, 1, { at: T.build + 1.2, dur: T.lookSame - T.build - 1.2, ease: ease.linear });
   tl.tween(twinFrame, 0, { at: T.seventy, dur: 0.4, ease: ease.enter });
   tl.tween(twinFrame, 1, { at: T.l9 + 0.1, dur: 0.9, ease: ease.draw });
   const twinFill = tl.channel('twinFill', 0);
-  tl.tween(twinFill, 1, { at: T.copy, dur: 1.3, ease: ease.move });
+  tl.tween(twinFill, 1, { at: T.lookSame, dur: 1.2, ease: ease.move });
   tl.tween(twinFill, 0, { at: T.seventy, dur: 0.4, ease: ease.enter });
   tl.tween(twinFill, 1, { at: T.l9 + 0.1, dur: 1.2, ease: ease.move });
 
@@ -253,6 +257,21 @@ function buildScene() {
   const thread = tl.channel('thread', 0);
   tl.tween(thread, 1, { at: T.workflow - 0.6, dur: 1.4, ease: ease.draw });
   tl.tween(thread, 2, { at: T.l5, dur: 0.5, ease: ease.enter });
+
+  // line 4: why the copy forgets. It holds the booking only while it runs: its seats light amber; then a restart
+  // runs through the copy only, held a full second, and only after it do the three seats go back to slate.
+  const twinAmber = tl.channel('twinAmber', 0);
+  tl.tween(twinAmber, 1, { at: T.whileRuns, dur: 0.5, ease: ease.enter });
+  const lostNote = tl.channel('lostNote', 0);
+  tl.tween(lostNote, 1, { at: T.whileRuns + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(lostNote, 0, { at: T.end4 + 0.3, dur: 0.4, ease: ease.enter });
+  const flick4 = tl.channel('flick4', 0);
+  tl.tween(flick4, 2, { at: T.wipes, dur: 1.05, ease: ease.linear }); // two passes through the copy
+  const offTwin = tl.channel('offTwin', 0);
+  tl.tween(offTwin, 1, { at: T.wipes + 0.05, dur: 0.25, ease: ease.move });
+  tl.tween(offTwin, 0, { at: T.wipes + 0.75, dur: 0.3, ease: ease.enter });
+  tl.tween(twinAmber, 0, { at: T.wipes + 1.05, dur: 0.4, ease: ease.move });
+  tl.tween(twinAmber, 1, { at: T.books + 0.1, dur: 0.45, ease: ease.enter }); // the test books them again
 
   // the hidden test: book, restart, look
   const steps = tl.channel('steps', 0);
@@ -294,7 +313,7 @@ function buildScene() {
   tl.tween(wall, 2, { at: T.eight, dur: 0.9, ease: ease.move });
   const realOut = tl.channel('realOut', 0);
   tl.tween(realOut, 1, { at: T.seventy + 0.75, dur: 0.4, ease: ease.enter });
-  tl.set(realOut, 0, T.l9);
+  tl.tween(realOut, 0, { at: T.l9, dur: 0.6, ease: ease.enter });
   const nums = tl.channel('nums', 0);
   tl.tween(nums, 1, { at: T.seventy + 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(nums, 0, { at: T.l8, dur: 0.5, ease: ease.enter });
@@ -304,10 +323,10 @@ function buildScene() {
   tl.tween(countOn, 1, { at: T.fortySix, dur: 0.4, ease: ease.enter });
   tl.tween(countOn, 0, { at: T.l8, dur: 0.5, ease: ease.enter });
   const title = tl.channel('title', 0);
-  tl.tween(title, 1, { at: T.bench, dur: 0.7, ease: ease.enter });
+  tl.tween(title, 1, { at: T.benchmark, dur: 0.6, ease: ease.enter });
   tl.tween(title, 0, { at: T.eight, dur: 0.5, ease: ease.enter });
   const sweep = tl.channel('sweep', 0);
-  tl.tween(sweep, 1, { at: T.benchmark, dur: 1.2, ease: ease.linear });
+  tl.tween(sweep, 1, { at: T.bench, dur: 1.6, ease: ease.linear }); // the set is named as one: a light runs across it
 
   // eight models: eight solid bars at their real heights
   const tubes = tl.channel('tubes', 0);
@@ -322,7 +341,8 @@ function buildScene() {
   const flows = tl.channel('flows', 26.1);
   tl.tween(flows, 21.8, { at: T.twentyTwo, dur: 0.8, ease: ease.move });
   const barsOut = tl.channel('barsOut', 0);
-  tl.tween(barsOut, 1, { at: T.l9, dur: 0.6, ease: ease.enter });
+  // one second of the finished pair after the line's last word, then gone before line 9 begins
+  tl.tween(barsOut, 1, { at: T.end8 + 0.9, dur: 0.5, ease: ease.enter });
 
   // the closing pair
   const verdict = tl.channel('verdict', 0);
@@ -332,7 +352,7 @@ function buildScene() {
 
   return {
     tl, clock, mapIn, realPose, siteName, names, cur, curOn, agentTag, ripple, codePeek, glass, ring, ringBadge, ringOut,
-    twinFrame, twinGhost, twinFill, pick, book, rowName, tag, owner, takenWord, others, power, off1, thread, steps, off2, flick,
+    twinFrame, twinGhost, twinFill, flick4, offTwin, twinAmber, lostNote, pick, book, rowName, tag, owner, takenWord, others, power, off1, thread, steps, off2, flick,
     scan, forgot, verdictE, disks, diskDots, example, wall, realOut, nums, count, countOn, title, sweep, tubes, split, pages,
     flows, barsOut, verdict, forgets,
   };
@@ -393,6 +413,10 @@ export function Render({ s }: { s: SceneState }) {
   const off1 = s.get(scene.off1);
   const off2 = s.get(scene.off2);
   const flick = s.get(scene.flick);
+  const flick4 = s.get(scene.flick4);
+  const offTwin = s.get(scene.offTwin);
+  const twinAmber = s.get(scene.twinAmber);
+  const lostNote = s.get(scene.lostNote);
   const thread = s.get(scene.thread);
   const steps = s.get(scene.steps);
   const scan = s.get(scene.scan);
@@ -449,6 +473,7 @@ export function Render({ s }: { s: SceneState }) {
   };
   const twinSeat = (r: number, c: number): SeatLook => {
     if (r === ROW_E && E_SEATS.includes(c)) {
+      if (forgot <= 0) return { amber: twinAmber };
       return { amber: forgot < 1 ? 1 : 1 - clamp(forgot - 1) * 1, red: forgot <= 1 ? forgot : 1 - clamp(forgot - 1) };
     }
     return {};
@@ -460,7 +485,7 @@ export function Render({ s }: { s: SceneState }) {
     if (scan <= 0) return 0;
     return clamp((scanY - seatY(TWIN, r) + 10) / 24);
   };
-  const twinPower = t > T.restarts && scan < 1 ? lerp(1 - 0.88 * off2, 1, scan) : 1;
+  const twinPower = t > T.restarts && scan < 1 ? lerp(1 - 0.88 * off2, 1, scan) : 1 - 0.85 * offTwin;
 
   const showReal = 1 - realOut;
   const box = mapBox(real);
@@ -531,6 +556,9 @@ export function Render({ s }: { s: SceneState }) {
           <stop offset="0.5" stopColor="#dfe9ff" stopOpacity={0.22} />
           <stop offset="1" stopColor="#ffffff" stopOpacity={0} />
         </linearGradient>
+        <clipPath id={`${ID}-twinclip`}>
+          <rect x={mapBox(TWIN).x0} y={mapBox(TWIN).y0} width={mapBox(TWIN).x1 - mapBox(TWIN).x0} height={mapBox(TWIN).y1 - mapBox(TWIN).y0} rx={TWIN.pitch * 0.45} />
+        </clipPath>
         <radialGradient id={`${ID}-pool`} cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor={AMBER} stopOpacity={0.1} />
           <stop offset="1" stopColor={AMBER} stopOpacity={0} />
@@ -627,6 +655,17 @@ export function Render({ s }: { s: SceneState }) {
           )}
         </g>
       )}
+
+      {/* line 4: a restart runs through the copy only */}
+      {flick4 > 0 && flick4 < 2 && (
+        <g clipPath={`url(#${ID}-twinclip)`}>
+          <rect x={lerp(twinBox.x0 - 180, twinBox.x1, flick4 % 1)} y={twinBox.y0} width={180} height={twinBox.y1 - twinBox.y0} fill={`url(#${ID}-flick)`} />
+          <rect x={lerp(twinBox.x0 - 180, twinBox.x1, flick4 % 1)} y={twinBox.y0} width={180} height={twinBox.y1 - twinBox.y0} fill={`url(#${ID}-flick)`} />
+        </g>
+      )}
+      <Label x={TWIN.x - 10} y={twinBox.y1 + 36} size={26} color={COPY} weight={600} opacity={lostNote}>
+        kept until the restart, then lost
+      </Label>
 
       {/* names */}
       <Label x={SOLO.x} y={mapBox(SOLO).y0 - 38} size={30} opacity={s.get(scene.siteName) * (1 - ringBadge)}>
@@ -779,7 +818,7 @@ export function Render({ s }: { s: SceneState }) {
             const [cx, cy] = tileC(i);
             const k = lerp(0.6, 1, u) * (1 - 0.3 * g);
             const lit = sweep > 0 && sweep < 1 ? clamp(1 - Math.abs(cx - sweepX) / 90) : 0;
-            const dim = 1 - 0.45 * title;
+            const dim = 1 - 0.6 * title;
             return (
               <g key={i} opacity={u * (1 - g) * (i === HOME_TILE ? 1 : 0.85 + 0.15 * lit) * dim} transform={`translate(${cx},${cy + g * 60}) scale(${k})`}>
                 <rect x={-WALL.w / 2} y={-WALL.h / 2} width={WALL.w} height={WALL.h} rx={5} fill={`url(#${ID}-mini)`} stroke={i === HOME_TILE ? AMBER : lit > 0.3 ? AMBER_HI : '#3d475c'} strokeWidth={i === HOME_TILE ? 2 : 1} />
@@ -790,7 +829,7 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {title > 0.01 && (
         <g opacity={title}>
-          <rect x={WALL.x0 + 110} y={262} width={460} height={76} rx={14} fill="#0b0e15" opacity={0.85} />
+          <rect x={WALL.x0 + 100} y={256} width={480} height={90} rx={14} fill="#0b0e15" stroke="#3d475c" strokeWidth={1.5} />
           <Label x={WALL.x0 + 340} y={301} size={50} weight={800} spacing={1}>
             WebsiteBench
           </Label>
@@ -802,7 +841,7 @@ export function Render({ s }: { s: SceneState }) {
             70
           </Label>
           <Label x={1010} y={262} size={30} color={DIM}>
-            sites
+            full-stack websites
           </Label>
           <g opacity={countOn}>
             <Label x={1010} y={378} size={84} weight={800} color={INK}>
@@ -856,6 +895,19 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={splitO}>
           <Bar x={pagesX} w={splitW} pct={pages} color={COPY} />
           <Bar x={flowsX} w={splitW} pct={flows} color={COPY} />
+          {/* a slow band of light rising through both bars, so the held frame stays alive */}
+          {t > T.twentyTwo + 0.9 &&
+            [
+              [pagesX, pages],
+              [flowsX, flows],
+            ].map(([bx, pct], k) => {
+              const u = ((t - T.twentyTwo - 0.9) / 2.6 + k * 0.35) % 1;
+              const top = pctY(pct);
+              const y = BASE_Y - 10 - u * (BASE_Y - top - 14);
+              return (
+                <rect key={k} x={bx - splitW / 2 + 3} y={y} width={splitW - 6} height={8} rx={3} fill="#ffffff" opacity={0.22 * Math.sin(u * Math.PI) * span(t, T.twentyTwo + 0.9, T.twentyTwo + 1.4)} />
+              );
+            })}
           <g opacity={span(split, 0.6, 1)}>
             <Tag x={490} y={pctY(pages) - 112} size={30} chars={17} anchor="middle" color={INK}>
               Single-page tests

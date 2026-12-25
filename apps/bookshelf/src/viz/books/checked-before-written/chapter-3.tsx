@@ -12,6 +12,7 @@ import {
   Glow,
   Hands,
   INK,
+  JobSlip,
   Label,
   Lamp,
   Ledger,
@@ -31,6 +32,8 @@ import recording from './chapter-3.voice.json';
 
 const voice = voiceTrack(recording);
 const ID = 'checked-before-written-3';
+/** the chapter's length: `life * D3` is seconds */
+const D3 = voice.duration;
 
 // ── the page ──
 const PCX = 600;
@@ -46,26 +49,43 @@ const BODY_LEN = Array.from({ length: N }, () => 60 + rand() * 150);
 const CODE = Array.from({ length: N }, () => ({ a: 22 + rand() * 14, b: 36 + rand() * 30, tail: 30 + rand() * 80 }));
 const MAG = 1.75;
 // ── the rest of the desk ──
-const SLIP = { x: 1040, y: 176 };
-const GHOST = { x: 1040, y: 338 };
+/** line 2: the page steps left; the job slip opens on the right, a grey note under it; the score lands on the page */
+const PAGE_L2 = -170;
+const SLIP2 = { x: 950, y: 196, s: 0.88 };
+const NOTE2 = { x: 950, y: 372 };
+const SCORE2 = { x: PCX + PAGE_L2, y: 392 };
+/** line 7: the page steps out; the manager's test on the left, the copy from the request on the right */
+const SLIP7 = { x: 470, y: 326, s: 0.95 };
+const GHOST = { x: 990, y: 326 };
+/** where the lens waits by the copy, its handle hanging clear of the words */
+const GHOST_LENS = { x: GHOST.x - 190, y: GHOST.y - 90 };
 const BOARD = { x: 150, y: 282 };
 const WALL_X = 293;
 /** the token meter, beside the page once it has moved aside; it runs from 0 to 50% */
 const METER_X = 700;
 const M_TOP = 190;
 const pctY = (p: number) => PY1 - (PY1 - M_TOP) * (p / 0.5);
+/** the paper gives the three shares without saying which task set each belongs to, so the ticks carry figures only */
 const TICKS = [
-  { p: 0.194, name: 'WeaveBench', v: '19.4%', note: '' },
-  { p: 0.248, name: 'OSWorld', v: '24.8%', note: ' (output tokens only)' },
-  { p: 0.381, name: 'Terminal-Bench', v: '38.1%', note: '' },
+  { p: 0.194, v: '19.4%' },
+  { p: 0.248, v: '24.8%' },
+  { p: 0.381, v: '38.1%' },
 ];
+/** the size of the tick figures, and of the OSWorld footnote */
+const FIG = 26;
+const HEAD_X = METER_X + 156;
 const DOTS = Array.from({ length: 26 }, (_, i) => ({ off: i / 26, x: 860 + rand() * 300, wob: rand() * 6 }));
-/** where the lens parks beside the test slip, clear of its words */
-const PARK = { x: 852, y: 136 };
+/** where the lens parks: just outside the test slip's bottom-right corner, below its last line, clear of every word */
+const PARK = { x: 834, y: 468 };
 // ── two made-up heading cards that look alike ──
 const PAIR = [
   { x: 580, tag: 'Heading 1', chip: '#3d7fa6' },
   { x: 880, tag: 'Normal', chip: ROSE },
+];
+/** the tag pinned to each card's face names its style */
+const PAIR_TAG = [
+  'style: Heading 1',
+  'style: Normal',
 ];
 const PAIR_Y = 238;
 // ── the hidden pass rule: three made-up cards ──
@@ -86,17 +106,24 @@ function buildScene() {
   const marks = tl.channel('marks', 0);
   const headLbl = tl.channel('headLbl', 0);
   const lo = tl.channel('lo', 0);
+  const styleTag = tl.channel('styleTag', 0);
   const turn = tl.channel('turn', 0);
   const hands = tl.channel('hands', 0);
-  const handsAt = tl.channel<XY>('handsAt', { x: 640, y: 600 });
+  const handsAt = tl.channel<XY>('handsAt', { x: 660, y: 500 });
   const edited = tl.channel('edited', 0);
   const styled = tl.channel('styled', 0);
   const xmlLbl = tl.channel('xmlLbl', 0);
+  const xmlTag = tl.channel('xmlTag', 0);
+  // line 2: the job slip opens, its test line is written, a grey note, the score
   const slip = tl.channel('slip', 0);
-  const slipAt = tl.channel<XY>('slipAt', { x: 1000, y: 250 });
-  const slipS = tl.channel('slipS', 1);
+  const slipOut = tl.channel('slipOut', 0);
+  const testText = tl.channel('testText', 0);
+  const note = tl.channel('note', 0);
   const zero = tl.channel('zero', 0);
-  const zeroAt = tl.channel<XY & { k: number }>('zeroAt', { x: 210, y: 320, k: 1 });
+  const cross = tl.channel('cross', 0);
+  // line 7: the manager's test again
+  const slip7 = tl.channel('slip7', 0);
+  const mgrLbl = tl.channel('mgrLbl', 0);
   const menu = tl.channel('menu', 0);
   const sameLbl = tl.channel('sameLbl', 0);
   const lensA = tl.channel('lensA', 0);
@@ -124,6 +151,7 @@ function buildScene() {
   const fill = tl.channel('fill', 0);
   const tokens = tl.channel('tokens', 0);
   const costLbl = tl.channel('costLbl', 0);
+  const osw = tl.channel('osw', 0);
   const tint = tl.channel('tint', 0);
   // line 9: a made-up case where the pass rule is hidden
   const cards9 = tl.channel('cards9', 0);
@@ -132,6 +160,8 @@ function buildScene() {
   const bigTick = tl.channel('bigTick', 0);
   const sealRose = tl.channel('sealRose', 0);
   const rightLbl = tl.channel('rightLbl', 0);
+  const tbTag = tl.channel('tbTag', 0);
+  const ruleLine = tl.channel('ruleLine', 0);
   const lensGlow = tl.channel('lensGlow', 0);
 
   tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
@@ -141,7 +171,9 @@ function buildScene() {
   tl.tween(stand, 1, { at: 0.6, dur: 1.4, ease: ease.move });
   tl.tween(marks, 1, { at: voice.on(0, 'headings') - 0.1, dur: 1.0, ease: ease.draw });
   tl.tween(headLbl, 1, { at: voice.on(0, 'headings'), dur: 0.5, ease: ease.enter });
+  tl.tween(styleTag, 1, { at: voice.on(0, 'required style'), dur: 0.5, ease: ease.enter });
   tl.tween(lo, 1, { at: voice.on(0, 'LibreOffice') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(styleTag, 0, { at: voice.end(0) + 0.1, dur: 0.4, ease: ease.enter });
 
   // 1 — alone, the agent turns the page over and edits the code; turns it back: big and bold; stops
   tl.tween(headLbl, 0, { at: voice.at(1) - 0.4, dur: 0.4, ease: ease.enter });
@@ -151,30 +183,43 @@ function buildScene() {
   tl.tween(handsAt, { x: 660, y: 420 }, { at: voice.on(1, 'edits'), dur: 0.8, ease: ease.move });
   tl.tween(edited, 1, { at: voice.on(1, 'code') - 0.2, dur: 1.4, ease: ease.linear });
   tl.tween(xmlLbl, 1, { at: voice.on(1, 'directly'), dur: 0.5, ease: ease.enter });
+  tl.tween(xmlTag, 1, { at: voice.on(1, 'directly') + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(turn, 0, { at: voice.on(1, 'look') - 0.15, dur: 0.9, ease: ease.move });
   tl.tween(styled, 1, { at: voice.on(1, 'look') + 0.3, dur: 0.6, ease: ease.enter });
-  tl.tween(handsAt, { x: 660, y: 640 }, { at: voice.on(1, 'stops') - 0.1, dur: 0.8, ease: ease.move });
-  tl.tween(hands, 0, { at: voice.on(1, 'stops') + 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(handsAt, { x: 660, y: 480 }, { at: voice.on(1, 'stops') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(hands, 0, { at: voice.on(1, 'stops') + 0.1, dur: 0.6, ease: ease.enter });
 
-  // 2 — the test said: apply styles in LibreOffice; alone, the run scores zero
-  tl.tween(xmlLbl, 0, { at: voice.at(2) - 0.3, dur: 0.4, ease: ease.enter });
-  tl.tween(slip, 1, { at: voice.on(2, 'through') - 0.1, dur: 0.8, ease: ease.move });
-  tl.tween(lo, 0, { at: voice.on(2, 'through') + 0.4, dur: 0.5, ease: ease.enter });
+  // 2 — the page steps left; the job slip from chapter 2 opens beside it; its test line is written on "through
+  //     LibreOffice itself"; a grey note on "gives no reason"; on "scores zero" the score lands on the page, with a
+  //     rose cross on the direct edit; held through the half second of quiet
+  tl.tween(xmlLbl, 0, { at: voice.at(2) - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(xmlTag, 0, { at: voice.at(2) - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(lo, 0, { at: voice.at(2) - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(pageX, PAGE_L2, { at: voice.at(2) - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(slip, 1, { at: voice.on(2, 'job') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(testText, 1, { at: voice.on(2, 'through') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(note, 1, { at: voice.on(2, 'gives') - 0.05, dur: 0.5, ease: ease.pop });
+  tl.tween(cross, 1, { at: voice.on(2, 'scores') - 0.1, dur: 0.6, ease: ease.draw });
   tl.tween(zero, 1, { at: voice.on(2, 'scores') - 0.05, dur: 0.6, ease: ease.pop });
+  const quiet2 = voice.end(2) + 0.5;
+  tl.tween(slipOut, 1, { at: quiet2, dur: 0.5, ease: ease.enter });
+  tl.tween(note, 0, { at: quiet2, dur: 0.5, ease: ease.enter });
+  tl.tween(cross, 0, { at: quiet2, dur: 0.5, ease: ease.enter });
+  tl.tween(zero, 0, { at: quiet2, dur: 0.5, ease: ease.enter });
 
-  // 3 — inside the loop: plain again; the same model applies the style through the menu; the lens arrives
+  // 3 — inside the loop: back to the middle, plain again; the same model applies the style through the menu, its hands
+  //     above the captions; the lens arrives
+  tl.tween(pageX, 0, { at: quiet2 + 0.2, dur: 0.9, ease: ease.move });
   tl.tween(styled, 0, { at: voice.at(3) - 0.2, dur: 0.8, ease: ease.move });
-  tl.tween(zeroAt, { x: 210, y: 220, k: 0.66 }, { at: voice.at(3) - 0.2, dur: 0.9, ease: ease.move });
-  tl.tween(slipAt, SLIP, { at: voice.at(3) - 0.2, dur: 0.9, ease: ease.move });
-  tl.tween(slipS, 0.8, { at: voice.at(3) - 0.2, dur: 0.9, ease: ease.move });
   tl.tween(sameLbl, 1, { at: voice.on(3, 'same'), dur: 0.5, ease: ease.enter });
+  tl.set(handsAt, { x: 875, y: 470 }, voice.on(3, 'same') - 0.25);
   tl.tween(hands, 1, { at: voice.on(3, 'same') - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(handsAt, { x: 875, y: 400 }, { at: voice.on(3, 'same') - 0.2, dur: 0.9, ease: ease.move });
   tl.tween(menu, 1, { at: voice.on(3, 'way') - 0.15, dur: 0.4, ease: ease.enter });
   tl.tween(styled, 1, { at: voice.on(3, 'way') + 0.2, dur: 1.1, ease: ease.linear });
   tl.tween(menu, 0, { at: voice.on(3, 'Then') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(hands, 0, { at: voice.on(3, 'Then') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(handsAt, { x: 875, y: 620 }, { at: voice.on(3, 'Then') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(handsAt, { x: 875, y: 460 }, { at: voice.on(3, 'Then') - 0.1, dur: 0.7, ease: ease.move });
   tl.tween(sameLbl, 0, { at: voice.end(3) + 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(lensA, 1, { at: voice.on(3, 'checker') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(lens, { x: 880, y: 290 }, { at: voice.on(3, 'checker') - 0.1, dur: 1.0, ease: ease.move });
@@ -198,16 +243,17 @@ function buildScene() {
   //     difference on their faces; on "wrong style" both turn over and only the style tags differ
   tl.tween(countA, 0, { at: voice.at(5) - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(nine, 1, { at: voice.on(5, '0.89') - 0.05, dur: 0.6, ease: ease.pop });
+  // the score and its label are gone, and the page has slid aside, before the cards come in
   const big = voice.on(5, 'Big');
   tl.tween(seenLbl, 0, { at: big - 0.5, dur: 0.4, ease: ease.enter });
-  tl.tween(pageX, 520, { at: big - 0.4, dur: 1.0, ease: ease.move });
-  tl.tween(pageA, 0, { at: big - 0.3, dur: 0.8, ease: ease.enter });
-  tl.tween(slip, 0, { at: big - 0.4, dur: 0.5, ease: ease.enter });
-  tl.tween(lens, { x: 1110, y: PAIR_Y }, { at: big - 0.4, dur: 0.8, ease: ease.move });
-  tl.tween(pairIn, 1, { at: big - 0.05, dur: 0.8, ease: ease.move });
-  tl.tween(tags, 1, { at: voice.on(5, 'bold'), dur: 0.5, ease: ease.pop });
-  tl.tween(lens, { x: PAIR[0].x, y: PAIR_Y }, { at: voice.on(5, 'proves') - 0.2, dur: 0.6, ease: ease.move });
-  tl.tween(lens, { x: PAIR[1].x, y: PAIR_Y }, { at: voice.on(5, 'nothing'), dur: 1.4, ease: ease.move });
+  tl.tween(nine, 0, { at: big - 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(pageX, 520, { at: big - 0.3, dur: 0.9, ease: ease.move });
+  tl.tween(pageA, 0, { at: big - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(lens, { x: 1110, y: PAIR_Y }, { at: big - 0.3, dur: 0.8, ease: ease.move });
+  tl.tween(pairIn, 1, { at: big + 0.3, dur: 0.7, ease: ease.move });
+  tl.tween(tags, 1, { at: voice.on(5, 'bold') + 0.25, dur: 0.5, ease: ease.pop });
+  tl.tween(lens, { x: PAIR[0].x, y: PAIR_Y }, { at: voice.on(5, 'bold'), dur: 0.6, ease: ease.move });
+  tl.tween(lens, { x: PAIR[1].x, y: PAIR_Y }, { at: voice.on(5, 'enough'), dur: 1.1, ease: ease.move });
   tl.tween(lens, { x: 1110, y: PAIR_Y }, { at: voice.on(5, 'checker') - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(same, 1, { at: voice.on(5, 'look') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(same, 0, { at: voice.on(5, 'wrong') - 0.1, dur: 0.4, ease: ease.enter });
@@ -219,8 +265,6 @@ function buildScene() {
   tl.tween(tags, 0, { at: l6, dur: 0.4, ease: ease.enter });
   tl.tween(pageX, 0, { at: l6 + 0.2, dur: 1.0, ease: ease.move });
   tl.tween(pageA, 1, { at: l6 + 0.2, dur: 0.8, ease: ease.enter });
-  tl.tween(zero, 0, { at: l6, dur: 0.5, ease: ease.enter });
-  tl.tween(nine, 0, { at: l6, dur: 0.5, ease: ease.enter });
   tl.tween(board, 1, { at: l6 + 0.2, dur: 0.7, ease: ease.enter });
   tl.tween(lens, { x: 380, y: 252 }, { at: l6 + 0.2, dur: 0.9, ease: ease.move });
   tl.tween(wall, 1, { at: voice.on(6, 'never') - 0.1, dur: 0.6, ease: ease.move });
@@ -234,22 +278,27 @@ function buildScene() {
   tl.tween(report, 2, { at: l7, dur: 0.5, ease: ease.enter });
   tl.tween(wall, 2, { at: l7, dur: 0.6, ease: ease.enter });
   tl.tween(board, 0, { at: l7, dur: 0.6, ease: ease.enter });
-  tl.tween(slip, 1, { at: l7, dur: 0.6, ease: ease.enter });
+  tl.tween(pageA, 0, { at: l7, dur: 0.6, ease: ease.enter });
+  tl.tween(pageX, -260, { at: l7, dur: 0.8, ease: ease.move });
+  tl.tween(slip7, 1, { at: l7 + 0.2, dur: 0.7, ease: ease.move });
   tl.tween(lens, PARK, { at: voice.on(7, 'questions') - 0.1, dur: 1.0, ease: ease.move });
-  tl.tween(testLbl, 1, { at: voice.on(7, 'questions') + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(mgrLbl, 1, { at: voice.on(7, 'manager') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(testLbl, 1, { at: voice.on(7, 'manager') + 0.5, dur: 0.5, ease: ease.enter });
   // the copy from the request slides in whole, its words already written, during "work out the requirements", then
   // stays still to the end of the line
   tl.tween(ghost, 1, { at: voice.on(7, 'work') - 0.1, dur: 0.8, ease: ease.move });
-  tl.tween(lens, { x: PARK.x, y: GHOST.y - 4 }, { at: voice.on(7, 'requirements'), dur: 0.7, ease: ease.move });
+  tl.tween(lens, GHOST_LENS, { at: voice.on(7, 'requirements'), dur: 0.7, ease: ease.move });
   tl.tween(lens, PARK, { at: voice.on(7, 'original') - 0.2, dur: 0.7, ease: ease.move });
 
   // 8 — the cost: the page moves left; a meter fills past three ticks, from a fifth to nearly two fifths; tokens flow in
   const l8 = voice.at(8) - 0.3;
   tl.tween(testLbl, 0, { at: l8, dur: 0.4, ease: ease.enter });
   tl.tween(ghost, 0, { at: l8, dur: 0.5, ease: ease.enter });
-  tl.tween(slip, 0, { at: l8, dur: 0.5, ease: ease.enter });
+  tl.tween(slip7, 0, { at: l8, dur: 0.5, ease: ease.enter });
+  tl.tween(mgrLbl, 0, { at: l8, dur: 0.4, ease: ease.enter });
   tl.tween(eyes, 0, { at: l8, dur: 0.5, ease: ease.enter });
   tl.tween(pageX, -200, { at: l8, dur: 1.1, ease: ease.move });
+  tl.tween(pageA, 1, { at: l8 + 0.2, dur: 0.8, ease: ease.enter });
   tl.tween(meter, 1, { at: voice.on(8, 'main') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(lens, { x: METER_X, y: 108 }, { at: voice.on(8, 'main') - 0.1, dur: 1.0, ease: ease.move });
   tl.tween(fill, 0.194, { at: voice.on(8, 'fifth') - 0.1, dur: 0.6, ease: ease.move });
@@ -258,29 +307,33 @@ function buildScene() {
   tl.tween(tint, 1, { at: voice.on(8, 'nearly'), dur: 0.8, ease: ease.enter });
   tl.tween(lensGlow, 1, { at: voice.on(8, 'nearly'), dur: 0.6, ease: ease.enter });
   tl.tween(tokens, 1, { at: voice.on(8, 'tokens') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(osw, 1, { at: voice.on(8, 'OSWorld') - 0.05, dur: 0.5, ease: ease.enter });
 
   // 9 — it can still be wrong: a made-up case; the pass rule is sealed; the test is misread; a confident tick anyway
   const l9 = voice.at(9) - 0.3;
   tl.tween(tokens, 0, { at: l9, dur: 0.5, ease: ease.enter });
   tl.tween(meter, 0, { at: l9, dur: 0.6, ease: ease.enter });
   tl.tween(costLbl, 0, { at: l9, dur: 0.4, ease: ease.enter });
+  tl.tween(osw, 0, { at: l9, dur: 0.4, ease: ease.enter });
   tl.tween(tint, 0, { at: l9, dur: 0.4, ease: ease.enter });
   tl.tween(lensGlow, 0, { at: l9, dur: 0.5, ease: ease.enter });
   tl.tween(pageX, -900, { at: l9, dur: 1.1, ease: ease.move });
   tl.tween(pageA, 0, { at: l9, dur: 0.8, ease: ease.enter });
-  tl.tween(lens, { x: 1160, y: 510 }, { at: l9, dur: 1.0, ease: ease.move });
+  tl.tween(lens, { x: 430, y: 494 }, { at: l9, dur: 1.0, ease: ease.move });
   tl.tween(cards9, 1, { at: voice.on(9, 'wrong') - 0.1, dur: 0.9, ease: ease.move });
-  tl.tween(seal, 1, { at: voice.on(9, 'pass') - 0.1, dur: 0.7, ease: ease.move });
-  tl.tween(qmark, 1, { at: voice.on(9, 'read') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(tbTag, 1, { at: voice.on(9, 'wrong') + 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(seal, 1, { at: voice.on(9, 'pass rule is hidden') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(ruleLine, 1, { at: voice.on(9, 'hidden'), dur: 0.6, ease: ease.enter });
+  tl.tween(qmark, 1, { at: voice.on(9, 'misread') - 0.1, dur: 0.6, ease: ease.pop });
   tl.tween(lens, { x: OUT.x + 120, y: OUT.y - 150 }, { at: voice.on(9, 'can#2') - 0.2, dur: 0.8, ease: ease.move });
   tl.tween(lensGlow, 1, { at: voice.on(9, 'confidently') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(bigTick, 1, { at: voice.on(9, 'confidently'), dur: 0.9, ease: ease.draw });
+  tl.tween(bigTick, 1, { at: voice.on(9, 'confidently verified'), dur: 0.9, ease: ease.draw });
   tl.tween(sealRose, 1, { at: voice.on(9, 'verified') - 0.05, dur: 0.6, ease: ease.enter });
-  tl.tween(rightLbl, 1, { at: voice.on(9, 'wrong#3') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rightLbl, 1, { at: voice.on(9, 'wrong#2') - 0.1, dur: 0.5, ease: ease.enter });
 
   return {
-    tl, life, ledgerOut, stand, marks, headLbl, lo, turn, hands, handsAt, edited, styled, xmlLbl, slip, slipAt, slipS,
-    zero, zeroAt, menu, sameLbl, lensA, lens, ticks, countA, eyes, seenLbl, nine, xray, pageX, pageA, pairIn, tags, same,
+    tl, life, ledgerOut, stand, marks, headLbl, lo, styleTag, turn, hands, handsAt, edited, styled, xmlLbl, xmlTag, slip, slipOut,
+    testText, note, zero, cross, slip7, mgrLbl, osw, tbTag, ruleLine, menu, sameLbl, lensA, lens, ticks, countA, eyes, seenLbl, nine, xray, pageX, pageA, pairIn, tags, same,
     flip, board, wall, report, historyLbl, testLbl, ghost, meter, fill, tokens, costLbl, tint, cards9, seal, qmark,
     bigTick, sealRose, rightLbl, lensGlow,
   };
@@ -305,23 +358,31 @@ function FaceRow({ i, styled, mark, eye }: { i: number; styled: number; mark: nu
 }
 
 /** one line of code on the back of the page: a tag, an attribute and the style it names */
-function CodeRow({ i, edited, tick, text = false }: { i: number; edited: number; tick: number; text?: boolean }) {
+function CodeRow({ i, edited, tick, text = false, big = false, textA = 1 }: { i: number; edited: number; tick: number; text?: boolean; big?: boolean; textA?: number }) {
   const y = rowY(i);
   const c = CODE[i];
   const x0 = PX0 + 26;
   const chipX = x0 + c.a + c.b + 12;
   const chipC = mix('#a59a86', '#3d7fa6', edited);
+  // the first line, drawn larger, writes out the style it names: an example of what every heading carries
+  const cw = big ? 128 : 78;
+  const ch = big ? 26 : 16;
   return (
     <g>
       <rect x={x0} y={y - 5} width={c.a} height={10} rx={3} fill="#8a7f6c" />
       <rect x={x0 + c.a + 6} y={y - 5} width={c.b} height={10} rx={3} fill="#5f9c8f" opacity={0.8} />
-      <rect x={chipX} y={y - 8} width={78} height={16} rx={5} fill={chipC} />
-      {text && (
+      <rect x={chipX} y={y - ch / 2} width={cw} height={ch} rx={5} fill={chipC} />
+      {text && !big && (
         <text x={chipX + 39} y={y + 4} textAnchor="middle" fontFamily={MONO} fontSize={12} fontWeight={700} fill="#fdfaf2">
           Heading 1
         </text>
       )}
-      <rect x={chipX + 86} y={y - 3} width={c.tail} height={6} rx={3} fill="#b8ad97" />
+      {big && (
+        <text x={chipX + cw / 2} y={y + 7} textAnchor="middle" fontFamily={MONO} fontSize={20} fontWeight={700} fill="#fdfaf2" opacity={span(edited, 0.3, 0.7) * textA}>
+          Heading 1
+        </text>
+      )}
+      <rect x={chipX + cw + 8} y={y - 3} width={c.tail * (big ? 0.5 : 1)} height={6} rx={3} fill="#b8ad97" />
       {tick > 0.01 && (
         <g transform={`translate(${PX0 + PW - 24},${y}) scale(1.2)`}>
           <path d={CHECK} fill="none" stroke="#138aa1" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={20} strokeDashoffset={20 * (1 - tick)} />
@@ -378,7 +439,10 @@ export function Render({ s }: { s: SceneState }) {
   const ticks = s.get(scene.ticks);
   const eyes = s.get(scene.eyes);
   const marks = s.get(scene.marks);
-  const lens = s.get(scene.lens);
+  const lensAt = s.get(scene.lens);
+  // parked by the manager's test, the lens sways a little as it weighs it
+  const parked = 1 - span(Math.hypot(lensAt.x - PARK.x, lensAt.y - PARK.y), 2, 30);
+  const lens = { x: lensAt.x + parked * 5 * Math.sin(life * D3 * 1.7), y: lensAt.y + parked * 4 * Math.sin(life * D3 * 1.1 + 1) };
   const xray = s.get(scene.xray);
   const pageX = s.get(scene.pageX);
   const pageA = s.get(scene.pageA);
@@ -408,10 +472,12 @@ export function Render({ s }: { s: SceneState }) {
 
   const handsAt = s.get(scene.handsAt);
   const slip = s.get(scene.slip);
-  const slipAt = s.get(scene.slipAt);
-  const slipS = s.get(scene.slipS);
+  const slipOut = s.get(scene.slipOut);
   const zero = s.get(scene.zero);
-  const zeroAt = s.get(scene.zeroAt);
+  const cross = s.get(scene.cross);
+  const note = s.get(scene.note);
+  const slip7 = s.get(scene.slip7);
+  const osw = s.get(scene.osw);
   const nine = s.get(scene.nine);
   const board = s.get(scene.board);
   const wall = s.get(scene.wall);
@@ -455,7 +521,7 @@ export function Render({ s }: { s: SceneState }) {
               ))}
             {back &&
               Array.from({ length: N }, (_, i) => (
-                <CodeRow key={i} i={i} edited={backStyled} tick={clamp(ticks - i)} />
+                <CodeRow key={i} i={i} edited={backStyled} tick={clamp(ticks - i)} big={i === 0} textA={span(sx, 0.9, 0.97) * (1 - xray)} />
               ))}
             {shade > 0.01 && <rect x={PX0} y={PY0} width={PW} height={PY1 - PY0} fill="#2a1f10" opacity={shade} />}
             {s.get(scene.tint) > 0.01 && <rect x={PX0} y={PY0} width={PW} height={PY1 - PY0} fill={CYAN} opacity={0.12 * s.get(scene.tint)} />}
@@ -466,6 +532,20 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={PX0 - 20} y={rowY(0) + 9} size={28} anchor="end" color={CYAN} a={s.get(scene.seenLbl)}>
             seen
           </Label>
+
+          {/* what "style" means, from "required style" to the end of line 0 */}
+          {s.get(scene.styleTag) > 0.01 && (
+            <g opacity={s.get(scene.styleTag)} transform={`translate(${PX0 + PW + 34},${262 + (1 - s.get(scene.styleTag)) * 10})`}>
+              <rect x={0} y={0} width={384} height={96} rx={12} fill="#16120d" stroke={DIM} strokeWidth={2} />
+              <circle cx={0} cy={48} r={6} fill={DIM} />
+              <text x={22} y={40} fontFamily={FONT} fontSize={28} fontWeight={600} fill={TXT}>
+                <tspan fontWeight={800}>style</tspan> = a named format
+              </text>
+              <text x={22} y={76} fontFamily={FONT} fontSize={28} fontWeight={600} fill={TXT}>
+                kept in the file
+              </text>
+            </g>
+          )}
 
           {/* LibreOffice, in the corner */}
           {s.get(scene.lo) > 0.01 && (
@@ -485,6 +565,9 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={PX0 + PW + 40} y={330} size={28} anchor="start" color={ORANGE} a={s.get(scene.xmlLbl)}>
         XML edited directly
       </Label>
+      <Label x={PX0 + PW + 40} y={372} size={24} anchor="start" color={TXT} weight={500} a={s.get(scene.xmlTag)}>
+        XML = the code inside the file
+      </Label>
       {s.get(scene.menu) > 0.01 && (
         <g opacity={s.get(scene.menu)} transform={`translate(${875},${290})`}>
           <rect x={-70} y={-48} width={140} height={96} rx={8} fill="#1d2a33" stroke="#6f8fa0" strokeWidth={2} />
@@ -501,23 +584,34 @@ export function Render({ s }: { s: SceneState }) {
         Qwen 3.7-Plus
       </Label>
 
-      {/* the test slip, and its ghost copy worked out from the request */}
-      {slip > 0.01 && (
-        <g transform={`translate(${slipAt.x},${slipAt.y}) scale(${slipS * (s.t < voice.at(3) ? lerp(0.6, 1, slip) : 1)}) rotate(${(s.t < voice.at(3) ? 1 - slip : 0) * -8})`} opacity={slip}>
-          <rect x={-150} y={-62} width={300} height={124} rx={8} fill="#fbf3de" stroke="#b9a57c" strokeWidth={1.6} />
-          <text x={-130} y={-26} fontFamily={FONT} fontSize={26} fontWeight={800} fill="#9a6a08">
-            test
-          </text>
-          <text x={-130} y={10} fontFamily={FONT} fontSize={30} fontWeight={600} fill={INK}>
-            apply styles in
-          </text>
-          <text x={-130} y={46} fontFamily={FONT} fontSize={30} fontWeight={600} fill={INK}>
-            LibreOffice
-          </text>
+      {/* line 2: the job slip from chapter 2 flips open beside the page; a grey note under it */}
+      {slip > 0.01 && slipOut < 1 && (
+        <g opacity={1 - slipOut}>
+          <g transform={`translate(${SLIP2.x},${SLIP2.y}) scale(1,${Math.max(0.02, slip)}) translate(${-SLIP2.x},${-SLIP2.y})`}>
+            <JobSlip x={SLIP2.x} y={SLIP2.y} s={SLIP2.s} gloss={0} testText="apply styles in LibreOffice" testTextA={s.get(scene.testText)} labels={span(slip, 0.5, 1)} />
+          </g>
+          {note > 0.01 && (
+            <g transform={`translate(${NOTE2.x},${NOTE2.y - (1 - clamp(note)) * 12}) rotate(-1.5)`} opacity={clamp(note * 1.5)}>
+              <rect x={-238} y={-24} width={476} height={48} rx={5} fill="#d6d1c6" stroke="#9c968a" strokeWidth={1.5} />
+              <circle cx={-222} cy={-12} r={5} fill="#6b6559" />
+              <text x={8} y={8} textAnchor="middle" fontFamily={FONT} fontSize={22} fontWeight={600} fill="#3e3a33">
+                the paper states this rule, and not why
+              </text>
+            </g>
+          )}
         </g>
       )}
+      {/* line 7: the manager's test */}
+      {slip7 > 0.01 && (
+        <g opacity={clamp(slip7 * 1.5)} transform={`translate(0,${(1 - slip7) * 24})`}>
+          <JobSlip x={SLIP7.x} y={SLIP7.y} s={SLIP7.s} gloss={0} testText="apply styles in LibreOffice" />
+        </g>
+      )}
+      <Label x={SLIP7.x - 285} y={164} size={38} anchor="start" color={YELLOW} weight={800} a={s.get(scene.mgrLbl)}>
+        the manager&rsquo;s test
+      </Label>
       {ghost > 0.01 && (
-        <g transform={`translate(${GHOST.x + (1 - ghost) * 70},${GHOST.y}) scale(0.8)`} opacity={span(ghost, 0, 0.6)}>
+        <g transform={`translate(${GHOST.x + (1 - ghost) * 70},${GHOST.y})`} opacity={span(ghost, 0, 0.6)}>
           <rect x={-150} y={-62} width={300} height={124} rx={8} fill={CYAN} fillOpacity={0.06} stroke={CYAN} strokeWidth={2} strokeDasharray="9 7" />
           {['from the request:', 'headings in the', 'required style'].map((t, k) => (
             <text key={t} x={-130} y={-24 + k * 34} fontFamily={FONT} fontSize={k === 0 ? 24 : 28} fontWeight={k === 0 ? 800 : 600} fill={CYAN}>
@@ -526,17 +620,24 @@ export function Render({ s }: { s: SceneState }) {
           ))}
         </g>
       )}
-      <Label x={SLIP.x} y={92} size={30} color={CYAN} a={s.get(scene.testLbl)}>
+      <Label x={PARK.x + 84} y={PARK.y + 10} size={30} anchor="start" color={CYAN} a={s.get(scene.testLbl)}>
         is the test right?
       </Label>
 
-      {/* scores: alone, then in the loop */}
+      {/* line 2: a rose cross on the direct edit, and the score slip lands on it: alone, 0.00 */}
+      {cross > 0.01 && (
+        <g stroke={ROSE} strokeWidth={9} strokeLinecap="round" fill="none" opacity={0.85}>
+          <path d={`M${PX0 + PAGE_L2 + 30},${PY0 + 40} L${PX0 + PAGE_L2 + PW - 30},${PY1 - 40}`} strokeDasharray={520} strokeDashoffset={520 * (1 - span(cross, 0, 0.55))} />
+          <path d={`M${PX0 + PAGE_L2 + PW - 30},${PY0 + 40} L${PX0 + PAGE_L2 + 30},${PY1 - 40}`} strokeDasharray={520} strokeDashoffset={520 * (1 - span(cross, 0.45, 1))} />
+        </g>
+      )}
       {zero > 0.01 && (
-        <g transform={`translate(${zeroAt.x},${zeroAt.y}) scale(${zeroAt.k * lerp(1.3, 1, zero)})`} opacity={clamp(zero * 1.5)}>
-          <text y={-112} textAnchor="middle" fontFamily={FONT} fontSize={38} fontWeight={700} fill={DIM}>
+        <g transform={`translate(${SCORE2.x},${SCORE2.y}) scale(${lerp(1.3, 1, clamp(zero))}) rotate(-3)`} opacity={clamp(zero * 1.5)}>
+          <rect x={-150} y={-86} width={300} height={146} rx={10} fill="#1d140f" stroke={ROSE} strokeWidth={3} />
+          <text x={0} y={-52} textAnchor="middle" fontFamily={FONT} fontSize={28} fontWeight={700} fill={DIM}>
             alone
           </text>
-          <text textAnchor="middle" fontFamily={FONT} fontSize={110} fontWeight={800} fill={ROSE}>
+          <text x={0} y={42} textAnchor="middle" fontFamily={FONT} fontSize={88} fontWeight={800} fill={ROSE}>
             0.00
           </text>
         </g>
@@ -565,11 +666,11 @@ export function Render({ s }: { s: SceneState }) {
       ))}
       {tags > 0.01 &&
         PAIR.map((p, k) => (
-          <g key={p.tag} opacity={clamp(tags) * pairIn * (1 - span(flip, 0.3, 0.5))} transform={`translate(${p.x - 70},${PAIR_Y - 116}) rotate(-5) scale(${lerp(0.7, 1, clamp(tags))})`}>
-            <rect x={-64} y={-20} width={128} height={38} rx={5} fill="#fbf3de" stroke={k === 0 ? '#3d7fa6' : '#9a6a6a'} strokeWidth={2} />
-            <circle cx={-50} cy={-1} r={4} fill="#b0573f" />
-            <text x={6} y={8} textAnchor="middle" fontFamily={FONT} fontSize={23} fontWeight={800} fill={INK}>
-              {p.tag}
+          <g key={p.tag} opacity={clamp(tags) * pairIn * (1 - span(flip, 0.3, 0.5))} transform={`translate(${p.x - 22},${PAIR_Y - 116}) rotate(-4) scale(${lerp(0.7, 1, clamp(tags))})`}>
+            <rect x={-110} y={-20} width={220} height={38} rx={5} fill="#fbf3de" stroke={k === 0 ? '#3d7fa6' : '#9a6a6a'} strokeWidth={2} />
+            <circle cx={-96} cy={-1} r={4} fill="#b0573f" />
+            <text x={8} y={8} textAnchor="middle" fontFamily={FONT} fontSize={23} fontWeight={800} fill={INK}>
+              {PAIR_TAG[k]}
             </text>
           </g>
         ))}
@@ -608,21 +709,28 @@ export function Render({ s }: { s: SceneState }) {
           </Label>
           {TICKS.map((t) => {
             const reached = span(fill, t.p - 0.03, t.p);
-            return (
-              <g key={t.name} opacity={0.35 + 0.65 * reached}>
-                <line x1={METER_X + 16} x2={METER_X + 34} y1={pctY(t.p)} y2={pctY(t.p)} stroke={TXT} strokeWidth={2.5} />
-                <text x={METER_X + 78} y={pctY(t.p) + 8} fontFamily={FONT} fontSize={22} fontWeight={700} fill={TXT}>
-                  {t.name} <tspan fill={CYAN}>{t.v}</tspan>
-                  {t.note && <tspan fill={DIM} fontWeight={500}>{t.note}</tspan>}
+            // a tick and its figure come up as the fill reaches them
+            return reached > 0.001 ? (
+              <g key={t.v} opacity={reached}>
+                <line x1={METER_X + 16} x2={METER_X + 40} y1={pctY(t.p)} y2={pctY(t.p)} stroke={TXT} strokeWidth={3} />
+                <text x={METER_X + 52} y={pctY(t.p) + 9} fontFamily={FONT} fontSize={FIG} fontWeight={700} fill={CYAN}>
+                  {t.v}
                 </text>
               </g>
-            );
+            ) : null;
           })}
-          <Label x={METER_X + 78} y={444} size={66} anchor="start" color={TXT} a={s.get(scene.costLbl)} weight={800}>
+          {/* the headline, to the right of the tick figures; the OSWorld footnote under it, ties to no tick */}
+          <Label x={HEAD_X} y={330} size={66} anchor="start" color={TXT} a={s.get(scene.costLbl)} weight={800}>
             {fill > 0.3 ? '19–38%' : '19%'}
           </Label>
-          <Label x={METER_X + 80} y={484} size={30} anchor="start" color={DIM} a={s.get(scene.costLbl)}>
-            of tokens
+          <Label x={HEAD_X + 2} y={372} size={26} anchor="start" color={TXT} weight={600} a={s.get(scene.costLbl)}>
+            of tokens, three task sets
+          </Label>
+          <Label x={HEAD_X + 2} y={432} size={FIG} anchor="start" color={TXT} weight={700} a={osw}>
+            OSWorld counts
+          </Label>
+          <Label x={HEAD_X + 2} y={464} size={FIG} anchor="start" color={TXT} weight={700} a={osw}>
+            output tokens only
           </Label>
         </g>
       )}
@@ -647,7 +755,7 @@ export function Render({ s }: { s: SceneState }) {
             ))}
           </g>
           <g transform={`translate(${TEST2.x},${TEST2.y + (1 - cards9) * 30})`}>
-            <rect x={-130} y={-56} width={260} height={112} rx={8} fill="#fbf3de" stroke={mix('#b9a57c', ROSE, qmark)} strokeWidth={lerp(1.6, 4, qmark)} />
+            <rect x={-130} y={-56} width={260} height={112} rx={8} fill="#fbf3de" stroke={mix(YELLOW, ROSE, qmark)} strokeWidth={4} />
             <text x={-110} y={-18} fontFamily={FONT} fontSize={24} fontWeight={800} fill="#9a6a08">
               the manager&rsquo;s test
             </text>
@@ -684,8 +792,17 @@ export function Render({ s }: { s: SceneState }) {
           ≠
         </Label>
       )}
-      <Label x={740} y={474} size={24} color={DIM} a={cards9}>
+      <Label x={740} y={474} size={24} color={DIM} a={cards9 * (1 - s.get(scene.tbTag))}>
         an example
+      </Label>
+      <Label x={740} y={68} size={26} color={DIM} weight={700} a={s.get(scene.tbTag)}>
+        illustration, after Terminal-Bench 2.1
+      </Label>
+      <Label x={SEAL.x} y={442} size={22} color={TXT} weight={500} a={s.get(scene.ruleLine)}>
+        pass rule = the official check
+      </Label>
+      <Label x={SEAL.x} y={470} size={22} color={TXT} weight={500} a={s.get(scene.ruleLine)}>
+        that decides pass or fail
       </Label>
 
       {/* the confident tick, on the made-up output */}
@@ -694,12 +811,12 @@ export function Render({ s }: { s: SceneState }) {
           <path d={CHECK} fill="none" stroke={CYAN} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={20} strokeDashoffset={20 * (1 - bigTick)} />
         </g>
       )}
-      <Label x={TEST2.x} y={100} size={36} weight={800} a={s.get(scene.rightLbl)}>
+      <Label x={TEST2.x} y={124} size={36} weight={800} a={s.get(scene.rightLbl)}>
         verified ≠ right
       </Label>
 
       {/* the checker */}
-      <Lens id={`${ID}-lens`} x={lens.x} y={lens.y} r={64} handle={lerp(40, 90, 1 - span(Math.abs(lens.x - PARK.x), 6, 50))} opacity={s.get(scene.lensA)} glow={s.get(scene.lensGlow)}>
+      <Lens id={`${ID}-lens`} x={lens.x} y={lens.y} r={64} handle={lerp(40, 90, 1 - span(Math.hypot(lens.x - GHOST_LENS.x, lens.y - GHOST_LENS.y), 6, 50))} opacity={s.get(scene.lensA)} glow={s.get(scene.lensGlow)}>
         {xrayView}
       </Lens>
     </g>

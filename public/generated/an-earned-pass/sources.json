@@ -86,6 +86,11 @@
        "label": "Section 5, Constructing Tasks and Environments for Long-Horizon Agents",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "Second, its evaluation must be valid: if an agent can satisfy the success criterion while leaving a required condition unmet, we revise the task or its evaluation criteria without excluding other valid solutions."
+      },
+      {
+       "label": "Abstract (paper.md line 18)",
+       "url": "https://arxiv.org/abs/2612.16318",
+       "quote": "Model weights are available at https://huggingface.co/inclusionAI/LingSante-3.1-flash ."
       }
      ]
     }
@@ -97,7 +102,7 @@
    "claims": [
     {
      "id": "c2-0",
-     "claim": "Drawing on 200,000 de-identified health records, the team locates a decision point in a patient's longitudinal history and builds a record limited to what was available up to that point. The paper does not say a decision point is found in every record.",
+     "claim": "Drawing on 200,000 de-identified health records, the team locates a decision point in a patient's longitudinal history and builds a record limited to what was available up to that point. A decision point, as the book glosses it, is the moment a clinician has to decide what to do (treat now, investigate further or observe). The paper does not say a decision point is found in every record.",
      "caption": 0,
      "status": "verified",
      "sources": [
@@ -105,6 +110,11 @@
        "label": "Section 4.3, task construction",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "Drawing on 200,000 de-identified electronic health records and clinical guidelines, we locate a clinical decision point in the longitudinal history and use a task-synthesis agent to build a queryable record restricted to information available up to that point"
+      },
+      {
+       "label": "Section 4.3, task construction",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "A clinician deciding whether to treat now, investigate further, or observe must weigh the risk of waiting against what further investigation could clarify."
       }
      ]
     },
@@ -131,6 +141,11 @@
        "label": "Section 4.1, consultations",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "The user simulator responds according to what the simulated patient or caregiver knows"
+      },
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318",
+       "quote": "the agent can ask a question, consult a record, or make a recommendation based on the evidence already available"
       }
      ]
     },
@@ -214,6 +229,11 @@
        "label": "Section 6, long-horizon training",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "The policy’s own attempts during reinforcement learning can also expose gaps in the task checks, particularly when an incomplete solution earns a passing score."
+      },
+      {
+       "label": "Section 6.1, Data Curation and Hacking Mitigation for SWE RL",
+       "url": "https://arxiv.org/abs/2612.16318",
+       "quote": "We use executable tests to score candidate fixes"
       }
      ]
     }
@@ -256,7 +276,7 @@
     },
     {
      "id": "c3-2",
-     "claim": "The reference solution for a task must earn full credit in the sandbox replay.",
+     "claim": "The reference solution for a task must earn full credit in the sandbox replay. The same sandbox validation also verifies tool access to required evidence and screens for premature disclosure of later findings and for overly rigid checks, among other things.",
      "caption": 2,
      "status": "verified",
      "sources": [
@@ -264,6 +284,16 @@
        "label": "Section 4.3, sandbox validation",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "An untouched workspace must score zero even when an order is already on file, and the reference solution must earn full credit."
+      },
+      {
+       "label": "Section 4.3, sandbox validation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "we verify tool access to required evidence and replay each task from its initial state in a sandbox"
+      },
+      {
+       "label": "Section 4.3, sandbox validation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "screen for premature disclosure of later findings, unsupported clinical claims, unstated requirements, and overly rigid checks that reject defensible alternatives."
       }
      ]
     },
@@ -425,6 +455,11 @@
        "label": "Section 6.1, SWE RL data curation",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "Together with the rollout audits, this suggests that shortcuts contributed to the faster reward growth on the original pool."
+      },
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318",
+       "quote": "training reward rises more slowly after we remove the 104 seeds."
       }
      ]
     },
@@ -461,7 +496,7 @@
     },
     {
      "id": "c4-5",
-     "claim": "Relative to the starting model, the Search RL model satisfies more retrieval and calculation requirements but fewer execution and delivery requirements.",
+     "claim": "Relative to the starting model, the Search RL model satisfies more retrieval and calculation requirements but fewer execution and delivery requirements. Table 6 puts the changes at +1.7 and +1.1 requirements per 100 attempts for retrieval and calculation, and -13.2 for execution and delivery.",
      "caption": 5,
      "status": "verified",
      "sources": [
@@ -469,6 +504,26 @@
        "label": "Section 8.3, general training and clinical workflows",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "the Search RL model satisfies more retrieval and calculation requirements but fewer execution and delivery requirements"
+      },
+      {
+       "label": "Table 6 caption, Section 8.3",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "workflow outcomes as changes in the number of satisfied requirements per 100 attempts"
+      },
+      {
+       "label": "Table 6, Search RL column",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Information retrieval and use | $-5.3$ | $+1.7$"
+      },
+      {
+       "label": "Table 6, Search RL column",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Calculation | $-3.6$ | $+1.1$"
+      },
+      {
+       "label": "Table 6, Search RL column",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Execution and delivery | $+8.4$ | $-13.2$"
       }
      ]
     },
@@ -482,6 +537,11 @@
        "label": "Section 8.3, general training and clinical workflows",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "Of the 40 additional execution and delivery requirements left unmet by the Search RL model, 32 involved missing files. A single omitted file could leave several requirements unmet."
+      },
+      {
+       "label": "Section 8.3, general training and clinical workflows",
+       "url": "https://arxiv.org/abs/2612.16318",
+       "quote": "Relative to the starting model, the Search RL model satisfies more retrieval and calculation requirements but fewer execution and delivery requirements"
       }
      ]
     },
@@ -499,11 +559,39 @@
      ]
     },
     {
+     "id": "c4-8",
+     "claim": "In the two results just shown, a final score alone did not show whether the work behind it was right: the record-query scores measure final-answer correctness, so they do not establish that the right patients were selected, and two models with similar totals on the same 100 cases changed in opposite directions across workflow steps.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.2, clinical data querying",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "These scores measure final-answer correctness. On a count question, different sets of patients can yield the same total, so a correct answer alone does not establish that the agent selected the right patients."
+      },
+      {
+       "label": "Section 8.3, general training and clinical workflows",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Despite these similar totals, the two training settings produce opposite changes across workflow steps"
+      }
+     ]
+    },
+    {
      "id": "c4-9",
-     "claim": "For consultations the paper restricts the record to what was available at the decision point, scores the work apart from the answer, and validates tasks in a sandbox. In one multi-agent search setup, crediting agents by whether their evidence helped beat accuracy-reward-only joint RL by 2.49 percentage points.",
+     "claim": "For consultations the paper restricts the record to what was available at the decision point and scores the work apart from the answer. In one multi-agent search setup, an independent judge labelled each helper agent's report helpful, harmful or neutral, and that label decided whether the helper kept the team's credit; against joint RL that rewards final-answer correctness alone, this improved accuracy by 2.49 percentage points.",
      "caption": 9,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 6.3, Credit Assignment in Multi-Agent Training",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "an independent judge evaluates each sub-agent report for relevance to the delegated question, factual accuracy, and support from the tool evidence."
+      },
+      {
+       "label": "Section 6.3, Credit Assignment in Multi-Agent Training",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The label determines whether the sub-agent retains the team advantage"
+      },
       {
        "label": "Section 4.3, Task Construction",
        "url": "https://arxiv.org/abs/2612.16318v1",
@@ -515,11 +603,6 @@
        "quote": "Scoring the dialogue separately from the management decision lets us exclude a demonstration that reaches the expected recommendation using a fact the agent never obtained."
       },
       {
-       "label": "Section 4.3, Sandbox Validation",
-       "url": "https://arxiv.org/abs/2612.16318v1",
-       "quote": "An untouched workspace must score zero even when an order is already on file, and the reference solution must earn full credit."
-      },
-      {
        "label": "Section 6.3, Credit Assignment in Multi-Agent Training",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "The sole team reward is final-answer correctness."
@@ -528,6 +611,34 @@
        "label": "Section 6.3, Credit Assignment in Multi-Agent Training",
        "url": "https://arxiv.org/abs/2612.16318v1",
        "quote": "Compared with accuracy-reward-only joint RL, it improves accuracy by 2.49 percentage points and reduces steps by 24.5%, with no explicit step or time penalty."
+      },
+      {
+       "label": "Section 4.2, clinical data querying",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "These scores measure final-answer correctness."
+      },
+      {
+       "label": "Section 6.3, Credit Assignment in Multi-Agent Training",
+       "url": "https://arxiv.org/abs/2612.16318",
+       "quote": "The main agent delegates search leads to sub-agents that work in parallel in separate contexts and return reports with supporting evidence."
+      },
+      {
+       "label": "Section 4, Healthcare Agents",
+       "url": "https://arxiv.org/abs/2612.16318",
+       "quote": "In consultations, we track what the agent learns before giving advice."
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "In a consultation, the questions, replies and tool outputs are kept, and the recommendation is checked against the evidence available before it was made. The line is about the consultation example the book began with, not about every kind of task.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "We retain the questions, replies, and tool outputs in each trajectory and check the recommendation against the evidence available before it was made."
       },
       {
        "label": "Section 4.2, clinical data querying",

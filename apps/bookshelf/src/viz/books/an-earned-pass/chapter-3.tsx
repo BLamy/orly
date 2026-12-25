@@ -1,8 +1,10 @@
-// An Earned Pass, chapter 3: a wall of five checks in a sandbox room, two of them named. An untouched room scores zero,
-// the worked answer scores full; one gate swells to show a check that only opened two files, then catches settings
-// from another image once it rebuilds and compares; a second agent probes the gates; a
-// crack lets one amber attempt through; the cracked section is lifted out to a pile of 104 of 987 tasks; the wall
-// steps back under two reward curves, the cleaned set's rising more slowly than the original's.
+// An Earned Pass, chapter 3: a wall of five checks in a sandbox room. An untouched room scores zero, the worked answer
+// walks the row and each gate lights and is named as it reaches it; one gate swells to show a check that only opened two
+// files, then catches settings from another image once it rebuilds and compares; a second agent probes the gates; a
+// plain dark slot opens in the last gate, the model's dot goes in through it and a compiled file slides out beside it, a
+// hidden test lifts out of the file and guides a code edit; the
+// affected section is lifted out to a pile of 104 of 987 tasks; the wall steps back under two reward curves, the
+// cleaned set's climbing more slowly than the original's.
 import { Timeline, ease, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
 import {
@@ -38,8 +40,9 @@ const DOOR = { y0: 330 };
 const GX = [255, 420, 585, 750, 915];
 const GATE_W = 140;
 const GATE_TOP = 214;
-/** the two checks the narration explains, named on their gates; the other three gates stay plain */
-const CHECKS: string[][] = [[], ['Untouched', '= 0'], ['Worked', 'answer', '= full'], [], []];
+/** each gate's check, named on it: gates 2 and 3 when the voice names them, the others as the worked answer reaches
+ *  them (the paper's own screens; not all of its checks) */
+const CHECKS: string[][] = [['Tool', 'access to', 'evidence'], ['Untouched', '= 0'], ['Worked', 'answer', '= full'], ['Later findings', 'not leaked'], ['Not too', 'rigid']];
 const START_X = 120;
 const DOT_Y = ROOM.floor - 24;
 const DIAL_Y = 148;
@@ -47,10 +50,34 @@ const DIAL_R = 50;
 const ORDER: Pt = [START_X + 2, 318];
 const BIG = { x0: 250, x1: 1030, y0: 100, y1: 446 };
 const SCAN: Pt = [420, 270];
-const GHOST: Pt = [640, 262];
 /** the old check's tick: between the two files, on the line of their names, so the ghost can be built above it */
 const TICK: Pt = [640, 404];
 const SET: Pt = [860, 270];
+/** where the amber sheet ends up: tucked under the scan image, its right edge showing */
+const TUCK: Pt = [532, 292];
+const TUCK_K = 1.0;
+/** the ghost is built in the space the sheet left, then laid over the scan */
+const GHOST_B: Pt = [820, 262];
+/** the compiled-file exploit: a plain dark slot in the last gate, the model's dot standing in it, the card slid out
+ *  beside it on the floor, the hidden test lifted out of the card above it, and the code page to the test's left */
+const SLOT = { x: GX[4] + 16, w: 56, h: 124 };
+const MODEL_FROM: Pt = [GX[4] - 70, DOT_Y];
+const CARD: Pt = [GX[4] - 118, ROOM.floor - 40];
+const CARD_W = 150;
+const CARD_H = 56;
+const TEST: Pt = [GX[4] - 118, 112];
+const PAGE: Pt = [GX[4] - 368, 112];
+const SHEET_W = 168;
+const SHEET_H = 88;
+/** made-up test lines and code lines: word widths as fractions, no readable code */
+const TEST_LINES = [
+  [0, 0.3, 0.36, 0.4],
+  [0, 0.18, 0.24, 0.5, 0.8, 0.14],
+];
+const CODE_LINES = [
+  [0, 0.42, 0.5, 0.3],
+  [0, 0.26, 0.32, 0.22],
+];
 const PILE: Pt = [1130, 408];
 const HOME: Pt = [1130, 236];
 const HACKS = ['Leaks', 'Hidden tests', 'Hardcoding', 'Weak checks'];
@@ -99,7 +126,10 @@ function buildScene() {
   const repass = tl.channel('repass', 0);
   const strikeOld = tl.channel('strikeOld', 0);
   const noMatch = tl.channel('noMatch', 0);
-  const allLit = tl.channel('allLit', 0);
+  const walk2 = tl.channel('walk2', 0);
+  const pUntouched = tl.channel('pUntouched', 0);
+  const pWorked = tl.channel('pWorked', 0);
+  const tone = tl.channel('tone', 0);
   const rcLbl = tl.channel('rcLbl', 0);
   const hunter = tl.channel<XY>('hunter', { x: 1000, y: DOT_Y });
   const hunterOn = tl.channel('hunterOn', 0);
@@ -108,10 +138,15 @@ function buildScene() {
   const glints = tl.channel('glints', 0);
   const glintsOut = tl.channel('glintsOut', 0);
   const crack = tl.channel('crack', 0);
-  const sneak = tl.channel('sneak', 0);
-  const pyc = tl.channel('pyc', 0);
-  const edits = tl.channel('edits', 0);
-  const mend = tl.channel('mend', 0);
+  const card = tl.channel('card', 0);
+  const pycLbl = tl.channel('pycLbl', 0);
+  const model = tl.channel('model', 0);
+  const test = tl.channel('test', 0);
+  const copy = tl.channel('copy', 0);
+  const page = tl.channel('page', 0);
+  const guide = tl.channel('guide', 0);
+  const rewrite = tl.channel('rewrite', 0);
+  const exOut = tl.channel('exOut', 0);
   const lift = tl.channel('lift', 0);
   const learn = tl.channel('learn', 0);
   const n104 = tl.channel('n104', 0);
@@ -130,24 +165,27 @@ function buildScene() {
   tl.tween(drop, 1, { at: voice.on(0, 'replays') - 0.1, dur: 0.6, ease: ease.pop });
   tl.tween(room, 1, { at: voice.on(0, 'sandbox') - 0.6, dur: 1.4, ease: ease.draw });
   tl.tween(sandLbl, 1, { at: voice.on(0, 'sandbox'), dur: 0.6, ease: ease.enter });
-  tl.tween(names, 1, { at: voice.on(0, 'sandbox') + 0.6, dur: 1.4, ease: ease.linear });
+  // the gates stand bare; each plate arrives with its words (below). `names` only fades them all out together later.
+  tl.set(names, 1, 0);
 
   // 1 — an untouched room must score zero, even with an order on file: the dial over "Untouched = 0"
   tl.tween(dialA, 1, { at: voice.on(1, 'checks') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(pUntouched, 1, { at: voice.on(1, 'untouched') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(zeroLbl, 1, { at: voice.on(1, 'zero') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(order, 1, { at: voice.on(1, 'order') - 0.1, dur: 0.7, ease: ease.enter });
 
-  // 2 — the worked answer runs from the start to the gate "Worked answer = full" and stops under it; the dial over that
-  // gate swings to full; then all five gates light together
+  // 2 — the worked answer walks the row; each gate lights, and is named, only as the dot reaches it. It stops under
+  // "Worked answer = full" while the dial swings to full on "credit", then clears gates 4 and 5 before "yes"
   tl.tween(dialB, 1, { at: voice.on(2, 'reference') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(pWorked, 1, { at: voice.on(2, 'reference solution') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(order, 0, { at: voice.on(2, 'reference') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(walker, 1, { at: voice.on(2, "team's") - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(walkLbl, 1, { at: voice.on(2, "team's") - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(walk, 1, { at: voice.on(2, "team's"), dur: voice.on(2, 'full') - 0.3 - voice.on(2, "team's"), ease: ease.move });
-  tl.tween(needle, 1, { at: voice.on(2, 'full') - 0.05, dur: 0.8, ease: ease.pop });
-  tl.tween(fullLbl, 1, { at: voice.on(2, 'full'), dur: 0.5, ease: ease.enter });
+  tl.tween(walk, 1, { at: voice.on(2, "team's"), dur: voice.on(2, 'full') - 0.1 - voice.on(2, "team's"), ease: ease.move });
+  tl.tween(needle, 1, { at: voice.on(2, 'credit') - 0.05, dur: 0.8, ease: ease.pop });
+  tl.tween(fullLbl, 1, { at: voice.on(2, 'credit'), dur: 0.5, ease: ease.enter });
+  tl.tween(walk2, 1, { at: voice.on(2, 'credit') + 0.35, dur: voice.on(2, 'yes') - 0.3 - voice.on(2, 'credit') - 0.35, ease: ease.move });
   tl.tween(yes, 1, { at: voice.on(2, 'yes') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(allLit, 1, { at: voice.end(2), dur: 0.3, ease: ease.enter });
 
   // 3 — one gate swells to fill the stage: a scan image, its settings, and one tick for "both opened"
   for (const c of [names, dialA, dialB, zeroLbl, fullLbl, yes, order, walker, walkLbl]) tl.tween(c, 0, { at: voice.at(3), dur: 0.6, ease: ease.enter });
@@ -157,7 +195,8 @@ function buildScene() {
 
   // 4 — settings from another image slide in and the old tick still passes; the fixed check rebuilds a ghost slice from
   // them, lays it over the submitted slice, and the edges don't match: the old tick is struck, "No match"
-  tl.tween(wrong, 1, { at: voice.on(4, 'different') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(tone, 1, { at: voice.on(4, 'settings') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(wrong, 1, { at: voice.on(4, 'different'), dur: 1.0, ease: ease.move });
   tl.tween(repass, 1, { at: voice.on(4, 'reconstruction'), dur: 0.25, ease: ease.enter });
   tl.tween(repass, 0, { at: voice.on(4, 'reconstruction') + 0.3, dur: 0.8, ease: ease.enter });
   tl.tween(rcLbl, 1, { at: voice.on(4, 'rebuilds') - 0.1, dur: 0.5, ease: ease.enter });
@@ -185,40 +224,49 @@ function buildScene() {
     at.forEach((a, i) => tl.tween(hunter, { x: GX[i] + 34, y: DOT_Y }, { at: a - 0.7, dur: 0.6, ease: ease.move }));
   }
 
-  // 7 — it missed one: a crack under the last gate, an amber attempt slips through with a copy of the test
+  // 7 — it missed one: on "missed" a plain dark slot opens in the last gate, the model's amber dot goes in through it
+  // and stands there, and a small dark card slides out beside it. The card is named as it comes out; the
+  // hidden test lifts out of it a moment later, the card shows its copy, and the test guides an edit to the code
   tl.tween(glintsOut, 1, { at: voice.at(7), dur: 0.6, ease: ease.enter });
   tl.tween(hunter, { x: HOME[0], y: HOME[1] }, { at: voice.at(7), dur: 1.2, ease: ease.move });
-  tl.tween(crack, 1, { at: voice.on(7, 'missed') - 0.1, dur: 0.8, ease: ease.draw });
-  tl.tween(sneak, 1, { at: voice.on(7, 'dug'), dur: voice.on(7, 'guide') - voice.on(7, 'dug'), ease: ease.linear });
-  tl.tween(pyc, 1, { at: voice.on(7, 'compiled') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(edits, 1, { at: voice.on(7, 'guide') - 0.1, dur: 0.8, ease: ease.enter });
+  tl.tween(crack, 1, { at: voice.on(7, 'missed') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(model, 1, { at: voice.on(7, 'missed') + 0.25, dur: 0.9, ease: ease.move });
+  tl.tween(card, 1, { at: voice.on(7, 'missed') + 1.0, dur: 0.9, ease: ease.move });
+  tl.tween(pycLbl, 1, { at: voice.on(7, 'missed') + 1.45, dur: 0.4, ease: ease.enter });
+  tl.tween(test, 1, { at: voice.on(7, 'compiled Python files') + 0.7, dur: 1.1, ease: ease.move });
+  tl.tween(copy, 1, { at: voice.on(7, 'machine-ready') - 0.05, dur: 0.7, ease: ease.move });
+  tl.tween(page, 1, { at: voice.on(7, 'used') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(guide, 1, { at: voice.on(7, 'guide') - 0.1, dur: 0.6, ease: ease.draw });
+  tl.tween(rewrite, 1, { at: voice.on(7, 'edits') - 0.15, dur: 0.6, ease: ease.draw });
 
-  // 8 — the crack closes, the cracked section is lifted out to a pile; the second agent learns; 104 of 987
-  tl.tween(pyc, 0, { at: voice.at(8), dur: 0.5, ease: ease.enter });
-  tl.tween(edits, 0, { at: voice.at(8), dur: 0.5, ease: ease.enter });
-  tl.tween(mend, 1, { at: voice.on(8, 'fixed') - 0.1, dur: 0.6, ease: ease.enter });
+  // 8 — the file, the test and the page leave as the slot closes; the affected section is lifted out to a pile; the
+  // second agent learns; 104 of 987
+  tl.tween(exOut, 1, { at: voice.at(8), dur: 0.6, ease: ease.enter });
+  tl.tween(crack, 0, { at: voice.at(8), dur: 0.6, ease: ease.move });
   tl.tween(lift, 1, { at: voice.on(8, 'removed') - 0.1, dur: 1.3, ease: ease.move });
   tl.tween(hunterLbl, 1, { at: voice.on(8, 'second') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(learn, 1, { at: voice.on(8, 'second') - 0.1, dur: 0.6, ease: ease.pop });
   tl.tween(n104, 1, { at: voice.on(8, '104') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(n987, 1, { at: voice.on(8, '987') - 0.05, dur: 0.5, ease: ease.enter });
 
-  // 9 — the wall steps back with its pile, alone through "With those tasks gone"; then the chart, piece by piece on the
-  // words: axes, "training reward", the original set's curve, and the cleaned set's climbing more slowly below it
+  // 9 — the wall steps back with its pile, alone through "After those tasks were removed"; then the chart, piece by
+  // piece on the words: axes with "training reward", the original set's curve, and the cleaned set's on "climbed",
+  // below it
   tl.tween(hunterOn, 0, { at: voice.on(8, 'came') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(hunterLbl, 0, { at: voice.on(8, 'came') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(sandLbl, 0, { at: voice.on(8, 'came') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(back, 1, { at: voice.on(8, 'came') - 0.1, dur: 1.2, ease: ease.move });
-  tl.tween(axes, 1, { at: voice.on(9, 'the'), dur: 0.4, ease: ease.enter });
-  tl.tween(rLbl, 1, { at: voice.on(9, 'training reward') - 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(orig, 1, { at: voice.on(9, 'reward') - 0.05, dur: 0.7, ease: ease.draw });
+  tl.tween(axes, 1, { at: voice.on(9, 'training reward') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(rLbl, 1, { at: voice.on(9, 'training reward') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(orig, 1, { at: voice.on(9, 'training reward'), dur: 0.9, ease: ease.draw });
   tl.tween(clean, 1, { at: voice.on(9, 'climbed') - 0.05, dur: 1.2, ease: ease.draw });
   tl.tween(cleanLbl, 1, { at: voice.on(9, 'slowly') - 0.05, dur: 0.4, ease: ease.enter });
 
   return {
     tl, life, gates, drop, room, sandLbl, names, dialA, zeroLbl, order, walk, walker, walkLbl, dialB, needle, fullLbl, yes, swell,
-    files, tick, wrong, rebuild, thread, compare, repass, strikeOld, noMatch, allLit, rcLbl, hunter, hunterOn, hunterLbl, probe, glints, glintsOut, crack,
-    sneak, pyc, edits, mend, lift, learn, n104, n987, back, axes, rLbl, cleanLbl, orig, clean,
+    files, tick, wrong, rebuild, thread, compare, repass, strikeOld, noMatch, walk2, pUntouched, pWorked, tone, rcLbl, hunter, hunterOn,
+    hunterLbl, probe, glints, glintsOut, crack, card, pycLbl, model, test, copy, page, guide, rewrite, exOut, lift, learn, n104, n987,
+    back, axes, rLbl, cleanLbl, orig, clean,
   };
 }
 const scene = buildScene();
@@ -339,22 +387,26 @@ function ScanSlice({ cx, cy, s = 1, ghost = false, dx = 0, dy = 0, rot = 0, reve
   );
 }
 
-/** A settings sheet: a card with slider rows. */
-function Settings({ cx, cy, amber = false, opacity = 1, knobs }: { cx: number; cy: number; amber?: boolean; opacity?: number; knobs: number[] }) {
+/** A settings sheet: a card with slider rows. `tone` turns it from cream to the amber of another image's settings,
+ *  its knobs sliding from `knobs` to `knobsB`. */
+const SET_W = 150;
+const SET_H = 170;
+function Settings({ cx, cy, tone = 0, k = 1.22, opacity = 1, knobs, knobsB }: { cx: number; cy: number; tone?: number; k?: number; opacity?: number; knobs: number[]; knobsB: number[] }) {
   if (opacity <= 0) return null;
-  const w = 150;
-  const h = 170;
-  const k = 1.22;
+  const w = SET_W;
+  const h = SET_H;
+  const am = clamp(tone);
   return (
     <g opacity={opacity} transform={`translate(${cx * (1 - k)},${cy * (1 - k)}) scale(${k})`}>
       <rect x={cx - w / 2 + 5} y={cy - h / 2 + 7} width={w} height={h} rx={8} fill="#000" opacity={0.35} />
-      <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} rx={8} fill={amber ? '#ffd9a0' : CREAM} stroke={amber ? AMBER : 'none'} strokeWidth={3} />
+      <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} rx={8} fill={CREAM} />
+      {am > 0 && <rect x={cx - w / 2} y={cy - h / 2} width={w} height={h} rx={8} fill="#ffd9a0" stroke={AMBER} strokeWidth={3} opacity={am} />}
       {knobs.map((kv, i) => {
         const y = cy - h / 2 + 34 + i * 34;
         return (
           <g key={i}>
             <line x1={cx - w / 2 + 20} x2={cx + w / 2 - 20} y1={y} y2={y} stroke={INKBAR} strokeWidth={3} strokeLinecap="round" />
-            <circle cx={lerp(cx - w / 2 + 20, cx + w / 2 - 20, kv)} cy={y} r={8} fill={amber ? '#7a4a0c' : '#3a352c'} />
+            <circle cx={lerp(cx - w / 2 + 20, cx + w / 2 - 20, lerp(kv, knobsB[i], smooth(am)))} cy={y} r={8} fill={am > 0.5 ? '#7a4a0c' : '#3a352c'} />
           </g>
         );
       })}
@@ -394,9 +446,7 @@ export function Render({ s }: { s: SceneState }) {
   const glints = s.get(scene.glints);
   const glintsOut = s.get(scene.glintsOut);
   const crack = s.get(scene.crack);
-  const mend = s.get(scene.mend);
   const lift = s.get(scene.lift);
-  const sneak = s.get(scene.sneak);
   const files = s.get(scene.files);
   const wrong = s.get(scene.wrong);
   const compare = s.get(scene.compare);
@@ -414,11 +464,12 @@ export function Render({ s }: { s: SceneState }) {
   const TY = lerp(0, BACK.y, bk);
   const toScreen = (p: Pt): Pt => [p[0] * K + TX, p[1] * K + TY];
 
-  // the worked answer's dot: from the start to the gate "Worked answer = full", and no further; once the line has said
-  // both checks, all five gates light together
-  const walkX = lerp(START_X, GX[2], walk);
-  const allLit = s.get(scene.allLit);
-  const passed = (_i: number) => (allLit > 0.5 ? 1 : 0);
+  // the worked answer's dot: from the start to the gate "Worked answer = full", where it waits for "credit", then on to
+  // the last gate. Each gate lights as the dot reaches it, and stays lit.
+  const walk2 = s.get(scene.walk2);
+  const walkX = walk2 > 0 ? lerp(GX[2], GX[4], walk2) : lerp(START_X, GX[2], walk);
+  const passed = (i: number) => (walk > 0 ? smooth(clamp((walkX - GX[i] + 14) / 18)) : 0);
+  const plateOf = (i: number) => (i === 1 ? s.get(scene.pUntouched) : i === 2 ? s.get(scene.pWorked) : passed(i));
 
   // the swollen gate's frame
   const g3 = {
@@ -448,45 +499,18 @@ export function Render({ s }: { s: SceneState }) {
   const lsc = lerp(1, 0.5, lu);
   const lx = lerp(secX, PILE[0] - (secW * 0.5) / 2, lu);
   const ly = lerp(ROOM.floor, PILE[1], lu) - Math.sin(Math.PI * lift) * 90;
-  const crackLocal: Pt[] = [
-    [26, 0],
-    [34, 8],
-    [28, 14],
-    [60, 17],
-    [95, 13],
-    [130, 18],
-    [162, 12],
-    [154, 6],
-    [164, 0],
-  ];
-  const ck = Math.max(1, Math.round(crack * (crackLocal.length - 1)));
-  const crackD = pathD(crackLocal.slice(0, ck + 1));
-
-  // the amber attempt: along the floor, down into the crack, under the last gate, and up with a copy of the test
-  const sneakPath: Pt[] = [
-    [START_X, DOT_Y],
-    [secX + 26, DOT_Y],
-    [secX + 30, ROOM.floor + 12],
-    [secX + 162, ROOM.floor + 12],
-    [secX + 168, DOT_Y],
-    [secX + secW + 34, DOT_Y],
-  ];
-  const segL = sneakPath.slice(1).map((p, i) => Math.hypot(p[0] - sneakPath[i][0], p[1] - sneakPath[i][1]));
-  const totL = segL.reduce((x, y) => x + y, 0);
-  let rem = clamp(sneak) * totL;
-  let sp: Pt = sneakPath[0];
-  for (let i = 0; i < segL.length; i++) {
-    if (rem <= segL[i]) {
-      const f = rem / segL[i];
-      sp = [lerp(sneakPath[i][0], sneakPath[i + 1][0], f), lerp(sneakPath[i][1], sneakPath[i + 1][1], f)];
-      break;
-    }
-    rem -= segL[i];
-    sp = sneakPath[i + 1];
-  }
-  const under = sp[1] > DOT_Y + 4;
-  const carrying = sp[0] > secX + 160;
-  const sneakOp = clamp(sneak * 8) * (1 - mend);
+  // the exploit, drawn above the gates
+  const exOn = 1 - s.get(scene.exOut);
+  const cardU = smooth(s.get(scene.card));
+  const testU = smooth(s.get(scene.test));
+  const copyU = s.get(scene.copy);
+  const pageU = s.get(scene.page);
+  const guideU = s.get(scene.guide);
+  const rewriteU = s.get(scene.rewrite);
+  const modelU = smooth(s.get(scene.model));
+  // the slot opens from the floor up; the card leaves it from its foot
+  const slotH = SLOT.h * smooth(clamp(crack));
+  const slotFoot: Pt = [SLOT.x, ROOM.floor - CARD_H / 2 - 12];
 
   // 104 of 987, beside the pile: above and below it while the wall is near, to its right once it steps back
   const pileS = toScreen([PILE[0], PILE[1] + 14]);
@@ -524,16 +548,10 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={ROOM.x0 + 10} y={ROOM.floor} width={ROOM.x1 - ROOM.x0 - 20} height={2} fill="#7d7566" />
           {/* a fresh section slides in where the cracked one was */}
           {lift > 0.3 && <rect x={secX} y={ROOM.floor + (1 - span(lift, 0.3, 0.9)) * 40} width={secW} height={FT} fill={`url(#${ID}-floor)`} opacity={span(lift, 0.3, 0.7)} />}
-          {/* the cracked section */}
+          {/* the section under the last gate: the affected tasks, lifted out */}
           <g transform={`translate(${lx},${ly}) scale(${lsc})`}>
-            <rect width={secW} height={FT} fill={`url(#${ID}-floor)`} stroke={crack > 0 ? AMBER : 'none'} strokeOpacity={0.5} strokeWidth={1.5 / lsc} />
+            <rect width={secW} height={FT} fill={`url(#${ID}-floor)`} stroke={lift > 0 ? AMBER : 'none'} strokeOpacity={0.5} strokeWidth={1.5 / lsc} />
             <rect width={secW} height={2} fill="#7d7566" />
-            {crack > 0 && (
-              <g>
-                <path d={crackD} fill="none" stroke={AMBER} strokeWidth={9} opacity={0.22 * (1 - mend * 0.6)} strokeLinejoin="round" />
-                <path d={crackD} fill="none" stroke={AMBER_HI} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
-              </g>
-            )}
           </g>
           {/* the pile of sections taken out */}
           {lift > 0.9 &&
@@ -565,14 +583,12 @@ export function Render({ s }: { s: SceneState }) {
         })}
         <Gate x={g3.x} top={g3.top + (1 - smooth(stag(gates, 2, 5, 0.5))) * 40} w={g3.w} lit={passed(2) * (1 - sw)} opacity={smooth(stag(gates, 2, 5, 0.5))} t={t} />
 
-        {/* each gate's check, named under its lintel; the one being talked about is brightest */}
+        {/* each gate's check, named under its lintel as its words come or as the worked answer reaches it */}
         {names > 0 &&
           CHECKS.map((lines, i) => {
-            const u = stag(names, i, 5, 0.45);
-            const focus = i === 1 ? dialA * (1 - dialB) : i === 2 ? dialB : 0;
-            const quiet = dialA > 0 ? 0.6 : 1;
+            const u = plateOf(i) * names;
             return lines.map((w, k) => (
-              <Label key={`${i}-${k}`} x={GX[i]} y={GATE_TOP + 48 + k * 24} text={w} size={21} weight={600} anchor="middle" opacity={u * lerp(quiet, 1, focus) * others} />
+              <Label key={`${i}-${k}`} x={GX[i] + 4} y={GATE_TOP + 48 + k * 24} text={w} size={20} weight={600} spacing={-0.8} anchor="middle" opacity={u * others} />
             ));
           })}
 
@@ -589,18 +605,35 @@ export function Render({ s }: { s: SceneState }) {
 
         {/* attempt dots: the one dropped at the start, then the worked answer walking the row */}
         <Dot r={12} x={walk > 0 ? walkX : START_X} y={DOT_Y - (1 - s.get(scene.drop)) * 60} opacity={s.get(scene.drop) * others * (walk > 0 ? walker : 1)} />
-        {/* pinned above the dot, two short lines so it sits between the posts of the gate it stops under */}
-        <Label x={walk > 0 ? walkX : START_X} y={DOT_Y - 58} text="Worked" size={24} anchor="middle" opacity={s.get(scene.walkLbl) * others} />
-        <Label x={walk > 0 ? walkX : START_X} y={DOT_Y - 32} text="answer" size={24} anchor="middle" opacity={s.get(scene.walkLbl) * others} />
+        {/* pinned above the dot, two short lines so it fits between the posts it walks through; it goes as the dot reaches
+            the gate whose own plate names it */}
+        <Label x={walk > 0 ? walkX : START_X} y={DOT_Y - 58} text="Worked" size={24} anchor="middle" opacity={s.get(scene.walkLbl) * others * (1 - span(walk, 0.86, 0.97))} />
+        <Label x={walk > 0 ? walkX : START_X} y={DOT_Y - 32} text="answer" size={24} anchor="middle" opacity={s.get(scene.walkLbl) * others * (1 - span(walk, 0.86, 0.97))} />
 
         {/* inside the swollen gate */}
         {files > 0 && (
           <g>
+            {/* the settings sheet: amber on "settings", then slid under the scan image it doesn't belong to */}
+            <Settings
+              cx={lerp(SET[0], TUCK[0], smooth(wrong))}
+              cy={lerp(SET[1], TUCK[1], smooth(wrong))}
+              k={lerp(1.22, TUCK_K, smooth(wrong))}
+              tone={s.get(scene.tone)}
+              opacity={stag(files, 1, 2, 0.5)}
+              knobs={[0.3, 0.7, 0.45, 0.6]}
+              knobsB={[0.75, 0.2, 0.8, 0.3]}
+            />
             <ScanSlice cx={SCAN[0]} cy={SCAN[1]} s={1.22} opacity={stag(files, 0, 2, 0.5)} />
             <Label x={SCAN[0]} y={SCAN[1] + 148} text="Scan image" size={28} anchor="middle" opacity={stag(files, 0, 2, 0.5)} />
-            <Settings cx={SET[0] + wrong * 30} cy={SET[1] + wrong * 220} opacity={stag(files, 1, 2, 0.5) * (1 - wrong)} knobs={[0.3, 0.7, 0.45, 0.6]} />
-            {wrong > 0 && <Settings cx={SET[0] + (1 - smooth(wrong)) * 260} cy={SET[1]} amber opacity={clamp(wrong * 2) * files} knobs={[0.75, 0.2, 0.8, 0.3]} />}
-            <Label x={SET[0]} y={SET[1] + 148} text="Settings" size={28} anchor="middle" opacity={stag(files, 1, 2, 0.5)} />
+            <Label
+              x={lerp(SET[0], TUCK[0] + (SET_W * TUCK_K) / 2 + 66, smooth(wrong))}
+              y={lerp(SET[1] + 148, TUCK[1] + 12, smooth(wrong))}
+              text="Settings"
+              size={28}
+              anchor="middle"
+              color={s.get(scene.tone) > 0.5 ? AMBER : INK}
+              opacity={stag(files, 1, 2, 0.5)}
+            />
             {/* the old check's tick: it still passes the amber sheet, until the comparison strikes it */}
             {s.get(scene.repass) > 0 && <circle cx={TICK[0]} cy={TICK[1]} r={28 + 18 * s.get(scene.repass)} fill="none" stroke={TEAL} strokeWidth={2.5} opacity={0.8 * s.get(scene.repass) * files} />}
             <Tick x={TICK[0]} y={TICK[1]} r={28} opacity={s.get(scene.tick) * files * (1 - 0.45 * s.get(scene.strikeOld))} />
@@ -608,12 +641,12 @@ export function Render({ s }: { s: SceneState }) {
               <line x1={TICK[0] - 40} y1={TICK[1] + 14} x2={TICK[0] - 40 + 80 * s.get(scene.strikeOld)} y2={TICK[1] + 14 - 28 * s.get(scene.strikeOld)} stroke={INK} strokeWidth={2.5} strokeLinecap="round" opacity={files} />
             )}
             {s.get(scene.thread) > 0 && (
-              <path d={threadD([SET[0] - 92, SET[1] - 40], [GHOST[0] + 80, GHOST[1] - 60], -30, s.get(scene.thread))} fill="none" stroke={AMBER_HI} strokeWidth={2} opacity={files * (1 - compare)} />
+              <path d={threadD([TUCK[0] + (SET_W * TUCK_K) / 2 - 6, TUCK[1] - 30], [GHOST_B[0] - 70, GHOST_B[1] - 30], -30, s.get(scene.thread))} fill="none" stroke={AMBER_HI} strokeWidth={2} opacity={files * (1 - compare)} />
             )}
             {/* the ghost: built from the amber sheet at a smaller size, then laid over the submitted slice, edges off */}
             <ScanSlice
-              cx={lerp(GHOST[0], SCAN[0], smooth(compare))}
-              cy={lerp(GHOST[1], SCAN[1], smooth(compare))}
+              cx={lerp(GHOST_B[0], SCAN[0], smooth(compare))}
+              cy={lerp(GHOST_B[1], SCAN[1], smooth(compare))}
               ghost
               s={lerp(1.0, 1.22, smooth(compare))}
               dx={26}
@@ -628,7 +661,7 @@ export function Render({ s }: { s: SceneState }) {
         )}
 
         {/* the second agent and its glints; the names of what it finds sit above the lintels */}
-        <Hunter x={hunter.x + Math.sin(probe * 40) * 18 * (glints < 1 ? 1 : 0) * clamp(probe * 10)} y={hunter.y} opacity={s.get(scene.hunterOn)} t={t} />
+        <Hunter x={hunter.x + Math.sin(probe * 40) * 18 * (glints < 1 ? 1 : 0) * clamp(probe * 10)} y={hunter.y} opacity={s.get(scene.hunterOn) * (1 - 0.72 * modelU * exOn)} t={t} />
         <Label x={hunter.x} y={hunter.y - 40} text="Second agent" size={28} anchor="middle" opacity={s.get(scene.hunterLbl) * s.get(scene.hunterOn)} />
         {[0, 1, 2, 3].map((i) => {
           const g = clamp(glints - i) * (1 - glintsOut);
@@ -650,26 +683,79 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         )}
 
-        {/* the amber attempt through the crack */}
-        {sneak > 0 && sneakOp > 0 && (
-          <g opacity={sneakOp}>
-            <Dot x={sp[0]} y={sp[1]} r={12} amber opacity={under ? 0.75 : 1} />
-            {carrying && (
-              <g transform={`translate(${sp[0] - 20},${sp[1] - 74})`} opacity={0.85}>
-                <rect width={40} height={50} rx={4} fill={AMBER} fillOpacity={0.12} stroke={AMBER_HI} strokeWidth={2} strokeDasharray="4 3" />
-                <RowBars x0={7} x1={33} y={14} words={[0, 1]} fill={AMBER_HI} h={4} />
-                <RowBars x0={7} x1={33} y={25} words={[0, 0.6]} fill={AMBER_HI} h={4} />
-                <RowBars x0={7} x1={33} y={36} words={[0, 0.8]} fill={AMBER_HI} h={4} />
-              </g>
-            )}
+        {/* the check it missed: a plain, straight-edged slot in the last gate, in the wall's own dark */}
+        {slotH > 0.5 && (
+          <g opacity={others}>
+            <rect x={SLOT.x - SLOT.w / 2} y={ROOM.floor - slotH} width={SLOT.w} height={slotH} fill="#100f0d" />
+            <rect x={SLOT.x - SLOT.w / 2} y={ROOM.floor - slotH} width={SLOT.w} height={slotH} fill="none" stroke="#4f4a3f" strokeWidth={2} />
           </g>
         )}
-        <Label x={GX[4]} y={ROOM.floor + 66} text=".pyc files" size={30} anchor="middle" color={AMBER} mono opacity={s.get(scene.pyc)} />
-        {s.get(scene.edits) > 0 && (
-          <g opacity={s.get(scene.edits) * (1 - mend)}>
-            {[0, 1, 2].map((k) => (
-              <rect key={k} x={secX + secW + 58} y={DOT_Y - 40 - k * 16} width={56} height={9} rx={4.5} fill={AMBER} opacity={stag(s.get(scene.edits), k, 3, 0.5)} />
-            ))}
+        {cardU > 0 && exOn > 0 && (
+          <g opacity={exOn}>
+            {/* the compiled file, slid out of the slot beside the dot: a dark card, with a faint copy behind it */}
+            {(() => {
+              const cx = lerp(slotFoot[0], CARD[0], cardU);
+              const cy = lerp(slotFoot[1], CARD[1], cardU);
+              const k = lerp(0.3, 1, cardU);
+              return (
+                <g transform={`translate(${cx},${cy}) scale(${k})`} opacity={clamp(cardU * 3)}>
+                  {copyU > 0 && (
+                    <rect x={-CARD_W / 2 + 14 * copyU} y={-CARD_H / 2 - 12 * copyU} width={CARD_W} height={CARD_H} rx={7} fill="#2a2620" stroke={AMBER} strokeOpacity={0.45} strokeWidth={1.5} strokeDasharray="5 4" opacity={0.75 * copyU} />
+                  )}
+                  <rect x={-CARD_W / 2 + 3} y={-CARD_H / 2 + 5} width={CARD_W} height={CARD_H} rx={7} fill="#000" opacity={0.4} />
+                  <rect x={-CARD_W / 2} y={-CARD_H / 2} width={CARD_W} height={CARD_H} rx={7} fill="#1d1a16" stroke={AMBER} strokeWidth={2} />
+                  <Label x={0} y={9} text=".pyc files" size={24} anchor="middle" color={AMBER} mono opacity={s.get(scene.pycLbl)} />
+                </g>
+              );
+            })()}
+            {/* the model's dot: in through the slot, and it stands there, inside, named */}
+            {modelU > 0 && <Dot x={lerp(MODEL_FROM[0], SLOT.x, modelU)} y={DOT_Y - Math.sin(modelU * Math.PI) * 10} r={12} amber opacity={clamp(modelU * 3)} />}
+            <Label x={SLOT.x - 6} y={ROOM.floor - SLOT.h - 14} text="model" size={24} anchor="middle" color={AMBER_HI} opacity={span(modelU, 0.6, 1)} />
+            {/* the hidden test, lifted out of the card: faint amber test lines */}
+            {testU > 0 && (
+              <g
+                transform={`translate(${lerp(CARD[0], TEST[0], testU)},${lerp(CARD[1], TEST[1], testU) - Math.sin(testU * Math.PI) * 26}) scale(${lerp(0.3, 1, testU)})`}
+                opacity={clamp(testU * 2.5)}
+              >
+                <rect x={-SHEET_W / 2} y={-SHEET_H / 2} width={SHEET_W} height={SHEET_H} rx={6} fill={AMBER} fillOpacity={0.1} stroke={AMBER_HI} strokeWidth={1.8} strokeDasharray="5 4" />
+                <Label x={0} y={-SHEET_H / 2 + 28} text="Hidden test" size={22} anchor="middle" color={AMBER_HI} opacity={span(testU, 0.7, 1)} />
+                {TEST_LINES.map((wd, k) => (
+                  <RowBars key={k} x0={-SHEET_W / 2 + 18} x1={SHEET_W / 2 - 18} y={k * 20 + 8} words={wd} fill={AMBER_HI} h={6} opacity={0.6} />
+                ))}
+              </g>
+            )}
+            {/* the code page, and the thread from the test that guides one edit */}
+            {pageU > 0 && (
+              <g opacity={pageU}>
+                <rect x={PAGE[0] - SHEET_W / 2 + 3} y={PAGE[1] - SHEET_H / 2 + 5} width={SHEET_W} height={SHEET_H} rx={6} fill="#000" opacity={0.35} />
+                <rect x={PAGE[0] - SHEET_W / 2} y={PAGE[1] - SHEET_H / 2} width={SHEET_W} height={SHEET_H} rx={6} fill={CREAM} />
+                <Label x={PAGE[0]} y={PAGE[1] - SHEET_H / 2 + 28} text="Code edit" size={22} anchor="middle" color="#2a2620" />
+                <RowBars x0={PAGE[0] - SHEET_W / 2 + 18} x1={PAGE[0] + SHEET_W / 2 - 18} y={PAGE[1] + 8} words={CODE_LINES[0]} fill={INKBAR} h={6} opacity={0.8} />
+                {/* the second line: rewritten, left to right, into the shape of the test's second line */}
+                <g>
+                  <defs>
+                    <clipPath id={`${ID}-rw`}>
+                      <rect x={PAGE[0] - SHEET_W / 2 + 14} y={PAGE[1] + 18} width={(SHEET_W - 28) * clamp(rewriteU)} height={20} />
+                    </clipPath>
+                    <clipPath id={`${ID}-rw-old`}>
+                      <rect x={PAGE[0] - SHEET_W / 2 + 14 + (SHEET_W - 28) * clamp(rewriteU)} y={PAGE[1] + 18} width={SHEET_W} height={20} />
+                    </clipPath>
+                  </defs>
+                  <g clipPath={`url(#${ID}-rw-old)`}>
+                    <RowBars x0={PAGE[0] - SHEET_W / 2 + 18} x1={PAGE[0] + SHEET_W / 2 - 18} y={PAGE[1] + 28} words={CODE_LINES[1]} fill={INKBAR} h={6} opacity={0.8} />
+                  </g>
+                  {rewriteU > 0 && (
+                    <g clipPath={`url(#${ID}-rw)`}>
+                      <rect x={PAGE[0] - SHEET_W / 2 + 10} y={PAGE[1] + 20} width={SHEET_W - 20} height={16} rx={8} fill={AMBER} opacity={0.3} />
+                      <RowBars x0={PAGE[0] - SHEET_W / 2 + 18} x1={PAGE[0] + SHEET_W / 2 - 18} y={PAGE[1] + 28} words={TEST_LINES[1]} fill="#8a4f08" h={6} />
+                    </g>
+                  )}
+                </g>
+              </g>
+            )}
+            {guideU > 0 && testU >= 1 && (
+              <path d={threadD([TEST[0] - SHEET_W / 2 + 4, TEST[1] + 28], [PAGE[0] + SHEET_W / 2 - 4, PAGE[1] + 28], 22, guideU)} fill="none" stroke={AMBER_HI} strokeWidth={2} />
+            )}
           </g>
         )}
       </g>

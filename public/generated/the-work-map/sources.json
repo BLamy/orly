@@ -29,6 +29,11 @@
        "label": "Section 3.5, item 1",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "log analysis, failure reproduction, and code inspection can often proceed in parallel as relatively independent branches, whereas repair and testing depend on their results"
+      },
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "A single agent, however, tends to serialize these branches within a single execution loop, losing the efficiency of parallelism."
       }
      ]
     },
@@ -101,6 +106,11 @@
        "label": "Section 3.5, item 1",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "wrong intermediate results may be propagated to subsequent steps, making the faulty stage difficult to localize"
+      },
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "A single-agent loop, however, tends to compress them into a serial execution trace [ 128 , 95 ] ."
       }
      ]
     },
@@ -114,6 +124,11 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "constructing explicit, dynamic, and evolving graph structures that represent tasks, agents, and system states"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "We introduce Graph Engineering, an emerging paradigm for next-generation agent systems."
       }
      ]
     }
@@ -185,12 +200,17 @@
        "label": "Section 4.2.1, Goal Decomposition",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "so that ready nodes can be dispatched in parallel once their upstream dependencies are satisfied"
+      },
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "log analysis, failure reproduction, and code inspection can often proceed in parallel as relatively independent branches"
       }
      ]
     },
     {
      "id": "c2-6",
-     "claim": "LLMCompiler compiles function-calling plans into a dataflow DAG, so that ready nodes are dispatched in parallel once their upstream dependencies are satisfied.",
+     "claim": "LLMCompiler compiles function-calling plans into a dataflow DAG, so that ready nodes can be dispatched in parallel once their upstream dependencies are satisfied.",
      "caption": 6,
      "status": "verified",
      "sources": [
@@ -242,6 +262,11 @@
        "label": "Section 4.4.1, State Recording",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "they do not record what has actually happened"
+      },
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "Task Organization and Agent Coordination describe what should happen and who should act, but they do not record what has actually happened."
       }
      ]
     }
@@ -275,6 +300,11 @@
      "caption": 1,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 4.4.1, State Recording: the sentence that names PatchBoard (its reference 448 is Zhang, Shi and Wang, 2026, arXiv 2605.29313)",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "PatchBoard [ 448 ] validates agent-generated patches against schemas, role permissions, and runtime invariants before commitment"
+      },
       {
        "label": "Section 4.4.1, State Recording",
        "url": "https://arxiv.org/abs/2608.21156v2",
@@ -320,13 +350,44 @@
        "label": "Section 3.5, item 2",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "Many complex tasks require specialized expertise or independent verifiers."
+      },
+      {
+       "label": "Section 3.5, item 2",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "For example, when the same agent writes and evaluates code, it may mistake its own judgment that the code is correct for evidence that it is actually correct, even when prompts assign it different roles."
       }
      ]
     },
     {
      "id": "c3-4",
-     "claim": "In this example, the failing test's dependencies mark which earlier steps could hold the cause, and steps it never depended on can be left out of the search. This applies the survey's point that dependencies narrow the search for a cause.",
+     "claim": "Event-sourced designs keep committed transitions in append-only histories that support reconstruction, replay and branching.",
      "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "preserving committed transitions in append-only histories that support state reconstruction, replay, and branching"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Lost updates and causal-order violations under concurrent writers motivate isolation, causal ordering and conflict-resolution mechanisms.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "state generation, lost updates, and causal-order violations motivate isolation, causal ordering, and conflict-resolution mechanisms under concurrent writers"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In this example, the failing test's dependencies mark which earlier steps could hold the cause, and steps it never depended on can be left out of the search. This applies the survey's point that dependencies narrow the search for a cause.",
+     "caption": 6,
      "status": "inferred",
      "sources": [
       {
@@ -343,13 +404,18 @@
        "label": "Section 4.4.2, Fault Localization",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "Runtime state supports this process by preserving dependencies, provenance, and evidence."
+      },
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "whereas repair and testing depend on their results"
       }
      ]
     },
     {
-     "id": "c3-5",
+     "id": "c3-7",
      "claim": "Dependencies narrow the search for a cause but do not prove it. That a dependency nobody recorded would leave the real cause outside the search is our own reading of how the narrowing works.",
-     "caption": 5,
+     "caption": 7,
      "status": "inferred",
      "sources": [
       {
@@ -365,41 +431,20 @@
      ]
     },
     {
-     "id": "c3-6",
+     "id": "c3-8",
      "claim": "The system treats the cause of a fault as a hypothesis, and does not assume that temporal or structural links prove causality.",
-     "caption": 6,
+     "caption": 8,
      "status": "verified",
      "sources": [
       {
        "label": "Section 4.4.2, Fault Localization",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "The system treats the cause of a fault as a hypothesis and does not assume that temporal or structural links prove causality."
-      }
-     ]
-    },
-    {
-     "id": "c3-7",
-     "claim": "Event-sourced designs keep committed transitions in append-only histories that support reconstruction, replay and branching.",
-     "caption": 7,
-     "status": "paraphrase",
-     "sources": [
+      },
       {
-       "label": "Section 4.4.1, State Recording",
-       "url": "https://arxiv.org/abs/2608.21156v2",
-       "quote": "preserving committed transitions in append-only histories that support state reconstruction, replay, and branching"
-      }
-     ]
-    },
-    {
-     "id": "c3-8",
-     "claim": "Lost updates and causal-order violations under concurrent writers call for isolation, causal ordering and conflict-resolution mechanisms.",
-     "caption": 8,
-     "status": "paraphrase",
-     "sources": [
-      {
-       "label": "Section 4.4.1, State Recording",
-       "url": "https://arxiv.org/abs/2608.21156v2",
-       "quote": "state generation, lost updates, and causal-order violations motivate isolation, causal ordering, and conflict-resolution mechanisms under concurrent writers"
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "testing possible causes against available evidence"
       }
      ]
     }
@@ -468,12 +513,17 @@
        "label": "Section 4.4.3, Failure Recovery",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "combine checkpoints with compensation for effects that cannot be directly rolled back"
+      },
+      {
+       "label": "Section 4.4.3, Failure Recovery",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "SagaLLM [ 33 ] and RAC [ 275 ] combine checkpoints with compensation for effects that cannot be directly rolled back"
       }
      ]
     },
     {
      "id": "c4-5",
-     "claim": "The paper is a survey that reviews existing work, and it says future evaluation should distinguish component-level capability from the contribution of system organization.",
+     "claim": "The paper is a survey that reviews existing work, and it says future evaluation should distinguish component-level capability from the contribution of system organization, and should assess runtime overhead.",
      "caption": 5,
      "status": "verified",
      "sources": [
@@ -486,6 +536,11 @@
        "label": "Section 5.1, Limitation of Graph Engineering-based System Intelligence",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "Future evaluation should distinguish component-level capability from the contribution of system organization."
+      },
+      {
+       "label": "Section 5.1, Limitation of Graph Engineering-based System Intelligence",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "transfer across tasks, and runtime overhead"
       }
      ]
     },
@@ -499,6 +554,11 @@
        "label": "Section 5.1, Limitation of Graph Engineering-based System Intelligence",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "Performance gains may result from a stronger foundation model, longer context, additional reasoning samples, or greater computational cost rather than more effective task organization"
+      },
+      {
+       "label": "Section 5.1, Limitation of Graph Engineering-based System Intelligence",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "End-task success alone is insufficient to determine whether a system has developed System Intelligence."
       }
      ]
     },
@@ -522,6 +582,16 @@
        "label": "Section 4.4.2, Fault Localization",
        "url": "https://arxiv.org/abs/2608.21156v2",
        "quote": "detecting abnormal outcomes, locating the decisive error, tracing its effects through dependencies, and testing possible causes against available evidence"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "Graph Engineering focuses on constructing explicit, dynamic, and evolving graph structures that represent tasks, agents, and system states."
+      },
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156",
+       "quote": "State Recording preserves the evidence, provenance, and version of each state transition."
       }
      ]
     },

@@ -688,7 +688,7 @@ export function Render({ s }: { s: SceneState }) {
           )}
           {/* what a dot is */}
           <T x={lerp(600, 615, big)} y={GRID_Y + 172} size={22} weight={600} color={MUTED} o={key}>
-            1 dot = 1 of 100 questions · <tspan fill={GOOD}>green right</tspan> · <tspan fill={BAD}>red wrong</tspan> · a sketch
+            1 dot = 1 point of 100 · <tspan fill={GOOD}>green right</tspan> · <tspan fill={BAD}>red wrong</tspan> · a sketch
           </T>
         </g>
       )}

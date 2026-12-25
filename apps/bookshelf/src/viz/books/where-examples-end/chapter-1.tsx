@@ -37,6 +37,7 @@ import recording from './chapter-1.voice.json';
 const voice = voiceTrack(recording);
 const ID = 'where-examples-end-1';
 
+const SOFT = '#aab0ba'; // small tags
 const S = 72; // main board cell
 const BX0 = 388; // board alone, centered
 const BX = 290; // board with its answer beside it
@@ -155,7 +156,7 @@ function buildScene() {
 
   // 3 — ARC; the examples lean in
   tl.tween(arc, 1, { at: voice.on(3, 'ARC'), dur: 0.6, ease: ease.enter });
-  tl.tween(lean, 1, { at: voice.on(3, 'learn'), dur: 1.2, ease: ease.move });
+  tl.tween(lean, 1, { at: voice.on(3, 'its examples specify it'), dur: 1.2, ease: ease.move });
 
   // 4 — a chatbot writes, one word at a time, and reads it all back
   const L4 = voice.at(4);
@@ -394,6 +395,9 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={260} y={506} size={22} color={MEMORY}>
             what it carries
           </Label>
+          <Label x={260} y={532} size={20} color={SOFT}>
+            (our reading)
+          </Label>
         </g>
       )}
 
@@ -458,8 +462,11 @@ export function Render({ s }: { s: SceneState }) {
       </Label>
 
       {/* ARC */}
-      <Label x={bx + (7 * S + GAP + 3 * S) / 2} y={by + 3 * S + 112} size={104} weight={700} spacing={10} opacity={v(scene.arc)}>
+      <Label x={bx + (7 * S + GAP + 3 * S) / 2} y={by + 3 * S + 108} size={104} weight={700} spacing={10} opacity={v(scene.arc)}>
         ARC
+      </Label>
+      <Label x={bx + (7 * S + GAP + 3 * S) / 2} y={by + 3 * S + 152} size={30} weight={500} color="#c3c9d3" opacity={v(scene.arc)}>
+        Abstraction and Reasoning Corpus
       </Label>
 
       {/* the silent bars */}

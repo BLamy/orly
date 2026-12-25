@@ -44,7 +44,7 @@ import {
   tagAt,
   webLabel,
 } from './cast';
-import type { Job, P } from './cast';
+import type { Curve, Job, P } from './cast';
 import recording from './chapter-2.voice.json';
 
 const voice = voiceTrack(recording);
@@ -56,10 +56,10 @@ const EX_CAM: CameraState = { x: 1880, y: 330, k: 1 };
 const EX_CALLS = ['a()', 'b()', 'c()', 'd(a, b, c)'];
 const EX_LIST: P[] = EX_CALLS.map((_, i) => [1370, 222 + i * 70]);
 const EX_NODE: P[] = [
-  [1730, 196],
-  [1730, 326],
-  [1730, 456],
-  [2070, 326],
+  [1680, 196],
+  [1680, 326],
+  [1680, 456],
+  [1990, 326],
 ];
 const EX_R = 34;
 /** a step of the example graph that hasn't run yet */
@@ -120,6 +120,12 @@ function buildScene() {
   const should = c('should', 0);
   const tags = c('tags', 0);
   const did = c('did', 0);
+  const lean = c('lean', 0); // line 3: test leans on the three results too
+  const leanOut = c('leanOut', 0);
+  const webOut = c('webOut', 0); // line 6: the crash web leaves the stage while LLMCompiler is shown
+  const exGloss = c('exGloss', 0);
+  const whoLbl = c('whoLbl', 0);
+  const trace = c('trace', 0); // line 7: the "needs" arrows sink to a faint trace while the team arrows are drawn
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
@@ -128,7 +134,8 @@ function buildScene() {
   tl.tween(testCalm, 1, { at: voice.on(0, 'draw'), dur: 1.2, ease: ease.move });
   tl.tween(fall, 1, { at: voice.on(0, 'dot') - 0.1, dur: 1.4, ease: ease.move });
   tl.tween(others, 1, { at: voice.on(0, 'dot'), dur: 1.8, ease: ease.move });
-  tl.tween(arrows, 1, { at: voice.on(0, 'arrow') - 0.1, dur: 1.4, ease: ease.draw });
+  // only the one arrow between the two knots on the right; the three threads into repair wait for line 3
+  tl.tween(arrows, 1, { at: voice.on(0, 'arrow') - 0.1, dur: 1.0, ease: ease.draw });
 
   // 1 — that's called a graph (not a bar chart)
   tl.tween(graphW, 1, { at: voice.on(1, 'graph'), dur: 0.5, ease: ease.enter });
@@ -146,9 +153,12 @@ function buildScene() {
   // 3 — repair needs all three; testing needs repair
   tl.tween(lbl, 4, { at: voice.on(3, 'Repair'), dur: 0.5, ease: ease.enter });
   tl.tween(edgeDim, 1, { at: voice.on(3, 'arrow'), dur: 0.6, ease: ease.move });
-  tl.tween(trace3, 1, { at: voice.on(3, 'arrow'), dur: 1.3, ease: ease.linear });
+  // the three threads into repair draw now, a spark riding each one's tip
+  tl.tween(trace3, 1, { at: voice.on(3, 'an arrow') - 0.05, dur: 1.3, ease: ease.linear });
   tl.tween(lbl, 5, { at: voice.on(3, 'testing'), dur: 0.5, ease: ease.enter });
   tl.tween(trace4, 1, { at: voice.on(3, 'testing'), dur: 0.9, ease: ease.linear });
+  // three fainter arcs over the top of repair, from the three results straight into test
+  tl.tween(lean, 1, { at: voice.on(3, 'those results') - 0.05, dur: 1.0, ease: ease.linear });
 
   // 4 — the order is on the page; a program can read it
   tl.tween(page, 1, { at: voice.on(4, 'on the page'), dur: 0.9, ease: ease.enter });
@@ -180,11 +190,14 @@ function buildScene() {
   // 6 — LLMCompiler, apart from the crash web: a plan of function calls becomes a small example graph; its three
   //     ready steps fire in parallel, and the step that needs them waits until they are done
   tl.tween(ready, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
+  // the crash web is gone completely before the name comes up, so no clipped piece of it sits at the edge
+  tl.tween(webOut, 1, { at: voice.at(6), dur: 0.8, ease: ease.enter });
   tl.tween(cam, EX_CAM, { at: voice.at(6) + 0.3, dur: 3.6, ease: ease.move });
   tl.tween(compiler, 1, { at: voice.on(6, 'LLMCompiler'), dur: 0.5, ease: ease.enter });
   // the plan's heading comes in on "does this" and its calls type out, complete by "turns"
   tl.tween(exList, 1, { at: voice.on(6, 'does this'), dur: voice.on(6, 'turns') - voice.on(6, 'does this'), ease: ease.linear });
   tl.tween(exMorph, 1, { at: voice.on(6, 'into such a graph'), dur: 1.3, ease: ease.move });
+  tl.tween(exGloss, 1, { at: voice.on(6, 'into such a graph') + 1.0, dur: 0.5, ease: ease.enter });
   // a, b and c light at once on "in parallel"; their pulses run to d, and the last one lands on "are done"
   tl.tween(exFire, 1, { at: voice.on(6, 'in parallel'), dur: voice.on(6, 'are done') - voice.on(6, 'in parallel'), ease: ease.linear });
   tl.tween(exDone, 1, { at: voice.on(6, 'are done'), dur: 0.5, ease: ease.pop });
@@ -192,18 +205,27 @@ function buildScene() {
   // 7 — who does each job, and who checks it; what an arrow can mean
   tl.tween(compiler, 0, { at: voice.at(7), dur: 0.5, ease: ease.enter });
   tl.tween(exOut, 1, { at: voice.at(7), dur: 0.6, ease: ease.enter });
-  tl.tween(cam, { x: 640, y: 360, k: 1 }, { at: voice.at(7), dur: 1.4, ease: ease.move });
+  // the camera comes home while the web is still hidden, and the web returns once it is in place
+  tl.tween(cam, { x: 640, y: 360, k: 1 }, { at: voice.at(7), dur: 1.0, ease: ease.move });
+  tl.tween(webOut, 0, { at: voice.at(7) + 0.9, dur: 0.5, ease: ease.enter });
   tl.tween(wait, 0, { at: voice.at(7), dur: 0.8, ease: ease.move });
   tl.tween(who, 1, { at: voice.on(7, 'who'), dur: 0.6, ease: ease.pop });
+  tl.tween(whoLbl, 1, { at: voice.on(7, 'who'), dur: 0.6, ease: ease.enter });
   tl.tween(checkOn, 1, { at: voice.on(7, 'who checks'), dur: 0.6, ease: ease.pop });
   tl.tween(checkEdge, 1, { at: voice.on(7, 'who checks') + 0.2, dur: 0.9, ease: ease.draw });
-  tl.tween(types, 1, { at: voice.on(7, 'assign'), dur: 0.4, ease: ease.enter });
-  tl.tween(types, 2, { at: voice.on(7, 'hand off'), dur: 0.4, ease: ease.enter });
-  tl.tween(types, 3, { at: voice.on(7, 'review'), dur: 0.4, ease: ease.enter });
-  tl.tween(types, 4, { at: voice.on(7, 'report'), dur: 0.4, ease: ease.enter });
+  // the "needs" arrows sink to a faint trace, "who" goes, and the key comes up; then one violet arc per verb
+  tl.tween(trace, 1, { at: voice.on(7, 'Each arrow'), dur: 0.6, ease: ease.move });
+  tl.tween(whoLbl, 0, { at: voice.on(7, 'Each arrow'), dur: 0.4, ease: ease.enter });
+  tl.tween(types, 1, { at: voice.on(7, 'assign') - 0.05, dur: 0.55, ease: ease.draw });
+  tl.tween(types, 2, { at: voice.on(7, 'hand off') - 0.05, dur: 0.55, ease: ease.draw });
+  tl.tween(types, 3, { at: voice.on(7, 'review') - 0.05, dur: 0.55, ease: ease.draw });
+  tl.tween(types, 4, { at: voice.on(7, 'report') - 0.05, dur: 0.45, ease: ease.draw });
 
   // 8 — the map changes while the work runs: a dot is added
   tl.tween(typesOut, 1, { at: voice.at(8), dur: 0.6, ease: ease.enter });
+  tl.tween(trace, 0, { at: voice.at(8), dur: 0.6, ease: ease.move });
+  // the three arcs into test have made their point; they leave so the new dot can bud where the logs arc ran
+  tl.tween(leanOut, 1, { at: voice.at(8), dur: 0.6, ease: ease.enter });
   tl.tween(who, 0, { at: voice.at(8), dur: 0.6, ease: ease.enter });
   tl.tween(checkName, 1, { at: voice.at(8), dur: 0.6, ease: ease.enter });
   tl.tween(secondLbl, 1, { at: voice.on(8, 'second'), dur: 0.5, ease: ease.enter });
@@ -225,17 +247,71 @@ function buildScene() {
     bright, wait, ringLeft, ringRepair, sparkL, sparkR, sparkC, litRepair, ready, compiler, exList, exMorph,
     exFire, exDone, exOut, others, otherLbl, flash3,
     who, checkOn, checkEdge, checkName, types, typesOut, secondLbl, second, secondEdge, secondOut, shift, hollow, should,
-    tags, did,
+    tags, did, lean, leanOut, webOut, exGloss, whoLbl, trace,
   };
 }
 const scene = buildScene();
 
-const EDGE_WORDS: { text: string; edge: [P, P]; t: number; dy: number; dx?: number }[] = [
-  { text: 'assign', edge: [ON_WEB.logs, ON_WEB.repair], t: 0.5, dy: -22 },
-  { text: 'hand off', edge: [ON_WEB.repair, ON_WEB.test], t: 0.5, dy: -24 },
-  { text: 'review', edge: [ON_WEB.repair, CHECK_AT], t: 0.5, dy: 12, dx: 62 },
-  { text: 'report', edge: [ON_WEB.code, ON_WEB.repair], t: 0.55, dy: 40 },
-];
+/** a violet relation arc drawn beside an existing link: it leaves and meets the two knots on their rims, bowed to one side */
+function besideArc(a: P, b: P, ra: number, rb: number, sag: number, lean: number): Curve {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  // the side curve() bows to for this sag
+  let nx = -uy;
+  let ny = ux;
+  if (ny < 0) {
+    nx = -nx;
+    ny = -ny;
+  }
+  const sg = Math.sign(sag);
+  const rim = (o: P, r: number, fx: number, fy: number): P => {
+    const vx = fx + lean * sg * nx;
+    const vy = fy + lean * sg * ny;
+    const l = Math.hypot(vx, vy) || 1;
+    return [o[0] + (vx / l) * (r + 6), o[1] + (vy / l) * (r + 6)];
+  };
+  return curve(rim(a, ra, ux, uy), rim(b, rb, -ux, -uy), sag);
+}
+/** the four team relations, each beside a faint link, each with its one verb */
+const CHECK_R = KNOT_R * 0.8;
+const REL: { text: string; cv: Curve; lbl: P; anchor: 'start' | 'middle' | 'end' }[] = (() => {
+  const assign = besideArc(ON_WEB.logs, ON_WEB.repair, KNOT_R, KNOT_R, -34, 0.55);
+  const hand = besideArc(ON_WEB.repair, ON_WEB.test, KNOT_R, KNOT_R, 30, 0.6);
+  const review = besideArc(ON_WEB.repair, CHECK_AT, KNOT_R, CHECK_R, 30, 0.6);
+  const report = besideArc(CHECK_AT, ON_WEB.code, CHECK_R, KNOT_R, 22, 0.6);
+  const m = (cv: Curve, dx: number, dy: number): P => {
+    const p = at(cv, 0.5);
+    return [p[0] + dx, p[1] + dy];
+  };
+  return [
+    { text: 'assign', cv: assign, lbl: m(assign, 8, -16), anchor: 'start' },
+    { text: 'hand off', cv: hand, lbl: m(hand, 0, 38), anchor: 'middle' },
+    { text: 'review', cv: review, lbl: m(review, 16, 8), anchor: 'start' },
+    { text: 'report', cv: report, lbl: m(report, 0, -26), anchor: 'middle' },
+  ];
+})();
+const REL_C = CHECKER;
+
+/** line 3: test leans on the three results too. Quadratics through a point over the top of repair. */
+const LEAN: Curve[] = (['logs', 'repro', 'code'] as Job[]).map((j, i) => {
+  const a = ON_WEB[j];
+  const b = ON_WEB.test;
+  // well clear of the "repair" name, and under the two "other jobs" knots
+  const m: P = [735, 118 + 18 * i];
+  const c: P = [2 * m[0] - (a[0] + b[0]) / 2, 2 * m[1] - (a[1] + b[1]) / 2];
+  let len = 0;
+  let prev = a;
+  const cv: Curve = { a, c, b, len: 1 };
+  for (let k = 1; k <= 24; k++) {
+    const p = at(cv, k / 24);
+    len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+    prev = p;
+  }
+  return { a, c, b, len };
+});
 
 /** the page behind the map */
 const GRID_X = Array.from({ length: 25 }, (_, i) => 160 + i * 40);
@@ -262,6 +338,8 @@ function ExampleGraph({ s, life }: { s: SceneState; life: number }) {
       <Label x={EX_CAM.x} y={84} text="LLMCompiler" size={44} weight={400} family={MONO} op={name} />
       <Label x={EX_LIST[0][0] + 80} y={160} text="a plan of function calls" size={28} color={MUTE} op={clamp(list * 3) * (1 - clamp(morph * 2))} />
       <Label x={(EX_NODE[0][0] + D[0]) / 2} y={134} text="an example graph" size={28} color={MUTE} op={clamp(morph * 2 - 1)} />
+      {/* the plan's last call, said once in words beside the step it names */}
+      <Label x={D[0] + EX_R + 26} y={D[1] + 10} text="d(a, b, c) needs a, b and c" size={28} anchor="start" op={s.get(scene.exGloss)} />
       {/* the threads: three ready steps feed the one that needs them */}
       {[0, 1, 2].map((i) => {
         const cv = curve(EX_NODE[i], D, 8);
@@ -319,6 +397,12 @@ export function Render({ s }: { s: SceneState }) {
   const hollow = s.get(scene.hollow);
   const embers = s.get(scene.embers);
   const edgeDim = s.get(scene.edgeDim);
+  const leanV = s.get(scene.lean);
+  const leanOut = s.get(scene.leanOut);
+  const trace = s.get(scene.trace);
+  /** line 7: the "needs" links sink to a faint trace */
+  const faintK = lerp(1, 0.22, trace);
+  const webOut = s.get(scene.webOut);
 
   // where each knot is
   const pos = {} as Record<Job, P>;
@@ -389,6 +473,9 @@ export function Render({ s }: { s: SceneState }) {
       <Defs id={ID} />
       <Room id={ID} y={290} />
 
+      {webOut < 0.997 && (
+      <g opacity={1 - webOut}>
+
       {/* the page */}
       {page > 0.003 && (
         <g opacity={page} stroke={SILK} strokeWidth={1}>
@@ -419,10 +506,23 @@ export function Render({ s }: { s: SceneState }) {
         <Silk
           key={`${a}-${b}`}
           cv={curve(pos[a], pos[b], 10)}
-          to={stag(arrows, i, 4, 0.5)}
-          op={edgeDim * (0.85 + 0.15 * bright + 0.3 * pulse) * (1 - 0.35 * wait)}
+          to={i < 3 ? stag(trace3, i, 3, 0.6) : arrows}
+          op={edgeDim * (0.85 + 0.15 * bright + 0.3 * pulse) * (1 - 0.35 * wait) * faintK}
           w={2.2}
           life={life}
+          arrow
+        />
+      ))}
+      {/* test leans on the three results too: thinner, fainter arcs over the top of repair */}
+      {LEAN.map((cv, i) => (
+        <Silk
+          key={`lean${i}`}
+          cv={cv}
+          to={stag(leanV, i, 3, 0.6)}
+          op={0.5 * edgeDim * (0.85 + 0.15 * bright + 0.3 * pulse) * (1 - 0.35 * wait) * faintK * (1 - leanOut)}
+          w={1.3}
+          life={life}
+          dew={false}
           arrow
         />
       ))}
@@ -444,7 +544,7 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the checker's thread */}
       {checkEdge > 0.003 && (
-        <Silk cv={curve(pos.repair, CHECK_AT, -8)} to={checkEdge} color={CHECKER} op={0.95} w={2} life={life} arrow endR={KNOT_R * 0.8} />
+        <Silk cv={curve(pos.repair, CHECK_AT, -8)} to={checkEdge} color={CHECKER} op={0.95 * faintK} w={2} life={life} arrow endR={KNOT_R * 0.8} />
       )}
       {/* the added step's threads */}
       {secondEdge > 0.003 && (
@@ -499,7 +599,7 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         );
       })}
-      <Label x={ON_WEB.logs[0] + 62} y={ON_WEB.logs[1] - 44} text="who" size={28} color={AGENT} anchor="start" op={who} />
+      <Label x={ON_WEB.logs[0] + 62} y={ON_WEB.logs[1] - 44} text="who" size={28} color={AGENT} anchor="start" op={s.get(scene.whoLbl)} />
 
       {/* the checker */}
       {checkOn > 0.003 && (
@@ -522,12 +622,18 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={SECOND[0]} y={SECOND[1] - 46} text="second problem" size={30} op={s.get(scene.secondLbl)} />
       <Example x={SECOND[0] + 142} y={SECOND[1] - 46} anchor="start" op={s.get(scene.secondLbl)} />
 
-      {/* what an arrow can mean */}
-      {EDGE_WORDS.map((w, i) => {
-        const op = clamp(types - i) * (1 - typesOut);
+      {/* what an arrow can mean in a team map: one violet arc per relation, beside the faint "needs" links */}
+      <Label x={640} y={78} text="in a team map, each arrow is a working relation" size={30} weight={400} color={REL_C} op={trace * (1 - typesOut)} />
+      {REL.map((r, i) => {
+        const draw = clamp(types - i);
+        const op = (1 - typesOut) * (draw > 0 ? 1 : 0);
         if (op <= 0.003) return null;
-        const p = at(curve(w.edge[0], w.edge[1], 10), w.t);
-        return <Label key={w.text} x={p[0] + (w.dx ?? 0)} y={p[1] + w.dy} text={w.text} size={26} italic color={SILK_HI} op={op} />;
+        return (
+          <g key={r.text}>
+            <Silk cv={r.cv} to={draw} color={REL_C} op={op} w={2.4} life={life} dew={false} arrow endR={-8} />
+            <Label x={r.lbl[0]} y={r.lbl[1]} text={r.text} size={26} italic color={REL_C} anchor={r.anchor} op={op * clamp(draw * 2.5)} />
+          </g>
+        );
       })}
 
       {/* words for the whole map */}
@@ -549,13 +655,16 @@ export function Render({ s }: { s: SceneState }) {
         const drift: P[] = OTHER.map((p, i) => [p[0] + (90 + 30 * i) * (1 - u), p[1] - 50 * (1 - u)]);
         return <OtherJobs id={ID} pos={drift} op={clamp(o * 1.5)} faint={0.6 * clamp(o - 1) * (1 - 0.6 * hollow)} life={life} />;
       })()}
-      <Label x={OTHER_LBL[0]} y={OTHER_LBL[1]} text="other jobs" size={28} op={s.get(scene.otherLbl)} />
+      <Label x={OTHER_LBL[0]} y={OTHER_LBL[1]} text="other jobs, made up" size={26} op={s.get(scene.otherLbl)} />
       <Example x={OTHER_EX[0]} y={OTHER_EX[1]} anchor="start" op={s.get(scene.otherLbl)} />
+
+      <Label x={740} y={110} text="should" size={36} weight={400} op={s.get(scene.should)} />
+      <Label x={1072} y={ON_WEB.test[1] + 82} text="did?" size={36} weight={400} anchor="start" color="#e8e4d8" op={s.get(scene.did)} />
+      </g>
+      )}
 
       {/* LLMCompiler's own example, apart from the crash web */}
       <ExampleGraph s={s} life={life} />
-      <Label x={740} y={110} text="should" size={36} weight={400} op={s.get(scene.should)} />
-      <Label x={1072} y={ON_WEB.test[1] + 82} text="did?" size={36} weight={400} anchor="start" color="#e8e4d8" op={s.get(scene.did)} />
     </Camera>
   );
 }

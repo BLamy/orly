@@ -8,7 +8,7 @@ Small models are cheap, and they often fail on tasks that need a little care. Th
 
 A small model, GPT-5.4-mini, scores 49 out of 100 across four theory-of-mind tests: BigToM, Hi-ToM, MMToM-QA and MuMA-ToM, 3,900 questions in all. On the two with yes-or-no questions, BigToM and MMToM-QA, its scores are 50 and 41, and a coin flip would get 50. The bigger GPT-5.4 gets 62. The usual fix is distillation, which changes the small model. The question here is whether a strong model can help without changing it at all.
 
-{% viz scene="books/the-room-around-the-model/chapter-1" section="chapter-1" cue="0" from="0.000" to="88.766" title="A Coin Flip With Extra Steps" %}
+{% viz scene="books/the-room-around-the-model/chapter-1" section="chapter-1" cue="0" from="0.000" to="95.130" title="A Coin Flip With Extra Steps" %}
 {% endviz %}
 
 The card with the keys is made up for this book. The scores are from the paper.
@@ -17,7 +17,7 @@ The card with the keys is made up for this book. The scores are from the paper.
 
 A strong builder model gets a rulebook, a way to call the small model, and 195 practice questions with answers. It writes code, runs it on the practice questions, reads the misses, and revises. What it hands in is a harness: code around the model that decides how a question is asked and how the answer is read. A person then runs it once on the hidden test. The authors ran 72 builds this way, 57 of them for the small model and the rest for Gemini-3.5-flash, and repeated each setup three times.
 
-{% viz scene="books/the-room-around-the-model/chapter-2" section="chapter-2" cue="0" from="0.000" to="74.547" title="The Builder's Workshop" %}
+{% viz scene="books/the-room-around-the-model/chapter-2" section="chapter-2" cue="0" from="0.000" to="76.418" title="The Builder's Workshop" %}
 {% endviz %}
 
 The builder never sees the hidden questions, so a harness that only memorized answers would fail.
@@ -26,7 +26,7 @@ The builder never sees the hidden questions, so a harness that only memorized an
 
 Nearly all the harnesses sort questions by which of the four tests they come from and clean answers down to a single option, and the strongest add plain code that answers some questions on its own. On BigToM code answers about 94 percent of the questions on average, and on MuMA-ToM about 36. Across the 18 runs that logged this, the share answered by code went with the score closely (a correlation of 0.72, on a scale from -1 to 1 where 0 is no straight-line link). Code length (0.22) and the number of practice checks barely did. These are associations, not controlled tests.
 
-{% viz scene="books/the-room-around-the-model/chapter-3" section="chapter-3" cue="0" from="0.000" to="105.707" title="Code Takes the Load" %}
+{% viz scene="books/the-room-around-the-model/chapter-3" section="chapter-3" cue="0" from="0.000" to="109.696" title="Code Takes the Load" %}
 {% endviz %}
 
 What did help, in a controlled test, was the builder's own thinking effort. For one builder, Opus-4.7, six builds at each effort step averaged 71 out of 100 at the lowest and 86 at the highest. The authors read the whole picture this way: the builder pays once, in thinking, and writes the method down as code. The keys card in the animation is an example made up for this book.
@@ -35,7 +35,7 @@ What did help, in a controlled test, was the builder's own thinking effort. For 
 
 Across all 57 harnesses built for the small model, the average score was 76, up from 49. The best run, built by GPT-5.5, reached 91. Many harnessed small models beat the unharnessed GPT-5.4. A harness designed by people in earlier work (UserHarness) averaged 94. The best machine-built one edged it on BigToM and trailed on the other three tests, reaching 84 against 98 on MMToM-QA, where the small model alone had scored 41.
 
-{% viz scene="books/the-room-around-the-model/chapter-4" section="chapter-4" cue="0" from="0.000" to="110.790" title="What It Buys" %}
+{% viz scene="books/the-room-around-the-model/chapter-4" section="chapter-4" cue="0" from="0.000" to="114.808" title="What It Buys" %}
 {% endviz %}
 
 The limits are real. Builds mostly repeat, but repeats of one setup were up to 20 points apart. On GPT Codex, the small model building for itself gained about half as much as stronger builders. On Hi-ToM, the eight strongest harnesses scored about 100 with no nesting and 70 at four levels of nested belief. All four tests are about theory of mind. And on MuMA-ToM, Gemini-3.5-flash already scored 98 alone and 96 on average with harnesses, so a harness can break answers that were already right.

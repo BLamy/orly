@@ -158,6 +158,7 @@ export function World({
   light = paint,
   studio = 0,
   dim = 0,
+  reveal = 1,
 }: {
   v: View;
   paint: number;
@@ -165,7 +166,11 @@ export function World({
   light?: number;
   studio?: number;
   dim?: number;
+  /** below 1 the courtyard is still being built: floor lines draw first, then the wall and columns */
+  reveal?: number;
 }) {
+  const floorLines = clamp(reveal / 0.6);
+  const walls = clamp((reveal - 0.55) / 0.45);
   const P = (x: number, y: number, z: number) => project(v, x, y, z);
   const skyTop = mix('#141518', '#100b10', paint);
   const skyLow = mix('#1d1f23', '#2e1d16', paint);
@@ -222,12 +227,25 @@ export function World({
         </linearGradient>
       </defs>
       <rect x={-20} y={-20} width={FW + 40} height={FH + 40} fill={`url(#${id}-sky)`} />
-      <polygon points={poly([wallTopL, wallTopR, floorBackR, floorBackL])} fill={`url(#${id}-wall)`} />
-      <path d={joints} stroke={joint} strokeOpacity={lerp(0.22, 0.55, paint)} strokeWidth={1.2} fill="none" />
-      <polygon points={poly([floorBackL, floorBackR, P(12, 0, 8), P(-12, 0, 8)])} fill={`url(#${id}-floor)`} />
-      <path d={grid} stroke={tile} strokeOpacity={lerp(0.26, 0.16, paint)} strokeWidth={1.1} fill="none" />
+      <g opacity={walls}>
+        <polygon points={poly([wallTopL, wallTopR, floorBackR, floorBackL])} fill={`url(#${id}-wall)`} />
+        <path d={joints} stroke={joint} strokeOpacity={lerp(0.22, 0.55, paint)} strokeWidth={1.2} fill="none" />
+      </g>
+      <polygon points={poly([floorBackL, floorBackR, P(12, 0, 8), P(-12, 0, 8)])} fill={`url(#${id}-floor)`} opacity={clamp(reveal * 4)} />
+      {floorLines > 0.001 && (
+        <path
+          d={grid}
+          stroke={tile}
+          strokeOpacity={lerp(0.5, lerp(0.26, 0.16, paint), walls)}
+          strokeWidth={lerp(1.6, 1.1, walls)}
+          fill="none"
+          pathLength={reveal < 1 ? 1 : undefined}
+          strokeDasharray={reveal < 1 ? '1 1' : undefined}
+          strokeDashoffset={reveal < 1 ? 1 - floorLines : undefined}
+        />
+      )}
       {cols.map((c, i) => (
-        <polygon key={i} points={poly(c)} fill={`url(#${id}-col)`} />
+        <polygon key={i} points={poly(c)} fill={`url(#${id}-col)`} opacity={walls} />
       ))}
       {light > 0.01 && (
         <ellipse cx={c0.x} cy={c0.y} rx={c0.s * 3.6} ry={c0.s * 3.6 * SIN_P * 1.15} fill={`url(#${id}-pool)`} />

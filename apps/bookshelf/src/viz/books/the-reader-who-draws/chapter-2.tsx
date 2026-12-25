@@ -23,7 +23,7 @@ import {
   PIX,
   PixelCanvas,
   READER,
-  ReadingPairs,
+  ReadingRows,
   Reader,
   STREET,
   T7,
@@ -31,7 +31,8 @@ import {
   frac,
   lerp,
   mix,
-  pairCenter,
+  rowX,
+  rowY,
   smooth,
   span,
   stackTop,
@@ -79,11 +80,13 @@ for (let cy = 0; cy < 4; cy++)
 // one dial on the head's front face, and the shortcut pipe that ends in it
 const HDIAL = { x: SX - 58, y: HEAD_BASE - HEAD_H / 2, r: 17 };
 const PIPE_A: P2 = [CV.x, CV.y + 60];
-const PIPE_B: P2 = [HDIAL.x, HDIAL.y - HDIAL.r - 2];
-const PIPE_C: P2 = [HDIAL.x + 120, CV.y - 70];
-// seven reading tests, the original reader (outline) against Beers (filled)
-const PAIRS = { x0: 640, step: 82, w: 24, base: 440, per: 2.3 };
-const RWQ7 = 2; // RealWorldQA, the second-biggest fall (its label nudged right, clear of MMBench's tick)
+// seven reading tests, one row each: the original reader (outline) against Beers (filled)
+const ROWS = { x: 830, y: 240, width: 380 };
+const RWQ7 = 2; // RealWorldQA, the second-biggest fall
+// the lens that pops out of the head and shows its one dial large
+const LENS = { x: 300, y: 84, r: 38, dial: 28 };
+const PIPE_L: P2 = [LENS.x + LENS.r + 2, LENS.y];
+const PIPE_LC: P2 = [560, 92];
 // the reader's two parts: its eyes (the lowest plates) and its language model (the rest)
 const EYES = '#8cc4ff';
 const LM = '#c4fff4';
@@ -130,9 +133,9 @@ function buildScene() {
   const req = ch('req');
   const reqBeam = ch('reqBeam');
   tl.tween(statL, 0, { at: V.at(2), dur: 0.5, ease: ease.enter });
-  tl.tween(look, 1, { at: V.on(2, 'take'), dur: 0.8, ease: ease.draw });
-  tl.set(pulse, -0.1, V.on(2, 'take') + 0.5);
-  tl.tween(pulse, 1.15, { at: V.on(2, 'take') + 0.5, dur: 1.2, ease: ease.linear });
+  tl.tween(look, 1, { at: V.on(2, 'take') - 0.1, dur: Math.max(0.5, V.on(2, 'static') - V.on(2, 'take') + 0.1), ease: ease.draw });
+  tl.set(pulse, -0.1, V.on(2, 'static'));
+  tl.tween(pulse, 1.15, { at: V.on(2, 'static'), dur: 1.2, ease: ease.linear });
   tl.tween(tag, 1, { at: V.on(2, 'which'), dur: 0.5, ease: ease.pop });
   tl.tween(steps, 1, { at: V.on(2, 'step'), dur: 0.3, ease: ease.enter });
   tl.tween(req, 1, { at: V.on(2, 'written'), dur: 0.6, ease: ease.linear });
@@ -239,6 +242,11 @@ function buildScene() {
   tl.tween(decode, 1, { at: V.on(7, 'decode'), dur: 1.0, ease: ease.move });
   tl.tween(vaeDrop, 1, { at: V.on(7, 'skips'), dur: 1.0, ease: ease.move });
   tl.tween(direct, 1, { at: V.on(7, 'skips') + 0.3, dur: 0.8, ease: ease.draw });
+  const directL = ch('directL');
+  const vaeTags = ch('vaeTags');
+  // the three tags come up together, on "skips that", and stay through the quiet after the line
+  tl.tween(directL, 1, { at: V.on(7, 'skips that') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(vaeTags, 1, { at: V.on(7, 'skips that') - 0.05, dur: 0.5, ease: ease.enter });
 
   // 8 — reading: the head stays out of it
   const ask = ch('ask');
@@ -248,6 +256,8 @@ function buildScene() {
   const fell = ch('fell');
   const cvHide = ch('cvHide');
   tl.tween(direct, 0, { at: V.at(8), dur: 0.5, ease: ease.enter });
+  tl.tween(directL, 0, { at: V.at(8), dur: 0.5, ease: ease.enter });
+  tl.tween(vaeTags, 0, { at: V.at(8), dur: 0.5, ease: ease.enter });
   tl.tween(ask, 1, { at: V.on(8, 'question'), dur: 0.6, ease: ease.draw });
   tl.tween(aside, 1, { at: V.on(8, 'head'), dur: 1.0, ease: ease.move });
   tl.set(pulse, -0.1, V.on(8, 'question') + 0.4);
@@ -266,15 +276,17 @@ function buildScene() {
   tl.tween(answer, 2, { at: V.at(9), dur: 0.5, ease: ease.enter });
   tl.tween(scoresOut, 1, { at: V.on(9, 'but'), dur: 0.5, ease: ease.enter });
   tl.tween(cvHide, 0, { at: V.on(9, 'but') + 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(aside, 0, { at: V.on(9, 'whole'), dur: 1.0, ease: ease.move });
+  tl.tween(aside, 0, { at: V.on(9, 'design'), dur: 1.0, ease: ease.move });
   tl.tween(dialOn, 1, { at: V.on(9, 'one dial'), dur: 0.5, ease: ease.pop });
+  const lens = ch('lens');
+  tl.tween(lens, 1, { at: V.on(9, 'one dial') + 0.2, dur: 0.6, ease: ease.pop });
   tl.tween(pipe, 1, { at: V.on(9, 'cheat') - 0.05, dur: 1.2, ease: ease.draw });
   tl.tween(pipeL, 1, { at: V.on(9, 'cheat'), dur: 0.5, ease: ease.enter });
 
   return {
     tl, life, eyesT, lmT, eyesL, lmL, sameL, cvHide, dialOn, scoresOut, frame, stat, statL, look, pulse, steps, tag, req, reqBeam, head, headL, guess, gSharp,
     headBeam, lift, halfL, fourL, fly, clear, cSharp, denL, grid, lift2, split, rgbL, patchL, vae, squeeze, decode,
-    vaeDrop, direct, ask, aside, answer, scores, fell, pipe, pipeL,
+    vaeDrop, direct, ask, aside, answer, scores, fell, pipe, pipeL, directL, vaeTags, lens,
   };
 }
 const scene = buildScene();
@@ -365,7 +377,8 @@ export function Render({ s }: { s: SceneState }) {
   const cvO = 1 - g(scene.cvHide);
   const scoresOut = g(scene.scoresOut);
   const dialOn = g(scene.dialOn);
-  const pipeTop: P2 = [0.25 * PIPE_A[0] + 0.5 * PIPE_C[0] + 0.25 * PIPE_B[0], 0.25 * PIPE_A[1] + 0.5 * PIPE_C[1] + 0.25 * PIPE_B[1]];
+  const lens = g(scene.lens);
+  const pipeTop: P2 = [0.25 * PIPE_A[0] + 0.5 * PIPE_LC[0] + 0.25 * PIPE_L[0], 0.25 * PIPE_A[1] + 0.5 * PIPE_LC[1] + 0.25 * PIPE_L[1]];
 
   return (
     <g>
@@ -445,7 +458,8 @@ export function Render({ s }: { s: SceneState }) {
       </Label>
 
       {/* the reader looks at the canvas */}
-      <Beam from={[CV.x - 6, CV.y + 250]} to={[SX + 110, SB - 50]} bend={-30} draw={g(scene.look)} flow={life * 0.8} color={mix('#8a93a6', '#ffffff', 0.3)} width={3} marks={14} mark={7} grain />
+      <Beam from={[CV.x - 6, CV.y + 250]} to={[SX + 110, SB - 50]} bend={-30} draw={g(scene.look)} flow={life * 0.8} color={mix('#8a93a6', '#ffffff', 0.55)} width={5} marks={14} mark={8} grain />
+      {g(scene.look) > 0.001 && <rect x={CV.x - 1.5} y={CV.y - 1.5} width={CV.size + 3} height={CV.size + 3} rx={3} fill="none" stroke="#eef3f8" strokeWidth={3} opacity={0.6 * span(g(scene.look), 0, 0.3) * cvO} />}
       {g(scene.tag) > 0.001 && (
         <g transform={`translate(${GAPX - 10},${SB - 20})`} opacity={g(scene.tag)}>
           <rect x={-82} y={-24} width={164} height={44} rx={22} fill="#141c28" stroke={DIM} strokeWidth={2} />
@@ -552,9 +566,18 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {/* straight from the head to the canvas */}
       <Beam from={[SX + 125, HEAD_BASE - 46]} to={[CV.x - 8, CV.y + 40]} bend={-60} draw={g(scene.direct)} flow={life * 1.0} color={HEAD} width={4} marks={9} />
-      <Label x={GAPX} y={112} size={30} color={HEAD} opacity={span(g(scene.direct), 0.5, 1)}>
-        pixels directly
+      <Label x={710} y={112} size={26} color={HEAD} opacity={g(scene.directL)}>
+        no VAE, pixels directly
       </Label>
+      {/* the paper also tried a VAE version (Section 4.5, Table 6): no numbers, just which side won what */}
+      <g opacity={g(scene.vaeTags)}>
+        <Label x={60} y={62} size={24} anchor="start" weight={500} color={INK}>
+          a VAE version was tested (Section 4.5)
+        </Label>
+        <Label x={60} y={98} size={24} anchor="start" weight={600} color={INK}>
+          VAE: better match · pixels: better text
+        </Label>
+      </g>
 
       {/* reading: a question about the photo */}
       <Beam from={[CV.x - 6, CV.y + 250]} to={[SX + 110, SB - 50]} bend={-30} draw={g(scene.ask)} flow={life * 0.8} color="#dfe8f5" width={2.5} marks={8} />
@@ -579,32 +602,53 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       {/* seven reading tests: the original reader as an outline, Beers filled; the four that fell get a red tick */}
-      <ReadingPairs {...PAIRS} up={scores} ticks={fell} legend={span(scores, 0.3, 0.8)} legendDy={-34} opacity={1 - scoresOut} />
-      {/* the two biggest falls, by how much: OCRBench and RealWorldQA */}
-      {fell > 0.001 &&
-        [OCR7, RWQ7].map((k) => (
-          <Label key={k} x={pairCenter(PAIRS, k) + (k === RWQ7 ? 16 : 0)} y={PAIRS.base - T7[k][0] * PAIRS.per - 24} size={20} weight={700} color={BAD} opacity={clamp(fell) * (1 - scoresOut)}>
-            {`${T7[k][0]} → ${T7[k][1]}`}
+      <ReadingRows {...ROWS} up={scores} ticks={fell} head={span(scores, 0, 0.3)} opacity={1 - scoresOut} />
+      {/* the two biggest falls, by how much: RealWorldQA beside its row, OCRBench (the last row) under it */}
+      {fell > 0.001 && (
+        <g opacity={clamp(fell) * (1 - scoresOut)}>
+          <Label x={rowX(ROWS, T7[RWQ7][0]) + 10} y={rowY(ROWS, RWQ7) + 8} size={20} anchor="start" weight={700} color={BAD}>
+            {`${T7[RWQ7][0]} → ${T7[RWQ7][1]}`}
           </Label>
-        ))}
+          <Label x={rowX(ROWS, T7[OCR7][0])} y={rowY(ROWS, OCR7) + 36} size={20} anchor="end" weight={700} color={BAD}>
+            {`${T7[OCR7][0]} → ${T7[OCR7][1]}`}
+          </Label>
+        </g>
+      )}
 
       {/* one dial inside the head */}
       <Dial x={HDIAL.x + (hx - SX)} y={hb - HEAD_H / 2} r={HDIAL.r} value={0.45 + 0.5 * pipe} scale={dialOn} glow={dialOn * (0.5 + 0.5 * pipe)} ticks={5} />
-      <Label x={SX - 118} y={HEAD_BASE - 8} size={28} anchor="end" color={INK} opacity={span(dialOn, 0.5, 1)}>
-        one dial
-      </Label>
+      {/* the same dial, enlarged in a round lens that pops out of the head */}
+      {lens > 0.001 && (
+        <g opacity={clamp(lens * 1.5)}>
+          {[-1, 1].map((sgn) => {
+            const dx = LENS.x - HDIAL.x;
+            const dy = LENS.y - HDIAL.y;
+            const l = Math.hypot(dx, dy);
+            const nx = (-dy / l) * sgn;
+            const ny = (dx / l) * sgn;
+            return (
+              <line key={sgn} x1={HDIAL.x + nx * (HDIAL.r + 3)} y1={HDIAL.y + ny * (HDIAL.r + 3)} x2={lerp(HDIAL.x, LENS.x, lens) + nx * LENS.r * lens} y2={lerp(HDIAL.y, LENS.y, lens) + ny * LENS.r * lens} stroke="#dfe7f2" strokeOpacity={0.45} strokeWidth={1.5} />
+            );
+          })}
+          <circle cx={lerp(HDIAL.x, LENS.x, lens)} cy={lerp(HDIAL.y, LENS.y, lens)} r={LENS.r * lens} fill="#0b121b" stroke="#eef3f8" strokeWidth={3} />
+          <Dial x={lerp(HDIAL.x, LENS.x, lens)} y={lerp(HDIAL.y, LENS.y, lens)} r={LENS.dial} value={0.45 + 0.5 * pipe} scale={Math.max(0.001, lens)} glow={0.5 + 0.5 * pipe} ticks={5} />
+          <Label x={LENS.x - LENS.r - 14} y={LENS.y + 10} size={28} anchor="end" color={INK} opacity={span(lens, 0.6, 1)}>
+            one dial
+          </Label>
+        </g>
+      )}
 
       {/* the shortcut: from the canvas straight into that dial, skipping the reader */}
       {pipe > 0.001 && (
         <g>
-          <path d={`M${PIPE_A[0]},${PIPE_A[1]} Q${PIPE_C[0]},${PIPE_C[1]} ${PIPE_B[0]},${PIPE_B[1]}`} fill="none" stroke={DETAIL} strokeOpacity={0.2} strokeWidth={18} strokeLinecap="round" pathLength={1} strokeDasharray={`${pipe} 2`} />
-          <path d={`M${PIPE_A[0]},${PIPE_A[1]} Q${PIPE_C[0]},${PIPE_C[1]} ${PIPE_B[0]},${PIPE_B[1]}`} fill="none" stroke={DETAIL} strokeWidth={7} strokeLinecap="round" pathLength={1} strokeDasharray={`${pipe} 2`} />
+          <path d={`M${PIPE_A[0]},${PIPE_A[1]} Q${PIPE_LC[0]},${PIPE_LC[1]} ${PIPE_L[0]},${PIPE_L[1]}`} fill="none" stroke={DETAIL} strokeOpacity={0.2} strokeWidth={18} strokeLinecap="round" pathLength={1} strokeDasharray={`${pipe} 2`} />
+          <path d={`M${PIPE_A[0]},${PIPE_A[1]} Q${PIPE_LC[0]},${PIPE_LC[1]} ${PIPE_L[0]},${PIPE_L[1]}`} fill="none" stroke={DETAIL} strokeWidth={7} strokeLinecap="round" pathLength={1} strokeDasharray={`${pipe} 2`} />
           {Array.from({ length: 16 }, (_, k) => {
             const u = frac(k / 16 + life * 0.5);
             if (u > pipe) return null;
             const [ax, ay] = PIPE_A;
-            const [bx, by] = PIPE_B;
-            const [cx, cy] = PIPE_C;
+            const [bx, by] = PIPE_L;
+            const [cx, cy] = PIPE_LC;
             const x = (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * cx + u * u * bx;
             const y = (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * cy + u * u * by;
             return <rect key={k} x={x - 2.5} y={y - 2.5} width={5} height={5} fill={k % 3 === 0 ? '#ffe2d4' : '#c8cdd8'} opacity={0.9} />;

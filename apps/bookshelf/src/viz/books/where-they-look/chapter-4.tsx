@@ -9,8 +9,8 @@ import {
   CYAN,
   DIM,
   Eye,
+  FONT,
   Gauge,
-  Ghost,
   INK,
   LEN,
   Label,
@@ -22,12 +22,12 @@ import {
   REPLY,
   ROSE,
   Reply,
-  SHEET,
-  Thread,
+  SHEET_C,
   bar,
   clamp,
   lerp,
   mix,
+  placeAt,
   rowMid,
   rowY,
   rr,
@@ -51,114 +51,144 @@ const LAND = [2, 1, 3, 2, 4, 3, 1, 2];
 const slotOf = (land: number[]) => land.map((b, k) => land.slice(0, k).filter((x) => x === b).length);
 const LAND_SLOT = slotOf(LAND);
 
-// the one chart for lines 1 and 2: one 0 to 100 scale
+// lines 1 and 2: every gauge is full-scale 0 to 100
 const G = { x: 760, w: 470, h: 30 };
-const GY = { models: 140, all: 290, mid: 334 };
+const GY = { models: 140, all: 298, mid: 390 };
+const gx = (v: number) => G.x + (G.w * v) / 100;
 
-// one family, four versions (Table C.4): true heights from one baseline, no axis numbers
+// one family, four versions (Table C.4): each line on its own scale, so both are seen at their true shape
 const VER_X = [842, 962, 1082, 1200];
-const VER_BASE = 470;
-const CAP = [280.04, 284.99, 300.64, 319.91].map((v) => VER_BASE - (v / 350) * 320);
-const ACC = [46.82, 46.36, 50.68, 46.14].map((v) => VER_BASE - (v / 100) * 320);
+const CAP = [280.04, 284.99, 300.64, 319.91].map((v) => 250 - ((v - 270) / 60) * 90);
+const ACC = [46.82, 46.36, 50.68, 46.14].map((v) => 420 - ((v - 40) / 16) * 90);
 const linePath = (ys: number[]) => ys.map((y, k) => `${k ? 'L' : 'M'}${VER_X[k]},${y.toFixed(1)}`).join(' ');
 
-// fine-tuning: example turns, each with one line ringed in amber, feed a press
-const PRESS = { x: 1000, y: 222 };
-const CARDS = [
-  { amber: 2, x: 776, y: 168 },
-  { amber: 7, x: 790, y: 184 },
-  { amber: 4, x: 804, y: 200 },
-  { amber: 10, x: 818, y: 216 },
-  { amber: 5, x: 832, y: 232 },
-];
-const CARD_K = 0.15;
+// fine-tuning: example turns drop into a press
+const PRESS = { x: 1030, y: 222 };
+const STACK = { x: 716, y: 116 };
+/** each example's answered line (lines 2, 4, 5 and 3 of six, never the last) */
+const EXAMPLES = [1, 3, 4, 2];
+/** the example cards are drawn large: 1.4 × 112 = 157 px wide */
+const CARD_K = 1.4;
+const MINI = { w: 112, h: 90, rows: 6, len: [0.86, 0.7, 0.92, 0.62, 0.8, 0.5] };
+const GY4 = 452;
+const TUNED = { inX: 905, outX: 1184, y: PRESS.y };
 
-// a dozen memory systems around the reply, each pointing at some line (an example)
-const BOOKS = Array.from({ length: 12 }, (_, k) => {
-  const a = ((-50 + (100 * k) / 11) * Math.PI) / 180;
-  return { x: 650 + 300 * Math.cos(a), y: 300 + 210 * Math.sin(a), land: [0, 4, 6, 1, 8, 3, 10, 5, 0, 7, 11, 4][k] };
-});
 /** change in mid-reply Hit@1 against no memory, points (Table C.11): eleven frameworks, then OpenClaw */
 const MEM = [1.18, 0.82, 0.77, 0.77, 0.67, 0.62, 0.51, 0.46, 0.41, 0.05, -0.1];
 const OPENCLAW = -4.94;
-const SC = { x: 1004, zero: 262, per: 28, dotX: 1024, dx: 15.5, w: 226 };
+const SCL = { x0: 400, x1: 1220, y: 330, lo: -5.5, hi: 5.5, r: 7 };
+const sx = (v: number) => SCL.x0 + ((v - SCL.lo) / (SCL.hi - SCL.lo)) * (SCL.x1 - SCL.x0);
+/** the eleven dots stacked where they would overlap */
+const MEM_Y = (() => {
+  const placed: { x: number; l: number }[] = [];
+  return MEM.map((v) => {
+    const x = sx(v);
+    let l = 0;
+    while (placed.some((p) => p.l === l && Math.abs(p.x - x) < 2 * SCL.r + 2)) l++;
+    placed.push({ x, l });
+    return SCL.y - SCL.r - 3 - l * (2 * SCL.r + 2);
+  });
+})();
+/** the twelve notebooks, drawn 30 px wide */
+const NOTE = { x: 66, y: 424, dx: 40, k: 1 };
+const MEM_HOME = { x: 192, y: 236, k: 0.44 };
 
 // the closing scatter: many guesses, few on line 3
 const SCATTER = [0, 1, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 3];
 const SCATTER_SLOT = slotOf(SCATTER);
-const CODE_TINT = ['#93c5fd', '#c4b5fd', '#aab4c8', '#86efac', '#93c5fd', '#aab4c8', '#c4b5fd', '#aab4c8', '#86efac', '#93c5fd', '#aab4c8', '#c4b5fd'];
+/** writing code: one faint code-editor tint, and the indents of code */
+const CODE_TINT = '#a6d9b8';
 const INDENT = [0, 1, 1, 2, 2, 1, 0, 1, 2, 2, 1, 0];
 /** where the small model's wrong pick lands when the answer is the last line */
 const WRONG = 6;
+const SLOT_X = 716;
+
+/** each example card's flight as a share of the feed: one after another, the last landing at the end */
+const FEED_SPAN = 0.34;
+const FEED_STEP = (1 - FEED_SPAN) / 3;
 
 function buildScene() {
   const tl = new Timeline();
   voice.captions(tl);
   const D = voice.duration;
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const life = tl.channel('life', 0);
-  const enter = tl.channel('enter', 0);
-  const nums = tl.channel('nums', 1);
-  const row = tl.channel('row', 0);
-  const fam = tl.channel('fam', 0);
-  const n8 = tl.channel('n8', 0);
-  const n6 = tl.channel('n6', 0);
-  const allT = tl.channel('allT', 0);
-  const midT = tl.channel('midT', 0);
-  const mid = tl.channel('mid', 0);
-  const drop = tl.channel('drop', 0);
-  const g1Op = tl.channel('g1Op', 0);
-  const g1 = tl.channel('g1', 0);
-  const best = tl.channel('best', 0);
-  const n46 = tl.channel('n46', 0);
-  const rule = tl.channel('rule', 0);
-  const g2Op = tl.channel('g2Op', 0);
-  const g2 = tl.channel('g2', 0);
-  const g3Op = tl.channel('g3Op', 0);
-  const byDef = tl.channel('byDef', 0);
-  const modelsOut = tl.channel('modelsOut', 0);
-  const verOp = tl.channel('verOp', 0);
-  const ver = tl.channel('ver', 0);
-  const cap = tl.channel('cap', 0);
-  const capUp = tl.channel('capUp', 0);
-  const acc = tl.channel('acc', 0);
-  const accNo = tl.channel('accNo', 0);
-  const pressOp = tl.channel('pressOp', 0);
-  const feed = tl.channel('feed', 0);
-  const press = tl.channel('press', 0);
-  const tunedOp = tl.channel('tunedOp', 0);
-  const tx = tl.channel('tx', 0);
-  const sharp = tl.channel('sharp', 0);
-  const tunedDrop = tl.channel('tunedDrop', 0);
-  const g4Op = tl.channel('g4Op', 0);
-  const g4 = tl.channel('g4', 0);
-  const n52 = tl.channel('n52', 0);
-  const gUp = tl.channel('gUp', 0);
-  const lastAmb = tl.channel('lastAmb', 0);
-  const hop = tl.channel('hop', ANS);
-  const wrong = tl.channel('wrong', 0);
-  const shortcut = tl.channel('shortcut', 0);
-  const tools = tl.channel('tools', 0);
-  const broken = tl.channel('broken', 0);
-  const books = tl.channel('books', 0);
-  const bookThr = tl.channel('bookThr', 0);
-  const n12 = tl.channel('n12', 0);
-  const scale = tl.channel('scale', 0);
-  const dots = tl.channel('dots', 0);
-  const band = tl.channel('band', 0);
-  const claw = tl.channel('claw', 0);
-  const eye = tl.channel('eye', 0);
-  const eyeX = tl.channel('eyeX', 0);
-  const inferred = tl.channel('inferred', 0);
-  const code = tl.channel('code', 0);
-  const codeLbl = tl.channel('codeLbl', 0);
-  const scatter = tl.channel('scatter', 0);
-  const notYet = tl.channel('notYet', 0);
-  const slot = tl.channel('slot', 0);
-  const n310 = tl.channel('n310', 0);
-  const rise = tl.channel('rise', 0);
-  const dimRest = tl.channel('dimRest', 0);
-  const now = tl.channel('now', 0);
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const life = ch('life');
+  const enter = ch('enter');
+  const nums = ch('nums', 1);
+  const row = ch('row');
+  const fam = ch('fam');
+  const n8 = ch('n8');
+  const n6 = ch('n6');
+  const allT = ch('allT');
+  const midT = ch('midT');
+  const mid = ch('mid');
+  const drop = ch('drop');
+  const g1Op = ch('g1Op');
+  const g1 = ch('g1');
+  const n46 = ch('n46');
+  const shrinkM = ch('shrinkM');
+  const rule = ch('rule');
+  const divider = ch('divider');
+  const g2Op = ch('g2Op');
+  const g2 = ch('g2');
+  const byDef = ch('byDef');
+  const modelsOut = ch('modelsOut');
+  const verOp = ch('verOp');
+  const ver = ch('ver');
+  const capName = ch('capName');
+  const cap = ch('cap');
+  const capUp = ch('capUp');
+  const accName = ch('accName');
+  const acc = ch('acc');
+  const accNo = ch('accNo');
+  const pressOp = ch('pressOp');
+  const feed = ch('feed');
+  const press = ch('press');
+  const tunedOp = ch('tunedOp');
+  const tx = ch('tx');
+  const sharp = ch('sharp');
+  const smallLbl = ch('smallLbl');
+  const g4Op = ch('g4Op');
+  const g4 = ch('g4');
+  const n52 = ch('n52');
+  const trainOp = ch('trainOp');
+  const trainTag = ch('trainTag');
+  const lastAmb = ch('lastAmb');
+  const hopT = ch('hopT');
+  const wrong = ch('wrong');
+  const slots = ch('slots');
+  const slotLbl = ch('slotLbl');
+  const tools = ch('tools');
+  const broken = ch('broken');
+  const blank = ch('blank');
+  const memShrink = ch('memShrink');
+  const books = ch('books');
+  const n12 = ch('n12');
+  const scale = ch('scale');
+  const dots = ch('dots');
+  const band = ch('band');
+  const claw = ch('claw');
+  const eye = ch('eye');
+  const eyeX = ch('eyeX');
+  const code = ch('code');
+  const codeLbl = ch('codeLbl');
+  const scatter = ch('scatter');
+  const notYet = ch('notYet');
+  const second = ch('second');
+  const slot = ch('slot');
+  const firstLbl = ch('firstLbl');
+  const firstTag = ch('firstTag');
+  const hingeTag = ch('hingeTag');
+  const midCap4 = ch('midCap4');
+  const n310 = ch('n310');
+  const rise = ch('rise');
+  const dimRest = ch('dimRest');
+  const now = ch('now');
+  const refs = ch('refs');
+  const out = (cs: ReturnType<typeof ch>[], at: number, dur = 0.6) => {
+    for (const c of cs) tl.tween(c, 0, { at, dur, ease: ease.move });
+  };
 
   tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
@@ -172,114 +202,144 @@ function buildScene() {
   tl.tween(midT, 1, { at: voice.on(0, 'mid-reply'), dur: 0.5, ease: ease.enter });
   tl.tween(mid, 1, { at: voice.on(0, 'before'), dur: 0.9, ease: ease.draw });
 
-  // 1 — on mid-reply turns, the best of eight is right less than 46 times in 100
-  tl.tween(g1Op, 1, { at: voice.on(1, 'mid-reply'), dur: 0.5, ease: ease.enter });
-  const tEvery = voice.on(1, 'every');
-  for (const c of [n8, n6, fam, allT, midT, mid]) tl.tween(c, 0, { at: tEvery - 0.2, dur: 0.6, ease: ease.move });
-  tl.tween(drop, 1, { at: tEvery, dur: 1.6, ease: ease.linear });
-  tl.tween(best, 1, { at: tEvery, dur: 0.5, ease: ease.enter });
+  // 1 — on mid-reply turns, the first guess was right less than 46 times in 100, for all eight
+  const tG = voice.on(1, 'mid-reply');
+  // the last beat's labels leave as the gauge arrives; the line numbers go too, to keep the stage calm
+  out([n8, n6, fam, allT, midT, nums], tG - 0.3, 0.5);
+  tl.tween(g1Op, 1, { at: tG, dur: 0.5, ease: ease.enter });
   tl.tween(g1, 45.71, { at: voice.on(1, '46') - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(n46, 1, { at: voice.on(1, '46'), dur: 0.4, ease: ease.enter });
+  // "first guess" is chapter 2's "top pick": one ranked group, which can name several lines
+  tl.tween(firstTag, 1, { at: voice.on(1, 'first guess'), dur: 0.4, ease: ease.enter });
+  const tEvery = voice.on(1, 'every');
+  tl.tween(mid, 0, { at: tEvery - 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(drop, 1, { at: tEvery, dur: 1.6, ease: ease.linear });
 
-  // 2 — always guess last: just over half of all turns, and none of the mid-reply ones, by definition
+  // 2 — a fixed rule, always the last line: over half of all turns, and none of the mid-reply ones, by definition
+  const tFix = voice.on(2, 'fixed');
+  tl.tween(shrinkM, 1, { at: tFix - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(divider, 1, { at: tFix + 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(rule, 1, { at: voice.on(2, 'always'), dur: 0.9, ease: ease.move });
-  tl.tween(g2Op, 1, { at: voice.on(2, 'always'), dur: 0.5, ease: ease.enter });
-  tl.tween(g2, 54.59, { at: voice.on(2, 'just'), dur: 1.0, ease: ease.move });
-  tl.tween(g3Op, 1, { at: voice.on(2, 'mid-reply'), dur: 0.5, ease: ease.enter });
-  tl.tween(byDef, 1, { at: voice.on(2, 'never'), dur: 0.5, ease: ease.enter });
+  const tHalf = voice.on(2, 'just');
+  tl.tween(g2Op, 1, { at: tHalf, dur: 0.4, ease: ease.enter });
+  tl.tween(g2, 54.59, { at: tHalf, dur: 1.0, ease: ease.move });
+  tl.tween(byDef, 1, { at: voice.on(2, 'by'), dur: 0.4, ease: ease.enter });
 
-  // 3 — four versions of one family: general ability rises, mid-reply accuracy doesn't
+  // 3 — four versions of one family: general capability kept rising, mid-reply accuracy didn't
   const t3 = voice.at(3);
-  for (const c of [g1Op, best, n46, rule, g2Op, g3Op, byDef]) tl.tween(c, 0, { at: t3, dur: 0.6, ease: ease.move });
+  out([g1Op, n46, shrinkM, rule, divider, g2Op, byDef, firstTag], t3);
   tl.tween(modelsOut, 1, { at: t3, dur: 0.6, ease: ease.move });
   tl.tween(verOp, 1, { at: voice.on(3, 'four'), dur: 0.5, ease: ease.enter });
   tl.tween(ver, 1, { at: voice.on(3, 'four'), dur: 1.4, ease: ease.linear });
-  tl.tween(cap, 1, { at: voice.on(3, 'general'), dur: 1.3, ease: ease.draw });
+  tl.tween(capName, 1, { at: voice.on(3, 'general'), dur: 0.5, ease: ease.enter });
+  tl.tween(cap, 1, { at: voice.on(3, 'kept'), dur: 1.0, ease: ease.draw });
   tl.tween(capUp, 1, { at: voice.on(3, 'rising'), dur: 0.5, ease: ease.enter });
-  tl.tween(acc, 1, { at: voice.on(3, 'mid-reply'), dur: 1.2, ease: ease.draw });
-  tl.tween(accNo, 1, { at: voice.on(3, "didn't"), dur: 0.5, ease: ease.enter });
+  tl.tween(accName, 1, { at: voice.on(3, 'mid-reply'), dur: 0.5, ease: ease.enter });
+  tl.tween(acc, 1, { at: voice.on(3, 'accuracy'), dur: 0.9, ease: ease.draw });
+  tl.tween(accNo, 1, { at: voice.on(3, "didn't"), dur: 0.4, ease: ease.enter });
 
-  // 4 — fine-tuning: example turns feed a press; the small model, Qwen3-8B, goes from 22 to 52 in 100
+  // 4 — fine-tuning: three example turns drop into the press; the small model comes out and climbs 22 to 52
   const t4 = voice.at(4);
   tl.tween(verOp, 0, { at: t4, dur: 0.6, ease: ease.move });
-  tl.tween(pressOp, 1, { at: voice.on(4, 'fine-tuning'), dur: 0.5, ease: ease.enter });
-  tl.tween(feed, 1, { at: voice.on(4, 'examples'), dur: 1.8, ease: ease.linear });
-  tl.tween(press, 1, { at: voice.on(4, 'job') - 0.2, dur: 0.3, ease: ease.move });
-  tl.tween(press, 0, { at: voice.on(4, 'job') + 0.2, dur: 0.4, ease: ease.move });
-  tl.tween(tunedOp, 1, { at: voice.on(4, 'small'), dur: 0.5, ease: ease.enter });
+  const tFine = voice.on(4, 'fine-tuning');
+  tl.tween(pressOp, 1, { at: tFine - 0.5, dur: 0.5, ease: ease.enter });
+  const tEx = tFine + 0.1;
+  const FEED = voice.on(4, 'job') + 0.3 - tEx;
+  tl.tween(feed, 1, { at: tEx, dur: FEED, ease: ease.linear });
+  for (let k = 0; k < EXAMPLES.length; k++) {
+    const t = tEx + FEED * (k * FEED_STEP + FEED_SPAN * 0.8);
+    tl.tween(press, 1, { at: t - 0.12, dur: 0.18, ease: ease.move });
+    tl.tween(press, 0, { at: t + 0.1, dur: 0.25, ease: ease.move });
+  }
+  const tSmall = voice.on(4, 'small model');
+  // the marker passes through the press as the last example goes in, so it is out, and named, on "small model"
+  const tPass = tSmall - 1.0;
+  tl.tween(tunedOp, 1, { at: tPass - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(tx, 1, { at: tPass, dur: 1.0, ease: ease.move });
+  tl.tween(press, 1, { at: tPass + 0.35, dur: 0.18, ease: ease.move });
+  tl.tween(press, 0, { at: tPass + 0.6, dur: 0.3, ease: ease.move });
+  tl.tween(sharp, 1, { at: tPass + 0.6, dur: 0.4, ease: ease.pop });
+  tl.tween(smallLbl, 1, { at: tSmall, dur: 0.4, ease: ease.enter });
   tl.tween(g4Op, 1, { at: voice.on(4, '22'), dur: 0.4, ease: ease.enter });
   tl.tween(g4, 22.01, { at: voice.on(4, '22'), dur: 0.6, ease: ease.enter });
-  tl.tween(tx, 1, { at: voice.on(4, '22') + 0.1, dur: 1.2, ease: ease.move });
-  tl.tween(press, 1, { at: voice.on(4, '22') + 0.55, dur: 0.25, ease: ease.move });
-  tl.tween(sharp, 1, { at: voice.on(4, '52') - 0.1, dur: 0.4, ease: ease.pop });
-  tl.tween(press, 0, { at: voice.on(4, '52'), dur: 0.4, ease: ease.move });
   tl.tween(g4, 52.34, { at: voice.on(4, '52'), dur: 1.0, ease: ease.move });
-  tl.tween(n52, 1, { at: voice.on(4, '52'), dur: 0.4, ease: ease.enter });
-  tl.tween(pressOp, 0, { at: voice.on(4, '52') + 0.8, dur: 0.6, ease: ease.move });
-  tl.tween(tunedDrop, 1, { at: voice.on(4, '52') + 0.9, dur: 1.0, ease: ease.move });
+  tl.tween(n52, 1, { at: voice.on(4, '52'), dur: 0.3, ease: ease.enter });
+  tl.tween(midCap4, 1, { at: voice.on(4, 'mid-reply turns'), dur: 0.4, ease: ease.enter });
 
-  // 5 — the price: a shortcut away from the last line, and no valid tool calls
-  tl.tween(gUp, 1, { at: voice.at(5) - 0.2, dur: 1.0, ease: ease.move });
-  const tShort = voice.on(5, 'shortcut');
-  tl.tween(shortcut, 1, { at: tShort, dur: 0.5, ease: ease.enter });
-  tl.tween(lastAmb, 1, { at: tShort, dur: 0.7, ease: ease.move });
-  tl.tween(hop, WRONG, { at: voice.on(5, 'rarely'), dur: 0.8, ease: ease.move });
-  tl.tween(wrong, 1, { at: voice.on(5, 'found'), dur: 0.5, ease: ease.pop });
-  tl.tween(tools, 1, { at: voice.on(5, 'calling'), dur: 0.6, ease: ease.enter });
-  tl.tween(broken, 1, { at: voice.on(5, 'no'), dur: 1.0, ease: ease.move });
+  // 5 — the price: trained only on mid-reply turns, it almost never picks the last line, and almost never makes a valid tool call
+  const t5 = voice.at(5);
+  tl.tween(pressOp, 0, { at: t5, dur: 0.6, ease: ease.move });
+  const tTrained = voice.on(5, 'trained');
+  out([g4Op, n52, smallLbl, midCap4], tTrained - 0.2, 0.5);
+  tl.tween(trainOp, 1, { at: tTrained, dur: 0.6, ease: ease.enter });
+  tl.tween(trainTag, 1, { at: voice.on(5, 'only'), dur: 0.4, ease: ease.enter });
+  const tAlmost = voice.on(5, 'almost');
+  tl.tween(lastAmb, 1, { at: tAlmost - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(hopT, 1, { at: tAlmost, dur: 0.7, ease: ease.move });
+  tl.tween(wrong, 1, { at: voice.on(5, 'never'), dur: 0.4, ease: ease.pop });
+  tl.tween(slots, 1, { at: voice.on(5, 'picked'), dur: 0.9, ease: ease.linear });
+  tl.tween(slotLbl, 1, { at: voice.on(5, 'last'), dur: 0.4, ease: ease.enter });
+  out([trainOp, trainTag], voice.on(5, 'and'), 0.5);
+  tl.tween(tools, 1, { at: voice.on(5, 'calling'), dur: 0.5, ease: ease.enter });
+  tl.tween(broken, 1, { at: voice.on(5, 'almost never made'), dur: 1.0, ease: ease.move });
 
   // 6 — a dozen memory systems: most move the score under 1.5 points; OpenClaw lowers it
   const t6 = voice.at(6);
-  for (const c of [g4Op, n52, tools, shortcut, tunedOp, broken, wrong]) tl.tween(c, 0, { at: t6, dur: 0.6, ease: ease.move });
-  tl.tween(lastAmb, 0, { at: t6, dur: 0.6, ease: ease.move });
-  tl.tween(books, 1, { at: voice.on(6, 'dozen'), dur: 1.2, ease: ease.linear });
+  out([tools, broken, tunedOp, wrong, slots, slotLbl, lastAmb], t6, 0.5);
+  tl.tween(blank, 1, { at: t6, dur: 0.6, ease: ease.move });
+  tl.tween(memShrink, 1, { at: t6 + 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(books, 1, { at: voice.on(6, 'dozen'), dur: 1.3, ease: ease.linear });
   tl.tween(n12, 1, { at: voice.on(6, 'dozen'), dur: 0.5, ease: ease.enter });
-  tl.tween(bookThr, 1, { at: voice.on(6, 'store'), dur: 1.6, ease: ease.linear });
-  tl.tween(scale, 1, { at: voice.on(6, 'mostly'), dur: 0.5, ease: ease.enter });
-  tl.tween(dots, 1, { at: voice.on(6, 'moved'), dur: 0.9, ease: ease.move });
-  tl.tween(band, 1, { at: voice.on(6, 'under'), dur: 0.6, ease: ease.enter });
+  const tUnder = voice.on(6, 'under');
+  tl.tween(scale, 1, { at: tUnder - 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(band, 1, { at: tUnder, dur: 0.5, ease: ease.enter });
+  tl.tween(dots, 1, { at: tUnder, dur: 1.1, ease: ease.linear });
   tl.tween(claw, 1, { at: voice.on(6, 'OpenClaw'), dur: 0.8, ease: ease.move });
 
   // 7 — limits: inferred, not eye-tracked; mostly code
   const t7 = voice.at(7);
-  for (const c of [books, bookThr, scale, n12]) tl.tween(c, 0, { at: t7, dur: 0.6, ease: ease.move });
+  out([books, scale, n12, band, claw], t7, 0.5);
+  tl.tween(memShrink, 0, { at: t7 + 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(blank, 0, { at: t7 + 0.3, dur: 0.8, ease: ease.move });
   tl.tween(eye, 1, { at: voice.on(7, 'inferred'), dur: 0.5, ease: ease.enter });
-  tl.tween(inferred, 1, { at: voice.on(7, 'not'), dur: 0.5, ease: ease.enter });
-  tl.tween(eyeX, 1, { at: voice.on(7, 'measured'), dur: 0.6, ease: ease.draw });
-  tl.tween(code, 1, { at: voice.on(7, 'writing'), dur: 0.8, ease: ease.move });
-  tl.tween(codeLbl, 1, { at: voice.on(7, 'writing'), dur: 0.5, ease: ease.enter });
+  tl.tween(eyeX, 1, { at: voice.on(7, 'not'), dur: 0.7, ease: ease.draw });
+  tl.tween(code, 1, { at: voice.on(7, 'writing'), dur: 0.7, ease: ease.move });
+  tl.tween(codeLbl, 1, { at: voice.on(7, 'writing'), dur: 0.4, ease: ease.enter });
 
-  // 8 — not reliably, yet
+  // 8 — not reliably, yet: the right line is in the list, not first
   const t8 = voice.at(8);
-  for (const c of [eye, eyeX, inferred, code, codeLbl]) tl.tween(c, 0, { at: t8, dur: 0.6, ease: ease.move });
+  out([eye, eyeX, code, codeLbl], t8);
   tl.tween(scatter, 1, { at: voice.on(8, 'answer'), dur: 1.4, ease: ease.linear });
   tl.tween(notYet, 1, { at: voice.on(8, 'not'), dur: 0.5, ease: ease.pop });
-  tl.tween(slot, 1, { at: voice.on(8, 'put'), dur: 0.5, ease: ease.enter });
+  tl.tween(second, 1, { at: voice.on(8, 'somewhere'), dur: 0.5, ease: ease.pop });
+  tl.tween(slot, 1, { at: voice.on(8, 'put'), dur: 0.4, ease: ease.enter });
+  tl.tween(firstLbl, 1, { at: voice.on(8, 'put'), dur: 0.4, ease: ease.enter });
+  // chapter 3's fix needs exactly this first place
+  tl.tween(hingeTag, 1, { at: voice.on(8, 'put it first'), dur: 0.4, ease: ease.enter });
 
   // 9 — picture a reply like that report, with the line you need on top
   const t9 = voice.at(9);
-  tl.tween(scatter, 0, { at: t9, dur: 0.6, ease: ease.move });
-  tl.tween(notYet, 0, { at: t9, dur: 0.6, ease: ease.move });
-  tl.tween(nums, 0, { at: t9, dur: 0.8, ease: ease.move });
+  out([scatter, notYet, second, firstLbl, slot, hingeTag], t9);
   tl.tween(n310, 1, { at: voice.on(9, 'report'), dur: 0.5, ease: ease.enter });
   tl.tween(rise, 1, { at: voice.on(9, 'line'), dur: 1.2, ease: ease.move });
-  tl.tween(slot, 0, { at: voice.on(9, 'line') + 0.9, dur: 0.4, ease: ease.move });
   tl.tween(now, 1, { at: voice.on(9, 'right'), dur: 0.6, ease: ease.enter });
+  tl.tween(refs, 1, { at: voice.on(9, 'right') + 1.0, dur: 0.5, ease: ease.enter });
   tl.tween(dimRest, 1, { at: voice.on(9, 'look'), dur: 0.7, ease: ease.move });
 
   return {
-    tl, cam, life, enter, nums, row, fam, n8, n6, allT, midT, mid, drop, g1Op, g1, best, n46, rule, g2Op, g2, g3Op, byDef,
-    modelsOut, verOp, ver, cap, capUp, acc, accNo, pressOp, feed, press, tunedOp, tx, sharp, tunedDrop, g4Op, g4, n52,
-    gUp, lastAmb, hop, wrong, shortcut, tools, broken, books, bookThr, n12, scale, dots, band, claw, eye, eyeX, inferred,
-    code, codeLbl, scatter, notYet, slot, n310, rise, dimRest, now,
+    tl, cam, life, enter, nums, row, fam, n8, n6, allT, midT, mid, drop, g1Op, g1, n46, shrinkM, rule, divider, g2Op, g2,
+    byDef, modelsOut, verOp, ver, capName, cap, capUp, accName, acc, accNo, pressOp, feed, press, tunedOp, tx, sharp,
+    smallLbl, g4Op, g4, n52, trainOp, trainTag, lastAmb, hopT, wrong, slots, slotLbl, tools, broken, blank, memShrink,
+    books, n12, scale, dots, band, claw, eye, eyeX, code, codeLbl, scatter, notYet, second, slot, firstLbl, firstTag, hingeTag, midCap4, n310, rise,
+    dimRest, now, refs,
   };
 }
 const scene = buildScene();
 
-function Notebook({ x, y, op }: { x: number; y: number; op: number }) {
+function Notebook({ x, y, op, k = 1 }: { x: number; y: number; op: number; k?: number }) {
   if (op <= 0.003) return null;
   return (
-    <g opacity={op} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
+    <g opacity={clamp(op)} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})`}>
       <path d={rr(-15, -19, 30, 38, 4)} fill="#c9d2e3" />
       <rect x={-15} y={-19} width={7} height={38} rx={2} fill="#8d99b0" />
       <line x1={-3} x2={10} y1={-8} y2={-8} stroke="#5c6478" strokeWidth={2} />
@@ -316,9 +376,32 @@ function Toolbox({ x, y, op, broken }: { x: number; y: number; op: number; broke
   );
 }
 
-/** A name written inside the right end of a gauge's track. */
-function Inside({ y, text, op, color = MUTED }: { y: number; text: string; op: number; color?: string }) {
-  return <Label x={G.x + G.w - 14} y={y + G.h / 2 + 7} text={text} size={20} color={color} op={op} anchor="end" weight={600} />;
+/** One example turn: a six-line mini reply with its answered line ringed amber, and the follow-up's chip beside it. */
+function MiniCard({ x, y, amber, op = 1, k = 1, chip = true }: { x: number; y: number; amber: number; op?: number; k?: number; chip?: boolean }) {
+  if (op <= 0.003) return null;
+  const ry = (r: number) => 13 + r * 12.5;
+  return (
+    <g opacity={clamp(op)} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`}>
+      <path d={rr(3, 5, MINI.w, MINI.h, 10)} fill="#000" opacity={0.3} />
+      <path d={rr(0, 0, MINI.w, MINI.h, 10)} fill="#1b2232" stroke="#ffffff" strokeOpacity={0.22} strokeWidth={1.5} />
+      {MINI.len.map((l, r) => (
+        <path key={r} d={rr(12, ry(r), (MINI.w - 24) * l, 7, 3.5)} fill={r === amber ? AMBER : REPLY} opacity={r === amber ? 1 : 0.7} />
+      ))}
+      <path d={rr(6, ry(amber) - 5, (MINI.w - 24) * MINI.len[amber] + 12, 17, 7)} fill="none" stroke={AMBER} strokeWidth={2.2} />
+      {chip && (
+        <g>
+          <line x1={(MINI.w - 24) * MINI.len[amber] + 18} y1={ry(amber) + 3.5} x2={MINI.w + 8} y2={ry(amber) + 3.5} stroke={CARD} strokeWidth={1.5} opacity={0.7} />
+          <path d={rr(MINI.w + 8, ry(amber) - 4, 34, 15, 7.5)} fill={CARD} />
+        </g>
+      )}
+    </g>
+  );
+}
+
+/** A thin dashed line at 46 on a 0 to 100 gauge. */
+function Mark46({ y0, y1, op }: { y0: number; y1: number; op: number }) {
+  if (op <= 0.003) return null;
+  return <line x1={gx(46)} x2={gx(46)} y1={y0} y2={y1} stroke="#cfeeff" strokeWidth={2.4} strokeDasharray="6 5" opacity={clamp(op)} />;
 }
 
 export function Render({ s }: { s: SceneState }) {
@@ -327,6 +410,7 @@ export function Render({ s }: { s: SceneState }) {
   const enter = s.get(S.enter);
   const float = Math.sin(life * Math.PI * 2 * 7) * 2;
   const lastAmb = s.get(S.lastAmb);
+  const blank = s.get(S.blank);
   const code = s.get(S.code);
   const rise = s.get(S.rise);
   const dimRest = s.get(S.dimRest);
@@ -335,9 +419,9 @@ export function Render({ s }: { s: SceneState }) {
   const bars: BarState[] = [];
   for (let i = 0; i < N; i++) {
     const isAns = i === ANS;
-    const amb = isAns ? 1 - lastAmb : i === LAST ? lastAmb : 0;
+    const amb = isAns ? (1 - lastAmb) * (1 - blank) : i === LAST ? lastAmb : 0;
     let tone = isAns || i === LAST ? mix(REPLY, AMBER, amb) : REPLY;
-    if (!isAns) tone = mix(tone, CODE_TINT[i], code * (1 - amb));
+    if (!isAns) tone = mix(tone, CODE_TINT, code * 0.85 * (1 - amb));
     if (!isAns) tone = mix(tone, DIM, dimRest * 0.8);
     const dy = isAns ? -2 * COL.gap * rise : i < ANS ? COL.gap * rise : 0;
     const e = stag(enter, i, N, 0.4);
@@ -354,6 +438,8 @@ export function Render({ s }: { s: SceneState }) {
       }),
     );
   }
+  const memShrink = s.get(S.memShrink);
+  const replyAt = memShrink > 0.001 ? placeAt(lerp(SHEET_C.x, MEM_HOME.x, memShrink), lerp(SHEET_C.y, MEM_HOME.y, memShrink), lerp(1, MEM_HOME.k, memShrink)) : undefined;
 
   // ── the eight models ──
   const rowP = s.get(S.row);
@@ -374,42 +460,56 @@ export function Render({ s }: { s: SceneState }) {
     return <Marker key={k} x={x} y={y} r={11} op={op} color={color} life={life + k * 0.01} />;
   });
 
+  // ── lines 1 and 2 ──
+  const g1Op = s.get(S.g1Op);
+  const shrinkM = s.get(S.shrinkM);
+  const n46 = s.get(S.n46);
+  const g1h = lerp(G.h, 8, shrinkM);
+  const rule = s.get(S.rule);
+  const divider = s.get(S.divider);
+  const g2Op = s.get(S.g2Op);
+  const byDef = s.get(S.byDef);
+
   // ── the small model ──
   const tx = s.get(S.tx);
   const sharp = s.get(S.sharp);
-  const tunedDrop = s.get(S.tunedDrop);
-  const hop = s.get(S.hop);
+  const hopT = s.get(S.hopT);
+  const hop = hopT * hopT * (3 - 2 * hopT);
   const tunedOp = s.get(S.tunedOp);
-  const td = tunedDrop * tunedDrop * (3 - 2 * tunedDrop);
-  const tunedX0 = lerp(812, 1170, tx);
-  const tunedY0 = PRESS.y + float;
-  const tunedX = lerp(tunedX0, MARK_X, td);
-  const tunedY = lerp(tunedY0, rowMid(hop) + float, td) - Math.sin(td * Math.PI) * 50;
   const wrong = s.get(S.wrong);
-  const tunedColor = mix(mix('#4f7f95', CYAN, sharp), ROSE, wrong);
+  const tX = lerp(lerp(TUNED.inX, TUNED.outX, tx), MARK_X, hop);
+  const tY = lerp(TUNED.y, rowMid(WRONG), hop) + float - Math.sin(hop * Math.PI) * 60;
   const press = s.get(S.press);
   const pressOp = s.get(S.pressOp);
   const feed = s.get(S.feed);
-  const gUp = s.get(S.gUp);
-  const g4y = lerp(362, 134, gUp);
+  const g4Op = s.get(S.g4Op);
+  const n52 = s.get(S.n52);
 
+  // ── memory systems ──
   const books = s.get(S.books);
-  const bookThr = s.get(S.bookThr);
   const scale = s.get(S.scale);
   const dots = s.get(S.dots);
   const band = s.get(S.band);
   const claw = s.get(S.claw);
+  const noteXY = (k: number) => ({ x: NOTE.x + k * NOTE.dx, y: NOTE.y + float });
+  const flight = (k: number, p: number, tx2: number, ty2: number) => {
+    const e = p * p * (3 - 2 * p);
+    const n = noteXY(k);
+    return { x: lerp(n.x, tx2, e), y: lerp(n.y - 16, ty2, e) - Math.sin(e * Math.PI) * 70 };
+  };
+
   const scatter = s.get(S.scatter);
   const slot = s.get(S.slot);
   const verOp = s.get(S.verOp);
   const ver = s.get(S.ver);
-  const rule = s.get(S.rule);
+  const slots = s.get(S.slots);
 
   return (
+    <>
     <Camera {...s.get(S.cam)}>
       <Motes life={life} />
-      <Reply id={ID} bars={bars} op={clamp(enter * 2)} life={life * 5} numbers={s.get(S.nums)}>
-        {slot > 0.003 && <path d={rr(COL.x - 10, rowY(0) - 10 + float, COL.w * ANS_LEN + 20, COL.h + 20, 10)} fill="none" stroke={AMBER} strokeWidth={2.6} strokeDasharray="9 7" opacity={slot} />}
+      <Reply id={ID} bars={bars} op={clamp(enter * 2)} life={life * 5} numbers={s.get(S.nums) * (1 - memShrink)} at={replyAt}>
+        {slot > 0.003 && <path d={rr(COL.x - 10, rowY(0) - 10 + float, COL.w * LEN[0] + 20, COL.h + 20, 10)} fill="none" stroke={ROSE} strokeWidth={2.6} strokeDasharray="9 7" opacity={slot} />}
       </Reply>
 
       {/* mid-reply: the answered line comes before the last */}
@@ -429,71 +529,99 @@ export function Render({ s }: { s: SceneState }) {
       {s.get(S.midT) > 0.003 && <circle cx={ROW.x + 124} cy={421} r={3.5} fill={MUTED} opacity={s.get(S.midT)} />}
       <Label x={ROW.x + 142} y={430} text="mid-reply turns" size={28} color={INK} op={s.get(S.midT)} weight={700} />
 
-      {/* the one chart: models' best on mid-reply turns; always-last on all turns and on mid-reply turns */}
-      <Label x={G.x} y={GY.models - 14} text="best of 8 models" size={28} color={CYAN} op={s.get(S.best) * s.get(S.g1Op)} weight={700} />
-      <Gauge x={G.x} y={GY.models} w={G.w} h={G.h} value={s.get(S.g1)} op={s.get(S.g1Op)} color={CYAN} mark={s.get(S.n46) > 0.003 ? 46 : undefined} />
-      <Inside y={GY.models} text="mid-reply turns only" op={s.get(S.g1Op)} />
-      <Label x={G.x} y={GY.models + G.h + 54} text="under 46 in 100" size={40} color={CYAN} op={s.get(S.n46)} weight={700} />
-      <Label x={G.x + G.w} y={GY.models + G.h + 54} text="1,945 turns" size={22} color={MUTED} op={s.get(S.n46)} anchor="end" weight={500} />
+      {/* the 8 models on mid-reply turns: under 46 in 100; then a thin row with its dashed 46 mark */}
+      <Label x={G.x} y={GY.models - 14} text="best of the 8 models, as tested" size={28} color={CYAN} op={g1Op * (1 - shrinkM)} weight={700} />
+      <Label x={G.x} y={GY.models - 14} text="the 8 models, mid-reply turns" size={24} color={CYAN} op={g1Op * shrinkM} weight={700} />
+      <Gauge x={G.x} y={GY.models} w={G.w} h={g1h} value={s.get(S.g1)} op={g1Op} color={CYAN} />
+      <Mark46 y0={GY.models - 8} y1={GY.models + g1h + 8} op={g1Op * n46} />
+      <Label x={G.x} y={GY.models + G.h + 26} text="first guess = top pick, can name several lines" size={22} color="#cfeeff" op={s.get(S.firstTag) * (1 - shrinkM)} weight={600} />
+      <Label x={G.x} y={GY.models + G.h + 56} text="mid-reply turns only · 1,945 turns" size={24} color={MUTED} op={g1Op * (1 - shrinkM)} weight={500} />
+      <Label x={G.x} y={GY.models + G.h + 98} text="under 46 in 100" size={36} color={CYAN} op={n46 * (1 - shrinkM)} weight={700} />
+      <Label x={gx(46) + 10} y={GY.models + g1h + 30} text="best of the 8: 45.7" size={22} color="#cfeeff" op={g1Op * shrinkM} weight={600} />
 
-      <Label x={G.x} y={GY.all - 14} text="always guess last" size={28} color={CARD} op={s.get(S.g2Op)} weight={700} />
-      <Gauge x={G.x} y={GY.all} w={G.w} h={G.h} value={s.get(S.g2)} op={s.get(S.g2Op)} color={CARD} />
-      <Inside y={GY.all} text="all turns" op={s.get(S.g2Op)} />
-      <Gauge x={G.x} y={GY.mid} w={G.w} h={G.h} value={0} op={s.get(S.g3Op)} color={CARD} track="#3a2530" />
-      <Inside y={GY.mid} text="mid-reply turns only" op={s.get(S.g3Op)} color="#d9a3ae" />
-      <Label x={G.x} y={GY.mid + G.h + 40} text="none, by definition" size={28} color={ROSE} op={s.get(S.byDef)} weight={700} />
+      {/* a fixed rule: always the last line */}
+      {divider > 0.003 && <line x1={G.x} x2={G.x + G.w} y1={212} y2={212} stroke="#ffffff" strokeOpacity={0.28 * divider} strokeWidth={1.5} />}
+      <Label x={G.x} y={244} text="a fixed rule: always the last line" size={24} color={CARD} op={divider} weight={700} />
+      <Label x={G.x} y={GY.all - 14} text="all turns: just over half" size={22} color={INK} op={g2Op} weight={500} />
+      <Gauge x={G.x} y={GY.all} w={G.w} h={G.h} value={s.get(S.g2)} op={g2Op} color={CARD} />
+      <Label x={G.x} y={GY.mid - 14} text="mid-reply turns: none, by definition" size={24} color={ROSE} op={byDef} weight={700} />
+      <Gauge x={G.x} y={GY.mid} w={G.w} h={G.h} value={0} op={byDef} color={CARD} track="#3a2530" />
+      <Label x={G.x} y={GY.mid + G.h + 36} text="mid-reply = the answer is not the last line" size={22} color={MUTED} op={byDef} weight={500} />
       <Marker x={MARK_X + 6} y={lerp(ROW.y - 160, rowMid(LAST), rule) + float} r={11} op={rule} color={CARD} life={life} />
-      <Label x={MARK_X + 28} y={rowMid(LAST) - 18} text="always last" size={22} color={CARD} op={rule} />
 
-      {/* one family, four versions: general capability climbs, mid-reply accuracy doesn't */}
+      {/* one family, four versions: general capability climbs, mid-reply accuracy doesn't; each line on its own scale */}
       {verOp > 0.003 && (
         <g opacity={verOp}>
-          <Label x={790} y={104} text="one model family, four versions" size={26} color={MUTED} op={1} />
-          <line x1={VER_X[0] - 30} x2={VER_X[3] + 20} y1={VER_BASE} y2={VER_BASE} stroke="#ffffff" strokeOpacity={0.25} strokeWidth={1.5} />
+          <Label x={790} y={104} text="one model family, four versions" size={26} color={MUTED} />
           {VER_X.map((x, k) => {
             const p = stag(ver, k, 4, 0.5);
             return p > 0.003 ? (
               <g key={k} opacity={p}>
-                <line x1={x} x2={x} y1={160} y2={VER_BASE} stroke="#ffffff" strokeOpacity={0.08} strokeWidth={1.5} />
+                <line x1={x} x2={x} y1={158} y2={436} stroke="#ffffff" strokeOpacity={0.07} strokeWidth={1.5} />
                 <Marker x={x + (1 - p) * -30} y={140 + float} r={12} op={1} life={life + k * 0.02} />
               </g>
             ) : null;
           })}
+          {/* two faint scales, one for each line */}
+          <g opacity={s.get(S.capName) * 0.6}>
+            <line x1={804} x2={804} y1={160} y2={250} stroke="#d6dcea" strokeWidth={1.5} strokeOpacity={0.45} />
+            {[160, 205, 250].map((y) => <line key={y} x1={798} x2={810} y1={y} y2={y} stroke="#d6dcea" strokeWidth={1.5} strokeOpacity={0.45} />)}
+          </g>
+          <g opacity={s.get(S.accName) * 0.6}>
+            <line x1={804} x2={804} y1={330} y2={420} stroke={CYAN} strokeWidth={1.5} strokeOpacity={0.45} />
+            {[330, 375, 420].map((y) => <line key={y} x1={798} x2={810} y1={y} y2={y} stroke={CYAN} strokeWidth={1.5} strokeOpacity={0.45} />)}
+          </g>
           {s.get(S.cap) > 0.003 && (
             <g>
               <path d={linePath(CAP)} fill="none" stroke="#d6dcea" strokeWidth={3.5} strokeLinejoin="round" pathLength={1} strokeDasharray={`${s.get(S.cap)} 2`} />
               {CAP.map((y, k) => (s.get(S.cap) * 3 >= k ? <circle key={k} cx={VER_X[k]} cy={y} r={6} fill="#d6dcea" /> : null))}
-              <Label x={790} y={252} text="general capability" size={26} color="#d6dcea" weight={700} op={clamp(s.get(S.cap) * 3)} />
-              <Label x={790} y={284} text="up each time" size={24} color={MUTED} op={s.get(S.capUp)} />
             </g>
           )}
+          {/* named in the voice's word; what it did follows on "rising" */}
+          {s.get(S.capName) > 0.003 && (
+            <text x={826} y={284} fontSize={26} fontFamily={FONT} opacity={s.get(S.capName)}>
+              <tspan fontSize={26} fontWeight={700} fill="#d6dcea">general ability</tspan>
+              <tspan fontSize={22} fontWeight={600} fill={MUTED} opacity={s.get(S.capUp)}>: up each time</tspan>
+            </text>
+          )}
+          <Label x={826} y={310} text="(Artificial Analysis score)" size={20} color={MUTED} weight={500} op={s.get(S.capName)} />
           {s.get(S.acc) > 0.003 && (
             <g>
               <path d={linePath(ACC)} fill="none" stroke={CYAN} strokeWidth={3.5} strokeLinejoin="round" pathLength={1} strokeDasharray={`${s.get(S.acc)} 2`} />
               {ACC.map((y, k) => (s.get(S.acc) * 3 >= k ? <circle key={k} cx={VER_X[k]} cy={y} r={6} fill={CYAN} /> : null))}
-              <Label x={790} y={372} text="mid-reply accuracy" size={26} color={CYAN} weight={700} op={clamp(s.get(S.acc) * 3)} />
-              <Label x={790} y={404} text="no steady rise" size={24} color={MUTED} op={s.get(S.accNo)} />
             </g>
           )}
+          <Label x={826} y={456} text="mid-reply accuracy" size={26} color={CYAN} weight={700} op={s.get(S.accName)} />
+          <Label x={1236} y={456} text="no steady rise" size={22} color={MUTED} op={s.get(S.accNo)} anchor="end" />
+          <Label x={790} y={500} text="each line on its own scale" size={20} color={MUTED} weight={500} op={s.get(S.capName)} />
+          <Label x={790} y={526} text="a 1,000-turn sample, not the 1,945-turn test" size={20} color={MUTED} weight={500} op={s.get(S.accName)} />
         </g>
       )}
 
-      {/* fine-tuning: example turns feed the press */}
+      {/* fine-tuning: example turns drop into the press */}
       {pressOp > 0.003 && (
         <g opacity={pressOp}>
           <Label x={PRESS.x} y={104} text="fine-tuning" size={30} color={INK} anchor="middle" weight={700} />
-          {CARDS.map((c, k) => {
-            const p = clamp(feed * (CARDS.length + 2) - k);
+          {/* the stack of examples behind */}
+          {[3, 2, 1].map((d) => (
+            <path key={d} d={rr(STACK.x + d * 7, STACK.y + d * 7, MINI.w * CARD_K, MINI.h * CARD_K, 12)} fill="#151b28" stroke="#ffffff" strokeOpacity={0.16} strokeWidth={1.5} opacity={clamp(feed * 6)} />
+          ))}
+          {/* the stack's top card shows what every card is: a reply with its answered line ringed */}
+          <MiniCard x={STACK.x} y={STACK.y} amber={2} k={CARD_K} op={clamp(feed * 6)} chip={false} />
+          <Label x={STACK.x} y={STACK.y + MINI.h * CARD_K + 58} text="14,657" size={26} color={INK} op={clamp(feed * 6)} weight={700} />
+          <Label x={STACK.x} y={STACK.y + MINI.h * CARD_K + 88} text="training turns" size={26} color={INK} op={clamp(feed * 6)} weight={700} />
+          {EXAMPLES.map((a, k) => {
+            const p = clamp((feed - k * FEED_STEP) / FEED_SPAN);
+            if (p <= 0 || p >= 1) return null;
             const e = p * p * (3 - 2 * p);
-            if (feed <= 0.003 || e >= 0.999) return null;
-            const cx = lerp(c.x, PRESS.x - (SHEET.w * CARD_K) / 2, e);
-            const cy = lerp(c.y, PRESS.y - (SHEET.h * CARD_K) / 2, e);
-            return <Ghost key={k} x={cx - SHEET.x * CARD_K} y={cy - SHEET.y * CARD_K} k={CARD_K} op={clamp(feed * 8) * (1 - e * e)} amber={c.amber} />;
+            const kk = lerp(CARD_K, 0.6, clamp((p - 0.65) / 0.35));
+            const cx = lerp(STACK.x, PRESS.x - (MINI.w * kk) / 2, e);
+            const cy = lerp(STACK.y, PRESS.y - (MINI.h * kk) / 2, e) - Math.sin(e * Math.PI) * 22;
+            return <MiniCard key={k} x={cx} y={cy} amber={a} k={kk} op={1 - clamp((p - 0.85) / 0.15)} chip={p < 0.7} />;
           })}
-          <Label x={776} y={154} text="examples" size={22} color={MUTED} op={clamp(feed * 6) * (1 - clamp(feed * 1.4 - 0.4))} weight={500} />
           {/* the press's frame: two rails holding the plates */}
-          <rect x={PRESS.x - 84} y={124} width={8} height={196} rx={4} fill="#5c6478" />
-          <rect x={PRESS.x + 76} y={124} width={8} height={196} rx={4} fill="#5c6478" />
+          <rect x={PRESS.x - 84} y={124} width={8} height={176} rx={4} fill="#5c6478" />
+          <rect x={PRESS.x + 76} y={124} width={8} height={176} rx={4} fill="#5c6478" />
           {press > 0.05 && <circle cx={PRESS.x} cy={PRESS.y + float} r={40 + 50 * press} fill={CYAN} opacity={0.14 * press} />}
           <path d={rr(PRESS.x - 72, lerp(140, 194, press), 144, 22, 6)} fill="#9aa6bd" />
           <path d={rr(PRESS.x - 72, lerp(282, 228, press), 144, 22, 6)} fill="#9aa6bd" />
@@ -501,68 +629,108 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={PRESS.x - 72} y={lerp(282, 228, press)} width={144} height={4} rx={2} fill="#ffffff" opacity={0.35} />
         </g>
       )}
+
+      {/* the small model's gauge: 22 to 52, across the 8 models' best */}
+      <Label x={G.x} y={GY4 - 48} text={n52 > 0.01 ? '22 → 52 in 100' : '22 in 100'} size={40} color={CYAN} op={g4Op * clamp(s.get(S.g4) / 5)} weight={700} />
+      <Label x={G.x} y={GY4 - 12} text="mid-reply turns" size={22} color={MUTED} op={g4Op * s.get(S.midCap4)} weight={500} />
+      <Gauge x={G.x} y={GY4} w={G.w} h={G.h} value={s.get(S.g4)} op={g4Op} color={CYAN} />
+      <Mark46 y0={GY4 - 10} y1={GY4 + G.h + 10} op={g4Op} />
+      {/* where it started: a tick at 22 that stays, so both ends of 22 → 52 are drawn */}
+      <line x1={gx(22.01)} x2={gx(22.01)} y1={GY4 - 8} y2={GY4 + G.h + 8} stroke="#ffffff" strokeWidth={3} opacity={g4Op * clamp((s.get(S.g4) - 20) / 2)} />
+      <Label x={gx(46) + 10} y={GY4 - 12} text="best of the 8" size={22} color="#cfeeff" op={g4Op} weight={600} />
+      <Label x={G.x} y={GY4 + G.h + 34} text="small model, not one of the 8: trained further" size={20} color={MUTED} op={g4Op} weight={500} />
+
+      {/* trained only on mid-reply turns: no example is ringed on its last line */}
+      {s.get(S.trainOp) > 0.003 &&
+        EXAMPLES.slice(0, 3).map((a, k) => <MiniCard key={k} x={760 + k * 30} y={100 + k * 20} amber={a} k={CARD_K} op={s.get(S.trainOp)} chip={false} />)}
+      <Label x={760} y={316} text="no answer on a last line" size={26} color={INK} op={s.get(S.trainTag)} weight={700} />
+      <Label x={760} y={348} text="in any of them" size={26} color={INK} op={s.get(S.trainTag)} weight={700} />
+
+      {/* where its first guess lands, in many long replies: never on the last line */}
+      {slots > 0.003 &&
+        Array.from({ length: N }, (_, i) => {
+          const p = stag(slots, i, N, 0.35);
+          const y = rowMid(i) + float;
+          const last = i === LAST;
+          return (
+            <g key={i} opacity={clamp(p * 1.5)}>
+              <path d={rr(SLOT_X - 10, y - 10, 20, 20, 5)} fill="none" stroke={last ? ROSE : CYAN} strokeWidth={1.8} strokeOpacity={last ? 0.9 : 0.5} strokeDasharray={last ? '4 3' : undefined} />
+              {!last && <circle cx={SLOT_X} cy={y} r={5 * p} fill={CYAN} />}
+            </g>
+          );
+        })}
+      <Label x={SLOT_X + 24} y={rowMid(LAST) + 8} text="almost never picks the last line" size={24} color={ROSE} op={s.get(S.slotLbl) * clamp(slots * 3)} weight={700} />
+
       {tunedOp > 0.003 && (
         <g opacity={tunedOp}>
-          <Marker x={tunedX} y={tunedY} r={lerp(11, 16, sharp)} color={tunedColor} life={life} fill={sharp * 0.4} op={1} />
+          <Marker x={tX} y={tY} r={lerp(11, 15, sharp)} color={mix('#4f7f95', CYAN, sharp)} life={life} fill={Math.max(sharp * 0.4, wrong * 2.5)} op={1} />
           {wrong > 0.003 && (
-            <path d={`M${tunedX - 7},${tunedY - 7} L${tunedX + 7},${tunedY + 7} M${tunedX + 7},${tunedY - 7} L${tunedX - 7},${tunedY + 7}`} stroke={ROSE} strokeWidth={3.5} strokeLinecap="round" opacity={wrong} />
+            <path d={`M${tX - 9},${tY - 9} L${tX + 9},${tY + 9} M${tX + 9},${tY - 9} L${tX - 9},${tY + 9}`} stroke={ROSE} strokeWidth={4} strokeLinecap="round" opacity={wrong} />
           )}
-          <Label x={tunedX + (td > 0.5 ? 34 : 0)} y={tunedY + (td > 0.5 ? -24 : 44)} text="Qwen3-8B" size={22} color={mix('#9fd8ef', ROSE, wrong)} anchor={td > 0.5 ? 'start' : 'middle'} op={td > 0.05 && td < 0.95 ? 0 : 1} weight={600} />
+          {/* its name rides above it, and shows only once it is out of the press */}
+          {/* its name, "small model: Qwen3-8B", comes on the spoken "small model", once it is out of the press */}
+          <Label x={tX} y={tY - 28} text="Qwen3-8B" size={22} color="#9fd8ef" anchor="middle" op={clamp((tx - 0.85) / 0.15) * Math.max(s.get(S.smallLbl), hop) * (hop > 0.1 && hop < 0.9 ? 0 : 1)} weight={700} />
+          <Label x={tX} y={tY + 44} text="small model" size={20} color={MUTED} anchor="middle" op={s.get(S.smallLbl) * clamp((tx - 0.85) / 0.15) * (1 - hop)} weight={500} />
         </g>
       )}
-      <Label x={MARK_X + 40} y={rowMid(WRONG) + 16} text="shortcut:" size={28} color={ROSE} op={s.get(S.shortcut)} weight={700} />
-      <Label x={MARK_X + 40} y={rowMid(WRONG) + 50} text="avoids the last line" size={28} color={ROSE} op={s.get(S.shortcut)} />
-
-      {/* the small model's gauge */}
-      <Label x={G.x} y={g4y - 14} text="small model: Qwen3-8B" size={28} color={CYAN} op={s.get(S.g4Op)} weight={700} />
-      <Gauge x={G.x} y={g4y} w={G.w} h={G.h} value={s.get(S.g4)} op={s.get(S.g4Op)} color={CYAN} />
-      <Inside y={g4y} text="mid-reply turns only" op={s.get(S.g4Op)} />
-      <Label x={G.x} y={g4y + G.h + 54} text={s.get(S.n52) > 0.01 ? '22 → 52 in 100' : '22 in 100'} size={40} color={CYAN} op={s.get(S.g4Op) * clamp(s.get(S.g4) / 5)} weight={700} />
 
       {/* the tools */}
-      <Toolbox x={1110} y={350} op={s.get(S.tools)} broken={s.get(S.broken)} />
-      <Label x={1110} y={452} text="lost its tools" size={30} color={ROSE} anchor="middle" op={s.get(S.broken)} weight={700} />
+      <Toolbox x={1040} y={240} op={s.get(S.tools)} broken={s.get(S.broken)} />
+      <Label x={1040} y={372} text="valid tool calls: 60.8% → 0.0%" size={26} color={ROSE} anchor="middle" op={s.get(S.broken)} weight={700} />
 
-      {/* a dozen memory systems */}
-      {BOOKS.map((b, k) => {
+      {/* a dozen memory systems: a row of notebooks, each dropping its dot onto one scale */}
+      {Array.from({ length: 12 }, (_, k) => {
         const p = clamp(books * 13 - k);
-        return (
-          <g key={k}>
-            <Thread x0={b.x - 16} y0={b.y + float} x1={COL.x + COL.w * (b.land === ANS ? ANS_LEN : LEN[b.land]) + 16} y1={rowMid(b.land) + float} p={clamp(bookThr * 13 - k)} op={p * 0.7} color={CYAN} width={1.3} bow={0.3} />
-            <Notebook x={b.x} y={b.y + float} op={p} />
-          </g>
-        );
+        const n = noteXY(k);
+        return <Notebook key={k} x={n.x} y={n.y + (1 - p) * 16} op={p} k={NOTE.k} />;
       })}
-      <Label x={760} y={92} text="12 memory systems" size={28} color={INK} op={s.get(S.n12)} weight={700} />
-      <Label x={1236} y={92} text="an example" size={20} color={MUTED} op={s.get(S.n12) * clamp(bookThr * 3)} weight={500} anchor="end" />
+      <Label x={NOTE.x - 14} y={NOTE.y + 52} text="12 memory systems" size={26} color={INK} op={s.get(S.n12)} weight={700} />
       {scale > 0.003 && (
         <g opacity={scale}>
-          <Label x={SC.x} y={150} text="change in mid-reply" size={22} color={MUTED} weight={500} />
-          <Label x={SC.x} y={176} text="score, points" size={22} color={MUTED} weight={500} />
-          {band > 0.003 && <rect x={SC.x + 6} y={SC.zero - 1.5 * SC.per} width={SC.w - 12} height={3 * SC.per} rx={8} fill={CYAN} opacity={0.1 * band} />}
-          <line x1={SC.x} x2={SC.x + SC.w} y1={SC.zero} y2={SC.zero} stroke="#ffffff" strokeOpacity={0.55} strokeWidth={2} />
-          <Label x={SC.x - 8} y={SC.zero + 7} text="0" size={20} color={MUTED} anchor="end" weight={500} />
-          {MEM.map((v, k) => (
-            <circle key={k} cx={SC.dotX + k * SC.dx} cy={SC.zero - v * SC.per * dots} r={5} fill={CYAN} opacity={clamp(dots * 4)} />
+          <Label x={SCL.x0} y={186} text="change in mid-reply score, points" size={24} color={MUTED} weight={600} />
+          {band > 0.003 && <rect x={sx(-1.5)} y={SCL.y - 110} width={sx(1.5) - sx(-1.5)} height={126} rx={10} fill={CYAN} opacity={0.11 * band} />}
+          <line x1={SCL.x0} x2={SCL.x1} y1={SCL.y} y2={SCL.y} stroke="#ffffff" strokeOpacity={0.5} strokeWidth={2} />
+          {[-5, -1.5, 0, 1.5, 5].map((v) => (
+            <g key={v}>
+              <line x1={sx(v)} x2={sx(v)} y1={SCL.y - (v === 0 ? 120 : 8)} y2={SCL.y + 8} stroke="#ffffff" strokeOpacity={v === 0 ? 0.35 : 0.5} strokeWidth={2} />
+              <Label x={sx(v)} y={SCL.y + 34} text={v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0'} size={22} color={MUTED} anchor="middle" weight={600} />
+            </g>
           ))}
-          <Label x={SC.x + 6} y={SC.zero + 1.5 * SC.per + 30} text="most within 1.5" size={22} color={INK} op={band} weight={600} />
-          <Label x={SC.x + 6} y={SC.zero + 1.5 * SC.per + 56} text="points of zero" size={22} color={INK} op={band} weight={600} />
-          {claw > 0.003 && <circle cx={SC.dotX + 11 * SC.dx + 6} cy={SC.zero - OPENCLAW * SC.per * claw} r={6.5} fill={ROSE} />}
-          <Label x={SC.x + SC.w} y={SC.zero - OPENCLAW * SC.per + 40} text="OpenClaw: worse" size={24} color={ROSE} op={clamp(claw * 2 - 1)} anchor="end" weight={700} />
+          <Label x={sx(0)} y={SCL.y + 74} text="most within 1.5 points of zero" size={24} color={INK} anchor="middle" op={band} weight={600} />
         </g>
       )}
+      {dots > 0.003 &&
+        MEM.map((v, k) => {
+          const p = stag(dots, k, MEM.length, 0.35);
+          if (p <= 0.003) return null;
+          const f = flight(k, p, sx(v), MEM_Y[k]);
+          return <circle key={k} cx={f.x} cy={f.y} r={SCL.r} fill={CYAN} opacity={scale} />;
+        })}
+      {claw > 0.003 && (() => {
+        const f = flight(11, claw, sx(OPENCLAW), SCL.y - SCL.r - 3);
+        return <circle cx={f.x} cy={f.y} r={SCL.r + 1} fill={ROSE} opacity={scale} />;
+      })()}
+      <Label x={sx(OPENCLAW)} y={SCL.y - 30} text="OpenClaw: −4.9" size={24} color={ROSE} anchor="middle" op={clamp(claw * 2 - 1) * scale} weight={700} />
 
       {/* limits */}
       <Eye x={1000} y={236} s={1.2} op={s.get(S.eye)} cross={s.get(S.eyeX)} look={Math.sin(life * 60) * 0.6} />
-      <Label x={1000} y={336} text="inferred, not eye-tracked" size={28} color={INK} anchor="middle" op={s.get(S.inferred)} />
-      <Label x={1000} y={420} text="mostly writing code" size={28} color="#c4b5fd" anchor="middle" op={s.get(S.codeLbl)} mono />
+      <Label x={1000} y={336} text="inferred, not eye-tracked" size={28} color={INK} anchor="middle" op={s.get(S.eye)} />
+      <Label x={1000} y={420} text="mostly code" size={30} color={CODE_TINT} anchor="middle" op={s.get(S.codeLbl)} mono />
 
-      {/* the closing scatter */}
+      {/* the closing scatter: the right line is somewhere in the list, but not first */}
       {scatter > 0.003 &&
         SCATTER.map((b, k) => {
           const p = clamp(scatter * (SCATTER.length + 2) - k);
           return <Marker key={k} x={MARK_X + SCATTER_SLOT[k] * 28} y={rowMid(b) + float - (1 - p) * 30} r={10} op={p} color={TINTS[k % TINTS.length]} life={life + k * 0.01} />;
         })}
+      {s.get(S.second) > 0.003 && (
+        <g opacity={s.get(S.second)}>
+          <circle cx={COL.x + COL.w * ANS_LEN + 26} cy={rowMid(ANS) + float} r={9 + 3 * (1 - s.get(S.second))} fill="none" stroke={CYAN} strokeWidth={2.6} />
+          <Label x={COL.x + COL.w * ANS_LEN + 44} y={rowMid(ANS) + 8 + float} text="in the list" size={22} color={CYAN} weight={700} />
+        </g>
+      )}
+      <Label x={MARK_X + 56} y={rowMid(0) + 8 + float} text="first guess: wrong" size={24} color={ROSE} op={s.get(S.firstLbl)} weight={700} />
+      <Label x={MARK_X + 56} y={rowMid(0) - 30 + float} text="reorder gains hinge on a precise guess" size={20} color={AMBER} op={s.get(S.hingeTag)} weight={600} />
       <Label x={800} y={276} text="Not reliably," size={60} color={INK} op={s.get(S.notYet)} weight={800} />
       <Label x={800} y={344} text="yet." size={60} color={INK} op={s.get(S.notYet)} weight={800} />
 
@@ -571,7 +739,12 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={942} y={196} text="words" size={30} color={MUTED} op={s.get(S.n310)} />
       <Label x={800} y={318} text="what matters" size={48} color={AMBER} op={s.get(S.now)} weight={800} />
       <Label x={800} y={376} text="right now" size={48} color={AMBER} op={s.get(S.now)} weight={800} />
+      <Label x={1236} y={548} text="arXiv 2612.11568" size={20} color={MUTED} op={s.get(S.refs) * 0.85} anchor="end" weight={500} />
+      <Label x={1236} y={576} text="github.com/Linxi000/attention-misalignment" size={20} color={MUTED} op={s.get(S.refs) * 0.85} anchor="end" weight={500} mono />
     </Camera>
+    {/* one quiet note: the report on the stage is our picture (it arrives as the line numbers leave, to keep line 0 calm) */}
+    <Label x={40} y={34} text="the report is our picture; the numbers are the paper's" size={20} color={MUTED} weight={500} op={clamp(enter * 2) * (1 - s.get(S.nums))} />
+    </>
   );
 }
 export const vizScene = () => scene;

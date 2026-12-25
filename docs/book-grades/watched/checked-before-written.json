@@ -2,1627 +2,347 @@
  "slug": "checked-before-written",
  "title": "Checked Before Written",
  "gradedAt": "2026-12-25",
- "fingerprint": "5f66ddb8485cf81f",
- "watchedAt": "2026-12-25T06:18:01.715Z",
+ "fingerprint": "cd016d7d2fd409ec",
+ "watchedAt": "2026-12-25T10:22:08.665Z",
  "model": "claude-haiku-5-5",
- "round": 3,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 7,
  "scores": {
-  "accuracy": 8.17,
-  "depth": 7.67,
-  "clarity": 8.08,
-  "story": 8.5,
-  "visual": 7.5,
-  "sync": 8.17,
-  "sound": 7.88,
-  "curiosity": 8.5
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 8
  },
- "mean": 8.06,
+ "mean": 7.81,
  "pass": false,
  "notes": {
-  "accuracy": "Almost every number now matches its quote: 51.8 and 80.7 (ch4 0:10), 0.73 and 0.68 (ch4 0:24), 69.7 and 77.2 (ch4 0:37), 2.8% against 3 and 9 of 108 (ch4 0:55 to 1:04), 0.79 and 0.67 (ch4 1:15 to 1:22; 19/24 and 16/24 match the tiles), 10.7M, 34.3M, 16.5M and 11.1M (ch4 1:25 to 1:34), and the 19.4, 24.8 and 38.1% token shares (ch3 1:12). The limits the sources name are now said aloud: 'can't add a skill the model lacks' (ch4 1:04), 'can still fool it' (ch4 1:34), and output-only tokens for one set (ch3 1:11). Held at 8 by claims the quoted sources don't carry: 'shell tools' (ch4 0:55; the quote says 'hybrid tool pool'), the model and '24 runs' on the data-science grid (ch4 1:15), the unnamed model at 0:10, and the uncited 'chatbot that can use a computer' (ch1 0:00).",
-  "depth": "The loop's mechanisms are shown working: the worker's history is crossed out and only a report goes forward (ch2 0:46 to 0:55), the checker is read-only with a VIOLATION stamp (ch2 1:10 to 1:18), the checker counts 15 of 15 headings in the code (ch3 0:35 to 0:45), and the data-science grid is exact (ch4 1:15 to 1:22). It is held below 8.5 by three gaps: the LibreOffice zero is stated as a rule with no reason (ch3 0:19), the book never separates which part of the loop earns the gains (ch4 0:10 to 1:14, and the checker credit at 1:34), and the OSWorld comparison mixes tool sets (ch4 0:55 to 1:04).",
-  "clarity": "Chapters 1 and 2 are easy to follow: 'context' is defined before use (ch1 0:42), the roles stay manager, worker and checker (ch2 0:15 to 1:39), and the data-science pair now carries its model and conditions (ch4 1:15 to 1:22). The new problem is that the 9-tile loop grid sits under the 'published baseline, GUI only' header, and the baseline's 3 tiles are gone (ch4 0:59 to 1:04). Chapter 4 still asks the viewer to match numbers to conditions: 51.8% and 80.7% have no tags, and no model is named until 0:24 to 0:28 (ch4 0:10 to 0:28). The '×2' tile and the red outlines are unexplained (ch4 1:04, 1:14), and 'XML' is only a stage label (ch3 0:15 to 0:18).",
-  "story": "The arc is complete. Ch1 asks who should be allowed to say a step is done (ch1 1:14). Ch2 answers with a record and a read-only checker. Ch3 turns it: the checker can still be wrong (ch3 1:25 to 1:35). Ch4 returns to the question (ch4 1:34) and closes on a line that echoes it (ch4 1:45). The video stream's 0.59 (ch1 0:34) comes back as 0.92 (ch4 0:40). Held at 8.5 because ch4 0:23 to 1:21 is still a run of six results. 'It's not a cure' (0:51) and 'Sometimes it made things worse' (1:14) turn it, but the middle still reads as a list.",
-  "visual": "Most of the fixes land: the checker's status panel (ch2 1:07 to 1:35), the look-alike headings (ch3 0:46 to 0:53), the to-scale token bars (ch3 1:12 to 1:25), the Terminal-Bench gauge that replaces the reused tile wall (ch4 0:34 to 0:40), the tile count with three red-outlined losses (ch4 1:15 to 1:22), and the soft top fade on the scroll (ch1 1:02 to 1:08). It stays at 7.5 because the OSWorld wall reuses one array for three states (ch4 0:53 to 1:04), the 0.59 bar is a stub at the settled frame (ch1 0:42), the 51.8% and 80.7% grids are untagged, and the chapter 1 scroll is nearly static from 0:45 to 0:50.",
-  "sync": "Most labels arrive within about a second: 0.59 at 0:39, 'in the loop 77.2%' at 0:38, the look-alike headings at 0:46 to 0:53, the status panel at 1:07, and 'pass rule: hidden' at 1:29. It drops from 8.4 because the padlock fades as its line ends (ch4 1:15), the Opus 0.68 bar stays on about two seconds (ch4 0:33 to 0:34), the 11.1M bar about one second (ch4 1:33 to 1:34), and the OSWorld wall lights at 'OSWorld's' (ch4 0:53).",
-  "sound": "Loudness (-17.4 to -17.5 LUFS), peaks, pauses (longest 1.17 s), and slips (none) are all good, and chapter pace is 145 to 158 wpm. Held at 7.5 because five central sentences run at about 185 wpm or more by their caption cues: ch2 0:35 (34 words in 11 s), ch2 0:55 (18 words in 5 s), ch4 1:04 (the limit sentence gets about 2 s for 'It can't add a skill the model lacks'), ch4 1:34 (34 words in 11 s, ending on the caveat), and the closing line at ch4 1:45 (13 words in about 3 s).",
-  "curiosity": "The closing gives a viewer something to look up: the harness name and arXiv number appear small at ch4 1:47 (fixed from round two). The benchmarks are named on screen, and 'who should be allowed to say a step is done?' is a question a friend would repeat. The data-science drop (ch4 1:14) is a thread to pull, though the book never says why it happened. Held at 8.5 because the paper's title is never said and the source is pointed to only at the close."
+  "accuracy": "Nearly every number and quote checks out against the cited paper: 51.8 to 80.7 (ch4 0:15), 0.59 to 0.92 (ch1 0:41, ch4 0:37), 2.8 to 8.3 percent as 3 and 9 of 108 (ch4 0:47), 10.7M to 34.3M tokens (ch4 1:27), and 19.4, 24.8 and 38.1 percent (ch3 1:25). Two things hold it back: the ch3 1:16 'from the request' box drops the LibreOffice requirement that ch3 0:22 says the job set, and the ch4 1:44 on-stage 'checker alone untested' is not supported by any source cited for that line. The ch4 0:22 game-task comparison also leaves out Opus with the loop at 0.809, which is in the same table.",
+  "depth": "Mechanisms are real: fresh-context executors, the read-only auditor, the job slip, and the claim-versus-fact split are all explained. The trade-offs are honest: one task, the Qwen-with-shell confound, the math/coding limit, and the cost shift. Held back by ch2 1:14, where complete, incomplete and blocked are named and never explained: a viewer learns the statuses but not what the manager does next with incomplete or blocked work.",
+  "clarity": "A newcomer can follow the chain: context (ch1 0:46), the record (ch2 0:00), and three roles with one job each. Terms are defined on screen, such as the pass threshold and 'pass rule = the official check'. Some terms come too early: OSWorld (ch3 1:26, first explained at ch4 0:47) and Terminal-Bench (ch3 1:35). 'The loop' is only named at ch2 1:39, and the harness itself is never named in the narration.",
+  "story": "The arc is strong. Ch1 asks 'who should be allowed to say a step is done?' (1:19); ch2 gives roles; ch3 shows one case; ch4 measures it and answers in the same words. The video-stream job links ch1 to ch4 (0.59 to 0.92). It is held back by making the hidden-pass-rule point three times (ch3 1:34, ch4 1:20, ch4 1:39), the last nearly word for word.",
+  "visual": "Each picture carries its idea: the scroll with a bracket for context (ch1 0:48), empty dashed chart and packet boxes for missing evidence (ch1 0:38), the record with done, pending, blocked and untrusted marks (ch2 0:10), the VIOLATION stamp (ch2 1:25), the 15 / 15 counter (ch3 0:46), and the envelope marked 'pass rule: hidden' (ch3 1:38). Frames are clean and last frames settle. It is held back by the unlabelled 17-tile grid (ch4 0:24), small sub-labels such as the job-slip fields and '+ shell commands' (about 12 px on the stage), and chapter 2 keeping one open-book scene for about 100 seconds.",
+  "sync": "Labels land on their words: '400+' at 0:34-0:36, '0.59' at 0:37, the ch3 count climbing from 4 to 15 at 0:42-0:49, and '51.8%' appearing just before it is said. Most labels trail the word by 0-0.6 s. The worst is 'our reading' at ch2 1:48, 1.4 s late. The big numbers are never early or late.",
+  "sound": "Pace is 142, 143, 143 and 133 words a minute across the four chapters, all inside 110-170. No slips, loudness about -17 LUFS, pauses under 2.1 s. It is held back because the voice runs at the top of the band (about 168 wpm), and 4-7 lines per chapter were time-stretched because they came out hurried. Respellings such as 'Chwen' and 'O S World's' handle pronunciation but are a crutch, and dense lines like ch3 1:19 are hard to take in by ear.",
+  "curiosity": "The closing question and the 'verified is not right' idea leave a sharp mental model, and a viewer finishes wanting to read the auditor prompt and the Terminal-Bench appendix. The sources panel points to the code. It would be stronger with one concrete look at a real checker report, which the book never shows."
  },
  "issues": [
   {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "major",
-   "problem": "The scroll barely changes from 0:44 to 0:50 (frames 44.6, 47.4 and 50.4 look nearly the same). The rows added after 'context' grow too little to read as work piling up, and the workbench and notebook split only arrives at 0:51.",
-   "fix": "Grow the scroll visibly across 0:44 to 0:50, one row about every second with the bracket following. Or start the workbench and notebook outlines at 0:44 and cut the hold to about four seconds.",
-   "reviewer": "story"
-  },
-  {
    "chapter": 2,
-   "at": "0:55",
+   "at": "1:14",
    "severity": "major",
-   "problem": "'That report is a claim, not a fact. The record doesn't take the worker's word for it.' is 18 words in about 5 s (captions 55.5 to 60.5, around 215 wpm). It is the sentence that says the worker's report is not trusted, and it is the fastest line in the chapter.",
-   "fix": "Give it a one-second hold by moving the 1:00 cue to about 1:01, or shorten the second sentence to 'The record won't take the worker's word.'",
-   "reviewer": "sound"
+   "problem": "The checker's three statuses (complete, incomplete, blocked) are named and never explained. The chapter does not say what the manager does after an incomplete or blocked report, which leaves the loop's recovery path unexplained.",
+   "fix": "Add one sentence on what the manager does next for incomplete and blocked results, if the paper states it; if it does not, say so.",
+   "grader": 3
   },
   {
-   "chapter": 2,
-   "at": "0:35",
+   "chapter": 3,
+   "at": "1:26",
    "severity": "major",
-   "problem": "34 words in about 11 s (around 185 wpm): a worker clause, a list of four objects, then 'the job points to', with 'job' used both for the assignment and for the reports it cites. The ear has to hold the list while the clause is still open.",
-   "fix": "Split at 'and any checker reports': 'A worker does that one job on a clean slate. It gets the goal, the record, the job, and any checker reports the job points to. It does not get the raw history of earlier tries.'",
-   "reviewer": "sound"
+   "problem": "The 19-38% gauge and the narration ('a fifth to nearly two fifths of the tokens, the pieces of text a model reads and writes') present three shares as one measure. OSWorld's figure counts output tokens only, and the paper gives no mapping of shares to benchmarks. The caveat appears only at 1:31, after the claim.",
+   "fix": "Say that the shares come from different token counts, and drop 'reads and writes' from the figure's definition, or show the OSWorld value separately with its own label.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:59",
+   "chapter": 3,
+   "at": "1:11",
    "severity": "major",
-   "problem": "The 9-tile loop grid sits under the header 'published baseline, GUI only'. The baseline's 3 tiles (frame 56.7) are removed by 60.3, so the baseline header now describes 9 lit tiles, and the viewer has to match the gold label at the right to tell the counts apart.",
-   "fix": "Keep the baseline's 3 tiles and draw the loop's 9 on a separate grid or row, each with its own header above it.",
-   "reviewer": "teacher"
+   "problem": "The 'is the test right?' card sets 'apply styles in LibreOffice' against 'from the request: headings in the required style'. That implies the LibreOffice rule was a misreading, but ch3 0:20-0:31 says the job explicitly required LibreOffice. The picture contradicts the narration.",
+   "fix": "Show the checker re-deriving the requirement and arriving at the LibreOffice rule, or make the 'from the request' card include the LibreOffice step so the two agree.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:53",
-   "severity": "major",
-   "problem": "The OSWorld wall opens with most of its 108 tiles lit as the narration says 'On OSWorld's 108 desktop tasks' (frame 53.4). About two seconds later the baseline resets to 3 lit (56.7). For that stretch the picture shows mostly finished tasks while the line says most stayed unfinished.",
-   "fix": "Open the OSWorld wall empty, or fade it in from dark, and light tiles only when the baseline's '3 of 108' appears.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:00",
-   "severity": "major",
-   "problem": "One 108-tile array shows the baseline as 3 lit, then 9 lit under the same heading 'published baseline, GUI only' (frames 1:00 to 1:04). The loop's 9 appears only as a small orange label, so the grid reads as the baseline's count.",
-   "fix": "Draw the loop as its own row or wall beside the baseline, labelled 'in the loop, with shell tools: 9 of 108 · 8.3%', and leave the baseline's 3 lit.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:04",
-   "severity": "major",
-   "problem": "The limit sentence 'It can't add a skill the model lacks' is spoken in about 2 s (1:12.6 to 1:14.6 by the makers' own anchors), around 240 wpm, and the whole 31-word line runs about 186 wpm. The padlock that shows the limit is lit only inside that window and has faded by its end (frame 74.7).",
-   "fix": "Add about a second of silence before 'It can't', or move the cue so the limit gets its own breath. Keep the locked tile lit until the sentence ends, not just until the scene fades.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:34",
-   "severity": "major",
-   "problem": "34 words in about 11 s (around 185 wpm): 'The authors' answer to who may say a step is done: not the one who did it. A checker that can look but not touch decides, though a misread test can still fool it.' The caveat, the part a viewer most needs, is the last thing heard.",
-   "fix": "Split it: 'The authors' answer: not the one who did it. A checker that can look but not touch decides. Even so, a misread test can still fool it.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:45",
-   "severity": "major",
-   "problem": "The closing line, 'The one who does the work shouldn't be the one who marks it done', is 13 words in about 3 s (captions 105.9 to 108.7, around 260 wpm). It is the line a viewer should remember, and it runs out at the chapter's last second.",
-   "fix": "Start it about a second earlier, or add a 1.5-second hold on the title after the line. Check in the recording that the final word is not clipped at 1:48.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'An agent is a chatbot that can use a computer' has no quote. 'Some now work for hours on one job' stretches the source, which says coding agents can sustain hours-long work on a single project.",
-   "fix": "Narrow the claim to what the quotes support, e.g. 'Coding agents can now work for hours on one project. Agents act on a computer by clicking, typing and running commands.' Or cite a definition for the first sentence.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "0:47",
-   "severity": "minor",
-   "problem": "'Workbench' and 'notebook' are named and then overlaid on the scroll, but nothing says what each holds. A newcomer has to guess which rows are which.",
-   "fix": "Add one clause in the narration (for example 'the working steps' and 'the notes') or a short label on each set of rows.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "'On a scale where 1 is perfect' is said while the 0 to 1 bar is a stub and the '1' end is not drawn (frame 42.5, the line's last frame). At 39.0 there is no bar at all.",
-   "fix": "Draw the full 0 to 1 bar, with the 0.59 marker, on the number's beat, and keep it until the line ends.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "The scroll barely changes between 44.6 and 47.4, and the lens the makers describe on 'harder' is not in the frames at 55.3 or 57.9.",
-   "fix": "Grow the scroll visibly across this stretch, or show the lens on 'harder' at 0:55.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:39",
-   "severity": "minor",
-   "problem": "'alone 0.59' is up at 0:39 with no 0 to 1 bar under it. At 0:42 only a short stub shows, as the number dims.",
-   "fix": "Fill the bar to 0.59 on the same beat as the number, and keep it on screen while the score is read.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'An agent is a chatbot that can use a computer' has no quote. The sources support clicking, typing and long jobs, not this definition.",
-   "fix": "Cite a definition, or narrate only what the sources support, for example: 'An agent works a computer: it clicks, types and runs commands.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "The zoomed scroll's top still runs off the stage, now faded, so its roller is never seen. The final scroll (1:14 to 1:24) is a long thin strip whose rows are unreadable.",
-   "fix": "Pull the camera back enough to keep the roller in frame, or drop the roller from the zoom.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "At the line's settled frame (42.5) the 0-to-1 bar under 'alone 0.59' is a short stub, about 30% full, while the number has already faded.",
-   "fix": "Fill the bar to 0.59 on the same beat as the number, and hold it until 0:42.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
+   "chapter": 3,
    "at": "1:16",
-   "severity": "minor",
-   "problem": "The final zoomed-out scroll (frames 76.4 to 78.9) is too long and thin for its rows to be read.",
-   "fix": "Shorten the final scroll, or zoom to its top rows so they stay legible as it pulls back.",
-   "reviewer": "picture"
+   "severity": "major",
+   "problem": "The 'from the request: headings in the required style' box omits the LibreOffice requirement that chapter 3 at 0:22 says the job set. A viewer would infer the manager invented that constraint, which undercuts the chapter's point that the checker re-derives requirements from the request.",
+   "fix": "Put the request's real wording in the box, including 'applied through LibreOffice', or drop the box and show the manager's test against the request in the book's own words.",
+   "grader": 2
   },
   {
-   "chapter": 1,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "The scroll barely changes from 44.6 to 47.4, and the workbench and notebook split (0:50 to 0:52) arrives after that near-static hold.",
-   "fix": "Start the split at 0:44, or cut the hold by about three seconds.",
-   "reviewer": "picture"
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The stage shows '0.89' right after 'All 15 carry the one that was required' (0:41-0:49). A viewer who has just seen every heading confirmed has no reason to expect a score short of 1, and the narration never says what else the 0.89 measures.",
+   "fix": "Add one line saying what else the score counts, or saying the paper gives no breakdown for it, before or right after the 0.89 appears.",
+   "grader": 3
   },
   {
-   "chapter": 1,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "A dark caption box sits on the stage over the stamp pile (frame 61.1), where every other caption is below the stage.",
-   "fix": "Keep the caption in the caption band, or use the box only where it covers nothing.",
-   "reviewer": "picture"
+   "chapter": 4,
+   "at": "1:43",
+   "severity": "major",
+   "problem": "The stage shows 'whole-loop results; checker alone untested' under the checker, but no source in that line's list supports it. A viewer is told something the evidence does not show.",
+   "fix": "Find the passage that says the checker was not tested alone and cite it, or remove the label and keep only the sourced 'a misread test can still fool it'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "The on-stage text 'whole-loop results; checker alone untested' makes a claim about the paper's design that none of line 9's cited sources supports. It appears in frames from about 1:44 to 1:50.",
+   "fix": "Cite the paper's statement for it, or remove it. If the paper does not isolate the checker, say that with a source.",
+   "grader": 2
   },
   {
    "chapter": 1,
    "at": "0:00",
    "severity": "minor",
-   "problem": "'An agent is a chatbot that can use a computer' has no quote. The cited sources support clicking, typing and long runs, not this definition.",
-   "fix": "Narrow the line to what the sources say: 'An agent works a computer: it clicks, types and runs commands, and some now work for hours on one job.'",
-   "reviewer": "sound"
+   "problem": "'An agent is a chatbot that can use a computer' is a loose opening definition. A reader who knows the field will object that an agent is a model that uses tools, which the book gets to only later.",
+   "fix": "Open with 'an agent is a language model that can use tools, such as a computer', and keep the chatbot image as the picture.",
+   "grader": 2
   },
   {
    "chapter": 1,
-   "at": "0:44",
+   "at": "0:54",
    "severity": "minor",
-   "problem": "The scroll barely changes from 44.6 to 47.4 while the narration covers the workbench and notebook line. The lens the narration describes on 'harder' (55.3 to 57.9) is not in the frames.",
-   "fix": "Grow the rows visibly across 0:44 to 0:50, or move a workbench box onto the new rows.",
-   "reviewer": "sound"
+   "problem": "The labels 'the steps it takes' and 'the notes: what is left' appear on the context scroll about 2 s before the narration says 'notebook' (0:57).",
+   "fix": "Hold the two labels until the words they name are spoken.",
+   "grader": 3
   },
   {
    "chapter": 1,
-   "at": "1:14",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The final scroll (frame 76.4) is shrunk to a thin strip whose rows cannot be read.",
-   "fix": "Keep the rows legible at that scale, or cut the shrink and end on the question card.",
-   "reviewer": "sound"
+   "problem": "'An agent is a chatbot that can use a computer' is a loose gloss for an expert viewer, and the definition of 'context' in line 5 has no matching source quote.",
+   "fix": "Say 'an AI model that acts through tools', and cite the source's definition of context or mark it as the book's own wording.",
+   "grader": 3
   },
   {
    "chapter": 2,
-   "at": "1:31",
+   "at": "0:09",
    "severity": "minor",
-   "problem": "The loop labels say 'audit', but the narration never ties 'audit' to the checker, which is the role the viewer has followed since 0:15.",
-   "fix": "Say once that the checker is the audit step, or change the label to 'check'.",
-   "reviewer": "teacher"
+   "problem": "The camera zooms in and the book's right page runs off the stage edge from about 0:09 to 0:16, so the right-hand labels are cut off during the 'done / pending / blocked / untrusted' explanation.",
+   "fix": "Hold a framing that keeps the whole spread on stage, or zoom to the label column instead of cropping the page.",
+   "grader": 1
   },
   {
    "chapter": 2,
-   "at": "0:10",
+   "at": "1:20",
    "severity": "minor",
-   "problem": "The 'pending' mark is not in any sampled frame (9.4 s and 12.1 s). The word is on stage for about half a second, so a viewer may miss the fourth mark.",
-   "fix": "Hold the open-clock pending mark with its word for about one second from 0:10.",
-   "reviewer": "story"
+   "problem": "A worker hand enters from the right edge and is clipped by the stage boundary during the checker's 'may look, but must not change' line.",
+   "fix": "Start the hand inside the frame, or move it in from a point that is clearly off-stage.",
+   "grader": 1
   },
   {
    "chapter": 2,
-   "at": "0:55",
+   "at": "0:56",
    "severity": "minor",
-   "problem": "'That report is a claim, not a fact. The record doesn't take the worker's word for it.' is 18 words in the five seconds before the 1:00 cue, about 215 wpm. The 'claim ≠ fact' label carries the idea on screen, but the spoken line is fast.",
-   "fix": "Move the 1:00 cue a second later, or shorten the second sentence to 'The record won't take the worker's word.'",
-   "reviewer": "story"
+   "problem": "'Only a short report goes to the checker' adds 'short', which is not in the paper. The source only says the report is forwarded for auditing.",
+   "fix": "Say 'only the worker's report goes to the checker'.",
+   "grader": 1
   },
   {
-   "chapter": 3,
-   "at": "1:01",
+   "chapter": 2,
+   "at": "1:48",
    "severity": "minor",
-   "problem": "The narration says the checker should not assume 'the test is right'. The auditor prompt says 'the stable task contract', which covers the goal and acceptance criteria, not only the test.",
-   "fix": "Say 'not to assume the task's contract is right, and to work out its requirements again from the original request'.",
-   "reviewer": "accuracy"
+   "problem": "The 'our reading' pill appears about 1.4 s after the narrator says 'Our reading', so the marker trails its words.",
+   "fix": "Show the pill on the first word of the phrase.",
+   "grader": 2
   },
   {
-   "chapter": 3,
-   "at": "1:25",
+   "chapter": 2,
+   "at": "0:17",
    "severity": "minor",
-   "problem": "The warning comes from Appendix B.2.3, about Terminal-Bench 2.1 and its hidden correctness conditions. The narration states it as a general warning about 'a task's pass rule' and does not name the benchmark.",
-   "fix": "Name Terminal-Bench 2.1 in the line, e.g. 'On Terminal-Bench 2.1, a hidden pass rule can...'.",
-   "reviewer": "accuracy"
+   "problem": "One static book-on-lectern board holds for most of the chapter; the roles appear as labels and dashed outlines on it. Frames from 0:17-0:29 change only as cards appear, so the chapter looks like one slide.",
+   "fix": "Give the worker's clean slate and the checker's inspection their own image, so each role has its own frame rather than sharing one board.",
+   "grader": 3
   },
   {
-   "chapter": 3,
-   "at": "1:23",
-   "severity": "minor",
-   "problem": "'A test read the wrong way can end in a confidently verified wrong answer' is still a stacked sentence, and 'pass rule' appears on the envelope but is never explained in speech.",
-   "fix": "'And it can still be wrong. When a task's pass rule is hidden, a misread test can lead to a wrong answer the checker confidently verifies.' Say 'the test's pass rule' once.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:12",
-   "severity": "minor",
-   "problem": "The headline '19 to 38% of tokens' mixes total-token counts with the OSWorld output-token count. The narration says 'one set counts only the tokens written' but never says which set.",
-   "fix": "Name OSWorld in the narration ('for OSWorld, output tokens only'), or show the range for the two total-token sets only.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:19",
-   "severity": "minor",
-   "problem": "The zero score follows a rule that is stated but not explained. A viewer can't tell whether the direct edit is wrong or the rule is arbitrary.",
-   "fix": "Say that the paper gives the rule but not the reason for it.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:15",
-   "severity": "minor",
-   "problem": "'XML' appears only as a stage label. The narration says 'underlying code', so the term is never defined.",
-   "fix": "Say 'the file's underlying XML code' once in the narration and keep the label.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:19",
-   "severity": "minor",
-   "problem": "The 0.00 score turns on a job rule the book states but does not explain. The source gives the rule without a reason, so the viewer cannot tell whether the gap is the job's requirement or a real failure of the direct edit.",
-   "fix": "Add one clause saying the paper states the rule without a reason, so the viewer knows the gap is the job's stated requirement.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "At 53.5 the fading '0.00' and 'in the loop' overlap, and 'an example, not this page' sits under the fading 0.89.",
-   "fix": "Fade the score stack out before the example dims.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "The test card reads 'test' while the narration speaks of the manager, and 'the manager's test' first appears at 1:26.",
-   "fix": "Label the card 'manager's test' at 1:01.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "In the crossfade, 'in the loop' is printed over the fading red 0.00, and 'an example, not this page' sits under the fading 0.89 (frame 53.5).",
-   "fix": "Fade the score stack out before the example dims, or move the caption clear of the 0.89.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "The narration says 'It even questions the manager', but the card questioned is labelled only 'test'. No manager is drawn in the chapter, and 'the manager's test' is first named at 1:26.",
-   "fix": "Label the card 'manager's test' at 1:02, or draw the manager's slip beside it.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:29",
-   "severity": "minor",
-   "problem": "The worker's hands fade in over the caption line 'the same model does it' (frame 29.4).",
-   "fix": "Start the hands above the caption band, or after the caption changes.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:17",
-   "severity": "minor",
-   "problem": "The headline '19–38% of tokens' has no caveat. 'Output tokens only' appears in small grey type beside the OSWorld bar, and the headline mixes bases.",
-   "fix": "Put 'OSWorld: output tokens only' beside the headline at a readable size, or drop OSWorld from the range.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:25",
-   "severity": "minor",
-   "problem": "30 words in about 10 s (around 180 wpm). 'Pass rule' is shown only on the envelope and is never explained in speech, and 'confidently verified wrong answer' stacks three words.",
-   "fix": "Say 'the test's pass rule' once, and reword: 'And it can still be wrong. When a task's pass rule is hidden, a misread test can lead to a wrong answer the checker confidently verifies.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "At 53.5 the fading '0.00' overlaps the 'in the loop' label, and 'an example, not this page' sits under the fading '0.89'.",
-   "fix": "Fade the score stack out before the example dims, or move the caption clear of the 0.89.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:01",
-   "severity": "minor",
-   "problem": "The narration says the checker should not assume 'the test is right'. The paper's auditor prompt says 'the stable task contract', which is wider than the test (goal and acceptance criteria).",
-   "fix": "Say: 'not to assume the task's contract is right, and to work out its requirements again from the original request.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "The 51.8% to 80.7% result is 'one model' with no name. Qwen 3.7-Plus is first named at 0:24, where 'the same model, Qwen' refers back to a model the viewer was never given.",
-   "fix": "Name the model on the 0:10 beat, as the source does ('the same model (Qwen 3.7-Plus)'), and let the 0:24 line refer back to it.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "The data-science grid is labelled 'Qwen 3.7-Plus · Terminal-Bench 2.1 · data-science' and '24 runs'. The only quoted source is the Table 9 row 'data-science | 24 | 0.792 | 0.667 | -0.125', which names no model and no unit.",
-   "fix": "Quote the Table 9 header that names the model and says what the 24 counts. If it can't be quoted, drop the model name and 'runs' from the label.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:55",
-   "severity": "minor",
-   "problem": "The loop row says 'with the loop and shell tools' and 'in the loop, with shell tools'. The quoted sentence says a 'hybrid tool pool'. 'Shell' appears in no quoted line.",
-   "fix": "Use the paper's term ('hybrid tool pool'), or quote the sentence that says what the pool contains and cite it.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "Terminal-Bench's 69.7% and 77.2% are Qwen's numbers per the source ('Qwen's success rate'), but the beat names no model. The numbers appear only on screen.",
-   "fix": "Label the gauge 'Qwen 3.7-Plus' and speak the result, e.g. 'for Qwen, from about seven in ten to about eight in ten'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:40",
-   "severity": "minor",
-   "problem": "The on-screen label 'the checker decides' states a verdict flatly. The narration adds 'though a misread test can still fool it', but the label does not carry the limit.",
-   "fix": "Change the label to 'the checker judges', or add 'can still be wrong' beneath it.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "The narration packs 31 words into about 10 s before 1:14 (about 186 wpm by the cue window). 'It can't add a skill the model lacks' is the last clause heard before the scene changes.",
-   "fix": "Leave about a second of silence after 'send the model back', so the limit has its own beat.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "The locked tile's '×2' and the six-tile 'math · coding' group have no labels. A viewer can't tell what ×2 counts or what a tile is.",
-   "fix": "Label the tile (for example 'failed twice') and the group with its unit.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:14",
-   "severity": "minor",
-   "problem": "The three red outlines on the data-science grid mark the three runs that passed alone and failed in the loop (19 to 16 of 24). Nothing on the stage says so.",
-   "fix": "Add one label: 'red = passed alone, failed in the loop'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "51.8% and 80.7% have no 'alone' or 'in the loop' tags on the stage, and the model is not named until 0:24 to 0:28. Line 1 says 'one model'.",
-   "fix": "Tag the two numbers 'alone' and 'in the loop', and name Qwen 3.7-Plus in line 1.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "The Terminal-Bench result is on screen as 69.7% and 77.2%, but the narration never speaks the numbers or names the model. 'Rose too, but by less' gives no size.",
-   "fix": "Say it: 'For Qwen, from about seven in ten to about eight in ten.'",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:34",
-   "severity": "minor",
-   "problem": "Every result from 0:10 to 1:14 is the whole loop: record, fresh contexts, checker and tool pool. The closing point credits the checker alone, and the book never says which part earns the gain.",
-   "fix": "Say that the results are for the whole package and that the checker is one part of it. (The paper's ablations are not in the evidence, so this is a depth gap, not a claim the book is wrong.)",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "The 51.8% and 80.7% grids carry no 'alone' or 'in the loop' tag, so only the narration says which is which. In line 2 (0:24), 'the same model' refers to a model not named until Qwen at 0:26.",
-   "fix": "Tag 51.8% 'alone' and 80.7% 'in the loop', and name Qwen 3.7-Plus in the first line.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "The Terminal-Bench gauge and narration never name the model (the source says Qwen). The narration says 'rose too, but by less' with no figure, so the size of the gain appears only on the gauge.",
-   "fix": "Say the model and the size in the narration, for example: 'For Qwen, success rose from about seven in ten to about eight in ten.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:31",
-   "severity": "minor",
-   "problem": "The 0.68 Opus bar is on stage for about one second (0:31 to 0:32), while its line 'stronger Claude Opus did alone' runs on.",
-   "fix": "Hold both bars for two to three seconds after 'stronger Claude Opus did alone'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:58",
-   "severity": "minor",
-   "problem": "The label 'with shell tools' names a tool set that the quoted OSWorld sentence does not contain; the paper's wording is 'hybrid tool pool'.",
-   "fix": "Use the paper's term on screen, 'in the loop, hybrid tool pool', and keep 'published baseline, GUI only'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:12",
-   "severity": "minor",
-   "problem": "The padlock 'skill it lacks' is on stage for about two seconds and is already dim in the last frame of its line (74.7).",
-   "fix": "Hold the lock and its label fully lit until the sentence ends and the scene fades.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:41",
-   "severity": "minor",
-   "problem": "The label 'the checker decides' states the verdict flatly. The caveat 'unless the test is misread' is small, beneath it, and on stage only about two seconds.",
-   "fix": "Change the label to 'the checker judges', or add 'can still be wrong' beneath it.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:23",
-   "severity": "minor",
-   "problem": "Six results follow one another. Only 'It's not a cure' and 'Sometimes it made things worse' turn the run, and the data-science drop is given no reason, so the middle of the chapter reads as a list.",
-   "fix": "Open the results with the question they answer, for example 'Where does the gain stop?', or fold Terminal-Bench into one line so the run has fewer stops.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "The padlock and the 'skill it lacks' label are faint at the line's settled frame (1:14.7), so the limit is dim as its sentence ends.",
-   "fix": "Hold the lock and its label at full brightness until about 1:15, then fade them.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:16",
-   "severity": "minor",
-   "problem": "The 51.8% and 80.7% grids carry no 'alone' or 'in the loop' tag (frames 16.5 to 24.4), so the picture does not show which grid is which.",
-   "fix": "Tag 51.8% 'alone' and 80.7% 'in the loop' on their grids.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "The Opus 0.68 bar is on screen for about two seconds (0:33 to 0:34), and it is still there when 'stronger Claude Opus did alone' is said.",
-   "fix": "Hold both bars for two to three seconds after 'did alone'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
+   "chapter": 2,
    "at": "1:33",
    "severity": "minor",
-   "problem": "The Opus 11.1M bar appears with 'a third fewer' and is gone at the next scene, about one second later.",
-   "fix": "Hold the bar until the line ends plus about 1.5 s.",
-   "reviewer": "picture"
+   "problem": "The stage says 'only what was seen' with 'seen by the checker', while the narration says 'confirmed'. A viewer may read 'seen' as 'looked at', which is not the rule.",
+   "fix": "Use 'confirmed' on screen, to match the narration and the rule.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The code panel is seen edge-on for about a second before it turns, which reads as a glitch rather than a page turn.",
+   "fix": "Use a cross-fade, or a quicker flip with a visible shadow, so the transition reads as intentional.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "OSWorld (ch3 1:26) and Terminal-Bench (ch3 1:35) are named before the viewer has been told what they are; OSWorld is only introduced at ch4 0:47 and Terminal-Bench at ch4 1:12.",
+   "fix": "Introduce each benchmark once, where it is first named, or drop the names from ch3 and say 'a desktop benchmark' and 'a command-line benchmark'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'The direct edit broke it' is stronger than the paper, which says the LibreOffice workflow was not followed and scored 0.00. 'The paper gives no reason for that rule' is an inference from the quoted excerpts.",
+   "fix": "Say 'the direct edit did not follow the required workflow', and drop the claim about the paper's reasoning unless the full text is checked.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "Narration runs at about 168 wpm (the top of the band), and 4-7 lines per chapter were time-stretched because they came out hurried. The densest sentences, such as ch3 1:19 and ch4 1:27, are hard to follow by ear.",
+   "fix": "Split the longest sentences and cut a few words from the densest lines, so the voice does not need stretching and the pace drops toward 150-160 wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The hidden-pass-rule point is made three times (ch3 1:34, ch4 1:20, ch4 1:39), and the last is nearly word for word the first. The repetition dulls the chapter 4 close.",
+   "fix": "Keep the full statement in ch3 and reduce the ch4 mentions to the data (the data-science drop) plus one line pointing back to ch3.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "All 15 headings are shown as correct, yet the run is scored 0.89 on a scale where 1 is perfect. The book never says what the missing 0.11 measures, so a viewer will read the score as a contradiction.",
+   "fix": "Add one line saying what the rest of the score covers, or name the partial credit the paper reports for this run.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The 'misread test can end in a confidently verified wrong answer' caveat is said three times (ch3 1:35, ch4 1:21, ch4 1:50), and the 'claim ≠ fact' / 'verified ≠ right' motif is closed twice. The repetition dilutes the caveat.",
+   "fix": "Keep the caveat once, with the illustration, and cut the other two restatements or fold them into the closing line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'XML edited directly' and 'XML = the code inside the file' appear on screen, but the narration never says XML; it says 'the file's underlying code'.",
+   "fix": "Say 'the file's XML, the code inside it' once in the narration, so the caption term is heard too.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "1:22",
+   "at": "0:22",
    "severity": "minor",
-   "problem": "At the data-science line's settled frame (82.4), 'in the loop' is printed over the fading 0.79, and 0.67 is still mid-fade.",
-   "fix": "Finish the fade of 0.79 before 'in the loop' lands, and hold 0.67 at full brightness for the last second.",
-   "reviewer": "picture"
+   "problem": "The 'stronger Claude Opus alone, 0.68' comparison is accurate but leaves out, from the same table, that Opus with the loop reached 0.809. That omission makes the game-task result look bigger than the full comparison supports.",
+   "fix": "Add the Opus-with-loop figure (0.81), so the chart shows that the loop helps both models.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:06",
+   "at": "1:52",
    "severity": "minor",
-   "problem": "The 2×3 'math · coding' grid shows 5 of 6 tiles lit with no label, so it reads as a score.",
-   "fix": "Label the grid as one kind of task, or draw a single checker icon in place of the count.",
-   "reviewer": "picture"
+   "problem": "The slogan 'Don't mark your own work done.' sits directly above the paper's title and arXiv number, so it reads as the paper's own line. The sources panel says it is the book's summary.",
+   "fix": "Put the slogan on its own card, and show the paper's title and number separately as a closing credit.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:36",
+   "at": "0:22",
    "severity": "minor",
-   "problem": "The same book image stays on stage from about 1:36 to 1:49, with only the magnifier and the test card moving.",
-   "fix": "Move the test card into the book's sealed state, or cut the hold by about three seconds.",
-   "reviewer": "picture"
+   "problem": "The game-task comparison sets Qwen in the loop (0.73) against Opus alone (0.68). The same table has Opus in the loop at 0.809, which the chapter omits, so the comparison looks more one-sided than the table is.",
+   "fix": "Add that Opus with the loop reached 0.81, so the loop helps both models, and keep the Qwen-versus-Opus comparison as a stated limit.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The 17-tile grid beside the game bars has colours that are never explained, and a viewer may read yellow as a pass rate.",
+   "fix": "Label what one tile is and what yellow means, or remove the grid.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 0.92 in-loop score appears about 1.5 s before the narrator says it, which the brief counts as a number arriving early.",
+   "fix": "Hold the number until the word 0.92 is spoken.",
+   "grader": 2
   },
   {
    "chapter": 4,
    "at": "0:51",
    "severity": "minor",
-   "problem": "'Shell tools' appears on screen ('in the loop, with shell tools') and in the narration. The cited Appendix A.2 sentence says only 'a hybrid tool pool', so shell is not in the quoted source.",
-   "fix": "Use the paper's wording ('the loop's hybrid tool pool'), or cite the sentence that names shell tools for this run.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "At 53.4 the WeaveBench 80.7% grid is still mostly lit under the OSWorld title, so 'most stayed unfinished' is said over a mostly finished-looking grid.",
-   "fix": "Clear the previous grid fully before the OSWorld grid begins, or start the OSWorld grid empty.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:22",
-   "severity": "minor",
-   "problem": "At 82.4 the 'in the loop' label sits on top of the fading '0.79', so the two numbers overlap for a moment.",
-   "fix": "Finish the fade of '0.79' before 'in the loop' lands.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "'in the loop 77.2%' is now on screen, but the narration gives no size and no model: 'Scores there rose too, but by less.' A listener cannot tell what 77.2% refers to.",
-   "fix": "Say it: 'For Qwen, the success rate went from about seven in ten to about eight in ten.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "The 51.8% and 80.7% results are said for 'one model' and are not tagged alone or in the loop on screen. The model is not named until 0:24.",
-   "fix": "Name Qwen 3.7-Plus in line 1 (0:10), and tag 51.8% 'alone' and 80.7% 'in the loop'.",
-   "reviewer": "sound"
+   "problem": "'Qwen in the loop tripled its published score' and '9 of 108' appear before the '+ shell commands' tag (0:56), so the headline gain is on screen before the confound that qualifies it.",
+   "fix": "Show the shell-tools tag on the same beat as the 9 of 108 figure, or move the confound sentence ahead of the number.",
+   "grader": 3
   },
   {
    "chapter": 4,
    "at": "1:14",
    "severity": "minor",
-   "problem": "The data-science grid is labelled '24 runs'. The cited source line reads 'data-science | 24' with no unit.",
-   "fix": "Put the Table 9 column header and the three-trials sentence in the source line, or drop the unit.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:40",
-   "severity": "minor",
-   "problem": "The on-screen label 'the checker decides' states the verdict flatly, while the narration adds that a misread test can still fool it.",
-   "fix": "Change the label to 'the checker judges', or add 'can still be wrong' under it.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:31",
-   "severity": "minor",
-   "problem": "The Opus 0.68 bar is on screen for about one second (32 to 33 s), while 'stronger Claude Opus did alone' is spoken across it.",
-   "fix": "Hold both bars for two to three seconds after 'stronger Claude Opus did alone'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:32",
-   "severity": "minor",
-   "problem": "The 11.1M bar is on screen for about one second, before the scene changes.",
-   "fix": "Hold the chart about two seconds longer, so the 'third fewer' figure can be read.",
-   "reviewer": "sound"
+   "problem": "The Terminal-Bench data-science drop is shown as '79.2% → 66.7%', but the paper's Table 9 gives category scores (0.792 → 0.667). Placed beside 'all command line', the line hints at a cause the paper does not test.",
+   "fix": "Show the figures as scores (0.79 → 0.67), and say plainly that the paper offers hidden pass rules as a possible reason, not a tested one.",
+   "grader": 3
   }
  ],
- "bestMoment": "Ch4 1:34 to 1:48. The question from chapter 1 ('who should be allowed to say a step is done?') returns, and the answer comes with its caveat: a checker that can look but not touch decides, though a misread test can still fool it. It closes on 'Don't mark your own work done.' with the worker and checker drawn side by side. It is the payoff of the whole book, and a friend could repeat it.",
- "confidence": "High on the 26 pages, the stage text list and the narration, which I read in full. Medium on what I could not check here: whether the 'pending' clock and the 'unless the test is misread' line appear in frames I did not receive (ch2 0:10, ch4 1:42), the Table 9 model identity and '24 runs' (I have no access to the paper), and sub-second overlaps seen at two samples a second. I scored from the pages and did not open the other round-3 reviewers' files.",
- "each": {
-  "accuracy": {
-   "accuracy": 8,
-   "depth": 7.5,
-   "clarity": 8,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8.5
+ "bestMoment": "Chapter 3 at 1:35 to 1:45: an output card with a check mark, a manager's test with a question mark, and a sealed envelope marked 'pass rule: hidden', with 'verified is not right' above them. One picture carries the whole argument about where the checker's trust runs out, and it makes the chapter's warning land without any narration help.",
+ "confidence": "High on the visuals: I read every listed page and per-second sheet for all four chapters. Medium-high on sync: I checked each marked word against its frame, and the few 1 to 2 s offsets are from that check. Sound is judged from the measurements and the script, not by ear, so I can't judge delivery, the pronunciation of numbers, or the tone. The chapter 4 on-stage text list stops at 1:26 although the frames show text to the end, so my claims after that point rest on the frames. I did not open the grader-*.jsonl or round-*.jsonl files in the evidence folder, so these scores are my own reading.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
   },
-  "teacher": {
-   "accuracy": 8.5,
+  {
+   "accuracy": 7.5,
    "depth": 8,
    "clarity": 8,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8.25,
-   "curiosity": 8.5
-  },
-  "story": {
-   "accuracy": 8.5,
-   "depth": 7.5,
-   "clarity": 8.5,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8,
-   "curiosity": 8.5
-  },
-  "picture": {
-   "accuracy": 8,
-   "depth": 7.5,
-   "clarity": 8,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8.5
-  },
-  "sound": {
-   "accuracy": 8,
-   "depth": 7.5,
-   "clarity": 8,
-   "story": 8.5,
-   "visual": 7.5,
+   "story": 8,
+   "visual": 8,
    "sync": 8,
    "sound": 7.5,
-   "curiosity": 8.5
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
   }
- },
- "checked": [
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch4 0:51 to 1:04: 'Qwen with the loop and shell tools' and the 2.8% baseline are now sourced to the Figure 5 caption ('official single-action Qwen 3.7-Plus baseline'), so the model attribution holds. The stage shows 3 of 108 and 9 of 108, which match.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 3,
-   "now": "partly fixed",
-   "why": "ch4 1:15 to 1:22: 'alone 0.79' and 'in the loop 0.67' are labelled and the title names Qwen 3.7-Plus. The quoted Table 9 row gives no model and no unit, so the attribution and '24 runs' are still unsourced.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch4 0:55 to 1:04: the loop row now says 'in the loop, with shell tools' and the narration says the loop's tools differ from the baseline's, so the tool difference is disclosed. The word 'shell' is not in the quote (see issues).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 6,
-   "now": "not fixed",
-   "why": "ch1 0:00: the narration is unchanged. 'A chatbot that can use a computer' still has no quote, and 'some now work for hours' still generalises from coding agents. Declined by the makers.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 15,
-   "now": "not fixed",
-   "why": "ch3 1:01 to 1:11: still 'not to assume the test is right'. The source says 'the stable task contract'. Declined by the makers; the narrower word is a simplification rather than a false claim.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "ch3 1:11: the narration now says 'One set counts only the tokens written', and the stage marks OSWorld '24.8% (output tokens only)'. This matches the Figure 5 caption.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch3 1:12 to 1:25: the 19–38% range runs from WeaveBench 19.4% to Terminal-Bench 38.1%, both total-token counts. OSWorld's output-only 24.8% lies inside that range, so the headline holds, and the narration now says one set counts only tokens written.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch3 1:01 to 1:11: the 'from the request: headings in the required style' card is whole in the frames at 68.1 and 71.0.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 23,
-   "now": "not fixed",
-   "why": "ch3 1:25 to 1:34: the sentence is unchanged. It is accurate to Appendix B.2.3, but it is still hard to parse by ear, and 'pass rule' appears on the envelope without being said as a term.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "ch4 0:33 to 0:40: 'Scores there rose too, but by less' and the stage shows 'alone 69.7%' and 'in the loop 77.2%'. The beat names no model, though the source attributes these to Qwen, and the numbers are not spoken.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 26,
-   "now": "not fixed",
-   "why": "ch4 0:10 still says 'one model' and the 51.8% and 80.7% frames name no model. Qwen is first named at 0:24. Declined by the makers; the sentence is accurate, but the link is made before the name.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 29,
-   "now": "not fixed",
-   "why": "ch4 1:40 to 1:44: the label still reads 'the checker decides'. The narration adds 'though a misread test can still fool it', but the label alone states the verdict.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "ch4 1:15 to 1:22: '24 runs' is still on screen. The quoted row has no unit. The makers say the paper's three-trials statement supports it, but that statement is not among the listed sources, so I could not check it. Declined.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 32,
-   "now": "partly fixed",
-   "why": "ch4 0:33: the narration now names 'Terminal-Bench', but the numbers are on screen only (69.7%, 77.2%), not spoken.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch4 1:47 to end: 'LongHorizon-Harness · arXiv 2608.01964' is on screen under the lectern (frames 107.2 and 108.8). The ID matches the book's own links.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 34,
-   "now": "not fixed",
-   "why": "ch4 0:10 to 0:16: the 51.8% and 80.7% grids carry no 'alone' or 'in the loop' tag. Only the narration says which is which. Declined by the makers.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:34 to 0:40: the reused 114-tile wall is gone. Terminal-Bench is a terminal window with a 0 to 100% gauge, so the count no longer reads as tasks.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "ch4 0:55 to 1:04: the loop row is labelled 'in the loop, with shell tools' and the baseline 'GUI only'. The paper's term is 'hybrid tool pool', and 'shell' is not in any quoted line.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "ch1 0:44 to 0:53: the scroll grows from 0:44, and the workbench and notebook boxes land on it at 0:50 to 0:52 (frames 50.4, 53.7). Frames 44.6 and 47.4 still look nearly the same, and no lens appears on 'harder' at 55.3 or 57.9.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "the note was wrong",
-   "why": "ch4 0:51 to 1:04: the Figure 5 caption quote in the sources names Qwen 3.7-Plus as the baseline, and the stage shows 'published score: 3 of 108 · 2.8%' (frame 56.7). The 3-of-108 and 9-of-108 counts match 2.8% and 8.3%.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch4 1:15 to 1:22: 'alone 0.79' (frame 79.1) and 'in the loop ↓ 0.67' (frame 82.4) sit under 'Qwen 3.7-Plus · Terminal-Bench 2.1 · data-science'. The three red outlines are still unlabelled (a new minor issue).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "ch4 0:55 to 1:04: the labels 'published baseline, GUI only' and 'in the loop, with shell tools' name the difference (frames 56.7, 60.3), and the narration says 'with the loop and shell tools'. But the loop's 9 tiles replace the baseline's 3 under the baseline header, and nothing says the tripling is not the loop alone.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "ch1 0:44 to 0:50: same as note 1. The hold is shorter, but the scroll still reads as nearly still in frames 44.6 and 47.4.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "not fixed",
-   "why": "ch1 0:38 to 0:42: 'on a scale where 1 is perfect' is said while the bar is a stub in frame 42.5, the line's last frame, with only the '0' drawn. There is no bar at 39.0. The reason given (the bar is full by the end of the line) is not what the last frame shows.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 11,
-   "now": "partly fixed",
-   "why": "ch1 0:44 to 0:53: same as note 1.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "ch2 0:10: 'pending' is on the stage text list for one sample at 0:10, but no captured frame shows the open-clock mark. I cannot confirm the 0.9 s hold from the pages.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch2 0:35: now two sentences, 'A worker does that one job on a clean slate. It gets the goal, the record, the job and any checker reports the job points to, but not the raw history of earlier tries.' (frames 37.2, 43.1).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "not fixed",
-   "why": "ch3 1:01: the narration still says 'the test'. The reason holds: from ch2 0:15 'test' is the book's name for the acceptance criteria, and the card at 68.1 sits beside 'from the request'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "partly fixed",
-   "why": "ch3 1:11: the narration says 'One set counts only the tokens written', and OSWorld is labelled '(output tokens only)' on stage (frame 73.6). No set is named aloud.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "not fixed",
-   "why": "ch3 1:12 to 1:25: '19 to 38% of tokens' (frames 80.9, 85.1) still merges the bases. The 'one set' line is not tied to the headline.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "not fixed",
-   "why": "ch3 0:19: the zero is stated as the job's rule with no reason. The reason given (the paper gives none) is accurate, but the sentence that says so was available.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch3 1:07 to 1:10: 'from the request: headings in the required style' is complete at 68.1 and 71.0.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch3 1:07 to 1:10: the card is whole in frames 68.1 and 71.0, so the clipped frame is gone.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "not fixed",
-   "why": "ch3 1:01: the card still reads 'test', and 'the manager's test' first appears at 1:26. The reason is acceptable: the card is the manager's test from ch2.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 23,
-   "now": "partly fixed",
-   "why": "ch3 1:25 to 1:35: 'And it can still be wrong.' now opens the line, but the 'test read the wrong way ... confidently verified wrong answer' sentence is unchanged, and 'pass rule' is on the envelope only (frames 87.0 to 95.7).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "ch4 0:33 to 0:40: 'rose too, but by less' is now paired with on-screen 'alone 69.7%' and 'in the loop 77.2%' (frame 40.1). The size of the gain is not spoken, and Qwen is not named.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "not fixed",
-   "why": "ch4 0:10 to 0:28: line 1 still says 'one model', and no model name appears on stage before 0:28. The reason given (a redraw for two mentions) does not cover a narration change.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "ch4 1:10 to 1:14: same as note 39.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "ch4 1:40: the label still reads 'the checker decides' (frame 101.8). The 'unless the test is misread' line the makers describe is not in any captured frame.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "the note was wrong",
-   "why": "ch4 1:14: the grid has 24 tiles. 19 are lit alone (0.79 = 19/24) and 16 in the loop (0.67 = 16/24), so the 24 are runs, as the stage says.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 32,
-   "now": "partly fixed",
-   "why": "ch4 0:33: the narration now says 'Terminal-Bench', but the numbers are on screen only.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch4 1:47 to 1:48: 'LongHorizon-Harness · arXiv 2608.01964' is on screen (frames 107.2, 108.8), small and low-contrast.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "not fixed",
-   "why": "ch4 0:10: frames 20.3 and 24.4 show 51.8% and 80.7% with no 'alone' or 'in the loop' tags.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:34 to 0:40: Terminal-Bench is a terminal window with a 0 to 100% gauge (frames 37.1, 40.1), not the WeaveBench tile grid.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "ch4 0:55 to 1:04: same as note 4.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "ch4 1:10 to 1:14: the padlock and 'skill it lacks' are drawn for the phrase, but they are still dim at 74.7 (1:14.7). The frames between were not captured.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 1:40 to 1:48: no two labels collide at 101.8, 105.0 or 107.2. The 103.6 hand-off is not in the pages.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "Rows are added after 'context' (ch1 0:46), but frames 44.6, 47.4 and 50.4 still look alike. The lens on 'harder' (ch1 0:53 to 0:57) is still not drawn, as the makers chose.",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch4 0:51 to 1:03: 'published score: 3 of 108 · 2.8%' is on stage as Qwen's, and the narration says 'Qwen with the loop and shell tools tripled its published rate'. The new source lines cite Figure 5.",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch4 1:15 to 1:22: the grid title names Qwen 3.7-Plus · Terminal-Bench 2.1 · data-science, and 'alone 0.79' and 'in the loop ↓ 0.67' are labelled.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "Ch4 0:58: the loop label and the narration now say the loop has extra tools, so the difference shows. The wording is 'shell tools', not the paper's 'hybrid tool pool'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "Ch4 1:04 to 1:14: the line is now two sentences, and 'It can't add a skill the model lacks' stands alone.",
-   "reviewer": "story"
-  },
-  {
-   "note": 6,
-   "now": "not fixed",
-   "why": "Ch1 0:00: the narration is unchanged and still has no quote. The book's own gloss does not make the claim sourced.",
-   "reviewer": "story"
-  },
-  {
-   "note": 7,
-   "now": "partly fixed",
-   "why": "Ch1 1:02 to 1:14: the top edge now fades over about 80 px (frame 62.5), so there is no hard cut, but the roller is still off stage.",
-   "reviewer": "story"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "Ch1 0:44 to 0:50: the same near-static hold as note 1. The rows are added, but the picture barely changes.",
-   "reviewer": "story"
-  },
-  {
-   "note": 9,
-   "now": "partly fixed",
-   "why": "Ch1 1:02 to 1:24: the zoom is pulled back and the top fades, but the final scroll (76.4 to 84.4) is still a long thin strip.",
-   "reviewer": "story"
-  },
-  {
-   "note": 10,
-   "now": "not fixed",
-   "why": "Ch1 0:39: 0.59 is shown with no bar under it. At 0:42 only a short stub shows, as the number dims.",
-   "reviewer": "story"
-  },
-  {
-   "note": 11,
-   "now": "partly fixed",
-   "why": "Same as note 1: the scroll grows slightly after 0:46, but frames 44.6 to 50.4 read as one picture.",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "Ch2 0:10: 'pending' is on stage for about half a second (stage list). No page frame shows the mark, so I could not confirm it is drawn.",
-   "reviewer": "story"
-  },
-  {
-   "note": 13,
-   "now": "not fixed",
-   "why": "Ch2 0:55: the narration is unchanged (18 words in 5 s). The 'claim ≠ fact' label is on screen for about four seconds (frames 56.2 to 60.7), which carries the point.",
-   "reviewer": "story"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "Ch2 0:35: the narration is unchanged and still one 34-word sentence.",
-   "reviewer": "story"
-  },
-  {
-   "note": 15,
-   "now": "not fixed",
-   "why": "Ch3 1:01: the narration still says 'the test is right'. The editor's reason (chapter 2 calls the acceptance criteria the test) is reasonable.",
-   "reviewer": "story"
-  },
-  {
-   "note": 16,
-   "now": "partly fixed",
-   "why": "Ch3 1:11: the narration now says 'One set counts only the tokens written', and the OSWorld row is labelled 'output tokens only'. The set is not named aloud.",
-   "reviewer": "story"
-  },
-  {
-   "note": 17,
-   "now": "partly fixed",
-   "why": "Ch3 1:17 to 1:25: the '19–38% of tokens' headline stays on stage, and the output-only caveat is on the OSWorld row alone.",
-   "reviewer": "story"
-  },
-  {
-   "note": 18,
-   "now": "not fixed",
-   "why": "Ch3 0:19: the book says 'the job said' and gives no reason. The paper gives the rule without a reason, so the editor's point holds, but the viewer still gets no why.",
-   "reviewer": "story"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "Ch3 1:07 to 1:11: 'from the request: headings in the required style' is complete at 68.1 and 71.0.",
-   "reviewer": "story"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Ch3 1:07 to 1:11: the same card. It is no longer clipped mid-move.",
-   "reviewer": "story"
-  },
-  {
-   "note": 21,
-   "now": "not fixed",
-   "why": "Ch3 0:53 (frame 53.5): '0.00' and 'in the loop' overlap, and 'an example, not this page' sits under the fading 0.89.",
-   "reviewer": "story"
-  },
-  {
-   "note": 22,
-   "now": "not fixed",
-   "why": "Ch3 1:01: the card still reads 'test' (frames 65.4 to 71.0). 'The manager's test' first appears at 1:26.",
-   "reviewer": "story"
-  },
-  {
-   "note": 23,
-   "now": "not fixed",
-   "why": "Ch3 1:25: the narration is unchanged, and 'pass rule' appears only on the envelope.",
-   "reviewer": "story"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "Ch4 1:41 to 1:47: 'the checker decides' and 'checker' no longer share a frame (101.8, 105.9, 107.2).",
-   "reviewer": "story"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "Ch4 0:33 to 0:40: the gauge shows 'alone 69.7%' and 'in the loop 77.2%'. The narration still says 'rose too, but by less' with no model named.",
-   "reviewer": "story"
-  },
-  {
-   "note": 26,
-   "now": "not fixed",
-   "why": "Ch4 0:10 to 0:26: Qwen is first named at 0:26, after 'the same model' in line 2.",
-   "reviewer": "story"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "Ch4 1:41 to 1:47: the hand-off no longer has two labels on the same spot (see note 24).",
-   "reviewer": "story"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "Ch4 1:10 to 1:14: the lock is lit at 1:12 with its label, but it is already dim in the last frame of the line (74.7).",
-   "reviewer": "story"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "Ch4 1:41: the label is still 'the checker decides'. 'Unless the test is misread' now sits under it (1:42 to 1:44), so the caveat is on stage.",
-   "reviewer": "story"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "Ch4 1:41 to 1:47: as note 24. The two labels no longer overlap.",
-   "reviewer": "story"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Ch4 0:33: the narration now says 'A second benchmark, Terminal-Bench, is all command line.'",
-   "reviewer": "story"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Ch4 1:47 to 1:48: 'LongHorizon-Harness · arXiv 2608.01964' is on stage at the close (107.2 to 108.8). It is small, but legible.",
-   "reviewer": "story"
-  },
-  {
-   "note": 34,
-   "now": "not fixed",
-   "why": "Ch4 0:10: the 51.8% and 80.7% grids still carry no 'alone' or 'in the loop' tag.",
-   "reviewer": "story"
-  },
-  {
-   "note": 35,
-   "now": "not fixed",
-   "why": "Ch4 0:31 to 0:33: the 0.68 Opus bar is on stage for about one second.",
-   "reviewer": "story"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch4 0:33 to 0:40: Terminal-Bench is now a terminal window and a 0 to 100% gauge, not the 114-tile grid. '77.2%' is labelled 'in the loop'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "Ch4 0:58: the tool difference is on screen and in the narration, but the wording is 'shell tools', not the paper's 'hybrid tool pool' (see note 4).",
-   "reviewer": "story"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Ch4 1:41 to 1:47: the label swap no longer garbles the text (see note 24).",
-   "reviewer": "story"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Ch4 1:12 to 1:14: the same as note 28. The lock is lit during the limit, but it is faint by the line's end.",
-   "reviewer": "story"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "Ch4 1:41 to 1:47: as note 24.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "ch1 0:44 to 0:53: rows now land at the scroll's foot and the frames show it lengthening (44.6 to 53.7), with the workbench and notebook marks at 0:51 to 0:52. But 44.6 and 47.4 still look nearly the same, and the lens on 'harder' is not in 55.3 or 57.9.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch4 1:15 to 1:22: the title names Qwen 3.7-Plus, Terminal-Bench 2.1 and data-science; 'alone' sits over 0.79 (1:19) and 'in the loop' over 0.67 (1:21); the grid counts 19 of 24 and 16 of 24, which match the values. The settled frame at 1:22 still shows 'in the loop' over the fading 0.79 (issue 8).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "ch4 0:57 to 1:04: the label now reads 'in the loop, with shell tools: 9 of 108 · 8.3%' and the baseline is 'GUI only'. But one 108-tile array still shows the baseline's 3 and the loop's 9 under one heading (issue 2).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch1 1:02 to 1:08 (frames 62.5 to 67.2): the top of the scroll fades softly within the stage after the camera pulls back, with no hard cut.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "ch1 0:44 to 0:50: same stretch as note 1, still nearly static at its start.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "partly fixed",
-   "why": "ch1 1:02 to 1:15: the zoomed scroll stays on the stage. The final zoom-out at 1:16 to 1:19 is still too long and thin to read.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 10,
-   "now": "not fixed",
-   "why": "ch1 0:42 (frame 42.5): at the settled frame the bar is about 30% full while 0.59 has faded. The reply that the bar is 'full by the end of the line' is not borne out by the page.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 11,
-   "now": "partly fixed",
-   "why": "ch1 0:44 to 0:53: same as note 1.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 17,
-   "now": "partly fixed",
-   "why": "ch3 1:12 to 1:25: 'output tokens only' is on stage beside OSWorld in small grey type, and the 19–38% headline does not carry it (issue 14).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch3 1:08 to 1:11 (frames 68.1 and 71.0): 'from the request: headings in the required style' is whole in both frames.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch3 1:08 to 1:11: the card slides in with all its text, and no frame shows it clipped.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 21,
-   "now": "not fixed",
-   "why": "ch3 0:53 (frame 53.5): 'in the loop' still prints over the fading 0.00, and the caption sits under the fading 0.89. The reply calls it a half-second crossfade, which the frame supports, but the overlap is on screen.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 22,
-   "now": "not fixed",
-   "why": "ch3 1:02 to 1:11: the card is still labelled 'test', and the manager is never drawn in the chapter. The reason given does not hold on the page.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch4 1:41 to 1:45: no page shows 'checker' and 'the checker decides' together (101.8 has only the second, 105.0 and 107.2 have neither or only 'checker').",
-   "reviewer": "picture"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "ch4 0:37 to 0:40: 'alone 69.7%' and 'in the loop 77.2%' are both labelled on the gauge.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 26,
-   "now": "not fixed",
-   "why": "ch4 0:10 to 0:24 (frames 16.5, 20.3, 24.4): no model name appears on the 51.8% or 80.7% grids. 'Qwen 3.7-Plus' first appears at 0:28 (frame 29.3).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch4 1:41 to 1:45: as note 24, the two labels are never on screen together in the pages.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "ch4 1:12 to 1:15: the lock and 'skill it lacks' are on stage by 1:12, but at the line's settled frame (74.7) they are faint.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch4 1:42 to 1:44: the text sampler has 'unless the test is misread' on stage under 'the checker decides', so the label no longer states a flat verdict. No page captures that line.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:41 to 1:45: same as note 24.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch4 1:47 to 1:49 (frames 107.2 and 108.8): 'LongHorizon-Harness · arXiv 2608.01964' sits on the stage at the close. It is small and low-contrast, but legible.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "not fixed",
-   "why": "ch4 0:16 to 0:24: no 'alone' or 'in the loop' tag on the 51.8% or 80.7% grids (issue 5). Declined on the ground of a redraw cost.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 35,
-   "now": "not fixed",
-   "why": "ch4 0:33 to 0:34: the 0.68 bar is on screen for about two seconds, unchanged.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:37 to 0:40: the 114-tile wall is replaced by a terminal window and a 0 to 100% gauge, with 'in the loop 77.2%' labelled.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "ch4 0:57 to 1:04: the label now names 'with shell tools' and the baseline reads 'GUI only'. The grid still shows both states in one array.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "ch4 1:41 to 1:45: same as note 24.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "ch4 1:12 to 1:15: same as note 28.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 1:41 to 1:45: same as note 24. No page shows the two labels overlapping.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 1,
-   "now": "partly fixed",
-   "why": "The scroll grows and the workbench and notebook labels arrive at 50.4 to 53.7 s, but frames 44.6 and 47.4 look almost the same. No lens appears on 'harder' at 55.3 or 57.9.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Frame 56.7 names Qwen, and 55 to 64 s shows 'published score: 3 of 108 · 2.8%'. The line's source now quotes the Figure 5 caption, 'official single-action Qwen 3.7-Plus baseline'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "76.5 to 82.4 s: the title names Qwen 3.7-Plus, Terminal-Bench 2.1, data-science and '24 runs'. 'alone 0.79' and 'in the loop ↓ 0.67' are labelled. At 82.4 the in-the-loop label overlaps the fading 0.79 for a moment.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "partly fixed",
-   "why": "The narration says 'with the loop and shell tools' (line at 0:51), and the label reads 'in the loop, with shell tools' (58.6 to 64.2 s). The cited sentence says only 'hybrid tool pool' and does not name shell.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "The line is split into two sentences, which helps. It still runs about 186 wpm over 10 s, and 'It can't add a skill the model lacks' gets about 2 s (72.6 to 74.6 by the makers' anchors). No silence was added before 'It can't'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "not fixed",
-   "why": "Line 0 is unchanged and still unsourced ('a chatbot that can use a computer'). The reply defends it as the book's gloss.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "partly fixed",
-   "why": "The camera pulls back and the scroll's top fades over about 80 px from 62.5 to 74.6 s. No roller is cut, but the scroll's top is faded out of view.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "Same as note 1: the 44 to 47 s stretch still changes little, while the later part now grows.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "partly fixed",
-   "why": "The top fade is done. The final frames (76.4 s) are still a thin strip whose rows cannot be read.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 10,
-   "now": "not fixed",
-   "why": "At 39.0 s there is no bar under 'alone 0.59', and at 42.5 s only a short stub. The number is still dim while it is read.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 11,
-   "now": "partly fixed",
-   "why": "Same as note 1. The change is visible from about 50 s, not across the whole 44 to 53 s stretch.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "Cannot confirm the clock: no page frame falls between 9.4 and 12.1 s. The stage text shows 'pending' for one sample at 0:10.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 13,
-   "now": "not fixed",
-   "why": "The line is unchanged: 18 words in about 5 s (captions 55.5 to 60.5, around 215 wpm).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "Not split. 34 words in 11 s (around 185 wpm), with the same clause structure.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 15,
-   "now": "not fixed",
-   "why": "Narration still says 'the test is right' (ch3 1:01). The reply's reason partly holds, since ch2 equates the test with the acceptance criteria, but the paper's contract is wider.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "partly fixed",
-   "why": "The narration now says 'One set counts only the tokens written' (ch3 1:11 to 1:25). It never names OSWorld, and the '(output tokens only)' label is small and grey.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 17,
-   "now": "partly fixed",
-   "why": "Same as note 16. The 19 to 38% range is still spoken as 'of the tokens' for all three sets, with only the unnamed 'one set' caveat.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "not fixed",
-   "why": "Ch3 0:19 still states the rule with no reason. The reply is right that the paper gives the rule and not the reason.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "At 71.0 s the 'from the request' card shows its full text, 'headings in the required style'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "The card is complete at 68.1 and 71.0 s, with no clipped frame.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 21,
-   "now": "not fixed",
-   "why": "At 53.5 s the fading '0.00' overlaps the 'in the loop' label, and 'an example, not this page' sits under the fading 0.89.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "not fixed",
-   "why": "The test card still reads 'test' from 62.9 to 71.0 s, while the narration says 'the manager's test'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 23,
-   "now": "not fixed",
-   "why": "The sentence is unchanged, about 30 words in about 10 s (around 180 wpm). 'Pass rule' appears on the envelope only.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "At 101.8, 105.0 and 107.2 s only one label shows at a time. The stage record puts 'the checker decides' at 1:41 to 1:44 and 'checker' at 1:45 to 1:48. The 103.6 handover is not in the pages.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "'in the loop 77.2%' is labelled (40.1 s). The narration still says only 'Scores there rose too, but by less', and no model is named.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "not fixed",
-   "why": "Line 1 at 0:10 still says 'one model', and Qwen is named only at 0:24.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "Same as note 24: one label at a time at 101.8 and 107.2 s.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "The lock is absent at 71.7 and faded at 74.7 s. Its lit state during 72.6 to 74.6 s, when the phrase is spoken, is not in any page; the stage record gives 'skill it lacks' at 1:12 to 1:14.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "The stage record shows 'unless the test is misread' at 1:42 to 1:44. The label still states the verdict flatly: 'the checker decides'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "Same as note 24.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 31,
-   "now": "not fixed",
-   "why": "The unit '24 runs' is kept. The cited source line still reads 'data-science | 24' with no unit.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 32,
-   "now": "partly fixed",
-   "why": "'Terminal-Bench 2.1' is on screen at 34.6 s. The narration says 'Terminal-Bench' without '2.1' and gives no result.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "From 107.2 s on, 'LongHorizon-Harness · arXiv 2608.01964' is on screen, though in small grey type.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "not fixed",
-   "why": "Frames 16.5 and 24.4 show 51.8% and 80.7% with no alone or in-the-loop tags.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 35,
-   "now": "not fixed",
-   "why": "The Opus 0.68 bar is on screen about 32 to 33 s only, and is gone by 34.5 s.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "34.5 to 40.1 s shows a terminal and a 0 to 100% gauge, not a 114-tile grid. '77.2%' is tagged 'in the loop'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "partly fixed",
-   "why": "The loop label reads 'in the loop, with shell tools' (64.2 s). The cited sentence says 'hybrid tool pool'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Same as note 24.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Same as note 28: the label is on stage from 1:12 to 1:14, but no page frame shows it lit during the limit sentence.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "Same as note 24.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines are quoted and match the paper: 51.8 to 80.7, 0.59 to 0.92, 2.8 to 8.3 (3 of 108 to 9 of 108), and the token counts 10.7M to 34.3M and 16.5M to 11.1M. Two things hold it back. The stage label 'whole-loop results; checker alone untested' (ch4 1:43) has no quote behind it in that line's sources. Ch3 1:26 gives 19-38% as one share of 'the tokens... reads and writes', but the OSWorld figure counts output tokens only. Smaller overreaches: 'short report' (ch2 0:56) and 'the direct edit broke it' (ch3 0:20).",
+   "depth": "The mechanisms are real: a fresh context for each executor, a read-only auditor, what the record stores, the 0.8 pass threshold, and the cost trade-off. The limits are stated, including the shell tools (ch4 0:44) and hidden pass rules (ch4 1:20). It stops short on how the checker actually decides complete versus incomplete, and it never separates the checker's own contribution from the rest of the loop, even though the chapter 4 claims depend on that split.",
+   "clarity": "A newcomer can follow the chain: context (ch1 0:46), the record (ch2 0:00), and three roles with one job each. Terms are defined on screen, such as the pass threshold and 'pass rule = the official check'. Some terms come too early: OSWorld (ch3 1:26, first explained at ch4 0:47) and Terminal-Bench (ch3 1:35). 'The loop' is only named at ch2 1:39, and the harness itself is never named in the narration.",
+   "story": "The arc is strong. Ch1 asks 'who should be allowed to say a step is done?' (1:19); ch2 gives roles; ch3 shows one case; ch4 measures it and answers in the same words. The video-stream job links ch1 to ch4 (0.59 to 0.92). It is held back by making the hidden-pass-rule point three times (ch3 1:34, ch4 1:20, ch4 1:39), the last nearly word for word.",
+   "visual": "Ch1 is the strongest: the scroll filling with repeated rows and the '400+ steps' callout show the failure rather than describe it. The ch4 pass grid and the 0.59 to 0.92 bars carry their numbers. Ch2 is weak: 110 seconds on one open-book composition whose picture is mostly labels ('look, don't touch', 'VIOLATION', 'our reading'), and the camera crops the right page off the stage from about 0:09 to 0:16. Ch3 1:11 sets the LibreOffice test against 'headings in the required style', and the picture never explains the gap.",
+   "sync": "Labels land on their words: '400+' at 0:34-0:36, '0.59' at 0:37, the ch3 count climbing from 4 to 15 at 0:42-0:49, and '51.8%' appearing just before it is said. Most labels trail the word by 0-0.6 s. The worst is 'our reading' at ch2 1:48, 1.4 s late. The big numbers are never early or late.",
+   "sound": "Pace is 142, 143, 143 and 133 words a minute across the four chapters, all inside 110-170. No slips, loudness about -17 LUFS, pauses under 2.1 s. It is held back because the voice runs at the top of the band (about 168 wpm), and 4-7 lines per chapter were time-stretched because they came out hurried. Respellings such as 'Chwen' and 'O S World's' handle pronunciation but are a crutch, and dense lines like ch3 1:19 are hard to take in by ear.",
+   "curiosity": "The planted question gets a memorable answer, and the sources panel points the viewer to the paper. The closing 'Don't mark your own work done' lands as a slogan, though, and the book never asks what would make a checker's pass rule trustworthy, which is the open question its own ch3 and ch4 raise."
+  },
+  {
+   "accuracy": "Nearly every number and quote checks out against the cited paper: 51.8 to 80.7 (ch4 0:15), 0.59 to 0.92 (ch1 0:41, ch4 0:37), 2.8 to 8.3 percent as 3 and 9 of 108 (ch4 0:47), 10.7M to 34.3M tokens (ch4 1:27), and 19.4, 24.8 and 38.1 percent (ch3 1:25). Two things hold it back: the ch3 1:16 'from the request' box drops the LibreOffice requirement that ch3 0:22 says the job set, and the ch4 1:44 on-stage 'checker alone untested' is not supported by any source cited for that line. The ch4 0:22 game-task comparison also leaves out Opus with the loop at 0.809, which is in the same table.",
+   "depth": "Real mechanisms and numbers: a fresh-context executor that never sees earlier trajectories (ch2 0:37), a read-only checker with a violation rule (ch2 1:18), the checker's share of tokens at 19 to 38 percent (ch3 1:20), the shell-tool confound on OSWorld (ch4 0:56), the hidden pass rule offered as the reading of the Terminal-Bench data-science drop (ch4 1:21), and the token cost reversal between Qwen and Opus (ch4 1:27). It stops short on two points an expert will ask: why a run with all 15 headings correct scores 0.89 and not 1 (ch3 0:49), and what happens after a 'blocked' or 'untrusted' mark.",
+   "clarity": "Terms are defined before use: context (ch1 0:46), XML (ch3 0:16), tokens (ch3 1:19), pass as a score of 0.8 or more (ch4 0:15), and claim versus fact (ch2 1:01). Each beat carries one idea and the sentences can be spoken. The weak spots are that Qwen and Opus are never introduced as models, 'harness' appears only on the closing card, and the 0.89 score is left unexplained.",
+   "story": "The arc is clear. Chapter 1 poses 'who should be allowed to say a step is done?' (ch1 1:30), chapter 2 answers with the checker, chapter 3 tests that answer on one case and warns it can be fooled, and chapter 4 weighs the cost and closes on 'Don't mark your own work done' (ch4 1:50). The ch3 request box contradicts the chapter's own premise at 1:16, which weakens the middle of the arc.",
+   "visual": "Each picture carries its idea: the scroll with a bracket for context (ch1 0:48), empty dashed chart and packet boxes for missing evidence (ch1 0:38), the record with done, pending, blocked and untrusted marks (ch2 0:10), the VIOLATION stamp (ch2 1:25), the 15 / 15 counter (ch3 0:46), and the envelope marked 'pass rule: hidden' (ch3 1:38). Frames are clean and last frames settle. It is held back by the unlabelled 17-tile grid (ch4 0:24), small sub-labels such as the job-slip fields and '+ shell commands' (about 12 px on the stage), and chapter 2 keeping one open-book scene for about 100 seconds.",
+   "sync": "Motion lands on the words: the labels, the 400+ tally, the 0.59 gauge and the VIOLATION stamp arrive within about a second of their words. Names appearing before they are spoken is allowed. Two faults: the number 0.92 shows about 1.5 s before it is said (ch4 0:39), and the 'our reading' pill trails its words by about 1.4 s (ch2 1:48). Live playback stayed within 28 to 41 ms of the sound.",
+   "sound": "Loudness is steady at -17.3 to -17.4 LUFS across chapters, pauses run 1.5 to 2 s, and no word was misheard. Chapter averages of 133 to 143 wpm sit well inside the band. But most lines sit at about 168 wpm, close to the ceiling, and several were slowed to reach it, so a newcomer will hear a brisk, dense delivery. Names were respelled for the voice (LibreOffice, WeaveBench, Qwen). There is no music, as the brief states, so the voice carries everything.",
+   "curiosity": "The closing question and the 'verified is not right' idea leave a sharp mental model, and a viewer finishes wanting to read the auditor prompt and the Terminal-Bench appendix. The sources panel points to the code. It would be stronger with one concrete look at a real checker report, which the book never shows."
+  },
+  {
+   "accuracy": "Nearly every spoken figure matches its quoted source: 51.8→80.7 (ch4 0:10), 0.59→0.92 (ch4 0:32), 2.8→8.3 (ch4 0:44), 10.7M→34.3M and 16.5M→11.1M (ch4 1:27), 19.4/24.8/38.1% (ch3 1:19). The on-screen pass threshold (0.8 of 1) is correct. Held back slightly by the ch4 0:44 'tripled' headline, which the shell-tools caveat only qualifies after the number is on screen, and by the ch4 1:14 data-science drop, which the paper ties to hidden pass rules only as a reading.",
+   "depth": "Mechanisms are real: fresh-context executors, the read-only auditor, the job slip, and the claim-versus-fact split are all explained. The trade-offs are honest: one task, the Qwen-with-shell confound, the math/coding limit, and the cost shift. Held back by ch2 1:14, where complete, incomplete and blocked are named and never explained: a viewer learns the statuses but not what the manager does next with incomplete or blocked work.",
+   "clarity": "Terms are defined on screen or in plain speech: context, record, job slip, pass rule, and the 'pass = 0.8 of 1' threshold. Sentences are short and speakable. Held back by ch3 0:50, where all 15 headings are shown correct beside a score of 0.89, and nothing says why the run is not 1.0. Smaller gaps: 'XML' is on screen in ch3 0:16 but never spoken, and ch2 uses 'seen' on screen where the narration says 'confirmed'.",
+   "story": "A clear arc: ch1 asks who may say a step is done, ch2 answers with a checker that is read-only and confirms, ch3 tests it on a case where a direct edit looks right and scores zero, and ch4 measures what it buys and closes on 'Don't mark your own work done.' The question is planted and paid off. Some repetition weakens it: the 'misread test can fool it' caveat is said in ch3 1:35, ch4 1:21 and ch4 1:50.",
+   "visual": "The growing scroll for context, the book on a lectern for the record, the document for the code, and the tile grids for benchmark results each carry their idea, and the 400+, 0.00 and 3-of-108 / 9-of-108 frames are strong. Legibility holds at 22 px captions. Weaker spots: ch2 holds one static board for most of its 110 s, and ch1's opening (0:00-0:10) is generic 'hello world' typing that does not carry the idea. The closing card is clean.",
+   "sync": "Measured labels land at 0-0.6 s after their word in most of the book, and numbers do not come early: 0.59 appears at ch1 0:41 and 0.92 at ch4 0:41, both on the spoken word. The few late or early cues are small: ch2 'our reading' lags 1.4 s, ch1 'the notes: what is left' shows about 2 s before 'notebook' is said, and ch4's chart fades as the last word of the comparison lands. No motion stalls for long, and nothing is cut off at a chapter's end.",
+   "sound": "Pace is even: 142, 143, 143 and 133 wpm overall, with per-line rates of 141-171, and the longest pause is 2.05 s. No slips. Names were respelled for the voice (Libre Office, Chwen, Weave Bench, O S World), and 0.59 and 51.8 are spoken as numbers. Held back only slightly by 'XML' being left out of the narration, and by the recording being hurried in 4-7 lines per chapter and then slowed back to 168 wpm.",
+   "curiosity": "The book leaves a sharp question (who should be allowed to say a step is done?) and a usable model (manage, execute, audit, with only the record and the checker's reports carried over). The closing card gives the paper and arXiv number, but not the code, so the urge to look at the implementation is only partly met."
   }
  ],
  "rounds": [
@@ -1673,6 +393,70 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 8.14,
+   "scores": {
+    "accuracy": 8.13,
+    "depth": 7.71,
+    "clarity": 8.29,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.33,
+    "sound": 7.65,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 8.03,
+   "scores": {
+    "accuracy": 7.83,
+    "depth": 7.5,
+    "clarity": 8.21,
+    "story": 8.5,
+    "visual": 8.17,
+    "sync": 8.04,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 6,
+   "mean": 8.22,
+   "scores": {
+    "accuracy": 8.08,
+    "depth": 7.75,
+    "clarity": 8.38,
+    "story": 8.5,
+    "visual": 8.29,
+    "sync": 8.25,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 7,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

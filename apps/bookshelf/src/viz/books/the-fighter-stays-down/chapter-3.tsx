@@ -24,6 +24,7 @@ import {
   boxTop,
   clamp,
   fighterJoints,
+  headPoint,
   lerp,
   mix,
   smooth,
@@ -53,13 +54,30 @@ const TICK_Y = 482;
 // the scores, as bars to scale on 0 to 100, one row per setting; under each name, the twenty rounds with the stand-in's lit
 const BASE_X = 540;
 const PX = 6; // pixels per point
-const ROW_Y = [214, 314, 414];
-const BAR_H = 50;
+const ROW_Y = [200, 310, 420];
+const BAR_H = 40;
+// each bar's name sits above it; under it, a strip of the twenty steps with the stand-in's ones lit
+const NAME_DY = -30;
+const STRIP_DY = 34;
+const STEP_W = 11;
+const STEP_PITCH = 15;
+const STEP_H = 14;
 const SETTINGS = [
-  { value: 85.82, shown: '86', name: 'early only', on: (i: number) => i < 5 },
-  { value: 74.25, shown: '74', name: 'late only', on: (i: number) => i >= 15 },
-  { value: 80.94, shown: '81', name: 'always on', on: () => true },
+  { value: 85.82, shown: '86', name: 'early only: first 5 of 20 steps', on: (i: number) => i < 5 },
+  { value: 74.25, shown: '74', name: 'late only: last 5 of 20 steps', on: (i: number) => i >= 15 },
+  { value: 80.94, shown: '81', name: 'always on: all 20 steps', on: () => true },
 ];
+
+// the matched pair, beside the big frame: a box picture above the finished frame that belongs to it
+const PAIR_K = 0.198;
+const PAIR_X = 1157 - (FW * PAIR_K) / 2;
+const PAIR_Y = [104, 238];
+// the box that falls beside him, the way he falls
+const BESIDE_X = RX - 0.8;
+const BESIDE_Z = -1.5;
+// how far the painted fighter drifts off his box over a long run, in world units
+const DRIFT_X = 1.3;
+const DRIFT_Z = -0.75;
 
 // visual memory: three frames, newest on top
 const MEM_X = 890;
@@ -136,7 +154,6 @@ function buildScene() {
   const barE = tl.channel('barE', 0);
   const barA = tl.channel('barA', 0);
   const barL = tl.channel('barL', 0);
-  const rows = tl.channel('rows', 0);
   const bracket = tl.channel('bracket', 0);
   const swatch = tl.channel('swatch', 0);
   const wizard = tl.channel('wizard', 0);
@@ -152,7 +169,20 @@ function buildScene() {
   const lookLbl = tl.channel('lookLbl', 0);
   const mask = tl.channel('mask', 0);
   const drift = tl.channel('drift', 0);
-  const send = tl.channel('send', 0);
+  const pair = tl.channel('pair', 0);
+  const beside = tl.channel('beside', 0);
+  const motionLbl = tl.channel('motionLbl', 0);
+  const stripE = tl.channel('stripE', 0);
+  const stripL = tl.channel('stripL', 0);
+  const stripA = tl.channel('stripA', 0);
+  const nameE = tl.channel('nameE', 0);
+  const nameL = tl.channel('nameL', 0);
+  const nameA = tl.channel('nameA', 0);
+  const example = tl.channel('example', 0);
+  const oldGone = tl.channel('oldGone', 0);
+  const lookDown = tl.channel('lookDown', 0);
+  const driftLbl = tl.channel('driftLbl', 0);
+  const bracketGo = tl.channel('bracketGo', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(fade, 1, { at: 0, dur: 1.2, ease: ease.enter });
@@ -162,11 +192,15 @@ function buildScene() {
     tl.tween(dim, 0, { at: at + 0.24, dur: 0.36, ease: ease.enter });
   };
 
-  // 0 — early models copied the flat gray look; later, its stiff motion
+  // 0 — early models copied the flat gray look; training on matched pairs cured it; then they copied its stiff motion
   tl.tween(clock, 3, { at: 0.4, dur: 7.6, ease: ease.linear });
-  tl.tween(copiedLbl, 1, { at: voice.on(0, 'copied'), dur: 0.5, ease: ease.enter });
+  tl.tween(copiedLbl, 1, { at: voice.on(0, 'flat') + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(paint, 0, { at: voice.on(0, 'flat') - 0.1, dur: 1.0, ease: ease.move });
-  tl.tween(paint, 1, { at: voice.on(0, 'training'), dur: 0.9, ease: ease.move });
+  tl.tween(pair, 1, { at: voice.on(0, 'matched') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(copiedLbl, 0, { at: voice.on(0, 'matched'), dur: 0.5, ease: ease.move });
+  tl.tween(paint, 1, { at: voice.on(0, 'matched') + 0.2, dur: 1.0, ease: ease.move });
+  tl.tween(beside, 1, { at: voice.on(0, 'copying') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(motionLbl, 1, { at: voice.on(0, 'placeholder'), dur: 0.5, ease: ease.enter });
   tl.tween(stiff, 1, { at: voice.on(0, 'stiff') - 0.1, dur: 0.35, ease: ease.move });
   tl.tween(clock, 4, { at: 8.0, dur: voice.on(0, 'placeholder') - 8.0, ease: ease.linear });
   tl.tween(fall, 1, { at: voice.on(0, 'placeholder'), dur: 0.55, ease: (u) => u * u });
@@ -177,7 +211,7 @@ function buildScene() {
 
   // 1 — a finer stand-in pins more down, leaves less to paint, and shows through
   cut(voice.at(1) - 0.2, (t) => {
-    [fall, tip, down, stiff, pan].forEach((c) => tl.set(c, 0, t));
+    [fall, tip, down, stiff, pan, pair, beside, motionLbl].forEach((c) => tl.set(c, 0, t));
     tl.set(clock, 1.0, t);
     tl.set(copiedLbl, 0, t);
   });
@@ -227,18 +261,27 @@ function buildScene() {
   [ticks, stepsLbl, firstLbl, refs, swatch, earlyLbl, lateLbl].forEach((c) => tl.tween(c, 0, { at: t4 - 0.3, dur: 0.5, ease: ease.move }));
   tl.tween(frame, CORNER, { at: t4 - 0.1, dur: 1.1, ease: ease.move });
   tl.tween(axis, 1, { at: voice.on(4, 'mark') - 0.05, dur: 0.7, ease: ease.enter });
-  tl.tween(rows, 1, { at: voice.on(4, 'early') - 0.05, dur: 0.5, ease: ease.enter });
+  // each setting's strip of twenty steps comes up as it is named, its bar grows to be full as its number begins,
+  // and its full name lands on the number
+  tl.tween(stripE, 1, { at: voice.on(4, 'early') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(barE, 1, { at: voice.on(4, 'eighty-six') - 0.75, dur: 0.7, ease: ease.move });
-  tl.tween(rows, 2, { at: voice.on(5, 'late') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(nameE, 1, { at: voice.on(4, 'eighty-six') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(stripL, 1, { at: voice.on(5, 'late') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(bracket, 1, { at: voice.on(5, 'just as many rounds') - 0.05, dur: 0.7, ease: ease.draw });
   tl.tween(barL, 1, { at: voice.on(5, 'seventy-four') - 0.75, dur: 0.7, ease: ease.move });
-  tl.tween(rows, 3, { at: voice.on(5, 'always') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(nameL, 1, { at: voice.on(5, 'seventy-four') - 0.05, dur: 0.4, ease: ease.enter });
+  // the bracket has made its point once both strips and both names are up; it leaves to keep the chart calm
+  tl.tween(bracketGo, 1, { at: voice.on(5, 'always') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(stripA, 1, { at: voice.on(5, 'always') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(barA, 1, { at: voice.on(5, 'eighty-one') - 0.7, dur: 0.65, ease: ease.move });
+  tl.tween(nameA, 1, { at: voice.on(5, 'eighty-one') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(longer, 1, { at: voice.on(5, 'on longer') - 0.1, dur: 0.5, ease: ease.pop });
 
   // 6 — a live game: the model keeps what it drew as visual memory
   const t6 = voice.at(6);
-  [axis, rows, barE, barL, barA, bracket, longer].forEach((c) => tl.tween(c, 0, { at: t6 - 0.3, dur: 0.5, ease: ease.move }));
+  [axis, barE, barL, barA, bracket, longer, stripE, stripL, stripA, nameE, nameL, nameA].forEach((c) =>
+    tl.tween(c, 0, { at: t6 - 0.3, dur: 0.5, ease: ease.move }),
+  );
   tl.tween(frame, LANE, { at: t6 - 0.2, dur: 1.0, ease: ease.move });
   cut(t6 + 0.2, (t) => {
     [fall, tip, down, fling, stiff, pan].forEach((c) => tl.set(c, 0, t));
@@ -246,12 +289,14 @@ function buildScene() {
     tl.set(clock, 0.5, t);
   });
   tl.tween(clock, 3.4, { at: voice.on(6, 'live'), dur: 12, ease: ease.linear });
-  tl.tween(send, 1, { at: voice.on(6, 'sends'), dur: 1.6, ease: ease.linear });
-  tl.tween(mem, 1, { at: voice.on(6, 'short') - 0.05, dur: voice.after(6, 'keeps') - voice.on(6, 'short'), ease: ease.linear });
+  // the three just-drawn frames stack up across "keeps what it drew"
+  tl.tween(mem, 1, { at: voice.on(6, 'keeps') - 0.05, dur: voice.after(6, 'keeps what it drew') - voice.on(6, 'keeps'), ease: ease.linear });
   tl.tween(memLbl, 1, { at: voice.on(6, 'visual'), dur: 0.5, ease: ease.enter });
-  // "stay consistent": the memory frames light up, and the picture beside them keeps the same look
-  tl.tween(jacketPulse, 1, { at: voice.on(6, 'consistent') - 0.05, dur: 0.35, ease: ease.enter });
-  tl.tween(jacketPulse, 0, { at: voice.on(6, 'consistent') + 0.8, dur: 0.7, ease: ease.move });
+  // "faces and light": the memory frames pulse once, tagged as our example, and the picture keeps the same look
+  tl.tween(jacketPulse, 1, { at: voice.on(6, 'faces and light') - 0.05, dur: 0.35, ease: ease.enter });
+  tl.tween(example, 1, { at: voice.on(6, 'faces and light') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(jacketPulse, 0, { at: voice.after(6, 'consistent') + 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(example, 0, { at: voice.at(7) - 0.2, dur: 0.5, ease: ease.move });
 
   // 7 — the memory remembers standing; old frames pull a downed fighter back up
   tl.tween(clock, 4, { at: voice.on(7, 'standing'), dur: voice.on(7, 'old') - voice.on(7, 'standing'), ease: ease.linear });
@@ -275,18 +320,26 @@ function buildScene() {
   tl.tween(ghost, 0, { at: voice.on(8, 'what#2'), dur: 0.8, ease: ease.move });
   tl.tween(fall, 1, { at: voice.on(8, 'what#2') - 0.3, dur: 0.7, ease: ease.move });
   tl.tween(fling, 1, { at: voice.on(8, 'what#2') - 0.1, dur: 0.9, ease: ease.pop });
-  tl.tween(lookLbl, 1, { at: voice.on(8, 'how') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(lookLbl, 1, { at: voice.on(8, 'memory') - 0.1, dur: 0.5, ease: ease.enter });
 
   // 9 — one system masks an old look; the picture still drifts from the boxes over long runs
-  tl.tween(wizard, 1, { at: voice.at(9), dur: 0.5, ease: ease.enter });
+  // the system is named on screen from the first words, and stays
+  tl.tween(wizard, 1, { at: voice.on(9, 'Systems') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(mask, 1, { at: voice.on(9, 'hides'), dur: 0.8, ease: ease.move });
-  tl.tween(drift, 1, { at: voice.on(9, 'drifts'), dur: 1.6, ease: ease.move });
+  // "even so": the look's label moves under the picture, where the painted fighter is about to go
+  tl.tween(lookDown, 1, { at: voice.on(9, 'Even so') - 0.05, dur: 1.0, ease: ease.move });
+  // "drifts away from the boxes": the old-look tag goes, and the painted fighter slides a body's width off his box,
+  // which stays as a dashed outline
+  tl.tween(oldGone, 1, { at: voice.on(9, 'drifts') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(drift, 1, { at: voice.on(9, 'drifts'), dur: 1.4, ease: ease.move });
+  tl.tween(driftLbl, 1, { at: voice.on(9, 'drifts') + 0.15, dur: 0.5, ease: ease.enter });
 
   return {
     tl, life, fade, frame, pan, clock, dim, paint, fall, stiff, fling, tip, down, boxOp, copiedLbl, manq, film, facets,
     finerLbl, noise, ticks, step, proxyGlow, stepsLbl, firstLbl, refs, earlyLbl, lateLbl, axis, barE, barA, longer,
-    mem, memLbl, jacketPulse, ghost, ghostFly, mismatch, line, stateLbl, lookLbl, mask, drift, send, barL, rows,
-    bracket, swatch, wizard,
+    mem, memLbl, jacketPulse, ghost, ghostFly, mismatch, line, stateLbl, lookLbl, mask, drift, barL,
+    bracket, swatch, wizard, pair, beside, motionLbl, stripE, stripL, stripA, nameE, nameL, nameA, example, oldGone,
+    lookDown, driftLbl, bracketGo,
   };
 }
 const scene = buildScene();
@@ -341,7 +394,10 @@ export function Render({ s }: { s: SceneState }) {
   const noise = s.get(scene.noise);
   const step = s.get(scene.step);
   const film = s.get(scene.film);
-  const drift = s.get(scene.drift) * 0.32;
+  // the long-run drift: the painted fighter slides about a body's width off his box (right, and back behind it)
+  const driftP = s.get(scene.drift);
+  const drift = driftP * DRIFT_X;
+  const driftZ = driftP * DRIFT_Z;
   const pulse = s.get(scene.jacketPulse);
   const jacket = RED;
   // under the static the fighter is noise; by round 5 his layout is set (a flat gray shape), and his surface -- the
@@ -357,7 +413,9 @@ export function Render({ s }: { s: SceneState }) {
 
   // the engine's tag on the box: beside it when standing, above it when down
   const bt = boxTop(v, RX, 1, tip);
-  const tagLocal = { x: lerp(bt.x + 215, bt.x - 30, tip), y: lerp(bt.y + 60, bt.y - 44, tip) };
+  // while the box beside him lies above him, the "down" tag moves out past his feet
+  const besideP = s.get(scene.beside) * tip;
+  const tagLocal = { x: lerp(bt.x + 215, bt.x - 30 + 370 * besideP, tip), y: lerp(bt.y + 60, bt.y - 44 + 70 * besideP, tip) };
   const tagAt = toStage(frame, tagLocal);
   const tagSize = 26;
   // the corner frame is too small for the scrubber and the tag
@@ -377,7 +435,6 @@ export function Render({ s }: { s: SceneState }) {
 
   const ticksP = s.get(scene.ticks);
   const axis = s.get(scene.axis);
-  const rows = s.get(scene.rows);
   const barE = s.get(scene.barE);
   const barL = s.get(scene.barL);
   const barA = s.get(scene.barA);
@@ -404,7 +461,7 @@ export function Render({ s }: { s: SceneState }) {
                 {i === 2 && mask > 0.01 && (
                   <g opacity={clamp(memP * 3 - 2)}>
                     <rect x={m.x} y={m.y} width={FW * m.k * mask} height={FH * m.k} rx={4} fill={GRAY} />
-                    <g opacity={clamp(mask * 2 - 1)}>
+                    <g opacity={clamp(mask * 2 - 1) * (1 - s.get(scene.oldGone))}>
                       <rect x={m.x + (FW * m.k) / 2 - 66} y={m.y + (FH * m.k) / 2 - 21} width={132} height={42} rx={8} fill="#0d0a09" stroke={AMBER} strokeWidth={2} />
                       <Label x={m.x + (FW * m.k) / 2} y={m.y + (FH * m.k) / 2 + 9} text="old look" size={26} color={INK} weight={700} />
                     </g>
@@ -414,12 +471,14 @@ export function Render({ s }: { s: SceneState }) {
             );
           })}
       <Label x={MEM_X + (FW * MEM_K) / 2 - 8} y={MEM_Y[2] + FH * MEM_K + 40} text="visual memory" size={30} color={AMBER} opacity={s.get(scene.memLbl) * (1 - s.get(scene.lookLbl))} />
-      <Tag x={MEM_X + (FW * MEM_K) / 2 - 8} y={MEM_Y[2] + FH * MEM_K + 34} text="Wizard" size={24} tone="amber" opacity={s.get(scene.wizard) * memP} />
+      <Tag x={MEM_X + (FW * MEM_K) / 2 - 8} y={MEM_Y[2] + FH * MEM_K + 34} text="Wizard: one system the paper names" size={24} tone="amber" opacity={s.get(scene.wizard) * memP} />
+      {/* the pulse is our example: the paper names no jacket */}
+      <Tag x={MEM_X + (FW * MEM_K) / 2 - 8} y={MEM_Y[0] - 34} text="an example" size={22} opacity={s.get(scene.example) * memP} />
 
       {/* the picture */}
       <Shot frame={frame} id={`${ID}-f`}>
         <World v={v} paint={s.get(scene.paint)} light={s.get(scene.paint) * lightP} id={`${ID}-w`} />
-        <Fighter v={v} x={RX + drift} facing={1} pose={pose} jacket={jacket} paint={s.get(scene.paint) * surfaceP} film={film * filmP} phase={phase} id={`${ID}-red`} opacity={figure} />
+        <Fighter v={v} x={RX + drift} z={driftZ} facing={1} pose={pose} jacket={jacket} paint={s.get(scene.paint) * surfaceP} film={film * filmP} phase={phase} id={`${ID}-red`} opacity={figure} />
         {s.get(scene.manq) > 0.01 && (
           <g opacity={s.get(scene.manq)}>
             <g opacity={lerp(0.0, 1, 1 - film)}>
@@ -430,11 +489,9 @@ export function Render({ s }: { s: SceneState }) {
         {s.get(scene.facets) > 0.01 && (
           <Fighter v={v} x={RX} facing={1} pose={pose} jacket={GRAY} mannequin opacity={s.get(scene.facets) * 0.55} id={`${ID}-mq2`} />
         )}
+        {s.get(scene.beside) > 0.01 && <GrayBox v={v} x={BESIDE_X} z={BESIDE_Z} facing={1} tip={tip} opacity={s.get(scene.beside)} />}
         <GrayBox v={v} x={RX} facing={1} tip={tip} trace={noise > 0.01 && step < 5.5 ? 1 - proxyGlow * 0.6 : 1} opacity={boxShown * (0.65 + 0.35 * proxyGlow)} glow={proxyGlow * proxyOn} />
         <Static v={v} pose={pose} step={step} noise={noise} life={life} />
-        {s.get(scene.send) > 0 && s.get(scene.send) < 1 && (
-          <GrayBox v={v} x={RX} facing={1} tip={tip} trace={1} glow={Math.max(0, Math.sin(s.get(scene.send) * Math.PI * 3))} opacity={0.9} />
-        )}
         <rect x={-10} y={-10} width={FW + 20} height={FH + 20} fill="#000" opacity={s.get(scene.dim) * 0.92} />
       </Shot>
       <Scrubber frame={frame} t={s.get(scene.clock)} opacity={full} />
@@ -448,8 +505,38 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
+      {/* a matched pair: the box picture and the real frame made from it */}
+      {s.get(scene.pair) > 0.01 && (() => {
+        const p = s.get(scene.pair);
+        const pv = zoomView(0, 0);
+        const top: Frame = { x: PAIR_X, y: PAIR_Y[0], k: PAIR_K };
+        const bot: Frame = { x: PAIR_X, y: PAIR_Y[1], k: PAIR_K };
+        const cx = PAIR_X + (FW * PAIR_K) / 2;
+        const y0 = PAIR_Y[0] + FH * PAIR_K;
+        return (
+          <g opacity={clamp(p * 2)}>
+            <Shot frame={top} id={`${ID}-pairA`} borderColor="#c9ccd2" border={0.7}>
+              <World v={pv} paint={0} id={`${ID}-pwA`} />
+              <GrayBox v={pv} x={RX} facing={1} tip={0} />
+            </Shot>
+            <line x1={cx} y1={y0 + 6} x2={cx} y2={lerp(y0 + 6, PAIR_Y[1] - 6, clamp(p * 2 - 0.6))} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+            <g opacity={clamp(p * 2 - 0.8)}>
+              <Shot frame={bot} id={`${ID}-pairB`} borderColor={AMBER} border={0.8}>
+                <World v={pv} paint={1} id={`${ID}-pwB`} />
+                <Fighter v={pv} x={RX} facing={1} pose={{ fall: 0, fling: 0, stiff: 0 }} jacket={RED} id={`${ID}-pfB`} />
+              </Shot>
+            </g>
+            <g opacity={clamp(p * 2 - 1)}>
+              <Label x={cx} y={PAIR_Y[1] + FH * PAIR_K + 36} text="a matched pair:" size={22} />
+              <Label x={cx} y={PAIR_Y[1] + FH * PAIR_K + 64} text="boxes + real frame" size={22} />
+            </g>
+          </g>
+        );
+      })()}
+
       {/* words over the picture */}
       <Label x={frame.x + 30 * frame.k} y={frame.y + 64 * frame.k} text="copied the stand-in" size={34} anchor="start" opacity={s.get(scene.copiedLbl)} />
+      <Label x={frame.x + 30 * frame.k} y={frame.y + 64 * frame.k} text="copied its motion" size={34} anchor="start" color={BAD} opacity={s.get(scene.motionLbl)} />
       <Label x={frame.x + 30 * frame.k} y={frame.y + 64 * frame.k} text="finer stand-in: less left to paint" size={32} anchor="start" opacity={s.get(scene.finerLbl)} />
       <Label x={frame.x + 30 * frame.k} y={frame.y + 64 * frame.k} text="layout early," size={34} anchor="start" opacity={s.get(scene.earlyLbl)} />
       <Label x={frame.x + 270 * frame.k} y={frame.y + 64 * frame.k} text="surfaces late" size={34} anchor="start" color={AMBER} opacity={s.get(scene.lateLbl)} />
@@ -493,54 +580,72 @@ export function Render({ s }: { s: SceneState }) {
           <circle cx={1142} cy={212} r={74} fill={AMBER} opacity={0.08 + 0.06 * Math.sin(life * 2.2)} />
           <rect x={1080} y={156} width={124} height={112} rx={10} fill="#0d0a09" stroke={AMBER} strokeOpacity={0.6} strokeWidth={2} />
           <rect x={1092} y={168} width={100} height={88} rx={6} fill={`url(#${ID}-sw)`} />
-          <Label x={1142} y={302} text="look reference" size={24} />
-          <Label x={1142} y={330} text="an example" size={20} color={MUTED} />
+          <Label x={1142} y={302} text="look reference:" size={24} />
+          <Label x={1142} y={332} text="a picture of" size={24} />
+          <Label x={1142} y={362} text="the style" size={24} />
         </g>
       )}
 
       {/* a model-judged mark out of 100: three settings, to scale */}
       {axis > 0.01 && (
         <g opacity={axis}>
-          <Label x={376} y={84} text="model-judged average of structure, style, quality" size={26} anchor="start" color={INK} />
+          <Label x={376} y={84} text="model-judged mean: structure, style, quality" size={26} anchor="start" color={INK} />
           <Label x={376} y={116} text="one study, one score each" size={24} anchor="start" color={MUTED} />
-          <line x1={BASE_X} y1={166} x2={BASE_X} y2={166 + 290 * axis} stroke={INK} strokeOpacity={0.6} strokeWidth={2.5} />
-          <line x1={BASE_X + 100 * PX} y1={166} x2={BASE_X + 100 * PX} y2={456} stroke={INK} strokeOpacity={0.2} strokeWidth={2} strokeDasharray="6 8" />
+          <line x1={BASE_X} y1={142} x2={BASE_X} y2={142 + 326 * axis} stroke={INK} strokeOpacity={0.6} strokeWidth={2.5} />
+          <line x1={BASE_X + 100 * PX} y1={142} x2={BASE_X + 100 * PX} y2={468} stroke={INK} strokeOpacity={0.2} strokeWidth={2} strokeDasharray="6 8" />
           <Label x={BASE_X} y={486} text="0" size={22} color={MUTED} mono />
           <Label x={BASE_X + 100 * PX} y={486} text="100" size={22} color={MUTED} mono />
         </g>
       )}
       {SETTINGS.map((st, r) => {
-        const shown = clamp(rows - r) * axis;
-        if (shown <= 0.01) return null;
+        const strip = [s.get(scene.stripE), s.get(scene.stripL), s.get(scene.stripA)][r] * axis;
+        if (strip <= 0.01) return null;
         const p = [barE, barL, barA][r];
+        const name = [s.get(scene.nameE), s.get(scene.nameL), s.get(scene.nameA)][r];
         const y = ROW_Y[r];
         const muted = r === 2;
         const c = muted ? '#9a9286' : AMBER;
+        const lit = muted ? '#d8d0c4' : AMBER;
         const w = st.value * PX * p;
-        const nameX = BASE_X - 24;
         return (
-          <g key={st.name} opacity={shown}>
-            <Label x={nameX} y={y + 2} text={st.name} size={30} anchor="end" color={muted ? '#d8d0c4' : INK} />
+          <g key={st.name} opacity={strip}>
+            <Label x={BASE_X + 10} y={y + NAME_DY} text={st.name} size={26} anchor="start" color={muted ? '#d8d0c4' : INK} opacity={name} />
             {p > 0.001 && <rect x={BASE_X} y={y - BAR_H / 2} width={w} height={BAR_H} rx={4} fill={c} opacity={muted ? 0.75 : 1} />}
             <Label x={BASE_X + w + 16} y={y + 22} text={st.shown} size={64} anchor="start" color={c} weight={800} opacity={clamp(p * 2 - 1)} />
+            {/* the twenty steps, the stand-in's lit */}
+            {Array.from({ length: 20 }, (_, i) => (
+              <rect
+                key={i}
+                x={BASE_X + i * STEP_PITCH}
+                y={y + STRIP_DY - STEP_H / 2}
+                width={STEP_W}
+                height={STEP_H}
+                rx={2.5}
+                fill={st.on(i) ? lit : '#3a3d44'}
+                stroke="#ffffff"
+                strokeOpacity={st.on(i) ? 0 : 0.2}
+                opacity={clamp(strip * 20 - i * 0.6)}
+              />
+            ))}
           </g>
         );
       })}
       {bracket > 0.01 && (
-        <g opacity={axis}>
+        <g opacity={axis * (1 - s.get(scene.bracketGo))}>
           <path
-            d={`M326,${ROW_Y[0] - 22} L312,${ROW_Y[0] - 22} L312,${ROW_Y[1] + 36} L326,${ROW_Y[1] + 36}`}
+            d={`M${BASE_X - 14},${ROW_Y[0] - 20} L${BASE_X - 28},${ROW_Y[0] - 20} L${BASE_X - 28},${ROW_Y[1] + STRIP_DY + 8} L${BASE_X - 14},${ROW_Y[1] + STRIP_DY + 8}`}
             fill="none"
             stroke={INK}
             strokeWidth={3}
             strokeDasharray={260}
             strokeDashoffset={260 * (1 - bracket)}
           />
-          <Label x={298} y={ROW_Y[0] + 50} text="same 5 rounds," size={24} anchor="end" color={INK} opacity={clamp(bracket * 2 - 1)} />
-          <Label x={298} y={ROW_Y[0] + 80} text="different time" size={24} anchor="end" color={INK} opacity={clamp(bracket * 2 - 1)} />
+          <Label x={BASE_X - 42} y={(ROW_Y[0] + ROW_Y[1]) / 2 - 2} text="same 5 rounds," size={24} anchor="end" color={INK} opacity={clamp(bracket * 2 - 1)} />
+          <Label x={BASE_X - 42} y={(ROW_Y[0] + ROW_Y[1]) / 2 + 28} text="different time" size={24} anchor="end" color={INK} opacity={clamp(bracket * 2 - 1)} />
         </g>
       )}
-      <Tag x={BASE_X + (80.94 * PX) / 2} y={ROW_Y[2] + 52} text="on longer" size={22} opacity={s.get(scene.longer) * axis} />
+      {/* beside the always-on strip, every step lit */}
+      <Tag x={BASE_X + 20 * STEP_PITCH + 12} y={ROW_Y[2] + STRIP_DY + 9} text="on longer" size={22} anchor="start" opacity={s.get(scene.longer) * axis} />
 
       {/* memory against the engine */}
       {s.get(scene.mismatch) > 0.01 && (
@@ -563,7 +668,16 @@ export function Render({ s }: { s: SceneState }) {
         <line x1={770} y1={70} x2={770} y2={70 + 380 * lineP} stroke={AMBER} strokeWidth={3} strokeLinecap="round" />
       )}
       <Label x={frame.x + (FW * frame.k) / 2} y={84} text="state decides what happens" size={30} color="#d6d8dd" opacity={s.get(scene.stateLbl)} />
-      <Label x={1000} y={84} text="memory decides how it looks" size={28} color={AMBER} opacity={s.get(scene.lookLbl)} />
+      {(() => {
+        const d = smooth(s.get(scene.lookDown));
+        const under = { x: frame.x + (FW * frame.k) / 2, y: frame.y + FH * frame.k + 46 };
+        return <Label x={lerp(1000, under.x, d)} y={lerp(84, under.y, d)} text="memory decides how it looks" size={28} color={AMBER} opacity={s.get(scene.lookLbl)} />;
+      })()}
+      {(() => {
+        // over the painted fighter where he has drifted to, clear of the box's own tag
+        const at = toStage(frame, headPoint(v, RX + DRIFT_X, 1, pose, 1, DRIFT_Z));
+        return <Label x={frame.x + FW * frame.k - 18} y={at.y - 70} text="drifts off the boxes" size={28} color={BAD} anchor="end" opacity={s.get(scene.driftLbl)} />;
+      })()}
     </g>
   );
 }

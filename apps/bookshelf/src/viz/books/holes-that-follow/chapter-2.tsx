@@ -47,6 +47,11 @@ const TITLE: Frame = { cx: 600, cy: 390, s: 11.5, el: ELEV };
 const PAIR: Frame = { cx: 640, cy: 300, s: 9, el: PLAN };
 const MERGED: Frame = { cx: 640, cy: 330, s: 11.5, el: PLAN };
 const PAIR_DX = 310;
+/** the recipe card at the left in line 2, as in chapter 1, and how far apart its rows light */
+const CARD = { x: 64, y: 214, w: 230, row: 66 };
+const STEPS = ['plate', 'hole', 'hole'];
+const ROW_GAP = 0.38;
+const NUMS: Pt = [1010, 112];
 const BACK = -W / 2 - 3.5;
 const FRONT = W / 2 + 3.5;
 
@@ -76,7 +81,8 @@ function buildScene() {
   const lCad = tl.channel('lCad', 0);
   const white = tl.channel('white', 0);
   const numPulse = tl.channel('numPulse', 0);
-  const lSteps = tl.channel('lSteps', 0);
+  const card = tl.channel('card', 0);
+  const rows = tl.channel('rows', 0);
   const lNums = tl.channel('lNums', 0);
   const rulerGlow = tl.channel('rulerGlow', 0);
   const growPulse = tl.channel('growPulse', 0);
@@ -87,6 +93,7 @@ function buildScene() {
   const codeOp = tl.channel('codeOp', 0);
   const paper = tl.channel('paper', 0);
   const big = tl.channel('big', 0);
+  const surveyTag = tl.channel('surveyTag', 0);
   const grade = tl.channel('grade', 0);
   const split = tl.channel('split', 0);
   const teal = tl.channel('teal', 0);
@@ -96,6 +103,7 @@ function buildScene() {
   const merge = tl.channel('merge', 0);
   const lSame = tl.channel('lSame', 0);
   const tag = tl.channel('tag', 0);
+  const relabel = tl.channel('relabel', 0);
 
   // 0 · the plate outline and its ruler L; two round holes, each L/4 from the middle
   tl.tween(outline, 1, { at: voice.on(0, 'plate') - 0.1, dur: 1.1, ease: ease.draw });
@@ -122,15 +130,18 @@ function buildScene() {
   tl.tween(frame, HOME, { at: t2 - 0.4, dur: 1.1, ease: ease.move });
   tl.tween(solid, 0, { at: t2 - 0.2, dur: 0.9, ease: ease.move });
   tl.tween(lines, 1, { at: t2 + 0.6, dur: 0.4, ease: ease.enter });
-  tl.tween(white, 1, { at: voice.on(2, 'steps') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(lSteps, 1, { at: voice.on(2, 'steps'), dur: 0.45, ease: ease.enter });
-  tl.tween(white, 0, { at: voice.on(2, 'numbers') - 0.05, dur: 0.6, ease: ease.enter });
+  // on "steps" the recipe card from chapter 1 returns at the left; its rows light one by one, each with a leader to
+  // what it makes (the outline, then each hole), which pulses white as its row lights
+  const tSteps = voice.on(2, 'steps') - 0.1;
+  tl.tween(card, 1, { at: tSteps - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(rows, 3, { at: tSteps, dur: 3 * ROW_GAP, ease: ease.linear });
+  // on "numbers" the word sits at the right, with leaders to the ruler L and the two L/4 brackets, which pulse teal
   tl.tween(numPulse, 1, { at: voice.on(2, 'numbers') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(lNums, 1, { at: voice.on(2, 'numbers'), dur: 0.45, ease: ease.enter });
   tl.tween(numPulse, 0, { at: voice.on(2, 'Change'), dur: 0.8, ease: ease.enter });
 
   // 3 · the length is a parameter: 40 mm becomes 64 mm, the plate grows and the holes slide out with it
-  tl.tween(lSteps, 0, { at: voice.at(3) - 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(card, 0, { at: voice.at(3) - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(lNums, 0, { at: voice.at(3) - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(rulerGlow, 1, { at: voice.on(3, 'length'), dur: 0.5, ease: ease.enter });
   // "the rest of the recipe depends on" it: the two L/4 brackets answer the ruler
@@ -164,20 +175,25 @@ function buildScene() {
 
   // 6 · the survey names it "3D coding"; a grade with nothing on it yet rises at the side
   const t6 = voice.at(6);
-  tl.tween(codeOp, 0, { at: t6 - 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(ruler, 0, { at: t6 - 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(brk, 0, { at: t6 - 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(l16, 0, { at: t6 - 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(lines, 0, { at: t6 - 0.2, dur: 0.4, ease: ease.enter });
-  tl.tween(frame, TITLE, { at: t6 + 0.1, dur: 1.4, ease: ease.move });
+  // the code card and its labels leave as line 5 ends; the flange then settles below the title before "survey" is
+  // said, so the tag lands clear of it
+  const tOff = Math.min(t6 - 0.2, voice.end(5) + 0.05);
+  tl.tween(codeOp, 0, { at: tOff, dur: 0.4, ease: ease.enter });
+  tl.tween(ruler, 0, { at: tOff, dur: 0.4, ease: ease.enter });
+  tl.tween(brk, 0, { at: tOff, dur: 0.4, ease: ease.enter });
+  tl.tween(l16, 0, { at: tOff, dur: 0.4, ease: ease.enter });
+  tl.tween(lines, 0, { at: tOff, dur: 0.4, ease: ease.enter });
+  tl.tween(frame, TITLE, { at: tOff + 0.25, dur: 1.0, ease: ease.move });
   tl.tween(L, 40, { at: t6, dur: 1.4, ease: ease.move });
-  tl.tween(paper, 1, { at: voice.on(6, 'survey') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(paper, 1, { at: voice.on(6, '3D') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(surveyTag, 1, { at: voice.on(6, 'survey') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(big, 1, { at: voice.on(6, '3D') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(grade, 1, { at: voice.on(6, 'grade') - 0.1, dur: 0.8, ease: ease.move });
 
   // 7 · two programs, side by side: the rule (teal, L/4) and a fixed distance (amber, 10 mm, locked)
   const t7 = voice.at(7);
   tl.tween(big, 0, { at: t7 - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(surveyTag, 0, { at: t7 - 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(grade, 0, { at: t7 - 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(paper, 0, { at: t7 - 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(frame, PAIR, { at: t7, dur: 1.1, ease: ease.move });
@@ -188,6 +204,8 @@ function buildScene() {
 
   // 8 · at 40 mm both build the same part: the two plates slide together and become one
   tl.tween(pairRulers, 1, { at: voice.on(8, 'forty') - 0.1, dur: 0.6, ease: ease.draw });
+  // what a quarter of 40 comes to, beside the fixed program's 10 mm
+  tl.tween(relabel, 1, { at: voice.on(8, 'forty') - 0.05, dur: 0.5, ease: ease.enter });
   const tSame = voice.on(8, 'same part');
   tl.tween(merge, 1, { at: tSame - 0.1, dur: 1.1, ease: ease.move });
   tl.tween(frame, MERGED, { at: tSame - 0.1, dur: 1.1, ease: ease.move });
@@ -196,8 +214,8 @@ function buildScene() {
 
   return {
     tl, D, life, frame, L, outline, circles, marks, lines, ruler, mm, ghost, oldRings, brk, l16, sweep1, sweep2, sweep3,
-    solid, lCad, white, numPulse, lSteps, lNums, rulerGlow, growPulse, slidePulse, ruleGlow, recipePulse, code, codeOp, paper, big,
-    grade, split, teal, amber, lRule, pairRulers, merge, lSame, tag,
+    solid, lCad, white, numPulse, card, rows, tSteps, lNums, rulerGlow, growPulse, slidePulse, ruleGlow, recipePulse, code, codeOp, paper, big, surveyTag,
+    grade, split, teal, amber, lRule, pairRulers, merge, lSame, tag, relabel,
   };
 }
 const scene = buildScene();
@@ -290,6 +308,39 @@ export function Render({ s }: { s: SceneState }) {
   const oldLabel = cam.P([10, R + 3.2, T]);
 
   const leftEdge = cam.P([-L / 2, 0, 3]);
+
+  // the recipe card (line 2): row i lights at tSteps + i·ROW_GAP, and what it makes pulses white for a moment
+  const cardOp = s.get(S.card);
+  const rowsK = s.get(S.rows);
+  const pulseOf = (i: number) => {
+    const u = (t - (S.tSteps + i * ROW_GAP)) / 0.9;
+    return u <= 0 || u >= 1 ? 0 : Math.sin(u * Math.PI);
+  };
+  const rowY = (i: number) => CARD.y + 26 + i * CARD.row;
+  const rowEnd = CARD.x + CARD.w - 22;
+  // leaders: to the outline's left edge, then to each hole's lower rim, curving below what lies between
+  const targets: Pt[] = [
+    cam.P([-L / 2, -W / 2 + 6, T]),
+    cam.P([holes[0] - R * 0.75, R * 0.66, T]),
+    cam.P([holes[1] - R * 0.7, R * 0.72, T]),
+  ];
+  const leader = (i: number) => {
+    const a: Pt = [rowEnd + 6, rowY(i)];
+    const b = targets[i];
+    if (i === 0) return `M${a[0]},${a[1]}L${b[0]},${b[1]}`;
+    const dip = i === 2 ? 70 : 24;
+    return `M${a[0]},${a[1]}C${lerp(a[0], b[0], 0.45)},${Math.max(a[1], b[1]) + dip} ${lerp(a[0], b[0], 0.8)},${b[1] + dip * 0.6} ${b[0]},${b[1]}`;
+  };
+  // "numbers": leaders to the right L/4 bracket, over the top to the left one, and down to the ruler's L
+  const lNums = s.get(S.lNums);
+  const bR = dimension(view, 0, holes[1], BACK);
+  const bL = dimension(view, 0, holes[0], BACK);
+  const rulerEnd = cam.P([L / 2 - 1, W / 2 + 5, 0]);
+  const numLeaders = [
+    `M${NUMS[0] - 76},${NUMS[1] + 2}L${bR.b[0] + 10},${bR.b[1]}`,
+    `M${NUMS[0] - 76},${NUMS[1] - 8}C${NUMS[0] - 200},${NUMS[1] - 62} ${bL.b[0] - 24},${NUMS[1] - 62} ${bL.b[0]},${bL.b[1] - 14}`,
+    `M${NUMS[0] - 10},${NUMS[1] + 24}L${rulerEnd[0] + 10},${rulerEnd[1] - 14}`,
+  ];
   const codeOp = s.get(S.codeOp);
   const tagK = s.get(S.tag);
   const big = s.get(S.big);
@@ -297,6 +348,7 @@ export function Render({ s }: { s: SceneState }) {
   // the two programs
   const teal = s.get(S.teal);
   const amber = s.get(S.amber);
+  const relabel = s.get(S.relabel);
   const tagsOp = 1 - clamp(merge * 2.5);
   const lPos = camera(vL).P([-L / 2, -W / 2, T]);
   const rPos = camera(vR).P([-L / 2, -W / 2, T]);
@@ -353,8 +405,48 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* names */}
       <Txt x={leftEdge[0] - 30} y={leftEdge[1] - 60} size={30} anchor="end" color={DIM} opacity={s.get(S.lCad)}>CAD software</Txt>
-      <Txt x={leftEdge[0] - 40} y={leftEdge[1]} size={32} anchor="end" color="#f4f8fb" opacity={s.get(S.lSteps)}>steps</Txt>
-      <Txt x={cam.P([L / 2, 0, 3])[0] + 40} y={leftEdge[1]} size={32} anchor="start" color={RULE} opacity={s.get(S.lNums)}>numbers</Txt>
+
+      {/* what each step of the recipe makes, pulsing white as its row lights */}
+      {!paired && cardOp > 0.001 && (
+        <g>
+          <Draft view={view} L={L} holes={holes} color="#f4f8fb" outline={1} circles={0} marks={0} opacity={pulseOf(0) * lines} glow={1} width={2.6} />
+          <Draft view={view} L={L} holes={holes} color="#f4f8fb" outline={0} circleEach={[1, 0]} marks={0} opacity={pulseOf(1) * lines} glow={1} width={2.6} />
+          <Draft view={view} L={L} holes={holes} color="#f4f8fb" outline={0} circleEach={[0, 1]} marks={0} opacity={pulseOf(2) * lines} glow={1} width={2.6} />
+        </g>
+      )}
+
+      {/* the recipe card: steps */}
+      {cardOp > 0.001 && (
+        <g opacity={cardOp}>
+          <Txt x={CARD.x + 6} y={CARD.y - 34} size={32} anchor="start" color={RULE} weight={700}>recipe</Txt>
+          <rect x={CARD.x - 14} y={CARD.y - 8} width={CARD.w} height={CARD.row * 3 + 4} rx={16} fill="#0b1118" fillOpacity={0.7} stroke={DIM} strokeOpacity={0.4} />
+          {STEPS.map((w, i) => {
+            const on = clamp((rowsK - i) * 3);
+            const y = rowY(i);
+            return (
+              <g key={i}>
+                <rect x={CARD.x} y={y - 23} width={CARD.w - 28} height={46} rx={10} fill={RULE} fillOpacity={0.12 * on}
+                  stroke={on > 0.01 ? RULE : DIM} strokeOpacity={lerp(0.35, 0.9, on)} strokeWidth={1.6} />
+                <Txt x={CARD.x + 22} y={y + 1} size={28} anchor="start" color={on > 0.5 ? INK : DIM} weight={650}>{w}</Txt>
+                {on > 0.01 && (
+                  <g opacity={on}>
+                    <path d={leader(i)} fill="none" stroke="#f4f8fb" strokeOpacity={0.75} strokeWidth={1.6} />
+                    <circle cx={targets[i][0]} cy={targets[i][1]} r={3.5} fill="#f4f8fb" />
+                  </g>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {/* the numbers inside the steps */}
+      {lNums > 0.001 && (
+        <g opacity={lNums}>
+          <Txt x={NUMS[0]} y={NUMS[1]} size={32} color={RULE} weight={700}>numbers</Txt>
+          {numLeaders.map((d, i) => <path key={i} d={d} fill="none" stroke={RULE} strokeOpacity={0.8} strokeWidth={1.6} />)}
+        </g>
+      )}
 
       {/* the Python, in the corner */}
       {codeOp > 0.001 && (
@@ -375,13 +467,13 @@ export function Render({ s }: { s: SceneState }) {
               </text>
             );
           })}
-          <Txt x={70} y={412} size={22} anchor="start" color={DIM} weight={500} italic>an example, not real CadQuery</Txt>
+          <Txt x={70} y={412} size={22} anchor="start" color={DIM} weight={500} italic>a sketch in CadQuery's style</Txt>
         </g>
       )}
 
       {/* 3D coding: the survey's name for it */}
       <Txt x={600} y={124} size={84} weight={750} opacity={big}>3D coding</Txt>
-      <Txt x={600} y={186} size={26} color={DIM} weight={600} opacity={big}>a survey</Txt>
+      <Txt x={600} y={186} size={26} color={DIM} weight={600} opacity={s.get(S.surveyTag)}>a survey</Txt>
       <Grade x={1110} y={470} u={s.get(S.grade)} />
 
       {/* the two programs, each on its own plate; once merged, the teal is dashed over the amber so both show */}
@@ -412,7 +504,14 @@ export function Render({ s }: { s: SceneState }) {
           ))}
           {ruleHoles(40).map((hx, i) => {
             const d = dimension(vL, 0, hx, BACK);
-            return <Txt key={i} x={d.mid[0]} y={d.mid[1] - 26} size={30} color={RULE} weight={700} opacity={clamp(teal * 2 - 1) * tagsOp}>L/4</Txt>;
+            const k = clamp(teal * 2 - 1) * tagsOp;
+            // at 40 mm the right bracket reads what a quarter of 40 is; the left one's bare L/4 steps aside for it
+            return (
+              <g key={i}>
+                <Txt x={d.mid[0]} y={d.mid[1] - 26} size={30} color={RULE} weight={700} opacity={k * (1 - relabel)}>L/4</Txt>
+                {i === 1 && <Txt x={d.mid[0]} y={d.mid[1] - 26} size={26} color={RULE} weight={700} opacity={k * relabel}>L/4 = 10 mm</Txt>}
+              </g>
+            );
           })}
         </g>
       )}
@@ -420,11 +519,11 @@ export function Render({ s }: { s: SceneState }) {
         <>
           <Txt x={lPos[0] - 16} y={lPos[1] + 20} size={32} anchor="end" color={RULE} weight={700} opacity={s.get(S.lRule)}>rule</Txt>
           <Txt x={(apart > 0.05 ? rPos[0] : lPos[0]) - 16} y={(apart > 0.05 ? rPos[1] + 20 : lPos[1] + 62)} size={32} anchor="end" color={FIXED} weight={700}
-            opacity={clamp(amber * 2)}>fixed</Txt>
+            opacity={clamp(amber * 2) * (merge < 0.001 ? 1 : apart > 0.05 ? tagsOp : clamp((merge - 0.95) * 20))}>fixed</Txt>
           {pairRulers > 0.001 && (
             <>
               <Ruler view={vL} L={40} u={pairRulers} label="40 mm" labelSize={30} opacity={Math.min(1, pairRulers * 3)} />
-              {apart > 0.01 && <Ruler view={vR} L={40} u={pairRulers} label="40 mm" labelSize={30} opacity={Math.min(1, pairRulers * 3)} />}
+              {apart > 0.01 && <Ruler view={vR} L={40} u={pairRulers} label="40 mm" labelSize={30} opacity={Math.min(1, pairRulers * 3) * tagsOp} />}
             </>
           )}
         </>

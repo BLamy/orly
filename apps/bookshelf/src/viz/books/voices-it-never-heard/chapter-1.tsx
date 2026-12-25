@@ -8,7 +8,6 @@ import {
   CutoffBar,
   CutoffTag,
   Handset,
-  MistakeTag,
   DIM,
   DotGrid,
   FAKE,
@@ -45,7 +44,7 @@ const RY = 300;
 const PILE_X = 170;
 const PILE_N = 11;
 const pileStart = voice.after(2, 'known answers') - 0.2;
-const pileGap = (voice.on(2, 'wrong') - pileStart) / (PILE_N - 1);
+const pileGap = (voice.on(2, 'error rate') - pileStart) / (PILE_N - 1);
 const PILE: Pass[] = Array.from({ length: PILE_N }, (_, i) => {
   const isReal = i % 3 === 1;
   const last = i === PILE_N - 1;
@@ -65,19 +64,22 @@ const PILE: Pass[] = Array.from({ length: PILE_N }, (_, i) => {
 });
 
 // ── line 3: each clip gets a score; a cutoff splits the scores into "real" above and "fake" below ──
-// Eight made-up scores, lowest first, and what each clip really is. The bar starts between ranks 2 and 3
-// (two fakes above it, one real below it) and is tuned up one rank, where the two mistakes are equal: one each.
+// Eight made-up scores, lowest first, and what each clip really is. The bar starts low, between ranks 1 and 2
+// (two fakes above it, no real below it: 2 and 0), climbs one rank (2 and 1), then one more, where the two
+// mistakes are equal: one each.
 const SCORES = ['0.06', '0.17', '0.31', '0.42', '0.53', '0.66', '0.80', '0.93'];
 const TRUTH: ('real' | 'fake')[] = ['fake', 'fake', 'real', 'fake', 'fake', 'real', 'real', 'real'];
-const BAR_FROM = 3;
+const BAR_FROM = 2;
+const BAR_MID = 3;
 const BAR_TO = 4;
-const BAR_Y0 = 205;
+const TAG_TOP = 152;
 const TAG_GAP = 30;
-const tagY = (r: number) => BAR_Y0 + (BAR_FROM - 0.5 - r) * TAG_GAP;
-const barY = (k: number) => BAR_Y0 - (k - BAR_FROM) * TAG_GAP;
+const tagY = (r: number) => TAG_TOP + (7 - r) * TAG_GAP;
+const barY = (k: number) => tagY(k - 0.5);
 /** 1 when rank r sits above a bar at k (called real), 0 below, soft in between */
 const above = (r: number, k: number) => clamp((r - k + 0.5) * 4 + 0.5);
 const COLX = 810;
+const CNT_X = 960;
 const ORDER = [5, 1, 6, 3, 7, 0, 4, 2];
 const scoreStart = voice.on(3, 'scores') + 0.15;
 const SCORED: Pass[] = ORDER.map((r, i) => {
@@ -176,27 +178,35 @@ function buildScene() {
   const one = ch('one');
   tl.tween(detLbl, 0, { at: voice.on(2, 'fixed'), dur: 0.5, ease: ease.enter });
   tl.tween(pile, 1, { at: voice.on(2, 'test set') - 0.05, dur: 0.8, ease: ease.enter });
-  tl.tween(grid1, 1, { at: voice.on(2, 'known'), dur: voice.on(2, 'wrong') - voice.on(2, 'known'), ease: ease.linear });
-  tl.tween(red1, 1, { at: voice.on(2, 'wrong'), dur: 0.3, ease: ease.enter });
-  tl.tween(one, 1, { at: voice.on(2, '1') - 0.05, dur: 0.6, ease: ease.pop });
+  tl.tween(grid1, 1, { at: voice.on(2, 'known'), dur: voice.on(2, 'error rate') - voice.on(2, 'known'), ease: ease.linear });
+  // the single red dot, the 1% and its two captions all land together on "error rate of about 1 percent"
+  tl.tween(red1, 1, { at: voice.on(2, 'error rate') - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(one, 1, { at: voice.on(2, 'error rate') - 0.05, dur: 0.6, ease: ease.pop });
+  const oneNum = ch('oneNum');
+  tl.tween(oneNum, 1, { at: voice.on(2, '1') - 0.05, dur: 0.5, ease: ease.pop });
 
-  // 3 — error rate; each clip scored; the cutoff; a missed fake and a false alarm; tuned until they're equal
+  // 3 — "equal error rate" named; the 1% is put aside while a toy of eight made-up clips runs: scores, a cutoff,
+  // two counters, the bar tuned until they match; then the toy goes and the 1% comes back
   const errLbl = ch('errLbl');
-  const oneMove = ch('oneMove');
+  const oneOut = ch('oneOut');
+  const oneBack = ch('oneBack');
   const cutoff = ch('cutoff');
   const grid1Out = ch('grid1Out');
-  const dotA = ch('dotA');
-  const dotB = ch('dotB');
+  const counters = ch('counters');
   const barK = ch('barK', BAR_FROM);
-  const tuned = ch('tuned');
-  tl.tween(errLbl, 1, { at: voice.on(3, 'error'), dur: 0.6, ease: ease.move });
-  tl.tween(grid1Out, 1, { at: voice.on(3, 'scores') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(oneMove, 1, { at: voice.on(3, 'scores') - 0.1, dur: 1.0, ease: ease.move });
+  const match = ch('match');
+  const matchPulse = ch('matchPulse');
+  tl.tween(errLbl, 1, { at: voice.on(3, 'equal') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(grid1Out, 1, { at: voice.on(3, 'scores') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(oneOut, 1, { at: voice.on(3, 'scores') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.set(errLbl, 0, voice.on(3, 'scores') + 0.5);
   tl.tween(cutoff, 1, { at: voice.on(3, 'cutoff') - 0.05, dur: 0.9, ease: ease.draw });
-  tl.tween(dotA, 1, { at: voice.on(3, 'missed') - 0.05, dur: 0.5, ease: ease.pop });
-  tl.tween(dotB, 1, { at: voice.on(3, 'false') - 0.05, dur: 0.5, ease: ease.pop });
-  tl.tween(barK, BAR_TO, { at: voice.on(3, 'tuned') - 0.1, dur: 1.1, ease: ease.move });
-  tl.tween(tuned, 1, { at: voice.on(3, 'tuned') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(counters, 1, { at: voice.on(3, 'cutoff') + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(barK, BAR_MID, { at: voice.on(3, 'tuned') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(barK, BAR_TO, { at: voice.on(3, 'equally') - 0.75, dur: 0.75, ease: ease.move });
+  tl.tween(match, 1, { at: voice.on(3, 'equally'), dur: 0.5, ease: ease.enter });
+  tl.tween(matchPulse, 1, { at: voice.on(3, 'equally'), dur: 0.15, ease: ease.enter });
+  tl.tween(matchPulse, 0, { at: voice.on(3, 'equally') + 0.2, dur: 0.6, ease: ease.enter });
 
   // 4 — nine new test sets, pooled: 10 to 44%
   const pairOut = ch('pairOut');
@@ -208,8 +218,10 @@ function buildScene() {
   const red2 = ch('red2');
   const range2 = ch('range2');
   const num2 = ch('num2');
-  tl.tween(pairOut, 1, { at: voice.at(4), dur: 0.6, ease: ease.enter });
-  tl.tween(cutOut, 1, { at: voice.at(4), dur: 0.6, ease: ease.enter });
+  // the toy leaves in the silence after line 3, and the classic set's 1% comes back for the last second
+  tl.tween(pairOut, 1, { at: voice.end(3) + 0.1, dur: 0.45, ease: ease.enter });
+  tl.tween(cutOut, 1, { at: voice.end(3) + 0.1, dur: 0.45, ease: ease.enter });
+  tl.tween(oneBack, 1, { at: voice.end(3) + 0.35, dur: 0.45, ease: ease.enter });
   tl.tween(homeUp, 1, { at: voice.at(4), dur: 0.9, ease: ease.move });
   tl.tween(cards, 1, { at: voice.on(4, 'nine') - 0.05, dur: 1.1, ease: ease.move });
   tl.tween(pool, 1, { at: voice.on(4, 'Pooled') - 0.05, dur: 1.0, ease: ease.move });
@@ -250,6 +262,10 @@ function buildScene() {
   tl.tween(why, 1, { at: voice.on(7, 'why') - 0.1, dur: 0.5, ease: ease.pop });
   tl.tween(why, 0, { at: voice.on(7, 'model') - 0.3, dur: 0.4, ease: ease.enter });
   const knobLbl = [ch('kl0'), ch('kl1'), ch('kl2')];
+  const gloss = ch('gloss');
+  // the definition comes up with the knob's name and holds through "all at once", into the pause after it
+  tl.tween(gloss, 1, { at: voice.on(7, 'training tricks') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(gloss, 0, { at: voice.at(8) - 0.15, dur: 0.4, ease: ease.enter });
   const spin = ch('spin');
   const blur = ch('blur');
   tl.tween(newOut, 1, { at: voice.at(7), dur: 1.4, ease: ease.move });
@@ -307,14 +323,17 @@ function buildScene() {
     grid1,
     red1,
     one,
+    oneNum,
     errLbl,
-    oneMove,
+    oneOut,
+    oneBack,
     cutoff,
     grid1Out,
-    dotA,
-    dotB,
+    counters,
     barK,
-    tuned,
+    match,
+    matchPulse,
+    gloss,
     pairOut,
     cutOut,
     homeUp,
@@ -454,17 +473,17 @@ export function Render({ s }: { s: SceneState }) {
   const fan = v(S.fan) * (1 - v(S.fanOut));
   const verdictOn = 1 - split;
 
-  // numbers: 1% sits by the grid ("wrong", then "error rate"), moves up over the scores, then to the top as the
-  // classic set's score, which line 5 calls its "home test"
+  // numbers: 1% sits over the grid as "error rate" ("tuned cutoff (explained next)" under it), is named "equal error
+  // rate", goes while the toy runs, comes back, then moves to the top as the classic set's score, "its home test"
   const one = v(S.one);
-  const oneMove = smooth(v(S.oneMove));
   const homeUp = smooth(v(S.homeUp));
   const clear5 = 1 - v(S.clear5);
-  const oneX = lerp(lerp(935, 1075, oneMove), 950, homeUp);
-  const oneY = lerp(lerp(222, 150, oneMove), 118, homeUp);
-  const oneSize = lerp(lerp(96, 80, oneMove), 52, homeUp);
-  const lblX = lerp(lerp(1030, 1005, oneMove), 1000, homeUp);
-  const lblY = lerp(lerp(212, 194, oneMove), 110, homeUp);
+  const oneOut = v(S.oneOut);
+  const oneBack = v(S.oneBack);
+  const stackOp = clamp(one * (1 - oneOut) + oneBack);
+  const oneX = lerp(1000, 730, homeUp);
+  const oneY = lerp(166, 120, homeUp);
+  const oneSize = lerp(96, 54, homeUp);
   const errLbl = v(S.errLbl);
   const homeLbl = v(S.homeLbl);
   const pairOn = 1 - v(S.pairOut);
@@ -476,14 +495,15 @@ export function Render({ s }: { s: SceneState }) {
   const barL = rx + halfW(g0.X0 + g0.d, -1, by - RY) - 10;
   const barR = rx + halfW(g0.X0, 1, by - RY) + 10;
   const cutDraw = v(S.cutoff);
-  const dotA = v(S.dotA);
-  const dotB = v(S.dotB);
+  const ringsOn = clamp(cutDraw * 2 - 1);
   let missed = 0;
   let falseAlarms = 0;
   for (let r = 0; r < SCORES.length; r++) {
-    if (TRUTH[r] === 'fake') missed += above(r, barK);
-    else falseAlarms += 1 - above(r, barK);
+    if (TRUTH[r] === 'fake') missed += above(r, barK) > 0.5 ? 1 : 0;
+    else falseAlarms += above(r, barK) < 0.5 ? 1 : 0;
   }
+  const counters = v(S.counters);
+  const mp = v(S.matchPulse);
 
   return (
     <g>
@@ -589,23 +609,26 @@ export function Render({ s }: { s: SceneState }) {
       )}
 
       {/* the home-test grid, and its 1% */}
-      <DotGrid x={GX} y={268} gap={20} r={6.5} shown={v(S.grid1)} red={v(S.red1)} opacity={1 - v(S.grid1Out)} />
+      <DotGrid x={GX} y={290} gap={20} r={6.5} shown={v(S.grid1)} red={v(S.red1)} opacity={1 - v(S.grid1Out)} />
       {one > 0 && (
         <g opacity={clear5}>
-          <Label x={oneX} y={oneY} size={oneSize} weight={700} opacity={one}>
+          <Label x={oneX} y={oneY} size={oneSize} weight={700} opacity={stackOp * v(S.oneNum)}>
             1%
           </Label>
-          <Label x={lblX} y={lblY} size={30} anchor="start" color={BAD} opacity={one * (1 - errLbl)}>
-            wrong
-          </Label>
-          <Label x={lblX} y={lblY} size={30} anchor="start" color={DIM} opacity={one * errLbl * (1 - homeUp)}>
+          <Label x={CXR} y={224} size={30} color={DIM} opacity={stackOp * (1 - errLbl) * (1 - homeUp)}>
             error rate
           </Label>
-          <Label x={lblX} y={lblY} size={30} anchor="start" color={DIM} opacity={one * homeUp * (1 - homeLbl)}>
-            classic set
+          <Label x={CXR} y={224} size={30} color={INK} opacity={stackOp * errLbl * (1 - homeUp)}>
+            equal error rate
           </Label>
-          <Label x={lblX} y={lblY} size={30} anchor="start" color={INK} opacity={one * homeLbl}>
-            home test
+          <Label x={CXR} y={256} size={22} color={DIM} weight={500} opacity={one * (1 - oneOut)}>
+            tuned cutoff (explained next)
+          </Label>
+          <Label x={790} y={113} size={28} anchor="start" color={DIM} opacity={stackOp * homeUp}>
+            classic set
+            <tspan fill={INK} opacity={homeLbl}>
+              {' = its home test'}
+            </tspan>
           </Label>
         </g>
       )}
@@ -622,7 +645,7 @@ export function Render({ s }: { s: SceneState }) {
             const y = lerp(RY - 46, tagY(r), fly);
             const real = TRUTH[r] === 'real';
             const up = above(r, barK);
-            const err = real ? (1 - up) * dotB : up * dotA;
+            const err = (real ? 1 - up : up) * ringsOn;
             const c = real ? REAL : FAKE;
             return (
               <g key={r} opacity={u}>
@@ -634,8 +657,8 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-          <Label x={COLX} y={tagY(-1.15)} size={22} weight={500} color={DIM} opacity={clamp((clock - scoreStart) * 2)}>
-            made-up scores
+          <Label x={COLX} y={tagY(-1.4)} size={22} weight={500} color={DIM} opacity={clamp((clock - scoreStart) * 2)}>
+            8 made-up clips
           </Label>
         </g>
       )}
@@ -650,15 +673,23 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={COLX + 62} y={by + 30} size={26} anchor="start" color={FAKE} opacity={clamp(cutDraw * 2 - 1) * pairOn}>
             fake
           </Label>
-          <CutoffTag x={284} y={by + 10} name={clamp(cutDraw * 2 - 1)} tuned={v(S.tuned)} />
+          <CutoffTag x={284} y={by + 10} name={clamp(cutDraw * 2 - 1)} tuned={0} />
         </g>
       )}
-      {pairOn > 0.001 && (
-        <g opacity={pairOn}>
-          <circle cx={915} cy={330} r={15 * Math.sqrt(Math.max(0, missed)) * dotA} fill={BAD} />
-          <MistakeTag x={946} y={339} kind="fake called real" size={25} anchor="start" opacity={dotA} />
-          <circle cx={915} cy={400} r={15 * Math.sqrt(Math.max(0, falseAlarms)) * dotB} fill={BAD} />
-          <MistakeTag x={946} y={409} kind="real called fake" size={25} anchor="start" opacity={dotB} />
+      {pairOn > 0.001 && counters > 0.001 && (
+        <g opacity={pairOn * counters}>
+          <Label x={CNT_X} y={340} size={28 * (1 + 0.18 * mp)} anchor="start" color={FAKE}>
+            missed fakes: {missed}
+          </Label>
+          <Label x={CNT_X} y={382} size={28 * (1 + 0.18 * mp)} anchor="start" color={REAL}>
+            false alarms: {falseAlarms}
+          </Label>
+          <Label x={CNT_X} y={436} size={28} anchor="start" opacity={v(S.match)}>
+            equal error rate:
+          </Label>
+          <Label x={CNT_X} y={468} size={26} anchor="start" color={DIM} weight={500} opacity={v(S.match)}>
+            where they match
+          </Label>
         </g>
       )}
 
@@ -682,13 +713,16 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
-        <DotGrid x={GX + 9} y={310} gap={18} r={6} shown={v(S.grid2)} red={v(S.red2)} range={v(S.range2)} />
-        <Label x={CXR} y={236} size={84} weight={700} color={BAD} opacity={v(S.num2)}>
+        <DotGrid x={GX + 9} y={322} gap={18} r={6} shown={v(S.grid2)} red={v(S.red2)} range={v(S.range2)} />
+        <Label x={CXR} y={216} size={84} weight={700} color={BAD} opacity={v(S.num2)}>
           10–44%
         </Label>
-        <Label x={CXR} y={284} size={28} color={DIM} opacity={clamp(v(S.cards) * 2)}>
+        <Label x={CXR} y={258} size={28} color={DIM} opacity={clamp(v(S.cards) * 2)}>
           nine test sets
           <tspan opacity={v(S.pool)}>, pooled</tspan>
+        </Label>
+        <Label x={CXR} y={290} size={20} color={DIM} weight={500} opacity={v(S.num2)}>
+          pooled: all their clips counted as one pile
         </Label>
       </g>
 
@@ -742,6 +776,16 @@ export function Render({ s }: { s: SceneState }) {
                 held still
               </Label>
             )}
+            {i === 2 && (
+              <>
+                <Label x={KNOB_LX} y={kn.y + 38} size={24} anchor="start" color={INK} weight={500} opacity={v(S.gloss)}>
+                  tricks: noise, codec squeeze,
+                </Label>
+                <Label x={KNOB_LX} y={kn.y + 68} size={24} anchor="start" color={INK} weight={500} opacity={v(S.gloss)}>
+                  echo, pitch
+                </Label>
+              </>
+            )}
           </g>
         );
       })}
@@ -768,8 +812,9 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={640} y={312} size={30} color={FAKE} opacity={v(S.diffLbl)}>
         different data
       </Label>
-      <Label x={350} y={502} size={24} color={DIM} weight={500} opacity={v(S.fewer)}>
-        fewer training tricks
+      {/* "fewer training tricks": the same definition as on the knob, under both halves, since it is one list */}
+      <Label x={640} y={502} size={24} color={INK} weight={500} opacity={v(S.fewer)}>
+        tricks = noise, codec squeeze, echo, pitch
       </Label>
       {v(S.wait) > 0 && (
         <Ribbon x={lerp(-60, 100, smooth(v(S.wait)))} y={RY + Math.sin(clock * 1.4) * 6} w={110} h={28} kind={6} seed={7} phase={phase} opacity={v(S.wait)} />

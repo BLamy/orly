@@ -44,18 +44,18 @@ const WORD = 'France';
 const CAPTION = 'share recovered, out of 100';
 const MULT_GREY = '#bdb8ae';
 
-// note read-back at 113M (Section 3.4, Appendix 10.1): clean copy 56.4, same blend 49.3, note alone on the second
-// copy 45.3, adds the note 5.7 points behind (about 50.7); the paper's text gives no number for multiplying.
-const ROWS: { name: string; v: number | null; txt: string }[] = [
-  { name: 'same blend', v: 49.3, txt: '49.3' },
-  { name: 'note alone on the second copy', v: 45.3, txt: '45.3' },
-  { name: 'adds the note', v: 50.7, txt: 'about 50.7' },
-  { name: 'multiplies the note in', v: null, txt: 'lower' },
+// note read-back at 113M (Section 3.4, Appendix 10.1): clean copy 56.4, same blend 49.3, Concatenated (the note
+// alone on copy 2) 45.3, adds the note 5.7 points behind (about 50.7). The paper gives no note read-back for the
+// design that multiplies the note in, so it has no card.
+const ROWS: { name: string; v: number }[] = [
+  { name: 'same blend 49.3', v: 49.3 },
+  { name: 'Concatenated, note alone on copy 2: 45.3', v: 45.3 },
+  { name: 'adds the note: 5.7 below, about 50.7', v: 50.7 },
 ];
-const ROW_X = 830; // bars start here; names end just left of it
+const ROW_X = 560; // bars start here; each card's words stand over its bar
 const ROW_PX = 4.6; // pixels per point
-const ROW_Y0 = 170;
-const ROW_DY = 62;
+const ROW_Y0 = 172; // the clean copy's bar
+const ROW_DY = 80;
 const BIG_DIAL = { x: 300, y: 330, r: 140 };
 
 // two-hop gradient, percent (Section 3.4): same blend 1.88, clean copy 3.69, multiplying 4.80. Arrows to scale.
@@ -68,11 +68,11 @@ const AR_X = 380;
 const AR_PX = 108; // pixels per percent
 const AR_Y = [175, 300, 425];
 
-// the before-and-after bars of the subtraction (only the 2.2 ratio is from the paper; the token bar is a fixed
-// reference and the note bar grows 2.2 times against it)
-const BAR_BASE = 410;
-const TOK_H = 190;
-const NOTE_H0 = 34;
+// the before-and-after bars of the subtraction: the paper gives only their ratio, 2.2, so they carry no numbers
+const BA = { base: 420, h0: 70, xb: 970, xa: 1115, w: 56 };
+// where the clean copy's ghost comes to rest once it has lifted off the note copy
+const GHOST_DX = 260;
+const GHOST_DY = -30;
 
 function buildScene() {
   const tl = new Timeline();
@@ -92,6 +92,9 @@ function buildScene() {
   const nt = tl.channel('nt', 0);
   const ntTxt = tl.channel('ntTxt', 0); // 0 none, 1: 49.3, 2: 56.4
   const ntMark = tl.channel('ntMark', 0);
+  const ntTag = tl.channel('ntTag', 0);
+  const recNote = tl.channel('recNote', 0);
+  const tweezOut = tl.channel('tweezOut', 0);
   const note = tl.channel('note', 0); // 0 hidden above, 1 waiting, 2 pressed in
   const smudge = tl.channel('smudge', 0);
   const flat = tl.channel('flat', 0);
@@ -188,57 +191,63 @@ function buildScene() {
   tl.tween(warm, 1, { at: addR + 0.3, dur: 0.7, ease: ease.move });
   tl.tween(lblN, 1, { at: addR + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(lblRec, 1, { at: V.on(3, 'Recurloop') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(recNote, 1, { at: V.on(3, 'Recurloop') + 0.2, dur: 0.6, ease: ease.enter });
 
   // 4: [same blend]: both copies get the note and turn the same muddy colour. [can't fully separate]: tweezers
-  //    pull the note half out. [reads back worse]: the note dial, from the clean copy's 56.4 down to 49.3.
+  //    pull the note half out, then lift away. [reads back worse]: the note dial reads 49.3, and a tag says how far
+  //    below the clean copy that is. (56.4 itself is first drawn on line 6, where it is spoken.)
   const sb = V.on(4, 'same blend');
   tl.tween(caseC, 0, { at: sb - 0.1, dur: 0.5, ease: ease.move });
   tl.tween(blend, 1, { at: sb - 0.1, dur: 0.7, ease: ease.move });
-  for (const c of [lblC, lblN, lblRec]) tl.tween(c, 0, { at: sb - 0.1, dur: 0.4, ease: ease.move });
+  for (const c of [lblC, lblN, lblRec, recNote]) tl.tween(c, 0, { at: sb - 0.1, dur: 0.4, ease: ease.move });
   tl.tween(lblBlend, 1, { at: sb + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(pairX, 580, { at: sb - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(pull, 1, { at: V.on(4, "can't fully"), dur: 1.1, ease: ease.move });
   tl.tween(pull, 0.55, { at: V.on(4, "can't fully") + 1.1, dur: 0.6, ease: ease.move });
+  tl.tween(tweezOut, 1, { at: V.after(4, 'later') + 0.1, dur: 0.6, ease: ease.move });
   tl.tween(dialN, 1, { at: V.on(4, 'separate'), dur: 0.7, ease: ease.enter });
-  tl.tween(ntMark, 1, { at: V.on(4, 'and the note'), dur: 0.5, ease: ease.enter });
-  tl.tween(nt, 49.3, { at: V.on(4, 'reads back worse'), dur: 0.9, ease: ease.move });
-  tl.set(ntTxt, 1, V.on(4, 'reads back worse') + 0.2);
+  const worse4 = V.on(4, 'reads back worse');
+  tl.tween(nt, 49.3, { at: worse4, dur: 0.9, ease: ease.move });
+  tl.set(ntTxt, 1, worse4 + 0.2);
+  tl.tween(ntTag, 1, { at: worse4 + 0.3, dur: 0.5, ease: ease.enter });
 
-  // 5: one clean copy again, moved left. Before: a big token bar and a small note bar. [subtracts]: a ghost of the
-  //    clean copy lifts off its sheet and slides onto the note copy, a large minus standing between the sheets;
-  //    [from the other one] it settles there. [stand out]: the ghost fades, the note swells and the after bar grows,
-  //    2.2 times taller against the token bar.
+  // 5: one clean copy again, moved left. [subtract it from the other copy]: a ghost of the clean sheet, word and all,
+  //    lifts off the note copy, with a minus ring between them that stays to the last word; the note copy is left
+  //    as its note, which swells. Two bars, before and after, grow as the ghost lifts, under their name; the after
+  //    bar is 2.2 times the before bar, and [2.2] is written over them.
   const a5 = V.at(5);
+  tl.tween(ntTag, 0, { at: a5, dur: 0.5, ease: ease.move });
   tl.tween(dialN, 0, { at: a5, dur: 0.6, ease: ease.move });
   tl.tween(nt, 0, { at: a5 + 0.6, dur: 0.1, ease: ease.move });
   tl.set(ntTxt, 0, a5 + 0.6);
   tl.set(ntMark, 0, a5 + 0.6);
   tl.tween(lblBlend, 0, { at: a5, dur: 0.4, ease: ease.move });
   tl.tween(pull, 0, { at: a5, dur: 0.6, ease: ease.move });
+  tl.set(tweezOut, 0, a5 + 0.7);
   tl.tween(blend, 0, { at: a5, dur: 0.8, ease: ease.move });
   tl.tween(caseC, 1, { at: a5 + 0.4, dur: 0.8, ease: ease.move });
   tl.tween(lblC, 1, { at: V.on(5, 'clean copy'), dur: 0.5, ease: ease.enter });
   tl.tween(lblN, 1, { at: V.on(5, 'clean copy') + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(pairX, 470, { at: a5, dur: 1.2, ease: ease.move });
-  tl.tween(before, 1, { at: V.on(5, 'learns a trick'), dur: 0.8, ease: ease.enter });
-  const sub = V.on(5, 'subtracts');
-  tl.tween(minus, 1, { at: sub, dur: 0.4, ease: ease.enter });
-  tl.tween(ghost, 1, { at: sub, dur: V.on(5, 'from the other') + 0.45 - sub, ease: ease.move });
-  const standOut = V.on(5, 'stand out');
-  tl.tween(ghost, 2, { at: standOut, dur: 1.0, ease: ease.move });
-  tl.tween(after, 1, { at: standOut, dur: 1.0, ease: ease.move });
-  tl.tween(minus, 0, { at: V.on(5, 'times') - 0.4, dur: 0.4, ease: ease.move });
+  tl.tween(pairX, 380, { at: a5, dur: 1.2, ease: ease.move });
+  const sub = V.on(5, 'subtract it from');
+  const lifted = V.after(5, 'other copy') + 0.3;
+  tl.tween(ghost, 1, { at: sub, dur: lifted - sub, ease: ease.move });
+  tl.tween(minus, 1, { at: sub + 0.45 * (lifted - sub), dur: 0.4, ease: ease.enter });
+  tl.tween(before, 1, { at: sub, dur: 0.6, ease: ease.enter });
+  tl.tween(after, 1, { at: sub + 0.3, dur: lifted - sub - 0.3, ease: ease.move });
   tl.tween(ratio, 1, { at: V.on(5, '2.2'), dur: 0.6, ease: ease.enter });
+  tl.tween(minus, 0, { at: V.end(5) + 0.25, dur: 0.4, ease: ease.move });
 
   // 6: the pair and bars clear. The note dial, large, rises to [56.4 percent], and the clean copy's bar with it;
   //    [any other design]: four designs slide in beneath its line.
   const a6 = V.at(6);
   tl.tween(bars, 0, { at: a6, dur: 0.6, ease: ease.move });
   tl.tween(pairO, 0, { at: a6, dur: 0.6, ease: ease.move });
+  tl.set(ghost, 0, a6 + 0.7);
   tl.tween(big, 1, { at: a6 + 0.3, dur: 0.8, ease: ease.enter });
   tl.tween(top, 1, { at: V.on(6, 'clean copy'), dur: 0.6, ease: ease.enter });
   tl.tween(bigV, 56.4, { at: V.on(6, '56.4'), dur: 1.0, ease: ease.move });
-  tl.tween(rows, 4, { at: V.on(6, 'any other design'), dur: 1.4, ease: ease.move });
+  tl.tween(rows, ROWS.length, { at: V.on(6, 'any other design'), dur: 1.2, ease: ease.move });
 
   // 7: arrows of the learning signal, to scale, under a heading that names it from the first word. The two designs
   //    come in as the comparison leaves; [flows back]: same blend 1.88% runs back along its thread; [about doubles]:
@@ -249,7 +258,7 @@ function buildScene() {
   tl.tween(arHead, 1, { at: a7, dur: 0.6, ease: ease.enter });
   tl.tween(arRows, 1, { at: a7 + 0.5, dur: 0.7, ease: ease.enter });
   tl.tween(arB, 1, { at: V.on(7, 'flows back'), dur: 0.8, ease: ease.draw });
-  tl.tween(arC, 1, { at: V.on(7, 'about doubles'), dur: 1.0, ease: ease.draw });
+  tl.tween(arC, 1, { at: V.on(7, 'about doubles') - 0.05, dur: 0.45, ease: ease.move });
   tl.tween(rowM, 1, { at: V.on(7, 'multiplying'), dur: 0.6, ease: ease.enter });
   tl.tween(arM, 1, { at: V.on(7, 'the most'), dur: 1.0, ease: ease.draw });
   tl.tween(worst, 1, { at: V.on(7, 'worst loss') - 0.1, dur: 0.9, ease: ease.move });
@@ -293,14 +302,14 @@ function buildScene() {
 
   return {
     tl,
-    a: { life, cardIn, dialT, dialN, capLit, beam, tok, tokTxt, tokMark, nt, ntTxt, ntMark, note, smudge, flat, split, blue, warm, caseC, onR },
+    a: { life, cardIn, dialT, dialN, capLit, beam, tok, tokTxt, tokMark, nt, ntTxt, ntMark, ntTag, recNote, tweezOut, note, smudge, flat, split, blue, warm, caseC, onR },
     b: { lblC, lblN, lblRec, blend, lblBlend, pull, pairX, gap, pairS, pairO, before, ghost, minus, after, ratio, bars, big, bigV, top, rows, rowsOut },
     c: { arRows, arHead, arB, arC, arM, rowM, worst, arOut, drop, beamT, beamN, beamOut, small, smallLbl, bigger },
   };
 }
 const scene = buildScene();
 
-const TOK_TXT = ['', '58.8%', '48.5%', '82.8%'];
+const TOK_TXT = ['', '58.8', '48.5%', '82.8%'];
 const NT_TXT = ['', '49.3%', '56.4%'];
 
 export function Render({ s }: { s: SceneState }) {
@@ -352,12 +361,20 @@ export function Render({ s }: { s: SceneState }) {
         const w = [340, 450, 570][k] * lerp(0.8, 1, u);
         const h = [260, 330, 400][k] * lerp(0.8, 1, u);
         const base = 474;
-        return <rect key={k} x={CX - w / 2} y={base - h} width={w} height={h} rx={18} fill={IVORY} fillOpacity={0.035} stroke={IVORY} strokeOpacity={0.55 - k * 0.1} strokeWidth={2.5} strokeDasharray="12 9" opacity={u} />;
+        // the innermost is this chapter's model; the outermost reaches the sizes chapter 4 tests
+        const name = k === 0 ? '113M: this chapter' : k === 2 ? 'up to 1.3B: chapter 4' : '';
+        const top = base - [260, 330, 400][k];
+        return (
+          <g key={k} opacity={u}>
+            <rect x={CX - w / 2} y={base - h} width={w} height={h} rx={18} fill={IVORY} fillOpacity={0.035} stroke={IVORY} strokeOpacity={0.55 - k * 0.1} strokeWidth={2.5} strokeDasharray="12 9" />
+            {name && <Label x={CX} y={top + (k === 0 ? -16 : 40)} text={name} size={26} color={LABEL} />}
+          </g>
+        );
       })}
 
       {/* the probe dials */}
       {[
-        { x: TDX, o: s.get(a.dialT), v: s.get(a.tok), label: 'token read-back', txt: TOK_TXT[Math.round(s.get(a.tokTxt))], color: IVORY, mark: s.get(a.tokMark) > 0.5 ? 82.8 : null, mat: { x: TDX + DR + 28, y: DY - 96, anchor: 'start' as const, name: 'clean copy', value: '82.8%' }, mc: CLEAN },
+        { x: TDX, o: s.get(a.dialT), v: s.get(a.tok), label: 'token read-back', txt: TOK_TXT[Math.round(s.get(a.tokTxt))], color: IVORY, mark: s.get(a.tokMark) > 0.5 ? 82.8 : null, mat: { x: TDX + DR + 28, y: DY - 96, anchor: 'start' as const, name: 'clean copy', value: '82.8' }, mc: CLEAN },
         { x: NDX, o: s.get(a.dialN), v: s.get(a.nt), label: 'note read-back', txt: NT_TXT[Math.round(s.get(a.ntTxt))], color: AMBER, mark: s.get(a.ntMark) > 0.5 ? 56.4 : null, mat: { x: NDX - DR - 30, y: DY - 70, anchor: 'end' as const, name: 'clean copy', value: '56.4%' }, mc: CLEAN },
       ].map((d) => (
         <g key={d.x} transform={`translate(0 ${(1 - d.o) * 30})`}>
@@ -365,6 +382,8 @@ export function Render({ s }: { s: SceneState }) {
           {capLit > 0.01 && d.o > 0.01 && <rect x={d.x - 150} y={DY + 94} width={300} height={34} rx={17} fill="#ffffff" opacity={0.08 * capLit * d.o} />}
         </g>
       ))}
+
+      <Label x={NDX} y={DY + 78 + 38 + 40} text="7.1 points below the clean copy" size={22} color={TROUBLE} opacity={s.get(a.ntTag) * s.get(a.dialN)} />
 
       {/* the probe's beam, through the card from one dial to the other */}
       {beam > 0.002 && beam < 1 && <rect x={lerp(TDX, NDX, beam) - 60} y={CY - 4} width={120} height={8} rx={4} fill="#fff6e2" opacity={Math.sin(Math.PI * beam) * 0.9} />}
@@ -384,14 +403,14 @@ export function Render({ s }: { s: SceneState }) {
             </>
           )}
           <TokenCard uid={UID} x={lx} y={pY} scale={sc} word={WORD} paper={leftPaper} lit={0.35} />
-          <TokenCard uid={UID} x={rx} y={pY} scale={sc} word={WORD} paper={rightPaper} lit={0.35} />
+          <TokenCard uid={UID} x={rx} y={pY} scale={sc} word={WORD} paper={rightPaper} lit={0.35} hollow={clamp01(ghost)} />
           <GlassCase uid={UID} x={lx} y={pY} w={280 * sc} h={380 * sc} close={caseC} lit={s.get(c.drop) * 0.6} />
           {/* the note: dropping onto the note copy, and in the same blend, onto both */}
           {(() => {
             const nO = clamp01(onR * 1.5);
             const ny = lerp(pY - 230 * sc, pY + 95 * sc, onR);
             const nx = lerp(rx + 90 * sc, rx, onR);
-            const ns = 0.95 * sc * (1 + 0.35 * clamp01(ghost - 1));
+            const ns = 0.95 * sc * (1 + 0.35 * clamp01(ghost));
             return (
               <>
                 {blend > 0.01 && <Note uid={UID} x={lx} y={pY + 95 * sc} w={120 * sc * 0.95} h={84 * sc * 0.95} opacity={blend} glow={0.5} />}
@@ -402,18 +421,24 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={lx} y={lblY} text="clean copy" size={30} color={CLEAN} opacity={s.get(b.lblC)} />
           <Label x={rx} y={lblY} text="note copy" size={30} color={AMBER} opacity={s.get(b.lblN)} />
           <Label x={(lx + rx) / 2} y={lblY + 46} text="Recurloop" size={36} weight={700} color={AMBER} opacity={s.get(b.lblRec)} />
+          <Label x={(lx + rx) / 2} y={lblY + 80} text="the paper's own design, not Recycler" size={22} weight={500} color={LABEL} opacity={s.get(a.recNote)} />
           <Label x={(lx + rx) / 2} y={lblY} text="same blend" size={30} color={LABEL} opacity={s.get(b.lblBlend)} />
         </g>
       )}
       {/* tweezers: pulling the note back out of the blend only half works */}
-      {pull > 0.01 && <Tweezers x={rx + 20 * pull} y={pY + 95 * sc - 150 * pull} open={1 - clamp01(pull * 2)} opacity={clamp01(pull * 3) * pairO} noteO={0.55 * pull} uid={UID} sc={sc} />}
-      {/* the clean copy's ghost: it lifts off its sheet, slides onto the note copy and settles there, then fades */}
-      {ghost > 0.002 && ghost < 2 && (
-        <TokenCard uid={UID} x={ghost < 1 ? lerp(lx, rx, ghost) : rx} y={pY - (ghost < 1 ? bump(ghost) * 40 : 0)} scale={sc} word="" paper={CLEAN} opacity={(ghost < 1 ? 0.55 * clamp01(ghost * 4) : 0.55 * (2 - ghost)) * pairO} />
+      {pull > 0.01 && (
+        <Tweezers x={rx + 20 * pull} y={pY + 95 * sc - 150 * pull} open={1 - clamp01(pull * 2)} opacity={clamp01(pull * 3) * pairO} armsO={1 - s.get(a.tweezOut)} noteO={0.55 * pull} uid={UID} sc={sc} />
       )}
-      {/* the minus, standing between the two sheets */}
+      {/* the clean copy's ghost, word and all: it lifts off the note copy and stands beside it */}
+      {(() => {
+        if (ghost <= 0.002) return null;
+        const gx = rx + GHOST_DX * ghost;
+        const gy = pY + GHOST_DY * ghost - bump(ghost) * 36;
+        return <TokenCard uid={UID} x={gx} y={gy} scale={sc} word={WORD} paper={CLEAN} opacity={0.62 * clamp01(ghost * 5) * pairO} />;
+      })()}
+      {/* the minus, standing between the note copy and the ghost lifted off it */}
       {s.get(b.minus) > 0.002 && (
-        <g opacity={s.get(b.minus) * pairO} transform={`translate(${(lx + rx) / 2} ${pY - 6})`}>
+        <g opacity={s.get(b.minus) * pairO} transform={`translate(${rx + (GHOST_DX * ghost) / 2} ${pY + (GHOST_DY * ghost) / 2})`}>
           <circle r={30} fill="#11141b" stroke={CLEAN} strokeWidth={3} />
           <rect x={-17} y={-4.5} width={34} height={9} rx={4.5} fill="#e9eef5" />
         </g>
@@ -459,13 +484,13 @@ function ProbeBeam({ u, out, from, to, y, color }: { u: number; out: number; fro
   );
 }
 
-function Tweezers({ uid, x, y, open, opacity, noteO, sc }: { uid: string; x: number; y: number; open: number; opacity: number; noteO: number; sc: number }) {
+function Tweezers({ uid, x, y, open, opacity, armsO, noteO, sc }: { uid: string; x: number; y: number; open: number; opacity: number; armsO: number; noteO: number; sc: number }) {
   if (opacity <= 0.002) return null;
   const a = 6 + 10 * open;
   return (
     <g opacity={opacity}>
       <Note uid={uid} x={x} y={y + 6} w={110 * sc} h={78 * sc} rot={8} opacity={noteO} glow={0.4} />
-      <g transform={`translate(${x} ${y - 20})`} stroke="#d9dde4" strokeWidth={5} strokeLinecap="round">
+      <g transform={`translate(${x} ${y - 20 - (1 - armsO) * 60})`} stroke="#d9dde4" strokeWidth={5} strokeLinecap="round" opacity={armsO}>
         <line x1={0} y1={-150} x2={-a} y2={0} />
         <line x1={0} y1={-150} x2={a} y2={0} />
       </g>
@@ -475,44 +500,39 @@ function Tweezers({ uid, x, y, open, opacity, noteO, sc }: { uid: string; x: num
 
 function BeforeAfter({ before, after, ratio, opacity }: { before: number; after: number; ratio: number; opacity: number }) {
   if (opacity <= 0.002 || before <= 0.002) return null;
-  const pair = (x: number, noteH: number, u: number, names: boolean) => (
-    <g>
-      <rect x={x - 58} y={BAR_BASE - TOK_H * u} width={42} height={TOK_H * u} rx={5} fill={IVORY} />
-      <rect x={x + 16} y={BAR_BASE - noteH * u} width={42} height={noteH * u} rx={5} fill={AMBER} />
-      {names && (
-        <>
-          <text x={x - 37} y={BAR_BASE + 30} textAnchor="middle" fontSize={21} fill={IVORY} fontWeight={600}>
-            token
-          </text>
-          <text x={x + 37} y={BAR_BASE + 30} textAnchor="middle" fontSize={21} fill={AMBER} fontWeight={600}>
-            note
-          </text>
-        </>
-      )}
-    </g>
-  );
+  const { base, h0, xb, xa, w } = BA;
+  const hb = h0 * before;
+  const ha = lerp(h0, h0 * 2.2, after);
+  const aO = clamp01(after * 4);
   return (
     <g opacity={opacity} fontFamily={ui}>
+      <text x={(xb + xa) / 2} y={base - h0 * 2.2 - 138} textAnchor="middle" fontSize={26} fill={LABEL} fontWeight={600} opacity={before}>
+        feedback-to-token ratio,
+      </text>
+      <text x={(xb + xa) / 2} y={base - h0 * 2.2 - 106} textAnchor="middle" fontSize={26} fill={LABEL} fontWeight={600} opacity={before}>
+        going into attention
+      </text>
       <g opacity={before}>
-        {pair(900, NOTE_H0, before, true)}
-        <text x={900} y={BAR_BASE + 64} textAnchor="middle" fontSize={24} fill={DIM} fontWeight={600}>
+        <rect x={xb - w / 2} y={base - hb} width={w} height={hb} rx={5} fill={AMBER} opacity={0.55} />
+        <text x={xb} y={base + 34} textAnchor="middle" fontSize={24} fill={DIM} fontWeight={600}>
           before
         </text>
       </g>
-      {after > 0.002 && (
-        <g opacity={clamp01(after * 2)}>
-          {pair(1090, lerp(NOTE_H0, NOTE_H0 * 2.2, after), 1, false)}
-          <text x={1090} y={BAR_BASE + 64} textAnchor="middle" fontSize={24} fill={DIM} fontWeight={600}>
+      {aO > 0.002 && (
+        <g opacity={aO}>
+          <rect x={xa - w / 2} y={base - ha} width={w} height={ha} rx={5} fill={AMBER} />
+          <text x={xa} y={base + 34} textAnchor="middle" fontSize={24} fill={DIM} fontWeight={600}>
             after
           </text>
         </g>
       )}
+      <line x1={xb - w} x2={xa + w} y1={base} y2={base} stroke={LABEL} strokeOpacity={0.35 * before} strokeWidth={2} />
       {ratio > 0.002 && (
         <g opacity={ratio} fill={AMBER} fontWeight={700}>
-          <text x={1090} y={BAR_BASE - TOK_H - 70} textAnchor="end" fontSize={84}>
+          <text x={xa + 2} y={base - h0 * 2.2 - 20} textAnchor="end" fontSize={72}>
             2.2
           </text>
-          <text x={1100} y={BAR_BASE - TOK_H - 70} textAnchor="start" fontSize={36}>
+          <text x={xa + 12} y={base - h0 * 2.2 - 20} textAnchor="start" fontSize={32}>
             times
           </text>
         </g>
@@ -524,44 +544,35 @@ function BeforeAfter({ before, after, ratio, opacity }: { before: number; after:
 function Comparison({ uid, big, v, top, rows }: { uid: string; big: number; v: number; top: number; rows: number }) {
   if (big <= 0.002) return null;
   const lineX = ROW_X + 56.4 * ROW_PX;
+  const n = ROWS.length;
   return (
     <g opacity={big} fontFamily={ui}>
       <Dial x={BIG_DIAL.x} y={BIG_DIAL.y} r={BIG_DIAL.r} value={v} label="note read-back" shown={v > 56 ? '56.4%' : null} color={AMBER} caption={CAPTION} numY={84} />
       {/* the clean copy's row and its line, the level the others stay under */}
       <g opacity={top}>
-        <DesignGlyph uid={uid} kind="recurloop" x={ROW_X - 236} y={ROW_Y0 - 8} s={0.16} />
-        <text x={ROW_X - 16} y={ROW_Y0} textAnchor="end" fontSize={26} fontWeight={600} fill={CLEAN}>
+        <DesignGlyph uid={uid} kind="recurloop" x={ROW_X - 56} y={ROW_Y0 - 4} s={0.16} />
+        <text x={ROW_X} y={ROW_Y0 - 14} fontSize={26} fontWeight={600} fill={CLEAN}>
           clean copy
         </text>
-        <rect x={ROW_X} y={ROW_Y0 - 20} width={56.4 * ROW_PX * clamp01(v / 56.4)} height={26} rx={5} fill={AMBER} />
+        <rect x={ROW_X} y={ROW_Y0} width={56.4 * ROW_PX * clamp01(v / 56.4)} height={26} rx={5} fill={AMBER} />
         {v > 56 && (
-          <text x={lineX + 12} y={ROW_Y0 + 2} fontSize={28} fontWeight={700} fill={AMBER}>
+          <text x={lineX + 12} y={ROW_Y0 + 22} fontSize={28} fontWeight={700} fill={AMBER}>
             56.4
           </text>
         )}
-        {v > 56 && <line x1={lineX} x2={lineX} y1={ROW_Y0 + 14} y2={ROW_Y0 + 4 * ROW_DY + 6} stroke={AMBER} strokeOpacity={0.6} strokeWidth={2} strokeDasharray="6 6" />}
       </g>
+      {/* three cards: each design's words over its bar, to scale, under the clean copy's line */}
       {ROWS.map((r, i) => {
-        const u = stag(rows / 4, i, 4, 0.6);
+        const u = stag(rows / n, i, n, 0.6);
         if (u <= 0.002) return null;
         const y = ROW_Y0 + (i + 1) * ROW_DY;
         return (
           <g key={r.name} opacity={u} transform={`translate(${(1 - u) * 40} 0)`}>
-            <text x={ROW_X - 16} y={y} textAnchor="end" fontSize={24} fontWeight={600} fill={LABEL}>
+            <text x={ROW_X} y={y - 14} fontSize={24} fontWeight={600} fill={LABEL}>
               {r.name}
             </text>
-            {r.v != null ? (
-              <>
-                <rect x={ROW_X} y={y - 19} width={r.v * ROW_PX * u} height={26} rx={5} fill={LABEL} opacity={0.7} />
-                <text x={ROW_X + r.v * ROW_PX - 10} y={y + 1} textAnchor="end" fontSize={22} fontWeight={700} fill="#14161c" opacity={clamp01(u * 2 - 1)}>
-                  {r.txt}
-                </text>
-              </>
-            ) : (
-              <text x={ROW_X} y={y + 1} fontSize={24} fontWeight={600} fill={DIM}>
-                {r.txt}
-              </text>
-            )}
+            <rect x={ROW_X} y={y} width={r.v * ROW_PX * u} height={26} rx={5} fill={LABEL} opacity={0.7} />
+            {v > 56 && <line x1={lineX} x2={lineX} y1={y - 6} y2={y + 32} stroke={AMBER} strokeOpacity={0.8} strokeWidth={2.5} strokeDasharray="5 5" />}
           </g>
         );
       })}
@@ -579,24 +590,29 @@ function Arrows({ uid, o, head: headO, rows, rowM, draws, worst }: { uid: string
   const wm = clamp01(worst * 2 - 1);
   return (
     <g opacity={o} fontFamily={ui}>
-      <text x={CX} y={86} textAnchor="middle" fontSize={34} fontWeight={600} fill={LABEL} opacity={headO}>
-        learning signal, two steps back
+      <text x={CX} y={78} textAnchor="middle" fontSize={30} fontWeight={600} fill={LABEL} opacity={headO}>
+        learning signal (% of gradient two steps back)
+      </text>
+      <text x={CX} y={108} textAnchor="middle" fontSize={21} fontWeight={500} fill={DIM} opacity={headO}>
+        backward gradient size
       </text>
       {wl > 0.002 && rowM > 0.002 && (
         <g opacity={wl}>
           <line x1={rx0} x2={rx1} y1={rY} y2={rY} stroke={LABEL} strokeOpacity={0.55} strokeWidth={3} strokeLinecap="round" />
           <line x1={rx0} x2={rx0} y1={rY - 7} y2={rY + 7} stroke={LABEL} strokeOpacity={0.55} strokeWidth={2} />
           <line x1={rx1} x2={rx1} y1={rY - 7} y2={rY + 7} stroke={LABEL} strokeOpacity={0.55} strokeWidth={2} />
-          <text x={rx0} y={rY + 30} textAnchor="middle" fontSize={20} fontWeight={600} fill={DIM}>
-            better
-          </text>
-          <text x={rx1} y={rY + 30} textAnchor="middle" fontSize={20} fontWeight={600} fill={TROUBLE}>
-            worse
-          </text>
           <text x={rx0 - 14} y={rY + 7} textAnchor="end" fontSize={22} fontWeight={600} fill={LABEL}>
             loss
           </text>
           <path d={`M${rx1 - 10} ${rY - 22 - (1 - wm) * 36} L${rx1 + 10} ${rY - 22 - (1 - wm) * 36} L${rx1} ${rY - 5 - (1 - wm) * 36} Z`} fill={TROUBLE} opacity={wm} />
+          <text x={rx1 + 26} y={rY + 8} fontSize={24} opacity={wm}>
+            <tspan fontWeight={700} fill={TROUBLE}>
+              worst loss:
+            </tspan>
+            <tspan fontWeight={500} fill={LABEL}>
+              {' signal size alone doesn\'t explain it'}
+            </tspan>
+          </text>
         </g>
       )}
       {ARROWS.map((ar, i) => {
@@ -622,11 +638,6 @@ function Arrows({ uid, o, head: headO, rows, rowM, draws, worst }: { uid: string
                   {ar.v.toFixed(2)}%
                 </text>
               </g>
-            )}
-            {i === 2 && worst > 0.002 && (
-              <text x={x1 + 140} y={y + 10} fontSize={30} fontWeight={700} fill={TROUBLE} opacity={worst}>
-                worst loss
-              </text>
             )}
           </g>
         );

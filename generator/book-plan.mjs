@@ -15,11 +15,35 @@ import { speakabilityProblems, spokenForm } from './speakable.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** How fast a book is read, in characters a second, rests included (PACE in narrate-book.mjs). */
-const READ = 14.5;
-/** Characters of narration per chapter: roughly 55 to 100 seconds. */
+const READ = 13.2;
+/** Characters of narration per chapter: roughly 60 to 110 seconds. */
 export const CHAPTER_CHARS = { min: 820, max: 1450 };
 const LINE_CHARS = { min: 24, max: 215 };
 const LINES = { min: 8, max: 14 };
+
+const PLAIN_WORD = /^[a-z]+(['’][a-z]+)?$/;
+const bare = (w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, '');
+/** Where the caption and the spoken form are different sentences, not two spellings of one: a plain word of the caption
+ *  that isn't spoken, or spoken words with nothing in the caption to spell. A caption changed without its voice plays the
+ *  old recording under the new words. */
+export function otherWords(say, voice) {
+  const [a, b] = [say, voice].map((s) => s.replace(/[-–—/]/g, ' ').split(/\s+/).map(bare).filter(Boolean));
+  const same = (x, y) => x.toLowerCase().replace(/’/g, "'") === y.toLowerCase().replace(/’/g, "'");
+  const best = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i][j] = same(a[i], b[j]) ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+  const found = [];
+  for (let i = 0, j = 0; i < a.length || j < b.length;) {
+    if (i < a.length && j < b.length && same(a[i], b[j])) { i++; j++; continue; }
+    const [i0, j0] = [i, j];
+    while ((i < a.length || j < b.length) && !(i < a.length && j < b.length && same(a[i], b[j]))) {
+      if (j >= b.length || (i < a.length && best[i + 1][j] >= best[i][j + 1])) i++;
+      else j++;
+    }
+    const [shown, spoken] = [a.slice(i0, i), b.slice(j0, j)];
+    if (!shown.length || shown.some((w) => PLAIN_WORD.test(w))) found.push({ say: shown.join(' ') || 'nothing', voice: spoken.join(' ') || 'nothing' });
+  }
+  return found;
+}
 
 /** Compare wording, not typography: papers are full of maths markup, curly quotes and odd spaces. */
 export const plain = (s) =>
@@ -131,6 +155,9 @@ export function checkPlan(plan, { paperText = '', repoDir = null, books = [] } =
       // The voice may only change how a word is said. A voice that rounds a number the caption gives exactly contradicts it.
       if (line.voice && (line.voice.match(HEDGES)?.length ?? 0) > (say.match(HEDGES)?.length ?? 0)) {
         err(where, `"voice" says "${line.voice.match(HEDGES)[0]}" where the caption doesn't; round it in both or in neither`);
+      }
+      for (const d of line.voice ? otherWords(say, line.voice) : []) {
+        err(where, `the caption says "${d.say}" where "voice" says "${d.voice}"; "voice" may only spell names and numbers for the ear. Change both`);
       }
       if (line.hold !== undefined && !(line.hold >= 0 && line.hold <= 2)) err(where, '"hold" is the extra quiet after a line, 0 to 2 seconds');
       for (const re of STALE) if (re.test(say)) err(where, `stock phrase (${say.match(re)[0]})`);

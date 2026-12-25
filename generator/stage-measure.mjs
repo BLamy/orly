@@ -24,17 +24,32 @@ export function measureStage({ selector, limits }) {
     return all;
   };
   const labels = [];
-  const add = (el, size, ink) => {
+  const add = (el, size, ink, bare = { top: 0, bottom: 0 }) => {
     const words = el.textContent.replace(/\s+/g, ' ').trim();
     const box = at(el.getBoundingClientRect());
-    if (words && box.w > 1 && box.h > 1 && ink > 0.04) labels.push({ words, ...box, size, ink, math: el.tagName !== 'text' });
+    if (words && box.w > 1 && box.h > 1 && ink > 0.04) labels.push({ words, ...box, size, ink, bare, math: el.tagName !== 'text' });
+  };
+  // A line's box has room for the font's tallest and lowest letters. "150M" fills only the middle of it, so a word set
+  // just below touches the box and not the number. This is the empty part above and below, for one level line of text.
+  const pen = document.createElement('canvas').getContext('2d');
+  const bareOf = (t, cs, m) => {
+    const size = parseFloat(cs.fontSize);
+    const scale = m ? Math.hypot(m.a, m.b) * k : k;
+    if (!m || Math.abs(m.b) > 0.01 * Math.abs(m.a) || t.getBoundingClientRect().height * k > 1.7 * size * scale) return undefined;
+    if ([...t.querySelectorAll('tspan')].some((s) => getComputedStyle(s).fontSize !== cs.fontSize)) return undefined;
+    pen.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const ink = pen.measureText(t.textContent);
+    return {
+      top: Math.max(0, ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent) * scale,
+      bottom: Math.max(0, ink.fontBoundingBoxDescent - ink.actualBoundingBoxDescent) * scale,
+    };
   };
   for (const t of svg.querySelectorAll('text')) {
     const m = t.getScreenCTM();
     const cs = getComputedStyle(t);
     // tspans may set their own size; the smallest one is what has to be readable
     const sizes = [cs, ...[...t.querySelectorAll('tspan')].filter((s) => s.textContent.trim()).map((s) => getComputedStyle(s))].map((c) => parseFloat(c.fontSize));
-    add(t, Math.min(...sizes) * (m ? Math.hypot(m.a, m.b) : 1) * k, opacity(t) * Number(cs.fillOpacity || 1));
+    add(t, Math.min(...sizes) * (m ? Math.hypot(m.a, m.b) : 1) * k, opacity(t) * Number(cs.fillOpacity || 1), bareOf(t, cs, m));
   }
   for (const f of svg.querySelectorAll('foreignObject')) {
     const inner = f.querySelector('.katex') ?? f.firstElementChild;
@@ -54,12 +69,13 @@ export function measureStage({ selector, limits }) {
     if (over > 3 && l.x < 1280 && l.y < 720 && l.x + l.w > 0 && l.y + l.h > 0) found.clipped.push(`${name(l)} by ${over.toFixed(0)}px`);
     if (l.y + l.h > limits.captionTop && l.y < 712) found.underCaption.push(name(l));
   }
+  const tall = (l) => l.h - l.bare.top - l.bare.bottom;
   for (let i = 0; i < seen.length; i++) {
     for (let j = i + 1; j < seen.length; j++) {
       const [a, b] = [seen[i], seen[j]];
       const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-      const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-      if (w > 3 && h > 5 && w * h > 0.18 * Math.min(a.w * a.h, b.w * b.h)) found.overlaps.push(`${name(a)} on ${name(b)}`);
+      const h = Math.min(a.y + a.h - a.bare.bottom, b.y + b.h - b.bare.bottom) - Math.max(a.y + a.bare.top, b.y + b.bare.top);
+      if (w > 3 && h > 5 && w * h > 0.18 * Math.min(a.w * tall(a), b.w * tall(b))) found.overlaps.push(`${name(a)} on ${name(b)}`);
     }
   }
   for (const l of labels) if (l.ink < 0.3 && l.ink >= 0.07 && l.size >= 14) found.ghosts.push(name(l));
@@ -129,9 +145,10 @@ export function summarise(samples, step) {
   };
   run((s) => s.crowded, 'crowded', `more than ${LIMITS.words} words or ${LIMITS.labels} labels at once`, 1.5);
   run((s) => s.empty, 'empty', 'almost nothing on the stage', 2);
-  // a label passing over another in the middle of a move is not worth a note
+  // a label passing over another in the middle of a move is not worth a note, nor is one seen small once as it grows in
   return problems
     .filter((p) => !(['overlaps', 'clipped', 'ghosts'].includes(p.kind) && p.to - p.from < step * 3 - 1e-6))
+    .filter((p) => !(['small', 'underCaption'].includes(p.kind) && p.to === p.from))
     .sort((a, b) => a.from - b.from);
 }
 

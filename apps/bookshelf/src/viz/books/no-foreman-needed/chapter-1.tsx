@@ -42,10 +42,11 @@ const FOCUS: Pose[] = [
   { x: 740, y: 330, s: 0.85, o: 1 },
 ];
 // the end: the third team large, the other two small and dark on the right
-const MAIN: Pose = { x: 600, y: 390, s: 0.74, o: 1 };
+// the other two each about a third of the stage wide, so their two gaps can be counted
+const MAIN: Pose = { x: 380, y: 392, s: 0.6, o: 1 };
 const CORNER: Pose[] = [
-  { x: 1100, y: 332, s: 0.24, o: 1 },
-  { x: 1100, y: 442, s: 0.24, o: 1 },
+  { x: 1000, y: 302, s: 0.45, o: 1 },
+  { x: 1000, y: 466, s: 0.45, o: 1 },
 ];
 const gone = (p: Pose, dy: number): Pose => ({ x: p.x, y: p.y + dy, s: p.s * 0.9, o: 0 });
 
@@ -104,13 +105,13 @@ function buildScene() {
   const settle = tl.channel('settle', 0);
   tl.tween(settle, 1, { at: voice.on(2, 'needs'), dur: 1.4, ease: ease.move });
   const gapP = tl.channel('gapP', 0);
-  tl.tween(gapP, 1, { at: voice.on(2, 'picture'), dur: 0.7, ease: ease.enter });
+  tl.tween(gapP, 1, { at: voice.on(2, 'MPEG-4'), dur: 0.7, ease: ease.enter });
   const gapS = tl.channel('gapS', 0);
-  tl.tween(gapS, 1, { at: voice.on(2, 'sound#2'), dur: 0.7, ease: ease.enter });
+  tl.tween(gapS, 1, { at: voice.on(2, 'AAC'), dur: 0.7, ease: ease.enter });
   const nameP = tl.channel('nameP', 0);
-  tl.tween(nameP, 1, { at: voice.on(2, 'picture') + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(nameP, 1, { at: voice.on(2, 'MPEG-4'), dur: 0.5, ease: ease.enter });
   const nameS = tl.channel('nameS', 0);
-  tl.tween(nameS, 1, { at: voice.on(2, 'sound#2') + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(nameS, 1, { at: voice.on(2, 'AAC'), dur: 0.5, ease: ease.enter });
   tl.tween(nameP, 0, { at: voice.on(3, 'three teams') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(nameS, 0, { at: voice.on(3, 'three teams') - 0.1, dur: 0.4, ease: ease.enter });
 
@@ -214,14 +215,19 @@ function buildScene() {
   tl.tween(noAdd, 0, { at: t8, dur: 0.4, ease: ease.enter });
   tl.tween(pose[0], CORNER[0], { at: t8, dur: 1.3, ease: ease.move });
   tl.tween(pose[1], CORNER[1], { at: t8 + 0.1, dur: 1.3, ease: ease.move });
-  tl.tween(pose[2], MAIN, { at: t8, dur: 1.3, ease: ease.move });
+  tl.tween(pose[2], MAIN, { at: t8 + 0.3, dur: 1.2, ease: ease.move });
+  // the tags move above the strips, and the other two strips go dark
+  const tagsUp = tl.channel('tagsUp', 0);
+  tl.tween(tagsUp, 1, { at: t8, dur: 1.3, ease: ease.move });
+  const darkSide = tl.channel('darkSide', 0);
+  tl.tween(darkSide, 1, { at: t8 + 0.4, dur: 1.2, ease: ease.move });
   const dim = tl.channel('dim', 0);
   tl.tween(dim, 1, { at: t8 + 0.4, dur: 1.4, ease: ease.move });
   tl.tween(glow, 0.25, { at: t8 + 0.4, dur: 1.4, ease: ease.move });
   const ask = tl.channel('ask', 0);
   tl.tween(ask, 1, { at: voice.on(8, 'who should'), dur: voice.on(8, 'one more') - voice.on(8, 'who should'), ease: ease.linear });
   const askOut = tl.channel('askOut', 1);
-  tl.tween(askOut, 0, { at: voice.on(9, 'act on it') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(askOut, 0, { at: voice.on(9, 'That is') - 0.4, dur: 0.4, ease: ease.enter });
 
   // line 9: the rule
   const called = voice.on(9, 'called');
@@ -230,7 +236,7 @@ function buildScene() {
   tl.tween(dim, 0, { at: called, dur: 1.2, ease: ease.move });
   tl.tween(glow, 1, { at: called, dur: 1.2, ease: ease.move });
   const rule = tl.channel('rule', 0);
-  tl.tween(rule, 1, { at: voice.on(9, 'act on it') + 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(rule, 1, { at: voice.on(9, "the paper's bet") - 0.05, dur: 0.6, ease: ease.enter });
   const rest = tl.channel('rest', 0);
   tl.tween(rest, 1, { at: voice.on(9, 'act on it'), dur: 1.0, ease: ease.move });
   // the film runs, whole, under the rest of the line
@@ -240,7 +246,7 @@ function buildScene() {
   return {
     tl, life, agents, slide, drop, title, solid, built, manual, globe, cross, icons, ticks, ticksOut, settle, gapP,
     gapS, nameP, nameS, pose, teamsLbl, noticed, once, lbl1, busy, flag1, warn1, lead, wires, lbl2, leadLbl, flag2,
-    warn2, spot, bud, name3, lbl3, go, fill, glow, leadSide, noAdd, why1, leadLit, warn3, why2, dim, ask, askOut,
+    warn2, spot, bud, name3, lbl3, go, fill, glow, leadSide, noAdd, why1, leadLit, warn3, why2, tagsUp, darkSide, dim, ask, askOut,
     smatName, rule, rest, run,
   };
 }
@@ -262,14 +268,14 @@ function Warn({ g, u }: { g: { x0: number; x1: number; cy: number }; u: number }
  * A team's number and name, on the left of its strip while the strip is large, and centred above it once the strip
  * is small. `alt` crossfades in a new name (anchored on the right, so the number stays beside the strip).
  */
-function TeamTag({ p, n, text, alt, altU = 0, o, extra = 0 }: { p: Pose; n: number; text: string; alt?: string; altU?: number; o: number; extra?: number }) {
+function TeamTag({ p, n, text, alt, altU = 0, o, extra = 0, up = 0, muted = 0 }: { p: Pose; n: number; text: string; alt?: string; altU?: number; o: number; extra?: number; up?: number; muted?: number }) {
   if (o <= 0.01) return null;
-  const left = span(p.s, 0.27, 0.45);
+  const left = span(p.s, 0.27, 0.45) * (1 - up);
   const size = p.s >= 0.45 ? lerp(26, 30, span(p.s, 0.5, 0.85)) : lerp(22, 26, span(p.s, 0.24, 0.45));
   const w = (text.length + 2.2) * size * 0.52;
   const x = lerp(p.x + w / 2, p.x - 450 * p.s - 18 - extra, left);
   const y = lerp(p.y - 120 * p.s - 18, p.y, left);
-  const small = 1 - span(p.s, 0.3, 0.45);
+  const small = Math.max(1 - span(p.s, 0.3, 0.45), muted);
   const name = (t: string, op: number) =>
     op > 0.01 && (
       <text x={x} y={y} fontFamily={FONT} fontSize={size} fontWeight={700} textAnchor="end" dominantBaseline="middle" opacity={op}>
@@ -380,7 +386,7 @@ export function Render({ s }: { s: SceneState }) {
             gapOpen={gapOpen}
             gapFill={isThird ? [Math.max(fill, once), Math.max(fill, once)] : [0, 0]}
             glow={isThird ? s.get(scene.glow) : 0}
-            dim={isThird ? s.get(scene.dim) : i < 2 && poses[2].o > 0.5 && p.s < 0.3 ? 0.5 : 0}
+            dim={isThird ? s.get(scene.dim) : 0.75 * s.get(scene.darkSide)}
             focusGap={isThird ? s.get(scene.dim) : 0}
             phase={life}
             bodyDx={i === 0 ? s.get(scene.slide) : 0}
@@ -531,9 +537,9 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* ── line 3 to the end: each team's number and name, beside its strip */}
       <Label x={STACK[0].x} y={STACK[0].y - 120 * STACK[0].s - 34} text="3 teams, same task" size={36} weight={700} opacity={s.get(scene.teamsLbl)} />
-      <TeamTag p={poses[0]} n={1} text={TEAM_NAMES[0]} o={s.get(scene.lbl1)} />
-      <TeamTag p={poses[1]} n={2} text={TEAM_NAMES[1]} o={s.get(scene.lbl2)} extra={side * 72 * poses[1].s} />
-      <TeamTag p={poses[2]} n={3} text={TEAM_NAMES[2]} alt="SMAT" altU={s.get(scene.smatName)} o={s.get(scene.name3)} />
+      <TeamTag p={poses[0]} n={1} text={TEAM_NAMES[0]} o={s.get(scene.lbl1)} up={s.get(scene.tagsUp)} muted={s.get(scene.darkSide)} />
+      <TeamTag p={poses[1]} n={2} text={TEAM_NAMES[1]} o={s.get(scene.lbl2)} extra={side * 72 * poses[1].s} up={s.get(scene.tagsUp)} muted={s.get(scene.darkSide)} />
+      <TeamTag p={poses[2]} n={3} text={TEAM_NAMES[2]} alt="SMAT" altU={s.get(scene.smatName)} o={s.get(scene.name3)} up={s.get(scene.tagsUp)} />
       <Label x={FOCUS[2].x} y={168} text="worker hires two" size={36} weight={700} color={AMBER} opacity={s.get(scene.lbl3)} />
       <Label x={860} y={STACK[0].y} text="saw it, couldn't act" size={30} anchor="start" opacity={s.get(scene.why1)} />
       <Label x={860} y={STACK[1].y} text="could act, didn't assign" size={30} anchor="start" opacity={s.get(scene.why2)} />
@@ -541,12 +547,17 @@ export function Render({ s }: { s: SceneState }) {
       {/* ── line 8: the question */}
       {askOut > 0.01 && (
         <g opacity={askOut}>
-          <Label x={640} y={150} text={typed[0]} size={52} weight={700} />
-          <Label x={640} y={218} text={typed[1]} size={52} weight={700} />
+          <Label x={640} y={104} text={typed[0]} size={48} weight={700} />
+          <Label x={640} y={166} text={typed[1]} size={48} weight={700} />
         </g>
       )}
       {/* ── line 9: the rule */}
-      <Label x={640} y={170} text="act on the gap you see" size={52} weight={700} color={AMBER} opacity={s.get(scene.rule)} />
+      {s.get(scene.rule) > 0.01 && (
+        <text x={640} y={132} fontFamily={FONT} fontSize={44} fontWeight={700} textAnchor="middle" dominantBaseline="middle" opacity={s.get(scene.rule)}>
+          <tspan fill={INK}>the paper's bet: </tspan>
+          <tspan fill={AMBER}>whoever sees the gap decides</tspan>
+        </text>
+      )}
     </g>
   );
 }

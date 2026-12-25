@@ -29,6 +29,11 @@
        "label": "Section 2, foundations",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "A model that can only return text can describe the edits. A runnable script with workbook access can apply them, recalculate the formulas, and return the saved file."
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "Coding agents can now take on part of that work by writing task-specific programs, executing them in existing tools, and revising them in response to what happens."
       }
      ]
     },
@@ -42,6 +47,11 @@
        "label": "Section 4.2.4, edit consistency",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "the reported Sonnet 5.5 submission passed all 64 modification checks on the SegmentRevenue worksheet"
+      },
+      {
+       "label": "Table 3, Panel B",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "| Deliver a revised workbook | Formula descriptions in chat | Formula edits ${\\color[rgb]{0.3984,0.0313,0.4531}\\to}$ saved workbook | Fable 5.2 passes $70.04\\%$ on 247 Verified tasks [ 186 ] |"
       }
      ]
     },
@@ -68,6 +78,11 @@
        "label": "Section 4.2.4, edit consistency",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "passed all 64 modification checks on the SegmentRevenue worksheet and only 176 of 200 regression checks"
+      },
+      {
+       "label": "Section 4.2.4, edit consistency",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "Figure 9 shows how a workbook can pass every requested modification and still fail its regression checks."
       }
      ]
     },
@@ -132,6 +147,11 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "Our analysis distinguishes successful execution from task completion"
+      },
+      {
+       "label": "Section 1.3, Research Claims and Positioning",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "The survey is organized around three claims that can be examined against published evidence."
       }
      ]
     }
@@ -205,12 +225,17 @@
        "label": "Section 2.4, feedback and verification",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "A workbook traceback can locate a malformed formula"
+      },
+      {
+       "label": "Section 2.4, Execution-grounded feedback and verification",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "SpreadsheetBench compares a single GPT-4o attempt with up to five rounds that return a traceback on execution failure"
       }
      ]
     },
     {
      "id": "c2-4",
-     "claim": "Programming, execution and revision is how an agent turns a general capability into repeated performance on a domain task.",
+     "claim": "The cycle of programming, execution and revision can turn a general capability into repeated performance on a domain task.",
      "caption": 4,
      "status": "paraphrase",
      "sources": [
@@ -218,6 +243,11 @@
        "label": "Section 1.2, code as an interface",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "This cycle of programming, execution, and revision is how an agent can turn a general capability into repeated performance on a domain task."
+      },
+      {
+       "label": "Section 1.2, Coding as an Interface to Domain Capabilities",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "The agent can use that evidence to revise a program and check the affected requirements again."
       }
      ]
     },
@@ -272,6 +302,24 @@
        "label": "Section 1.2, code as an interface",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "Third, execution confirms that the program ran. Delivery, task satisfaction, preservation through edits, and gains from reuse each require their own checks."
+      },
+      {
+       "label": "Section 2.4, Execution-grounded feedback and verification",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "A workbook traceback can locate a malformed formula"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Running is only the first check on a longer list.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.2, Coding as an Interface to Domain Capabilities",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "execution confirms that the program ran. Delivery, task satisfaction, preservation through edits, and gains from reuse each require their own checks."
       }
      ]
     }
@@ -296,9 +344,9 @@
     },
     {
      "id": "c3-1",
-     "claim": "The agent used its own fill plan as the expected state. That the plan was written before the edits is our reading of the word plan.",
+     "claim": "The agent used its own fill plan as the expected state; the paper does not say when the plan was written, so the line does not either.",
      "caption": 1,
-     "status": "inferred",
+     "status": "verified",
      "sources": [
       {
        "label": "Section 4.2.4, edit consistency",
@@ -327,14 +375,24 @@
     },
     {
      "id": "c3-3",
-     "claim": "Written cells should be compared against an independently specified set of permitted changes, that is, one not taken from the agent's own plan.",
+     "claim": "Written cells should be compared against an independently specified set of permitted changes, that is, one not taken from the agent's own plan. The example card uses the paper's own breakdown of the 24 cells that should have stayed empty (nine quarter-on-quarter, 15 year-on-year).",
      "caption": 3,
      "status": "paraphrase",
      "sources": [
       {
        "label": "Section 4.2.4, edit consistency",
        "url": "https://arxiv.org/abs/2612.11844v3",
+       "quote": "It inserted N/A in 24 cells that should have stayed empty, nine quarter-on-quarter and 15 year-on-year."
+      },
+      {
+       "label": "Section 4.2.4, edit consistency",
+       "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "Compare the written cells against an independently specified set of permitted changes."
+      },
+      {
+       "label": "Section 4.2.4, edit consistency",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "The agent used its own fill plan as the expected state and restricted its preservation check to cells outside that plan"
       }
      ]
     },
@@ -485,6 +543,11 @@
        "label": "Table 26 caption",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "Paired changes in the ManimCode pipeline (Qwen3.5-4B)."
+      },
+      {
+       "label": "Table 26, header: the size of the test",
+       "url": "https://arxiv.org/abs/2612.11844v3",
+       "quote": "ManimBench (100)"
       }
      ]
     },
@@ -503,6 +566,11 @@
        "label": "Table 26, Section 4.4.3",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "| Base checkpoint | $+$ feedback loop | $7.0\\mathrel{{\\color[rgb]{0.3984,0.0313,0.4531}\\to}}52.6$ [.5pt] | $2.34\\mathrel{{\\color[rgb]{0.3984,0.0313,0.4531}\\to}}2.48$ | $31\\mathrel{{\\color[rgb]{0.3984,0.0313,0.4531}\\to}}82$ [.5pt] | $3.01\\mathrel{{\\color[rgb]{0.3984,0.0313,0.4531}\\to}}3.00$ |"
+      },
+      {
+       "label": "Table 26, Section 4.4.3",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "Adding the loop to the base model raises ManimBench render success by 51 points."
       }
      ]
     },
@@ -531,6 +599,11 @@
        "label": "Section 4.5.2, delivery and quality on the same tasks",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "Table 26 compares rendering over all tasks and visual quality over successful renders."
+      },
+      {
+       "label": "Table 26, Section 4.4.3",
+       "url": "https://arxiv.org/abs/2612.11844",
+       "quote": "Adding the loop to the base model raises ManimBench render success by 51 points."
       }
      ]
     },
@@ -613,6 +686,24 @@
        "label": "Section 4.2.4, edit consistency",
        "url": "https://arxiv.org/abs/2612.11844v3",
        "quote": "This catches edits that are consistent with the plan and inconsistent with the workbook contract."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Code can open a way into an application with no easy one, as in the AutoCAD comparison; running confirms only that the program ran, and other checks are separate.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, from code generation to Coding2Anything",
+       "url": "https://arxiv.org/abs/2612.11844v3",
+       "quote": "the tested GPT-5 screen route completes none of the 100 AutoCAD sketches, while its Python route through the Component Object Model (COM) completes 33 under a different interaction protocol"
+      },
+      {
+       "label": "Section 1.2, code as an interface",
+       "url": "https://arxiv.org/abs/2612.11844v3",
+       "quote": "execution confirms that the program ran. Delivery, task satisfaction, preservation through edits, and gains from reuse each require their own checks."
       }
      ]
     }

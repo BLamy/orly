@@ -480,11 +480,18 @@ export function Render({ s }: { s: SceneState }) {
           <T x={BLOCKS[0].x + 104} y={BLOCK_BASE - 78} size={30} anchor="start" o={tl * clamp(ours * 3)} color={AMBER}>
             small model
           </T>
-          <T x={BLOCKS[1].x + 100} y={BLOCK_BASE - 34} size={64} weight={800} anchor="start" o={tl * clamp(rest * 3)} color={BLOCKS[1].color}>
+          <T x={BLOCKS[1].x + 100} y={BLOCK_BASE - 62} size={64} weight={800} anchor="start" o={tl * clamp(rest * 3)} color={BLOCKS[1].color}>
             15
           </T>
-          <T x={BLOCKS[1].x + 104} y={BLOCK_BASE + 2} size={26} anchor="start" o={tl * clamp(rest * 3)} color={BLOCKS[1].color}>
+          <T x={BLOCKS[1].x + 104} y={BLOCK_BASE - 26} size={26} anchor="start" o={tl * clamp(rest * 3)} color={BLOCKS[1].color}>
+            second target:
+          </T>
+          <T x={BLOCKS[1].x + 104} y={BLOCK_BASE + 4} size={26} anchor="start" o={tl * clamp(rest * 3)} color={BLOCKS[1].color}>
             {GEMINI}
+          </T>
+          {/* what a setup is, under the slabs (the paper's own definition, Section 5.2) */}
+          <T x={600} y={BLOCK_BASE + 46} size={26} o={tl * triple} color={'#f2efe6'}>
+            setup = builder + platform + target
           </T>
         </g>
       )}

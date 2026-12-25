@@ -180,6 +180,8 @@ function buildScene() {
   const lamps = tl.channel('lamps', 0);
   const ran = tl.channel('ran', 0);
   const bracket = tl.channel('bracket', 0);
+  const ribbonOut = tl.channel('ribbonOut', 0);
+  const naDim = tl.channel('naDim', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(cam, { x: 646, y: 356, k: 1.016 }, { at: 0, dur: D, ease: ease.linear });
@@ -207,8 +209,9 @@ function buildScene() {
   // 2 — code as an interface: the seam where the program meets the tool; the agent decides, the tool carries it out
   tl.tween(labels, 4, { at: voice.at(2), dur: 0.6, ease: ease.move });
   tl.tween(bandsDim, 1, { at: voice.at(2), dur: 0.8, ease: ease.move });
-  tl.tween(seam, 1, { at: voice.on(2, 'code as') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(iface, 1, { at: voice.on(2, 'code as'), dur: 0.6, ease: ease.enter });
+  // the bright seam and its name come up together on "names this", so they are there as the phrase is said
+  tl.tween(seam, 1, { at: voice.on(2, 'names this') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(iface, 1, { at: voice.on(2, 'names this') - 0.05, dur: 0.5, ease: ease.enter });
   tl.set(agentPulse, 0, voice.on(2, 'agent decides') - 0.06);
   tl.tween(agentPulse, 1, { at: voice.on(2, 'agent decides') - 0.05, dur: 0.9, ease: ease.linear });
   tl.tween(push, 1, { at: voice.on(2, 'agent decides'), dur: voice.on(2, 'spreadsheet tool') - voice.on(2, 'agent decides'), ease: ease.move });
@@ -276,15 +279,19 @@ function buildScene() {
   tl.tween(runOn, 1, { at: voice.at(7) + 0.2, dur: 0.2, ease: ease.enter });
   tl.tween(run, 1, { at: voice.at(7) + 0.2, dur: 2.6, ease: ease.linear });
   tl.tween(runOn, 0, { at: voice.at(7) + 2.8, dur: 0.3, ease: ease.move });
+  // the notch flashes and clears on "broken formula gets caught"; then the whole program fades off the sheet, and
+  // only on "blank cells it filled in" do the 24 N/A cells appear, each in its own cell on the bare sheet
   tl.tween(flash, 1, { at: voice.on(7, 'broken'), dur: 1.3, ease: ease.linear });
-  tl.tween(flagP, 1, { at: voice.on(7, 'blank') - 0.1, dur: 1.0, ease: ease.linear });
+  tl.tween(ribbonOut, 1, { at: voice.on(7, 'caught') + 0.2, dur: 1.0, ease: ease.move });
+  tl.tween(flagP, 1, { at: voice.on(7, 'blank cells') - 0.1, dur: 1.0, ease: ease.linear });
 
   // 8 — the first check on a longer list
   tl.tween(lamps, 1, { at: voice.at(8) - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(ran, 1, { at: voice.on(8, 'first'), dur: 0.5, ease: ease.enter });
   tl.tween(bracket, 1, { at: voice.on(8, 'first check'), dur: 0.6, ease: ease.move });
+  tl.tween(naDim, 1, { at: voice.on(8, 'first check'), dur: 0.6, ease: ease.move });
 
-  return { tl, cam, life, agent, agentPulse, tool, able, order, head, fork, mark, fx, labels, bandsDim, seam, iface, push, carry, run, runOn, fixed, notch, notchOk, msg, fix, gpt, tiles, rounds, roundsOn, tanks, bar1, bar2, name1, name2, avg4, testOut, copies, strict, flash, flagP, lamps, ran, bracket };
+  return { tl, cam, life, agent, agentPulse, tool, able, order, head, fork, mark, fx, labels, bandsDim, seam, iface, push, carry, run, runOn, fixed, notch, notchOk, msg, fix, gpt, tiles, rounds, roundsOn, tanks, bar1, bar2, name1, name2, avg4, testOut, copies, strict, flash, flagP, lamps, ran, bracket, ribbonOut, naDim };
 }
 const scene = buildScene();
 
@@ -348,7 +355,9 @@ export function Render({ s }: { s: SceneState }) {
   };
 
   // the program, drawn in pieces so the snagged piece can be swapped for its detour
-  const bandOp = 1 - 0.75 * smooth(bandsDim);
+  const progOp = 1 - smooth(s.get(scene.ribbonOut));
+  const bandOp = (1 - 0.75 * smooth(bandsDim)) * progOp;
+  const naDim = smooth(s.get(scene.naDim));
   const snagRed = Math.min(clamp(notch * 3), 1 - fix);
   // the rewrite: first the snagged piece is erased, then the detour is drawn
   const erase = smooth(clamp(fix / 0.35));
@@ -377,7 +386,11 @@ export function Render({ s }: { s: SceneState }) {
             <path d={pathD(slice(trace(ORDER_PATH), 0, Math.min(1, order)))} fill="none" stroke={INK} strokeOpacity={0.6 * (1 - clamp(order - 1))} strokeWidth={2.4} strokeDasharray="2 8" strokeLinecap="round" />
           )}
         </Sheet>
-        {flagP > 0.001 && NA_CELLS.map((c) => <NACell key={c.i} c={c} u={stag(flagP, NA_RANK.get(c.i) ?? 0, 24, 0.3)} />)}
+        {flagP > 0.001 && (
+          <g opacity={1 - 0.55 * naDim}>
+            {NA_CELLS.map((c) => <NACell key={c.i} c={c} u={stag(flagP, NA_RANK.get(c.i) ?? 0, 24, 0.3)} tone={1 - naDim} />)}
+          </g>
+        )}
       </g>
       <Label x={296} y={116} size={22} color={DIM} weight={600} opacity={s.get(scene.tool)}>
         spreadsheet tool
@@ -402,7 +415,7 @@ export function Render({ s }: { s: SceneState }) {
         {head > 0.999 && <circle cx={P(XEND, B[2])[0]} cy={P(XEND, B[2])[1]} r={6} fill={PROGRAM} />}
       </g>
       {/* the straight piece between the agent and the seam is never dimmed: it is the interface */}
-      <Ribbon tr={PROG} head={Math.min(head, U_SEAM)} tail={0} bead={0} flow={life * 9 + push * 160} />
+      <Ribbon tr={PROG} head={Math.min(head, U_SEAM)} tail={0} bead={0} flow={life * 9 + push * 160} opacity={progOp} />
       {push > 0.01 && push < 0.999 && (
         <g>
           <circle cx={pushPt[0]} cy={pushPt[1]} r={18} fill={PROGRAM} opacity={0.22} />
@@ -487,14 +500,9 @@ export function Render({ s }: { s: SceneState }) {
         if it fails
       </Label>
       {/* the interface, named on the seam */}
-      <g opacity={s.get(scene.iface)}>
-        <Label x={SEAM_X + 22} y={AY + 66} size={30} weight={600}>
-          code as an
-        </Label>
-        <Label x={SEAM_X + 22} y={AY + 102} size={30} weight={600}>
-          interface
-        </Label>
-      </g>
+      <Label x={SEAM_X + 22} y={AY + 86} size={30} weight={600} opacity={s.get(scene.iface)}>
+        code as an interface
+      </Label>
 
       {/* the rounds of error messages, counted */}
       {roundsOn > 0.01 && (

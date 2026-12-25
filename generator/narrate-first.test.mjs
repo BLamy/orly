@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
-import { checkPlan, plain, quoteFound } from './book-plan.mjs';
+import { checkPlan, otherWords, plain, quoteFound } from './book-plan.mjs';
+import { gradedBy, respelled, roundsOf } from './grade-book.mjs';
 import { misheard } from './listen.mjs';
 import { CALM, captionWords, paced, planSplice, reuse, speed, tempoOf, wordTimes } from './narrate-book.mjs';
 import { numberIn, spellNumbers } from './numbers.mjs';
@@ -43,6 +44,12 @@ test('every word gets the time it is spoken, across lines', () => {
   assert.deepEqual(a, [['The', 0, 0.3], ['map', 0.4, 0.7], ['stretches.', 0.8, 1.7]]);
   assert.equal(b[0][1], 2);
   assert.deepEqual(b.map(([w]) => w), ['The', 'map', 'slides,', 'twice.']);
+});
+
+test('a score out of five, written by the transcriber as a fraction, is no slip; a lost "out of" is', () => {
+  const script = 'The looks score barely moved: three point zero one out of five, then three.';
+  assert.equal(misheard(script, 'The looks score barely moved. 3.01/5, then 3.').differences.some((d) => d.slip), false);
+  assert.equal(misheard(script, 'The looks score barely moved. 3.01 5, then 3.').differences.some((d) => d.slip), true);
 });
 
 test('a respelled name keeps its caption spelling and the time it took to say', () => {
@@ -131,6 +138,13 @@ test('a book may be planned again, but not take the place of another', () => {
   assert.match(on([{ slug: 'another-book', title: 'The tilted map' }]), /title: already on the shelf/);
 });
 
+test('a caption that was changed without its spoken form is caught', () => {
+  assert.deepEqual(otherWords('Vidu led on ASVspoof 5, by 37 to 25.', 'Vee-doo led on A S V spoof five, by thirty-seven to twenty-five.'), []);
+  assert.deepEqual(otherWords('The first test was the painting step alone.', 'The first test judged only the painter.'),
+    [{ say: 'was', voice: 'judged only' }, { say: 'painting step alone', voice: 'painter' }]);
+  assert.deepEqual(otherWords('Vidu led in both tests.', 'Vee-doo led in both tests. The rest is open.'), [{ say: 'nothing', voice: 'The rest is open' }]);
+});
+
 test('the voice may not round a number the caption gives exactly', () => {
   const p = plan();
   p.chapters[1].lines[3] = line('The score rose from 41 to 54 once the lamp in the room stopped moving with the camera.', {
@@ -191,6 +205,12 @@ test('a problem is reported once, with how long it lasts', () => {
   const [p, ...rest] = summarise(samples, 0.25);
   assert.equal(rest.length, 0);
   assert.deepEqual([p.kind, p.from, p.to], ['small', 1, 2]);
+});
+
+test('a label caught once while it grows in is not small text', () => {
+  const seen = (from, to) => summarise(Array.from({ length: 12 }, (_, i) => frame(i / 4, i >= from && i <= to ? { small: ['“Open” 7px'] } : {})), 0.25).length;
+  assert.equal(seen(4, 4), 0);
+  assert.equal(seen(4, 5), 1);
 });
 
 test('stillness is measured from the first unchanged frame', () => {
@@ -254,6 +274,12 @@ test('numbers go to the voice in words; years, names and compounds are left alon
   assert.equal(spokenForm({ say: 'It scored 0.59.' }), 'It scored zero point five nine.');
 });
 
+test('words that sound alike are not slips of the voice', () => {
+  const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).length;
+  assert.equal(slips('The write fans out to the cache.', 'The right fans out to the cash.'), 0);
+  assert.equal(slips('The write fans out to the cache.', 'The light fans out to the cache.'), 1);
+});
+
 test('a number is compared by its value, however it is written', () => {
   const value = (s) => numberIn(s.split(' ')).value;
   for (const [a, b] of [['forty eight point seven', '48.7'], ['zero point nine one six', '0.916'], ['two hundred thousand', '200000'], ['500 thousand', '500000'],
@@ -270,6 +296,8 @@ test('a number is compared by its value, however it is written', () => {
   assert.equal(slips('Ten millimeters wide.', '12mm wide.'), 1);
   assert.equal(slips('It shrinks from sixty-four to forty millimeters.', 'It shrinks from 64mm to 40mm.'), 0);
   assert.equal(slips('It rose from sixty-four to sixty-seven percent.', 'It rose from 64% to 67%.'), 0);
+  assert.equal(slips('Alone it passed forty-two point two percent. With the project, thirty point six.', 'Alone it passed 42.2%. With the project, 30.6%.'), 0);
+  assert.equal(slips('It passed forty-two point two percent of runs.', 'It passed 42.2% percent sign of runs.'), 1);
 });
 
 test('a line recorded again is set into the chapter and every later word keeps its place', () => {
@@ -305,6 +333,11 @@ test('a slowed recording gets a rest after every line, and every word moves with
   const held = paced(said, { tempo: 0.5, rest: 0.3, calm: false, holds: [0, 1.2] }).times;
   assert.deepEqual(held.slice(0, 2), times.slice(0, 2));
   assert.equal(held[2][0][1], 6.8);
+  // on the last line it moves no word: it is quiet at the end, for the closing picture
+  const closing = paced(said, { tempo: 0.5, rest: 0.3, calm: false, holds: [0, 0, 1.4] });
+  assert.deepEqual(closing.times, times);
+  assert.deepEqual(closing.cuts.map((c) => c.rest), [0.3, 0.3, 1.4]);
+  assert.equal(cuts.at(-1).rest, 0);
 });
 
 test('a line the voice hurried through is slowed by itself, but never dragged', () => {
@@ -335,4 +368,24 @@ test('only lines the scenes were not drawn on count as reworded', () => {
     { chapter: 2, line: 0, was: undefined, now: 'New.' },
   ]);
   assert.deepEqual(reworded([['One.', 'Two, better.'], ['New.', 'Three.']], now), []);
+});
+
+test('graders are told which names were spelled for the voice, but not about numbers written out', () => {
+  assert.deepEqual(respelled('Ask Qwen about RSI-Exam.', 'Ask Chwen about R S I Exam.'), [['Qwen', 'Chwen'], ['RSI-Exam', 'R S I Exam']]);
+  assert.deepEqual(respelled('It took 5.2 hours.', 'It took five point two hours.'), []);
+  assert.deepEqual(respelled('Nothing to spell here.', 'Nothing to spell here.'), []);
+});
+
+test('a book keeps every grade it was given, and says who gave the last one', () => {
+  const scores = { accuracy: 7 };
+  const first = { mean: 7.5, scores, issues: [{ severity: 'critical' }, { severity: 'minor' }], graders: 3, model: 'm', gradedAt: '2026-12-24' };
+  assert.deepEqual(roundsOf(null), []);
+  assert.deepEqual(roundsOf(first), [{ round: 1, mean: 7.5, scores, critical: 1, by: '3 graders who had never seen it' }]);
+  assert.equal(gradedBy(first), 'median of 3 independent m graders, 2026-12-24');
+  const rounds = [...roundsOf(first), { round: 2, mean: 8, scores, critical: 0, by: 'five returning reviewers, one for each field' }];
+  const second = { ...first, round: 2, reviewers: ['story'], rounds };
+  assert.equal(roundsOf(second), rounds);
+  assert.equal(gradedBy(second), 'round 2: five returning m reviewers, one for each field, 2026-12-24');
+  const third = { ...first, round: 3, rounds: [...rounds, { round: 3, mean: 7.9, scores, critical: 0, by: '3 graders who had never seen it' }] };
+  assert.equal(gradedBy(third), 'median of 3 independent m graders who had never seen it, after 2 earlier rounds, 2026-12-24');
 });

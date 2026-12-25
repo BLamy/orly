@@ -357,7 +357,7 @@ const WHORL_AT: Pt[] = (() => {
   return out;
 })();
 export const SHELL_APEX: Pt = WHORL_AT[WHORL_AT.length - 1];
-export type CardKind = 'prompt' | 'tool' | 'note' | 'skill' | 'check';
+export type CardKind = 'prompt' | 'tool' | 'note' | 'skill' | 'check' | 'flow';
 
 export interface SlotGeom {
   cx: number;
@@ -371,14 +371,15 @@ export interface SlotGeom {
   whorl: number;
 }
 
-// slot order within a whorl: the middle card first, then the sides
-const SLOTS: SlotGeom[] = (() => {
+// slot order within a whorl: the middle card first, then the sides. `wide` spreads the two-card whorls further apart,
+// so a word written on each card stays clear of its neighbour's.
+const makeSlots = (wide: boolean): SlotGeom[] => {
   const out: SlotGeom[] = [];
   WHORL_CARDS.forEach((m, k) => {
     const r = whorlR(k);
     const [cx, cy] = WHORL_AT[k];
     const order = m === 3 ? [1, 0, 2] : m === 2 ? [0, 1] : [0];
-    const spread = m === 3 ? 0.95 : m === 2 ? 0.52 : 0;
+    const spread = m === 3 ? 0.95 : m === 2 ? (wide ? 1.0 : 0.52) : 0;
     for (const j of order) {
       const th = (j - (m - 1) / 2) * spread;
       const along = r * 0.9 * Math.sin(th);
@@ -396,7 +397,9 @@ const SLOTS: SlotGeom[] = (() => {
     }
   });
   return out;
-})();
+};
+const SLOTS: SlotGeom[] = makeSlots(false);
+const SLOTS_WIDE: SlotGeom[] = makeSlots(true);
 
 export const slotGeom = (i: number): SlotGeom => SLOTS[Math.min(i, SLOTS.length - 1)];
 
@@ -412,6 +415,35 @@ export interface CardState {
   fresh?: number;
   /** 0..1 rejected: grey */
   grey?: number;
+  /** 0..1 how much of the shell's `words` this card shows (default 1), so each kind can be named in turn */
+  word?: number;
+}
+
+/** Three small steps joined by arrows: control flow. Centred on 0,0, `w` wide. */
+export function FlowSteps({ w, color, o = 1 }: { w: number; color: string; o?: number }) {
+  if (o <= 0.01) return null;
+  const r = w * 0.1;
+  const gap = (w - 6 * r) / 2;
+  const xs = [-w / 2 + r, 0, w / 2 - r];
+  const sw = Math.max(1.4, w * 0.035);
+  return (
+    <g opacity={o} stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+      {xs.map((x, i) => (
+        <rect key={i} x={x - r} y={-r} width={2 * r} height={2 * r} rx={r * 0.4} fill="none" />
+      ))}
+      {[0, 1].map((i) => {
+        const a = xs[i] + r + gap * 0.18;
+        const b = xs[i + 1] - r - gap * 0.18;
+        const hd = Math.min(r * 0.55, gap * 0.35);
+        return (
+          <g key={`a${i}`} fill="none">
+            <line x1={a} y1={0} x2={b} y2={0} />
+            <path d={`M ${b - hd} ${-hd} L ${b} 0 L ${b - hd} ${hd}`} />
+          </g>
+        );
+      })}
+    </g>
+  );
 }
 
 function CardIcon({ kind, w, h, o }: { kind: CardKind; w: number; h: number; o: number }) {
@@ -443,6 +475,7 @@ function CardIcon({ kind, w, h, o }: { kind: CardKind; w: number; h: number; o: 
       </g>
     );
   }
+  if (kind === 'flow') return <FlowSteps w={w * 0.78} color={ink} o={o} />;
   // skill and check both carry a tick: every added skill is a check
   const r = u * 0.22;
   return (
@@ -471,20 +504,31 @@ export interface ShellProps {
   grey?: number;
   /** 0..1 a pale dashed outline only: not yet trusted */
   ghost?: number;
+  /** 0..1 each card shows its kind as a word, upright, instead of its icon */
+  words?: number;
+  /** the words' size in the shell's local units */
+  wordSize?: number;
+  /** two-card whorls spread further apart, for when the cards carry words */
+  wide?: boolean;
 }
 
+const KIND_WORD: Record<CardKind, string> = { prompt: 'prompt', tool: 'tool', note: 'note', skill: 'skill', check: 'check', flow: 'control flow' };
+
 /** The harness, in the crab's local frame. Put it inside the same transform as the crab. */
-export function ShellCards({ id, cards, glow = 0, ripple = 0, rippleAmp = 0, grey = 0, ghost = 0 }: ShellProps) {
+export function ShellCards({ id, cards, glow = 0, ripple = 0, rippleAmp = 0, grey = 0, ghost = 0, words = 0, wordSize = 12, wide = false }: ShellProps) {
+  const SL = wide ? SLOTS_WIDE : SLOTS;
   // a whorl shows once any of its cards is in
   const whorlP: number[] = WHORL_CARDS.map(() => 0);
   cards.forEach((c, i) => {
-    if (i >= SLOTS.length) return;
-    const k = SLOTS[i].whorl;
+    if (i >= SL.length) return;
+    const k = SL[i].whorl;
     whorlP[k] = Math.max(whorlP[k], clamp(c.p * 1.5) * (1 - clamp((c.out ?? 0) * 1.5 - 0.5)));
   });
   const solid = 1 - ghost * 0.85;
   const isGrey = grey > 0.5;
   const items: ReactNode[] = [];
+  // the kind words go on top of every card, so a neighbour never hides one
+  const wordItems: ReactNode[] = [];
   for (let k = WHORL_CARDS.length - 1; k >= 0; k--) {
     const wp = whorlP[k];
     if (wp <= 0.01) continue;
@@ -508,7 +552,7 @@ export function ShellCards({ id, cards, glow = 0, ripple = 0, rippleAmp = 0, gre
       </g>,
     );
     const slotIdx: number[] = [];
-    SLOTS.forEach((g, i) => {
+    SL.forEach((g, i) => {
       if (g.whorl === k) slotIdx.push(i);
     });
     // sides first, middle on top
@@ -516,7 +560,7 @@ export function ShellCards({ id, cards, glow = 0, ripple = 0, rippleAmp = 0, gre
     for (const i of drawOrder) {
       const c = cards[i];
       if (!c || c.p <= 0.01) continue;
-      const g = SLOTS[i];
+      const g = SL[i];
       const pop = c.p < 1 ? 1 + 0.16 * Math.sin(Math.PI * c.p) : 1;
       const fall = (1 - clamp(c.p * 1.4)) * 70;
       const out = (c.out ?? 0) * 120;
@@ -527,6 +571,7 @@ export function ShellCards({ id, cards, glow = 0, ripple = 0, rippleAmp = 0, gre
       const fill = cg > 0.5 ? `url(#${id}-cardgrey)` : (c.fresh ?? 0) > 0.5 ? `url(#${id}-cardnew)` : `url(#${id}-card)`;
       const op = clamp(c.p * 1.5) * (1 - clamp((c.out ?? 0) * 1.4 - 0.3)) * solid;
       const rr = Math.min(g.w, g.h) * 0.3;
+      const cw = words * (c.word ?? 1);
       items.push(
         <g key={`c${i}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${g.rot.toFixed(1)}) scale(${pop.toFixed(3)})`} opacity={op}>
           {(c.glow ?? 0) > 0.01 && (
@@ -535,15 +580,44 @@ export function ShellCards({ id, cards, glow = 0, ripple = 0, rippleAmp = 0, gre
           <rect x={-g.w / 2} y={-g.h / 2 + 3} width={g.w} height={g.h} rx={rr} fill="#000" opacity={0.3} />
           <rect x={-g.w / 2} y={-g.h / 2} width={g.w} height={g.h} rx={rr} fill={fill} stroke={cg > 0.5 ? '#b5aea8' : SHELL_HI} strokeWidth={1.4} strokeOpacity={0.85} />
           <rect x={-g.w / 2 + 4} y={-g.h / 2 + 3} width={g.w - 8} height={g.h * 0.16} rx={rr * 0.6} fill="#ffffff" opacity={0.24} />
-          <CardIcon kind={c.kind} w={g.w} h={g.h} o={0.75} />
+          {c.kind !== 'flow' && <CardIcon kind={c.kind} w={g.w} h={g.h} o={0.75 * (1 - cw)} />}
         </g>,
       );
+      const lines = KIND_WORD[c.kind].split(' ');
+      // the control flow card keeps its three steps under its words: upright, like the words
+      if (c.kind === 'flow')
+        wordItems.push(
+          <g key={`f${i}`} transform={`translate(${x.toFixed(1)} ${(y + (cw > 0.01 ? wordSize * 1.25 * cw : 0)).toFixed(1)}) scale(${pop.toFixed(3)})`} opacity={op}>
+            <FlowSteps w={Math.min(g.w, g.h) * 0.92} color={cg > 0.5 ? '#1e1a18' : '#3a0a1c'} o={0.85} />
+          </g>,
+        );
+      if (cw > 0.01)
+        wordItems.push(
+          <g key={`t${i}`} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${pop.toFixed(3)})`} opacity={op * clamp((c.p - 0.75) * 4)}>
+            {lines.map((t, j) => (
+              <text
+                key={j}
+                x={0}
+                y={(j - (lines.length - 1) / 2 - (c.kind === 'flow' ? 0.55 : 0)) * wordSize * 1.05}
+                fontSize={wordSize}
+                fontWeight={800}
+                fontFamily={FONT}
+                fill={cg > 0.5 ? '#1e1a18' : '#3a0a1c'}
+                textAnchor="middle"
+                dominantBaseline="middle"
+                opacity={cw}
+              >
+                {t}
+              </text>
+            ))}
+          </g>,
+        );
     }
     if (ghost > 0.01) {
       for (const i of drawOrder) {
         const c = cards[i];
         if (!c || c.p <= 0.01) continue;
-        const g = SLOTS[i];
+        const g = SL[i];
         items.push(
           <rect
             key={`g${i}`}
@@ -568,6 +642,7 @@ export function ShellCards({ id, cards, glow = 0, ripple = 0, rippleAmp = 0, gre
     <g>
       {glow > 0.01 && <circle cx={gx} cy={gy} r={200} fill={`url(#${id}-glow)`} opacity={glow} />}
       {items}
+      {wordItems}
     </g>
   );
 }
@@ -747,7 +822,7 @@ export type StampKind = 'PASS' | 'FAIL' | 'DONE' | 'KEEP';
 export const stampColor = (k: StampKind) => (k === 'FAIL' ? BAD : GOOD);
 
 /** A checker's stamp: a rounded, slightly rotated badge that lands with a thump. */
-export function Stamp({ x, y, kind, p, size = 34, rot = -8, color }: { x: number; y: number; kind: StampKind; p: number; size?: number; rot?: number; color?: string }) {
+export function Stamp({ x, y, kind, p, size = 34, rot = -8, color, dashed = false }: { x: number; y: number; kind: StampKind; p: number; size?: number; rot?: number; color?: string; /** a possibility, not a fact */ dashed?: boolean }) {
   if (p <= 0.01) return null;
   const c = color ?? stampColor(kind);
   const k = p < 1 ? 1.7 - 0.7 * clamp(p * 1.25) : 1;
@@ -755,7 +830,7 @@ export function Stamp({ x, y, kind, p, size = 34, rot = -8, color }: { x: number
   const h = size * 1.5;
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`} opacity={clamp(p * 2)}>
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={size * 0.3} fill="#0f0d0b" fillOpacity={0.55} stroke={c} strokeWidth={size * 0.12} />
+      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={size * 0.3} fill="#0f0d0b" fillOpacity={0.55} stroke={c} strokeWidth={size * 0.12} strokeDasharray={dashed ? `${size * 0.36} ${size * 0.24}` : undefined} />
       <text x={0} y={size * 0.05} fontSize={size} fontWeight={800} fontFamily={FONT} fill={c} textAnchor="middle" dominantBaseline="middle" letterSpacing={size * 0.06}>
         {kind}
       </text>

@@ -11,8 +11,12 @@ import {
   DETAIL,
   DIM,
   Dial,
+  HEAD,
+  Head,
   INK,
   Label,
+  STATIC,
+  dialAngle,
   PixelCanvas,
   READER,
   Reader,
@@ -67,6 +71,13 @@ function pipePoint(u: number): [number, number] {
   return [v * v * a[0] + 2 * v * t * c[0] + t * t * b[0], v * v * a[1] + 2 * v * t * c[1] + t * t * b[1]];
 }
 const PIPE_D = `M${P_A},${PIPE_Y} L${P_B},${PIPE_Y} Q${DIAL.x},${PIPE_Y} ${DIAL.x},${DIAL.y - DIAL.r}`;
+// one patch's detail numbers, as a strip of ticks under the pipe's mouth: 8 rows of 128 (1,024), or of 8 (64)
+const STRIP = { x: P_A + 6, y: 134, rows: 8, pitch: 1.3, rowP: 2.4 };
+const TILE = { x: P_A + 2, y: PIPE_Y - 11, size: 22 };
+// the gate in plain words, under the junction: the × is drawn as a small dial
+const MIX = { x: 380, y: 500 };
+// the close-in on the chart in line 7: stage point (cx, cy) moves to (tx, ty), everything scaled by k
+const ZOOM = { k: 1.25, cx: 718, cy: 335, tx: 640, ty: 360 };
 
 // ── the detail's share through sampling, noise → image (a sketch of the shapes in Figure 4; no values) ──
 const fWant = (p: number) => 0.02 + 0.86 * Math.pow(p, 1.25);
@@ -168,15 +179,15 @@ function paintField(ctx: CanvasRenderingContext2D, size: number, res: number, fn
   ctx.restore();
 }
 
-// ── the sign (an example): COFFEE, garbled, or closer but still wrong ──
+// ── the sign (not model output): asked for OPEN; garbled, or closer but still wrong ──
 const FONT5: Record<string, string[]> = {
-  C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'],
   O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
-  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
+  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
   E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  N: ['10001', '11001', '10101', '10101', '10011', '10001', '10001'],
 };
-const WORD = 'COFFEE';
-const PC = 40; // columns
+const WORD = 'OPEN';
+const PC = 27; // columns
 const PR = 11; // rows
 const PCELL = 10;
 const PL_X = 640 - 40 - PC * PCELL;
@@ -207,20 +218,20 @@ const garbled: number[] = (() => {
     }
   return out;
 })();
-// closer, still wrong: the third letter broken, the fifth missing, a couple of stray marks
+// closer, still wrong: O and P readable, the E broken, the N missing, a couple of stray marks
 const closer: number[] = (() => {
   const out = crisp.slice();
   const col = (li: number) => 2 + li * 6;
-  // F (third letter): its middle bar gone, its foot knocked one cell right
+  // E (third letter): its middle bar gone, its foot knocked one cell right
   for (let x = 0; x < 5; x++) out[(2 + 3) * PC + col(2) + x] = 0;
   for (let y = 5; y < 7; y++) {
     out[(y + 2) * PC + col(2)] = 0;
     out[(y + 2) * PC + col(2) + 1] = 1;
   }
   out[2 * PC + col(2) + 4] = 0;
-  // E (fifth letter): missing
-  for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) out[(y + 2) * PC + col(4) + x] = 0;
-  out[1 * PC + col(4) + 2] = 1;
+  // N (fourth letter): missing, but for a stray mark
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 5; x++) out[(y + 2) * PC + col(3) + x] = 0;
+  out[1 * PC + col(3) + 2] = 1;
   out[9 * PC + col(1) + 3] = 1;
   return out;
 })();
@@ -270,6 +281,8 @@ function buildScene() {
   tl.tween(gate, 0.35, { at: V.on(2, 'dial') + 0.2, dur: 0.6, ease: ease.move });
   tl.tween(marks, 1, { at: V.on(2, 'dial') + 0.4, dur: 0.5, ease: ease.enter });
   tl.tween(gateL, 1, { at: V.on(2, 'gate'), dur: 0.5, ease: ease.enter });
+  const mixL = ch('mixL');
+  tl.tween(mixL, 1, { at: V.on(2, 'gate') + 0.15, dur: 0.6, ease: ease.enter });
   tl.tween(tiny, 1, { at: V.on(2, 'one number'), dur: 0.9, ease: ease.linear });
   tl.tween(tinyL, 1, { at: V.on(2, 'one number') + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(mpath, 1, { at: V.on(2, 'set from'), dur: 0.8, ease: ease.draw });
@@ -289,6 +302,7 @@ function buildScene() {
   tl.tween(zeroL, 0, { at: V.at(3), dur: 0.5, ease: ease.enter });
   tl.tween(mpath, 0, { at: V.at(3), dur: 0.5, ease: ease.enter });
   tl.tween(layers, 0, { at: V.at(3), dur: 0.5, ease: ease.enter });
+  tl.tween(mixL, 0, { at: V.at(3), dur: 0.5, ease: ease.enter });
   tl.tween(junk, 1, { at: V.on(3, 'junk') - 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(axes, 1, { at: V.on(3, "you'd"), dur: 0.8, ease: ease.draw });
   tl.tween(gate, fWant(0), { at: V.on(3, 'nearly'), dur: 0.6, ease: ease.move });
@@ -326,9 +340,16 @@ function buildScene() {
   tl.tween(gateL, 0, { at: V.at(6), dur: 0.4, ease: ease.enter });
   tl.tween(neck, 1, { at: V.on(6, 'narrow'), dur: 1.0, ease: ease.move });
   tl.tween(flood, 0, { at: V.on(6, 'narrow'), dur: 1.0, ease: ease.move });
+  tl.tween(drown, 0, { at: V.on(6, 'narrow'), dur: 1.0, ease: ease.move });
   tl.tween(neckL, 1, { at: V.on(6, 'bottleneck'), dur: 0.5, ease: ease.enter });
-  tl.tween(n1024, 1, { at: V.on(6, '1,024'), dur: 0.4, ease: ease.enter });
-  tl.tween(n64, 1, { at: V.on(6, '64'), dur: 0.4, ease: ease.enter });
+  const strip = ch('strip');
+  const squeeze = ch('squeeze');
+  tl.tween(strip, 1, { at: V.on(6, "each patch's"), dur: 0.6, ease: ease.enter });
+  tl.tween(squeeze, 1, { at: V.on(6, 'squeezed'), dur: 0.8, ease: ease.move });
+  tl.tween(squeeze, 0, { at: V.on(6, 'expanded'), dur: 0.8, ease: ease.move });
+  // each number on its own word
+  tl.tween(n1024, 1, { at: V.on(6, '1,024') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(n64, 1, { at: V.on(6, '64') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(n1024b, 1, { at: V.on(6, 'expanded'), dur: 0.4, ease: ease.enter });
 
   // 7 — less sway: the share starts low and rises (the dashed line stays to be measured against)
@@ -337,15 +358,18 @@ function buildScene() {
   tl.tween(reStatic, 1, { at: V.on(7, 'less#2'), dur: 1.0, ease: ease.move });
   const oldDim = ch('oldDim');
   const withBL = ch('withBL');
-  tl.tween(drown, 0, { at: V.on(7, 'less#2'), dur: 1.0, ease: ease.move });
   tl.tween(junk, 0, { at: V.on(7, 'less#2'), dur: 1.0, ease: ease.move });
   tl.tween(oldDim, 1, { at: V.on(7, 'now'), dur: 0.6, ease: ease.enter });
   tl.tween(n1024, 0, { at: V.on(7, 'now'), dur: 0.4, ease: ease.enter });
   tl.tween(n64, 0, { at: V.on(7, 'now'), dur: 0.4, ease: ease.enter });
   tl.tween(n1024b, 0, { at: V.on(7, 'now'), dur: 0.4, ease: ease.enter });
+  tl.tween(strip, 0, { at: V.on(7, 'now'), dur: 0.4, ease: ease.enter });
   tl.set(clearOut, 0, V.on(7, 'now'));
-  tl.tween(runB, 1, { at: V.on(7, 'its'), dur: V.end(7) + 0.2 - V.on(7, 'its'), ease: ease.linear });
-  tl.tween(withBL, 1, { at: V.on(7, 'rises'), dur: 0.5, ease: ease.enter });
+  // the chart grows for the new curve; the curve starts on [starts low] and is labelled as it begins
+  const chartBig = ch('chartBig');
+  tl.tween(chartBig, 1, { at: V.on(7, 'less#2'), dur: 1.2, ease: ease.move });
+  tl.tween(runB, 1, { at: V.on(7, 'starts low') - 0.05, dur: V.end(7) + 0.2 - V.on(7, 'starts low'), ease: ease.linear });
+  tl.tween(withBL, 1, { at: V.on(7, 'starts low'), dur: 0.5, ease: ease.enter });
 
   // 8 — seams: a plain gradient written tile by tile; a lens on one tile edge; three layers smooth it
   const away = ch('away');
@@ -356,12 +380,19 @@ function buildScene() {
   const sweep = ch('sweep');
   const threeL = ch('threeL');
   const lens2 = ch('lens2');
-  tl.tween(away, 1, { at: V.at(8) - 0.5, dur: 0.6, ease: ease.move });
+  tl.tween(away, 1, { at: V.at(8) - 0.35, dur: 0.3, ease: ease.enter });
   const trim = ch('trim');
   tl.set(trim, 1, V.at(8) + 0.5);
-  tl.tween(big, 1, { at: V.on(8, 'a second problem') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(big, 1, { at: V.at(8) - 0.05, dur: 0.35, ease: ease.enter });
+  tl.set(chartBig, 0, V.at(8) + 0.5);
   const w0 = V.on(8, 'a second problem') + 0.1;
   tl.tween(write, 1, { at: w0, dur: V.on(8, 'separately') + 0.5 - w0, ease: ease.linear });
+  const drops = ch('drops');
+  const lastL = ch('lastL');
+  const headOut = ch('headOut');
+  tl.tween(drops, 1, { at: V.on(8, 'last layer'), dur: 0.3, ease: ease.enter });
+  tl.tween(lastL, 1, { at: V.on(8, 'last layer'), dur: 0.5, ease: ease.enter });
+  tl.tween(headOut, 1, { at: V.on(8, 'three') - 0.5, dur: 0.4, ease: ease.enter });
   const slide = ch('slide');
   tl.tween(slide, 1, { at: V.on(8, 'edges'), dur: 0.7, ease: ease.move });
   tl.tween(lens1, 1, { at: V.on(8, 'edges') + 0.25, dur: 0.7, ease: ease.move });
@@ -370,15 +401,16 @@ function buildScene() {
   tl.tween(seams, 0, { at: V.on(8, 'smooth'), dur: 0.9, ease: ease.move });
   tl.tween(lens2, 1, { at: V.on(8, 'smooth'), dur: 0.7, ease: ease.move });
 
-  // 9 — the text-rendering score: 0.095 without, 0.275 with (a short run; the right sign is still wrong)
+  // 9 — the text-rendering score: 0.095 without, 0.275 with (a drawing-only test; the right sign is still wrong)
   const posters = ch('posters');
   const left = ch('left');
   const right = ch('right');
   const textL = ch('textL');
-  tl.tween(big, 0, { at: V.on(9, 'english') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(threeL, 0, { at: V.on(9, 'english') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(textL, 1, { at: V.on(9, 'english'), dur: 0.5, ease: ease.enter });
-  tl.tween(posters, 1, { at: V.on(9, 'english'), dur: 0.5, ease: ease.enter });
+  tl.tween(big, 0, { at: V.at(9) - 0.4, dur: 0.3, ease: ease.enter });
+  tl.tween(threeL, 0, { at: V.at(9) - 0.4, dur: 0.3, ease: ease.enter });
+  // what kind of test, up from the first word, before the scores
+  tl.tween(textL, 1, { at: V.at(9) - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(posters, 1, { at: V.at(9) + 0.15, dur: 0.5, ease: ease.enter });
   tl.tween(left, 1, { at: V.on(9, '0.095'), dur: 0.6, ease: ease.enter });
   tl.tween(right, 1, { at: V.on(9, '0.275'), dur: 0.6, ease: ease.enter });
 
@@ -398,21 +430,27 @@ function buildScene() {
   tl.tween(fixesL, 1, { at: V.on(10, 'fixes'), dur: 0.5, ease: ease.enter });
   tl.tween(ring1, 1, { at: V.on(10, 'fixes'), dur: 0.6, ease: ease.draw });
   tl.tween(ring2, 1, { at: V.on(10, 'fixes') + 0.3, dur: 0.6, ease: ease.draw });
-  tl.tween(slip, 1, { at: V.on(10, 'reading'), dur: 0.8, ease: ease.move });
+  tl.tween(slip, 1, { at: V.on(10, 'loss in reading'), dur: 0.8, ease: ease.move });
+  // the captions make room once the heading is up; the next trick is promised beside the reader
+  const capsOut = ch('capsOut');
+  const nextL = ch('nextL');
+  tl.tween(capsOut, 1, { at: V.on(10, 'fixes') + 0.5, dur: 0.5, ease: ease.enter });
+  tl.tween(nextL, 1, { at: V.on(10, 'another trick') - 0.05, dur: 0.5, ease: ease.enter });
 
   return {
     tl, life, base, tube, meanL, pipe, rawL, crop, dial, gate, gateL, marks, tiny, tinyL, mpath, layers, zero, zeroL, junk,
     axes, want, wantL, clearOut, runA, noBL, flood, drown, shortL, neck, neckL, n1024, n64, n1024b, runB, oldDim, withBL,
     away, big, write, reStatic, lens1, seams, sweep, threeL, lens2, posters, left, right, textL, back, slip, fixesL, ring1, ring2,
-    trim, slide,
+    trim, slide, mixL, strip, squeeze, drops, lastL, headOut, chartBig, capsOut, nextL,
   };
 }
 const scene = buildScene();
 
-function Poster({ x, y, cells, cell, tint, ink }: { x: number; y: number; cells: number[]; cell: number; tint: boolean; ink: number }) {
+function Poster({ s, x, y, cells, cell, tint, ink, shimmer }: { s: SceneState; x: number; y: number; cells: number[]; cell: number; tint: boolean; ink: number; shimmer: number }) {
   const els: ReactNode[] = [];
   const w = PC * cell;
   const h = PR * cell;
+  const f = Math.floor(Math.abs(shimmer)) % 3;
   if (ink > 0.001)
     for (let j = 0; j < PR; j++)
       for (let i = 0; i < PC; i++) {
@@ -425,6 +463,26 @@ function Poster({ x, y, cells, cell, tint, ink }: { x: number; y: number; cells:
   return (
     <g>
       <rect x={x - 8} y={y - 8} width={w + 15} height={h + 15} rx={6} fill="#1d2440" stroke="#e9edf5" strokeWidth={4} />
+      {/* static, until the letters are drawn on */}
+      {ink < 0.999 && (
+        <g opacity={1 - ink}>
+          <CanvasLayer
+            state={s}
+            x={x}
+            y={y}
+            width={w}
+            height={h}
+            draw={(ctx) => {
+              for (let j = 0; j < PR; j++)
+                for (let i = 0; i < PC; i++) {
+                  const v = Math.round(STATIC[f][j * 64 + i] * 200);
+                  ctx.fillStyle = `rgb(${v},${v},${Math.min(255, v + 14)})`;
+                  ctx.fillRect(i * cell, j * cell, cell - 1, cell - 1);
+                }
+            }}
+          />
+        </g>
+      )}
       {els}
     </g>
   );
@@ -515,9 +573,16 @@ export function Render({ s }: { s: SceneState }) {
   };
   const flowW = lerp(3, 12, gate) * (1 - 0.5 * neck) + flood * 30;
 
-  const teal = mix(READER, '#1e4a47', drown * 0.85);
-  const tealH = TUBE.h * (1 - 0.82 * drown);
-  const oranH = Math.min(TUBE.h, flowW * 0.8 + flood * 20);
+  // the lane after the gate is always full and lit: what changes is how much of its width is orange (detail) and how
+  // much teal (meaning). A thin thread before the shortcut; four fifths on [leaned]; the meaning a thin bright strip on
+  // [drowned out]; back to about a tenth with the bottleneck.
+  const threadBase = clamp((lerp(3, 12, gate) * 0.8) / TUBE.h, 0.04, 0.2);
+  const thread = lerp(threadBase, 0.08 + 0.04 * gate, neck);
+  const oranF = lerp(lerp(thread, 0.8, flood), 0.86, drown) * dial;
+  const tealH = TUBE.h * (1 - oranF);
+  const oranH = TUBE.h * oranF;
+  const tealF = 1 - oranF;
+  const teal = mix(READER, '#c9fff7', clamp(oranF - 0.5) * 1.2);
 
   // grains in the pipe
   const grains: ReactNode[] = [];
@@ -544,9 +609,19 @@ export function Render({ s }: { s: SceneState }) {
       const x = lerp(TUBE.x0, TUBE.x1, u);
       if (x > lerp(TUBE.x0, TUBE.x1, tube)) continue;
       const down = x > DIAL.x;
-      const r = (6 + 5 * Math.sin(k * 2.7) ** 2) * (down ? 1 - 0.75 * drown : 1);
-      const yy = TUBE.y + 8 * Math.sin(k * 1.9) * (down ? 1 - 0.7 * drown : 1) + (down ? (TUBE.h - tealH) / 2 : 0);
-      blobs.push(<circle key={k} cx={x} cy={yy} r={r} fill="#e6fffb" opacity={0.55} />);
+      const r = (6 + 5 * Math.sin(k * 2.7) ** 2) * (down ? Math.max(0.22, tealF) : 1);
+      const yy = down ? TUBE.y + TUBE.h / 2 - tealH / 2 + 8 * Math.sin(k * 1.9) * tealF : TUBE.y + 8 * Math.sin(k * 1.9);
+      blobs.push(<circle key={k} cx={x} cy={yy} r={r} fill="#e6fffb" opacity={down ? 0.55 + 0.35 * (1 - tealF) : 0.55} />);
+    }
+  }
+  // grain carried in the orange part of the lane once it swells
+  const laneGrain: ReactNode[] = [];
+  if (oranF > 0.25 && tube > 0.99) {
+    for (let k = 0; k < 14; k++) {
+      const u = frac(k / 14 + life * 0.11);
+      const x = lerp(DIAL.x + 8, TUBE.x1 - 8, u);
+      const yy = TUBE.y - TUBE.h / 2 + oranH * (0.2 + 0.6 * frac(k * 0.618));
+      laneGrain.push(<rect key={k} x={x - 3} y={yy - 3} width={6} height={6} fill={k % 3 === 0 ? '#ffe2d4' : '#d8dce4'} opacity={0.85 * clamp((oranF - 0.25) * 3)} />);
     }
   }
 
@@ -568,7 +643,12 @@ export function Render({ s }: { s: SceneState }) {
 
   const junctionO = (1 - away) * baseIn;
   const keep = 1 - g(scene.trim);
-  const ty = 30 - 50 * away;
+  const ty = 30;
+  // line 7: the view closes in on the chart so the new curve is read large (the reader slides off to the left)
+  const zu = smooth(g(scene.chartBig));
+  const zk = lerp(1, ZOOM.k, zu);
+  const zx = lerp(ZOOM.cx, ZOOM.tx, zu) - zk * ZOOM.cx;
+  const zy = lerp(ZOOM.cy, ZOOM.ty, zu) - zk * ZOOM.cy;
   const tubeEnd = lerp(TUBE.x0, TUBE.x1, smooth(tube));
   const tinyP = g(scene.tiny);
   const mp = g(scene.mpath);
@@ -576,6 +656,16 @@ export function Render({ s }: { s: SceneState }) {
   const ring1 = g(scene.ring1);
   const ring2 = g(scene.ring2);
   const FIX_LENS = { x: 900, y: 226, r: 56 };
+  const stripO = g(scene.strip);
+  const stripCols = lerp(128, 8, smooth(g(scene.squeeze)));
+  // the head's last layer, above the grid, dropping each tile into it
+  const headO = big * (1 - g(scene.headOut));
+  const HS = 0.7;
+  const hcx = gx + GBIG.size / 2 - 16;
+  const HB = 100;
+  const tileS = GBIG.size / NT;
+  const dropsO = g(scene.drops);
+  const DROP_F = 6;
 
   return (
     <g>
@@ -593,9 +683,9 @@ export function Render({ s }: { s: SceneState }) {
       </defs>
 
       {junctionO > 0.001 && (
-        <g opacity={junctionO} transform={`translate(0,${ty})`}>
+        <g opacity={junctionO} transform={`translate(${zx},${zy}) scale(${zk}) translate(0,${ty})`}>
           {/* the reader, small, at the far left */}
-          <Reader id={`${ID}-r`} x={SX} base={SB} scale={RS} glow={1 - 0.65 * slip} flow={life * 0.35} />
+          <Reader id={`${ID}-r`} x={SX} base={SB} scale={RS} glow={1 - 0.25 * slip} flow={life * 0.35} />
 
           {/* the meaning tube */}
           {tube > 0.001 && (
@@ -604,15 +694,26 @@ export function Render({ s }: { s: SceneState }) {
               <rect x={TUBE.x0} y={TUBE.y - TUBE.h / 2} width={Math.min(tubeEnd, DIAL.x) - TUBE.x0} height={TUBE.h} fill={READER} />
               {tubeEnd > DIAL.x && (
                 <g>
-                  <rect x={DIAL.x} y={TUBE.y - TUBE.h / 2} width={tubeEnd - DIAL.x} height={TUBE.h} fill="#0d1a1f" />
                   <rect x={DIAL.x} y={TUBE.y + TUBE.h / 2 - tealH} width={tubeEnd - DIAL.x} height={tealH} fill={teal} />
-                  {dial > 0 && <rect x={DIAL.x} y={TUBE.y - TUBE.h / 2} width={tubeEnd - DIAL.x} height={oranH * dial} fill={DETAIL} opacity={0.9} />}
+                  {oranH > 0.3 && <rect x={DIAL.x} y={TUBE.y - TUBE.h / 2} width={tubeEnd - DIAL.x} height={oranH} fill={DETAIL} />}
                 </g>
               )}
               <rect x={TUBE.x0} y={TUBE.y - TUBE.h / 2} width={tubeEnd - TUBE.x0} height={TUBE.h} fill={`url(#${ID}-tube)`} />
+              {/* the meaning's strip stays bright on top of the shading, however thin it gets */}
+              {oranF > 0.4 && tubeEnd > DIAL.x && (
+                <g opacity={clamp((oranF - 0.4) * 4)}>
+                  <rect x={DIAL.x} y={TUBE.y + TUBE.h / 2 - tealH - 4} width={tubeEnd - DIAL.x} height={tealH + 8} rx={4} fill={READER} opacity={0.3} />
+                  <rect x={DIAL.x} y={TUBE.y + TUBE.h / 2 - tealH} width={tubeEnd - DIAL.x} height={tealH} fill={teal} />
+                </g>
+              )}
               {blobs}
+              {laneGrain}
             </g>
           )}
+          {/* the meaning, still named at the picture end while it is a thin strip */}
+          <Label x={TUBE.x1 - 10} y={TUBE.y + TUBE.h / 2 + 30} size={24} anchor="end" weight={600} color={READER} opacity={clamp(flood * 1.5) * keep}>
+            Meaning
+          </Label>
           <Label x={340} y={TUBE.y + 72} size={32} color={READER} opacity={g(scene.meanL) * keep}>
             Meaning
           </Label>
@@ -638,6 +739,29 @@ export function Render({ s }: { s: SceneState }) {
               ))}
               <Label x={(LAYER_X[0] + LAYER_X[1]) / 2} y={MPATH.y - 32} size={22} weight={600} color={READER} opacity={layers}>
                 2 layers
+              </Label>
+            </g>
+          )}
+
+          {/* the gate in plain words: mix = meaning + gate × detail, the × drawn as the dial */}
+          {g(scene.mixL) > 0.001 && (
+            <g opacity={g(scene.mixL)}>
+              <Label x={MIX.x - 24} y={MIX.y} size={28} anchor="end" weight={700} color={INK}>
+                {'mix = '}
+                <tspan fill={READER}>meaning</tspan>
+                {' + '}
+                <tspan fill="#ffffff">gate</tspan>
+              </Label>
+              <circle cx={MIX.x} cy={MIX.y - 9} r={16} fill="#111b25" stroke="#c9d3e0" strokeWidth={2} />
+              {[0, 0.25, 0.5, 0.75, 1].map((v) => {
+                const a = (dialAngle(v) * Math.PI) / 180;
+                return <line key={v} x1={MIX.x + Math.sin(a) * 12} y1={MIX.y - 9 - Math.cos(a) * 12} x2={MIX.x + Math.sin(a) * 15} y2={MIX.y - 9 - Math.cos(a) * 15} stroke="#c9d3e0" strokeWidth={1.5} />;
+              })}
+              <Label x={MIX.x} y={MIX.y - 1} size={22} weight={800} color="#ffffff">
+                ×
+              </Label>
+              <Label x={MIX.x + 24} y={MIX.y} size={28} anchor="start" weight={700} color={DETAIL}>
+                detail
               </Label>
             </g>
           )}
@@ -673,6 +797,31 @@ export function Render({ s }: { s: SceneState }) {
               {pipe > 0.95 && <rect x={DIAL.x - flowW / 2} y={DIAL.y + (dial > 0 ? DIAL.r : -DIAL.r)} width={flowW} height={TUBE.y - TUBE.h / 2 - DIAL.y - (dial > 0 ? DIAL.r : -DIAL.r)} fill={DETAIL} />}
             </g>
           )}
+          {/* one patch at the pipe's mouth, and its detail numbers as ticks: 1,024, squeezed to 64, back to 1,024 */}
+          {stripO > 0.001 && (
+            <g opacity={stripO}>
+              <rect x={TILE.x} y={TILE.y} width={TILE.size} height={TILE.size} rx={2} fill="#3a404c" />
+              {[0, 1, 2, 3].map((k) => (
+                <rect key={k} x={TILE.x + 2 + (k % 2) * 9.5} y={TILE.y + 2 + Math.floor(k / 2) * 9.5} width={8.5} height={8.5} fill={['#9aa1ad', '#6b7280', '#c4c9d2', '#7f8794'][k]} />
+              ))}
+              <rect x={TILE.x} y={TILE.y} width={TILE.size} height={TILE.size} rx={2} fill="none" stroke="#ffffff" strokeWidth={2} />
+              <CanvasLayer
+                state={s}
+                x={STRIP.x}
+                y={STRIP.y}
+                width={Math.ceil(128 * STRIP.pitch) + 2}
+                height={Math.ceil(STRIP.rows * STRIP.rowP) + 2}
+                draw={(ctx) => {
+                  ctx.fillStyle = '#ffe6d9';
+                  const cols = Math.round(stripCols);
+                  for (let r = 0; r < STRIP.rows; r++) for (let c = 0; c < cols; c++) ctx.fillRect(c * STRIP.pitch, r * STRIP.rowP, 0.9, 1.7);
+                }}
+              />
+              <Label x={CROP.x} y={STRIP.y + 46} size={20} anchor="start" weight={600} color={INK} opacity={1 - g(scene.n64)}>
+                1,024 numbers for this one patch
+              </Label>
+            </g>
+          )}
           <Label x={NECK_X} y={PIPE_Y - 26} size={30} color={DETAIL} opacity={g(scene.rawL)}>
             Raw detail
           </Label>
@@ -685,7 +834,7 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={NECK_X + 82} y={PIPE_Y - 24} size={30} weight={700} color={INK} opacity={g(scene.n1024b) * keep}>
             1,024
           </Label>
-          <Label x={NECK_X} y={PIPE_Y + 50} size={30} color={INK} opacity={g(scene.neckL)}>
+          <Label x={NECK_X} y={PIPE_Y + 96} size={30} color={INK} opacity={g(scene.neckL) * (1 - g(scene.capsOut))}>
             bottleneck
           </Label>
 
@@ -726,7 +875,7 @@ export function Render({ s }: { s: SceneState }) {
                   detail's share
                 </Label>
               </g>
-              <Label x={CH.x0 + 4} y={CH.base + 28} size={22} anchor="start" weight={500} color={DIM} opacity={span(axes, 0.5, 1)}>
+              <Label x={CH.x0 + 4} y={CH.base + 28} size={lerp(22, 18, zu)} anchor="start" weight={500} color={DIM} opacity={span(axes, 0.5, 1)}>
                 noise → image
               </Label>
               {want > 0 && <path d={curve(fWant, Math.min(1, want))} fill="none" stroke={INK} strokeWidth={3} strokeDasharray="8 7" opacity={0.8} />}
@@ -743,18 +892,23 @@ export function Render({ s }: { s: SceneState }) {
               <Label x={CH.x0 + 62} y={CH.top - 16} size={22} anchor="start" weight={600} color={DETAIL} opacity={g(scene.noBL) * lerp(1, 0.6, oldDim)}>
                 without the bottleneck
               </Label>
-              {runB > 0 && <path d={curve(fB, Math.min(1, runB))} fill="none" stroke={READER} strokeWidth={5} strokeLinejoin="round" />}
-              {/* under the axis, between its label and the output picture: the curve's lower right is the old curve's tail */}
-              <Label x={OUT.x - 12} y={CH.base + 26} size={18} anchor="end" weight={600} color={READER} opacity={g(scene.withBL)}>
+              {runB > 0 && (
+                <g>
+                  <path d={curve(fB, Math.min(1, runB))} fill="none" stroke={READER} strokeWidth={12} strokeLinejoin="round" strokeLinecap="round" opacity={0.18} />
+                  <path d={curve(fB, Math.min(1, runB))} fill="none" stroke={READER} strokeWidth={5.5} strokeLinejoin="round" strokeLinecap="round" />
+                </g>
+              )}
+              {/* under the axis, between its label and the output picture (read at the close-in's scale: about 24px) */}
+              <Label x={OUT.x - 14} y={CH.base + 26} size={19} anchor="end" weight={600} color={READER} opacity={g(scene.withBL)}>
                 with the bottleneck:
               </Label>
-              <Label x={OUT.x - 12} y={CH.base + 45} size={18} anchor="end" weight={600} color={READER} opacity={g(scene.withBL)}>
+              <Label x={OUT.x - 14} y={CH.base + 48} size={19} anchor="end" weight={600} color={READER} opacity={g(scene.withBL)}>
                 low, then rising
               </Label>
               {pen >= 0 && pen < 1 && <circle cx={chartXY(pen, penF)[0]} cy={chartXY(pen, penF)[1]} r={7} fill={penC} />}
             </g>
           )}
-          <Label x={785} y={TUBE.y + 76} size={34} weight={700} color={BAD} opacity={g(scene.shortL)}>
+          <Label x={720} y={TUBE.y + 76} size={34} weight={700} color={BAD} opacity={g(scene.shortL)}>
             “generation shortcut”
           </Label>
 
@@ -768,15 +922,24 @@ export function Render({ s }: { s: SceneState }) {
               <g opacity={ring2}>
                 <Lens s={s} x={FIX_LENS.x} y={FIX_LENS.y} r={FIX_LENS.r} seams={0} o={ring2} />
                 <path d={`M${FIX_LENS.x + FIX_LENS.r * 0.7},${FIX_LENS.y + FIX_LENS.r * 0.7} L${OUT.x + 10},${OUT.y + 14}`} stroke="#dfe7f2" strokeWidth={1.5} opacity={0.5} />
-                <Label x={FIX_LENS.x} y={FIX_LENS.y + FIX_LENS.r + 30} size={22} weight={600} color={INK}>
-                  smooth tile edges
-                </Label>
               </g>
             </g>
           )}
-          <Label x={48} y={SB - 186} size={28} anchor="start" weight={600} color={BAD} opacity={span(slip, 0, 0.5)}>
-            Reading: still slipping?
+          <Label x={48} y={SB - 214} size={28} anchor="start" weight={600} color={BAD} opacity={span(slip, 0, 0.5)}>
+            Reading:
           </Label>
+          <Label x={48} y={SB - 182} size={28} anchor="start" weight={600} color={BAD} opacity={span(slip, 0, 0.5)}>
+            still slipping?
+          </Label>
+          {/* the trick chapter 4 opens on, promised beside the dimmed reader */}
+          {g(scene.nextL) > 0.001 && (
+            <g opacity={g(scene.nextL)}>
+              <rect x={40} y={SB + 12} width={424} height={48} rx={24} fill="#16202c" stroke={READER} strokeOpacity={0.6} strokeWidth={2} />
+              <Label x={252} y={SB + 45} size={26} weight={600} color={INK}>
+                next trick: the masking game
+              </Label>
+            </g>
+          )}
         </g>
       )}
 
@@ -792,7 +955,7 @@ export function Render({ s }: { s: SceneState }) {
             draw={(ctx) =>
               paintField(ctx, GBIG.size, 120, (u, v) => {
                 const p = Math.min(NT - 1, Math.floor(v * NT)) * NT + Math.min(NT - 1, Math.floor(u * NT));
-                const w = smooth(stag(write, p, NT * NT, 1));
+                const w = smooth(span(clamp((write * (NT * NT + DROP_F) - p) / DROP_F), 0.65, 1));
                 const c = gradAt(u, v, seams);
                 return [lerp(0.04, c[0], w), lerp(0.06, c[1], w), lerp(0.09, c[2], w)];
               })
@@ -826,9 +989,36 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={gx + GBIG.size / 2} y={GBIG.y - 26} size={32} color={INK} opacity={g(scene.threeL)}>
             3 smoothing layers
           </Label>
-          <Label x={gx + GBIG.size / 2} y={GBIG.y + GBIG.size + 36} size={22} weight={500} color={DIM}>
+          <Label x={gx + GBIG.size / 2} y={GBIG.y + GBIG.size + 34} size={24} weight={600} color={INK}>
+            each tile is a patch
+          </Label>
+          <Label x={gx + GBIG.size / 2} y={GBIG.y + GBIG.size + 62} size={20} weight={500} color={DIM}>
             a sketch, not model output
           </Label>
+
+          {/* the head's last layer: tile-sized squares drop from it into the grid */}
+          {headO > 0.001 && (
+            <g opacity={headO}>
+              <Head id={`${ID}-h`} x={hcx} base={HB} scale={HS} glow={1} flow={life * 0.5} />
+              <rect x={hcx - 70} y={HB - 7} width={140} height={7} fill="#fffaf0" />
+              <rect x={hcx - 76} y={HB - 12} width={152} height={16} rx={6} fill={HEAD} opacity={0.25 + 0.1 * Math.sin(life * 6)} />
+              <Label x={hcx + 112} y={HB - 6} size={24} anchor="start" weight={600} color={HEAD} opacity={g(scene.lastL)}>
+                the head's last layer
+              </Label>
+              {dropsO > 0.001 &&
+                Array.from({ length: NT * NT }, (_, p) => {
+                  const w = clamp((write * (NT * NT + DROP_F) - p) / DROP_F);
+                  if (w <= 0 || w >= 0.65) return null;
+                  const f = smooth(w / 0.65);
+                  const tx = gx + (p % NT) * tileS;
+                  const tyy = GBIG.y + Math.floor(p / NT) * tileS;
+                  const sx = hcx - tileS / 2 + (tx + tileS / 2 - hcx) * 0.3;
+                  const c = skyAt(((p % NT) + 0.5) / NT, (Math.floor(p / NT) + 0.5) / NT);
+                  const fill = `rgb(${Math.round(clamp(c[0]) * 255)},${Math.round(clamp(c[1]) * 255)},${Math.round(clamp(c[2]) * 255)})`;
+                  return <rect key={p} x={lerp(sx, tx, f)} y={lerp(HB, tyy, f)} width={tileS - 2} height={tileS - 2} fill={fill} stroke="#fffaf0" strokeWidth={1.5} opacity={dropsO * Math.min(1, w * 8)} />;
+                })}
+            </g>
+          )}
 
           {/* the lens: where it looks, and what it sees */}
           {lens1 > 0.001 && (
@@ -862,19 +1052,19 @@ export function Render({ s }: { s: SceneState }) {
       {/* text rendering after a short run (an example): garbled, then closer but still wrong */}
       {g(scene.posters) > 0.001 && (
         <g opacity={g(scene.posters)}>
-          <Label x={PR_X + PC * PCELL} y={PY - 22} size={22} anchor="end" weight={500} color={DIM}>
-            an example
+          <Label x={640} y={PY - 30} size={24} weight={600} color={INK}>
+            asked for: OPEN · not model output
           </Label>
-          <Poster x={PL_X} y={PY} cells={garbled} cell={PCELL} tint ink={g(scene.left)} />
-          <Poster x={PR_X} y={PY} cells={closer} cell={PCELL} tint={false} ink={g(scene.right)} />
+          <Poster s={s} x={PL_X} y={PY} cells={garbled} cell={PCELL} tint ink={g(scene.left)} shimmer={shimmer} />
+          <Poster s={s} x={PR_X} y={PY} cells={closer} cell={PCELL} tint={false} ink={g(scene.right)} shimmer={shimmer} />
           <Label x={PL_X + (PC * PCELL) / 2} y={370} size={88} weight={800} color={BAD} opacity={g(scene.left)}>
             0.095
           </Label>
           <Label x={PR_X + (PC * PCELL) / 2} y={370} size={88} weight={800} color={AMBER} opacity={g(scene.right)}>
             0.275
           </Label>
-          <Label x={640} y={444} size={30} weight={600} color={INK} opacity={g(scene.textL)}>
-            text rendering, 30,000 steps
+          <Label x={640} y={444} size={28} weight={600} color={INK} opacity={g(scene.textL)}>
+            drawing only · 30,000 steps (full: 310,000)
           </Label>
         </g>
       )}

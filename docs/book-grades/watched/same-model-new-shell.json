@@ -2,1761 +2,275 @@
  "slug": "same-model-new-shell",
  "title": "Same Model, New Shell",
  "gradedAt": "2026-12-25",
- "fingerprint": "fc4e027588b6d0a3",
- "watchedAt": "2026-12-25T06:21:32.772Z",
+ "fingerprint": "1012a501a2034222",
+ "watchedAt": "2026-12-25T10:25:24.992Z",
  "model": "claude-haiku-5-5",
- "round": 2,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 7,
  "scores": {
   "accuracy": 7.5,
-  "depth": 7.92,
-  "clarity": 8.17,
-  "story": 8.67,
-  "visual": 7.58,
-  "sync": 8.33,
+  "depth": 7.5,
+  "clarity": 8.5,
+  "story": 8.5,
+  "visual": 8,
+  "sync": 8.5,
   "sound": 8,
-  "curiosity": 8.17
+  "curiosity": 8
  },
- "mean": 8.04,
+ "mean": 8.06,
  "pass": false,
  "notes": {
-  "accuracy": "Most round-one faults are fixed. The Terminal-Bench skill count is seven and tied to the TB2.1 quote (ch3 0:23), 'six tasks' replaces 22 vs 11 (ch3 0:49), the bars carry their effort settings (ch4 0:00 to 0:08), and the named domains now carry the paper's numbers (ch3 1:18). Three faults hold it back: ch3 1:18 says the trouble is 'installs and checking output', which no quoted line says; ch2 1:20 says a merged child must solve everything both parents solved, stricter than the quoted 'inherits the wins' and than the small tolerance shown at ch2 0:19; and ch4 0:00 gives 75.5 and 83.2 without the plus-or-minus 3.5 that the table gives for the base.",
-  "depth": "The stricter re-test is now explained (ch2 0:38-0:52: five runs of the full suite), and the effort-matched 78.0% against 83.2% gap is drawn (ch3 0:42-0:49). Still thin: ch4 1:26 says every merge was reverted but not what that means for the archive, and the drop from 293 to 17 invalid runs is never said or shown (ch4 0:48-0:58 shows only a 'raw edits' sliver). The 9 regressions in 88 tasks (ch4 1:30) get no mechanism.",
-  "clarity": "Terms come before use: harness (ch1 0:35, labelled prompts, tools, notes), verifier (ch1 0:50-1:17), archive and specialist (ch2 0:52, 1:10), acceptance contract (ch3 0:13), and effort as 'how long it thinks' on the dial (ch3 0:42). The 'an example' captions are now honest labels: 'a made-up record' (ch1 0:06) and 'a sketch, not a run' (ch3 0:23). Remaining gaps: 'fix-focused reference' and 'SWE-bench Verified' (ch4 1:04-1:15) are never explained, 'turns' (ch3 0:57) is shown by an unnamed clock glyph, and 'kept, not promoted' (ch2 0:53) is undefined.",
-  "story": "The arc now closes. Chapter 1 asks whether an agent can keep improving 'without any edit costing it something' (ch1 1:30). Chapter 3 gives the count, 9 of 88 got worse (ch3 1:08), and chapter 4 answers 'mostly yes' with the same 9 of 88 (ch4 1:28). The closing (ch4 1:40-1:50) returns to the tag the agent once called done on a screenshot (ch1 0:10), and the reload is now drawn. The one lapse is the lit 'checking habit' at ch4 1:24, which points at the part the book says cannot be singled out.",
-  "visual": "Much improved. The tree no longer clips: it stays inside the frame from ch2 0:54 to 1:09, and the 1:04 zoom is a magnifier. The verifier flip (ch1 0:50-1:30), the merge (ch2 1:21-1:30) and the held-back frosted group (ch3 1:34-1:41) carry their ideas without captions. The weakest frames are the ch4 recap at 1:33-1:36, a crowded set of unlabelled bar groups, and the 88-tile grid at 1:36, where bars cover the grid and the nine red tiles read as a pink column. The effort gauges at ch3 0:42-0:49 are hard to read as higher or lower.",
-  "sync": "Labels now land on their words. 'merged' arrives on 'merges' (ch2 1:24). The reload arrow is drawn (ch4 1:44.7). 'Six newly solved tasks' and the three domain bars arrive with their narration. Two things remain. The effort comparison at ch3 0:43-0:49 seems to contradict the caption's 'higher effort' (I could not confirm this at full size). The '9 of 88' label appears at 1:37, but no sampled frame shows it legibly.",
-  "sound": "Measured recording: 169, 157, 152 and 138 words a minute, and -17.3 to -17.5 LUFS in every chapter, so the level is even. Pace is inside 110 to 170 everywhere, but chapter 1 sits at 169, at the top edge. Chapter 4 has two new slips: the voice adds 'percent' after 83.2 (line 0) and after 93 (line 4), while 83.2 and 93 are otherwise bare in the script. The earlier round had no slips, so this is a small step back. Numbers are otherwise spoken for the ear.",
-  "curiosity": "The mental models are sharp and carry over: a screenshot shows what was drawn, not what was saved (ch1 0:22); a worse harness can be the only one that solves a task (ch2 1:04); an edit has to earn its place (ch2 0:19). The chapter 1 question is answered rather than left open. The closing line sends you to the harness, but nothing shows where in the code or the archive to look, so the last beat is not a pull."
+  "accuracy": "Nearly every figure matches its quoted source, and the bars are drawn to scale (75.5 vs 83.2 vs 78.0 at ch4 0:10-0:16; 25 to 28 of 41 at ch4 1:31; 43.5 to 93.0 at ch4 0:58-1:02; 36/43/9 at ch3 1:18-1:23). Two overclaims hold it below 8: ch4 at 1:03 says the harness 'beat' the bug-fix harness by 3.4 points from one run, without the paper's own note that all compared harnesses span only 80.8-84.2; and ch3 at 0:23-1:23 presents the verify-before-done habit as the source of the gains, which the paper calls plausible rather than causal, a point only conceded at ch4 1:12.",
+  "depth": "Covers the mechanisms a practitioner would ask about: the preserve-and-extend rule (ch2 0:21), three-run screening then five-run confirmation (ch2 0:42-0:57), the archive, the merge rule, effort as a confound (ch3 0:37), turns as the cost (ch3 0:53-1:15), and held-out and audit-clean scoring. It stays at the paper's headline level. The edits are shown only as 'an illustration, not a real diff' (ch2 1:44), and the reasons for the ML and database gains are a list of three difficulties rather than evidence.",
+  "clarity": "Terms are introduced before use: harness (ch1 0:36), verifier (ch1 1:20), archive (ch2 0:57), specialist (ch2 1:17), and effort and turn are defined on screen (ch3 0:43, 0:53). Sentences are short and speakable. 'Steers later rounds' (ch2 0:42-0:57) is never explained, and 'audit-clean' (ch4 0:55) appears only on screen.",
+  "story": "A strong arc. The Flu-Season tag (ch1 0:00) is the hook, and the closing question at ch1 1:43 ('without any edit costing it something it could already do') is answered by preserve-and-extend (ch2 0:21), tested by the 9 of 88 regressions (ch3 1:12, ch4 1:27), and the ending returns to the tag (ch4 1:40). The loose thread is ch3's verification story, which ch4 says the paper cannot isolate; the book never comes back to reconcile the two.",
+  "visual": "Charts are accurate, and every sketch is labelled as one ('a sketch, not a run', 'an illustration, not a real diff'). The tag scene (ch1 0:28-0:35) works in one picture: DONE is already stamped, the tag is still drawn, then it greys out on 'reload'. Held back by the archive tree, which is redrawn for almost 50 s (ch2 0:59-1:47) with labels sitting on the edges, and by stage text that is too small to read (ch3 1:09 dot row, ch4 0:55 raw-state line).",
+  "sync": "Labels land 0.4-0.7 s after their word (median), numbers never come early, and bars grow as they are named (ch3 1:27 +14.8; ch4 1:31 held-out bars). The one slip is the green 'fixed' mark in ch1: it lights on 'passes' at 0:59, goes out during the scene change at 1:03, and comes back with its label at 1:04.",
+  "sound": "Measured pace is in band in every chapter (overall 143, 149, 148 and 130 wpm; line by line 115–185), loudness is steady at about -17 LUFS, there are no slips, and pauses stay under 2 s. The book has no music, which the brief accepts. Held back by lines the tool hurried and then stretched to 168 wpm (four in ch1, six in ch3, three in ch4), which may sound slightly unnatural; the measurements cannot settle that.",
+  "curiosity": "Ends on a question the book cannot answer ('which part did the work?', ch4 1:14) and on a usable model: 'a frozen model isn't a fixed agent; the harness is the part that can still move' (ch4 1:40). Every promoted edit leaves a readable diff (ch2 1:38), which makes a viewer want to open the code. Held back because no real edit is shown."
  },
  "issues": [
   {
-   "chapter": 2,
-   "at": "1:20",
+   "chapter": 3,
+   "at": "0:23",
    "severity": "major",
-   "problem": "The narration says a merged child is kept only if it 'solves everything both parents solved'. The source says it is kept only if it 'inherits the wins of both parents', and the screen at 0:19 allows a small tolerance ('gives up almost nothing'). A viewer learns a stricter acceptance rule than the paper's, which also contradicts the tolerance shown earlier in the same chapter.",
-   "fix": "Say: 'The child is kept only if it keeps the wins of both parents, within the same small tolerance.'",
-   "reviewer": "accuracy"
+   "problem": "The chapter title and the 'same habit' framing present the verify-before-done skills as the mechanism behind the gains. The paper calls that explanation plausible, not causal, and ch4 at 1:12 concedes it, but ch3 never qualifies it.",
+   "fix": "Add a line in ch3 (around 1:39) that the paper suggests but has not isolated the checks, or soften the chapter's claim to match ch4.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "1:18",
+   "at": "0:23",
    "severity": "major",
-   "problem": "'Their trouble is installs and checking output, not knowledge' is in no quoted line. The Section 4 quote says only that the difficulty is 'procedural rather than knowledge-bound'. The stage draws install, act and check beads as the explanation, and the 'barely moved' system administration bar has no quoted figure.",
-   "fix": "Keep the quoted words ('procedural rather than knowledge-bound'). If installs and checking output are the authors' reading, cite where they say it; otherwise drop the beads and the claim. Quote the figure for system administration or remove that bar.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:21",
-   "severity": "major",
-   "problem": "A third bar, 'system administration', is shown reading 'barely moved' (1:29). No quoted source names this domain or gives a figure for it, so the stage asserts a result the viewer cannot trace.",
-   "fix": "Cite the paper's figure for that domain and say it, or drop the row.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:29",
-   "severity": "major",
-   "problem": "The narration says their trouble is 'installs and checking output, not knowledge', and the install/act/check beads draw that split. The quoted source says only that the difficulty is 'procedural rather than knowledge-bound'. The three categories are not in any quote, so the viewer is shown a mechanism the source does not give.",
-   "fix": "Say 'their difficulty is procedural rather than knowledge-bound', as quoted. Drop the install/act/check beads, or cite the paper for those three categories.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "0:42",
-   "severity": "major",
-   "problem": "The effort gauges do not clearly show the plain harness at higher effort. In the 0:46 and 0:49 frames the plain-harness needle looks lower than the evolved one's, while the caption says 'with its effort setting turned higher'. I could not zoom to confirm, because the crop was refused.",
-   "fix": "Set the plain dial visibly above the evolved dial, or label each dial with its setting (for example 'xhigh' and 'high') so the picture cannot be read backwards.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:18",
-   "severity": "major",
-   "problem": "'Their trouble is installs and checking output, not knowledge', with an install / act / check row at 1:30 to 1:34. The quote says only 'procedural rather than knowledge-bound'. 'Installs and checking output' and the three-step breakdown are an unsourced gloss.",
-   "fix": "Say 'their difficulty is procedural rather than knowledge-bound', as the source does, and drop the install / act / check row, or cite a source for the breakdown.",
-   "reviewer": "sound"
+   "problem": "The chapter title and the seven-skills line present the verification habit as the cause of the gain. The paper's conclusion calls that explanation plausible rather than causal, and the only caveat that follows (chapter 4, 1:12) covers the archive, parent choice and merge, not the verification explanation.",
+   "fix": "Say in this line or the next: 'the authors think this habit is why, but they have not isolated it.' Or extend the chapter 4 caveat at 1:12 to name the verification explanation.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:00",
+   "at": "1:03",
    "severity": "major",
-   "problem": "The table the book cites gives the base as 75.5 plus or minus 3.5. The narration and labels give 75.5 and 83.2 with error bars that have no values, and the 7.7-point gap is never set against that spread. Chapter 1 warns that one lucky run can pass for progress (1:20), and the book never closes that point.",
-   "fix": "Say the spread in the narration ('75.5, plus or minus 3.5'), label the error bars, and add one line saying whether a 7.7-point gap clears that noise.",
-   "reviewer": "accuracy"
+   "problem": "'The Terminal-Bench harness beat a harness built for fixing bugs by 3.4 points' comes from one official run. The paper's own caveat that all compared harnesses span only 80.8-84.2 is absent, and ch1 at 1:32 argues that single runs mislead.",
+   "fix": "Say it was one run, and add the paper's caveat that the compared harnesses all fall within 80.8-84.2.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "1:37",
+   "at": "1:03",
    "severity": "major",
-   "problem": "The '9 of 88' caveat is never legible. No sampled frame shows its label. At 1:36 the 88-tile grid is partly covered by bars, so the nine red tiles read as a pink column, and 1:40 is a dip to black.",
-   "fix": "Hold the 88-tile grid alone on screen for the caveat, show the nine regressions as individual red tiles, and label them '9 of 88'.",
-   "reviewer": "picture"
+   "problem": "The +3.4 points over the 80.8% reference is presented as a plain win from one pass@1 run on 500 issues. The paper says the whole spread across compared harnesses is only 80.8–84.2%, and it calls its measurement limits out in Section 9. The 28-of-41 line gets 'suggestive, not decisive' hedging; this one gets none.",
+   "fix": "Add a hedge in the same spirit: one run each, and the paper's own note that all compared harnesses sit within 80.8–84.2, so this is a small edge.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "'+3.4 points' over the 80.8% reference is stated flat. The paper's limits section says the compared harnesses span only 80.8 to 84.2%, which is a caveat on what this comparison shows. The book hedges the 28-of-41 margin but not this one.",
+   "fix": "Add one clause to the line: 'every harness compared sits between 80.8 and 84.2, so the authors treat a 3.4-point gap as a limit on what this shows.'",
+   "grader": 3
   },
   {
    "chapter": 1,
-   "at": "0:10",
+   "at": "0:59",
    "severity": "minor",
-   "problem": "'So it takes the screenshot, sees the tag, and says done' reads as what the agent did. The source is marked inferred. The 'a sketch of the risk' label arrives at 0:22, after the claim has been made.",
-   "fix": "Frame it as a possibility, e.g. 'An agent following that prompt could take the screenshot, see the tag and say done', and show the label as the line starts.",
-   "reviewer": "accuracy"
+   "problem": "The green 'fixed' mark lights on 'passes' (0:59), goes out during the scene change at about 1:03, and returns with its label at 1:04, so it blinks.",
+   "fix": "Keep the mark lit through the cut and light it on the word 'passes'.",
+   "grader": 1
   },
   {
    "chapter": 1,
-   "at": "0:10",
+   "at": "1:30",
    "severity": "minor",
-   "problem": "The line 'So it takes the screenshot, sees the tag, and says done' is still narrated as what the agent does, and the DONE stamp lands on the record at 0:21. The source for the consequence is marked as inferred.",
-   "fix": "Frame it as a hypothetical: 'An agent following that prompt could...'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "'So it takes the screenshot, sees the tag, and says done' still reads as what the base agent did. The source for this consequence is marked inferred, and the narration is unchanged from the last round.",
-   "fix": "Frame it as a hypothetical: 'An agent following that prompt could take the screenshot and say done.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 1,
-   "at": "1:20",
-   "severity": "minor",
-   "problem": "A faded 'noisy' label appears behind the tile grid, and the '^' glyph on the tile is never explained.",
-   "fix": "Move the faded label clear of the grid and drop the unexplained glyph.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "0:10",
-   "severity": "minor",
-   "problem": "'So it takes the screenshot, sees the tag, and says done' is still stated as what the base agent did, while its source is marked as inferred. The caption repeats it.",
-   "fix": "Frame it as a hypothetical: 'An agent following that prompt could take the screenshot, see the tag, and say done.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 1,
-   "at": "0:50",
-   "severity": "minor",
-   "problem": "The grid captions 'an example test suite' (ch1 0:50) and 'an example task list' (ch2 0:04) still say nothing about what the grid stands for.",
-   "fix": "Label each grid as illustrative, for example 'an illustrative task set, not data'.",
-   "reviewer": "sound"
+   "problem": "The PASS and FAIL stamps overlap the tile grid and hide one of the tiles.",
+   "fix": "Place the stamps beside the grid instead of on it.",
+   "grader": 1
   },
   {
    "chapter": 2,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "The archive branches are labelled ML, data and systems, which reads as the archive splitting by domain. The quote says parallel branches grow specialists with different solved-task signatures, and names no domains.",
-   "fix": "Label the branches A, B and C, or cite the paper's domain split for the archive.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:19",
-   "severity": "minor",
-   "problem": "'The authors call this preserve-and-extend' attributes a term that does not appear in any quoted line.",
-   "fix": "Quote the paper's term, or drop 'the authors call this'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:11",
-   "severity": "minor",
-   "problem": "The sources panel still quotes 'runs the edited agent on real tasks' for this line, which the narration no longer says. A viewer who checks the source finds different wording, and the browser lineage's made-up tasks are not mentioned here.",
-   "fix": "Keep 'the tasks it is given', quote the paper's exact wording, and say at ch4 0:36 which tasks the browser lineage used.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:53",
-   "severity": "minor",
-   "problem": "'Kept, not promoted' is never defined. Only two nodes carry the labels, although the narration says every harness becomes a node, so the status is unclear.",
-   "fix": "Say that a kept node is not used to steer later search, which is the source's meaning, and label every node's status.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:38",
-   "severity": "minor",
-   "problem": "'A candidate gets three runs per task' leaves out 'on rotating subsets', which the source includes. Three runs on every task is not what the source says.",
-   "fix": "Add 'on rotating subsets' to the line.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "While the magnifier is open, its circle covers part of the tree nodes beneath it.",
-   "fix": "Dim the tree behind the circle, or open the magnifier outside the tree area.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:29",
-   "severity": "minor",
-   "problem": "The 'install / act / check' beads and the spoken 'installs and checking output' are a gloss. The quote says the difficulty is 'procedural rather than knowledge-bound' and says nothing about installs or checks.",
-   "fix": "Narrate the quoted phrase, and label the beads as illustration or drop them.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "'About twice the turns' is shown by a clock glyph that is never named, so the viewer does not know what a turn is.",
-   "fix": "Label the glyph 'model turns' and define a turn in one clause.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "0:42",
-   "severity": "minor",
-   "problem": "The DONE tag on the evolved row touches the effort gauge.",
-   "fix": "Move the gauge clear of the DONE tag.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:51",
-   "severity": "minor",
-   "problem": "The timer and check beads on the evolved strip have no legend, so the viewer cannot tell what each stands for.",
-   "fix": "Add a small key ('turn' and 'solved') beside the strip.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:19",
-   "severity": "minor",
-   "problem": "The domain bars have no axis or scale, so '+15' and '+14' show as lengths with no reference. The 'barely moved' row is never narrated.",
-   "fix": "Add a 0-100% axis with the original values, and narrate or drop the third row.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:15",
-   "severity": "minor",
-   "problem": "'Ran it once' is in no quoted line, and the sources give no run count for the held-out 28 of 41. Given the chapter 1 warning about single runs, the claim cuts against the book's own point.",
-   "fix": "Give the run count from the paper, or drop 'once'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:25",
-   "severity": "minor",
-   "problem": "The specialist counts 24, 25 and 26 are on screen, but no quoted line gives them. The quotes give 28 for merged, 27 for Claude Code, and 25 to 28 for the TerminalWorld base.",
-   "fix": "Cite the specialist table, or show only the numbers the quotes support.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "'Opus 4.8' labels the SWE-bench run that gives 84.2%, but no quoted line names the model for that run.",
-   "fix": "Cite the model for that run, or remove the label.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:49",
-   "severity": "minor",
-   "problem": "The shortcut stack includes 'host files', which no quoted line names. The rubric quote lists hidden task or verifier data, reset and state endpoints, privileged knowledge and exploits.",
-   "fix": "Use the rubric's own categories, or cite the source for 'host files'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:48",
-   "severity": "minor",
-   "problem": "The narration says 'pass rate' for 43.5 and about 93. The source says audit-clean. The drop from 293 to 17 invalid trajectories, on which the audit point rests, is not stated anywhere.",
-   "fix": "Say 'audit-clean pass rate', and add that invalid runs fell from 293 to 17.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The voice adds 'percent' after 83.2 (line 0), and again after 93 at 0:48 (line 4). The script has no 'percent' in either place.",
-   "fix": "Re-record the two lines, or check the script against the recording and remove the added word.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:25",
-   "severity": "minor",
-   "problem": "The specialist bars read 24, 25, 26 and 27. The quoted lines give only that the merged 28 is above every specialist, so the 24, 26 and 27 specialist counts have no source.",
-   "fix": "Cite the per-specialist counts, or show only the figures the quotes support.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:48",
-   "severity": "minor",
-   "problem": "The narration says 'most vanished' and never states the drop from 293 invalid runs to 17, which is the strongest evidence for the audit point. The stage shows only a 'raw edits' sliver with no count.",
-   "fix": "Say 'invalid runs fell from 293 to 17' and label the 17 on the sliver.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
    "at": "1:26",
    "severity": "minor",
-   "problem": "'Every merge was reverted' is stated without meaning. The quote gives the reason, that gains accrued along one short accepted lineage, and the narration leaves it out.",
-   "fix": "Add the clause: 'so the gains came from one accepted line of edits'.",
-   "reviewer": "teacher"
+   "problem": "'When two specialists solve different tasks, DarwinX merges their edits' gives a merge trigger that no quoted source supports. The cited quote covers only the keep rule.",
+   "fix": "Cite the merge-selection rule, or drop the 'solve different tasks' clause.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:36",
+   "chapter": 2,
+   "at": "0:42",
    "severity": "minor",
-   "problem": "'Fix-focused reference' and 'SWE-bench Verified' appear on the stage and in the narration and are never defined. A newcomer cannot tell what is being compared.",
-   "fix": "Define each in one clause, using the paper's own wording for the reference.",
-   "reviewer": "teacher"
+   "problem": "'It steers later rounds' is undefined jargon, and the on-screen '5-run pass: steers' label repeats it without explaining it.",
+   "fix": "Say plainly that only a candidate that passes the stricter re-test changes what the search tries next.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:36",
+   "chapter": 2,
+   "at": "0:59",
    "severity": "minor",
-   "problem": "A gold '?' sits beside the merged bar and is never explained.",
-   "fix": "Name what it marks, such as the one-task margin, in the caption, or drop it.",
-   "reviewer": "teacher"
+   "problem": "The archive tree is redrawn for about 50 s with little change, and the labels '5-run pass: steers' and 'kept, doesn't steer' sit on the edges and collide.",
+   "fix": "Label each node once, give labels a backing or fade them after first use, and cut the number of redraws.",
+   "grader": 1
   },
   {
-   "chapter": 4,
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The merged child gets the headline treatment: a 'merged' label, a KEEP stamp and a 'keeps both parents' wins' callout. Chapter 4 later says every merge was reverted in the browser run and that merges were never isolated, but nothing in chapter 2 hints at that.",
+   "fix": "Add a forward note in chapter 2, such as 'how much merging contributes is not isolated; see Chapter 4', so the twist does not feel like a reversal of a claim the viewer was given as settled.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'When two specialists solve different tasks, DarwinX merges their edits' adds a trigger condition. The quoted source only says a merged child is kept when it inherits both parents' wins.",
+   "fix": "Cite the passage that defines when a merge is attempted, or drop the 'when' clause and keep only the keep-if-both-wins rule.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "Green check and red cross marks appear on the task grid during the 'scored' line and are never labelled. A viewer cannot tell that a red cross means a failed task.",
+   "fix": "Add a small 'pass / fail' legend beside the grid while the marks appear.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
    "at": "0:00",
    "severity": "minor",
-   "problem": "'Default effort' and 'high effort' are used without a reminder of what effort means. The definition appeared only on the ch3 dial, several minutes earlier.",
-   "fix": "Add one clause to ch4 line 0: 'effort is how long the model is told to think'.",
-   "reviewer": "teacher"
+   "problem": "'Has a model propose one small addition' uses 'model' for the proposer right after chapter 1 defined 'the model' as the frozen part. A viewer could think the frozen agent edits itself, which chapter 1 rules out.",
+   "fix": "Call it the proposer: 'has a separate proposer suggest one small addition.'",
+   "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "1:44",
+   "chapter": 2,
+   "at": "0:42",
    "severity": "minor",
-   "problem": "The reload arrow appears on 'stuck' at 1:44. The frame at 1:42 shows only the tag, so the reload is drawn after 'reloads' is said.",
-   "fix": "Bring the arrow in on the word 'reloads'.",
-   "reviewer": "teacher"
+   "problem": "The screening rule (three runs on rotating subsets, then five on the full suite) is given, but not what a search costs in runs or rounds. That trade-off is missing from the book.",
+   "fix": "If the paper reports the cost, add one sentence with the total runs or rounds. If it does not, the book can say the cost is not measured here.",
+   "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "0:19",
+   "chapter": 2,
+   "at": "0:59",
    "severity": "minor",
-   "problem": "The 'held-out tasks' sign appears about 2 seconds before the narration says 'held back'.",
-   "fix": "Bring the sign in on 'held back'.",
-   "reviewer": "teacher"
+   "problem": "The archive frames repeat the same labels ('kept, doesn't steer', '5-run pass: steers') on a dozen or more nodes, so the diagram competes with its own narration.",
+   "fix": "Label one example node and an example merge, and leave the rest unlabeled.",
+   "grader": 3
   },
   {
-   "chapter": 4,
-   "at": "1:36",
+   "chapter": 3,
+   "at": "1:09",
    "severity": "minor",
-   "problem": "The recap is a wordless wide shot of small markers, and at that size no bar can be read. The 9 red tiles in the 88-tile grid are hard to count.",
-   "fix": "Hold on the 88-tile grid, pick out the 9 in red, and label them.",
-   "reviewer": "teacher"
+   "problem": "The inset showing 'the 6 new tasks: twice the turns' is drawn as dot rows too small to read at stage size.",
+   "fix": "Print the numbers, 22 and 11 turns, in the inset.",
+   "grader": 1
   },
   {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The error bars on the Terminal-Bench bars have no values, and the noise warning from ch1 1:20 is never returned to. The reader is left to infer what the spread is.",
-   "fix": "Add a line saying what the error bars show, or close the loop with the ch1 warning.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:48",
-   "severity": "minor",
-   "problem": "The voice adds the word 'percent' in line 0 (0:00) and in line 4 (0:48).",
-   "fix": "Re-record both lines without the extra word.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "0:58",
-   "severity": "minor",
-   "problem": "'Even so, the pass rate rose from 43.5 percent to about 93' drops the 'audit-clean' qualifier. The source's 43.5 and 93.0 figures are audit-clean.",
-   "fix": "Say 'the audit-clean pass rate rose from 43.5 percent to about 93'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:24",
-   "severity": "minor",
-   "problem": "The checking habit icon lights gold while the narration says the authors cannot yet say which part did the work. The makers' own decision was not to light the parts here, and this frame does what that decision ruled out.",
-   "fix": "Keep all three icons neutral while 'can't yet say' is spoken. Light the checking habit only when the closing reload is named, or light none.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:28",
-   "severity": "minor",
-   "problem": "The merge icon is struck through with 'every merge reverted', with no 'browser run' qualifier. The narration limits the claim to the browser run, and the held-out headline result of 28 of 41 is itself a merged harness.",
-   "fix": "Write 'browser run: every merge reverted' on the strike, or keep the strike for the browser panel only.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The voice adds an extra 'percent' in line 0 (0:00) and line 4 (0:48). The script has no such word, so the recording and the script disagree.",
-   "fix": "Re-record those two lines to match the script, or add the word to the script if it reads better.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:46",
-   "severity": "minor",
-   "problem": "The closing line sends the viewer back to 'the harness' but shows nothing they could go and look at. No diff, archive node or quoted line is shown, so the last beat does not make you want to read the code.",
-   "fix": "End on a short shot of the evolved browser prompt's reload line, or a readable diff from the archive, before the closing title.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
+   "chapter": 3,
    "at": "1:33",
    "severity": "minor",
-   "problem": "The four recap groups are small and unlabelled, so the viewer cannot tell which marker is which.",
-   "fix": "Label each group with its marker (Terminal-Bench, held-out, browser, SWE-bench), or recap one marker at a time.",
-   "reviewer": "picture"
+   "problem": "The label 'three of the four the paper names' reads awkwardly on screen.",
+   "fix": "Change it to 'three of the four named in the paper'.",
+   "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:24",
+   "at": "0:55",
    "severity": "minor",
-   "problem": "The 'Opus 4.8, a different model' label runs into the first specialist bar. 'Claude Code' and 'merged' nearly touch at 0:32.",
-   "fix": "Move the Opus label above the sign and space the Claude Code and merged bars apart.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:36",
-   "severity": "minor",
-   "problem": "The grader change, which is the point of the browser test, appears only in the caption. The two signs show task counts and never show a language-model judge or a fixed checker.",
-   "fix": "Put a judge icon on the made-up-tasks sign and a checker icon on the real-tasks sign, labelled with the narration's words.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:49",
-   "severity": "minor",
-   "problem": "The shortcut stack labels 'host files' is not in any quoted line ('exploits' is). The stack blocks are not sized to the 293 invalid runs.",
-   "fix": "Use the paper's own category names from Section 6.2, scale the stack, or label it 'shortcut runs, not sized'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:46",
-   "severity": "minor",
-   "problem": "'Even so, the pass rate rose from 43.5 percent to about 93' drops 'audit-clean', which is the qualifier of the source's figures.",
-   "fix": "Say 'audit-clean pass rate' in the narration.",
-   "reviewer": "sound"
+   "problem": "The on-screen label 'raw state written: 15 before, 17 after' shows the one category left grew. The narration says the 17 left are raw-state edits but never says they are all in one app or that the count rose.",
+   "fix": "Say aloud that the 17 remaining are all raw-state writes in one application, up from 15.",
+   "grader": 1
   },
   {
    "chapter": 4,
    "at": "0:00",
    "severity": "minor",
-   "problem": "Error bars are drawn on 75.5 and 83.2 with no spread figures. The source gives ±3.5 for the base, and the single-run noise warning from ch1 1:20 is not closed.",
-   "fix": "Put the spread on screen or in the narration, or say once that these are five-run averages with a spread of a few points.",
-   "reviewer": "sound"
+   "problem": "The chart shows two gaps: 75.5 to 83.2 (7.7 points, mixing harness and effort) and the 78.0 control to 83.2 (5.2 points, harness only). The narration leads with the 7.7 gap, and the 78.0 control has no error bar on screen.",
+   "fix": "Say at 0:00 that part of the gap is extra effort, and point to the 5.2-point harness-only figure that chapter 3 explains, or show the ± on the 78.0 bar.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:00",
+   "at": "1:27",
    "severity": "minor",
-   "problem": "Sound: the voice adds 'percent' after 83.2 at line 0 and after 93 at line 4, and the script has no 'percent' there. The two numbers in line 0 are written differently ('75.5 percent' and a bare '83.2').",
-   "fix": "Write the script to match what is voiced, so 83.2 and 93 are spoken in the same form as 75.5, and re-record those two lines.",
-   "reviewer": "sound"
+   "problem": "'So, in these tests, mostly yes' comes right after 'the authors can't yet say which part did the work', so the 'So' reads as a conclusion from that line when it is a separate answer to the chapter 1 question.",
+   "fix": "Replace 'So' with 'Still' or 'Even so', e.g. 'Even so, in these tests the answer is mostly yes.'",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "1:44",
+   "at": "0:12",
    "severity": "minor",
-   "problem": "The blue reload arrow appears on 'stuck', about a second after 'reloads' is said, so the action is drawn late against its word.",
-   "fix": "Bring the arrow in on 'reloads'.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:31",
-   "severity": "minor",
-   "problem": "The 'Claude Code' and 'merged' labels touch under the bars at 0:31 to 0:36, and 'Opus 4.8, a different model' runs into the first specialist bar.",
-   "fix": "Stagger the label row, and move the held-out tag above the bars so it clears them.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:36",
-   "severity": "minor",
-   "problem": "The '?' beside '28 of 41' is never explained, so a viewer cannot tell what it marks.",
-   "fix": "Remove it, or label it with the one-task margin it stands for.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:58",
-   "severity": "minor",
-   "problem": "The '43.5%' label is dim grey on the empty outline of the original bar, which makes it hard to read.",
-   "fix": "Put the label on a solid fill, or above the outline at full contrast.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:40",
-   "severity": "minor",
-   "problem": "The closing reload example follows 'the authors can't yet say which part did the work', so a viewer can read the reload as the cause the book has just disclaimed.",
-   "fix": "Put a sentence between the two, or describe the reload as what the evolved prompt tells the agent to do, not as a result.",
-   "reviewer": "sound"
+   "problem": "'One attempt at each task held back from the search' lets the viewer assume these are held-out Terminal-Bench tasks. The paper's conclusion names the held-out set as TerminalWorld.",
+   "fix": "Name the suite in the narration, for example 'forty-one TerminalWorld tasks the search never saw.'",
+   "grader": 3
   }
  ],
- "bestMoment": "Chapter 4, 1:40 to 1:50. The agent that once called done on a screenshot (chapter 1, 0:10) now reloads, and the blue arrow shows the check that was missing. 'A frozen model isn't a fixed agent' then closes the book. It pays off the opening and the frozen-model idea in one picture, and it shows what a harness change means.",
- "confidence": "High on the visual and story reading: I read all 26 pages, and the story and visual notes rest on them. Timings to the second are from the stage-text list, since the pages are several seconds apart. Medium on sound: I worked from the measurements, not the audio. I also judged accuracy only against the quotes supplied, not the paper itself.",
- "each": {
-  "accuracy": {
+ "bestMoment": "Chapter 1, 0:55 to 1:21: the grid shows one task fixed and one broken. It then narrows to a small set that looks like a win and widens to the full suite, where the broken cell shows. A viewer who sees only this learns why the final judge must be the whole suite, and the picture does the arguing without a caption.",
+ "confidence": "High on accuracy and sync: I read all 27 frame pages and the 9 per-second sheets, and checked each claim against the quoted source in the evidence, but I have not read the paper itself. Medium on sound: I have the measured figures, not the audio, so I cannot judge timbre or whether the time-stretched lines sound rushed. I did not open the earlier grader and round files in the folder, so this grade does not draw on them.",
+ "each": [
+  {
    "accuracy": 7.5,
    "depth": 7.5,
-   "clarity": 8,
+   "clarity": 8.5,
    "story": 8.5,
-   "visual": 7.5,
+   "visual": 8,
    "sync": 8.5,
-   "sound": 8,
+   "sound": 8.5,
    "curiosity": 8
   },
-  "teacher": {
-   "accuracy": 7.5,
-   "depth": 8,
-   "clarity": 8,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8
-  },
-  "story": {
+  {
    "accuracy": 7.5,
    "depth": 8,
    "clarity": 8.5,
-   "story": 9,
+   "story": 8.5,
    "visual": 8,
    "sync": 8.5,
    "sound": 8,
    "curiosity": 8.5
   },
-  "picture": {
+  {
    "accuracy": 7.5,
-   "depth": 8,
+   "depth": 7.5,
    "clarity": 8,
    "story": 8.5,
-   "visual": 7.5,
+   "visual": 8,
    "sync": 8.5,
    "sound": 8,
    "curiosity": 8
-  },
-  "sound": {
-   "accuracy": 7.5,
-   "depth": 8,
-   "clarity": 8.5,
-   "story": 8.5,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 8
   }
- },
- "checked": [
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch2 0:11 now says 'runs on the tasks it is given'; ch4 0:36 says the browser lineage was evolved on made-up tasks. The Section 2 quote in the sources still reads 'real tasks' (see issue).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch2 1:04: the pan is gone; the magnifier zooms on the grey node with every node in frame. Same fix covers notes 3, 4, 27, 36 and 42 (ch4 1:24 recap has no labels left to clip).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch3 0:29 draws seven green check beads labelled '7 added skills'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 1:18 now cites +14.8 and +13.8 with the paper's domain names. The new gloss 'installs and checking output' is a separate issue. Also covers note 8.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch3 0:49 says 'six newly solved tasks' and 'about twice the turns'; the 22 and 11 figures are gone. Also covers note 9.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "The ch3 0:23 quote is labelled 'Section 8.1, the evolved skill bundle (Terminal-Bench 2.1)', and the stage shows seven skills.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:00 to 0:08: bars labelled 'original, default effort', 'plain harness, higher effort' at 78.0%, and 'evolved, high effort' at 83.2%, with a bracket for the gap.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "'average of 5 runs' is on the chart (ch4 0:00). Error bars are drawn with no values, the ±3.5 in the table is not said, and the noise warning is not closed at the end.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "The captions now say what they label: 'a made-up record' (ch1 0:06), 'an example test suite' (ch1 0:50), 'an example task list' (ch2 0:04). Also covers note 15.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 14,
-   "now": "partly fixed",
-   "why": "The ch1 0:10 narration is unchanged, which the artist says was done at the editor's request. The 'a sketch of the risk, not a recorded run' label arrives at 0:22, after the claim.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "ch2 0:28 now says the model reads evidence (a failed run, another solver's winning run, or the agent's own passes and fails), which matches the quoted line. The solved-task list is gone. Also covers notes 19 and 21.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 0:06: the 'one small addition / proposed by a model' callout sits above the grid; the scroll line is a soft band behind the tiles. Also covers notes 20 and 22.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "The merged node begins to appear on 'merges' (ch2 1:24) and is in place by 1:27.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "ch3 1:14: 'level' sits below the grey pile, not on it. Also covers note 24: the third row is labelled 'system administration' (ch3 1:19).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:31: the door is replaced by a grid of held-back tiles labelled 'held back, never seen'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch4 0:58: the 43.5% label sits on the clean part of the bar, with the shortcut stack separate.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "The example 'reading hidden data' now traces to the Appendix D.2 rubric ('hidden task or verifier data'). Also covers note 32; 'host files' is not in a quote (see issue).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:17: the glyphs are labelled archive, merge and checking habit. Also covers note 37.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "ch4 1:44: a blue reload arrow appears on the card as 'reloads' is said. Also covers note 35.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "ch4 1:28 now reads 'mostly yes' and adds '9 of 88 still got worse'. The one-task margin and the non-isolation caveat are not in that sentence.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:25: the merged bar is labelled '28 of 41' and a Claude Code bar at 27 is drawn. Also covers note 41. The 24 to 26 specialist values are unsourced (see issue).",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "Effort is defined at ch3 0:36 ('its effort setting turned higher so it thinks longer') and on the gauge. The base agent is labelled 'original' at ch4 0:00; it is not named as base Monet. Also covers note 44.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "The shortcut example now traces to the rubric. The word 'audit-clean' is still not in the narration; the caption 'shortcut runs count as failed' carries the rule. The 293-to-17 drop is missing.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:36: 'The farthest test is a browser one' makes the widest-gap claim with no unsourced comparison.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "The checking habit is not lit at the end (ch4 1:34). The reload is described as what the evolved prompt says, not as proof of cause.",
-   "reviewer": "accuracy"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch2 0:11 now says 'runs on the tasks it is given'; the made-up-task exception stays at ch4 0:36.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "The ch2 1:04 pan is gone; the magnifier at ch2 1:04-1:09 keeps every node inside the frame.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Same as note 2: no nodes are cut at the stage edges at ch2 1:04.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Same as note 2: the caption is clear of the tree.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch3 0:29-0:49 draws seven check beads labelled '7 added skills'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "ch3 1:18 names ML/science and databases with the quoted +15 and +14, but 'installs and checking output' (1:29) is a gloss not in the quote.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch3 0:57 says 'six newly solved tasks' and drops the 22 and 11.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "The domains now carry quoted numbers; the install/checking gloss and the 'system administration' row do not.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch3 0:49 scopes it to 'the six tasks it newly solved'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch3 0:22 says 'seven skills' and the cited passage is the Terminal-Bench 2.1 bundle in Section 8.1.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:06-0:18 labels 'original, default effort' 75.5%, 'plain harness, higher effort' 78.0%, and 'evolved, high effort' 83.2%.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "ch4 0:06 shows 'average of 5 runs' on the Terminal-Bench bars and the held-out run is 'ran it once' (0:15); the error bars have no values and the ch1 noise warning is not returned to.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 13,
-   "now": "partly fixed",
-   "why": "'patient record' became 'a made-up record' (ch1 0:06) and the Terminal-Bench title is 'a sketch, not a run' (ch3 0:23); 'an example test suite' (ch1 0:50) and 'an example task list' (ch2 0:04) remain.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "The ch1 0:10 narration is unchanged, and the DONE stamp still lands on the record after the screenshot (ch1 0:21).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 15,
-   "now": "partly fixed",
-   "why": "Same as note 13.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "ch2 0:28 now lists the evidence the quote names: a failed run, a winning run, passes and fails. No solved-task list is claimed.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 0:06-0:11: the callout sits above the grid and the grid is clear.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "The merged node appears at ch2 1:24, on 'merges'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "Same as note 16.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same as note 17.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 16.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Same as note 17.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "ch3 1:12-1:18: 'level' sits below the grey pile, not on it.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch3 1:21: the third row is labelled 'system administration', though that label now carries an unsourced claim (see issues).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 23.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:35-1:41 shows a labelled 'held back, never seen' block of held-out tasks.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "There is no bar pan now; the 80.8% and bar labels sit inside the frame at ch4 1:04-1:15.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch4 0:48-0:58: the shortcut tally sits beside the bar and the clean bar carries 43.5%.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch4 0:48 says 'reading the grader's hidden data', which matches the rubric's hidden-data wording. The 'host files' label is not in any quote.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:21-1:27 names the three glyphs archive, merge and checking habit.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "ch4 1:44 draws a blue reload arrow on the card, slightly after 'reloads' is said.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Same as note 29.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "ch4 1:30 now says 'mostly yes'. The two uncertainties are said earlier in ch4 (0:23 and 1:15), not in that sentence.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:25-0:36: the Claude Code bar at 27 is drawn, the merged bar reads '28 of 41', and the dashed line is gone.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Same as note 31.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Same as note 30.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "ch3 0:42 defines effort on the dial as 'how long it thinks'; the ch4 narration never restates it.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "The app-data example is replaced with the rubric's hidden-data example, but 'audit-clean' is not in the narration; the stage says 'shortcut runs count as failed'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:36 says 'farthest test', and the cited passage says 'the widest gap on the ladder'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "Same as note 34.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 43,
-   "now": "fixed",
-   "why": "ch4 1:15 now says 'can't yet say', and the reload example describes what the evolved prompt does.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 44,
-   "now": "partly fixed",
-   "why": "Same as note 38.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch2 0:11 now says 'runs on the tasks it is given'. ch4 0:36 keeps 'made-up tasks, graded by a language model', so the two lines agree.",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "The ch2 1:04 pan is gone. A magnifier at ch2 1:04-1:09 keeps every node inside the stage.",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Same change as note 2. No node is cut at the edge in the ch2 frames at 64.9 to 70.8 seconds.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "The caption is clear of the tree, and the 'worse on average' label sits in the magnifier, clear of the nodes.",
-   "reviewer": "story"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch3 0:29-0:49 shows seven check beads labelled '7 added skills'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 1:18 gives the quoted numbers: 60.1 to 74.9 (+14.8) and 83.9 to 97.8 (+13.8). The new 'installs and checking' gloss is a separate problem; see issues.",
-   "reviewer": "story"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch3 0:49 says 'On the six tasks it newly solved', and six gold tiles are labelled at ch3 0:54.",
-   "reviewer": "story"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Same as note 6: the named domains now carry the quoted numbers.",
-   "reviewer": "story"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 7.",
-   "reviewer": "story"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch3 0:22 says 'seven skills' and 'none teaches a subject'. The Section 8.1 quote is the seven-skill TB2.1 bundle.",
-   "reviewer": "story"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:06-0:18 labels the bars 'original, default effort' (75.5), 'plain harness, higher effort' (78.0) and 'evolved, high effort' (83.2).",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "75.5 and 83.2 now carry 'average of 5 runs' and error bars (ch4 0:06-0:18). 43.5 and 93.0 still have no run count, and the noise warning from ch1 1:20 is never tied to a number.",
-   "reviewer": "story"
-  },
-  {
-   "note": 13,
-   "now": "partly fixed",
-   "why": "The patient record now reads 'a made-up record' (ch1 0:06). 'An example test suite' (ch1 0:50) and 'an example task list' (ch2 0:04) still say 'example', though they now name what the grid is.",
-   "reviewer": "story"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "The ch1 0:10 narration is unchanged. 'So it takes the screenshot, sees the tag, and says done' still reads as what the base agent did.",
-   "reviewer": "story"
-  },
-  {
-   "note": 15,
-   "now": "partly fixed",
-   "why": "Same as note 13.",
-   "reviewer": "story"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "ch2 0:28 now says the model reads evidence (failed run, winning run, pass and fail), matching the Section 2.4 quote.",
-   "reviewer": "story"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "The 'proposed by a model' callout sits above the tasks header at ch2 0:06-0:11, and the scroll band is behind the tiles.",
-   "reviewer": "story"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "The merged node appears at ch2 1:24 on 'merges' and fuses by 'child'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "Same as note 16.",
-   "reviewer": "story"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same as note 17.",
-   "reviewer": "story"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 16.",
-   "reviewer": "story"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Same as note 17.",
-   "reviewer": "story"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "At ch3 1:14, 'level' sits under the grey tile pile and is readable.",
-   "reviewer": "story"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "At ch3 1:19 the third row is labelled 'system administration'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 23.",
-   "reviewer": "story"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "At ch3 1:40 the held-out tasks are a separate frosted grid, labelled 'held back, never seen'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "The ch4 1:24 recap is a wide, static frame, and no label is cut.",
-   "reviewer": "story"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "The 43.5% label sits on the clean part of the bar at ch4 0:58, and the shortcut groups are labelled.",
-   "reviewer": "story"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "The example is now 'reading the grader's hidden data', which matches the rubric. The 'audit-clean' qualifier is still missing (note 39).",
-   "reviewer": "story"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "The ch4 1:21-1:27 icons are labelled archive, merge and checking habit, as the narration names them.",
-   "reviewer": "story"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "At ch4 1:45 a blue reload arrow is drawn on the card as 'reloads' is said.",
-   "reviewer": "story"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "The example is now 'reading the grader's hidden data', which is in the rubric.",
-   "reviewer": "story"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch4 1:28 says 'mostly yes' and names 9 of 88 in the same line.",
-   "reviewer": "story"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:27 draws a Claude Code bar at 27 and labels the merged bar '28 of 41'. The dashed line is gone.",
-   "reviewer": "story"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Same as note 31.",
-   "reviewer": "story"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "story"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Same as note 30.",
-   "reviewer": "story"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "ch3 0:36-0:49 defines effort before ch4 uses it. The base agent is never named; the book says 'original' throughout.",
-   "reviewer": "story"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "The example is now in the rubric, but ch4 0:58 still says 'pass rate' without 'audit-clean'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:36 'the farthest test is a browser one' now matches the quoted 'widest gap on the ladder'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "Same as note 34.",
-   "reviewer": "story"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "story"
-  },
-  {
-   "note": 43,
-   "now": "partly fixed",
-   "why": "The narration now says the authors 'can't yet say which part did the work', but ch4 1:24 lights 'checking habit' gold, which the makers had said they would not do.",
-   "reviewer": "story"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "ch3 0:36-0:49 says 'effort setting turned higher so it thinks longer', with a gauge labelled 'how long it thinks'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Narration at ch2 0:11 now says 'runs on the tasks it is given'. The made-up-task exception is kept at ch4 0:36. Settled from the text, not my field.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "The tree no longer pans. Its nodes stay inside the frame from ch2 0:54 to 1:09, and the 1:04 zoom is a magnifier with no node cut at the edge.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "'worse on average' now sits above the magnifier at ch2 1:04-1:09, not on a tree line.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "The caption sits clear of the lowest node at ch2 1:04-1:09, so there is no collision at the edges.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch3 0:29-0:36 shows seven green checks, labelled '7 added skills'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "ch3 1:19-1:34 labels 'machine learning + science' (about +15) and 'databases' (about +14), matching the quoted +14.8 and +13.8 at rounded figures.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch3 0:54-1:00 shows six newly solved tiles and 'about twice the turns'. No 22 or 11 appears on stage.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Same as note 6.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 7.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "The stage says seven skills. The source header names Section 8.1 as Terminal-Bench 2.1, so the attribution holds.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:07-0:18 labels original at default effort (75.5%), plain harness at higher effort (78.0%, bar added) and evolved at high effort (83.2%).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "'average of 5 runs' is on stage at ch4 0:06, and error bars sit on the 75.5% and 83.2% bars. The bars carry no values, and nothing ties the noise warning back at the end.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "Captions now say what they are: 'a made-up record' (ch1 0:06), 'an example test suite' (ch1 0:50), and 'a sketch, not a run' (ch3 0:23).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch1 0:22-0:33 captions the DONE scene 'a sketch of the risk, not a recorded run'. The narration itself is unchanged.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "The ch1 0:06 caption is now 'a made-up record'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "The narration no longer claims a solved-task list, and the stage shows only the evidence strips (ch2 0:29-0:37).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "The ch2 0:06-0:11 callout sits above the grid, and the scroll line is now a soft band behind the tiles.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "The merged node arrives at about ch2 1:24, on 'merges'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch2 0:29-0:37 shows the evidence strips (failed run, winning run, passes and fails), with no solved-task list.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same as note 17.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 19.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Same as note 17.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "ch3 1:14-1:19: 'level' sits under the grey pile, not on it.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch3 1:19: all three rows are labelled.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 23.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:34-1:41 draws the held-back tasks as a separate frosted group, 'held back, never seen', beside 'tasks the search used'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "No pan is on screen at ch4 1:24, and the bar charts at 1:04-1:15 sit fully inside the frame.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 28,
-   "now": "partly fixed",
-   "why": "43.5% now sits on the clean part of the bar (ch4 0:58). The shortcut stack is still unsized.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "partly fixed",
-   "why": "The example is now 'reading hidden data' (ch4 0:49), which fits the rubric's 'hidden task or verifier data'. 'host files' has no quoted source.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:21-1:27: the three glyphs are labelled archive, merge and checking habit.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "A blue reload arrow appears on the card at ch4 1:44.7, about a second after 'reloads'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 32,
-   "now": "partly fixed",
-   "why": "Same as note 29.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "The narration says 'mostly yes' with the 9-of-88 caveat. The caveat itself is hard to see (see issues).",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:24-0:36: a Claude Code bar at 27 is drawn, the dashed line is gone, and the merged bar reads '28 of 41'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Same as note 31.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Same as note 30.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "The gauge at ch3 0:42 is labelled 'effort / how long it thinks', which defines the term before ch4 uses it. 'original' is still not named on stage as the base agent.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "Same as note 29. 'audit-clean' is not on stage; the caption 'shortcut runs count as failed' carries the idea.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "Same as note 34.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 44,
-   "now": "partly fixed",
-   "why": "Same as note 38.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch2 0:11 narration now says 'runs on the tasks it is given'; the made-up-task exception stays in ch4 0:36.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch2 1:04: the pan is gone and a magnifier zooms on one node, so no tree node is cut at the stage edge.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch2 64.9 to 70.8: the tree stays inside the frame and 'worse on average' sits above the node, not on a line.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "ch2 1:04 to 1:09: no clipping, and the caption is clear of the tree.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "fixed",
-   "why": "ch3 0:29 to 0:49: seven green beads labelled '7 added skills'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "ch3 1:18 cites the paper's +15 and +14 by name, but 'installs and checking output' is an added gloss (see issues).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "fixed",
-   "why": "ch3 0:54: '6 newly solved tasks' on screen; narration says 'the six tasks it newly solved'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "Same as note 6: the domains are now sourced with numbers, but the 'installs and checking' gloss is not.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Same as note 7: the sample is named, and the 22 and 11 counts are no longer used.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch3 0:22: narration says 'the evolved harness added seven skills'; the seven beads and 'a sketch, not a run' sit on the Terminal-Bench card, and Section 8.1 names TB2.1.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch4 0:06 to 0:18: bars read 'original default effort', 'plain harness higher effort', 'evolved high effort', with a 78.0% bar; ch3 0:49 says 'about 5 points'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "partly fixed",
-   "why": "ch4 0:00 shows 'average of 5 runs', but the error bars carry no spread figures and the narration never ties the noise warning to the headline numbers.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 13,
-   "now": "partly fixed",
-   "why": "Patient record now says 'a made-up record' and the Terminal-Bench title says 'a sketch, not a run'; 'an example test suite' (ch1 0:50) and 'an example task list' (ch2) remain.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 14,
-   "now": "not fixed",
-   "why": "ch1 0:10: the narration and the caption still state the screenshot-and-done sequence as fact.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch1 0:06: the caption reads 'a made-up record'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "fixed",
-   "why": "ch2 0:28: the narration now says the model reads evidence (a failed run, a winning run, or the agent's own passes and fails), which matches the source; no solved-task list is claimed.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "ch2 0:06 to 0:11: the callout sits above the grid and touches no tile.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "fixed",
-   "why": "ch2 1:20 to 1:27: the merged node slides in on 'merges' and is settled by 'only'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "Same as note 16: the sentence is replaced and sourced.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Same as note 17: the label is clear of the grid.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 16: the solved-task claim is gone.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Same as note 17: the callout no longer overlaps the grid.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "ch3 1:17: 'level' sits under the grey pile, not on it.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "ch3 1:24 to 1:34: the third row is labelled 'system administration' and 'barely moved'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 23.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:35 to 1:41: a separate frosted block of tiles, labelled 'held back, never seen'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch4 1:24 to 1:36: the recap holds still and no label is cut.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch4 0:58: the shortcut stack drains and 43.5% sits on the clean bar.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch4 0:49: the example is now 'reading the grader's hidden data', which matches the source's 'hidden task or verifier data'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch4 1:21 to 1:23: icons labelled archive, merge and checking habit.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 31,
-   "now": "partly fixed",
-   "why": "ch4 1:44: the reload arrow is drawn, but it lands on 'stuck', about a second after 'reloads'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Same as note 29.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "partly fixed",
-   "why": "ch4 1:28: 'mostly yes' and '9 of 88 still got worse'; the sentence does not name the not-isolated parts or the one-task margin.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 0:24 to 0:31: a Claude Code bar at 27, and the merged bar reads '28 of 41'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 35,
-   "now": "partly fixed",
-   "why": "Same as note 31.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Same as note 30.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "fixed",
-   "why": "ch3 0:46 defines effort as 'how long it thinks' before ch4 uses it, and ch4 labels the bars 'original' and 'evolved'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 39,
-   "now": "partly fixed",
-   "why": "The example is replaced (ch4 0:49), but the 'audit-clean' qualifier is dropped from the narration at 0:46.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 40,
-   "now": "fixed",
-   "why": "ch4 0:36 'the farthest test is a browser one' follows the source's 'widest gap on the ladder'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 41,
-   "now": "fixed",
-   "why": "Same as note 34.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 42,
-   "now": "fixed",
-   "why": "Same as note 27.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 43,
-   "now": "not fixed",
-   "why": "ch4 1:20 says the authors can't yet say which part did the work, and the reload at 1:44 follows it; the closing still reads as cause.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 44,
-   "now": "fixed",
-   "why": "Same as note 38: effort is defined in ch3 0:46 before ch4 uses the term.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every figure matches its quoted source, and the bars are drawn to scale (75.5 vs 83.2 vs 78.0 at ch4 0:10-0:16; 25 to 28 of 41 at ch4 1:31; 43.5 to 93.0 at ch4 0:58-1:02; 36/43/9 at ch3 1:18-1:23). Two overclaims hold it below 8: ch4 at 1:03 says the harness 'beat' the bug-fix harness by 3.4 points from one run, without the paper's own note that all compared harnesses span only 80.8-84.2; and ch3 at 0:23-1:23 presents the verify-before-done habit as the source of the gains, which the paper calls plausible rather than causal, a point only conceded at ch4 1:12.",
+   "depth": "Covers the mechanisms a practitioner would ask about: the preserve-and-extend rule (ch2 0:21), three-run screening then five-run confirmation (ch2 0:42-0:57), the archive, the merge rule, effort as a confound (ch3 0:37), turns as the cost (ch3 0:53-1:15), and held-out and audit-clean scoring. It stays at the paper's headline level. The edits are shown only as 'an illustration, not a real diff' (ch2 1:44), and the reasons for the ML and database gains are a list of three difficulties rather than evidence.",
+   "clarity": "Terms are introduced before use: harness (ch1 0:36), verifier (ch1 1:20), archive (ch2 0:57), specialist (ch2 1:17), and effort and turn are defined on screen (ch3 0:43, 0:53). Sentences are short and speakable. 'Steers later rounds' (ch2 0:42-0:57) is never explained, and 'audit-clean' (ch4 0:55) appears only on screen.",
+   "story": "A strong arc. The Flu-Season tag (ch1 0:00) is the hook, and the closing question at ch1 1:43 ('without any edit costing it something it could already do') is answered by preserve-and-extend (ch2 0:21), tested by the 9 of 88 regressions (ch3 1:12, ch4 1:27), and the ending returns to the tag (ch4 1:40). The loose thread is ch3's verification story, which ch4 says the paper cannot isolate; the book never comes back to reconcile the two.",
+   "visual": "Charts are accurate, and every sketch is labelled as one ('a sketch, not a run', 'an illustration, not a real diff'). The tag scene (ch1 0:28-0:35) works in one picture: DONE is already stamped, the tag is still drawn, then it greys out on 'reload'. Held back by the archive tree, which is redrawn for almost 50 s (ch2 0:59-1:47) with labels sitting on the edges, and by stage text that is too small to read (ch3 1:09 dot row, ch4 0:55 raw-state line).",
+   "sync": "Labels land 0.4-0.7 s after their word (median), numbers never come early, and bars grow as they are named (ch3 1:27 +14.8; ch4 1:31 held-out bars). The one slip is the green 'fixed' mark in ch1: it lights on 'passes' at 0:59, goes out during the scene change at 1:03, and comes back with its label at 1:04.",
+   "sound": "Pace is 143-149 wpm over each chapter, with line-by-line rates from 115 to 185 wpm; hurried lines were slowed to 168 before timing. Loudness is -17.3 LUFS, pauses are under 2 s, no chapter has a slip, and 'DarwinX' is spoken as 'Darwin X'. This is judged from the measurements and transcript, not from listening, so voice quality is not assessed.",
+   "curiosity": "Ends on a question the book cannot answer ('which part did the work?', ch4 1:14) and on a usable model: 'a frozen model isn't a fixed agent; the harness is the part that can still move' (ch4 1:40). Every promoted edit leaves a readable diff (ch2 1:38), which makes a viewer want to open the code. Held back because no real edit is shown."
+  },
+  {
+   "accuracy": "Almost every number and quote matches its source line: 75.5 / 83.2 / 78.0, 22 vs 11 turns, 36 / 43 / 9, 293 to 17 invalid runs, 43.5 to 93.0, 28 of 41, 9 of 88. The one claim a caveat should qualify is ch4 at 1:03: the +3.4 over 80.8 is stated as a plain win on one pass@1 run, while the paper says the whole harness spread is only 80.8–84.2. In ch2 at 1:26 the merge trigger ('when two specialists solve different tasks') is not in the quoted source.",
+   "depth": "Mechanisms are concrete: the preserve-and-extend rule, the three-run screen then five-run confirm, the archive tree, specialists, the merge contract, and the verifier versus judge split. The effort control (ch3 at 0:43–0:52, 78.0 vs 83.2) and the attribution limit (ch4 at 1:12) are the trade-offs an expert would look for. It stops short of showing how the verify-and-retry loop works inside a run, so that part stays asserted.",
+   "clarity": "Terms land before use: harness (ch1 at 0:36), verifier (ch1 at 1:20), archive (ch2 at 0:57), specialist (ch2 at 1:17), held-out tasks (ch4 at 0:12). Sentences are short and speakable, one idea per beat. Two spots blur: ch4 at 1:27 'So, in these tests, mostly yes' follows a line saying the authors cannot say what worked, and ch2 at 0:42 'in the main test' never names Terminal-Bench.",
+   "story": "The tag example is planted in ch1 (0:00) and returns in ch3 (0:00) and ch4 (1:40). The question 'can an agent keep getting better with the model frozen' (ch1 at 1:43) is answered in ch4 at 1:27 with 'mostly yes' plus the 9 of 88 regressions, which pays off both halves of the question. The ch2 merge is presented as a key mechanism and then reversed in the browser run, which is a deliberate turn.",
+   "visual": "The pictures carry the ideas: a frozen model with harness blocks around it, a 40-tile grid where one edit fixes one task and breaks another, an 11-by-8 mosaic of 36 better, 43 level and 9 worse, and bars drawn to scale (25/41, 28/41, 43.5 and 93.0 land at the right lengths). Labels are honest ('a sketch, not a run', 'an illustration: made-up tasks'). The check and cross marks on the ch2 grid at 0:18 have no legend, and the harness blocks in ch1 need a second read to separate model from harness.",
+   "sync": "Labels appear 0.4–0.7 s after their word, and the picture changes on the word: 'drawn / not saved' at 0:28, the reload icon at 1:40, and the PASS / FAIL flip at 1:37–1:40 under the 'pass once and fail the next time' line. Soft spots: the 'fixed checkers' label stands about 8 s before its words (ch4 at 0:38), and the green outline on the fixed tile shows about 1.5 s before the 'fixes' cue (ch1 at 1:02).",
+   "sound": "Measured pace is in band in every chapter (overall 143, 149, 148 and 130 wpm; line by line 115–185), loudness is steady at about -17 LUFS, there are no slips, and pauses stay under 2 s. The book has no music, which the brief accepts. Held back by lines the tool hurried and then stretched to 168 wpm (four in ch1, six in ch3, three in ch4), which may sound slightly unnatural; the measurements cannot settle that.",
+   "curiosity": "It ends on a question the book leaves open ('which part did the work?', ch4 at 1:12) and on a clear mental model: the model is frozen and the harness moves. The archive tree and the readable diff at ch2 1:38 make you want to read a real harness history, though the book never points to one."
+  },
+  {
+   "accuracy": "Nearly every number and claim matches its quoted source: 75.5 and 83.2, 28 of 41 against 27, 43.5 to 93.0, 293 invalid runs falling to 17, 36 better, 43 level and 9 worse out of 88, and 22 against 11 turns. The gaps are in what is left out. Chapter 3 (0:23 to 0:52) presents the verification habit as the cause of the gain, which the paper's own conclusion calls plausible rather than causal. Chapter 4 at 1:09 states +3.4 points on SWE-bench flat, without the paper's note that every compared harness sits between 80.8 and 84.2, a caveat the book does give for the 28-of-41 margin.",
+   "depth": "The mechanisms and numbers are real: the preserve-and-extend rule, a 3-run screen against a 5-run confirm, the archive, merges gated on both parents, the 10-point threshold (30 better against 6 worse), the four causes of the 293 invalid runs, and effort held fixed in the 78.0 comparison. The book never says what a search costs in runs or rounds, and if the paper reports that cost it is missing the trade-off an expert would ask about first. It also never says which suite the 41 held-out tasks came from.",
+   "clarity": "A newcomer can follow it: harness, verifier, archive, specialist, merge and turn are each defined on screen or in the narration before the numbers arrive, and the Flu-Season tag returns in chapters 3 and 4 as a thread. Two places trip. At 0:00 in chapter 2, 'has a model propose' uses 'model' for the proposer just after chapter 1 defined 'the model' as the frozen part, and at 0:12 in chapter 4 'held back from the search' never names the suite.",
+   "story": "The arc is strong. Chapter 1 poses a question ('Can an agent keep getting better while its model never changes...?'), chapter 2 gives the mechanism, chapter 3 tests whether it is just more thinking, and chapter 4 answers 'mostly yes' with its caveats. The tag returns in chapters 3 and 4 and the close, 'A frozen model isn't a fixed agent. The harness is the part that can still move,' is worth repeating.",
+   "visual": "The pictures carry the ideas. The grid with one fixed task and one broken task, narrowed to a small set and widened to the full suite (chapter 1, 0:55 to 1:21), needs almost no caption. In 'which part did it?' (chapter 4, 1:14 to 1:28) the merge is crossed out. Labels such as 'sketch, not a run' and 'an illustration, not a real diff' keep invented material honest. Frames stay legible at caption size, the last frames are clean, and nothing clips. The archive frames in chapter 2 (0:59 to 1:47) are busier than the idea needs.",
+   "sync": "The motion lands on the words. 'Harness' appears at 0:38 as it is spoken, 'fixed one' and 'broke another' arrive at 1:04 to 1:09, 'reload' appears with its word, and '9 of 88' lands at 1:37. Labels trail their words by a median of 0.4 to 0.7 s and no number arrives early. The 'fixed checkers' label stands beside its object 8 s before it is said, which the rubric allows for a name. Nothing sits still for more than a few seconds.",
+   "sound": "Pace stays inside the 110 to 170 band for every chapter (148, 149, 143 and 130 words a minute over the whole chapter). The lines were timed as 115 to 185 words a minute before adjustment, and the hurried ones were slowed to 168. There are no slips, 'DarwinX' is respelled as 'Darwin X' for the voice, numbers are spoken as words, and loudness holds at about -17 LUFS. Four chapters had 3 to 6 lines stretched in this way, and if the stretch is audible those lines will sound rushed.",
+   "curiosity": "The chapter 1 question and the line 'every promoted one leaves a diff a person can read' make the viewer want to open the code. The closing line gives a usable model: a frozen model still leaves a harness that can change. The on-screen source list under the video points to the paper, so a curious viewer has somewhere to go next."
   }
  ],
  "rounds": [
@@ -1791,6 +305,86 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 8.17,
+   "scores": {
+    "accuracy": 7.42,
+    "depth": 8.08,
+    "clarity": 8.17,
+    "story": 8.63,
+    "visual": 7.88,
+    "sync": 8.38,
+    "sound": 8.42,
+    "curiosity": 8.38
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 8.22,
+   "scores": {
+    "accuracy": 7.67,
+    "depth": 8,
+    "clarity": 8.22,
+    "story": 8.53,
+    "visual": 8.25,
+    "sync": 8.47,
+    "sound": 8.32,
+    "curiosity": 8.33
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 8.24,
+   "scores": {
+    "accuracy": 7.75,
+    "depth": 8,
+    "clarity": 8.38,
+    "story": 8.5,
+    "visual": 8.33,
+    "sync": 8.38,
+    "sound": 8.38,
+    "curiosity": 8.17
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 6,
+   "mean": 8.18,
+   "scores": {
+    "accuracy": 7.63,
+    "depth": 8,
+    "clarity": 8.25,
+    "story": 8.5,
+    "visual": 8.42,
+    "sync": 8.42,
+    "sound": 8.06,
+    "curiosity": 8.13
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 7,
+   "mean": 8.06,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8.5,
+    "story": 8.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

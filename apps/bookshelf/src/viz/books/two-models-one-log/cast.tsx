@@ -184,7 +184,8 @@ export function CastDefs({ id }: { id: string }) {
 
 /**
  * A tall slim tower of stacked glass plates. (x, top) is the top centre; `rise` 0..1 builds it from the bottom;
- * `busy` lights a plate climbing the stack (pass a slowly increasing number).
+ * `busy` lights a plate climbing the stack (pass a slowly increasing number); `swap` 0..1 lifts the top plate off and
+ * drops a new, brighter one in its place (a new model).
  */
 export function Tower({
   id,
@@ -196,6 +197,7 @@ export function Tower({
   op = 1,
   busy = 0,
   glow = 0.6,
+  swap = 0,
 }: {
   id: string;
   x: number;
@@ -206,22 +208,36 @@ export function Tower({
   op?: number;
   busy?: number;
   glow?: number;
+  swap?: number;
 }) {
   if (op <= 0.01 || rise <= 0) return null;
+  const x0 = x;
   const n = 11;
   const pitch = h / n;
   const d = w * 0.22; // depth of the top face
   const plates: ReactNode[] = [];
   const lit = ((busy % 1) + 1) % 1;
+  const sw = clamp(swap);
+  const versions = (i: number): { dx: number; dy: number; op: number; hot: number; key: string }[] =>
+    i < n - 1 || sw <= 0
+      ? [{ dx: 0, dy: 0, op: 1, hot: 0, key: `${i}` }]
+      : [
+          { dx: 70 * smooth(clamp(sw / 0.5)), dy: -30 * smooth(clamp(sw / 0.5)), op: 1 - clamp(sw / 0.45), hot: 0, key: `${i}old` },
+          { dx: 0, dy: -56 * (1 - smooth(clamp((sw - 0.35) / 0.65))), op: clamp((sw - 0.35) / 0.35), hot: 1, key: `${i}new` },
+        ];
   for (let i = 0; i < n; i++) {
-    const shown = clamp(rise * (n + 2) - i, 0, 1);
-    if (shown <= 0) continue;
+    const shown0 = clamp(rise * (n + 2) - i, 0, 1);
+    if (shown0 <= 0) continue;
+    for (const ver of versions(i)) {
+    const shown = shown0 * ver.op;
+    if (shown <= 0.01) continue;
     const yb = top + h - i * pitch; // bottom of plate i (0 = lowest)
-    const y = yb - pitch * 0.62 - (1 - shown) * 18;
+    const y = yb - pitch * 0.62 - (1 - shown0) * 18 + ver.dy;
+    const x = x0 + ver.dx;
     const t = pitch * 0.62;
-    const hot = Math.max(0, 1 - Math.abs(lit * n - i) / 1.4);
+    const hot = Math.max(ver.hot, 1 - Math.abs(lit * n - i) / 1.4);
     plates.push(
-      <g key={i} opacity={shown}>
+      <g key={ver.key} opacity={shown}>
         <path
           d={`M${x - w / 2},${y} L${x},${y - d / 2} L${x + w / 2},${y} L${x},${y + d / 2} Z`}
           fill={BLUE_HI}
@@ -237,10 +253,12 @@ export function Tower({
         <path d={`M${x - w / 2},${y} L${x},${y - d / 2} L${x + w / 2},${y}`} fill="none" stroke={BLUE_HI} strokeOpacity={0.5} strokeWidth={1} />
       </g>,
     );
+    }
   }
   return (
     <g opacity={op}>
       <Glow x={x} y={top + h * 0.5} r={h * 0.62} color={BLUE} op={glow * rise} />
+      {sw > 0.35 && sw < 1 && <Glow x={x} y={top + pitch * 0.4} r={w * 0.9} color={BLUE_HI} op={Math.sin(Math.PI * clamp((sw - 0.35) / 0.65))} />}
       {plates}
     </g>
   );

@@ -91,10 +91,15 @@
     },
     {
      "id": "c1-6",
-     "claim": "In Table 5, HallusionBench fell from 0.390 (reading only) to 0.213 (reading plus text-to-image), a drop of 0.177, the biggest of the six; the other five fell by 0.016 to 0.081.",
+     "claim": "In Table 5, HallusionBench fell from 0.390 (reading only) to 0.213 (reading plus text-to-image), a drop of 0.177, the biggest of the six; the other five fell by 0.016 to 0.081. HallusionBench is the benchmark whose own title calls it a diagnostic suite for language hallucination and visual illusion (the gloss on stage).",
      "caption": 6,
      "status": "verified",
      "sources": [
+      {
+       "label": "Reference list, entry for HallusionBench (ref. 13)",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "HallusionBench: An Advanced Diagnostic Suite for Entangled Language Hallucination and Visual Illusion in Large Vision-Language Models"
+      },
       {
        "label": "Table 5, MMBench",
        "url": "https://arxiv.org/abs/2612.03216v1",
@@ -124,6 +129,11 @@
        "label": "Table 5, OCRBench",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "| OCRBench | 0.692 | 0.635 | 0.713 |"
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "| Benchmark | U only | U + G | U + G + M |"
       }
      ]
     },
@@ -292,10 +302,15 @@
     },
     {
      "id": "c2-7",
-     "claim": "Beers predicts RGB patches directly, with no VAE and no separate diffusion model; some other approaches rely on VAE representations (Cheers, for one, denoises VAE latents).",
+     "claim": "The main Beers model predicts RGB patches directly, with no VAE and no separate diffusion model; some other approaches rely on VAE representations (Cheers, for one, denoises VAE latents), and the paper also tests a VAE-latent version of Beers, which scored higher on prompt alignment while the pixel version scored higher on text rendering. The description of a VAE as a short code that is decoded later is general background, not a paper quote.",
      "caption": 7,
      "status": "verified",
      "sources": [
+      {
+       "label": "Section 4.5, latent vs pixel results",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "training entirely in latent space gives the highest prompt alignment, while training entirely in pixel space gives the best text rendering"
+      },
       {
        "label": "Figure 1 caption",
        "url": "https://arxiv.org/abs/2612.03216v1",
@@ -361,6 +376,16 @@
        "label": "Introduction",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "the rich high-frequency information in pixels causes the gating mechanism to over-rely on the residual pathway"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "To address the challenges of direct RGB prediction, we introduce a Dimension Bottleneck into the gated detail-residual pathway and append three Transformer blocks in the pixel prediction head."
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "We resolve this by introducing a Dimension Bottleneck into the detail-residual pathway to constrain residual capacity"
       }
      ]
     }
@@ -408,6 +433,11 @@
      "status": "verified",
      "sources": [
       {
+       "label": "Section 3.2, Equation 2 (the mix)",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "$=\\operatorname{LN}\\!\\left(\\mathbf{l}_{i}+g(\\mathbf{l}_{i})\\operatorname{LN}(\\mathbf{a}_{i})\\right).$"
+      },
+      {
        "label": "Section 3.2, bottleneck-gated detail residual",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "use a scalar gate predicted from"
@@ -444,6 +474,11 @@
        "label": "Section 4.4, high-branch contribution",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "when its input is still heavily corrupted"
+      },
+      {
+       "label": "Section 4.4, high-branch contribution",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "With the bottleneck, the share is low at the start of sampling and generally rises during denoising."
       }
      ]
     },
@@ -467,6 +502,11 @@
        "label": "Figure 4 caption",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "Min-max normalized share of the high branch in the HiGate output as sampling proceeds from noise to image."
+      },
+      {
+       "label": "Section 4.4, high-branch contribution",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "Without the bottleneck, the high branch’s share of the HiGate output peaks early"
       }
      ]
     },
@@ -498,6 +538,11 @@
        "label": "Section 3.2, bottleneck-gated detail residual",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "reduce the channel dimension from 1024 to 64 and restore it to 1024"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "We resolve this by introducing a Dimension Bottleneck into the detail-residual pathway"
       }
      ]
     },
@@ -582,7 +627,7 @@
     },
     {
      "id": "c3-10",
-     "claim": "The bottleneck and the refinement blocks are architecture changes for pixel generation; keeping understanding intact is handled on the training side, by a different method.",
+     "claim": "The bottleneck and the refinement blocks are architecture changes for pixel generation; limiting the loss in understanding is handled on the training side, by a different method that the paper says mitigates the harm of generative training, not that it removes it.",
      "caption": 10,
      "status": "paraphrase",
      "sources": [
@@ -600,6 +645,16 @@
        "label": "Introduction",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "This joint formulation not only mitigates the adverse impact of pure generative training on pretrained understanding capabilities"
+      },
+      {
+       "label": "Section 4.3, Mask I2I (the next trick)",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "Adding Mask I2I (U+G+M) improves all six scores relative to U+G"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "To address the challenges of direct RGB prediction, we introduce a Dimension Bottleneck into the gated detail-residual pathway and append three Transformer blocks in the pixel prediction head."
       }
      ]
     }
@@ -639,14 +694,34 @@
     },
     {
      "id": "c4-1",
-     "claim": "Mask I2I trains the model to keep visible content and rebuild masked regions from both text and visual context.",
+     "claim": "Mask I2I trains the model to keep visible content and rebuild masked regions from both text and visual context (\"drawing leans on reading\" is the book's own way of putting it, not a quote); it runs in Stage 1, where the pretrained backbone is frozen and only the new modules train, and in Stage 2, where all parameters train alongside understanding data.",
      "caption": 1,
      "status": "paraphrase",
      "sources": [
       {
        "label": "Section 3.3, Stage 1",
        "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "In Stage 1, we freeze the pretrained VLM backbone and train all remaining parameters using T2I and Mask I2I tasks."
+      },
+      {
+       "label": "Section 3.3, Stage 2",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "In Stage 2, we perform end-to-end training of all model parameters, jointly optimizing image understanding and text-only tasks alongside T2I and Mask I2I."
+      },
+      {
+       "label": "Table 1, trainable parameters",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "| Trainable parameters | New modules | All | All | All | All |"
+      },
+      {
+       "label": "Section 3.3, Stage 1",
+       "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "Mask I2I trains the model to preserve visible image content and reconstruct masked regions using both textual and visual context"
+      },
+      {
+       "label": "Section 3.3, Stage 3",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "Stage 3 replaces Mask I2I with single-turn instruction-based editing"
       }
      ]
     },
@@ -670,6 +745,11 @@
        "label": "Section 4.1, total training",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "comprising 310K optimization steps in total"
+      },
+      {
+       "label": "Section 4.3, Mask I2I",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "Adding Mask I2I (U+G+M) improves all six scores relative to U+G"
       }
      ]
     },
@@ -716,6 +796,16 @@
        "label": "Table 2, Beers row",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "| Beers | 4B + 0.5B | 74.6 | 82.0 | 66.8 | 70.5 | 58.8 | 83.7 | 82.7 |"
+      },
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "| Models | Size | MathVista Mini | MMBench EN | RealWorldQA | MMStar | HallusionBench | AI2D | OCRBench |"
+      },
+      {
+       "label": "Section 4.2, Image Understanding",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "we use the starting checkpoint, Qwen3-VL-4B-Instruct, as the reference in Tab. 2"
       }
      ]
     },
@@ -725,6 +815,16 @@
      "caption": 5,
      "status": "verified",
      "sources": [
+      {
+       "label": "Table 3, column headers (which column is English)",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "| | | Qwen-Image-Bench ZH (x6) | Qwen-Image-Bench EN (x6) | OneIG (x2) | LongText (x2) |"
+      },
+      {
+       "label": "Table 3, second header row (the Overall column)",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "| Models | Size | Qual. | Aesth. | Align. | Real. | Creat. | Overall | Qual. | Aesth. | Align. | Real. | Creat. | Overall | ZH | EN | ZH | EN |"
+      },
       {
        "label": "Table 3, section header",
        "url": "https://arxiv.org/abs/2612.03216v1",
@@ -744,7 +844,7 @@
     },
     {
      "id": "c4-6",
-     "claim": "On ImgEdit-Bench overall, Beers (4B + 0.5B) scores 3.66 and UniSpace (8B + 8B) 4.28. Sizes are backbone plus generation-specific parameters, so UniSpace is 16B against Beers' 4.5B, about 3.6 times as large.",
+     "claim": "On ImgEdit-Bench overall, Beers (4B + 0.5B) scores 3.66 and UniSpace (8B + 8B) 4.28. Sizes are backbone plus generation-specific parameters, so UniSpace is 16B against Beers' 4.5B, about 3.6 times as large. This is one editing benchmark and one comparator, and the paper reports no experiment on whether size explains the gap (our reading of Sections 4.2 to 4.5, not a quote).",
      "caption": 6,
      "status": "verified",
      "sources": [
@@ -759,6 +859,16 @@
        "quote": "Baseline results are taken from published model papers, official project pages, or the identified third-party evaluations, and therefore may use different judges and inference settings."
       },
       {
+       "label": "Table 4, UniSpace is listed among the unified models (reads and draws)",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "| Unified Multimodal Models (x18) |"
+      },
+      {
+       "label": "Introduction, what a unified model is",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "existing UMMs integrate understanding and generation into a single framework"
+      },
+      {
        "label": "Table 4, Beers row",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "| 4B + 0.5B | 3.99 | 3.36 | 2.88 | 4.10 | 3.76 | 3.83 | 4.58 | 3.07 | 3.36 | 3.66 |"
@@ -767,15 +877,30 @@
        "label": "Table 4, UniSpace row",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "| UniSpace | 8B + 8B | 4.53 | 4.38 | 3.61 | 4.67 | 4.42 | 4.23 | 4.55 | 2.70 | 4.47 | 4.28 |"
+      },
+      {
+       "label": "Table 4",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "| Models | Size | Add | Adjust | Extract | Replace | Remove | BG | Style | Hybrid | Action | Overall |"
+      },
+      {
+       "label": "Table 4",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "ImgEdit-Bench $\\uparrow$ (x10)"
       }
      ]
     },
     {
      "id": "c4-7",
-     "claim": "Our summary of the finished model: against the starting model it is higher on three of seven reading tests and lower on four, with OCRBench falling most; on English Qwen-Image-Bench overall it matches Qwen-Image (48.58 against 48.48); on ImgEdit it trails UniSpace (3.66 against 4.28).",
+     "claim": "Our summary of the finished model: against the starting model it is higher on three of seven reading tests and lower on four, with OCRBench falling most and the average of the seven about 1.5 points lower (73.7+85.1+70.9+69.8+57.6+84.1+88.1 = 529.3 against 74.6+82.0+66.8+70.5+58.8+83.7+82.7 = 519.1, a difference of 10.2 over seven tests); on English Qwen-Image-Bench overall it roughly matches Qwen-Image (48.58 against 48.48; on Chinese overall Qwen-Image is ahead, 49.23 against 48.97); on ImgEdit it trails UniSpace (3.66 against 4.28). The book's answer is \"partly yes\": reading fell on four of seven tests, and the losses (13.0 points in all) outweigh the gains (2.8).",
      "caption": 7,
      "status": "inferred",
      "sources": [
+      {
+       "label": "Table 2, column headers (which score is which test)",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "| Models | Size | MathVista Mini | MMBench EN | RealWorldQA | MMStar | HallusionBench | AI2D | OCRBench |"
+      },
       {
        "label": "Table 2, Qwen3-VL Instruct row",
        "url": "https://arxiv.org/abs/2612.03216v1",
@@ -810,15 +935,35 @@
        "label": "Abstract",
        "url": "https://arxiv.org/abs/2612.03216v1",
        "quote": "nearly fully preserving the VLM’s understanding capabilities"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "| Models | Size | Qual. | Aesth. | Align. | Real. | Creat. | Overall | Qual. | Aesth. | Align. | Real. | Creat. | Overall | ZH | EN | ZH | EN |"
+      },
+      {
+       "label": "Table 4",
+       "url": "https://arxiv.org/abs/2612.03216",
+       "quote": "| Models | Size | Add | Adjust | Extract | Replace | Remove | BG | Style | Hybrid | Action | Overall |"
       }
      ]
     },
     {
      "id": "c4-8",
-     "claim": "Beers adds no separate generative model: it adds a small head on the reader's own vision encoder and language backbone and trains all of the model's parameters, reader included, so the reader itself learns to draw.",
+     "claim": "Beers adds no separate generative model: it adds a small head on the reader's own vision encoder and language backbone, and from Stage 2 on trains all of the model's parameters, reader included (Stage 1 trains only the new modules), so the reader itself learns to draw. The paper gives no explanation of the editing gap, so that stays open (our reading).",
      "caption": 8,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Section 3.3, Stage 2",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "In Stage 2, we perform end-to-end training of all model parameters"
+      },
+      {
+       "label": "Section 3.3, Stage 1",
+       "url": "https://arxiv.org/abs/2612.03216v1",
+       "quote": "In Stage 1, we freeze the pretrained VLM backbone and train all remaining parameters using T2I and Mask I2I tasks."
+      },
       {
        "label": "Figure 1 caption",
        "url": "https://arxiv.org/abs/2612.03216v1",

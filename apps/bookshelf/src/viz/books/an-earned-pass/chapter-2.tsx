@@ -71,6 +71,11 @@ const GAUGES: Pt[] = [
 const KEY: Pt = [760, 210];
 const SLIP_D: Pt = [1080, 210];
 const STACK: Pt = [1080, 446];
+/** the ledger strip again, down the chart's left side, for the search and counting rules (lines 6 and 7) */
+const SIDE = { x: 44, y: 150, w: 160, rowH: 32, gap: 8 };
+const sideRowY = (i: number) => SIDE.y + i * (SIDE.rowH + SIDE.gap) + SIDE.rowH / 2;
+/** the stack of collected pages becomes the strip's last row */
+const SIDE_LAST = LEDGER_KINDS.length;
 const GRID: Pt = [880, 300];
 const EV_W = 108;
 const EV_H = 128;
@@ -144,24 +149,27 @@ function buildScene() {
   const tiesE = tl.channel('tiesE', 0);
   const stampE = tl.channel('stampE', 0);
   const lift = tl.channel('lift', 0);
-  const machine = tl.channel('machine', 0);
   const crack = tl.channel('crack', 0);
   const cheat = tl.channel('cheat', 0);
+  const knows = tl.channel('knows', 0);
+  const side = tl.channel('side', 0);
+  const toRow = tl.channel('toRow', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
   // 0 — 200,000 records behind the chart; a bright line sweeps down to the decision, and the chart is cut there
   tl.tween(stack, 1, { at: voice.on(0, '200,000') - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(count, 1, { at: voice.on(0, '200,000') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(line, 1, { at: voice.on(0, 'locates') - 0.1, dur: 0.6, ease: ease.draw });
-  tl.tween(lineY, CUT_Y, { at: voice.on(0, 'locates'), dur: voice.after(0, 'decision point') - voice.on(0, 'locates'), ease: ease.move });
+  // the line sweeps down on "finds", stops on "decision point", and holds bright and still through the gloss
+  tl.tween(line, 1, { at: voice.on(0, 'finds') - 0.1, dur: 0.5, ease: ease.draw });
+  tl.tween(lineY, CUT_Y, { at: voice.on(0, 'finds'), dur: voice.on(0, 'point') - voice.on(0, 'finds'), ease: ease.move });
   tl.tween(cut, 1, { at: voice.on(0, 'cuts') - 0.05, dur: 0.6, ease: ease.enter });
 
   // 1 — everything after the line goes dark; the agent searches the lit half and can't peek below
   tl.tween(count, 0, { at: voice.at(2), dur: 0.5, ease: ease.enter });
   tl.tween(stack, 0, { at: voice.at(2), dur: 0.8, ease: ease.move });
   tl.tween(dark, 1, { at: voice.on(1, 'goes dark') - 0.1, dur: 0.9, ease: ease.enter });
-  tl.tween(dpLbl, 1, { at: voice.on(0, 'point') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(dpLbl, 1, { at: voice.on(0, 'decision point') + 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(glassOn, 1, { at: voice.on(1, 'agent') - 0.2, dur: 0.5, ease: ease.enter });
   {
     const t0 = voice.on(1, 'search');
@@ -181,7 +189,10 @@ function buildScene() {
   tl.tween(glassOn, 0, { at: voice.at(2), dur: 0.5, ease: ease.enter });
   tl.tween(qb, 1, { at: voice.on(2, 'asks') - 0.1, dur: 0.6, ease: ease.pop });
   tl.tween(patient, 1, { at: voice.on(2, 'simulated') - 0.1, dur: 0.8, ease: ease.enter });
-  tl.tween(rb, 1, { at: voice.on(2, 'answers') - 0.1, dur: 1.4, ease: ease.linear });
+  tl.tween(rb, 1, { at: voice.on(2, 'answers') - 0.1, dur: 1.0, ease: ease.linear });
+  // the caption comes up as the dose row stops short at its blank, and holds past the line's last word
+  tl.tween(knows, 1, { at: voice.on(2, 'answers') + 0.6, dur: 0.5, ease: ease.enter });
+  tl.tween(knows, 0, { at: voice.at(3), dur: 0.5, ease: ease.enter });
 
   // 3 — repeated use is known, the dose is not; a thread from the advice stops at the gap and looks elsewhere
   tl.tween(pills, 1, { at: voice.on(3, 'again') - 0.1, dur: 0.9, ease: ease.linear });
@@ -208,9 +219,10 @@ function buildScene() {
   tl.tween(snapReach, 1, { at: voice.on(5, 'using'), dur: 1.0, ease: ease.draw });
   tl.tween(talk, 1, { at: voice.on(5, 'using'), dur: 0.8, ease: ease.move });
   tl.tween(snap, 1, { at: voice.on(5, 'never got') + 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(strike, 1, { at: voice.on(5, 'thrown') - 0.1, dur: 0.35, ease: ease.enter });
-  tl.tween(thrown, 1, { at: voice.on(5, 'thrown') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(off, 1, { at: voice.on(5, 'thrown') + 0.25, dur: 0.9, ease: ease.move });
+  // on "thrown out": the stamp is struck, the label comes up and the slip slides off, together
+  tl.tween(strike, 1, { at: voice.on(5, 'thrown'), dur: 0.35, ease: ease.enter });
+  tl.tween(thrown, 1, { at: voice.on(5, 'thrown') + 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(off, 1, { at: voice.on(5, 'thrown') + 0.3, dur: 0.9, ease: ease.move });
 
   // 6 — search tasks: right answer, thin evidence, discarded
   tl.tween(gauges, 0, { at: voice.at(6), dur: 0.6, ease: ease.enter });
@@ -220,35 +232,36 @@ function buildScene() {
   tl.tween(eq, 1, { at: voice.on(6, 'right') - 0.05, dur: 0.4, ease: ease.pop });
   tl.tween(pages, 1, { at: voice.on(6, 'collected') - 0.1, dur: 1.0, ease: ease.move });
   tl.tween(thin, 1, { at: voice.on(6, "doesn't") - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(side, 1, { at: voice.at(6), dur: 1.4, ease: ease.linear });
   tl.tween(discard, 1, { at: voice.on(6, 'discarded') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(toRow, 1, { at: voice.on(6, 'discarded') - 0.05, dur: 1.0, ease: ease.move });
 
   // 7 — patient by patient, then count
   tl.tween(key, 0, { at: voice.at(7), dur: 0.6, ease: ease.enter });
   tl.tween(eq, 0, { at: voice.at(7), dur: 0.5, ease: ease.enter });
-  tl.tween(pages, 0, { at: voice.at(7), dur: 0.6, ease: ease.enter });
-  tl.tween(thin, 0, { at: voice.at(7), dur: 0.6, ease: ease.enter });
+  tl.tween(thin, 0, { at: voice.on(6, 'discarded') - 0.05, dur: 0.6, ease: ease.enter });
   tl.tween(fan, 1, { at: voice.on(7, 'records') - 0.2, dur: 1.3, ease: ease.move });
   tl.tween(eachLbl, 1, { at: voice.on(7, 'patient') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(each, 1, { at: voice.on(7, 'patient'), dur: voice.after(7, 'criterion') - voice.on(7, 'patient'), ease: ease.linear });
   tl.tween(total, 1, { at: voice.on(7, 'count') - 0.05, dur: 0.8, ease: ease.linear });
 
-  // 8 — a pass that means something; the grader is a program, and it has holes
+  // 8 — a pass that means something; the grader can have gaps, and a model can find them
   tl.tween(fan, 0, { at: voice.at(8), dur: 1.0, ease: ease.move });
   tl.tween(total, 0, { at: voice.at(8), dur: 0.5, ease: ease.enter });
   tl.tween(eachLbl, 0, { at: voice.at(8), dur: 0.5, ease: ease.enter });
+  tl.tween(side, 0, { at: voice.at(8), dur: 0.6, ease: ease.enter });
   tl.tween(slipE, 1, { at: voice.on(8, 'pass') - 0.1, dur: 0.8, ease: ease.move });
   tl.tween(tiesE, 1, { at: voice.on(8, 'rest') - 0.1, dur: 1.2, ease: ease.draw });
   tl.tween(stampE, 1, { at: voice.on(8, 'really') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(lift, 1, { at: voice.on(8, 'grader') - 0.1, dur: 1.1, ease: ease.move });
-  tl.tween(machine, 1, { at: voice.on(8, 'program') - 0.1, dur: 0.8, ease: ease.move });
-  tl.tween(crack, 1, { at: voice.on(8, 'holes') - 0.1, dur: 0.6, ease: ease.draw });
-  tl.tween(cheat, 1, { at: voice.on(8, 'holes') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(crack, 1, { at: voice.on(8, 'gaps') - 0.1, dur: 0.6, ease: ease.draw });
+  tl.tween(cheat, 1, { at: voice.on(8, 'find them') - 0.05, dur: 0.6, ease: ease.enter });
 
   return {
     tl, life, stack, count, line, lineY, cut, dark, dpLbl, glass, glassOn, bump, found, looked, qb, patient, rb, pills,
     knownLbl, doseLbl, slipA, reach, bend, toLedger, ledger, ledgerOut, slipPos, ties, gauges, talk, advice,
     press, snapReach, snap, strike, off, thrown, key, slipD, eq, pages, thin, discard, fan, each, eachLbl, total, slipE,
-    tiesE, stampE, lift, machine, crack, cheat,
+    tiesE, stampE, lift, crack, cheat, knows, side, toRow,
   };
 }
 const scene = buildScene();
@@ -383,6 +396,8 @@ export function Render({ s }: { s: SceneState }) {
   const found = s.get(scene.found);
   const looked = s.get(scene.looked);
   const pages = s.get(scene.pages);
+  const side = s.get(scene.side);
+  const toRow = s.get(scene.toRow);
   const glass = s.get(scene.glass);
   const bump = s.get(scene.bump);
 
@@ -432,7 +447,6 @@ export function Render({ s }: { s: SceneState }) {
   const slipE = s.get(scene.slipE);
   const stampE = s.get(scene.stampE);
   const lift = s.get(scene.lift);
-  const machine = s.get(scene.machine);
   const crack = s.get(scene.crack);
   const restE: Pt = [SLIP_E[0] + SLIP_W / 2 - 52, SLIP_E[1]];
   const stE: Pt = [lerp(restE[0], STAMP_BIG[0], smooth(lift)), lerp(restE[1], STAMP_BIG[1], smooth(lift))];
@@ -525,6 +539,7 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={doseBox.x + doseBox.w / 2} y={doseBox.y + doseBox.h / 2 + 9} text="unknown" size={26} weight={600} color={INK} anchor="middle" opacity={s.get(scene.doseLbl)} />
         </Bubble>
       )}
+      <Label x={1240} y={PATIENT[1] + 186} text="Replies: what the simulated patient knows" size={24} weight={500} anchor="end" color={INK} opacity={s.get(scene.knows) * (1 - toL)} />
       {s.get(scene.rb) > 0 && <Example x={RB.x + RB.w} y={RB.y - 14} anchor="end" opacity={clamp(s.get(scene.rb) * 3) * (1 - toL)} />}
 
       {/* the advice reaches for the dose, stops at the gap, and looks it up in the record instead */}
@@ -571,7 +586,7 @@ export function Render({ s }: { s: SceneState }) {
       {slipA > 0 && slipD <= 0 && (
         <g>
           <Slip cx={slipXa} cy={slipY} opacity={slipOp} rot={off * 12} />
-          <Label x={slipXa + SLIP_W / 2 + 22} y={slipY + 10} text="The slip" size={30} opacity={slipOp * (1 - toL)} />
+          <Label x={slipXa - SLIP_W / 2} y={slipY + SLIP_H / 2 + 36} text="The program's answer" size={30} opacity={slipOp * (1 - toL)} />
           <Stamp
             cx={slipXa + SLIP_W / 2 - 52}
             cy={slipY - 80 * (1 - s.get(scene.press))}
@@ -597,7 +612,7 @@ export function Render({ s }: { s: SceneState }) {
       {slipD > 0 && (
         <g>
           <Slip cx={lerp(SLIP_D[0] + 200, SLIP_D[0], smooth(slipD))} cy={SLIP_D[1] + discard * 40} opacity={clamp(slipD * 2) * (1 - discard)} rot={discard * 8} />
-          <Label x={SLIP_D[0] - SLIP_W / 2} y={SLIP_D[1] - 62} text="The slip" size={30} opacity={clamp(slipD * 2) * (1 - discard)} />
+          <Label x={SLIP_D[0] - SLIP_W / 2} y={SLIP_D[1] - 62} text="The program's answer" size={30} opacity={clamp(slipD * 2) * (1 - discard)} />
         </g>
       )}
       {s.get(scene.eq) > 0 && (
@@ -606,16 +621,34 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={-16} y={5} width={32} height={6} rx={3} fill={INK} />
         </g>
       )}
+      {/* the ledger strip, back down the chart's left side: the same rule, evidence up to the cut */}
+      {side > 0 && (
+        <g>
+          <Label x={SIDE.x} y={SIDE.y - 52} text="Evidence" size={28} opacity={clamp(side * 3)} />
+          <Label x={SIDE.x} y={SIDE.y - 20} text="at the time" size={28} opacity={clamp(side * 3)} />
+          {LEDGER_KINDS.map((_, i) => {
+            const u = stag(side, i, 6, 0.5);
+            return <LedgerRow key={i} i={i} x={SIDE.x} y={sideRowY(i)} w={SIDE.w} h={SIDE.rowH} opacity={u * side} slide={(1 - u) * -24} />;
+          })}
+          {/* the slot the collected pages land in */}
+          {toRow > 0 && (
+            <rect x={SIDE.x} y={sideRowY(SIDE_LAST) - SIDE.rowH / 2} width={SIDE.w} height={SIDE.rowH} rx={8} fill="#2a2620" stroke={CREAM} strokeOpacity={0.4} strokeWidth={1.2} opacity={clamp(toRow * 2) * side} />
+          )}
+        </g>
+      )}
       {pages > 0 &&
         KNOWN.map((r, k) => {
           const u = smooth(stag(pages, k, KNOWN.length, 0.5));
+          const v = smooth(stag(toRow, k, KNOWN.length, 0.7));
           const from: Pt = [(rowX0(C) + RX1) / 2, rowY(C, r)];
           const to: Pt = [STACK[0], STACK[1] - k * 7];
-          const x = lerp(from[0], to[0], u);
-          const y = lerp(from[1], to[1], u);
-          const w = lerp(RX1 - rowX0(C), 200, u);
+          const row: Pt = [SIDE.x + SIDE.w / 2, sideRowY(SIDE_LAST) + 8 - k * 5];
+          // into the strip: a low arc over the chart's foot, shrinking to fit the row
+          const x = v > 0 ? lerp(to[0], row[0], v) : lerp(from[0], to[0], u);
+          const y = v > 0 ? lerp(to[1], row[1], v) - Math.sin(v * Math.PI) * 60 : lerp(from[1], to[1], u);
+          const w = v > 0 ? lerp(200, SIDE.w - 36, v) : lerp(RX1 - rowX0(C), 200, u);
           return (
-            <g key={r} opacity={clamp(u * 3) * (1 - discard * 0.0)}>
+            <g key={r} opacity={clamp(u * 3) * (v > 0 ? side : 1)}>
               <rect x={x - w / 2} y={y - 4} width={w} height={8} rx={3} fill={u > 0.6 ? CREAM : AMBER} stroke={INKBAR} strokeWidth={0.8} />
             </g>
           );
@@ -670,12 +703,11 @@ export function Render({ s }: { s: SceneState }) {
             scale={lerp(lerp(1.25, 0.92, stampE), 2.1, smooth(lift))}
             opacity={stampE}
             ring={1}
-            machine={machine}
             turn={t * 6}
             crack={crack}
           />
           <Label x={STAMP_BIG[0] - 180} y={STAMP_BIG[1] + 10} text="Grader" size={32} anchor="end" opacity={smooth(lift)} />
-          <Label x={STAMP_BIG[0]} y={STAMP_BIG[1] + 172} text="The grader can be cheated" size={30} anchor="middle" color={INK} opacity={s.get(scene.cheat)} />
+          <Label x={STAMP_BIG[0]} y={STAMP_BIG[1] + 172} text="A model can find the gaps" size={30} anchor="middle" color={INK} opacity={s.get(scene.cheat)} />
         </g>
       )}
     </g>

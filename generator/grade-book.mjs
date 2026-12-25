@@ -17,14 +17,19 @@
 // one, check on the pages whether it is really fixed, and score all eight dimensions again. A dimension's score is the
 // mean, with the reviewer whose field it is counting double. Rubric, evidence and bar are the same in every round.
 //
+// Graders who have never seen it can also judge a book that has been through rounds, for a score to set beside the first
+// one. That is one more round, and the earlier ones are kept.
+//
 // Grades are kept in docs/book-grades/watched/<slug>.json with a fingerprint of what was graded (the narration, scenes
 // and recordings). A book whose fingerprint hasn't changed is not graded again: asking until the answer is better isn't
-// grading. --again overrides that for a grade that broke, and is recorded.
+// grading. --again overrides that when the last grade broke, or when every book of a set gets the same kind of grade; the
+// reason is recorded.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { claudeSession, jsonIn } from './claude-session.mjs';
+import { CALM, syllables } from './narrate-book.mjs';
 import { spellNumbers } from './numbers.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,6 +45,8 @@ export const FIELDS = [
   { id: 'sound', owns: ['sound'], field: 'SOUND. Pace, pauses, evenness and loudness as measured, the slips that were heard, names and numbers written for the ear, and sentences a voice can say in one breath.' },
 ];
 const read = (f) => JSON.parse(readFileSync(f, 'utf8'));
+const critical = (issues) => issues.filter((i) => i.severity === 'critical').length;
+const newcomers = (n) => `${n} graders who had never seen it`;
 const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const round2 = (x) => Math.round(x * 100) / 100;
 const median = (xs) => {
@@ -65,19 +72,58 @@ export function fingerprint(slug) {
   return hash.digest('hex').slice(0, 16);
 }
 
-/** Everything a grader is told, as text. The pictures are read from disk. */
-/** How fast each line is read, measured between its first and last word. Without this, reviewers guess it from the captions. */
+/**
+ * How fast each line is read, measured between its first and last word. Without this, reviewers guess it from the captions.
+ * A line of short words runs up more words a minute at the same calm voice, so the quick ones are given in syllables too.
+ */
 export function readingSpeed(lines) {
-  const at = lines.filter((l) => l.spokenFor > 1).map((l) => ({ i: l.i, wpm: Math.round((spellNumbers(l.text).split(/\s+/).filter(Boolean).length / l.spokenFor) * 60) })).sort((a, b) => a.wpm - b.wpm);
+  const middle = (all) => all[Math.floor(all.length / 2)];
+  const at = lines.filter((l) => l.spokenFor > 1).map((l) => {
+    const words = spellNumbers(l.text).split(/\s+/).filter(Boolean);
+    return { i: l.i, wpm: Math.round((words.length / l.spokenFor) * 60), beats: words.reduce((n, w) => n + syllables(w), 0) / l.spokenFor };
+  }).sort((a, b) => a.wpm - b.wpm);
   if (!at.length) return '';
-  const fast = at.filter((l) => l.wpm > 195);
-  return `While speaking, the voice reads its lines at ${at[0].wpm} to ${at.at(-1).wpm} words a minute, usually ${at[Math.floor(at.length / 2)].wpm}`
-    + `${fast.length ? `; the fastest: ${fast.reverse().slice(0, 4).map((l) => `line ${l.i} at ${l.wpm}`).join(', ')}` : ''}.`;
+  const fast = at.filter((l) => l.wpm > 195).reverse().slice(0, 4);
+  const usual = middle(at.map((l) => l.beats).sort((a, b) => a - b));
+  const slowed = at.filter((l) => Math.abs(l.wpm - CALM.words) <= 1).length;
+  return `Line by line, timed on the finished recording from a line's first word to its last, the voice reads at ${at[0].wpm} to ${at.at(-1).wpm} words a minute, usually ${middle(at).wpm}${slowed > 2 ? ` (in ${slowed} lines it had hurried, so the sound itself was slowed to ${CALM.words} before it was timed: that figure repeats because it is what a listener hears, not because the measure stops there)` : ''}`
+    + `${fast.length ? `; the most words a minute: ${fast.map((l) => `line ${l.i} at ${l.wpm} (${l.beats.toFixed(1)} syllables a second${l.beats <= usual * 1.08 ? ': its words are short, it is not said faster than the rest' : ''})`).join(', ')}; the chapter's lines usually run at ${usual.toFixed(1)} syllables a second` : ''}.`;
 }
 
+/** Where the voice was given a name in another spelling than the caption's: [caption, voice]. Spelled-out numbers aren't news. */
+export function respelled(say, voice) {
+  const a = say.split(/\s+/);
+  const b = voice.split(/\s+/);
+  const common = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) common[i][j] = a[i] === b[j] ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1]);
+  const out = [];
+  let [i, j, x, y] = [0, 0, [], []];
+  const close = () => {
+    if (x.length && y.length && !/\d/.test(x.join(' '))) out.push([x, y].map((words) => words.join(' ').replace(/[.,;:?!]+$/, '')));
+    [x, y] = [[], []];
+  };
+  while (i < a.length || j < b.length) {
+    if (i < a.length && a[i] === b[j]) { close(); i++; j++; }
+    else if (j < b.length && (i === a.length || common[i][j + 1] >= common[i + 1][j])) y.push(b[j++]);
+    else x.push(a[i++]);
+  }
+  close();
+  return out;
+}
+
+/** The names spelled for the voice in each chapter, from the plan the book was recorded from, while that is still in the work folder. */
+function spelledForTheVoice(slug) {
+  const papers = join(ROOT, '.orly-work', 'daily');
+  const plans = existsSync(papers) ? readdirSync(papers).map((id) => join(papers, id, 'plan.json')).filter(existsSync) : [];
+  const plan = plans.map(read).find((p) => p.slug === slug);
+  return (n) => [...new Map((plan?.chapters[n - 1]?.lines ?? []).flatMap((l) => (l.voice ? respelled(l.say, l.voice) : []))).entries()];
+}
+
+/** Everything a grader is told, as text. The pictures are read from disk. */
 export function evidenceText(slug, evidence, sources) {
   const cited = new Map((sources?.chapters ?? []).map((c) => [c.number, c.claims]));
-  const parts = [`## The book\n\n“${evidence.title}”, ${evidence.chapters.length} chapters, ${clock(evidence.chapters.reduce((n, c) => n + c.duration, 0))} long.`];
+  const spelled = spelledForTheVoice(slug);
+  const parts = [`## The book\n\n“${evidence.title}”, ${evidence.chapters.length} chapters, ${clock(evidence.chapters.reduce((n, c) => n + c.duration, 0))} long. The player adds no music and no effects to a book: the voice is all there is to hear.`];
   if (!sources) parts.push('This book has no sources file: nothing it says is traced to a source.');
   const around = evidence.chapters.find((c) => c.around)?.around;
   if (around) {
@@ -92,6 +138,7 @@ export function evidenceText(slug, evidence, sources) {
     parts.push([
       `## Chapter ${c.number}: ${c.title} (${clock(c.duration)})`,
       `Pages to read, in order:\n${c.pages.map((p) => `- ${relative(ROOT, resolve(ROOT, p))}`).join('\n')}`,
+      c.seconds?.length ? `The same chapter in small pictures, one for every second, to see what moves between those frames:\n${c.seconds.map((p) => `- ${relative(ROOT, resolve(ROOT, p))}`).join('\n')}` : '',
       `Narration:\n${c.lines.map((l) => `${l.i}. [${clock(l.at)}] ${l.text}${l.moves === false ? '  (nothing on the stage changed during this line)' : ''}`).join('\n')}`,
       `Measured on the stage: at most ${m.mostWordsAtOnce} words at once, usually ${m.medianWords}; still for ${Math.round(m.stillShare * 100)}% of the chapter.`
         + `${m.landing?.compared ? ` Of the labels that show a word or number the narrator says, ${m.landing.compared} could be timed: they appear ${m.landing.median} s after the word (median).${m.landing.off.length ? ` Early or late: ${m.landing.off.map((l) => `“${l.text}” ${l.after > 0 ? `${l.after} s after` : `${-l.after} s before`} the word, at ${clock(l.at)}`).join('; ')}.` : ' None is late, and no number comes early.'}${m.landing.early?.length ? ` Names that stand beside their object before they are said: ${m.landing.early.map((l) => `“${l.text}” at ${clock(l.at)}, ${-l.after} s before`).join('; ')}.` : ''}` : ''}`
@@ -99,10 +146,11 @@ export function evidenceText(slug, evidence, sources) {
       m.labels?.length ? `Text on the stage, and when:\n${m.labels.slice(0, 70).map(([text, from, to]) => `- “${text}” ${clock(from)} to ${clock(to)}`).join('\n')}` : 'No text on the stage.',
       c.live ? `Played live for two seconds: the picture was never more than ${c.live.worstLagMs} ms away from the sound.` : '',
       a
-        ? `The recording: ${a.wordsPerMinute} words a minute, ${a.loudness} LUFS (peak ${a.peak} dB), longest pause ${a.longestPause} s, voice for ${Math.round(a.speakingShare * 100)}% of the chapter. ${readingSpeed(c.lines)} `
+        ? `The recording: ${a.wordsPerMinute} words a minute over the whole chapter, its pauses included, which is how the rubric's band is counted; ${a.loudness} LUFS (peak ${a.peak} dB); longest pause ${a.longestPause} s. ${readingSpeed(c.lines)} `
           + (a.transcribed
             ? `${a.slips.length ? `Slips: ${a.slips.map((d) => `line ${d.line}: ${d.script ? `“${d.script}” came out as “${d.heard}”` : `an extra “${d.heard}”`}`).join('; ')}.` : 'Every word was heard as written, no slips.'}`
             : 'It could not be transcribed.')
+          + (spelled(c.number).length ? ` Names were respelled for the voice, which you can't see in the caption or the transcript: ${spelled(c.number).map(([caption, voice]) => `“${caption}” was given to it as “${voice}”`).join('; ')}.` : '')
         : 'This chapter has no recording: it is silent.',
       claims.length
         ? `Sources:\n${claims.map((k) => `- line ${k.caption} (${k.status ?? 'verified'}): ${k.claim}\n${k.sources.map((s) => `    ${s.label}${s.path ? ` ${s.repo} ${s.path}${s.lines ? `:${s.lines}` : ''}` : s.url ? ` ${s.url}` : ''}${s.quote ? `: “${s.quote}”` : ''}`).join('\n')}`).join('\n')}`
@@ -182,8 +230,6 @@ async function reviewAgain(slug, doneFile, previousFile) {
   const cards = await Promise.all(FIELDS.map(one));
   const checked = cards.flatMap((c) => (c.checked ?? []).map((k) => ({ ...k, reviewer: c.id })));
   const now = combineFields(cards);
-  const critical = (issues) => issues.filter((i) => i.severity === 'critical').length;
-  const history = before.rounds ?? [{ round: 1, mean: before.mean, scores: before.scores, critical: critical(before.issues), by: `${before.graders ?? 3} graders who had never seen it` }];
   const out = {
     slug,
     title: evidence.title,
@@ -197,7 +243,7 @@ async function reviewAgain(slug, doneFile, previousFile) {
     each: Object.fromEntries(cards.map((c) => [c.id, c.scores])),
     reasons: Object.fromEntries(cards.map((c) => [c.id, c.notes])),
     checked,
-    rounds: [...history, { round, mean: now.mean, scores: now.scores, critical: critical(now.issues), by: 'five returning reviewers, one for each field' }],
+    rounds: [...roundsOf(before), { round, mean: now.mean, scores: now.scores, critical: critical(now.issues), by: 'five returning reviewers, one for each field' }],
   };
   mkdirSync(GRADES, { recursive: true });
   writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
@@ -205,6 +251,19 @@ async function reviewAgain(slug, doneFile, previousFile) {
   const open = checked.filter((k) => /not fixed|partly/.test(k.now ?? '')).length;
   console.log(`${slug}: round ${round} ${out.pass ? 'PASSES' : 'does not pass'}, mean ${out.mean} (was ${before.mean}) | ${DIMS.map((d) => `${d} ${out.scores[d]}`).join(', ')}${low.length ? ` | below 8: ${low.join(', ')}` : ''} | ${critical(out.issues)} critical, ${out.issues.filter((i) => i.severity === 'major').length} major; ${open} of ${checked.length} old notes called open`);
   return out;
+}
+
+/** Every grade a book has had, oldest first. The very first one was kept without a list. */
+export function roundsOf(g) {
+  if (!g) return [];
+  return g.rounds ?? [{ round: g.round ?? 1, mean: g.mean, scores: g.scores, critical: critical(g.issues), by: newcomers(g.graders ?? 3) }];
+}
+
+/** Who gave a grade, in the words the Grades tab shows. */
+export function gradedBy(g) {
+  if (g.reviewers) return `round ${g.round}: five returning ${g.model} reviewers, one for each field, ${g.gradedAt}`;
+  const after = roundsOf(g).length - 1;
+  return `median of ${g.graders} independent ${g.model} graders${after > 0 ? ` who had never seen it, after ${after} earlier round${after > 1 ? 's' : ''}` : ''}, ${g.gradedAt}`;
 }
 
 async function grade(slug, graders, again) {
@@ -230,6 +289,9 @@ async function grade(slug, graders, again) {
     throw new Error(`${slug}: grader ${k} gave no usable answer`);
   };
   const grades = await Promise.all(Array.from({ length: graders }, (_, i) => one(i + 1)));
+  const now = combine(grades);
+  const history = roundsOf(before);
+  const round = (before?.round ?? history.length) + 1;
   const out = {
     slug,
     title: evidence.title,
@@ -238,10 +300,12 @@ async function grade(slug, graders, again) {
     watchedAt: evidence.watchedAt,
     model: MODEL,
     graders,
+    ...(history.length ? { round } : {}),
     ...(again && before?.fingerprint === print ? { gradedAgain: { previousMean: before.mean, reason: again } } : {}),
-    ...combine(grades),
+    ...now,
     each: grades.map((g) => g.scores),
     reasons: grades.map((g) => g.notes),
+    ...(history.length ? { rounds: [...history, { round, mean: now.mean, scores: now.scores, critical: critical(now.issues), by: newcomers(graders) }] } : {}),
   };
   mkdirSync(GRADES, { recursive: true });
   writeFileSync(file, `${JSON.stringify(out, null, 1)}\n`);
@@ -259,7 +323,7 @@ function publish(date, note) {
       issues: [...g.issues.filter((i) => i.severity !== 'minor'), ...g.issues.filter((i) => i.severity === 'minor').slice(0, 12)]
         .map(({ chapter, severity, problem, fix, at }) => ({ chapter, severity, problem: at ? `${at}: ${problem}` : problem, fix })),
       bestMoment: g.bestMoment, confidence: g.confidence, fingerprint: g.fingerprint,
-      gradedBy: g.round > 1 ? `round ${g.round}: five returning ${g.model} reviewers, one for each field, ${g.gradedAt}` : `median of ${g.graders} independent ${g.model} graders, ${g.gradedAt}`,
+      gradedBy: gradedBy(g),
       ...(g.rounds ? { rounds: g.rounds.map(({ round, mean, scores, by }) => ({ round, mean, scores, by })) } : {}) }));
   const older = readdirSync(runs).filter((f) => f.endsWith('.json') && !f.endsWith('-watched.json')).sort().at(-1);
   const lastRun = older ? read(join(runs, older)) : { books: [] };

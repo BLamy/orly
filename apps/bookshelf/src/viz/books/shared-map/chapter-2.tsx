@@ -71,6 +71,8 @@ const SLOT_X = ROW_X[ROW.length];
 const MODEL_X = 735;
 const LAST_X = MODEL_X + 3 * 24; // the last layer
 const OUT_X = 905; // where the list of numbers stands, out of the last layer
+// more of the list, under the slot (the same made-up values in every frame)
+const STRINGS = ['+0.12 −0.48 …', '−0.07 +0.91 …'];
 // a loose pile before the row lines up
 const PILE: P[] = [
   [120, 230],
@@ -155,6 +157,7 @@ function buildScene() {
   const last = tl.channel('last', 0);
   const pour = tl.channel('pour', 0);
   const embLbl = tl.channel('embLbl', 0);
+  const strings = tl.channel('strings', 0);
   const phaseA = tl.channel('phaseA', 1);
   const fly = tl.channel('fly', 0);
   const len = tl.channel('len', 1.6);
@@ -218,10 +221,11 @@ function buildScene() {
   // 3 · the row stays put; the layers light one after another; the last layer's list of numbers comes out
   tl.tween(look, 0, { at: voice.at(3), dur: 0.5, ease: ease.enter });
   tl.tween(slotLbl, 0, { at: voice.at(3), dur: 0.4, ease: ease.enter });
-  tl.tween(layers, 7.6, { at: voice.on(3, 'writes'), dur: voice.after(3, 'last layer') - voice.on(3, 'writes'), ease: ease.linear });
+  tl.tween(layers, 7.6, { at: voice.at(3), dur: voice.after(3, 'last layer') - voice.at(3), ease: ease.linear });
   tl.tween(last, 1, { at: voice.on(3, 'last layer'), dur: 0.5, ease: ease.enter });
   tl.tween(pour, 1, { at: voice.on(3, 'last layer') + 0.1, dur: 0.9, ease: ease.move });
   tl.tween(embLbl, 1, { at: voice.on(3, 'answer'), dur: 0.5, ease: ease.enter });
+  tl.tween(strings, 1, { at: voice.on(3, 'list of numbers') - 0.05, dur: 0.9, ease: ease.linear });
 
   // 4 · scaled to length one, it lands on the sphere
   tl.tween(phaseA, 0, { at: voice.at(4), dur: 0.7, ease: ease.enter });
@@ -294,7 +298,7 @@ function buildScene() {
 
   return {
     tl, spin, g, model, qwen, lms, tiles, order, orderLbl, sweepRow, slot, slotLbl, reads, look, layers, last, pour,
-    embLbl, phaseA, fly, len, arrowO, arrowDot, lenLbl, scatter, abc, arcs, closeLbl, pairs, names, photoName, ringB,
+    embLbl, strings, phaseA, fly, len, arrowO, arrowDot, lenLbl, scatter, abc, arcs, closeLbl, pairs, names, photoName, ringB,
     weave, weaveLbl, others, own, row0, pull0, push, pullLbl, pushLbl, cl, rest, wrong, supply, batchOut, cloud,
     stage1, legend, flash, focus, bring, fence, ring, ringPulse, which,
   };
@@ -367,6 +371,7 @@ export function Render({ s }: { s: SceneState }) {
           <Model id={ID} x={MODEL_X} y={ROW_Y} h={330} gap={24} o={model} sweep={s.get(S.layers)} last={last} />
           <Label x={MODEL_X} y={ROW_Y - 165 - 66} size={40} weight={700} color={TXT} o={model * s.get(S.qwen)}>
             Qwen
+            <tspan fontSize={26} fontWeight={500} fill="#c7d3d6">{' (said “chwen”)'}</tspan>
           </Label>
           <Label x={MODEL_X} y={ROW_Y - 165 - 28} size={24} weight={500} color="#c7d3d6" o={model * s.get(S.lms)}>
             language models
@@ -419,13 +424,22 @@ export function Render({ s }: { s: SceneState }) {
       {pour > 0.001 && fly < 1 && (
         <g>
           <g opacity={pour * (1 - fly)}>
-            <rect x={colX - 50} y={colY - 104} width={100} height={208} rx={12} fill="#0f2a2a" stroke={TEAL} strokeWidth={2.5} />
-            <NumberColumn x={colX} y={colY} rows={8} size={21} tick={-1} color={TEAL} seed={5} />
+            <rect x={colX - 50} y={colY - 80} width={100} height={160} rx={12} fill="#0f2a2a" stroke={TEAL} strokeWidth={2.5} />
+            <NumberColumn x={colX} y={colY} rows={6} size={21} tick={-1} color={TEAL} seed={5} />
           </g>
-          <Label x={OUT_X + 14} y={ROW_Y - 10 - 134} size={28} o={s.get(S.embLbl) * phaseA}>
+          <Label x={OUT_X + 14} y={ROW_Y - 10 - 110} size={28} o={s.get(S.embLbl) * phaseA}>
             the embedding
           </Label>
-          <Example x={OUT_X} y={ROW_Y - 10 + 128} o={pour * phaseA} />
+          <Example x={OUT_X} y={ROW_Y - 10 + 106} o={pour * phaseA} />
+          {/* the list goes on: faint strings of more numbers drop out of the slot */}
+          {STRINGS.map((t, i) => {
+            const u = clamp(s.get(S.strings) * 2 - i);
+            return (
+              <Label key={i} x={SLOT_X - 8} y={ROW_Y + 68 + i * 34 - 20 * (1 - u)} anchor="end" size={21} mono weight={500} color={TEAL} o={0.7 * u * (1 - fly)}>
+                {t}
+              </Label>
+            );
+          })}
         </g>
       )}
       {arrowO > 0.001 && (

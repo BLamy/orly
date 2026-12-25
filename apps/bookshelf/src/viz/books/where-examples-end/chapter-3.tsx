@@ -26,6 +26,7 @@ import {
   clamp,
   lerp,
   nestHalf,
+  nestSide,
   smooth,
 } from './cast';
 import recording from './chapter-3.voice.json';
@@ -60,13 +61,11 @@ const ST: SortState[] = [
 const WRONG_SIZE: (number | null)[] = [5, 1, 3, 0, 7, 2, null, null];
 const SMALL = { pitch: 30, h: 150, wrongX: 680, rightX: 960 };
 const CHIPS = ['6 bars: 29 / 36', '7 bars: 8 / 24', '8 bars: 1 / 24'];
+const TAG_HOME = { x: 1060, y: 72 }; // where the two-tries tag stays once the chips go
 
-// example columns
-const COLN = [
-  { d: 1, top: 140 },
-  { d: 2, top: 206 },
-  { d: 3, top: 300 },
-];
+// example columns: each nesting input board is EX_W px wide, so its frames can be counted
+const EX_W = 68;
+const COLN = [1, 2, 3].map((d, i) => ({ d, top: 140 + i * (EX_W + 16), s: EX_W / nestSide(d) }));
 const COLS = [
   { ids: [0, 1], base: 192 },
   { ids: [4, 1, 3], base: 262 },
@@ -142,6 +141,8 @@ function buildScene() {
   const smallSlots = tl.channel('smallSlots', 0);
   const r2t = tl.channel('r2t', 0);
   const t36 = tl.channel('t36', 0);
+  const rerun = tl.channel('rerun', 0);
+  const tagMove = tl.channel('tagMove', 0);
 
   tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
@@ -198,13 +199,16 @@ function buildScene() {
   tl.tween(bx, B.cx, { at: L3, dur: 1.3, ease: ease.move });
   tl.tween(by, B.cy, { at: L3, dur: 1.3, ease: ease.move });
   tl.tween(bs, B.s, { at: L3, dur: 1.3, ease: ease.move });
-  tl.tween(colN, 0, { at: L3, dur: 0.7, ease: ease.move });
-  tl.tween(hdr13, 0, { at: L3, dur: 0.5, ease: ease.move });
+  const SORT_EX = voice.on(3, 'examples');
+  tl.tween(hdr13, 0, { at: L3, dur: 0.4, ease: ease.move });
+  tl.tween(hdrEx, 1, { at: L3 + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(colN, 0, { at: SORT_EX - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(hdrEx, 0, { at: voice.on(3, 'two to four') - 0.1, dur: 0.3, ease: ease.move });
   tl.tween(tSort, 1, { at: voice.on(3, 'sorting'), dur: 0.5, ease: ease.enter });
   tl.tween(sortIn, 1, { at: voice.on(3, 'bars'), dur: 0.7, ease: ease.enter });
   tl.tween(sortSt, 1, { at: voice.on(3, 'lined'), dur: 1.2, ease: ease.move });
   tl.tween(ok, 1, { at: voice.on(3, 'tallest'), dur: 0.5, ease: ease.enter });
-  tl.tween(colS, 1, { at: voice.on(3, 'examples'), dur: 0.8, ease: ease.enter });
+  tl.tween(colS, 1, { at: SORT_EX, dur: 0.8, ease: ease.enter });
   tl.tween(hdr24, 1, { at: voice.on(3, 'two to four'), dur: 0.5, ease: ease.enter });
 
   // 4 — holds through five; then it drops, step by step; at eight, hardly any right
@@ -230,21 +234,20 @@ function buildScene() {
   // 5 — the failures differ: only 3 of 24 sorting answers the right size; nesting answers fit, one call wrong
   const L5 = voice.at(5);
   tl.tween(chipsOut, 1, { at: L5, dur: 0.5, ease: ease.move });
+  tl.tween(tagMove, 1, { at: L5, dur: 1.0, ease: ease.move });
   tl.tween(colS, 0, { at: L5, dur: 0.6, ease: ease.move });
   tl.tween(hdr24, 0, { at: L5, dur: 0.5, ease: ease.move });
   tl.tween(small, 1, { at: voice.on(5, 'eight bars'), dur: 0.9, ease: ease.move });
   tl.tween(s324, 1, { at: voice.on(5, '3'), dur: 0.5, ease: ease.enter });
   tl.tween(smallRight, 1, { at: voice.on(5, 'right size'), dur: 0.8, ease: ease.move });
   tl.tween(smallSlots, 1, { at: voice.on(5, 'right size'), dur: 0.5, ease: ease.enter });
-  tl.tween(fits, 1, { at: voice.on(5, 'every nesting'), dur: 0.7, ease: ease.draw });
+  tl.tween(fits, 1, { at: voice.on(5, 'is too'), dur: 0.7, ease: ease.draw });
   tl.tween(redFrame, 1, { at: voice.on(5, 'inside-or-outside'), dur: 0.5, ease: ease.enter });
   tl.tween(tCall, 1, { at: voice.on(5, 'inside-or-outside'), dur: 0.5, ease: ease.enter });
-  tl.tween(flare, 1, { at: voice.on(5, 'inside-or-outside'), dur: 0.3, ease: ease.enter });
-  tl.tween(flare, 0.2, { at: voice.after(5, 'call'), dur: 0.8, ease: ease.move });
 
   // 6 — two stories; rerun, changing only the examples
   const L6 = voice.at(6);
-  for (const c of [small, smallRight, smallSlots, fits]) tl.tween(c, 0, { at: L6, dur: 0.6, ease: ease.move });
+  for (const c of [small, smallRight, smallSlots, fits, tCall]) tl.tween(c, 0, { at: L6, dur: 0.6, ease: ease.move });
   tl.tween(mv324, 1, { at: L6, dur: 0.9, ease: ease.move });
   tl.tween(colB, 1, { at: L6 + 0.4, dur: 1.0, ease: ease.enter });
   tl.tween(hdrEx, 1, { at: L6 + 0.4, dur: 0.6, ease: ease.enter });
@@ -252,10 +255,12 @@ function buildScene() {
   tl.tween(q1, 1, { at: voice.on(6, 'cant'), dur: 0.5, ease: ease.enter });
   tl.tween(q2, 1, { at: voice.on(6, 'never'), dur: 0.5, ease: ease.enter });
   tl.tween(colBGlow, 1, { at: voice.on(6, 'changing'), dur: 0.5, ease: ease.enter });
+  tl.tween(rerun, 1, { at: voice.on(6, '24 tests'), dur: 0.5, ease: ease.enter });
+  tl.tween(rerun, 0, { at: voice.end(9), dur: 0.5, ease: ease.move });
 
   // 7 — one example at the hard size, five frames or eight bars; every test input identical
   const L7 = voice.at(7);
-  for (const c of [fork, q1, q2, s324, t5, tCall, t8b]) tl.tween(c, 0, { at: L7, dur: 0.5, ease: ease.move });
+  for (const c of [fork, q1, q2, s324, t5, t8b]) tl.tween(c, 0, { at: L7, dur: 0.5, ease: ease.move });
   tl.tween(colBGlow, 0, { at: L7, dur: 0.6, ease: ease.move });
   tl.tween(slotN, 1, { at: voice.on(7, 'five frames'), dur: 0.9, ease: ease.move });
   tl.tween(slotS, 1, { at: voice.on(7, 'eight bars'), dur: 0.9, ease: ease.move });
@@ -280,22 +285,22 @@ function buildScene() {
   tl.tween(s24, 1, { at: L9 + 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(sortHide, 0, { at: L9, dur: 0.6, ease: ease.move });
   tl.tween(tSort8, 1, { at: L9 + 0.4, dur: 0.5, ease: ease.enter });
-  tl.tween(s0, 1, { at: voice.on(9, 'same'), dur: 0.4, ease: ease.enter });
+  tl.tween(s0, 1, { at: voice.on(9, 'none right'), dur: 0.4, ease: ease.enter });
   tl.tween(s0, 0, { at: voice.on(9, 'about'), dur: 0.3, ease: ease.move });
-  tl.tween(s13, 1, { at: voice.on(9, 'about'), dur: 0.5, ease: ease.enter });
+  tl.tween(s13, 1, { at: voice.on(9, 'about half'), dur: 0.5, ease: ease.enter });
   tl.tween(sortSt, 6, { at: voice.on(9, 'about'), dur: 1.0, ease: ease.move });
   tl.tween(bad, 0, { at: L9, dur: 0.5, ease: ease.move });
 
-  // 10 — with two tries, the nesting cliff was the examples running out; long sorting stays hard
+  // 10 — with two tries, the authors read the nesting cliff as the examples running out; long sorts stay hard
   tl.tween(locks, 0, { at: voice.at(10), dur: 0.5, ease: ease.move });
   tl.tween(link, 1, { at: voice.on(10, 'examples'), dur: 1.0, ease: ease.draw });
-  tl.tween(verdict, 1, { at: voice.on(10, 'largely'), dur: 0.6, ease: ease.enter });
+  tl.tween(verdict, 1, { at: voice.on(10, 'the authors read'), dur: 0.6, ease: ease.enter });
 
   return {
     tl, life, depth, bx, by, bs, fill, flash, wave, hl4, flicker, wrong, flare, redFrame, fits, pairIn, colN, colNGlow,
     colS, colB, colBGlow, slotN, slotS, hdrEx, hdr13, hdr24, tTest, tNest, t4, t5, tCall, tSort, t5b, t8b, s2936, move,
     pips, sortIn, sortSt, ok, bad, chips, chipsOut, small, smallRight, s324, mv324, fork, q1, q2, locks, sortHide, r2, r2b, r1,
-    r1b, rowsOut, s24, s0, s13, link, verdict, tSort8, smallSlots, r2t, t36,
+    r1b, rowsOut, s24, s0, s13, link, verdict, tSort8, smallSlots, r2t, t36, rerun, tagMove,
   };
 }
 const scene = buildScene();
@@ -352,7 +357,7 @@ export function Render({ s }: { s: SceneState }) {
     COLN.forEach((e, i) => {
       const a = clamp(colN * 3 - i);
       const g = bump(clamp(colNGlow * 1.6 - i * 0.3));
-      columns.push(<NestPair key={`n${i}`} x={COL_X - (1 - smooth(colN)) * 30} top={e.top} depth={e.d} s={7} id={ID} opacity={a} glow={g} />);
+      columns.push(<NestPair key={`n${i}`} x={COL_X - (1 - smooth(colN)) * 30} top={e.top} depth={e.d} s={e.s} id={ID} opacity={a} glow={g} />);
     });
   if (colS > 0.01)
     COLS.forEach((e, i) => {
@@ -446,6 +451,7 @@ export function Render({ s }: { s: SceneState }) {
   const nestScoreY = cy + half5 + 62;
   const sortScoreY = SORT_BASE + 84;
   const rowsOut = smooth(v(scene.rowsOut));
+  const tagMove = smooth(v(scene.tagMove));
   const mv = smooth(v(scene.mv324));
   const forkY = 506;
   const r2 = v(scene.r2);
@@ -456,7 +462,7 @@ export function Render({ s }: { s: SceneState }) {
       <CastDefs id={ID} />
 
       {/* example columns */}
-      <Label x={COL_X - 4} y={118} size={28} anchor="start" opacity={v(scene.hdrEx) * Math.max(colN, colB)}>
+      <Label x={COL_X - 4} y={118} size={28} anchor="start" opacity={v(scene.hdrEx) * Math.max(colN, colS, colB)}>
         examples
       </Label>
       <Label x={COL_X - 4} y={118} size={28} anchor="start" opacity={v(scene.hdr13)}>
@@ -508,9 +514,21 @@ export function Render({ s }: { s: SceneState }) {
         wrong={wrong}
         flicker={v(scene.flicker)}
         highlight={(k) => (k === 4 ? hl4 : 0) + waveAt(k)}
-        redFrame={1}
-        redAmount={v(scene.redFrame)}
       />
+      {/* one frame, one inside-or-outside call wrong: a thin red ring around the innermost frame, no fill */}
+      {v(scene.redFrame) > 0.01 && (
+        <rect
+          x={cx - 2.43 * cs - 4}
+          y={cy - 2.43 * cs - 4}
+          width={2 * (2.43 * cs + 4)}
+          height={2 * (2.43 * cs + 4)}
+          rx={cs * 0.3}
+          fill="none"
+          stroke={WRONG}
+          strokeWidth={3}
+          opacity={v(scene.redFrame)}
+        />
+      )}
       <Label x={cx + half + 12} y={cy + half} size={20} anchor="start" color={SOFT} opacity={(1 - pairIn) * clamp(depth) * (1 - r2 * (1 - rowsOut))}>
         test
       </Label>
@@ -540,12 +558,10 @@ export function Render({ s }: { s: SceneState }) {
         test: 4 frames
       </Label>
       <Label x={cx} y={top - 22} size={30} opacity={v(scene.t5)}>
-        {'5 frames'}
-        {v(scene.tCall) > 0.01 && (
-          <tspan fill={WRONG} fillOpacity={v(scene.tCall)}>
-            {' · one call wrong'}
-          </tspan>
-        )}
+        5 frames
+      </Label>
+      <Label x={cx} y={cy + half5 + 76} size={26} color={WRONG} opacity={v(scene.tCall)}>
+        one frame, one call wrong
       </Label>
 
       {/* 29 / 36 */}
@@ -556,7 +572,7 @@ export function Render({ s }: { s: SceneState }) {
           </Label>
           <Pips cx={1030} y={318} n={36} lit={v(scene.pips)} per={12} size={18} gap={6} opacity={1 - move} />
           <Label x={lerp(1030, cx, move)} y={lerp(420, nestScoreY + 30, move)} size={22} color={SOFT} opacity={v(scene.t36)}>
-            36 tests
+            36 tests (Figure 5)
           </Label>
         </g>
       )}
@@ -578,7 +594,7 @@ export function Render({ s }: { s: SceneState }) {
           </Label>
           <path d={`M${SORT_CX - rowW / 2 - 10},${SORT_BASE + 1}h${rowW + 20}`} stroke={BOARD} strokeOpacity={0.5} strokeWidth={1.5} />
           {bars}
-          <Label x={SORT_CX + rowW / 2 + 14} y={SORT_BASE - 4} size={20} anchor="start" color={SOFT}>
+          <Label x={SORT_CX + rowW / 2 + 14} y={SORT_BASE - 4} size={20} anchor="start" color={SOFT} opacity={1 - v(scene.tSort8)}>
             test
           </Label>
         </g>
@@ -589,11 +605,11 @@ export function Render({ s }: { s: SceneState }) {
           {CHIPS.map((t, i) => (
             <Chip key={i} cx={SORT_CX + (i - 1) * 212} y={SORT_BASE + 90} text={t} opacity={clamp(chipsN - i)} hot={i === 2} />
           ))}
-          <Label x={SORT_CX} y={SORT_BASE + 140} size={22} color={SOFT} opacity={clamp(chipsN)}>
-            two tries
-          </Label>
         </g>
       )}
+      <Label x={lerp(SORT_CX, TAG_HOME.x, tagMove)} y={lerp(SORT_BASE + 140, TAG_HOME.y, tagMove)} size={22} color={SOFT} opacity={clamp(chipsN)}>
+        two tries: either answer counts
+      </Label>
       <Label x={SORT_CX} y={B.cy - nestHalf(5, B.s) - 22} size={30} opacity={v(scene.tSort) * (1 - small)}>
         sorting bars
       </Label>
@@ -661,8 +677,9 @@ export function Render({ s }: { s: SceneState }) {
           <g opacity={1 - sortHide}>
             <Padlock x={SORT_CX + 4 * PITCH - 14} y={top - 30} s={0.9 * locks} />
           </g>
-          <Label x={640} y={lerp(556, 604, rowsOut)} size={28} color={BOARD}>
-            test inputs: identical · the same 24
+          {/* in line 9 the rerun label says it; this one goes with the rows */}
+          <Label x={640} y={556} size={28} color={BOARD} opacity={1 - rowsOut}>
+            test inputs: identical
           </Label>
         </g>
       )}
@@ -688,15 +705,13 @@ export function Render({ s }: { s: SceneState }) {
           </Label>
         </g>
       )}
+      {/* the summary: two tries is said by the corner tag, so it isn't repeated here */}
       <Label x={cx - half5} y={nestScoreY - 6} size={40} weight={700} anchor="start" opacity={v(scene.s24)}>
-        19 / 24
+        19
         <tspan fill={RIGHT}>{'  →  24 / 24'}</tspan>
       </Label>
-      <Label x={cx - half5} y={nestScoreY + 26} size={22} anchor="start" color={SOFT} opacity={v(scene.s24)}>
-        two tries
-      </Label>
-      <Label x={cx - half5} y={nestScoreY + 58} size={26} anchor="start" color={SOFT} opacity={v(scene.s24)}>
-        {'first try: 15 / 24  →  16 / 24'}
+      <Label x={cx - half5} y={nestScoreY + 34} size={26} anchor="start" color={SOFT} opacity={v(scene.s24)}>
+        {'first try: 15  →  16 / 24'}
       </Label>
       <Label x={SORT_CX} y={sortScoreY} size={52} weight={700} opacity={v(scene.s0)}>
         0 / 24
@@ -704,8 +719,11 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={SORT_CX} y={sortScoreY} size={52} weight={700} opacity={v(scene.s13)}>
         13 / 24
       </Label>
-      <Label x={640} y={86} size={32} opacity={v(scene.verdict)}>
-        the authors' reading, with two tries: largely the examples
+      <Label x={cx - half5} y={72} size={28} anchor="start" opacity={v(scene.verdict)}>
+        authors: largely the examples (two tries)
+      </Label>
+      <Label x={cx - half5} y={72} size={24} anchor="start" color={BOARD} opacity={v(scene.rerun)}>
+        rerun: the same 24 inputs each time (Table 3)
       </Label>
     </g>
   );

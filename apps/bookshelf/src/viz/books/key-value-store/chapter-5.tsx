@@ -8,10 +8,11 @@
 // CAP (#cap-theorem), eventual consistency (#eventual-consistency), and the
 // replication warning in #availability-patterns.
 //
-// Centerpiece: a write frozen mid-flight when its target dies. The packet
-// bounces off the corpse, walks one node further around the ring wearing a
-// hint tag, lives in E's side pocket, and goes home when C reboots. Ends
-// with the whole book retraced in five chips.
+// Centerpiece: a W = 3 write frozen mid-flight when one of its three targets
+// dies, so a strict quorum is stuck at 2/3. The packet bounces off the
+// corpse, walks clockwise past D (which already holds its own copy) to E
+// wearing a hint tag, lives in E's side pocket, and goes home when C
+// reboots stale. Ends with the whole book retraced in five chips.
 import {
   CAMERA_HOME,
   Camera,
@@ -85,7 +86,7 @@ const RECAP = [
   { title: 'a hash table', sub: 'set · get · O(1)' },
   { title: 'the ring', sub: 'growth moves one arc' },
   { title: 'N = 3 copies', sub: 'the next two clockwise' },
-  { title: 'W + R > N', sub: 'the overlap guarantee' },
+  { title: 'W + R > N:', sub: 'overlap, while', sub2: 'quorums are strict' },
   { title: 'hinted handoff', sub: 'route around the corpse' },
 ] as const;
 
@@ -102,9 +103,17 @@ export function buildScene() {
   const tl = new Timeline();
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
 
-  const ringU = tl.channel('ringU', 0); // ring + cast + W=2 chip
+  const ringU = tl.channel('ringU', 0); // ring + cast + coordinator panel
   const writeU = tl.channel('writeU', 0); // fan-out packets
-  const ack1U = tl.channel('ack1U', 0); // B's ack (1 of 2)
+  const wSetU = tl.channel('wSetU', 0); // panel reads W = 3
+  const countU = tl.channel('countU', 0); // panel switches to the ack count
+  const markU = tl.channel('markU', 0); // B, C and D marked as the three that must confirm
+  const ack1U = tl.channel('ack1U', 0); // B's ack (1/3)
+  const ackDU = tl.channel('ackDU', 0); // D's ack (2/3)
+  const errU = tl.channel('errU', 0); // the strict answer: stuck at 2/3 → error
+  const dLitU = tl.channel('dLitU', 0); // D lit as the walk passes it
+  const ownU = tl.channel('ownU', 0); // D's "has its own copy" label
+  const staleU = tl.channel('staleU', 0); // C's old value tagged stale
   const cDieU = tl.channel('cDieU', 0); // C goes dark
   const bounceU = tl.channel('bounceU', 0); // the packet thuds off C
   const choiceU = tl.channel('choiceU', 0); // both option cards
@@ -112,7 +121,7 @@ export function buildScene() {
   const rerouteU = tl.channel('rerouteU', 0); // walk C → E, 0..1
   const hintU = tl.channel('hintU', 0); // the hint tag
   const pocketU = tl.channel('pocketU', 0); // E's side pocket receives
-  const ack2U = tl.channel('ack2U', 0); // E's ack (2 of 2)
+  const ack2U = tl.channel('ack2U', 0); // E's ack (3/3)
   const okU = tl.channel('okU', 0); // write OK stamp
   const reviveU = tl.channel('reviveU', 0); // C reboots
   const handU = tl.channel('handU', 0); // E → C handoff
@@ -133,10 +142,13 @@ export function buildScene() {
   tl.caption({
     at: 6.8,
     dur: 5.8,
-    text: 'Here it comes. The write fans out to the preference list — B, C, and D — and the coordinator needs two acknowledgments.',
+    text: 'Here it comes. The write fans out to the preference list: B, C, and D. This time W is three, so the coordinator needs all three to confirm.',
   });
   tl.tween(writeU, 1, { at: 7.4, dur: 1.8, ease: ease.linear });
-  tl.tween(ack1U, 1, { at: 9.6, dur: 1.0, ease: ease.linear });
+  tl.tween(wSetU, 1, { at: 10.1, dur: 0.4, ease: ease.pop }); // "W is three"
+  tl.tween(countU, 1, { at: 11.0, dur: 0.4, ease: ease.enter }); // acks 0/3
+  tl.tween(markU, 1, { at: 11.7, dur: 0.5, ease: ease.pop }); // "all three"
+  tl.tween(ack1U, 1, { at: 12.0, dur: 0.9, ease: ease.linear }); // B confirms: 1/3
 
   // — beat 3 · C dies mid-flight —
   tl.caption({
@@ -144,9 +156,11 @@ export function buildScene() {
     dur: 5.6,
     text: 'And right now, mid-flight, node C dies. The copy aimed at it thuds into a dead machine.',
   });
+  tl.tween(markU, 0, { at: 13.3, dur: 0.5, ease: ease.enter });
   tl.tween(cam, CAM_C, { at: 13.4, dur: 1.2, ease: ease.move });
   tl.tween(cDieU, 1, { at: 14.2, dur: 0.8, ease: ease.move });
   tl.tween(bounceU, 1, { at: 15.2, dur: 1.0, ease: ease.move });
+  tl.tween(ackDU, 1, { at: 16.6, dur: 1.0, ease: ease.linear }); // D confirms: 2/3, and no third is coming
 
   // — beat 4 · the strict answer —
   tl.caption({
@@ -156,6 +170,7 @@ export function buildScene() {
   });
   tl.tween(cam, CAMERA_HOME, { at: 19.6, dur: 1.3, ease: ease.move });
   tl.tween(choiceU, 1, { at: 20.4, dur: 0.8, ease: ease.enter });
+  tl.tween(errU, 1, { at: 21.2, dur: 0.4, ease: ease.pop }); // "return an error", count stuck at 2/3
 
   // — beat 5 · Dynamo picks the other corner —
   tl.caption({
@@ -164,15 +179,22 @@ export function buildScene() {
     text: 'Dynamo — the paper the primer points to for this exact design — takes the other corner. Stay available. Bend the quorum. They call it a sloppy quorum.',
   });
   tl.tween(chooseU, 1, { at: 27.2, dur: 0.9, ease: ease.pop });
+  tl.tween(errU, 0, { at: 27.4, dur: 0.4, ease: ease.enter });
 
-  // — beat 6 · walk past the corpse —
+  // — beat 6 · walk past the corpse, and past D —
   tl.caption({
     at: 33.0,
     dur: 6.4,
-    text: "The dying copy doesn't vanish. It keeps walking clockwise, past the dead machine, to the next healthy node on the ring: node E.",
+    text: "The dying copy doesn't vanish. It keeps walking clockwise, past the dead machine, and past D, which has a copy of its own, to the next healthy node: node E.",
   });
   tl.tween(choiceU, 0, { at: 33.2, dur: 0.7, ease: ease.enter });
-  tl.tween(rerouteU, 1, { at: 34.0, dur: 2.4, ease: ease.linear });
+  // C → D is 0.7 of the walk; it reaches D as "past D" is said, then goes on to E
+  tl.tween(rerouteU, 0.7, { at: 34.2, dur: 2.6, ease: ease.linear });
+  tl.tween(dLitU, 1, { at: 36.4, dur: 0.5, ease: ease.pop }); // "past D"
+  tl.tween(ownU, 1, { at: 37.3, dur: 0.4, ease: ease.enter }); // "a copy of its own"
+  tl.tween(rerouteU, 1, { at: 36.8, dur: 2.3, ease: ease.linear }); // lands on E with "node E"
+  tl.tween(dLitU, 0, { at: 39.3, dur: 0.6, ease: ease.enter });
+  tl.tween(ownU, 0, { at: 39.3, dur: 0.5, ease: ease.enter });
 
   // — beat 7 · the hint —
   tl.caption({
@@ -188,9 +210,9 @@ export function buildScene() {
   tl.caption({
     at: 46.8,
     dur: 5.4,
-    text: 'E acknowledges, the count reaches two, and the write succeeds — during the failure. Availability held.',
+    text: 'E acknowledges, the count reaches three, and the write succeeds, right in the middle of the failure. Availability held.',
   });
-  tl.tween(cam, CAMERA_HOME, { at: 46.8, dur: 1.2, ease: ease.move }); // pull back BEFORE the ack lands — the coordinator must be on screen for 2/2 → OK
+  tl.tween(cam, CAMERA_HOME, { at: 46.8, dur: 1.2, ease: ease.move }); // pull back BEFORE the ack lands — the coordinator must be on screen for 3/3 → OK
   tl.tween(ack2U, 1, { at: 47.8, dur: 1.1, ease: ease.linear });
   tl.tween(okU, 1, { at: 49.2, dur: 0.5, ease: ease.pop });
 
@@ -198,11 +220,13 @@ export function buildScene() {
   tl.caption({
     at: 52.8,
     dur: 5.8,
-    text: 'When C comes back, its heartbeat resumes — and E quietly hands the hinted write home. The side pocket empties.',
+    text: 'When C comes back, it has missed the write, so a read there can be stale. Then E hands the hinted write home, and the side pocket empties.',
   });
-  tl.tween(reviveU, 1, { at: 53.6, dur: 1.0, ease: ease.move });
-  tl.tween(handU, 1, { at: 55.0, dur: 1.6, ease: ease.linear });
-  tl.tween(pocketU, 0, { at: 56.6, dur: 0.8, ease: ease.enter });
+  tl.tween(reviveU, 1, { at: 53.4, dur: 0.9, ease: ease.move }); // C back, holding its old value
+  tl.tween(staleU, 1, { at: 55.8, dur: 0.4, ease: ease.pop }); // "stale"
+  tl.tween(handU, 1, { at: 56.7, dur: 1.4, ease: ease.linear }); // "hands the hinted write home"
+  tl.tween(staleU, 0, { at: 57.7, dur: 0.4, ease: ease.enter }); // the tag goes as the write lands
+  tl.tween(pocketU, 0, { at: 58.1, dur: 0.7, ease: ease.enter }); // "the side pocket empties"
 
   // — beat 10 · agreement again —
   tl.caption({
@@ -237,7 +261,15 @@ export function buildScene() {
     cam,
     ringU,
     writeU,
+    wSetU,
+    countU,
+    markU,
     ack1U,
+    ackDU,
+    errU,
+    dLitU,
+    ownU,
+    staleU,
     cDieU,
     bounceU,
     choiceU,
@@ -268,7 +300,15 @@ export function Render({ s }: { s: SceneState }) {
   const cam = s.get(scene.cam);
   const ringU = s.get(scene.ringU);
   const writeU = s.get(scene.writeU);
+  const wSetU = s.get(scene.wSetU);
+  const countU = s.get(scene.countU);
+  const markU = s.get(scene.markU);
   const ack1U = s.get(scene.ack1U);
+  const ackDU = s.get(scene.ackDU);
+  const errU = s.get(scene.errU);
+  const dLitU = s.get(scene.dLitU);
+  const ownU = s.get(scene.ownU);
+  const staleU = s.get(scene.staleU);
   const cDieU = s.get(scene.cDieU);
   const bounceU = s.get(scene.bounceU);
   const choiceU = s.get(scene.choiceU);
@@ -287,7 +327,16 @@ export function Render({ s }: { s: SceneState }) {
 
   const cDead = cDieU * (1 - reviveU);
   const stage = 1 - 0.88 * dimU;
-  const acks = okU > 0.5 ? 2 : ack1U >= 1 ? 1 : 0;
+  // W = 3: B and D confirm, C is dead, so the strict count stops at 2/3 until E stands in
+  const acks = ack2U >= 1 ? 3 : ackDU >= 1 ? 2 : ack1U >= 1 ? 1 : 0;
+  const counterText =
+    countU > 0.5
+      ? `acks ${acks}/3${okU > 0.5 ? ' → OK' : errU > 0.5 ? ' → error' : ''}`
+      : wSetU > 0.05
+        ? 'W = 3'
+        : '';
+  const counterColor = okU > 0.5 ? colors.POSITIVE : errU > 0.5 ? colors.NEGATIVE : colors.MUTED;
+  const counterOpacity = countU > 0.5 ? clamp01(countU * 2 - 1) : wSetU * (1 - clamp01(countU * 2));
   const agreePulse = Math.abs(Math.sin(Math.PI * agreeU));
 
   // the doomed packet: coordinator → C, then the bounce, then the reroute walk
@@ -344,8 +393,20 @@ export function Render({ s }: { s: SceneState }) {
                     ✕
                   </text>
                 )}
+                {/* "all three": the replicas that must confirm a W = 3 write */}
+                {isReplica && markU > 0.01 && (
+                  <circle cx={p.x} cy={p.y} r={19} fill={colors.WARM} fillOpacity={0.28} stroke={colors.WARM} strokeWidth={1} opacity={markU} />
+                )}
+                {/* D lit as the walk passes it: it already holds its own copy */}
+                {nd === 'D' && dLitU > 0.01 && (
+                  <circle cx={p.x} cy={p.y} r={19} fill={NODE_COLOR.D} fillOpacity={0.25} stroke={NODE_COLOR.D} strokeWidth={1.5} opacity={dLitU} />
+                )}
                 {nd === 'C' && reviveU > 0.05 && (
                   <circle cx={p.x} cy={p.y} r={22} fill="none" stroke={NODE_COLOR.C} strokeWidth={1.5} opacity={reviveU * 0.8} strokeDasharray="3 4" />
+                )}
+                {/* C back with its old value (grey) until the hinted write lands (warm) */}
+                {nd === 'C' && reviveU > 0.05 && agreeU === 0 && (
+                  <circle cx={ringPt(NODE_S.C, 34).x} cy={ringPt(NODE_S.C, 34).y} r={6} fill={handU >= 1 ? colors.WARM : colors.MUTED} opacity={reviveU} />
                 )}
                 {/* the copies agreeing at the end */}
                 {isReplica && agreeU > 0 && (
@@ -356,19 +417,48 @@ export function Render({ s }: { s: SceneState }) {
           })}
 
           {/* coordinator + the ack counter */}
-          <rect x={COORD.x - 70} y={COORD.y - 30} width={140} height={60} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={COORD.x} y={COORD.y - 4} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
+          <rect x={COORD.x - 100} y={COORD.y - 32} width={200} height={66} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
+          <text x={COORD.x} y={COORD.y - 8} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
             coordinator
           </text>
-          <text x={COORD.x} y={COORD.y + 18} textAnchor="middle" fill={okU > 0.5 ? colors.POSITIVE : colors.MUTED} fontSize={14} fontFamily={MONO}>
-            {writeU > 0.05 ? `acks ${acks}/2${okU > 0.5 ? ' → OK' : ''}` : 'W = 2'}
-          </text>
+          {counterText && (
+            <text x={COORD.x} y={COORD.y + 21} textAnchor="middle" fill={counterColor} fontSize={18} fontFamily={MONO} opacity={counterOpacity}>
+              {counterText}
+            </text>
+          )}
 
           {/* the two healthy write packets */}
           {writeU > 0 && writeU < 1 && (
             <g>
               <Packet from={COORD} to={P_B} u={clamp01(writeU * 1.3)} r={6.5} color={colors.WARM} label={writeU < 0.5 ? 'set user:42' : undefined} />
-              <Packet from={COORD} to={P_D} u={clamp01(writeU * 0.85)} r={6.5} color={colors.WARM} opacity={0.8} />
+              <Packet from={COORD} to={P_D} u={clamp01(writeU * 1.1)} r={6.5} color={colors.WARM} opacity={0.8} />
+            </g>
+          )}
+          {/* D's ack, also leaving from just beside its node */}
+          {ackDU > 0 && ackDU < 1 && (
+            <Packet
+              from={{ x: P_D.x + (COORD.x - P_D.x) * 0.06, y: P_D.y + (COORD.y - P_D.y) * 0.06 }}
+              to={COORD}
+              u={ackDU}
+              r={5}
+              color={colors.TEAL}
+            />
+          )}
+
+          {/* D's own copy, named as the walk passes it */}
+          {ownU > 0.01 && (
+            <text x={P_D.x + 45} y={P_D.y + 6} fill={colors.TEAL} fontSize={18} opacity={ownU} stroke={colors.BG} strokeWidth={5} paintOrder="stroke">
+              has its own copy
+            </text>
+          )}
+
+          {/* C's old value, tagged stale until the hinted write lands */}
+          {staleU > 0.01 && (
+            <g opacity={staleU}>
+              <rect x={ringPt(NODE_S.C, 34).x - 84} y={ringPt(NODE_S.C, 34).y - 14} width={64} height={28} rx={7} fill={colors.BG} stroke={colors.NEGATIVE} strokeWidth={1.4} />
+              <text x={ringPt(NODE_S.C, 34).x - 52} y={ringPt(NODE_S.C, 34).y + 6} textAnchor="middle" fill={colors.NEGATIVE} fontSize={18} fontFamily={MONO}>
+                stale
+              </text>
             </g>
           )}
           {/* B's ack, leaving from just beside B so it does not sit on the node */}
@@ -417,8 +507,8 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
 
-          {/* E's ack */}
-          {ack2U > 0 && ack2U < 1 && <Packet from={P_E} to={COORD} u={ack2U} r={5} color={colors.WARM} label="ack 2" />}
+          {/* E's ack, the third */}
+          {ack2U > 0 && ack2U < 1 && <Packet from={P_E} to={COORD} u={ack2U} r={5} color={colors.WARM} />}
 
           {/* the handoff home: E → C (counter-clockwise chord, dashed) */}
           {handU > 0 && handU < 1 && (
@@ -486,12 +576,29 @@ export function Render({ s }: { s: SceneState }) {
               return (
                 <g key={i} opacity={u}>
                   <rect x={x} y={CHIP_Y} width={CHIP_W} height={104} rx={14} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-                  <text x={x + CHIP_W / 2} y={CHIP_Y + 40} textAnchor="middle" fill={colors.TEXT} fontSize={15} fontWeight={700}>
-                    {c.title}
-                  </text>
-                  <text x={x + CHIP_W / 2} y={CHIP_Y + 70} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                    {c.sub}
-                  </text>
+                  {'sub2' in c ? (
+                    // the W + R > N chip: overlap holds only while quorums are strict
+                    <>
+                      <text x={x + CHIP_W / 2} y={CHIP_Y + 32} textAnchor="middle" fill={colors.TEXT} fontSize={18} fontWeight={700}>
+                        {c.title}
+                      </text>
+                      <text x={x + CHIP_W / 2} y={CHIP_Y + 60} textAnchor="middle" fill={colors.MUTED} fontSize={18}>
+                        {c.sub}
+                      </text>
+                      <text x={x + CHIP_W / 2} y={CHIP_Y + 86} textAnchor="middle" fill={colors.MUTED} fontSize={18}>
+                        {c.sub2}
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      <text x={x + CHIP_W / 2} y={CHIP_Y + 40} textAnchor="middle" fill={colors.TEXT} fontSize={15} fontWeight={700}>
+                        {c.title}
+                      </text>
+                      <text x={x + CHIP_W / 2} y={CHIP_Y + 70} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
+                        {c.sub}
+                      </text>
+                    </>
+                  )}
                   <text x={x + CHIP_W / 2} y={CHIP_Y + 128} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
                     {i + 1}
                   </text>

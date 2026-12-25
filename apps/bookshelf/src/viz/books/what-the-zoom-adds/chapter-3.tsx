@@ -1,13 +1,13 @@
 // What the Zoom Adds, chapter 3: the photo stays fixed while a slider shrinks the model's view; the gap between them
 // widens and Chain-of-Focus's gain climbs from 1.99 to 13.25, until the view is too small to find the sign. Then the
-// test flipped: the source shrinks below the view and the same bar falls to 0.66. Then stretching, and no gap at all.
+// test flipped: the source shrinks below the view and the same bar falls to 0.66. Then stretching, and the closest
+// measured case to no gap: a copy half the view's size, whose crop is no sharper than the view.
 import { Camera, Timeline, ease, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
 import {
   BOX,
   CROP,
   CropFrame,
-  Everyday,
   EverydayDefs,
   FocusBox,
   GOOD,
@@ -17,7 +17,6 @@ import {
   LOST_BOX,
   Label,
   Lift,
-  MUG_BOX,
   MUTED,
   PhotoFrame,
   PhotoWindow,
@@ -27,7 +26,6 @@ import {
   clamp,
   lerp,
   lerpRect,
-  mugRect,
   smooth,
   span,
   subRect,
@@ -50,8 +48,24 @@ const V: Rect = { x: 930, y: 150, w: 280, h: 175 };
 const V_BIG: Rect = { x: 880, y: 150, w: 340, h: 212.5 };
 const CR: Rect = { x: 950, y: 352, w: 224, h: 140 };
 const CR9: Rect = { x: 520, y: 330, w: 208, h: 130 };
-const E9: Rect = { x: 868, y: 140, w: 288, h: 180 };
-const CE9: Rect = { x: 900, y: 360, w: 176, h: 110 };
+// line 9: the flip test's small copy (half the view's size) inside the view's dashed footprint, and its crop
+const V9: Rect = { x: 820, y: 172, w: 288, h: 180 };
+const C9: Rect = { x: 820, y: 172, w: 144, h: 90 };
+const CE9: Rect = { x: 900, y: 384, w: 176, h: 110 };
+/** the box on the small copy, never smaller than a readable mark */
+const C9_BOX: Rect = (() => {
+  const b = subRect(C9, SIGN_BOX);
+  const w = Math.max(b.w, 34);
+  const h = Math.max(b.h, 21);
+  return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
+})();
+/** the small copy without seams, for its enlarged crop */
+const SMALL_FLAT = tiles(FULL, 4, 3, 0);
+/** the whole small copy drawn so that its SIGN_BOX region fills `r`: the crop cut from it is just its own cells, enlarged */
+const smallFor = (r: Rect): Rect => {
+  const s = r.w / SIGN_BOX.w;
+  return { x: r.x - SIGN_BOX.x * s, y: r.y - SIGN_BOX.y * s, w: FULL.w * s, h: FULL.h * s };
+};
 const SL_X = V.x + V.w + 16; // the slider, a vertical track beside the view
 const G_X = 724; // the gain bar: one bar, one scale, from line 3 to line 7
 const G_BASE = 490;
@@ -77,7 +91,6 @@ const SOFT = softTiles(8, 4);
 const SMALL_ORIG = tiles(FULL, 4, 3, 0.06);
 /** slider position → input size: 0 is 3,840 px, 1 is 512 px, 1.3 is 256 px */
 const sizeAt = (u: number) => (u <= 1 ? 3840 * Math.pow(512 / 3840, u) : 512 * Math.pow(0.5, (u - 1) / 0.3));
-const fmtPx = (size: number) => `${Math.round(size).toLocaleString('en-US')} px`;
 const tilesAt = (size: number) => {
   let best = 0;
   SIZES.forEach((s, i) => {
@@ -119,25 +132,37 @@ function buildScene() {
   tl.tween(px7680, 1, { at: voice.on(1, '7,680') - 0.05, dur: 0.8, ease: ease.draw });
   const vBox = tl.channel('vBox', 0);
   tl.tween(vBox, 1, { at: voice.on(1, 'view lost'), dur: 0.7, ease: ease.draw });
-  for (const c of [q151, px7680]) tl.tween(c, 0, { at: voice.at(2), dur: 0.5, ease: ease.enter });
+  tl.tween(q151, 0, { at: voice.at(2), dur: 0.5, ease: ease.enter });
   tl.tween(lift, 0, { at: voice.at(2), dur: 0.9, ease: ease.move });
   tl.tween(vBox, 0, { at: voice.at(2), dur: 0.5, ease: ease.enter });
 
-  // line 2: the view laid on the photo at its true size; the gap between the two long sides, named
+  // line 2: the original's long side (7,680 px, which stays on its edge through line 3) glows as it is named; the
+  // view is laid on the photo at its true size and its long side glows; on "resolution gap" the bracket between the
+  // two long sides opens and takes its name
+  const edgeGlow = tl.channel('edgeGlow', 0);
+  tl.tween(edgeGlow, 1, { at: voice.on(2, 'long side of the original'), dur: 1.4, ease: ease.linear });
   const foot = tl.channel('foot', 0);
-  tl.tween(foot, 1, { at: voice.on(2, 'Divide'), dur: 1.2, ease: ease.move });
+  tl.tween(foot, 1, { at: voice.on(2, 'divide it'), dur: 1.2, ease: ease.move });
+  const footGlow = tl.channel('footGlow', 0);
+  tl.tween(footGlow, 1, { at: voice.on(2, "long side of the model's view"), dur: 1.4, ease: ease.linear });
   const bracket = tl.channel('bracket', 0);
-  tl.tween(bracket, 1, { at: voice.on(2, "model's view") - 0.1, dur: 0.8, ease: ease.draw });
+  tl.tween(bracket, 1, { at: voice.on(2, 'resolution gap') - 0.1, dur: 0.8, ease: ease.draw });
+  const pxLineOut = tl.channel('pxLineOut', 0);
+  tl.tween(pxLineOut, 1, { at: voice.on(2, 'resolution gap') - 0.1, dur: 0.3, ease: ease.enter });
   const gapLbl = tl.channel('gapLbl', 0);
   tl.tween(gapLbl, 1, { at: voice.on(2, 'resolution gap'), dur: 0.5, ease: ease.enter });
 
   // line 3: shrink the view from 3,840 px to 512 px; the gap widens from 2 times to 15 times; the zoom grows more useful
-  // the slider moves between the two spoken sizes, so the bracket reads 2× at half width and widens toward 15×
-  const tShrink = voice.on(3, '2 times') - 0.05;
-  tl.tween(u, 1, { at: tShrink, dur: voice.on(3, '15 times') + 0.3 - tShrink, ease: ease.move });
+  // the slider moves between the two spoken sizes, so the bracket reads 2× at half width and widens toward 15×. The view
+  // carries its size from the start of the line (3,840 px, half of the 7,680 px still on the original), then 512 px
+  const tShrink = voice.on(3, '2 times') + 0.25;
+  tl.tween(u, 1, { at: tShrink, dur: voice.on(3, '15 times') + 0.4 - tShrink, ease: ease.move });
   const sizeTag = tl.channel('sizeTag', 0);
-  tl.tween(sizeTag, 1, { at: tShrink - 0.2, dur: 0.3, ease: ease.enter });
+  tl.tween(sizeTag, 1, { at: voice.at(3), dur: 0.4, ease: ease.enter });
   tl.tween(sizeTag, 0, { at: voice.at(4), dur: 0.4, ease: ease.enter });
+  const size512 = tl.channel('size512', 0);
+  tl.set(size512, 1, voice.on(3, '15 times') - 0.05);
+  tl.tween(px7680, 0, { at: voice.at(4), dur: 0.4, ease: ease.enter });
   // the bracket's end: 0 hidden, 1 "2×", 2 "15×"; it leaves with the line
   const gapEnd = tl.channel('gapEnd', 0);
   const gapEndOp = tl.channel('gapEndOp', 0);
@@ -180,17 +205,18 @@ function buildScene() {
   tl.tween(val, 7.28, { at: tFall + 0.3, dur: 1.0, ease: ease.move });
   const n728 = tl.channel('n728', 0);
   tl.tween(n728, 1, { at: tFall + 1.1, dur: 0.4, ease: ease.enter });
-  tl.tween(n728, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
-  tl.tween(peak, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
+  // the view's own "256 px" goes when the view grows back in line 6; the bar keeps its 7.28 and "at 256 px"
+  const v256 = tl.channel('v256', 0);
+  tl.tween(v256, 1, { at: tFall + 1.1, dur: 0.4, ease: ease.enter });
+  tl.tween(v256, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
   tl.tween(pBoxAt, LOST_BOX, { at: voice.on(5, 'find the target') - 0.1, dur: 1.0, ease: ease.move });
 
-  // line 6: two lamps; with both lit the box lands and the crop lifts out. The bar waits, dimmed, at 13.25
+  // line 6: two lamps; with both lit the box lands and the crop lifts out. The bar stays down at 7.28, labelled,
+  // under its "peak" mark, and does not move until line 7 begins
   const t6 = voice.at(6);
   for (const c of [foot, bracket, gapLbl, pBox, gainLbl, cofLbl]) tl.tween(c, 0, { at: t6, dur: 0.5, ease: ease.enter });
   const gDim = tl.channel('gDim', 1);
-  tl.tween(gDim, 0.32, { at: t6, dur: 0.5, ease: ease.enter });
   tl.tween(u, 1, { at: t6, dur: 1.0, ease: ease.move });
-  tl.tween(val, 13.25, { at: t6, dur: 0.8, ease: ease.move });
   tl.set(pBoxAt, SIGN_BOX, t6 + 0.6);
   const lamp1 = tl.channel('lamp1', 0);
   tl.tween(lamp1, 1, { at: voice.on(6, 'view clear enough'), dur: 0.5, ease: ease.pop });
@@ -199,31 +225,39 @@ function buildScene() {
   tl.tween(pBox, 1, { at: voice.on(6, 'detail') - 0.05, dur: 0.6, ease: ease.draw });
   tl.tween(lift, 1, { at: voice.on(6, 'view lost') - 0.1, dur: 1.0, ease: ease.move });
 
-  // line 7: Chain-of-Focus again; the view held still, the copy the crop is cut from shrinks below it, and on
-  // "falls" the same bar drops from 13.25 to a small stub
+  // line 7: the flip. On "Flip the test" the 7.28 and its peak mark clear and the bar goes back to the full-size
+  // original's 13.25, named as it rises. The view is held at 512 px (the dashed box, tagged on "keep the view fixed");
+  // the copy the crop is cut from shrinks to 256 px (tagged on "shrink the copy"), and on "falls" the bar drops to a
+  // small stub. No "Chain-of-Focus" tag this time: the stage keeps to six labels.
   const t7 = voice.at(7);
   for (const c of [lamp1, lamp2]) tl.tween(c, 0, { at: t7, dur: 0.5, ease: ease.enter });
+  for (const c of [n728, peak]) tl.tween(c, 0, { at: t7, dur: 0.4, ease: ease.enter });
+  tl.tween(val, 13.25, { at: t7 + 0.2, dur: 0.9, ease: ease.move });
   tl.tween(lift, 0, { at: t7, dur: 0.8, ease: ease.move });
   tl.tween(pBox, 0, { at: t7, dur: 0.5, ease: ease.enter });
-  tl.tween(gDim, 1, { at: t7, dur: 0.5, ease: ease.enter });
-  tl.tween(cofLbl, 1, { at: voice.on(7, 'Chain-of-Focus') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(gainLbl, 1, { at: voice.on(7, 'Chain-of-Focus') - 0.05, dur: 0.5, ease: ease.enter });
   const full = tl.channel('full', 0);
-  tl.tween(full, 1, { at: voice.on(7, '13.25') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(full, 1, { at: t7 + 0.4, dur: 0.5, ease: ease.enter });
   const hold = tl.channel('hold', 0);
   tl.tween(hold, 1, { at: voice.on(7, 'view fixed'), dur: 0.4, ease: ease.enter });
   tl.tween(hold, 0, { at: voice.on(7, 'shrink'), dur: 0.8, ease: ease.move });
   const shrink = tl.channel('shrink', 0);
   tl.tween(shrink, 1, { at: voice.on(7, 'shrink'), dur: 2.4, ease: ease.move });
+  const fullDown = tl.channel('fullDown', 0);
+  tl.tween(fullDown, 1, { at: voice.on(7, 'shrink') + 2.4, dur: 0.8, ease: ease.move });
   const foot7 = tl.channel('foot7', 0);
-  tl.tween(foot7, 1, { at: voice.on(7, 'shrink'), dur: 0.6, ease: ease.enter });
+  tl.tween(foot7, 1, { at: voice.on(7, 'keep the view fixed') - 0.05, dur: 0.5, ease: ease.enter });
+  const viewTag = tl.channel('viewTag', 0);
+  tl.tween(viewTag, 1, { at: voice.on(7, 'keep the view fixed') - 0.05, dur: 0.5, ease: ease.enter });
+  const copyTag = tl.channel('copyTag', 0);
+  tl.tween(copyTag, 1, { at: voice.on(7, 'shrink the copy') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(val, 0.66, { at: voice.on(7, 'falls'), dur: voice.on(7, '0.66') - voice.on(7, 'falls') + 0.1, ease: ease.move });
   const n066 = tl.channel('n066', 0);
-  tl.tween(n066, 1, { at: voice.on(7, '0.66') - 0.05, dur: 0.45, ease: ease.enter });
+  tl.tween(n066, 1, { at: voice.on(7, '0.66 points') - 0.05, dur: 0.45, ease: ease.enter });
 
   // line 8: the gain bar clears; back to the small view, stretched up and still soft; two accuracy bars, DeepEyes
   const t8 = voice.at(8);
-  for (const c of [gauge, full, n066, foot7, cofLbl, gainLbl, mark]) tl.tween(c, 0, { at: t8, dur: 0.6, ease: ease.enter });
+  for (const c of [gauge, full, n066, foot7, cofLbl, gainLbl, mark, viewTag, copyTag]) tl.tween(c, 0, { at: t8, dur: 0.6, ease: ease.enter });
   tl.tween(val, 0, { at: t8, dur: 0.6, ease: ease.move });
   const l8 = tl.channel('l8', 0);
   tl.tween(l8, 1, { at: t8, dur: 1.1, ease: ease.move });
@@ -258,12 +292,14 @@ function buildScene() {
   tl.tween(lift, 1, { at: t9 + 0.5, dur: 1.1, ease: ease.move });
   const every = tl.channel('every', 0);
   tl.tween(every, 1, { at: t9 + 0.3, dur: 0.8, ease: ease.enter });
+  // on "closing a gap": the closest case the paper measured (the flip test's copy, half the view's size) is named,
+  // and a box hovers over it; its crop lifts out no sharper than the view
   const eBox = tl.channel('eBox', 0);
   tl.tween(eBox, 1, { at: voice.on(9, 'closing a gap'), dur: 0.7, ease: ease.draw });
   const eLift = tl.channel('eLift', 0);
   tl.tween(eLift, 1, { at: voice.on(9, 'add little') - 0.05, dur: 1.0, ease: ease.move });
   const noGap = tl.channel('noGap', 0);
-  tl.tween(noGap, 1, { at: voice.on(9, 'add little') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(noGap, 1, { at: voice.on(9, 'closing a gap') - 0.05, dur: 0.5, ease: ease.enter });
   const g9 = tl.channel('g9', 0);
   tl.tween(g9, 1, { at: voice.on(9, 'little') - 0.05, dur: 0.7, ease: ease.draw });
 
@@ -271,6 +307,7 @@ function buildScene() {
     tl, drift, photoIn, fixed, viewIn, slider, same, u, q151, pBox, pBoxAt, lift, px7680, vBox, foot, bracket, gapLbl,
     gauge, gainLbl, hint, cofLbl, val, n199, n1325, climb, mark, gDim, lamp1, lamp2, full, hold, shrink, foot7, n066,
     l8, stretch, barS, deLbl, barF, fin, sizeTag, gapEnd, gapEndOp, peak, n728, axis, n6928, n8272, chartOut, every, eBox, eLift, noGap, g9,
+    edgeGlow, footGlow, pxLineOut, size512, v256, viewTag, copyTag, fullDown,
   };
 }
 const scene = buildScene();
@@ -353,8 +390,8 @@ export function Render({ s }: { s: SceneState }) {
   const gapText = gapEnd === 1 ? '2×' : gapEnd === 2 ? '15×' : '';
   const peak = g<number>(scene.peak);
 
-  // line 9: the picture with no gap; its box hovers, its crop comes out looking the same
-  const eBoxR0 = mugRect(E9);
+  // line 9: the copy smaller than the view; its box hovers, its crop comes out no sharper than the view
+  const eBoxR0 = C9_BOX;
   const eBoxR = { ...eBoxR0, x: eBoxR0.x + 4 * Math.sin(tw * 17), y: eBoxR0.y + 3 * Math.sin(tw * 23 + 1) };
   const eLift = smooth(g<number>(scene.eLift));
   const eCropR = lerpRect(eBoxR0, CE9, eLift);
@@ -375,7 +412,7 @@ export function Render({ s }: { s: SceneState }) {
         </Group>
 
         {/* line 1: the original's long side, 7,680 px */}
-        <Group opacity={clamp(g<number>(scene.px7680) * 3)}>
+        <Group opacity={clamp(g<number>(scene.px7680) * 3) * (1 - g<number>(scene.pxLineOut))}>
           {(() => {
             const p = g<number>(scene.px7680);
             const y = P.y - 16;
@@ -390,6 +427,12 @@ export function Render({ s }: { s: SceneState }) {
             );
           })()}
         </Group>
+        {/* line 2: the original's long side glows as it is named */}
+        {(() => {
+          const e = g<number>(scene.edgeGlow);
+          if (e <= 0 || e >= 1) return null;
+          return <line x1={P.x} y1={P.y} x2={P.x + P.w} y2={P.y} stroke={CROP} strokeWidth={5} strokeLinecap="round" opacity={0.9 * Math.sin(Math.PI * e)} />;
+        })()}
 
         {/* the model's view in the corner */}
         <Group opacity={viewIn}>
@@ -413,6 +456,12 @@ export function Render({ s }: { s: SceneState }) {
         <Group opacity={g<number>(scene.foot) > 0.001 ? clamp(g<number>(scene.foot) * 3) : 0}>
           <TileView t={viewT} r={footR} />
           <rect x={footR.x} y={footR.y} width={footR.w} height={footR.h} fill="none" stroke={CROP} strokeWidth={2} />
+          {/* its long side glows as it is named */}
+          {(() => {
+            const e = g<number>(scene.footGlow);
+            if (e <= 0 || e >= 1) return null;
+            return <line x1={footR.x} y1={footR.y} x2={footR.x + footR.w} y2={footR.y} stroke={CROP} strokeWidth={5} strokeLinecap="round" opacity={0.9 * Math.sin(Math.PI * e)} />;
+          })()}
         </Group>
         <Group opacity={g<number>(scene.bracket)}>
           {(() => {
@@ -511,12 +560,19 @@ export function Render({ s }: { s: SceneState }) {
           </Group>
         </Group>
 
-        {/* line 9: a picture with no gap; the crop adds nothing it didn't have */}
-        <Everyday pre={PRE} id="every" r={E9} opacity={g<number>(scene.every)} />
+        {/* line 9: the flip test's copy, smaller than the view (its dashed footprint); its crop is no sharper */}
+        <Group opacity={g<number>(scene.every)}>
+          <TileView t={SMALL_ORIG} r={C9} />
+          <PhotoFrame r={C9} />
+          <rect x={V9.x} y={V9.y} width={V9.w} height={V9.h} fill="none" stroke={CROP} strokeWidth={1.5} strokeDasharray="7 6" opacity={0.8} />
+        </Group>
         <FocusBox r={eBoxR} draw={g<number>(scene.eBox)} glow={breathe} opacity={g<number>(scene.every)} />
         <Group opacity={eLift > 0.001 ? 1 : 0}>
           <Lift r={eCropR} opacity={eLift} />
-          <Everyday pre={PRE} id="ecrop" r={eCropR} src={MUG_BOX} />
+          <clipPath id={`${PRE}-ecrop`}>
+            <rect x={eCropR.x} y={eCropR.y} width={eCropR.w} height={eCropR.h} />
+          </clipPath>
+          <TileView t={SMALL_FLAT} r={smallFor(eCropR)} clip={`${PRE}-ecrop`} />
           <CropFrame r={eCropR} opacity={eLift} />
           <line x1={eBoxR0.x + eBoxR0.w / 2} y1={eBoxR0.y + eBoxR0.h} x2={eCropR.x + eCropR.w / 2} y2={eCropR.y} stroke={CROP} strokeOpacity={0.5 * eLift} strokeWidth={1.2} />
         </Group>
@@ -532,45 +588,59 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={V.x + V.w / 2} y={V.y + V.h + 44} text="same photo, smaller view" size={26} opacity={g<number>(scene.same)} />
       {/* line 1 */}
       <Label x={P.x} y={80} text="151 questions" size={30} anchor="start" opacity={g<number>(scene.q151)} />
-      <Label x={P.x + P.w / 2} y={P.y - 28} text="7,680 px" size={26} opacity={clamp(g<number>(scene.px7680) * 2 - 0.6)} />
-      <Label x={P.x + P.w / 2} y={P.y - 46} text="resolution gap = original ÷ view" size={30} opacity={g<number>(scene.gapLbl)} />
+      <Label x={P.x + P.w / 2} y={P.y - 40} text="7,680 px" size={26} opacity={clamp(g<number>(scene.px7680) * 2 - 0.6)} />
+      <Label x={P.x + P.w / 2} y={P.y - 78} text="resolution gap = original ÷ view" size={30} opacity={g<number>(scene.gapLbl)} />
       {/* line 3: the gap's size at the bracket's end, and the view's size under it */}
       <Label x={P.x + P.w + 12} y={P.y - 10} text={gapText} size={28} anchor="start" weight={700} color={BOX} opacity={g<number>(scene.gapEndOp) * g<number>(scene.bracket)} />
-      <Label x={V.x + V.w / 2} y={V.y + V.h + 32} text={fmtPx(size)} size={24} color={MUTED} weight={500} opacity={g<number>(scene.sizeTag)} />
-      {/* line 5: the peak, and where the bar landed */}
+      <Label x={V.x + V.w / 2} y={V.y + V.h + 36} text={g<number>(scene.size512) > 0.5 ? 'view: 512 px' : 'view: 3,840 px'} size={26} opacity={g<number>(scene.sizeTag)} />
+      {/* line 5: the peak, and where the bar landed; they stay through line 6 */}
       <Label x={G_X + 44} y={G_TOP + 6} text="peak" size={20} anchor="start" color={MUTED} weight={500} opacity={peak * gauge} />
       <Group opacity={g<number>(scene.n728)}>
         <Label x={G_X + 30} y={G_BASE - 7.28 * G_SCALE + 18} text="7.28" size={64} anchor="start" weight={700} color={GOOD} />
         <Label x={G_X + 34} y={G_BASE - 7.28 * G_SCALE + 60} text="at 256 px" size={24} anchor="start" color={MUTED} />
-        <Label x={V.x + V.w / 2} y={V.y + V.h + 32} text="256 px" size={24} color={MUTED} weight={500} />
       </Group>
+      <Label x={V.x + V.w / 2} y={V.y + V.h + 32} text="256 px" size={24} color={MUTED} weight={500} opacity={g<number>(scene.v256)} />
       {/* the gain bar's names */}
       <Label x={G_X - 12} y={104} text="Chain-of-Focus" size={28} anchor="start" opacity={g<number>(scene.cofLbl)} />
       <Label x={G_X - 12} y={132} text="gain over no zoom, points" size={22} anchor="start" color={MUTED} weight={500} opacity={g<number>(scene.gainLbl) * gauge} />
       {/* the spoken numbers beside the bar */}
       <Label x={G_X + 30} y={G_BASE - 20} text="1.99" size={48} anchor="start" weight={700} color={INK} opacity={g<number>(scene.n199)} />
       <Label x={G_X + 30} y={G_TOP + 24} text="13.25" size={64} anchor="start" weight={700} color={GOOD} opacity={g<number>(scene.n1325)} />
-      {/* line 7: both numbers, each with its name */}
-      <Label x={G_X - 50} y={G_TOP + 9} text="full-size source: 13.25" size={26} anchor="end" opacity={g<number>(scene.full)} />
-      <Label x={G_X + 30} y={G_BASE - 8} text="small source: 0.66" size={26} anchor="start" color={GOOD} opacity={g<number>(scene.n066)} />
+      {/* line 7: both numbers, each with its name. The 13.25 name waits above the full-size photo, then settles
+          beside its level once the copy has shrunk out of the way */}
+      <Label
+        x={G_X - 50}
+        y={lerp(62, G_TOP + 9, smooth(g<number>(scene.fullDown)))}
+        text="full-size original: 13.25"
+        size={26}
+        anchor="end"
+        opacity={g<number>(scene.full)}
+      />
+      <Label x={G_X + 30} y={G_BASE - 8} text="shrunk copy: 0.66" size={26} anchor="start" color={GOOD} opacity={g<number>(scene.n066)} />
+      {/* line 7: the flip diagram's names */}
+      <Label x={photoR.x} y={photoR.y - 44} text="view: 512 px, fixed" size={26} anchor="start" opacity={g<number>(scene.viewTag)} />
+      <Label x={photoR.x + 8} y={photoR.y + photoR.h + 32} text="copy: 256 px" size={24} anchor="start" opacity={g<number>(scene.copyTag)} />
       {/* lamps */}
       <Lamp x={V.x + 14} y={V.y - 30} on={g<number>(scene.lamp1)} label="clear enough to find" />
       <Lamp x={P.x + 22} y={P.y - 40} on={g<number>(scene.lamp2)} label="detail the view lost" />
       {/* DeepEyes' bars */}
       <Label x={(BS_X + BF_X + BW) / 2} y={140} text="DeepEyes" size={30} opacity={g<number>(scene.deLbl) * chart} />
       <Group opacity={axis}>
-        <Label x={AX_X - 8} y={AX_BASE - 100 * AX_SCALE - 22} text="accuracy, %" size={20} anchor="end" color={MUTED} weight={500} />
+        <Label x={AX_END - 8} y={186} text="accuracy %; grey = avg of 256/512/1,024 px" size={20} anchor="end" color="#c7d3df" weight={500} />
         {[0, 50, 100].map((v) => (
           <Label key={v} x={AX_X - 14} y={AX_BASE - v * AX_SCALE + 7} text={String(v)} size={20} anchor="end" color={MUTED} weight={500} />
         ))}
-        <Label x={(AX_X + AX_END) / 2} y={AX_BASE + 62} text="V*Bench, average of 256, 512 and 1,024 px views" size={18} color={MUTED} weight={500} />
       </Group>
       <Label x={BS_X + BW / 2} y={AX_BASE + 30} text="stretched view" size={20} opacity={clamp(barS * 2) * chart} />
       <Label x={BF_X + BW / 2} y={AX_BASE + 30} text="full-size photo" size={20} color={GOOD} opacity={clamp(barF * 2) * chart} />
+      <Label x={BF_X + BW / 2} y={AX_BASE + 56} text="full resolution" size={20} color="#c7d3df" weight={500} opacity={clamp(barF * 2) * chart} />
       <Label x={BS_X + BW / 2} y={topS - 12} text="69.28" size={32} weight={700} opacity={g<number>(scene.n6928) * chart} />
       <Label x={BF_X + BW / 2} y={topF - 12} text="82.72" size={32} weight={700} color={GOOD} opacity={g<number>(scene.n8272) * chart} />
       {/* line 9 */}
-      <Label x={E9.x + E9.w / 2 + 20} y={104} text="no gap: little to add" size={30} opacity={g<number>(scene.noGap)} />
+      <Group opacity={g<number>(scene.noGap)}>
+        <Label x={V9.x + V9.w / 2} y={100} text="closest measured:" size={24} color="#c7d3df" weight={500} />
+        <Label x={V9.x + V9.w / 2} y={138} text="gap 0.5×, gain 0.66" size={30} weight={700} />
+      </Group>
     </>
   );
 }

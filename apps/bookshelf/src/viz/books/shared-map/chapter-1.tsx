@@ -150,6 +150,7 @@ function buildScene() {
   const artOut = tl.channel('artOut', 0);
   const vid = tl.channel('vid', 0);
   const vidLbl = tl.channel('vidLbl', 0);
+  const trLbl = tl.channel('trLbl', 0);
   const vsplit = tl.channel('vsplit', 0);
   const vOut = tl.channel('vOut', 0);
   const model = tl.channel('model', 0);
@@ -215,16 +216,18 @@ function buildScene() {
   tl.tween(artLbl, 1, { at: voice.on(3, 'mixes'), dur: 0.5, ease: ease.enter });
   tl.tween(tear, 1, { at: voice.on(3, "don't"), dur: 1.1, ease: ease.move });
 
-  // 4 · a video with its transcript gives two separate points
+  // 4 · a video with its transcript gives two separate points; each piece is named as it is said
   tl.tween(artOut, 1, { at: voice.at(4), dur: 0.8, ease: ease.move });
   tl.tween(artLbl, 0, { at: voice.at(4), dur: 0.4, ease: ease.enter });
-  tl.tween(vid, 1, { at: voice.on(4, 'video'), dur: 0.7, ease: ease.enter });
-  tl.tween(vidLbl, 1, { at: voice.on(4, 'transcript'), dur: 0.5, ease: ease.enter });
+  tl.tween(vid, 1, { at: voice.on(4, 'a video') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(vidLbl, 1, { at: voice.on(4, 'a video'), dur: 0.5, ease: ease.enter });
+  tl.tween(trLbl, 1, { at: voice.on(4, 'spoken transcript'), dur: 0.5, ease: ease.enter });
   tl.tween(vsplit, 1, { at: voice.on(4, 'two separate lists'), dur: 1.1, ease: ease.move });
 
   // 5 · a language model that reads one stream, in order
   tl.tween(vOut, 1, { at: voice.at(5), dur: 0.6, ease: ease.enter });
   tl.tween(vidLbl, 0, { at: voice.at(5), dur: 0.4, ease: ease.enter });
+  tl.tween(trLbl, 0, { at: voice.at(5), dur: 0.4, ease: ease.enter });
   tl.tween(g, { x: 1060, y: 330, r: 168 }, { at: voice.at(5), dur: 1.3, ease: ease.move });
   tl.tween(model, 1, { at: voice.on(5, 'language model'), dur: 0.8, ease: ease.enter });
   tl.tween(lmLbl, 1, { at: voice.on(5, 'language model'), dur: 0.6, ease: ease.enter });
@@ -260,9 +263,9 @@ function buildScene() {
   tl.tween(settle, 1, { at: voice.on(8, 'map'), dur: 1.2, ease: ease.move });
   tl.tween(target, 0, { at: voice.on(8, 'learned'), dur: 0.6, ease: ease.enter });
   tl.tween(ring, 1, { at: voice.on(8, 'examples'), dur: 1.4, ease: ease.linear });
-  tl.tween(g, { x: 510, y: 330, r: 262 }, { at: voice.on(8, 'when'), dur: 3.2, ease: ease.move });
-  tl.tween(askLblOut, 1, { at: voice.on(8, 'tested'), dur: 0.6, ease: ease.enter });
-  tl.tween(cardsIn, 1, { at: voice.on(8, 'three'), dur: 0.9, ease: ease.linear });
+  tl.tween(g, { x: 510, y: 330, r: 262 }, { at: voice.on(8, 'In a small') - 0.6, dur: 2.6, ease: ease.move });
+  tl.tween(askLblOut, 1, { at: voice.on(8, 'small test of three training choices'), dur: 0.6, ease: ease.enter });
+  tl.tween(cardsIn, 1, { at: voice.on(8, 'small test of three training choices'), dur: 1.1, ease: ease.linear });
   tl.tween(card0, 1, { at: voice.on(8, 'mattered most'), dur: 0.6, ease: ease.enter });
   tl.tween(ringHi, 1, { at: voice.on(8, 'wrong answers'), dur: 0.7, ease: ease.enter });
 
@@ -295,6 +298,7 @@ function buildScene() {
     artOut,
     vid,
     vidLbl,
+    trLbl,
     vsplit,
     vOut,
     model,
@@ -454,6 +458,10 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* a list of numbers, for a beat */}
       <NumberColumn x={goldSpot.x - 70} y={goldSpot.y} rows={5} size={21} tick={tick} o={nums} color={GOLD} seed={1} />
+      <Label x={goldSpot.x - 70} y={goldSpot.y - 104} size={24} color={TXT} weight={600} o={nums}>
+        a list of numbers
+      </Label>
+      <Example x={goldSpot.x - 70} y={goldSpot.y - 76} text="made-up digits" o={nums} />
 
       {/* each point is an embedding */}
       <Label x={goldSpot.x - 12} y={goldSpot.y - 104} anchor="middle" size={24} color={TXT} weight={500} o={emb}>
@@ -487,6 +495,13 @@ export function Render({ s }: { s: SceneState }) {
           />
         );
       })()}
+      {/* the two dots keep their names on the one sphere, until the article comes */}
+      <Label x={650} y={352} size={26} anchor="end" color={GOLD} o={clamp(merge * 2 - 1) * s.get(S.pair) * (1 - clamp(s.get(S.art) * 4))}>
+        sentence
+      </Label>
+      <Label x={726} y={352} size={26} anchor="start" color={TEAL} o={clamp(merge * 2 - 1) * s.get(S.pair) * (1 - clamp(s.get(S.art) * 4))}>
+        photo
+      </Label>
       {sp > 0.01 && (
         <>
           <Label x={vL.cx} y={vL.cy + vL.r + 34} size={24} color={GOLD} o={clamp(sp * 2 - 1) * s.get(S.lblW) * (1 - align)}>
@@ -530,8 +545,11 @@ export function Render({ s }: { s: SceneState }) {
             <g transform={`translate(${sp2[0]},${sp2[1]}) scale(${k})`} opacity={vid * (vsplit < 1 ? 1 : 0)}>
               <TextLines w={340} h={56} rows={2} seed={8} />
             </g>
-            <Label x={640} y={170} size={30} o={s.get(S.vidLbl)}>
-              video + transcript
+            <Label x={sp1[0] - 196 * k} y={sp1[1] + 10} anchor="end" size={28} color={PINK} o={s.get(S.vidLbl) * clamp(1 - vsplit * 2.5)}>
+              video
+            </Label>
+            <Label x={sp2[0] - 196 * k} y={sp2[1] + 10} anchor="end" size={28} color={GOLD} o={s.get(S.trLbl) * clamp(1 - vsplit * 2.5)}>
+              transcript
             </Label>
             <Dot x={pinkS.x} y={pinkS.y} color={PINK} o={dotsO * pinkS.a} />
             <Dot x={goldS.x} y={goldS.y} color={GOLD} o={dotsO * goldS.a} />
@@ -679,7 +697,7 @@ export function Render({ s }: { s: SceneState }) {
       {s.get(S.cardsIn) > 0.001 && (
         <g>
           <Label x={TRAY_X} y={TRAY_Y[0] - 58} size={22} weight={500} color={MUTE} o={clamp(s.get(S.cardsIn) * 3)}>
-            small test · 3 choices
+            small test (2B) · 3 choices
           </Label>
           {CHOICES.map((c, i) => (
             <RecipeCard key={i} x={TRAY_X} y={TRAY_Y[i]} text={c} o={stag(s.get(S.cardsIn), i, 3, 0.5)} glow={i === 0 ? s.get(S.card0) : 0} />

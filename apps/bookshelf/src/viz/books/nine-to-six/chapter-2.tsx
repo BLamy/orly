@@ -57,11 +57,24 @@ const LATE = 2; // Accountant
 const SILENT = 3; // Support Manager
 const OPS = 4; // Operations Manager: tagged; books the room
 const EARLY = 6; // Marketing Manager: chased too early
-const RUN_ORDER = [3, 0, 5, 1, 6, 2, 4]; // the order the promised times come due in the solver's run
-const RUN2_MISSES = [2, 4]; // following up late: these are still out at six
 const GREY = '#7d766a';
+const GUEST_SLIP = { x: DX[GUEST] + 46, y: ROW_Y - 30 }; // the guest list, lying on the Sales Manager's desk
+const BRIEF = { x: 1012, y: 188 }; // the CEO's brief, beside the room booking card
+// line 8: the clock comes back as a time ruler, 9:00 to 18:00, with a wall at six
+const RULER_Y = 295;
+const RX0 = 100;
+const RX1 = 760;
+const hx = (h: number) => RX0 + ((h - 9) / 9) * (RX1 - RX0);
+const BAR_Y = [165, 205, 245]; // a sketch: three pieces of one project, each starting where the last ends
+const BAR_H = 26;
+const BAR_L = [2.25, 2.25, 2.2333]; // lengths in hours; closed up, the last ends at 16:29
+const A_FAST = 9.75;
+const A_SLOW = 10 + 5 / 60;
+const GAP0 = 0.4;
+const LATE_H = 0.75;
+const T1629 = 16 + 29 / 60;
 // 56 projects: 37 miss six, 19 make it
-const G56 = { cols: 14, tile: 34, step: 42, x: 290, y: 232 };
+const G56 = { cols: 8, tile: 26, step: 32, x: 902, y: 126 };
 // 394 runs that passed exactly one track: about 311 passed only the project, 83 only the routine work
 const RUNS = 394;
 const ONLY_PROJECT = 311;
@@ -206,19 +219,26 @@ function buildScene() {
   // ── line 6: one result, carried by hand, word for word
   tl.tween(labAside, 0, { at: voice.at(6), dur: 0.4, ease: ease.enter });
   tl.tween(focus, 0, { at: voice.at(6), dur: 0.6, ease: ease.move });
+  // the legend leaves in the pause before line 6 and does not come back
+  tl.tween(legendAt, 0, { at: voice.end(5) + 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(legendProm, 0, { at: voice.end(5) + 0.1, dur: 0.4, ease: ease.enter });
   const booking = tl.channel('booking', 0); // the room booking card, one empty slot, lamp dark
-  tl.tween(booking, 1, { at: voice.on(6, "room can't"), dur: 0.5, ease: ease.enter });
+  tl.tween(booking, 1, { at: voice.on(6, "A room can't") - 0.05, dur: 0.5, ease: ease.enter });
+  const guestSlip = tl.channel('guestSlip', 0); // the guest list slip on the Sales Manager's desk
+  tl.tween(guestSlip, 1, { at: voice.on(6, "A room can't"), dur: 0.5, ease: ease.move });
   const guest = tl.channel('guest', 0);
   tl.tween(guest, 1, { at: voice.on(6, 'guest list'), dur: 0.5, ease: ease.enter });
   const token = tl.channel('token', 0);
   tl.tween(token, 1, { at: voice.on(6, 'guest list') + 0.2, dur: 0.5, ease: ease.pop });
-  tl.tween(nib, { x: DX[GUEST] + 54 + 92, y: TOKEN_Y + 4 }, { at: voice.on(6, 'so the agent'), dur: 0.6, ease: ease.move });
+  tl.tween(nib, { x: DX[GUEST] + 54 + 92, y: TOKEN_Y + 4 }, { at: voice.on(6, "the CEO's brief"), dur: 0.6, ease: ease.move });
   const carry = tl.channel('carry', 0);
   // across in under a second, then held above the Operations Manager's desk until 'word for word'
-  const carryEnd = tl.tween(carry, 1, { at: voice.on(6, 'carries') - 0.15, dur: 0.65, ease: ease.move });
+  const carryEnd = tl.tween(carry, 1, { at: voice.on(6, 'pass each') - 0.15, dur: 0.65, ease: ease.move });
   tl.set(nib, { x: OPS_CARD.x + 92, y: HOVER_Y + 4 }, carryEnd);
   const drop = tl.channel('drop', 0); // the token drops into the card's slot, unchanged
   tl.tween(drop, 1, { at: voice.on(6, 'word for word'), dur: 0.5, ease: ease.move });
+  const brief = tl.channel('brief', 0); // a second rule, a second object: the CEO's brief
+  tl.tween(brief, 1, { at: voice.on(6, 'word for word'), dur: 0.5, ease: ease.pop });
   const room = tl.channel('room', 0); // the lamp lights teal
   tl.tween(room, 1, { at: voice.on(6, 'word for word') + 0.35, dur: 0.5, ease: ease.pop });
 
@@ -226,9 +246,7 @@ function buildScene() {
   const n7 = voice.at(7);
   tl.tween(nib, FRONT, { at: voice.end(6) + 0.1, dur: 0.9, ease: ease.move });
   // the lit desk, token in its slot, holds to the start of line 7
-  for (const c of [room, booking, token]) tl.tween(c, 0, { at: voice.at(7) + 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(legendAt, 0, { at: voice.end(6) + 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(legendProm, 0, { at: voice.end(6) + 0.05, dur: 0.4, ease: ease.enter });
+  for (const c of [room, booking, token, brief, guestSlip]) tl.tween(c, 0, { at: voice.at(7) + 0.05, dur: 0.4, ease: ease.enter });
   const board = tl.channel('board', 0);
   tl.tween(board, 1, { at: n7 - 0.15, dur: 0.4, ease: ease.enter });
   const hidden = tl.channel('hidden', 0);
@@ -240,51 +258,57 @@ function buildScene() {
   const read = tl.channel('read', 0);
   tl.tween(read, 1, { at: voice.on(7, 'Slack history'), dur: 0.5, ease: ease.enter });
 
-  // ── line 8: the solver's run lights every lamp by 16:29; a late follow-up misses six; 37 of 56
+  // ── line 8: the desks sink; the clock comes back as a time ruler with a wall at six; a sketch of one project's
+  //    chain closes up to 16:29, then replays with every follow-up late and crosses the wall; 37 of 56; the ladder
   const n8 = voice.at(8);
   for (const c of [board, hist, read]) tl.tween(c, 0, { at: n8 - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(nibO, 0, { at: n8 - 0.3, dur: 0.5, ease: ease.enter });
-  tl.tween(clockO, 0.5, { at: n8, dur: 1.0, ease: ease.enter });
-  const reset1 = tl.channel('reset1', 0);
-  tl.tween(reset1, 1, { at: n8, dur: 0.8, ease: ease.enter });
-  const run1 = tl.channel('run1', 0);
-  tl.tween(run1, 1, { at: voice.on(8, 'follows up'), dur: voice.on(8, 'half past four') - voice.on(8, 'follows up') + 0.1, ease: ease.linear });
+  const sink = tl.channel('sink', 0);
+  tl.tween(sink, 1, { at: n8, dur: 1.0, ease: ease.move });
+  tl.tween(clockO, 0, { at: n8, dur: 0.8, ease: ease.enter });
+  const ruler = tl.channel('ruler', 0);
+  tl.tween(ruler, 1, { at: n8 + 0.2, dur: 1.1, ease: ease.draw });
+  const wall = tl.channel('wall', 0);
+  tl.tween(wall, 1, { at: voice.on(8, 'finished') - 0.1, dur: 0.6, ease: ease.move });
+  const chain = tl.channel('chain', 0);
+  tl.tween(chain, 1, { at: voice.on(8, 'reference solver') - 0.4, dur: 0.9, ease: ease.linear });
+  const close = tl.channel('close', 0);
+  tl.tween(close, 1, { at: voice.on(8, 'follows up'), dur: voice.on(8, 'half past four') - voice.on(8, 'follows up') - 0.1, ease: ease.linear });
   const mark = tl.channel('mark', 0);
   tl.tween(mark, 1, { at: voice.on(8, 'half past four'), dur: 0.5, ease: ease.enter });
-  const n1629 = tl.channel('n1629', 0);
-  tl.tween(n1629, 1, { at: voice.on(8, 'half past four'), dur: 0.5, ease: ease.enter });
-  tl.tween(n1629, 0, { at: voice.on(8, 'Following'), dur: 0.4, ease: ease.enter });
-  tl.tween(mark, 0, { at: voice.on(8, 'Following'), dur: 0.4, ease: ease.enter });
-  const reset2 = tl.channel('reset2', 0);
-  tl.tween(reset2, 1, { at: voice.on(8, 'Following'), dur: 0.5, ease: ease.enter });
-  const run2 = tl.channel('run2', 0);
-  tl.tween(run2, 1, { at: voice.on(8, '45 minutes late'), dur: voice.on(8, 'six') - voice.on(8, '45 minutes late'), ease: ease.linear });
-  const n45 = tl.channel('n45', 0);
-  tl.tween(n45, 1, { at: voice.on(8, '45 minutes'), dur: 0.5, ease: ease.enter });
-  const six = tl.channel('six', 0);
-  tl.tween(six, 1, { at: voice.on(8, 'six'), dur: 0.5, ease: ease.enter });
-  const collapse = tl.channel('collapse', 0); // the row folds into one project tile
-  tl.tween(collapse, 1, { at: voice.on(8, 'in 37') - 0.1, dur: 0.8, ease: ease.move });
-  tl.tween(n45, 0, { at: voice.on(8, 'in 37') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(clockO, 0.26, { at: voice.on(8, 'in 37') - 0.1, dur: 0.8, ease: ease.enter });
+  const rung1 = tl.channel('rung1', 0);
+  tl.tween(rung1, 1, { at: voice.on(8, 'half past four') + 0.3, dur: 0.5, ease: ease.enter });
+  const late = tl.channel('late', 0);
+  tl.tween(late, 1, { at: voice.on(8, '45 minutes late'), dur: voice.on(8, 'six') - voice.on(8, '45 minutes late') + 0.25, ease: ease.linear });
+  const lateLab = tl.channel('lateLab', 0);
+  tl.tween(lateLab, 1, { at: voice.on(8, '45 minutes late') + 0.4, dur: 0.5, ease: ease.enter });
+  // the rest of the ladder comes once the sketch has gone, one rung after another
+  const rung2 = tl.channel('rung2', 0);
+  tl.tween(rung2, 1, { at: voice.on(8, '37') + 0.7, dur: 0.5, ease: ease.enter });
+  const rung3 = tl.channel('rung3', 0);
+  tl.tween(rung3, 1, { at: voice.on(8, '37'), dur: 0.5, ease: ease.enter });
+  const dimR = tl.channel('dimR', 0); // the ruler dims; the sketch leaves
+  tl.tween(dimR, 1, { at: voice.on(8, 'in 37') - 0.05, dur: 0.6, ease: ease.enter });
   const grid56 = tl.channel('grid56', 0);
   tl.tween(grid56, 1, { at: voice.on(8, '37'), dur: 1.3, ease: ease.linear });
   const n37 = tl.channel('n37', 0);
   tl.tween(n37, 1, { at: voice.on(8, '37'), dur: 0.5, ease: ease.enter });
-  const key56 = tl.channel('key56', 0);
-  tl.tween(key56, 1, { at: voice.on(8, '56'), dur: 0.5, ease: ease.enter });
+  const rung4 = tl.channel('rung4', 0);
+  tl.tween(rung4, 1, { at: voice.on(8, '56'), dur: 0.5, ease: ease.enter });
+  // held through the pause after the line, then all of it leaves before line 9
+  const out8 = tl.channel('out8', 0);
+  tl.tween(out8, 1, { at: voice.at(9) - 0.1, dur: 0.3, ease: ease.enter });
 
   // ── line 9: 394 runs that passed exactly one track; nearly four in five passed only the project
-  for (const c of [grid56, n37, key56, six]) tl.tween(c, 0, { at: voice.at(9) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(clockO, 0.14, { at: voice.at(9), dur: 0.8, ease: ease.enter });
   const strip = tl.channel('strip', 0);
-  tl.tween(strip, 1, { at: voice.on(9, '394'), dur: 1.4, ease: ease.linear });
+  // the first run tiles and the heading come on "Among"; the strip fills on "394 runs"
+  tl.tween(strip, 0.12, { at: voice.on(9, 'Among') + 0.1, dur: voice.on(9, '394 runs') - voice.on(9, 'Among') - 0.1, ease: ease.linear });
+  tl.tween(strip, 1, { at: voice.on(9, '394 runs'), dur: 1.4, ease: ease.linear });
   const cap394 = tl.channel('cap394', 0);
-  tl.tween(cap394, 1, { at: voice.on(9, '394'), dur: 0.5, ease: ease.enter });
+  tl.tween(cap394, 1, { at: voice.on(9, 'Among') + 0.2, dur: 0.45, ease: ease.enter });
   const n394 = tl.channel('n394', 0);
-  tl.tween(n394, 1, { at: voice.on(9, '394'), dur: 0.5, ease: ease.enter });
-  const exactly = tl.channel('exactly', 0);
-  tl.tween(exactly, 1, { at: voice.on(9, 'exactly'), dur: 0.5, ease: ease.enter });
+  tl.tween(n394, 1, { at: voice.on(9, 'Among') + 0.1, dur: 0.45, ease: ease.enter });
   const teal = tl.channel('teal', 0);
   tl.tween(teal, 1, { at: voice.on(9, 'nearly four in five'), dur: 1.1, ease: ease.linear });
   const n4in5 = tl.channel('n4in5', 0);
@@ -302,8 +326,9 @@ function buildScene() {
       hours, sheen, breathe, clockO, nibO, rails, rail2, slips, routine, paperA, work, ask, slipsOut, book, page, edges,
       n127, desks, proj, project, paperC, pieces, sweep, titleHi, hop, legendAt, tag, bounce, atAll, opsDim,
       focus, legendProm, prom1, on1, lab1, prom2, fail2, lab2, silent, labSilent, prom6, bell, notyet, aside, labAside,
-      booking, guest, token, carry, drop, room, board, hidden, hist, scroll, read, reset1, run1, mark, n1629, reset2, run2,
-      n45, six, collapse, grid56, n37, key56, strip, cap394, n394, exactly, teal, n4in5, labProj, amber, labRoutine,
+      booking, guestSlip, guest, token, carry, drop, brief, room, board, hidden, hist, scroll, read, sink, ruler, wall,
+      chain, close, mark, rung1, late, lateLab, rung2, rung3, dimR, grid56, n37, rung4, out8, strip, cap394, n394, teal, n4in5,
+      labProj, amber, labRoutine,
     },
     nib,
     view,
@@ -322,106 +347,59 @@ function sample(s: SceneState): Vals {
 interface DeskLook {
   level: number;
   color: string;
-  ring: number;
-  ringColor: string;
-  at: number;
+  /** 0..1 the teal notified ring: once on, it stays to the end of the chapter */
+  notified: number;
+  /** 0..1 the amber promise ring, a little outside the notified one */
+  promise: number;
+  promiseColor: string;
   tray: number;
   trayTone: string;
   trayDx: number;
-  late: number; // 0..1 a coral notch past the promised time
-  bell: number; // 0..1 the solver's bell ringing here
 }
-
-/** progress of desk i's turn in a run, in the order its promised time comes due */
-const turn = (p: number, i: number, spread = 1.4) => clamp((p * (N + spread) - RUN_ORDER.indexOf(i)) / spread);
 
 function deskLook(i: number, v: Vals): DeskLook {
   let level = 0;
   let color = LAMP;
-  let ring = 0;
-  let ringColor = LAMP;
-  let at = 0;
+  let promise = 0;
+  let promiseColor = AMBER;
   let tray = clamp(stag(v.pieces, i, N, 1.6) * 1.2 - 0.2);
   let trayTone = PAPER;
   let trayDx = 0;
-  let late = 0;
-  let bellP = 0;
 
-  // notified: the Operations Manager first, then everyone
-  // the Operations Manager's name is only typed: no ring, lamp dark (its ring comes with the solver's run)
-  if (i !== OPS) ring = v.atAll;
-  // line 4: on time, late, silent
+  // the Operations Manager's name is only typed: never notified. Everyone else is, from line 4 on, for good.
+  const notified = i === OPS ? 0 : v.atAll;
+  // line 4: on time, late, silent. Lateness shows in the lamp and the promise ring, never in the notified ring.
   if (i === ON_TIME && v.prom1 > 0) {
-    ring = v.prom1;
-    ringColor = mix(AMBER, LAMP, v.on1);
+    promise = v.prom1;
+    promiseColor = mix(AMBER, LAMP, v.on1);
     level = v.on1;
   }
   if (i === LATE && v.prom2 > 0) {
-    ring = v.prom2;
-    ringColor = AMBER;
+    promise = v.prom2;
     color = AMBER;
     level = 0.3 + 0.35 * Math.sin(v.prom2 * Math.PI * 3) ** 2;
     if (v.fail2 > 0) {
       const flick = v.fail2 < 0.6 ? Math.abs(Math.sin(v.fail2 * 30)) : 0;
       color = MISS;
-      ringColor = MISS;
+      promiseColor = MISS;
       level = v.fail2 < 0.6 ? 0.3 + 0.6 * flick : 0.85;
     }
     if (v.aside > 0) {
       color = mix(MISS, GREY, v.aside);
-      ringColor = color;
-      ring = 1 - v.aside;
+      promiseColor = color;
+      promise = 1 - v.aside;
       level = lerp(level, 0.45, v.aside);
       trayDx = smooth(v.aside) * 64;
       trayTone = mix(PAPER, GREY, v.aside);
       tray *= 1 - clamp(v.aside * 4);
     }
   }
-  if (i === SILENT && v.silent > 0) ring *= 1 - Math.min(1, v.silent * 1.7);
-  if (i === EARLY && v.prom6 > 0) {
-    ring = v.prom6;
-    ringColor = AMBER;
-  }
+  if (i === EARLY && v.prom6 > 0) promise = v.prom6;
   // line 6: the guest list is in; the room booking wakes when it arrives
   if (i === GUEST) level = Math.max(level, v.guest);
   if (i === OPS && v.room > 0) level = Math.max(level, v.room);
-  if (i === OPS && v.drop > 0 && v.reset1 === 0) tray = 1;
-
-  // line 8: the solver's run, from fresh
-  if (v.reset1 > 0) {
-    level = lerp(level, 0, v.reset1);
-    ring = lerp(ring, 0, v.reset1);
-    color = mix(color, LAMP, v.reset1);
-    ringColor = mix(ringColor, AMBER, v.reset1);
-    trayDx = lerp(trayDx, 0, v.reset1);
-    trayTone = mix(trayTone, PAPER, v.reset1);
-    tray = Math.max(tray, v.reset1);
-    const r = turn(v.run1, i);
-    ring = Math.max(ring, clamp(r * 2));
-    bellP = bump(r, 0.45, 0.95);
-    level = Math.max(level, clamp((r - 0.55) * 2.5));
-    ringColor = mix(AMBER, LAMP, clamp((r - 0.55) * 2.5));
-  }
-  if (v.reset2 > 0) {
-    level = lerp(level, 0, v.reset2);
-    ring = lerp(ring, 0, v.reset2);
-    ringColor = mix(ringColor, AMBER, v.reset2);
-    bellP = 0;
-    // every bell a notch late: the arc runs past its time first
-    const misses = RUN2_MISSES.includes(i);
-    const r = turn(v.run2, i, 1.7) * (misses ? 0.62 : 1);
-    ring = Math.max(ring, clamp(r * 2.2));
-    late = clamp((r - 0.45) * 4);
-    if (!misses) {
-      bellP = bump(r, 0.62, 1);
-      level = Math.max(level, clamp((r - 0.72) * 3.5));
-      ringColor = mix(AMBER, LAMP, clamp((r - 0.72) * 3.5));
-    } else if (v.six > 0) {
-      ringColor = mix(AMBER, MISS, v.six);
-      late = 1;
-    }
-  }
-  return { level, color, ring, ringColor, at, tray, trayTone, trayDx, late, bell: bellP };
+  if (i === OPS && v.drop > 0) tray = 1;
+  return { level, color, notified, promise, promiseColor, tray, trayTone, trayDx };
 }
 
 /** a small bell */
@@ -459,18 +437,13 @@ export function Render({ s }: { s: SceneState }) {
   const v = sample(s);
   const Nb = s.get(scene.nib);
   const V0 = s.get(scene.view);
-  // the row folds into the first project tile
-  const t0 = tileAt56(0);
-  const ce = smooth(v.collapse);
-  const V = {
-    x: lerp(V0.x, t0.x + G56.tile / 2, ce),
-    y: lerp(V0.y, t0.y + G56.tile / 2, ce),
-    k: lerp(V0.k, 0.04, ce),
-  };
+  // the desks sink to the bottom and out when the ruler comes
+  const V = { x: V0.x, y: V0.y + smooth(v.sink) * 300, k: V0.k };
   const at = (x: number, y: number): [number, number] => [V.x + (x - 640) * V.k, V.y + (y - ROW_Y) * V.k];
   const looks = DX.map((_, i) => deskLook(i, v));
   const focusSet = [ON_TIME, LATE, SILENT, EARLY];
-  const deskO = (i: number) => clamp(stag(v.desks, i, N, 2.2) * 1.4) * (focusSet.includes(i) ? 1 : lerp(1, 0.32, v.focus)) * (1 - clamp((v.collapse - 0.6) * 2.5));
+  const deskIn = (i: number) => clamp(stag(v.desks, i, N, 2.2) * 1.4) * (1 - clamp(v.sink * 1.6));
+  const deskO = (i: number) => deskIn(i) * (focusSet.includes(i) ? 1 : lerp(1, 0.32, v.focus));
   const lampAt = (i: number) => at(DX[i] + DESK_LAMP.x * DS, ROW_Y + DESK_LAMP.y * DS);
   const trayAt = (i: number) => at(DX[i] + DESK_TRAY.x * DS, ROW_Y + DESK_TRAY.y * DS);
   const K = V.k * DS;
@@ -507,7 +480,7 @@ export function Render({ s }: { s: SceneState }) {
 
   return (
     <g>
-      <Clock id={ID} cx={640} cy={318} r={262} hours={v.hours} o={v.clockO} sheen={v.sheen} sixGlow={v.six} mark={{ h: 16 + 29 / 60, glow: v.mark }} numerals={0} hand={0.55} />
+      <Clock id={ID} cx={640} cy={318} r={262} hours={v.hours} o={v.clockO} sheen={v.sheen} numerals={0} hand={0.55} />
 
       {/* the two jobs */}
       {v.rails > 0.001 &&
@@ -603,36 +576,39 @@ export function Render({ s }: { s: SceneState }) {
               s={K}
               o={o}
               title={DESK_TITLES[i]}
-              titleO={(focusSet.includes(i) ? 1 : 1 - v.focus) * (1 - clamp(v.collapse * 5))}
+              titleO={focusSet.includes(i) ? 1 : 1 - v.focus}
               titleColor={mix(CREAM, AMBER, hi)}
               level={L.level}
               lampColor={L.color}
-              ring={L.ring}
-              ringColor={L.ringColor}
-              tray={i === OPS && v.drop > 0 && v.reset1 === 0 ? 1 : L.tray}
+              tray={L.tray}
               trayLift={sweepHit * 5 * Math.abs(Math.sin(v.sweep * 40))}
               trayTone={L.trayTone}
-              at={L.at * (1 - clamp(v.collapse * 5))}
               glow={Math.max(sweepHit * 0.8, hopHit)}
             />
           );
         })}
-      {/* the piece the Accountant set aside, and the solver's bells, and late notches */}
+      {/* the piece the Accountant set aside; the notified ring (full strength, kept on every desk); the promise ring */}
       {DX.map((_, i) => {
         const L = looks[i];
         const o = deskO(i);
-        if (o <= 0.002) return null;
+        const oIn = deskIn(i);
+        if (oIn <= 0.002) return null;
         const [lx, ly] = lampAt(i);
         const r = 21 * 1.08 * K;
         return (
-          <g key={i} opacity={o}>
+          <g key={i}>
             {L.trayDx > 0.5 && (
-              <Slip x={trayAt(i)[0] + (L.trayDx / 64) * 26 * K} y={trayAt(i)[1] + (L.trayDx / 64) * 100 * K} w={34 * K} h={22 * K} rot={(L.trayDx / 64) * 24} tone={L.trayTone} lines={2} o={1} />
+              <Slip x={trayAt(i)[0] + (L.trayDx / 64) * 26 * K} y={trayAt(i)[1] + (L.trayDx / 64) * 100 * K} w={34 * K} h={22 * K} rot={(L.trayDx / 64) * 24} tone={L.trayTone} lines={2} o={o} />
             )}
-            {L.late > 0.01 && (
-              <path d={arcPath(lx, ly, r, 0, 60 * L.late)} fill="none" stroke={MISS} strokeWidth={5} strokeLinecap="round" />
+            {L.notified > 0.01 && (
+              <path d={arcPath(lx, ly, r, 0, 360 * Math.min(L.notified, 0.997))} fill="none" stroke={LAMP} strokeWidth={3 * K} strokeLinecap="round" opacity={0.95 * oIn} />
             )}
-            {L.bell > 0.01 && <Bell x={lx + 34 * K} y={ly - 34 * K} rot={Math.sin(L.bell * 18) * 20} o={L.bell * 1.4} s={0.8 * K} />}
+            {L.promise > 0.01 && (
+              <g opacity={o}>
+                <circle cx={lx} cy={ly} r={r + 8 * K} fill="none" stroke={L.promiseColor} strokeOpacity={0.2} strokeWidth={3 * K} />
+                <path d={arcPath(lx, ly, r + 8 * K, 0, 360 * Math.min(L.promise, 0.997))} fill="none" stroke={L.promiseColor} strokeWidth={3 * K} strokeLinecap="round" />
+              </g>
+            )}
           </g>
         );
       })}
@@ -708,8 +684,10 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {v.legendProm > 0.002 && (
         <g opacity={v.legendProm}>
-          <circle cx={76} cy={176} r={17} fill="none" stroke={AMBER} strokeOpacity={0.25} strokeWidth={3} />
-          <path d={arcPath(76, 176, 17, 0, 250)} fill="none" stroke={AMBER} strokeWidth={3} strokeLinecap="round" />
+          <circle cx={76} cy={176} r={13} fill="#2a251d" stroke="#6b604c" strokeWidth={1.5} />
+          <circle cx={76} cy={176} r={16} fill="none" stroke={LAMP} strokeWidth={2.5} />
+          <circle cx={76} cy={176} r={22} fill="none" stroke={AMBER} strokeOpacity={0.25} strokeWidth={3} />
+          <path d={arcPath(76, 176, 22, 0, 250)} fill="none" stroke={AMBER} strokeWidth={3} strokeLinecap="round" />
           <T x={106} y={185} size={28} anchor="start" color={CREAM} weight={650}>
             = promised time
           </T>
@@ -763,6 +741,31 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={SLOT.x - SLOT.w / 2} y={SLOT.y - SLOT.h / 2} width={SLOT.w} height={SLOT.h} rx={SLOT.h / 2} fill="#0c0b09" stroke={CREAM} strokeOpacity={0.4 * (1 - v.drop)} strokeWidth={1.5} strokeDasharray="5 5" />
         </g>
       )}
+      {/* the guest list on the Sales Manager's desk; the CEO's brief beside the card */}
+      {v.guestSlip > 0.002 && (
+        <Slip
+          x={at(GUEST_SLIP.x, GUEST_SLIP.y)[0]}
+          y={at(GUEST_SLIP.x, GUEST_SLIP.y)[1] - (1 - smooth(v.guestSlip)) * 30}
+          w={112}
+          h={40}
+          rot={-4}
+          o={clamp(v.guestSlip * 2) * deskIn(GUEST)}
+          label="guest list"
+          labelSize={20}
+          lines={0}
+        />
+      )}
+      {v.brief > 0.002 && (
+        <g opacity={clamp(v.brief)} transform={`translate(${BRIEF.x},${BRIEF.y}) scale(${lerp(0.7, 1, clamp(v.brief))}) rotate(3)`}>
+          <Slip x={0} y={0} w={176} h={78} lines={0} />
+          <text x={-4} y={-6} fontSize={21} fill="#2a241b" textAnchor="middle" fontFamily={FONT} fontWeight={700}>
+            {"CEO's brief:"}
+          </text>
+          <text x={-4} y={22} fontSize={21} fill="#2a241b" textAnchor="middle" fontFamily={FONT} fontWeight={650}>
+            exact words
+          </text>
+        </g>
+      )}
       {/* a result, carried by hand, word for word */}
       {v.token > 0.001 && (
         <Token
@@ -778,8 +781,8 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={v.board}>
           <rect x={96} y={58} width={440} height={150} rx={14} fill="#050403" stroke={CREAM} strokeOpacity={0.3} strokeWidth={1.5} />
           <rect x={120} y={80} width={150} height={9} rx={4} fill={CREAM} opacity={0.06} />
-          <T x={316} y={148} size={40} color={CREAM} o={0.75 + 0.25 * v.hidden} weight={700}>
-            no tracker
+          <T x={316} y={148} size={27} color={CREAM} o={0.75 + 0.25 * v.hidden} weight={700}>
+            tracker hidden from the agent
           </T>
         </g>
       )}
@@ -815,17 +818,102 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {v.read > 0.001 && <path d={`M${nibX},${nibY - 30} L${nibX + 150},210 L${nibX + 420},210 Z`} fill={AMBER} opacity={0.08 * v.read} />}
 
-      {/* 16:29; then a notch late; then 37 of 56 */}
-      <T x={640} y={120} size={72} color={AMBER} o={v.n1629} font={MONO} weight={650}>
-        16:29
-      </T>
-      <T x={640} y={160} size={26} color={CREAM} o={v.n1629} weight={600}>
-        every piece delivered
-      </T>
-      <T x={640} y={120} size={60} color={MISS} o={v.n45} weight={700}>
-        45 minutes late
-      </T>
+      {/* ── the clock as a time ruler: 9:00 to 18:00, a wall at six; a sketch of one project's chain above it */}
+      {v.ruler > 0.001 &&
+        v.out8 < 0.999 &&
+        (() => {
+          const rO = (1 - v.out8) * lerp(1, 0.3, v.dimR);
+          const sO = (1 - v.out8) * (1 - v.dimR); // the sketch leaves when the tiles come
+          const x1 = lerp(RX0, RX1, v.ruler);
+          // the chain: bar starts in hours, and each start's bell
+          const seg = (t: number, a: number, b: number) => smooth(clamp((t - a) / (b - a)));
+          const c = v.close;
+          const L = v.late;
+          const aS = lerp(A_SLOW, A_FAST, seg(c, 0, 0.2)) + LATE_H * seg(L, 0, 0.28);
+          const gB = lerp(GAP0, 0, seg(c, 0.3, 0.55)) + LATE_H * seg(L, 0.33, 0.6);
+          const gC = lerp(GAP0, 0, seg(c, 0.62, 0.87)) + LATE_H * seg(L, 0.66, 0.95);
+          const starts = [aS, aS + BAR_L[0] + gB, aS + BAR_L[0] + gB + BAR_L[1] + gC];
+          const bells = [
+            Math.max(bump(c, 0, 0.26), bump(L, 0.02, 0.32)),
+            Math.max(bump(c, 0.28, 0.58), bump(L, 0.33, 0.63)),
+            Math.max(bump(c, 0.6, 0.9), bump(L, 0.66, 0.96)),
+          ];
+          const endC = starts[2] + BAR_L[2];
+          const over = clamp((endC - 18) / 0.25);
+          return (
+            <g>
+              {/* the ruler */}
+              <g opacity={rO}>
+                <line x1={RX0} y1={RULER_Y} x2={x1} y2={RULER_Y} stroke={CREAM} strokeOpacity={0.75} strokeWidth={3} strokeLinecap="round" />
+                {Array.from({ length: 10 }, (_, k) => {
+                  const x = hx(9 + k);
+                  if (x > x1 + 0.5) return null;
+                  return <line key={k} x1={x} y1={RULER_Y - (k % 3 === 0 ? 12 : 7)} x2={x} y2={RULER_Y + (k % 3 === 0 ? 12 : 7)} stroke={CREAM} strokeOpacity={k % 3 === 0 ? 0.8 : 0.45} strokeWidth={2} />;
+                })}
+                <T x={RX0} y={RULER_Y + 40} size={26} color={CREAM} o={clamp(v.ruler * 3) * (1 - v.dimR)} font={MONO} weight={600}>
+                  9:00
+                </T>
+              </g>
+              {/* the wall at six */}
+              {v.wall > 0.001 && (
+                <g opacity={rO}>
+                  <rect x={RX1 - 14} y={lerp(RULER_Y, 112, smooth(v.wall))} width={28} height={RULER_Y - lerp(RULER_Y, 112, smooth(v.wall)) + 6} rx={6} fill={MISS} opacity={0.14} />
+                  <rect x={RX1 - 4} y={lerp(RULER_Y, 112, smooth(v.wall))} width={8} height={RULER_Y - lerp(RULER_Y, 112, smooth(v.wall)) + 6} rx={3} fill={MISS} />
+                  <T x={RX1} y={RULER_Y + 40} size={26} color={MISS} o={v.wall * (1 - v.dimR)} font={MONO} weight={650}>
+                    18:00
+                  </T>
+                </g>
+              )}
+              {/* 16:29: where the closed-up chain ends */}
+              {v.mark > 0.001 && (
+                <g opacity={v.mark * rO}>
+                  <line x1={hx(T1629)} y1={BAR_Y[2] + BAR_H / 2 + 4} x2={hx(T1629)} y2={RULER_Y} stroke={AMBER} strokeWidth={2} strokeDasharray="4 4" opacity={0.8 * (1 - v.late)} />
+                  <circle cx={hx(T1629)} cy={RULER_Y} r={16} fill={AMBER} opacity={0.22} />
+                  <circle cx={hx(T1629)} cy={RULER_Y} r={7} fill={AMBER} />
+                  <T x={hx(T1629)} y={RULER_Y + 40} size={26} color={AMBER} o={1 - v.dimR} font={MONO} weight={650}>
+                    16:29
+                  </T>
+                  <T x={hx(T1629) - 20} y={RULER_Y + 70} size={22} color={AMBER} o={1 - v.dimR} weight={650}>
+                    ≈ half past four
+                  </T>
+                </g>
+              )}
+              {/* the chain */}
+              {v.chain > 0.001 && (
+                <g opacity={sO}>
+                  {starts.map((st, k) => {
+                    const p = stag(v.chain, k, 3, 1.5);
+                    if (p <= 0.001) return null;
+                    const x = hx(st);
+                    const w = (BAR_L[k] / 9) * (RX1 - RX0) * smooth(p);
+                    const fill = k === 2 ? mix(LAMP, MISS, over) : LAMP;
+                    const y = BAR_Y[k];
+                    const next = k < 2 ? hx(starts[k + 1]) : 0;
+                    return (
+                      <g key={k} opacity={clamp(p * 2)}>
+                        <rect x={x} y={y - BAR_H / 2} width={w} height={BAR_H} rx={6} fill={fill} opacity={0.9} />
+                        <rect x={x + 3} y={y - BAR_H / 2 + 3} width={Math.max(0, w - 6)} height={6} rx={3} fill="#fff" opacity={0.18} />
+                        {k < 2 && p >= 0.999 && (
+                          <path d={`M${x + w - 3},${y + BAR_H / 2} V${BAR_Y[k + 1]} H${next}`} fill="none" stroke={CREAM} strokeOpacity={0.6} strokeWidth={2} strokeDasharray={next - (x + w) > 4 ? '4 4' : undefined} />
+                        )}
+                        <Bell x={x} y={y - BAR_H / 2 - 16} rot={Math.sin(bells[k] * 22) * 24} o={bells[k] * 1.6} s={0.62} />
+                      </g>
+                    );
+                  })}
+                  <T x={RX0} y={100} size={22} anchor="start" color={CREAM} o={clamp(v.chain * 2) * 0.9} weight={550}>
+                    a sketch: three pieces of one project
+                  </T>
+                  <T x={RX1 - 24} y={134} size={22} anchor="end" color={MISS} o={v.lateLab} weight={650}>
+                    a late start pushes the next piece
+                  </T>
+                </g>
+              )}
+            </g>
+          );
+        })()}
+      {/* 37 of 56 */}
       {v.grid56 > 0.001 &&
+        v.out8 < 0.999 &&
         Array.from({ length: 56 }, (_, i) => {
           const { x, y } = tileAt56(i);
           const p = stag(v.grid56, i, 56, 8);
@@ -833,30 +921,32 @@ export function Render({ s }: { s: SceneState }) {
           const miss = i < 37;
           const c = miss ? MISS : LAMP;
           return (
-            <g key={i} opacity={clamp(p * 2)}>
-              <rect x={x} y={y + (1 - smooth(p)) * 10} width={G56.tile} height={G56.tile} rx={6} fill={c} opacity={0.9} />
-              <rect x={x + 4} y={y + 4 + (1 - smooth(p)) * 10} width={G56.tile - 8} height={7} rx={3} fill="#fff" opacity={0.18} />
+            <g key={i} opacity={clamp(p * 2) * (1 - v.out8)}>
+              <rect x={x} y={y + (1 - smooth(p)) * 10} width={G56.tile} height={G56.tile} rx={5} fill={c} opacity={0.9} />
+              <rect x={x + 3} y={y + 3 + (1 - smooth(p)) * 10} width={G56.tile - 6} height={6} rx={3} fill="#fff" opacity={0.18} />
             </g>
           );
         })}
-      <T x={G56.x} y={G56.y - 30} size={72} anchor="start" color={MISS} o={v.n37} weight={700}>
-        37 of 56 <tspan fontSize={34} fill={CREAM} fontWeight={650}>miss 18:00</tspan>
+      <T x={G56.x + (G56.cols * G56.step - 6) / 2} y={G56.y - 22} size={40} color={MISS} o={v.n37 * (1 - v.out8)} weight={700}>
+        37 of 56 <tspan fontSize={26} fill={CREAM} fontWeight={650}>miss 18:00</tspan>
       </T>
-      {v.key56 > 0.002 && (
-        <g opacity={v.key56}>
-          <rect x={900} y={256} width={26} height={26} rx={5} fill={MISS} />
-          <T x={940} y={278} size={28} anchor="start" color={CREAM} weight={650}>
-            misses
-          </T>
-          <rect x={900} y={304} width={26} height={26} rx={5} fill={LAMP} />
-          <T x={940} y={326} size={28} anchor="start" color={CREAM} weight={650}>
-            makes it
-          </T>
-          <T x={G56.x} y={G56.y + 4 * G56.step + 30} size={24} anchor="start" color={CREAM} o={0.85} weight={550}>
-            one tile = one project
-          </T>
-        </g>
-      )}
+      <T x={G56.x + (G56.cols * G56.step - 6) / 2} y={G56.y + 7 * G56.step + 24} size={22} color={CREAM} o={v.grid56 > 0 ? clamp(v.grid56 * 3) * 0.9 * (1 - v.out8) : 0} weight={550}>
+        one tile = one project
+      </T>
+      {/* the ladder: the paper's timing appendix */}
+      {[
+        { x: RX0, y: 410, o: v.rung1, head: 'no delay:', rest: ' all 56 done by 16:29 (half past four)', c: AMBER },
+        { x: RX0, y: 448, o: v.rung2, head: '30 min late:', rest: ' all 56 done by 17:38', c: CREAM },
+        { x: 660, y: 410, o: v.rung3, head: '45 min late:', rest: ' 37 of 56 miss 18:00', c: MISS },
+        { x: 660, y: 448, o: v.rung4, head: '60 min late:', rest: ' every project misses', c: CREAM },
+      ].map((r, k) => (
+        <T key={k} x={r.x} y={r.y} size={22} anchor="start" color={r.c} o={r.o * (1 - v.out8)} weight={700}>
+          {r.head}
+          <tspan fill={CREAM} fontWeight={500}>
+            {r.rest}
+          </tspan>
+        </T>
+      ))}
 
       {/* 394 runs that passed exactly one track */}
       {v.strip > 0.001 &&
@@ -871,23 +961,26 @@ export function Render({ s }: { s: SceneState }) {
           const c = isProj ? mix('#3a352c', LAMP, tP) : mix('#3a352c', AMBER, aP);
           return <rect key={i} x={x} y={y} width={G394.tile} height={G394.tile} rx={3} fill={c} opacity={clamp(p * 2)} />;
         })}
-      <T x={640} y={104} size={26} color={CREAM} o={v.cap394} weight={600}>
+      <T x={640} y={94} size={26} color={CREAM} o={v.cap394} weight={600}>
         one tile = one run
       </T>
-      <T x={640} y={136} size={22} color={CREAM} o={v.exactly * 0.85} weight={500}>
-        only runs that passed exactly one track
-      </T>
-      <T x={G394.x} y={G394.y - 18} size={40} anchor="start" color={CREAM} o={v.n394} weight={700}>
-        394 runs
+      <T x={640} y={138} size={34} color={CREAM} o={v.n394} weight={700}>
+        394 of 1,008 runs passed exactly one track
       </T>
       <T x={G394.x + (ONLY_PROJECT / G394.rows) * G394.step - 10} y={G394.y - 18} size={44} anchor="end" color={LAMP} o={v.n4in5} weight={700}>
         nearly 4 in 5
       </T>
-      <T x={G394.x} y={G394.y + G394.rows * G394.step + 38} size={30} anchor="start" color={LAMP} o={v.labProj} weight={700}>
-        passed only the project
+      <T x={G394.x} y={G394.y + G394.rows * G394.step + 36} size={26} anchor="start" color={LAMP} o={v.labProj} weight={700}>
+        passed the project,
+        <tspan x={G394.x} dy={30}>
+          failed the routine work
+        </tspan>
       </T>
-      <T x={G394.x + G394_COLS * G394.step - 4} y={G394.y + G394.rows * G394.step + 38} size={30} anchor="end" color={AMBER} o={v.labRoutine} weight={700}>
-        passed only the routine work
+      <T x={G394.x + G394_COLS * G394.step - 4} y={G394.y + G394.rows * G394.step + 36} size={26} anchor="end" color={AMBER} o={v.labRoutine} weight={700}>
+        passed the routine work,
+        <tspan x={G394.x + G394_COLS * G394.step - 4} dy={30}>
+          failed the project
+        </tspan>
       </T>
 
       {/* the agent */}

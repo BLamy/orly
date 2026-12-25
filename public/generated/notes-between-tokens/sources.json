@@ -34,6 +34,16 @@
        "label": "Section 8, model configurations",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "for a forward pass with eight Core iterations"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "runs a vertical loop that refines each token $x_{t}$ through $T$ iterations of a shared block"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "but discards its continuous final state $h_{t}$ once $x_{t+1}$ is predicted"
       }
      ]
     },
@@ -111,6 +121,16 @@
        "label": "Section 3.2",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "Under matched training FLOPs"
+      },
+      {
+       "label": "Section 9.1",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "Training FLOPs are analytical counts of matrix multiplications in the reference computation graph"
+      },
+      {
+       "label": "paper.md line 1 (title); arXiv number on line 3",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "Recurloop Transformer: Superposition Across Depth and Tokens"
       }
      ]
     },
@@ -157,6 +177,11 @@
        "label": "Section 3.2",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "Simply grafting single-stream cross-token feedback onto a looped backbone therefore degrades performance rather than compounding gains."
+      },
+      {
+       "label": "Section 3, how the ablations were run",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "We ablate each axis with single-seed 113M runs"
       }
      ]
     }
@@ -212,6 +237,11 @@
        "label": "Section 4.2",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "pass 1 takes zero feedback"
+      },
+      {
+       "label": "Figure 6 caption, Section 4.2",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "each running $T$ Core iterations"
       }
      ]
     },
@@ -376,6 +406,11 @@
        "label": "Section 3.4",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "strong token $R^{2}$ ( 82.8% , highest of the four"
+      },
+      {
+       "label": "Section 3.4, Loop + Recycler",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "Loop + Recycler (single-stream token-identity erosion). Adding unconstrained feedback directly onto $e_{t}$ keeps history diverse ( 83.5% dynamic variance), yet corrupts the shared representation: current-token $R^{2}(e_{t}\\mid P^{[2]})$ drops 24.0 pp below Augmented to 58.8%"
       }
      ]
     },
@@ -394,6 +429,11 @@
        "label": "Section 3.4",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "cutting token $R^{2}$ to 48.5%"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "cutting token $R^{2}$ to 48.5% ( $-34.3\\text{ pp}$ vs. Augmented )"
       }
      ]
     },
@@ -437,6 +477,11 @@
        "label": "Appendix 10.1",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "drops $7.1\\text{ pp}$ in history $R^{2}$ (49.3% vs. 56.4%"
+      },
+      {
+       "label": "Section 3.4, Equal split",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "Feeding identical mixtures $[m_{t},m_{t}]$ ( $m_{t}=e_{t}+0.15a_{t}$ ) into both streams"
       }
      ]
     },
@@ -478,6 +523,16 @@
        "label": "Section 3.4",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "(and history $R^{2}$ trails by $5.7\\text{ pp}$ )"
+      },
+      {
+       "label": "Section 3.4, the Recycler paragraph (the 5.7 is Recycler's)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Loop + Recycler (single-stream token-identity erosion). Adding unconstrained feedback directly onto $e_{t}$ keeps history diverse ( 83.5% dynamic variance), yet corrupts the shared representation: current-token $R^{2}(e_{t}\\mid P^{[2]})$ drops 24.0 pp below Augmented to 58.8% (and history $R^{2}$ trails by $5.7\\text{ pp}$ )"
+      },
+      {
+       "label": "Section 3.4, what Concatenated is (the note alone on the second copy)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Concatenated $[e_{t},\\,\\alpha a_{t}]$"
       }
      ]
     },
@@ -622,6 +677,11 @@
        "label": "Section 5.2",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "and GSM8K ( $+13.57$ ) all open wide gaps"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "greedy generation on GSM8K, MATH-500, HumanEval+, and MBPP+"
       }
      ]
     },
@@ -640,6 +700,11 @@
        "label": "Section 5.4",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "models track objects across seven boxes after $0$ – $7$ sequential state-changing operations"
+      },
+      {
+       "label": "Appendix, Table 3 (the box test runs on the 1.3B checkpoints)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Table 3 evaluates the three FLOP-matched cosine-annealed 1.3B checkpoints from Table 1"
       }
      ]
     },
@@ -673,6 +738,16 @@
        "quote": "$1.85\\times$ faster ( $0.54\\times$ time; 39.7% vs. 51.2% MFU at $0.418\\times$ FLOPs) on the 400M 84B fixed dataset"
       },
       {
+       "label": "Appendix, what MFU is (the share of the chip's peak speed used)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "by H100’s 989.4 TFLOPS peak"
+      },
+      {
+       "label": "Section 5.5, model FLOPs utilization",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "model FLOPs utilization (MFU)"
+      },
+      {
        "label": "Table 4, Looped row, 1.3B",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "45.7 | 24.0 | 58.5 |"
@@ -681,6 +756,11 @@
        "label": "Table 4, Recurloop row, 1.3B",
        "url": "https://arxiv.org/abs/2612.03907v1",
        "quote": "67.4 | 8.2 | 42.0 |"
+      },
+      {
+       "label": "Section 5.5, Table 4",
+       "url": "https://arxiv.org/abs/2612.03907",
+       "quote": "Recurloop | 53.9 | 101.8 | 31.3 | 51.4 | 29.2 | 39.7"
       }
      ]
     },

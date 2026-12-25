@@ -7,10 +7,11 @@
 // [id, chunks, name] metadata (ReactFlightImportMetadata: ID=0, CHUNKS=1,
 // NAME=2); emitTextChunk 'T' rows are `id:T<hexlen>,text`; emitErrorChunk 'E'
 // rows carry {digest}; emitHintChunk ':H'; serializeReadableStream 'R'/'C'.
+// Text and binary rows give their byte length and have no closing newline.
 // Elements serialize as ["$", type, key, props]; '$L<hex>' = lazy reference,
 // '$@<hex>' = promise (serializeLazyID / serializePromiseID); dedup via
-// request.writtenObjects (WeakMap). Client side: processFullStringRow parses
-// newline-framed rows as they arrive (ReactFlightClient.js).
+// request.writtenObjects (WeakMap): later mentions are "$<id>". Client side:
+// rows are parsed as they arrive, by newline or by length (ReactFlightClient.js).
 //
 // Centerpiece: THE TAPE — real rows write themselves one by one; a camera
 // lens dissects row zero; reference arrows stitch the graph; a reading head
@@ -101,6 +102,16 @@ const TUPLE = [
   { token: '{"children"', label: 'props…', color: colors.POSITIVE },
 ] as const;
 
+// two sample rows (not on the tape) that share row 4: every mention is "$4"
+const SAMPLE = '6:["$","$L2",null,{"who":"$4"}]';
+const SAMPLE_REF_AT = SAMPLE.indexOf('"$4"');
+const SFS = 18; // sample rows are read at home zoom, so they need full size
+const SCW = SFS * 0.602;
+const SAMPLES = [
+  { id: '6', x: 160, y: 532 },
+  { id: '7', x: 300, y: 592 },
+] as const;
+
 // the tag gallery
 const TAGS = [
   { t: 'I', d: 'import — client code, by address' },
@@ -129,6 +140,8 @@ const CAM_TAPE: CameraState = { x: 560, y: 300, k: 1.14 };
 // row zero runs ~690px wide; at k=1.6 the view is 800px wide, centred on the
 // tape, so the whole row, its newline and the tape edges stay in frame
 const CAM_ROW0: CameraState = { x: TAPE.x + TAPE.w / 2, y: rowY(1) - 10, k: 1.6 };
+// same lens, eased down so row 3 sits in the middle of the view with row zero
+const CAM_LEN: CameraState = { x: TAPE.x + TAPE.w / 2, y: (rowY(1) + rowY(3)) / 2, k: 1.6 };
 const CAM_TUPLE: CameraState = { x: TAPE.x + TAPE.w / 2, y: rowY(1) - 6, k: 1.6 };
 const CAM_GRAPH: CameraState = { x: 700, y: 330, k: 1.02 };
 const CAM_WIDE: CameraState = CAMERA_HOME;
@@ -151,7 +164,11 @@ export function buildScene() {
   const galU = tl.channel('galU', 0); // tag gallery
   const playU = tl.channel('playU', 0); // reading head sweep
   const lateU = tl.channel('lateU', 0); // row 5 lands late
-  const dedupU = tl.channel('dedupU', 0); // shared-object beat
+  const dedupU = tl.channel('dedupU', 0); // shared-object beat: row 4 lit
+  const exU = tl.channel('exU', 0); // sample rows that share row 4
+  const hitU = tl.channel('hitU', 0); // their "$4" light up, arrows to row 4
+  const lenU = tl.channel('lenU', 0); // row 3: a length-framed text row
+  const noNlU = tl.channel('noNlU', 0); // row 3 loses its newline glyph for good
   const dimU = tl.channel('dimU', 0); // quiet stage
   const closeU = tl.channel('closeU', 0); // closing card
 
@@ -177,10 +194,14 @@ export function buildScene() {
   tl.caption({
     at: 17.5,
     dur: 8.6,
-    text: 'Put row zero under the lens. An address. An optional one letter tag. A body that is one line of text. And a newline to close it — that newline is the entire framing protocol.',
+    text: 'Put row zero under the lens. An address. An optional one letter tag. A body that is one line of text. And a newline to close it. Long text and binary data give their length instead.',
   });
   tl.tween(cam, CAM_ROW0, { at: 17.7, dur: 1.5, ease: ease.move });
   tl.tween(anatU, 1, { at: 19.2, dur: 1.0, ease: ease.enter });
+  // "Long text and binary data give their length instead": row 3 takes the lens
+  tl.tween(cam, CAM_LEN, { at: 23.6, dur: 1.0, ease: ease.move });
+  tl.tween(lenU, 1, { at: 23.6, dur: 0.8, ease: ease.enter });
+  tl.tween(noNlU, 1, { at: 23.6, dur: 0.8, ease: ease.enter });
   tl.hold(26.1, 0.5);
 
   // — beat 4 · the element tuple —
@@ -190,6 +211,7 @@ export function buildScene() {
     text: 'And the body is barely a format at all. An element is an array of four: a dollar sign marker, a type, a key, and the props. That is a div, spelled as data.',
   });
   tl.tween(anatU, 0, { at: 26.8, dur: 0.5, ease: ease.enter });
+  tl.tween(lenU, 0, { at: 26.8, dur: 0.5, ease: ease.enter });
   tl.tween(cam, CAM_TUPLE, { at: 26.9, dur: 1.0, ease: ease.move });
   tl.tween(tupleU, 1, { at: 27.6, dur: 1.6, ease: ease.enter });
   tl.hold(34.6, 0.5);
@@ -244,7 +266,10 @@ export function buildScene() {
     dur: 8.0,
     text: 'One more trick: the server remembers every object it has already written. Share one object in two places and it crosses exactly once — every other mention is just its address.',
   });
-  tl.tween(dedupU, 1, { at: 73.9, dur: 1.4, ease: ease.enter });
+  tl.tween(galU, 0, { at: 73.5, dur: 0.6, ease: ease.enter });
+  tl.tween(dedupU, 1, { at: 73.9, dur: 1.4, ease: ease.enter }); // row 4 lit: written once
+  tl.tween(exU, 1, { at: 76.8, dur: 0.8, ease: ease.enter }); // "Share one object…"
+  tl.tween(hitU, 1, { at: 77.7, dur: 1.3, ease: ease.draw }); // "…in two places"
   tl.hold(81.6, 0.5);
 
   // — beat 10 · close —
@@ -271,6 +296,10 @@ export function buildScene() {
     playU,
     lateU,
     dedupU,
+    exU,
+    hitU,
+    lenU,
+    noNlU,
     dimU,
     closeU,
   };
@@ -295,6 +324,10 @@ export function Render({ s }: { s: SceneState }) {
   const playU = s.get(scene.playU);
   const lateU = s.get(scene.lateU);
   const dedupU = s.get(scene.dedupU);
+  const exU = s.get(scene.exU);
+  const hitU = s.get(scene.hitU);
+  const lenU = s.get(scene.lenU);
+  const noNlU = s.get(scene.noNlU);
   const dimU = s.get(scene.dimU);
   const closeU = s.get(scene.closeU);
 
@@ -335,10 +368,23 @@ export function Render({ s }: { s: SceneState }) {
             const chars = Math.round(r.full.length * clamp01(u * 1.15));
             const isImport = i === 0;
             const spot = isImport ? impU : 0;
-            const anatDim = anatU > 0 && i !== 1 ? 1 - 0.6 * anatU : 1;
+            // under the lens row zero is lit; on "long text" row 3 takes over
+            const anatDim =
+              anatU > 0
+                ? i === 1
+                  ? 1 - 0.3 * lenU
+                  : i === 3
+                    ? 1 - 0.6 * anatU * (1 - lenU)
+                    : 1 - 0.6 * anatU
+                : 1;
             const impDim = impU > 0 && !isImport ? 1 - 0.6 * impU : 1;
+            // the shared-object beat: row 4 is the object written once
+            const lit = i === 4 ? dedupU : 0;
+            const dedupDim = dedupU > 0 && i !== 4 ? 1 - 0.45 * dedupU : 1;
+            const lenSpot = i === 3 ? lenU : 0;
+            const glow = Math.max(spot, lit, lenSpot);
             return (
-              <g key={i} opacity={anatDim * impDim}>
+              <g key={i} opacity={anatDim * impDim * dedupDim}>
                 <rect
                   x={TAPE.x + 8}
                   y={y - 16}
@@ -346,13 +392,25 @@ export function Render({ s }: { s: SceneState }) {
                   height={34}
                   rx={7}
                   fill={colors.BG}
-                  stroke={spot > 0.05 ? colors.WARM : colors.GRID}
-                  strokeWidth={1 + spot}
+                  stroke={glow > 0.05 ? colors.WARM : colors.GRID}
+                  strokeWidth={1 + glow}
                   opacity={0.85}
                 />
                 {/* each run is drawn once: row id, plain text, reference tokens */}
                 <text x={TAPE.x + PAD} y={y + 5} fontSize={FS} fontFamily={MONO}>
-                  {rowRuns(r).map(
+                  {i === 3 && lenU > 0.05 && u >= 1 ? (
+                    // the length prefix marked, and the 17 bytes it counts underlined
+                    <>
+                      <tspan fill={colors.WARM}>3:</tspan>
+                      <tspan fill={colors.WARM} fontWeight={700}>
+                        T11
+                      </tspan>
+                      <tspan fill={colors.TEXT}>,</tspan>
+                      <tspan fill={colors.TEXT} textDecoration="underline">
+                        Hello from server
+                      </tspan>
+                    </>
+                  ) : rowRuns(r).map(
                     (run) =>
                       run.s < chars && (
                         <tspan
@@ -365,9 +423,17 @@ export function Render({ s }: { s: SceneState }) {
                       ),
                   )}
                 </text>
-                {/* the newline glyph at the end of a finished row */}
-                {u >= 1 && (
-                  <text x={TAPE.x + PAD + r.full.length * CW + 5} y={y + 5} fill={colors.MUTED} fontSize={12} fontFamily={MONO} opacity={0.7}>
+                {/* the newline glyph at the end of a finished row; the text row
+                    (row 3) is length-framed, so once that is said it has none */}
+                {u >= 1 && !(i === 3 && noNlU >= 1) && (
+                  <text
+                    x={TAPE.x + PAD + r.full.length * CW + 5}
+                    y={y + 5}
+                    fill={colors.MUTED}
+                    fontSize={12}
+                    fontFamily={MONO}
+                    opacity={0.7 * (i === 3 ? 1 - noNlU : 1)}
+                  >
                     ⏎
                   </text>
                 )}
@@ -395,12 +461,14 @@ export function Render({ s }: { s: SceneState }) {
                 { x: TAPE.x + PAD + 22 * CW, t: 'body — one line of text', c: colors.TEXT, anchor: 'start', above: false },
                 { x: TAPE.x + PAD + ROWS[1].full.length * CW, t: 'newline ends the row', c: colors.MUTED, anchor: 'end', above: true },
               ];
+              // on "long text" only the newline label stays, for contrast with row 3
+              const rest = 1 - lenU;
               return (
                 <g opacity={anatU}>
                   {items.map((it) => {
                     const ly = it.above ? y - 26 : y + 32;
                     return (
-                      <g key={it.t}>
+                      <g key={it.t} opacity={it.above ? 1 : rest}>
                         <line x1={it.x} y1={it.above ? ly + 4 : ly - 12} x2={it.x} y2={it.above ? y - 14 : y + 18} stroke={it.c} strokeWidth={1} opacity={0.7} />
                         <text x={it.x} y={ly} textAnchor={it.anchor as 'start' | 'end'} fill={it.c} fontSize={14}>
                           {it.t}
@@ -409,19 +477,36 @@ export function Render({ s }: { s: SceneState }) {
                     );
                   })}
                   {/* the tag callout points at the I on the row above */}
-                  <g>
+                  <g opacity={rest}>
                     <line x1={TAPE.x + PAD + 2.5 * CW} y1={rowY(0) + 18} x2={340} y2={rowY(0) + 24} stroke={colors.SECONDARY} strokeWidth={1} opacity={0.7} />
                     <text x={342} y={rowY(0) + 30} fill={colors.SECONDARY} fontSize={14}>
                       optional tag — this one is I, an import
                     </text>
                   </g>
                   {/* serializeRowHeader chip, above the tape */}
-                  <g transform={`translate(${TAPE.x + 354},${TAPE.y - 22})`}>
+                  <g transform={`translate(${TAPE.x + 354},${TAPE.y - 22})`} opacity={rest}>
                     <rect x={-190} y={-12} width={380} height={24} rx={6} fill={colors.BG} stroke={colors.GRID} />
                     <text x={0} y={4} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
                       {"serializeRowHeader: id.toString(16) + ':' + tag"}
                     </text>
                   </g>
+                </g>
+              );
+            })()}
+
+          {/* row 3 is a text row: T11 gives its length, 0x11 = 17 bytes, no newline */}
+          {lenU > 0.02 &&
+            (() => {
+              const r = ROWS[3];
+              const y = rowY(3);
+              // the stage font is proportional, so the row ends well short of
+              // its monospace width; the label starts past that width
+              const lx = tokX(r, r.full) + tokW(r.full) + 30;
+              return (
+                <g opacity={lenU}>
+                  <text x={lx} y={y + 6} fill={colors.WARM} fontSize={14} fontWeight={650}>
+                    T11: 17 bytes follow, no newline
+                  </text>
                 </g>
               );
             })()}
@@ -604,36 +689,65 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
 
-          {/* dedup: two mentions, one row */}
+          {/* dedup: row 4 is written once; two sample rows mention it by address */}
           {dedupU > 0.02 &&
             (() => {
-              // the two mentions sit in the empty space right of rows two and three
-              const target = { x: TAPE.x + 150, y: rowY(4) - 6 };
-              const chips = [
-                { x: TAPE.x + 440, y: rowY(2) },
-                { x: TAPE.x + 580, y: rowY(3) },
-              ];
+              const r4 = ROWS[4];
+              const y4 = rowY(4);
               return (
-                <g opacity={dedupU}>
-                  {chips.map((c, i) => (
-                    <g key={i}>
-                      <rect x={c.x - 24} y={c.y - 12} width={48} height={24} rx={6} fill={colors.BG} stroke={colors.WARM} strokeWidth={1.2} />
-                      <text x={c.x} y={c.y + 5} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-                        "$4"
-                      </text>
-                      <path
-                        d={`M ${c.x - 24} ${c.y} C ${c.x - 90} ${c.y + 30}, ${target.x + 170} ${target.y - 40}, ${target.x + 16} ${target.y}`}
-                        fill="none"
-                        stroke={colors.WARM}
-                        strokeWidth={1.1}
-                        strokeDasharray="3 4"
-                        opacity={0.8}
-                      />
-                    </g>
-                  ))}
-                  <text x={TAPE.x + TAPE.w - 16} y={rowY(5) + 38} textAnchor="end" fill={colors.MUTED} fontSize={14}>
-                    writtenObjects — written once, referenced forever
-                  </text>
+                <g>
+                  <g opacity={dedupU}>
+                    <rect x={TAPE.x + PAD - 4} y={y4 - 13} width={r4.full.length * FS * 0.5 + 8} height={25} rx={4} fill="none" stroke={colors.WARM} strokeWidth={1.4} />
+                    <text x={TAPE.x + TAPE.w - 16} y={rowY(5) + 38} textAnchor="end" fill={colors.MUTED} fontSize={14}>
+                      writtenObjects — written once, referenced forever
+                    </text>
+                  </g>
+                  {exU > 0.02 &&
+                    SAMPLES.map((sm, i) => {
+                      const sx = sm.x;
+                      const sy = sm.y;
+                      const rx = sx + SAMPLE_REF_AT * SCW; // "$4" left edge
+                      const rw = 4 * SCW;
+                      const hit = win(hitU, SAMPLES.length, i, 1.4);
+                      const mid = rx + rw / 2;
+                      const top = sy - SFS + 1;
+                      // rises from the "$4", bends left under row 4 and points up into it
+                      const endX = TAPE.x + PAD + (i === 0 ? 6 : 10) * CW;
+                      const endY = y4 + 18;
+                      return (
+                        <g key={i} opacity={exU} transform={`translate(0,${8 * (1 - exU)})`}>
+                          <rect x={sx - 10} y={sy - 21} width={SAMPLE.length * SCW + 20} height={30} rx={6} fill={colors.BG} stroke={colors.GRID} strokeWidth={1.2} strokeDasharray="4 4" />
+                          <text x={sx} y={sy} fontSize={SFS} style={{ fontFamily: MONO }}>
+                            <tspan fill={colors.WARM}>{sm.id + ':'}</tspan>
+                            <tspan fill={colors.TEXT}>{SAMPLE.slice(2, SAMPLE_REF_AT)}</tspan>
+                            <tspan fill={hit > 0 ? colors.WARM : colors.TEXT} fontWeight={hit > 0 ? 700 : 400}>
+                              {'"$4"'}
+                            </tspan>
+                            <tspan fill={colors.TEXT}>{SAMPLE.slice(SAMPLE_REF_AT + 4)}</tspan>
+                          </text>
+                          {hit > 0 && (
+                            <g>
+                              <rect x={rx - 2} y={sy - 17} width={rw + 4} height={23} rx={4} fill="none" stroke={colors.WARM} strokeWidth={1.4} opacity={clamp01(hit * 3)} />
+                              <path
+                                d={`M ${mid} ${top - 4} C ${mid} ${top - 80}, ${endX} ${endY + 60}, ${endX} ${endY + 6}`}
+                                fill="none"
+                                stroke={colors.WARM}
+                                strokeWidth={1.4}
+                                pathLength={1}
+                                strokeDasharray="1 1"
+                                strokeDashoffset={1 - hit}
+                              />
+                              {hit >= 0.98 && <path d={`M ${endX - 5} ${endY + 8} L ${endX} ${endY} L ${endX + 5} ${endY + 8} Z`} fill={colors.WARM} />}
+                            </g>
+                          )}
+                        </g>
+                      );
+                    })}
+                  {exU > 0.02 && (
+                    <text x={SAMPLES[1].x + SAMPLE.length * SCW + 24} y={(SAMPLES[0].y + SAMPLES[1].y) / 2} fill={colors.MUTED} fontSize={18} fontStyle="italic" opacity={exU}>
+                      an example
+                    </text>
+                  )}
                 </g>
               );
             })()}

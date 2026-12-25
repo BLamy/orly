@@ -928,6 +928,114 @@ export const T7: [number, number][] = [
 ];
 export const OCR7 = 6;
 
+// ───────────────────────── the seven reading tests as one column of rows (ch2 line 8, ch4 lines 4 and 7) ─────────────────────────
+
+export interface RowsGeom {
+  /** x of the zero line; names sit to its left, right-aligned */
+  x: number;
+  /** baseline of the column's head */
+  y: number;
+  /** px for a score of 100 */
+  width: number;
+  /** distance between rows */
+  rowH?: number;
+}
+const ROWS_FIRST = 64;
+/** centre line of row k */
+export const rowY = (g: RowsGeom, k: number) => g.y + ROWS_FIRST + k * (g.rowH ?? 38);
+/** x where a bar of score v ends */
+export const rowX = (g: RowsGeom, v: number) => g.x + (v / 100) * g.width;
+/** the four tests where Beers scored lower, the three where it scored higher */
+export const FELL7 = T7.map(([o, b]) => b < o);
+
+export interface ReadingRowsProps extends RowsGeom {
+  /** rows growing, 0..1 (staggered top to bottom) */
+  up: number;
+  /** the head "reading tests, scored out of 100" and the key, 0..1 */
+  head?: number;
+  /** red ticks on the four shorter Beers bars, 0..1 */
+  ticks?: number;
+  /** green ticks on the three longer Beers bars, 0..1 */
+  good?: number;
+  /** the OCRBench row picked out (a frame round it), 0..1 */
+  mark?: number;
+  /** "text in images" written under "OCRBench", 0..1 */
+  ocrNote?: number;
+  /** the other rows dimmed while OCRBench is picked out, 0..1 */
+  dimOthers?: number;
+  /** the filled bar's name in the key (chapter 4 says which Beers it is) */
+  beersName?: string;
+  opacity?: number;
+}
+
+/** Seven rows, one per test: the name at the left, the original reader as an outlined bar and Beers as a filled teal
+ *  bar under it, both from one zero line, to scale. */
+export function ReadingRows({ x, y, width, rowH = 38, up, head = 1, ticks = 0, good = 0, mark = 0, ocrNote = 0, dimOthers = 0, beersName = 'Beers', opacity = 1 }: ReadingRowsProps) {
+  if (opacity <= 0.001 || up <= 0.001) return null;
+  const geom = { x, y, width, rowH };
+  const BH = 12;
+  const rows: ReactNode[] = [];
+  T7.forEach(([orig, beers], k) => {
+    const u = smooth(stag(up, k, 7, 2));
+    if (u <= 0.001) return;
+    const cy = rowY(geom, k);
+    const xo = x + (orig / 100) * width * u;
+    const xb = x + (beers / 100) * width * u;
+    const fell = FELL7[k];
+    const isOcr = k === OCR7;
+    const o = isOcr ? 1 : 1 - 0.7 * dimOthers;
+    rows.push(
+      <g key={k} opacity={o}>
+        <Label x={x - 16} y={cy + (isOcr && ocrNote > 0.001 ? 0 : 7)} size={20} anchor="end" weight={600} color={isOcr ? mix(INK, HEAD, mark) : INK} opacity={u}>
+          {TESTS7[k]}
+        </Label>
+        <rect x={x} y={cy - BH - 1} width={Math.max(0, xo - x)} height={BH} fill="none" stroke="#c3cedb" strokeWidth={2} strokeDasharray="5 4" />
+        <rect x={x} y={cy + 1} width={Math.max(0, xb - x)} height={BH} fill={READER} fillOpacity={0.9} />
+        <rect x={x} y={cy + 1} width={Math.max(0, xb - x)} height={3} fill="#eafffd" opacity={0.7} />
+        {fell && ticks > 0.001 && (
+          <g opacity={ticks * u}>
+            <rect x={xb} y={cy + 2} width={Math.max(0, xo - xb)} height={BH - 2} fill={BAD} opacity={0.45} />
+            <rect x={xb - 2} y={cy - BH - 3} width={5} height={2 * BH + 8} rx={1.5} fill={BAD} />
+          </g>
+        )}
+        {!fell && good > 0.001 && (
+          <g opacity={good * u}>
+            <rect x={xb - 3} y={cy - BH - 3} width={5} height={2 * BH + 8} rx={1.5} fill={GOOD} />
+          </g>
+        )}
+      </g>,
+    );
+  });
+  const cyO = rowY(geom, OCR7);
+  return (
+    <g opacity={opacity}>
+      <line x1={x} x2={x} y1={rowY(geom, 0) - 20} y2={rowY(geom, 6) + 20} stroke={DIM} strokeWidth={2} opacity={smooth(clamp(up * 4))} />
+      {head > 0.001 && (
+        <g opacity={head}>
+          <Label x={x - 166} y={y} size={22} anchor="start" weight={600} color={INK}>
+            reading tests, scored out of 100
+          </Label>
+          <rect x={x - 166} y={y + 17} width={24} height={11} fill="none" stroke="#c3cedb" strokeWidth={2} strokeDasharray="4 3" />
+          <Label x={x - 134} y={y + 29} size={20} anchor="start" weight={500} color={INK}>
+            original reader
+          </Label>
+          <rect x={x + 30} y={y + 17} width={24} height={11} fill={READER} />
+          <Label x={x + 62} y={y + 29} size={20} anchor="start" weight={600} color={READER}>
+            {beersName}
+          </Label>
+        </g>
+      )}
+      {rows}
+      {mark > 0.001 && (
+        <rect x={x - 186} y={cyO - 22} width={Math.max(0, (88.1 / 100) * width + 200)} height={ocrNote > 0.001 ? 52 : 44} rx={10} fill="none" stroke={HEAD} strokeWidth={2.5} opacity={mark * 0.9} />
+      )}
+      <Label x={x - 16} y={cyO + 22} size={20} anchor="end" weight={500} color={INK} opacity={ocrNote * smooth(stag(up, OCR7, 7, 2))}>
+        text in images
+      </Label>
+    </g>
+  );
+}
+
 export interface PairsProps {
   /** left edge of the first pair */
   x0: number;

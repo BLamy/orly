@@ -11,6 +11,8 @@ export default defineConfig({
   build: {
     outDir: '../../dist',
     emptyOutDir: true,
+    // The report of gzipped sizes holds every book's code in memory once more, and nobody reads a list this long.
+    reportCompressedSize: false,
   },
   base: '/',
   // Docstream's optional live React-preview feature imports almost-node

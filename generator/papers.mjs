@@ -15,8 +15,9 @@
 //             reviewers who are shown the last round's notes and what was done about them (Haiku)
 //
 // and then, round after round, until it passes or the changes stop paying for themselves:
-//   polish    an editor decides what to change (Sonnet): at first up to 14 lines and notes for the artist; in later rounds
-//             an answer to every single note of the five reviewers, with at most 4 lines recorded again
+//   polish    an editor decides what to change (Sonnet): at first up to 14 lines and notes for the artist; in later rounds a
+//             short list of what the five reviewers say holds the scores down, with at most 4 lines recorded again
+//   audit     the new words are held against their quotes too (Haiku)
 //   changes   what that edit did: every changed line, was and now, with its evidence
 //   record    only the changed lines
 //   fix       the scenes are changed to match (Opus)
@@ -44,10 +45,10 @@ const PLANNER = 'claude-sonnet-5-5';
 const READER = 'claude-haiku-5-5';
 const ARTIST = 'claude-opus-5-5';
 const JOBS = { fetch: 5, plan: 4, review: 4, audit: 6, record: 2, draw: 4, bind: 1, grade: 1, polish: 4, changes: 1, fix: 4 };
-/** The most lines one polish may change: each is recorded again and moves everything after it. Later rounds answer the
- *  reviewers with pictures and pauses, and may draw a few beats from scratch. */
+/** The most lines one polish may change: each is recorded again and moves everything after it. A later round is short: it
+ *  settles what the reviewers name as the reason for a score, mostly with labels, pictures, sources and pauses. */
 const MOST_LINES = 14;
-const LATER = { lines: 4, redraws: 3 };
+const LATER = { items: '10 to 16', lines: 4, characters: 420 };
 const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 const EDITING = 'Read,Grep,Glob,Write,Edit,Bash(node generator/book-plan.mjs:*)';
 
@@ -281,7 +282,7 @@ async function polish(id) {
   const last = read(gradeFile(id));
   if (later) writeFileSync(join(folder(id), 'held-back.md'), `${heldBack(last)}\n`);
   const prompt = later
-    ? fill('answer-notes.md', { ...about, ROUND: COUNT[last.round] ?? String(last.round), MEAN: String(last.mean), MOST: String(LATER.lines), REDRAWS: String(LATER.redraws) })
+    ? fill('short-round.md', { ...about, ROUND: COUNT[last.round] ?? String(last.round), MEAN: String(last.mean), ITEMS: LATER.items, MOST: String(LATER.lines), CHARS: String(LATER.characters), EXAMPLE: 'generator/prompts/short-round-example.md' })
     : fill('polish-plan.md', { ...about, MOST: String(MOST_LINES) });
   const r = await session({ model: PLANNER, effort: 'high', prompt, out: join(folder(id), `runs/polish-${Date.now()}.jsonl`), label: `polish ${id}`, turns: 160, tools: EDITING });
   console.log(`${id}: ${reworded(spoken(before), planOf(id)).length} lines changed (${spent(r)}) ${planProblems(id) || 'and passes'}. Read them: node generator/papers.mjs changes ${id}`);
@@ -306,7 +307,8 @@ function changes(id) {
 const done = {
   plan: (id) => existsSync(join(folder(id), 'plan.json')) && !planProblems(id),
   review: (id) => existsSync(join(folder(id), 'review.json')),
-  audit: (id) => existsSync(join(folder(id), 'evidence-gaps.json')),
+  // A polish keeps the plan it started from, so an audit older than that hasn't seen the new words.
+  audit: (id) => age(join(folder(id), 'evidence-gaps.json')) > age(join(folder(id), 'plan.watched.json')),
   draw: (id) => existsSync(join(folder(id), 'drawing-notes.md')),
   polish: (id) => age(join(folder(id), listFor(id))) > age(gradeFile(id)),
   fix: (id) => age(join(folder(id), 'fixing-notes.md')) > age(join(folder(id), listFor(id))),

@@ -13,6 +13,7 @@ import {
   FONT,
   GEM,
   GEMINI,
+  GOOD,
   INKD,
   KeysFace,
   Lattice,
@@ -67,11 +68,12 @@ const BUILDS = (() => {
 })();
 
 // four tests: best machine-built harness vs the one designed by people (Section 5.1)
+// each with the small model's own score from the baseline row (0.503, 0.569, 0.412, 0.469)
 const PAIRS = [
-  { test: 0, ai: 1.0, human: 0.95 },
-  { test: 1, ai: 0.8, human: 0.87 },
-  { test: 2, ai: 0.84, human: 0.98 },
-  { test: 3, ai: 0.88, human: 0.96 },
+  { test: 0, ai: 1.0, human: 0.95, alone: 0.503 },
+  { test: 1, ai: 0.8, human: 0.87, alone: 0.569 },
+  { test: 2, ai: 0.84, human: 0.98, alone: 0.412 },
+  { test: 3, ai: 0.88, human: 0.96, alone: 0.469 },
 ];
 
 function buildScene() {
@@ -91,12 +93,20 @@ function buildScene() {
   // the column's key: on while the column keeps the small model's score
   const keyO = tl.channel('keyO', 0);
   tl.tween(keyO, 1, { at: voice.on(0, '49') + 0.4, dur: 0.6, ease: ease.enter });
-  tl.tween(keyO, 0, { at: voice.at(4), dur: 0.5, ease: ease.enter });
+  tl.tween(keyO, 0, { at: voice.at(3) - 0.2, dur: 0.5, ease: ease.enter });
   // the cube's name steps aside for the charts of lines 3–4
   const nameOff = tl.channel('nameOff', 0);
   tl.tween(nameOff, 1, { at: voice.on(3, 'best') - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(nameOff, 0, { at: voice.at(5) + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(keyO, 1, { at: voice.on(9, 'strong') + 0.6, dur: 0.6, ease: ease.enter });
+
+  // while the column keeps a score, its unlit dots are wrong answers (red), as in chapter 1
+  const scored = tl.channel('scored', 0);
+  tl.tween(scored, 1, { at: voice.on(0, '49') - 0.5, dur: 0.7, ease: ease.move });
+  tl.tween(scored, 0, { at: voice.at(5), dur: 0.7, ease: ease.enter });
+  tl.tween(scored, 1, { at: voice.on(6, '100') - 0.3, dur: 0.6, ease: ease.move });
+  tl.tween(scored, 0, { at: voice.at(8), dur: 0.6, ease: ease.enter });
+  tl.tween(scored, 1, { at: voice.on(9, 'strong'), dur: 1.0, ease: ease.move });
 
   // line 0: 49 alone; every harness did better
   tl.tween(base, 49, { at: voice.on(0, '49') - 0.5, dur: 0.7, ease: ease.move });
@@ -114,6 +124,9 @@ function buildScene() {
   tl.tween(m91, 1, { at: voice.on(1, '91'), dur: 0.5, ease: ease.enter });
   const m76 = tl.channel('m76', 0);
   tl.tween(m76, 1, { at: voice.on(1, 'most'), dur: 0.6, ease: ease.enter });
+  const byGpt = tl.channel('byGpt', 0); // who built the best run, until the average arrives under it
+  tl.tween(byGpt, 1, { at: voice.on(1, '91'), dur: 0.5, ease: ease.enter });
+  tl.tween(byGpt, 0, { at: voice.on(1, 'most') - 0.2, dur: 0.4, ease: ease.enter });
 
   // line 2: many beat the bigger model
   const m62 = tl.channel('m62', 0);
@@ -123,6 +136,12 @@ function buildScene() {
 
   // line 3: the human-made harness, 94; one ahead, three behind
   tl.tween(ticks, 0, { at: voice.at(3), dur: 0.6, ease: ease.enter });
+  // line 3 compares 94 with 91: the markers of lines 1–2 that it doesn't need step out
+  tl.tween(m62, 0, { at: voice.at(3) - 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(m76, 0, { at: voice.at(3) - 0.2, dur: 0.5, ease: ease.enter });
+  // the per-test 'alone' ticks carry the small model's score in line 3; its 49 returns for line 4
+  tl.tween(m49, 0, { at: voice.at(3) - 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(m49, 1, { at: voice.at(4) - 0.2, dur: 0.5, ease: ease.enter });
   const m94 = tl.channel('m94', 0);
   tl.tween(m94, 1, { at: voice.on(3, 'scored') - 0.1, dur: 0.6, ease: ease.enter });
   const pairs = tl.channel('pairs', 0);
@@ -152,7 +171,7 @@ function buildScene() {
   const tries = tl.channel('tries', 0);
   tl.tween(tries, 1, { at: voice.on(5, 'three'), dur: 0.9, ease: ease.move });
   const spread = tl.channel('spread', 0);
-  tl.tween(spread, 1, { at: voice.on(5, 'fifth'), dur: 0.6, ease: ease.enter });
+  tl.tween(spread, 1, { at: voice.on(5, '20 points apart') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(tries, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
   tl.tween(spread, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
 
@@ -186,7 +205,7 @@ function buildScene() {
   tl.tween(n6out, 1, { at: voice.at(8), dur: 0.5, ease: ease.enter });
   tl.tween(top, 0, { at: voice.at(8), dur: 0.8, ease: ease.move });
   const colOut = tl.channel('colOut', 0);
-  tl.tween(colOut, 1, { at: voice.on(8, 'MuMA') - 0.4, dur: 0.6, ease: ease.enter });
+  tl.tween(colOut, 1, { at: voice.on(8, 'A harness') - 0.05, dur: 0.6, ease: ease.enter });
   tl.tween(colOut, 0, { at: voice.at(9), dur: 0.6, ease: ease.enter });
   const nowWrong = tl.channel('nowWrong', 0);
   tl.tween(nowWrong, 1, { at: voice.on(8, 'break') + 0.4, dur: 0.5, ease: ease.enter });
@@ -221,18 +240,19 @@ function buildScene() {
   // line 10: back at Sam's drawer
   tl.tween(yes, 0, { at: voice.at(10), dur: 0.5, ease: ease.enter });
   const keys = tl.channel('keys', 0);
-  tl.tween(keys, 1, { at: voice.on(10, 'Back'), dur: 0.7, ease: ease.move });
-  tl.tween(keys, 2, { at: voice.on(10, 'drawer') - 0.2, dur: 0.7, ease: ease.move });
-  tl.tween(keys, 3, { at: voice.on(10, 'the small'), dur: 0.8, ease: ease.move });
+  tl.tween(keys, 2, { at: voice.on(10, 'Back') - 0.1, dur: voice.on(10, 'drawer') - voice.on(10, 'Back') + 0.1, ease: ease.move });
+  tl.tween(keys, 3, { at: voice.on(10, 'drawer') + 0.05, dur: 0.9, ease: ease.move });
+  const stamp = tl.channel('stamp', 0);
+  tl.tween(stamp, 1, { at: voice.on(10, 'drawer') - 0.05, dur: 0.35, ease: ease.pop });
   const same = tl.channel('same', 0);
   tl.tween(same, 1, { at: voice.on(10, 'same'), dur: 1.4, ease: ease.linear });
   const motto = tl.channel('motto', 0);
-  tl.tween(motto, 1, { at: voice.on(10, 'thought'), dur: 0.7, ease: ease.enter });
+  tl.tween(motto, 1, { at: voice.on(10, 'reasoning once'), dur: 0.7, ease: ease.enter });
 
   return {
     tl, life, base, top, cubeIn, colIn, m49, ticks, room, m91, m76, m62, beat, m94, pairs, ahead, behind, gains, self,
     strong, half, marks, tries, spread, nest, n100, n70, deep, four, others, n6out, gem, gTop, g96, little, bump1, yes,
-    relit, fin, pen, keys, same, motto, keyO, hiTom, colOut, nowWrong, gemName, nameOff,
+    relit, fin, pen, keys, same, motto, keyO, hiTom, colOut, nowWrong, gemName, nameOff, scored, stamp, byGpt,
   };
 }
 const scene = buildScene();
@@ -248,6 +268,7 @@ function Marker({
   dash = false,
   size = 24,
   labelFirst = false,
+  sub,
 }: {
   v: number;
   o: number;
@@ -259,6 +280,8 @@ function Marker({
   size?: number;
   /** read "label: num" instead of "num label" */
   labelFirst?: boolean;
+  /** a second, smaller line under the first */
+  sub?: string;
 }) {
   if (o <= 0.01) return null;
   const y = levelY(v);
@@ -298,6 +321,11 @@ function Marker({
           </>
         )}
       </text>
+      {sub && (
+        <text x={f2(right ? x1 + 34 : x0 - 26)} y={f2(y + 42)} textAnchor={right ? 'start' : 'end'} fontFamily={FONT} fill={color} fontSize={20} fontWeight={600}>
+          {sub}
+        </text>
+      )}
     </g>
   );
 }
@@ -351,6 +379,9 @@ export function Render({ s }: { s: SceneState }) {
   const nowWrong = s.get(scene.nowWrong);
   const gemName = s.get(scene.gemName);
   const nameOff = s.get(scene.nameOff);
+  const scored = s.get(scene.scored);
+  const stamp = s.get(scene.stamp);
+  const byGpt = s.get(scene.byGpt);
 
   const t = life * D;
   const f = smooth(fin);
@@ -358,21 +389,23 @@ export function Render({ s }: { s: SceneState }) {
   const cx = lerp(HOME.x, FINAL.x, f);
   const cy = lerp(HOME.y, FINAL.y, f);
   const view: View = { cx, cy, s: lerp(HOME.s, FINAL.s, f), yaw, pitch: 0.36 };
-  const lat = { view, build: room, gates: f, rings: f, glow: 0.3 + 0.4 * bump(pen, 0, 1) + 0.3 * bump(same, 0, 1), o: 1 - 0.75 * colOut };
+  const lat = { view, build: room, gates: f, rings: f, glow: 0.3 + 0.4 * bump(pen, 0, 1) + 0.3 * bump(same, 0, 1), o: 1 - colOut };
 
   // ── the column ──
   const dots: ReactNode[] = [];
   for (let i = 0; i < 100; i++) {
     const { x, y } = dotXY(i);
-    const blue = clamp(base - i);
+    // green = right on its own; green with an amber ring = right only with a harness; red = wrong
+    const own = clamp(base - i);
     const lit = clamp(top - i);
-    let fill = DIM;
-    let o = 1;
-    if (lit > 0) fill = mix(DIM, blue > 0 ? BLUE : AMBER, lit);
+    const unlit = mix(DIM, BAD, scored);
+    let fill = lit > 0 ? mix(unlit, GOOD, lit) : unlit;
     // the dots that fall away when nesting goes deep flash red as they go out
     if (deep > 0 && deep < 1 && i >= 70 && i < 100) fill = mix(fill, BAD, bump(deep, 0, 1));
-    if (fill === DIM) o = 0.9;
-    dots.push(<circle key={i} cx={f2(x)} cy={f2(y)} r={COL.r} fill={fill} opacity={o} />);
+    const ring = lit * (1 - own);
+    dots.push(
+      <circle key={i} cx={f2(x)} cy={f2(y)} r={COL.r - 1.2 * ring} fill={fill} opacity={lit > 0 || scored > 0.5 ? 1 : 0.9} stroke={ring > 0.01 ? AMBER : undefined} strokeWidth={ring > 0.01 ? f2(2.6 * ring) : undefined} />,
+    );
   }
 
   // ── the 57 builds, as ticks beside the column (a sketch) ──
@@ -471,13 +504,13 @@ export function Render({ s }: { s: SceneState }) {
       {keyO > 0.01 && (
         <g opacity={keyO}>
           {[
-            { c: BLUE, t: 'right on its own' },
-            { c: AMBER, t: 'right with a harness' },
-            { c: DIM, t: 'still wrong' },
+            { c: GOOD, t: 'green right', ring: false },
+            { c: BAD, t: 'red wrong', ring: false },
+            { c: GOOD, t: 'ring = harness', ring: true },
           ].map((k, i) => (
             <g key={i}>
-              <circle cx={64} cy={372 + i * 32} r={COL.r} fill={k.c} />
-              <T x={82} y={380 + i * 32} size={21} anchor="start" color={i === 2 ? '#a7b0c2' : k.c} weight={600}>
+              <circle cx={64} cy={372 + i * 32} r={k.ring ? COL.r - 1.2 : COL.r} fill={k.c} stroke={k.ring ? AMBER : undefined} strokeWidth={k.ring ? 2.6 : undefined} />
+              <T x={82} y={380 + i * 32} size={22} anchor="start" color={k.ring ? AMBER : k.c} weight={600}>
                 {k.t}
               </T>
             </g>
@@ -494,23 +527,25 @@ export function Render({ s }: { s: SceneState }) {
 
       <Marker v={48.8} o={m49 * marks} color={BLUE} num="49" label="alone" />
       <Marker v={61.9} o={m62 * marks} color={BIG} num="62" label="bigger model · GPT-5.4" dash />
-      <Marker v={76.3} o={m76 * marks} color={AMBER} num="76" label="average of 57 builds" dash />
-      <Marker v={91.2} o={m91 * marks} color={AMBER} num="91" label="best, by GPT-5.5" />
-      <Marker v={93.9} o={m94 * marks} color={HUMAN} num="94" label="· designed by people" side="left" size={20} />
+      <Marker v={76.3} o={m76 * marks} color={AMBER} num="76" label="average of 57 builds" dash labelFirst />
+      <Marker v={91.2} o={m91 * marks} color={AMBER} num="91" label="best single run" labelFirst />
+      {/* who built the best run, until the average arrives under it */}
+      <T x={COL.x + 2.5 * COL.gap + 42} y={levelY(91.2) + 42} size={20} color={AMBER} anchor="start" o={byGpt}>
+        by GPT-5.5
+      </T>
+      <Marker v={93.9} o={m94 * marks} color={HUMAN} num="94" label="" side="left" sub="UserHarness, by people" />
 
       {/* line 3: four tests, best machine-built (amber) beside designed by people (white) */}
       {pairs > 0.01 && (
         <g opacity={pairs}>
-          <T x={1018} y={124} size={21} weight={700}>
-            <tspan fill={AMBER}>best machine-built</tspan>
-            <tspan fill={MUTED}> vs </tspan>
-            <tspan fill={HUMAN}>designed by people</tspan>
+          <T x={1018} y={112} size={22} color={AMBER} weight={700}>
+            amber: the paper's best scaffold, Figure 3b
           </T>
-          <T x={1018} y={152} size={20} color={MUTED} weight={500}>
-            share right on each test, 0 to 1
+          <T x={1018} y={142} size={22} color={HUMAN} weight={700}>
+            white: UserHarness, built by people
           </T>
           {PAIRS.map((p, k) => {
-            const c = 200 + k * 72;
+            const c = 210 + k * 72;
             const show = k === 0 ? ahead : behind;
             const L = 210;
             const x0 = 952;
@@ -518,6 +553,7 @@ export function Render({ s }: { s: SceneState }) {
               { v: p.ai, y: c - 20, fill: AMBER },
               { v: p.human, y: c + 2, fill: HUMAN },
             ];
+            const ax = x0 + L * p.alone;
             return (
               <g key={k} opacity={0.3 + 0.7 * show}>
                 <T x={x0 - 12} y={c + 8} size={22} anchor="end" color={TESTS[p.test]} weight={700}>
@@ -527,23 +563,21 @@ export function Render({ s }: { s: SceneState }) {
                   <g key={j}>
                     <rect x={x0} y={b.y} width={f2(L * b.v * smooth(show))} height={18} rx={4} fill={b.fill} opacity={j === 1 ? 0.92 : 1} />
                     <T x={x0 + L * b.v * smooth(show) + 8} y={b.y + 16} size={20} anchor="start" color={b.fill} weight={700} o={clamp(show * 2 - 1)}>
-                      {b.v.toFixed(2)}
+                      {Math.round(b.v * 100)}
                     </T>
                   </g>
                 ))}
-                {/* the small model on its own, for scale */}
-                {p.test === 2 && (
-                  <g opacity={clamp(show * 2 - 1)}>
-                    <line x1={x0 + L * 0.41} x2={x0 + L * 0.41} y1={c - 24} y2={c + 24} stroke={BLUE} strokeWidth={3.5} strokeLinecap="round" />
-                    <T x={x0 + L * 0.41} y={c - 30} size={20} color={BLUE} weight={700}>
-                      alone
-                    </T>
-                  </g>
-                )}
+                {/* the small model on its own, on every test */}
+                <g opacity={clamp(show * 2 - 1)}>
+                  <line x1={f2(ax)} x2={f2(ax)} y1={c - 24} y2={c + 24} stroke={BLUE} strokeWidth={3.5} strokeLinecap="round" />
+                  <T x={ax} y={c - 28} size={20} color={BLUE} weight={700}>
+                    {k === 0 ? `alone ${Math.round(p.alone * 100)}` : `${Math.round(p.alone * 100)}`}
+                  </T>
+                </g>
               </g>
             );
           })}
-          <line x1={952} y1={168} x2={952} y2={436} stroke="#5b6375" strokeWidth={2} />
+          <line x1={952} y1={168} x2={952} y2={446} stroke="#5b6375" strokeWidth={2} />
           <T x={1030} y={480} size={28} color={CREAM} o={behind}>
             1 ahead, 3 behind
           </T>
@@ -560,7 +594,7 @@ export function Render({ s }: { s: SceneState }) {
             in points out of 100
           </T>
           <T x={1045} y={162} size={20} color={MUTED} weight={500}>
-            GPT Codex = a coding tool builders use
+            GPT Codex: one builder platform
           </T>
           {[
             { x: 960, v: 17, p: self, name: ['small model', 'builds its own'] },
@@ -598,7 +632,7 @@ export function Render({ s }: { s: SceneState }) {
               <path d={`M${COL.x + 76},${f2(levelY(82))} h12 V${f2(levelY(62))} h-12`} fill="none" stroke={CREAM} strokeWidth={3} />
               <text x={COL.x + 104} y={f2(levelY(72) + 14)} fontFamily={FONT} fill={CREAM} fontSize={26}>
                 <tspan fontSize={26} fontWeight={600}>
-                  worst spread:
+                  widest spread:
                 </tspan>
                 <tspan fontSize={44} fontWeight={800} dx={8}>
                   20
@@ -635,12 +669,21 @@ export function Render({ s }: { s: SceneState }) {
       {/* line 7: four tests, one kind of task */}
       {four > 0.01 && (
         <g opacity={four}>
-          {[0, 1, 2, 3].map((k) => (
-            <MiniCard key={k} x={930} y={150 + k * 70} w={84} h={56} o={clamp(four * 4 - k)}>
-              <rect x={-42} y={-28} width={84} height={8} rx={4} fill={TESTS[k]} />
-            </MiniCard>
-          ))}
-          <T x={930} y={448} size={26} color={CREAM}>
+          {[0, 1, 2, 3].map((k) => {
+            const o = clamp(four * 4 - k);
+            if (o <= 0.01) return null;
+            const y = 150 + k * 70;
+            return (
+              <g key={k} opacity={o}>
+                <rect x={770} y={y - 27} width={180} height={54} rx={8} fill="#141b2b" stroke={TESTS[k]} strokeWidth={2} />
+                <rect x={770} y={y - 27} width={180} height={8} rx={4} fill={TESTS[k]} />
+                <T x={860} y={y + 14} size={28} weight={800} color={TESTS[k]}>
+                  {TEST_NAMES[k]}
+                </T>
+              </g>
+            );
+          })}
+          <T x={860} y={448} size={26} color={CREAM} o={clamp(four * 4 - 3)}>
             4 tests
           </T>
           {others > 0.01 &&
@@ -651,8 +694,8 @@ export function Render({ s }: { s: SceneState }) {
               return (
                 <rect
                   key={i}
-                  x={1010 + c * 74}
-                  y={128 + r * 70}
+                  x={1000 + c * 78}
+                  y={126 + r * 70}
                   width={64}
                   height={48}
                   rx={7}
@@ -664,8 +707,11 @@ export function Render({ s }: { s: SceneState }) {
                 />
               );
             })}
-          <T x={1116} y={448} size={26} color={'#a7b0c2'} o={others}>
-            other kinds of tasks
+          <T x={1110} y={440} size={24} color={'#c3cad8'} o={others}>
+            other kinds of tasks:
+          </T>
+          <T x={1110} y={470} size={24} color={'#c3cad8'} o={others}>
+            not tested
           </T>
           <T x={1075} y={96} size={30} color={CREAM} o={others}>
             4 tests, 1 kind of task
@@ -676,12 +722,15 @@ export function Render({ s }: { s: SceneState }) {
       {/* line 8: Gemini-3.5-flash on MuMA-ToM, near the ceiling; the scale is zoomed to 90–100 */}
       {gem > 0.01 && (
         <g opacity={gem}>
-          <Cube id={`${ID}-gem`} x={420} y={310} size={40} yaw={0.6 + life * 8} color={GEM} o={gemName} />
-          <T x={420} y={214} size={28} color={GEM} weight={700} o={gemName}>
+          <Cube id={`${ID}-gem`} x={420} y={326} size={40} yaw={0.6 + life * 8} color={GEM} o={gemName} />
+          <T x={420} y={170} size={28} color={GEM} weight={700} o={gemName}>
             {GEMINI}
           </T>
-          <T x={420} y={244} size={24} color={TESTS[3]} weight={700}>
-            on MuMA-ToM
+          {/* its test, as the card from line 7 */}
+          <rect x={330} y={190} width={180} height={50} rx={8} fill="#141b2b" stroke={TESTS[3]} strokeWidth={2} />
+          <rect x={330} y={190} width={180} height={8} rx={4} fill={TESTS[3]} />
+          <T x={420} y={227} size={26} weight={800} color={TESTS[3]}>
+            MuMA-ToM
           </T>
 
           {/* the zoomed scale */}
@@ -728,7 +777,7 @@ export function Render({ s }: { s: SceneState }) {
                 opacity={bump1 > 0.01 ? 1 - clamp((bump1 - 0.7) / 0.3) : 0}
               />
               <T x={1140} y={226} size={24} color={'#86efac'} weight={700}>
-                was right,
+                was right
               </T>
               <T x={1140} y={372} size={24} color={'#fda4af'} weight={700} o={nowWrong}>
                 now wrong
@@ -740,23 +789,28 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the small model in its room */}
       <Lattice {...lat} layer="back" />
-      <Cube id={ID} x={cx} y={cy} size={40} yaw={0.6 + life * 10} o={cubeIn * (1 - 0.75 * colOut)} glow={0.3 * bump(same, 0, 1) + 0.4 * bump(t, voice.on(9, 'without'), voice.on(9, 'without') + 1.6)} />
+      <Cube id={ID} x={cx} y={cy} size={40} yaw={0.6 + life * 10} o={cubeIn * (1 - colOut)} glow={0.3 * bump(same, 0, 1) + 0.4 * bump(t, voice.on(9, 'without'), voice.on(9, 'without') + 1.6)} />
       <Lattice {...lat} layer="front" />
       {penEl}
-      <T x={cubeLabelX} y={cubeLabelY} size={30} color={BLUE} anchor="start" o={cubeIn * (1 - Math.max(clamp(nest) * (1 - f), nameOff, four, colOut))}>
+      <T x={cubeLabelX} y={cubeLabelY} size={30} color={BLUE} anchor="start" o={cubeIn * (1 - Math.max(clamp(nest) * (1 - f), nameOff, clamp(four * 3), colOut))}>
         small model
       </T>
 
       {/* line 10: Sam's keys go through */}
       {keys > 0.01 && (
-        <Card x={kp.x} y={kp.y} w={170} h={110} s={0.95} o={clamp(keys * 3)} right={clamp((keys - 2.4) * 2)}>
-          <g opacity={1 - clamp((keys - 2.2) * 2)}>
-            <KeysFace answer={0} color={INKD} />
-          </g>
-          <text x={0} y={12} fontSize={34} fontWeight={800} fill={INKD} textAnchor="middle" fontFamily={FONT} opacity={clamp((keys - 2.2) * 2)}>
-            drawer ✓
-          </text>
-        </Card>
+        <g>
+          <Card x={kp.x} y={kp.y} w={170} h={110} s={0.95} o={clamp(keys * 3)} right={stamp}>
+            <g opacity={1 - clamp(stamp * 2)}>
+              <KeysFace answer={0} color={INKD} />
+            </g>
+            <text x={0} y={12} fontSize={34} fontWeight={800} fill={INKD} textAnchor="middle" fontFamily={FONT} opacity={clamp(stamp * 2)}>
+              drawer ✓
+            </text>
+          </Card>
+          <T x={kp.x} y={kp.y - 68} size={22} color={MUTED} weight={500} o={clamp(keys * 3)}>
+            an example
+          </T>
+        </g>
       )}
 
       {/* the answer */}

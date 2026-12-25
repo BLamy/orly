@@ -8,7 +8,7 @@ Most training of AI agents works like a practice list: fixed tasks, a fixed judg
 
 Picture a chatbot being trained to refuse harmful requests with a fixed list of tricky prompts. It improves until it refuses every prompt on the list, and then more practice teaches it nothing, because the list never changes.
 
-{% viz scene="books/practice-that-pushes-back/chapter-1" section="chapter-1" cue="0" from="0.000" to="73.200" title="A List That Runs Dry" %}
+{% viz scene="books/practice-that-pushes-back/chapter-1" section="chapter-1" cue="0" from="0.000" to="77.826" title="A List That Runs Dry" %}
 {% endviz %}
 
 The survey's authors connect this limit to the Red Queen effect: lasting progress needs both sides to adapt, not just one. They sort the whole field by how much of the practice a system is allowed to change.
@@ -17,7 +17,7 @@ The survey's authors connect this limit to the Red Queen effect: lasting progres
 
 The first stage gives the learner a rival that also improves: an attacker writes jailbreaks while a defender learns to refuse them, and every gain by one side makes the other side's job harder.
 
-{% viz scene="books/practice-that-pushes-back/chapter-2" section="chapter-2" cue="0" from="0.000" to="85.307" title="An Opponent That Learns" %}
+{% viz scene="books/practice-that-pushes-back/chapter-2" section="chapter-2" cue="0" from="0.000" to="87.965" title="An Opponent That Learns" %}
 {% endviz %}
 
 The survey draws a careful line. Two agents merely talking, or competing without being updated, don't count. Co-evolution needs persistent changes in at least two units that reshape what each other learns next.
@@ -26,7 +26,7 @@ The survey draws a careful line. Two agents merely talking, or competing without
 
 The second stage lets the environment adapt: the tasks the agent gets, the feedback it is judged by, and even the world it practices in can all change as the agent does.
 
-{% viz scene="books/practice-that-pushes-back/chapter-3" section="chapter-3" cue="0" from="0.000" to="100.296" title="The Environment Moves" %}
+{% viz scene="books/practice-that-pushes-back/chapter-3" section="chapter-3" cue="0" from="0.000" to="107.052" title="The Environment Moves" %}
 {% endviz %}
 
 It also names the ways this goes wrong: an agent can game its judge, overfit to one partner, or watch its opponent fall into a few habits. And even here, a person still wrote the rule for how the changes happen.
@@ -35,7 +35,7 @@ It also names the ways this goes wrong: an agent can game its judge, overfit to 
 
 The survey's cross-paper evidence shows evolving counterparts improve results in most settings, with smaller gains near a plateau. Its third stage lets the system revise the rule for how it changes, but only if that revision comes from how a co-evolving group is doing.
 
-{% viz scene="books/practice-that-pushes-back/chapter-4" section="chapter-4" cue="0" from="0.000" to="101.421" title="Changing the Rule" %}
+{% viz scene="books/practice-that-pushes-back/chapter-4" section="chapter-4" cue="0" from="0.000" to="105.486" title="Changing the Rule" %}
 {% endviz %}
 
 By that strict test only a little work qualifies, and the survey says so. It also leaves safety at the level of a wish list. The idea is clear; the proof that it works at the third stage is mostly still to come.

@@ -1,7 +1,7 @@
 // Where Examples End, chapter 4: a wall of 400 puzzle tiles lights up three in ten; price tags shrink to slivers;
-// two dots on a score-and-cost chart with an empty box beside one; then the limits — a 160-tile wall of three-cell
-// tiles, a marker that picks a rule, a count ruler with gaps — a line that runs to its wall, and the nested board
-// where the examples end.
+// two dots on a score-and-cost chart; then the limits — one bar of 160 puzzles and a three-test sketch, two markers
+// that pick two rules, a count ruler with a gap — a line that runs to its wall, and the nested board where the
+// examples end.
 import type { ReactNode } from 'react';
 import { Timeline, colors, ease, mulberry32, voiceTrack } from '../../core';
 import type { ChannelRef, SceneState } from '../../core';
@@ -16,6 +16,7 @@ import {
   EXAMPLE,
   INK,
   Label,
+  MEMORY,
   NestPair,
   NestedBoard,
   RIGHT,
@@ -73,37 +74,23 @@ const TRIES = (() => {
   return m;
 })();
 
-// ── ConceptARC: 160 tasks of three test inputs, 52 partly right ─────────────────
-const C2 = 16;
-const R2 = 10;
-const P2 = 34;
-const T2 = 30;
-const X2 = 640 - (C2 * P2) / 2;
-const Y2 = 124;
-const SPLIT = (() => {
-  const rand = mulberry32(160);
-  const pick = shuffled(160, 52).slice(0, 52);
-  const m = new Map<number, number[]>();
-  pick.forEach((i) => {
-    const two = rand() < 0.5;
-    const off = Math.floor(rand() * 3);
-    m.set(i, [0, 1, 2].map((k) => (two ? (k !== off ? 1 : 0) : k === off ? 1 : 0)));
-  });
-  return m;
-})();
-const HERO = 37; // the tile that becomes the hand-made board
-const SHIFT2 = 56 - X2; // the wall moves left to make room for the sketch
-// one partly-right puzzle (two of three right), drawn large as a sketch
-const SKETCH_TILE = [...SPLIT.keys()].sort((a, b) => a - b).find((i) => i !== HERO && SPLIT.get(i)!.reduce((a, b) => a + b, 0) === 2)!;
-const SK = { x: 700, y: 236, s: 46, gap: 40 }; // three 3×3 test boards in a row
+// ── ConceptARC: one bar of 160 puzzles, 52 partly right ──────────────────────
+const CB = { x: 110, y: 150, h: 64, pitch: 5 }; // 160 equal segments
+const CB_W = 160 * CB.pitch;
+const PART = 52; // the first 52 segments: some test inputs right, not all
+const SK_SEG = 37; // the segment the sketch grows out of
+const SK = { cx: 640, cy: 381, s: 42, gap: 44 }; // three 3×3 test boards, 126 px each
+const SK_W = 9 * SK.s + 2 * SK.gap;
+const SK_OK = [1, 1, 0];
 const SK_BITS = [
   [1, 0, 1, 0, 1, 0, 1, 0, 1],
   [0, 1, 0, 1, 1, 1, 0, 1, 0],
   [1, 1, 0, 0, 1, 0, 0, 1, 1],
 ];
 
-// ── the hand-made board (an example) ───────────────────────────────────────────
-const HB = { x: 156, y: 124, s: 56, n: 6 };
+// ── two copies of one hand-made board, each with its own corner marker (a sketch) ─
+const HB = { s: 42, n: 6, y: 150, xa: 60, xb: 340 };
+const MARK_B = '#ff8a3d';
 const HAND = [
   0, 0, 0, 0, 0, 0,
   0, 1, 1, 0, 0, 0,
@@ -114,9 +101,16 @@ const HAND = [
 ];
 const OUT_A = [1, 1, 0, 1, 0, 0, 0, 0, 1];
 const OUT_B = [0, 1, 1, 0, 0, 1, 1, 0, 0];
-const RULER = { x: 198, y: 536, step: 42 }; // notches for counts 1–8
+const OS = 36;
+const OX = 640;
+const OY = [130, 300];
+const BARS = { base: 440, max: 280, xa: 990, xb: 1130, w: 86 };
+
+// ── the marker-count ruler (invented values): ticks 1–6 ────────────────────────
+const RU = { x: 130, y: 400, step: 130 };
+const TICK_H = 100;
+const tickX = (n: number) => RU.x + (n - 1) * RU.step;
 const SHOWN = [2, 4, 6];
-const BARS = { base: 440, max: 280, xa: 790, xb: 960, w: 120 };
 
 // ── the line that runs to a wall ───────────────────────────────────────────────
 const PG = { x: 120, y: 220, s: 72, cols: 10, rows: 3 };
@@ -186,16 +180,17 @@ function buildScene() {
   const onlyTwo = tl.channel('onlyTwo', 0);
   const notDrawn = tl.channel('notDrawn', 0);
   const newPrice = tl.channel('newPrice', 0);
-  const shift2 = tl.channel('shift2', 0);
   const sketch = tl.channel('sketch', 0);
   const wallOut = tl.channel('wallOut', 0);
-  const set2 = tl.channel('set2', 0);
-  const split = tl.channel('split', 0);
-  const dimRest = tl.channel('dimRest', 0);
+  const cbar = tl.channel('cbar', 0);
   const c52 = tl.channel('c52', 0);
   const lbl2nd = tl.channel('lbl2nd', 0);
-  const enlarge = tl.channel('enlarge', 0);
+  const l5out = tl.channel('l5out', 0);
   const hand = tl.channel('hand', 0);
+  const same = tl.channel('same', 0);
+  const qTag = tl.channel('qTag', 0);
+  const work = tl.channel('work', 0);
+  const line2 = tl.channel('line2', 0);
   const markLbl = tl.channel('markLbl', 0);
   const forkA = tl.channel('forkA', 0);
   const barA = tl.channel('barA', 0);
@@ -226,6 +221,11 @@ function buildScene() {
 
   // 0 — the wall; up to two tries each; either one right counts: pass@2
   tl.tween(wallIn, 1, { at: 0.1, dur: 1.8, ease: ease.linear });
+  // the book's question rides along through the score and cost: lines 0–2, then line 4 only
+  tl.tween(qTag, 1, { at: 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(qTag, 0, { at: voice.on(3, 'dozens'), dur: 0.4, ease: ease.move });
+  tl.tween(qTag, 1, { at: voice.at(4), dur: 0.5, ease: ease.enter });
+  tl.tween(qTag, 0, { at: voice.at(5), dur: 0.5, ease: ease.move });
   tl.tween(label400, 1, { at: voice.on(0, 'public'), dur: 0.6, ease: ease.enter });
   tl.tween(label400, 0, { at: voice.on(0, 'two') - 0.3, dur: 0.3, ease: ease.move });
   tl.tween(tries, 1, { at: voice.on(0, 'two'), dur: 0.6, ease: ease.enter });
@@ -262,6 +262,8 @@ function buildScene() {
   tl.tween(modelPrice, 1, { at: voice.on(2, 'small') + 0.4, dur: 0.5, ease: ease.enter });
   tl.tween(watch, 1, { at: voice.on(2, 'hardware'), dur: 0.5, ease: ease.enter });
   tl.tween(watchHand, 0.85, { at: voice.on(2, 'hardware'), dur: 1.2, ease: ease.move });
+  tl.tween(work, 1, { at: voice.on(2, 'hardware time') + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(work, 0, { at: voice.on(3, 'dozens'), dur: 0.4, ease: ease.move });
 
   // 3 — dozens of times cheaper at July prices (57x); after the cut $0.040 → $0.008, about eleven (11x); API price vs hardware time
   const L3 = voice.at(3);
@@ -290,35 +292,33 @@ function buildScene() {
   // 5 — the limits: ConceptARC, 160 puzzles of three test inputs; 52 partly right
   const L5 = voice.at(5);
   tl.tween(wallOut, 1, { at: L5, dur: 0.8, ease: ease.move });
-  tl.tween(set2, 1, { at: voice.on(5, 'now the limits'), dur: 1.2, ease: ease.linear });
-  tl.tween(lbl2nd, 1, { at: voice.on(5, '160'), dur: 0.5, ease: ease.enter });
-  tl.tween(split, 1, { at: voice.on(5, 'about'), dur: 1.0, ease: ease.move });
-  tl.tween(c52, 1, { at: voice.on(5, 'about'), dur: 0.5, ease: ease.enter });
-  tl.tween(dimRest, 1, { at: voice.on(5, 'not all'), dur: 0.7, ease: ease.move });
-  tl.tween(shift2, 1, { at: voice.on(5, 'some test'), dur: 0.9, ease: ease.move });
-  tl.tween(sketch, 1, { at: voice.on(5, 'some test') + 0.3, dur: 0.7, ease: ease.enter });
+  tl.tween(lbl2nd, 1, { at: voice.on(5, '160 puzzles'), dur: 0.5, ease: ease.enter });
+  tl.tween(cbar, 1, { at: voice.on(5, '160 puzzles'), dur: 0.8, ease: ease.enter });
+  // the share lights as it is spoken: "about a third"
+  tl.tween(c52, 1, { at: voice.on(5, 'about a third'), dur: 1.0, ease: ease.move });
+  tl.tween(sketch, 1, { at: voice.on(5, 'some test inputs right'), dur: 1.1, ease: ease.move });
 
   // 6 — a corner marker picks one of two rules: 56.7%; same rule for both: 40 / 40
   const L6 = voice.at(6);
-  tl.tween(enlarge, 1, { at: L6, dur: 1.0, ease: ease.move });
-  tl.tween(c52, 0, { at: L6, dur: 0.5, ease: ease.move });
-  tl.tween(lbl2nd, 0, { at: L6, dur: 0.5, ease: ease.move });
-  tl.tween(sketch, 0, { at: L6, dur: 0.5, ease: ease.move });
-  tl.tween(hand, 1, { at: L6 + 0.6, dur: 0.6, ease: ease.enter });
+  tl.tween(l5out, 1, { at: L6, dur: 0.6, ease: ease.move });
+  tl.tween(hand, 1, { at: L6 + 0.1, dur: 0.7, ease: ease.enter });
   tl.tween(markLbl, 1, { at: voice.on(6, 'corner'), dur: 0.5, ease: ease.enter });
-  tl.tween(forkA, 1, { at: voice.on(6, 'picks'), dur: 0.8, ease: ease.draw });
+  tl.tween(forkA, 1, { at: voice.on(6, 'picks one of two rules'), dur: 0.9, ease: ease.draw });
   tl.tween(barsA, 1, { at: voice.on(6, 'two rules'), dur: 0.5, ease: ease.enter });
-  tl.tween(barA, 0.567, { at: voice.on(6, 'little'), dur: 1.0, ease: ease.move });
+  tl.tween(barA, 0.567, { at: voice.on(6, 'a little over half'), dur: 1.0, ease: ease.move });
+  tl.tween(same, 1, { at: voice.on(6, 'both markers meant the same rule'), dur: 1.0, ease: ease.move });
   tl.tween(barsB, 1, { at: voice.on(6, 'same rule'), dur: 0.5, ease: ease.enter });
   tl.tween(barB, 1, { at: voice.on(6, 'solved all'), dur: 0.6, ease: ease.move });
 
   // 7 — a value no example shows: 0 of 120, even between shown values; with it shown: 12 / 40
-  for (const c of [forkA, barsA, barsB]) tl.tween(c, 0, { at: voice.on(7, 'needed'), dur: 0.6, ease: ease.move });
-  tl.tween(ruler, 1, { at: voice.on(7, 'value'), dur: 0.6, ease: ease.enter });
-  tl.tween(crack1, 1, { at: voice.on(7, 'no example'), dur: 0.6, ease: ease.draw });
+  // the marker boards are done when line 7 starts; the ruler of another family comes in
+  const L7 = voice.at(7);
+  for (const c of [hand, forkA, barsA, barsB]) tl.tween(c, 0, { at: L7, dur: 0.6, ease: ease.move });
+  tl.tween(ruler, 1, { at: voice.on(7, 'family'), dur: 0.7, ease: ease.enter });
+  tl.tween(crack1, 1, { at: voice.on(7, 'value no example shows'), dur: 0.5, ease: ease.enter });
   tl.tween(s0120, 1, { at: voice.on(7, 'none'), dur: 0.5, ease: ease.enter });
-  tl.tween(crack2, 1, { at: voice.on(7, 'between'), dur: 0.6, ease: ease.draw });
-  tl.tween(s1240, 1, { at: voice.on(7, 'with'), dur: 0.5, ease: ease.enter });
+  tl.tween(crack2, 1, { at: voice.on(7, 'between two shown ones'), dur: 0.6, ease: ease.draw });
+  tl.tween(s1240, 1, { at: voice.on(7, 'under a third'), dur: 0.5, ease: ease.enter });
 
   // 8 — some rules travel: a line drawn to a wall, right on all 48 tests, out to eight cells, past any example
   const L8 = voice.at(8);
@@ -339,13 +339,15 @@ function buildScene() {
   tl.tween(reach, 5, { at: voice.on(9, 'fixed'), dur: 1.0, ease: ease.move });
   tl.tween(fixed, 1, { at: voice.on(9, 'fixed') + 0.3, dur: 0.6, ease: ease.enter });
   tl.tween(sortRow, 1, { at: voice.on(9, 'sorting'), dur: 0.7, ease: ease.enter });
-  tl.tween(words, 1, { at: voice.on(9, 'where'), dur: 0.9, ease: ease.enter });
+  // the closing sentence: its first half on "where examples end", complete on the last "end"
+  tl.tween(words, 1, { at: voice.on(9, 'where'), dur: 0.8, ease: ease.enter });
+  tl.tween(line2, 1, { at: voice.on(9, 'a rule'), dur: voice.after(9, 'can end') - voice.on(9, 'a rule'), ease: ease.enter });
 
   return {
     tl, life, wallIn, mcx, mtop, mp, lunaIn, ltop, lp, lcx, label400, tries, either, lbl2, lblEither, pass2, pass2Move,
     light, lunaLight, names, fullName, score1, score2, shrinkScores, lunaTag, lunaPrice, modelTag, modelPrice, watch,
-    watchHand, fillTags, x57, x11, strike, cut, api, tagsOut, chart, below, chartScores, onlyTwo, notDrawn, newPrice, shift2, sketch, wallOut, set2,
-    split, dimRest, c52, lbl2nd, enlarge, hand, markLbl, forkA, barA, barB, barsA, barsB, ruler, crack1, crack2, s0120,
+    watchHand, fillTags, x57, x11, strike, cut, api, tagsOut, chart, below, chartScores, onlyTwo, notDrawn, newPrice, sketch, wallOut,
+    cbar, c52, lbl2nd, l5out, same, qTag, work, line2, hand, markLbl, forkA, barA, barB, barsA, barsB, ruler, crack1, crack2, s0120,
     s1240, l7out, prop, run, s48, tested, past, propOut, nest, triesTag, ex5, reach, fixed, sortRow, words,
   };
 }
@@ -424,15 +426,6 @@ function Sliver({ x, y, w, h, opacity = 1, color = THINK }: { x: number; y: numb
   return <path d={`M${x + w / 2},${y}L${x + w},${y + p}V${y + h}H${x}V${y + p}Z`} fill={color} fillOpacity={0.55} stroke={color} strokeWidth={1.2} opacity={opacity} />;
 }
 
-/** a small grey "an example" tag */
-function ExampleTag({ x, y, anchor = 'start', opacity }: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; opacity: number }) {
-  return (
-    <Label x={x} y={y} size={20} anchor={anchor} color={SOFT} opacity={opacity}>
-      an example
-    </Label>
-  );
-}
-
 export function Render({ s }: { s: SceneState }) {
   const v = (c: ChannelRef<number>) => s.get(c);
   const life = v(scene.life);
@@ -495,58 +488,29 @@ export function Render({ s }: { s: SceneState }) {
   const wallsOn = 1 - wallOut;
   const chartOn = chart * wallsOn;
 
-  // ConceptARC
-  const set2 = v(scene.set2);
-  const split = smooth(v(scene.split));
-  const dimRest = v(scene.dimRest);
-  const shift2 = smooth(v(scene.shift2));
-  const sx2 = X2 + SHIFT2 * shift2;
-  const sketchA = v(scene.sketch);
-  const enlarge = smooth(v(scene.enlarge));
-  const set2Tiles: ReactNode[] = [];
-  if (set2 > 0.01 && enlarge < 0.999) {
-    const g = 3;
-    const cw = (T2 - 2 * g) / 3;
+  // ConceptARC: one bar of 160 segments, then the sketch grows out of one amber segment
+  const l5out = smooth(v(scene.l5out));
+  const cbarA = v(scene.cbar) * (1 - l5out);
+  const c52 = smooth(v(scene.c52));
+  const sketchU = smooth(v(scene.sketch));
+  const sketchA = clamp(v(scene.sketch) * 3) * (1 - l5out);
+  const segX = CB.x + SK_SEG * CB.pitch + CB.pitch / 2;
+  const segY = CB.y + CB.h / 2;
+  const segments: ReactNode[] = [];
+  if (cbarA > 0.01) {
     for (let i = 0; i < 160; i++) {
-      const c = i % C2;
-      const r = Math.floor(i / C2);
-      const a = clamp(set2 * (C2 + R2 + 4) - (c + r)) * (i === HERO ? 1 : 1 - enlarge);
-      if (a <= 0.01) continue;
-      const x0 = sx2 + c * P2;
-      const y0 = Y2 + r * P2;
-      if (i === HERO && enlarge > 0.001) {
-        const x = lerp(x0, HB.x, enlarge);
-        const y = lerp(y0, HB.y, enlarge);
-        const t = lerp(T2, HB.s * HB.n, enlarge);
-        set2Tiles.push(<rect key={i} x={x} y={y} width={t} height={t} rx={Math.min(6, t * 0.16)} fill="rgba(2,4,10,0.6)" stroke={BOARD} strokeOpacity={0.3 + 0.5 * enlarge} strokeWidth={1.5} />);
-        continue;
-      }
-      const sp = SPLIT.get(i);
-      const rest = sp ? 1 : 1 - 0.6 * dimRest;
-      set2Tiles.push(
-        <g key={i} opacity={a * rest}>
-          {[0, 1, 2].map((k) => {
-            const on = sp ? sp[k] * split : 0;
-            const off = sp ? (1 - sp[k]) * split : 0;
-            return (
-              <g key={k}>
-                <rect x={x0 + k * (cw + g)} y={y0} width={cw} height={T2} rx={2.5} fill="rgba(2,4,10,0.6)" stroke={BOARD} strokeOpacity={0.3 + 0.35 * off} strokeWidth={1} />
-                {on > 0.01 && <rect x={x0 + k * (cw + g)} y={y0} width={cw} height={T2} rx={2.5} fill={RIGHT} opacity={on * (0.85 + 0.15 * Math.sin(life * 200 + i + k))} />}
-                {off > 0.01 && <rect x={x0 + k * (cw + g)} y={y0} width={cw} height={T2} rx={2.5} fill="#000" opacity={0.6 * off} />}
-              </g>
-            );
-          })}
-          {i === SKETCH_TILE && sketchA > 0.01 && <rect x={x0 - 4} y={y0 - 4} width={T2 + 8} height={T2 + 8} rx={5} fill="none" stroke={INK} strokeWidth={2} opacity={sketchA} />}
-        </g>,
-      );
+      const lit = i < PART ? clamp(c52 * (PART + 8) - i) : 0;
+      const x = CB.x + i * CB.pitch;
+      segments.push(<rect key={i} x={x} y={CB.y} width={CB.pitch - 1.4} height={CB.h} rx={1} fill="#1b2130" stroke={BOARD} strokeOpacity={0.5} strokeWidth={0.8} />);
+      if (lit > 0.01) segments.push(<rect key={`l${i}`} x={x} y={CB.y} width={CB.pitch - 1.4} height={CB.h} rx={1} fill={MEMORY} opacity={lit * (0.88 + 0.12 * Math.sin(life * 160 + i * 0.4))} />);
     }
   }
 
-  // hand-made board
+  // the two marker boards
   const l7out = smooth(v(scene.l7out));
   const handA = v(scene.hand) * (1 - l7out);
   const forkA = v(scene.forkA);
-  const flick = 0.5 + 0.5 * Math.sin(life * Math.PI * 2 * 22);
+  const same = smooth(v(scene.same));
   const rulerA = v(scene.ruler) * (1 - l7out);
   const crack1 = v(scene.crack1);
   const crack2 = v(scene.crack2);
@@ -619,14 +583,19 @@ export function Render({ s }: { s: SceneState }) {
       <Wall cx={mcx} top={mtop} pitch={mp} color={RIGHT} lit={modelLit} opacity={wallsOn * (1 - chart)} appear={v(scene.wallIn)} tries={v(scene.tries)} either={v(scene.either)} />
       <Wall cx={lcx} top={ltop} pitch={lp} color={LUNA} lit={lunaLit} opacity={v(scene.lunaIn) * wallsOn * (1 - chart)} appear={v(scene.lunaIn)} />
 
+      {/* the book's question, in the top corner, through the score and cost */}
+      <Label x={1240} y={57} size={20} anchor="end" color={SOFT} opacity={v(scene.qTag)}>
+        the question: how far past the examples?
+      </Label>
+
       {/* labels of the wall */}
-      <Label x={640} y={86} size={30} opacity={v(scene.label400)}>
+      <Label x={640} y={92} size={30} opacity={v(scene.label400)}>
         400 public puzzles
       </Label>
-      <Label x={640} y={86} size={34} opacity={v(scene.lbl2)}>
+      <Label x={640} y={92} size={34} opacity={v(scene.lbl2)}>
         2 tries each
       </Label>
-      <Label x={640} y={86} size={34} color={RIGHT} opacity={v(scene.lblEither)}>
+      <Label x={640} y={92} size={34} color={RIGHT} opacity={v(scene.lblEither)}>
         Either one right counts
       </Label>
       <Label x={lerp(1024, 640, pm)} y={lerp(362, 80, pm)} size={lerp(56, 34, pm)} anchor={pm > 0.5 ? 'middle' : 'start'} weight={700} opacity={v(scene.pass2)}>
@@ -679,11 +648,20 @@ export function Render({ s }: { s: SceneState }) {
           <rect x={400} y={354} width={8} height={6} rx={2} fill={BOARD} />
           <path d={`M404,382 L${404 + 17 * Math.sin(hand)},${382 - 17 * Math.cos(hand)}`} stroke={RIGHT} strokeWidth={2.5} strokeLinecap="round" />
           <path d={`M404,364 A18,18 0 ${hand > Math.PI ? 1 : 0} 1 ${404 + 18 * Math.sin(hand)},${382 - 18 * Math.cos(hand)}`} fill="none" stroke={RIGHT} strokeOpacity={0.35} strokeWidth={4} />
-          <Label x={436} y={390} size={24} anchor="start" color="#d5d8de">
+          <Label x={436} y={378} size={24} anchor="start" color="#d5d8de">
             hardware time
           </Label>
         </g>
       )}
+      {/* how the fraction of a cent is worked out (the paper's figures) */}
+      <g opacity={v(scene.work) * (1 - tagsOut)}>
+        <Label x={436} y={408} size={22} anchor="start" color={SOFT}>
+          0.85 H200 GPU-seconds
+        </Label>
+        <Label x={436} y={436} size={22} anchor="start" color={SOFT}>
+          × $3 per H200-hour
+        </Label>
+      </g>
       <Label x={1030} y={480} size={44} weight={700} anchor="start" opacity={v(scene.x57) * (1 - tagsOut) * (1 - 0.45 * v(scene.x11))}>
         57x
       </Label>
@@ -694,47 +672,56 @@ export function Render({ s }: { s: SceneState }) {
         11x
       </Label>
 
-      {/* ConceptARC */}
-      {set2Tiles}
-      <Label x={640} y={98} size={30} opacity={v(scene.lbl2nd)}>
-        ConceptARC · 160 puzzles
-      </Label>
-      {v(scene.c52) > 0.01 && (
-        <g opacity={v(scene.c52)}>
-          {/* the counter drops under the wall, smaller, when the wall moves left */}
-          <Label x={lerp(1078, sx2 + (C2 * P2) / 2, shift2)} y={lerp(316, 566, shift2)} size={lerp(72, 44, shift2)} weight={700}>
+      {/* ConceptARC: one bar of 160 puzzles, the first 52 partly right */}
+      {cbarA > 0.01 && (
+        <g opacity={cbarA}>
+          {segments}
+          <Label x={CB.x + CB_W + 34} y={CB.y + 52} size={60} weight={700} anchor="start" opacity={c52}>
             52 / 160
           </Label>
-          <Label x={lerp(1078, sx2 + (C2 * P2) / 2, shift2)} y={lerp(360, 596, shift2)} size={lerp(24, 22, shift2)} color={SOFT}>
-            some right, not all
+          <Label x={CB.x + CB_W + 36} y={CB.y + 86} size={22} anchor="start" color={SOFT} opacity={c52}>
+            (two tries)
           </Label>
-          {/* one-line key */}
-          <rect x={sx2 + 20} y={Y2 + R2 * P2 + 22} width={10} height={24} rx={2} fill={RIGHT} />
-          <Label x={sx2 + 40} y={Y2 + R2 * P2 + 42} size={22} anchor="start">
-            test input right
-          </Label>
-          <rect x={sx2 + 290} y={Y2 + R2 * P2 + 22} width={10} height={24} rx={2} fill="#05070c" stroke={BOARD} strokeOpacity={0.65} />
-          <Label x={sx2 + 310} y={Y2 + R2 * P2 + 42} size={22} anchor="start">
-            test input wrong
-          </Label>
+          <g opacity={c52}>
+            <rect x={CB.x} y={CB.y + CB.h + 18} width={12} height={24} rx={2} fill={MEMORY} />
+            <Label x={CB.x + 22} y={CB.y + CB.h + 38} size={22} anchor="start">
+              some test inputs right, not all
+            </Label>
+          </g>
+          {sketchA > 0.01 && (
+            <rect x={segX - CB.pitch / 2 - 3} y={CB.y - 4} width={CB.pitch + 4.6} height={CB.h + 8} rx={2} fill="none" stroke={INK} strokeWidth={1.8} opacity={sketchA} />
+          )}
         </g>
       )}
-      {/* a sketch: one partly-right puzzle, its three test boards — two right, one wrong */}
+      <Label x={CB.x + CB_W / 2} y={CB.y - 28} size={30} opacity={v(scene.lbl2nd) * (1 - l5out)}>
+        ConceptARC · 160 puzzles
+      </Label>
+      {/* a sketch: one partly-right puzzle grows out of its segment — three test boards, two right, one wrong */}
       {sketchA > 0.01 && (
-        <g opacity={sketchA}>
-          <Label x={SK.x + (9 * SK.s + 2 * SK.gap) / 2} y={SK.y - 34} size={24} color={SOFT}>
+        <g opacity={sketchA} transform={`translate(${lerp(segX, SK.cx, sketchU)} ${lerp(segY, SK.cy, sketchU)}) scale(${lerp(0.04, 1, sketchU)})`}>
+          <Label x={0} y={-1.5 * SK.s - 26} size={24} color={SOFT} opacity={clamp((sketchU - 0.75) * 4)}>
             a sketch: one puzzle, three tests
           </Label>
-          {SPLIT.get(SKETCH_TILE)!.map((ok, k) => {
-            const bx = SK.x + k * (3 * SK.s + SK.gap);
-            const col = ok ? RIGHT : WRONG;
+          {SK_OK.map((ok, k) => {
+            const bx = -SK_W / 2 + k * (3 * SK.s + SK.gap);
+            const by = -1.5 * SK.s;
             return (
               <g key={k}>
                 {SK_BITS[k].map((b, j) => (
-                  <rect key={j} x={bx + (j % 3) * SK.s + 2} y={SK.y + Math.floor(j / 3) * SK.s + 2} width={SK.s - 4} height={SK.s - 4} rx={4} fill={b ? CELL : EMPTY} stroke={BOARD} strokeOpacity={0.2} />
+                  <rect
+                    key={j}
+                    x={bx + (j % 3) * SK.s + 2}
+                    y={by + Math.floor(j / 3) * SK.s + 2}
+                    width={SK.s - 4}
+                    height={SK.s - 4}
+                    rx={4}
+                    fill={b ? (ok ? MEMORY : '#2b303b') : EMPTY}
+                    stroke={BOARD}
+                    strokeOpacity={0.2}
+                  />
                 ))}
-                <rect x={bx - 4} y={SK.y - 4} width={3 * SK.s + 8} height={3 * SK.s + 8} rx={7} fill="none" stroke={col} strokeWidth={3.5} />
-                <Label x={bx + 1.5 * SK.s} y={SK.y + 3 * SK.s + 40} size={28} color={col}>
+                <rect x={bx - 4} y={by - 4} width={3 * SK.s + 8} height={3 * SK.s + 8} rx={7} fill="none" stroke={ok ? MEMORY : '#5b6170'} strokeWidth={3.5} />
+                <Label x={bx + 1.5 * SK.s} y={by + 3 * SK.s + 38} size={28} color={ok ? MEMORY : SOFT} opacity={clamp((sketchU - 0.75) * 4)}>
                   {ok ? 'right' : 'wrong'}
                 </Label>
               </g>
@@ -743,46 +730,61 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* the hand-made board, its marker and its two rules */}
+      {/* two copies of one board: each corner marker sends an arrow to its own rule's output */}
       {handA > 0.01 && (
         <g opacity={handA}>
-          {HAND.map((on, k) => (on ? <Cell key={k} x={HB.x + (k % HB.n) * HB.s} y={HB.y + Math.floor(k / HB.n) * HB.s} s={HB.s} color={`url(#${ID}-input)`} id={ID} /> : null))}
-          <Cell x={HB.x} y={HB.y} s={HB.s} color={MARK} id={ID} glow={0.6 + 0.4 * Math.sin(life * 300)} />
-          <rect x={HB.x} y={HB.y} width={HB.s * HB.n} height={HB.s * HB.n} rx={6} fill="none" stroke={BOARD} strokeOpacity={0.8} strokeWidth={2} />
-          <Label x={HB.x - 14} y={HB.y + HB.s / 2 + 9} size={26} anchor="end" color={MARK} opacity={v(scene.markLbl)}>
-            marker
+          {[HB.xa, HB.xb].map((x0, j) => (
+            <g key={j}>
+              {HAND.map((on, k) => (on ? <Cell key={k} x={x0 + (k % HB.n) * HB.s} y={HB.y + Math.floor(k / HB.n) * HB.s} s={HB.s} color={`url(#${ID}-input)`} id={ID} /> : null))}
+              <Cell x={x0} y={HB.y} s={HB.s} color={j ? MARK_B : MARK} id={ID} glow={0.6 + 0.4 * Math.sin(life * 300 + j * 2)} />
+              <rect x={x0} y={HB.y} width={HB.s * HB.n} height={HB.s * HB.n} rx={6} fill="none" stroke={BOARD} strokeOpacity={0.8} strokeWidth={2} />
+              <Label x={x0 + HB.s + 10} y={HB.y - 14} size={24} anchor="start" color={j ? MARK_B : MARK} opacity={v(scene.markLbl)}>
+                {j ? 'marker B' : 'marker A'}
+              </Label>
+            </g>
+          ))}
+          <Label x={HB.xa} y={HB.y + HB.n * HB.s + 40} size={20} anchor="start" color={SOFT}>
+            a sketch
           </Label>
-          <ExampleTag x={HB.x + HB.s * HB.n} y={HB.y + HB.s * HB.n + 26} anchor="end" opacity={1 - clamp(rulerA * 3)} />
-          <ExampleTag x={HB.x} y={HB.y - 14} opacity={rulerA * (1 - forkA)} />
         </g>
       )}
-      {forkA > 0.01 && (
-        <g opacity={clamp(forkA * 2)}>
-          {[OUT_A, OUT_B].map((out, j) => {
-            const OS = 36;
-            const ox = 556;
-            const oy = j ? 300 : 140;
-            const on = j ? flick : 1 - flick;
+      {forkA > 0.01 && handA > 0.01 && (
+        <g opacity={handA}>
+          {[0, 1].map((j) => {
+            // marker A → rule 1; marker B → rule 2, until both markers mean the same rule (then B → rule 1 too)
+            const ty = j ? lerp(OY[1] + 1.5 * OS, OY[0] + 1.5 * OS + 14, same) : OY[0] + 1.5 * OS - 8;
+            const ax = HB.xa + HB.s / 2;
+            const bxl = HB.xb;
+            const gapX = (HB.xa + HB.n * HB.s + HB.xb) / 2;
+            const low = HB.y + HB.n * HB.s + 18;
+            const d = j
+              ? `M${bxl},${HB.y + HB.s / 2} H${gapX} V${low} H${OX - 80} C${OX - 40},${low} ${OX - 52},${ty} ${OX - 12},${ty}`
+              : `M${ax},${HB.y} V${HB.y - 44} H${OX - 80} C${OX - 40},${HB.y - 44} ${OX - 52},${ty} ${OX - 12},${ty}`;
+            const col = j ? MARK_B : MARK;
             return (
               <g key={j}>
-                <path
-                  d={`M${HB.x + HB.s / 2},${HB.y} V${HB.y - 14} H${HB.x + HB.n * HB.s + 14} C${ox - 30},${HB.y - 14} ${ox - 56},${oy + 1.5 * OS} ${ox - 8},${oy + 1.5 * OS}`}
-                  fill="none"
-                  stroke={MARK}
-                  strokeWidth={3}
-                  pathLength={1}
-                  strokeDasharray={`${forkA} 1`}
-                  opacity={0.35 + 0.65 * on}
-                />
-                <g opacity={0.4 + 0.6 * on}>
-                  {out.map((b, k) => (
-                    <rect key={k} x={ox + (k % 3) * OS} y={oy + Math.floor(k / 3) * OS} width={OS - 3} height={OS - 3} rx={4} fill={b ? RIGHT : EMPTY} stroke={BOARD} strokeOpacity={0.25} />
-                  ))}
-                  <rect x={ox - 3} y={oy - 3} width={3 * OS + 3} height={3 * OS + 3} rx={5} fill="none" stroke={BOARD} strokeOpacity={0.75} strokeWidth={1.5} />
-                </g>
+                <path d={d} fill="none" stroke={col} strokeWidth={3} pathLength={1} strokeDasharray={`${forkA} 1`} />
+                {forkA > 0.95 && <path d={`M${OX - 22},${ty - 8} L${OX - 10},${ty} L${OX - 22},${ty + 8}`} fill="none" stroke={col} strokeWidth={3} strokeLinejoin="round" />}
               </g>
             );
           })}
+          {[OUT_A, OUT_B].map((out, j) => (
+            <g key={j} opacity={clamp(forkA * 2) * (j ? 1 - same : 1)}>
+              {out.map((b, k) => (
+                <rect key={k} x={OX + (k % 3) * OS} y={OY[j] + Math.floor(k / 3) * OS} width={OS - 3} height={OS - 3} rx={4} fill={b ? RIGHT : EMPTY} stroke={BOARD} strokeOpacity={0.25} />
+              ))}
+              <rect x={OX - 3} y={OY[j] - 3} width={3 * OS + 3} height={3 * OS + 3} rx={5} fill="none" stroke={BOARD} strokeOpacity={0.75} strokeWidth={1.5} />
+            </g>
+          ))}
+          <Label x={OX + 3 * OS + 18} y={OY[0] + 1.5 * OS - 2} size={24} anchor="start" color={MARK} opacity={clamp(forkA * 2 - 1)}>
+            marker A: rule 1
+          </Label>
+          <Label x={OX + 3 * OS + 18} y={OY[1] + 1.5 * OS + 8} size={24} anchor="start" color={MARK_B} opacity={clamp(forkA * 2 - 1) * (1 - clamp(same * 2))}>
+            marker B: rule 2
+          </Label>
+          <Label x={OX + 3 * OS + 18} y={OY[0] + 1.5 * OS + 30} size={24} anchor="start" color={MARK_B} opacity={clamp(same * 2 - 1)}>
+            marker B: rule 1
+          </Label>
         </g>
       )}
       {[
@@ -791,11 +793,11 @@ export function Render({ s }: { s: SceneState }) {
       ].map((b) =>
         b.a > 0.01 ? (
           <g key={b.name} opacity={b.a}>
-            <path d={`M${b.x - 20},${BARS.base}H${b.x + BARS.w + 20}`} stroke={BOARD} strokeOpacity={0.6} strokeWidth={2} />
+            <path d={`M${b.x - 14},${BARS.base}H${b.x + BARS.w + 14}`} stroke={BOARD} strokeOpacity={0.6} strokeWidth={2} />
             <rect x={b.x} y={BARS.base - BARS.max} width={BARS.w} height={BARS.max} rx={6} fill="none" stroke={BOARD} strokeOpacity={0.3} strokeDasharray="5 6" />
             <rect x={b.x} y={BARS.base - BARS.max * b.u} width={BARS.w} height={BARS.max * b.u} rx={6} fill={RIGHT} opacity={0.9} />
             <rect x={b.x} y={BARS.base - BARS.max * b.u} width={BARS.w} height={BARS.max * b.u} rx={6} fill={`url(#${ID}-sheen)`} />
-            <Label x={b.x + BARS.w / 2} y={BARS.base + 34} size={28} color={INK}>
+            <Label x={b.x + BARS.w / 2} y={BARS.base + 32} size={24} color={INK}>
               {b.name}
             </Label>
             <Label x={b.x + BARS.w / 2} y={BARS.base - BARS.max * b.u - 14} size={34} weight={700} opacity={clamp(b.u * 4 - 0.2)}>
@@ -805,57 +807,58 @@ export function Render({ s }: { s: SceneState }) {
         ) : null,
       )}
 
-      {/* the count ruler and the cracks */}
+      {/* the marker-count ruler (invented values), drawn large: ticks 1–6 */}
       {rulerA > 0.01 && (
         <g opacity={rulerA}>
-          <path d={`M${RULER.x - 10},${RULER.y}H${RULER.x + 7 * RULER.step + 10}`} stroke={BOARD} strokeOpacity={0.6} strokeWidth={2} />
-          {Array.from({ length: 8 }, (_, k) => {
-            const n = k + 1;
-            const x = RULER.x + k * RULER.step;
+          <Label x={RU.x - 20} y={RU.y - TICK_H - 70} size={32} anchor="start" color={INK}>
+            marker count (invented values)
+          </Label>
+          <path d={`M${RU.x - 30},${RU.y}H${tickX(6) + 30}`} stroke={BOARD} strokeOpacity={0.6} strokeWidth={2} />
+          {[1, 2, 3, 4, 5, 6].map((n) => {
+            const x = tickX(n);
             const shown = SHOWN.includes(n);
-            const bad = (n === 8 && crack1 > 0.01) || (n === 5 && crack2 > 0.01);
+            const bad = n === 5 ? crack1 : 0;
             return (
               <g key={n}>
-                <rect x={x - 7} y={RULER.y - 22} width={14} height={22} rx={3} fill={shown ? EXAMPLE : bad ? WRONG : 'rgba(2,4,10,0.7)'} stroke={bad ? WRONG : BOARD} strokeOpacity={0.6} />
-                {n === 4 && s1240 > 0.01 && <circle cx={x} cy={RULER.y - 11} r={18} fill="none" stroke={INK} strokeWidth={2.5} opacity={s1240} />}
+                <rect x={x - 22} y={RU.y - TICK_H} width={44} height={TICK_H} rx={6} fill={shown ? EXAMPLE : '#1b2130'} stroke={BOARD} strokeOpacity={0.7} strokeWidth={1.5} />
+                {bad > 0.01 && <rect x={x - 22} y={RU.y - TICK_H} width={44} height={TICK_H} rx={6} fill={WRONG} stroke={WRONG} strokeWidth={1.5} opacity={bad} />}
+                {/* with the needed value itself shown in an example: the same tick, now an example's */}
+                {n === 5 && s1240 > 0.01 && (
+                  <g opacity={s1240}>
+                    <rect x={x - 22} y={RU.y - TICK_H} width={44} height={TICK_H} rx={6} fill={EXAMPLE} stroke={BOARD} strokeOpacity={0.7} strokeWidth={1.5} />
+                    <rect x={x - 31} y={RU.y - TICK_H - 9} width={62} height={TICK_H + 18} rx={10} fill="none" stroke={INK} strokeWidth={2.5} />
+                  </g>
+                )}
+                <Label x={x} y={RU.y + 38} size={32} color={SOFT}>
+                  {String(n)}
+                </Label>
               </g>
             );
           })}
-          <Label x={RULER.x - 10} y={RULER.y - 42} size={22} anchor="start" color={INK}>
-            marker count: sets how far the shape shifts down
-          </Label>
-          {Array.from({ length: 8 }, (_, k) => (
-            <Label key={k} x={RULER.x + k * RULER.step} y={RULER.y + 22} size={18} color={SOFT}>
-              {String(k + 1)}
-            </Label>
-          ))}
-          <Label x={RULER.x + 3 * RULER.step - 10} y={RULER.y + 48} size={22} anchor="end" color={EXAMPLE}>
+          <Label x={tickX(2)} y={RU.y - TICK_H - 18} size={22} color={EXAMPLE}>
             shown in examples
           </Label>
-          <Label x={RULER.x - 10} y={RULER.y + 72} size={18} anchor="start" color={SOFT}>
-            made-up scale, an example
-          </Label>
-          <Label x={RULER.x + 7 * RULER.step + 26} y={RULER.y - 4} size={22} anchor="start" color={WRONG} opacity={clamp(crack1 * 2)}>
-            needed value
+          <Label x={tickX(5)} y={RU.y - TICK_H - 18} size={26} weight={700} color={WRONG} opacity={clamp(crack1 * 2)}>
+            needed: 5
           </Label>
           {crack2 > 0.01 && (
             <g opacity={clamp(crack2 * 2)}>
-              <path d={`M${RULER.x + 4 * RULER.step},${RULER.y + 28}V${RULER.y + 38}H${RULER.x + 7 * RULER.step + 18}`} fill="none" stroke={WRONG} strokeWidth={1.5} />
-              <Label x={RULER.x + 7 * RULER.step + 26} y={RULER.y + 45} size={22} anchor="start" color={WRONG}>
+              <path d={`M${tickX(4) - 16},${RU.y + 50}V${RU.y + 60}H${tickX(6) + 16}V${RU.y + 50}`} fill="none" stroke={WRONG} strokeWidth={2.5} pathLength={1} strokeDasharray={`${crack2} 1`} />
+              <Label x={tickX(5)} y={RU.y + 94} size={24} color={WRONG}>
                 0 / 40 between shown values
               </Label>
             </g>
           )}
+          <Label x={tickX(5)} y={RU.y + 130} size={24} weight={700} color={INK} opacity={s1240}>
+            with 5 shown in an example: 12 / 40
+          </Label>
         </g>
       )}
-      <Label x={930} y={300} size={96} weight={700} opacity={v(scene.s0120) * (1 - l7out)}>
+      <Label x={1035} y={366} size={96} weight={700} opacity={v(scene.s0120) * (1 - l7out)}>
         0 / 120
       </Label>
-      <Label x={930} y={346} size={24} color={SOFT} opacity={v(scene.s0120) * (1 - l7out)}>
+      <Label x={1035} y={412} size={24} color={SOFT} opacity={v(scene.s0120) * (1 - l7out)}>
         value not shown
-      </Label>
-      <Label x={930} y={420} size={40} weight={700} color={INK} opacity={s1240 * (1 - l7out)}>
-        shown value: 12 / 40
       </Label>
 
       {/* the line that runs to its wall */}
@@ -894,7 +897,9 @@ export function Render({ s }: { s: SceneState }) {
               </Label>
             </g>
           )}
-          <ExampleTag x={PG.x + PG.cols * PG.s + 10} y={PG.y + PG.rows * PG.s} opacity={1} />
+          <Label x={PG.x + PG.cols * PG.s + 10} y={PG.y + PG.rows * PG.s} size={20} anchor="start" color={SOFT}>
+            a sketch: tests ran 2 to 8 cells out
+          </Label>
           {v(scene.s48) > 0.01 && (
             <g opacity={v(scene.s48)}>
               <Label x={1070} y={346} size={96} weight={700}>
@@ -926,13 +931,22 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           )}
           <NestedBoard cx={NB.cx} cy={NB.cy} s={NB.s} depth={5} id={ID} fill={1} wrongAt={2} wrong={1 - fixed} />
-          <rect x={NB.cx - reachHalf} y={NB.cy - reachHalf} width={2 * reachHalf} height={2 * reachHalf} rx={6} fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="9 7" />
+          <rect x={NB.cx - reachHalf} y={NB.cy - reachHalf} width={2 * reachHalf} height={2 * reachHalf} rx={6} fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="9 7" strokeDashoffset={-life * 600} />
           <Label x={NB.cx} y={NB.cy - nbHalf - 20} size={28}>
             {reach > 4 ? 'examples now reach here' : 'examples reach here'}
           </Label>
-          <Label x={NB.cx + nbHalf + 14} y={NB.cy - nbHalf + 20} size={24} anchor="start" color={SOFT} opacity={v(scene.triesTag)}>
+          {/* beside the second line: two tries, and then what fixed means */}
+          <Label x={NB.cx + nbHalf + 14} y={NB.cy - nbHalf + 20} size={24} anchor="start" color={SOFT} opacity={v(scene.triesTag) * (1 - fixed)}>
             two tries
           </Label>
+          <g opacity={fixed}>
+            <Label x={NB.cx + nbHalf + 14} y={NB.cy - nbHalf + 24} size={28} anchor="start" color={INK}>
+              fixed at two tries;
+            </Label>
+            <Label x={NB.cx + nbHalf + 14} y={NB.cy - nbHalf + 60} size={28} anchor="start" color={SOFT}>
+              {'first try 15 → 16 / 24'}
+            </Label>
+          </g>
           <Label x={NB.cx + nbHalf + 14} y={NB.cy + nbHalf} size={20} anchor="start" color={SOFT}>
             test
           </Label>
@@ -951,7 +965,7 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={700} y={270} size={50} weight={700} anchor="start">
             Where examples end,
           </Label>
-          <Label x={700} y={336} size={50} weight={700} anchor="start" color={RIGHT}>
+          <Label x={700} y={336} size={50} weight={700} anchor="start" color={RIGHT} opacity={v(scene.line2)}>
             a rule can end.
           </Label>
         </g>

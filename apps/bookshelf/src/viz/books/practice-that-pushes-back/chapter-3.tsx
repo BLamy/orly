@@ -161,6 +161,8 @@ function buildScene() {
   const miss = tl.channel('miss', 0);
   const split = tl.channel('split', 0);
   const lessonLit = tl.channel('lessonLit', 0);
+  const failLbl = tl.channel('failLbl', 0);
+  const newTags = tl.channel('newTags', 0);
   const bandOut = tl.channel('bandOut', 1);
   // the task writer
   const writer = tl.channel('writer', 0);
@@ -240,20 +242,27 @@ function buildScene() {
   tl.tween(edgeLbl, 1, { at: edge, dur: 0.5, ease: ease.enter });
   tl.tween(ticksOut, 0, { at: voice.at(2) - 0.3, dur: 0.5, ease: ease.enter });
 
-  // 2 — it fails a hold; the miss becomes new holds; it grips one
+  // 2 — it reaches for a hold, misses and slips: a large red mark, "failed", sits on that tile from "failed attempts"
+  // until "new tasks", when the red tile breaks into three slightly different new holds above it, each tagged "new";
+  // it grips one on "next lesson". Nothing else moves near the climber, and the line ends in a quiet half second.
   const failed = voice.on(2, 'failed');
-  tl.tween(aPos, xy(A_REACH), { at: failed - 0.3, dur: 0.5, ease: ease.move });
-  tl.tween(aPh, 1, { at: failed - 0.3, dur: 0.5, ease: ease.move });
-  tl.tween(miss, 1, { at: failed + 0.15, dur: 0.3, ease: ease.enter });
-  tl.tween(aPos, xy(A0), { at: failed + 0.25, dur: 0.4, ease: (u) => u * u });
-  tl.tween(aTilt, -14, { at: failed + 0.25, dur: 0.2, ease: ease.enter });
-  tl.tween(aTilt, 0, { at: failed + 0.5, dur: 0.8, ease: ease.pop });
-  tl.tween(split, 1, { at: voice.on(2, 'new tasks') - 0.1, dur: 0.9, ease: ease.move });
-  tl.tween(edgeLbl, 0, { at: voice.on(2, 'so its'), dur: 0.5, ease: ease.enter });
+  tl.tween(aPos, xy(A_REACH), { at: failed - 0.55, dur: 0.5, ease: ease.move });
+  tl.tween(aPh, 1, { at: failed - 0.55, dur: 0.5, ease: ease.move });
+  tl.tween(miss, 1, { at: failed - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(failLbl, 1, { at: failed - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(aPos, xy(A0), { at: failed, dur: 0.4, ease: (u) => u * u });
+  tl.tween(aTilt, -14, { at: failed, dur: 0.2, ease: ease.enter });
+  tl.tween(aTilt, 0, { at: failed + 0.25, dur: 0.8, ease: ease.pop });
+  const newTasks = voice.on(2, 'new tasks');
+  tl.tween(failLbl, 0, { at: newTasks, dur: 0.3, ease: ease.enter });
+  tl.tween(split, 1, { at: newTasks, dur: 0.9, ease: ease.move });
+  tl.tween(newTags, 1, { at: newTasks + 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(edgeLbl, 0, { at: voice.on(2, 'failed') - 0.4, dur: 0.4, ease: ease.enter });
   const lesson = voice.on(2, 'next lesson');
-  tl.tween(aPos, xy(A_LESSON), { at: lesson - 0.4, dur: 0.8, ease: ease.move });
-  tl.tween(aPh, 3, { at: lesson - 0.4, dur: 0.8, ease: ease.move });
-  tl.tween(lessonLit, 1, { at: lesson + 0.3, dur: 0.5, ease: ease.linear });
+  tl.tween(newTags, 0, { at: lesson - 0.15, dur: 0.35, ease: ease.enter });
+  tl.tween(aPos, xy(A_LESSON), { at: lesson - 0.15, dur: 0.75, ease: ease.move });
+  tl.tween(aPh, 3, { at: lesson - 0.15, dur: 0.75, ease: ease.move });
+  tl.tween(lessonLit, 1, { at: lesson + 0.45, dur: 0.4, ease: ease.linear });
 
   // 3 — a task writer inside the wall is part of the environment, not a peer
   const tw = voice.on(3, 'task writer');
@@ -284,17 +293,16 @@ function buildScene() {
   const pairs = voice.on(4, 'pairs');
   tl.tween(needleOn, 0, { at: pairs - 0.2, dur: 0.4, ease: ease.enter });
   tl.tween(pairIn, 1, { at: pairs - 0.05, dur: 0.9, ease: ease.move });
-  const marking = voice.on(4, 'marking');
-  tl.tween(check, 1, { at: marking - 0.1, dur: 0.45, ease: ease.pop });
-  tl.tween(retrain, 1, { at: voice.on(4, 'better') - 0.05, dur: 1.1, ease: ease.move });
+  tl.tween(check, 1, { at: voice.on(4, 'scripted teacher') - 0.05, dur: 0.45, ease: ease.pop });
+  tl.tween(retrain, 1, { at: voice.on(4, 'marking') - 0.05, dur: 1.1, ease: ease.move });
   tl.tween(pairIn, 0, { at: voice.on(5, 'unit') - 0.6, dur: 0.5, ease: ease.enter });
   tl.tween(check, 0, { at: voice.on(5, 'unit') - 0.6, dur: 0.5, ease: ease.enter });
   tl.tween(needleOn, 1, { at: voice.on(5, 'unit') - 0.3, dur: 0.5, ease: ease.enter });
 
   // 5 — tests that learn from failures
-  tl.tween(tests, 1, { at: voice.on(5, 'unit tests') - 0.1, dur: 1.0, ease: ease.linear });
-  tl.tween(rmLbl, 0, { at: voice.on(5, 'unit tests') - 0.2, dur: 0.4, ease: ease.enter });
-  tl.tween(testsLbl, 1, { at: voice.on(5, 'unit tests'), dur: 0.5, ease: ease.enter });
+  tl.tween(tests, 1, { at: voice.on(5, 'unit tests') - 0.1, dur: 0.6, ease: ease.linear });
+  tl.tween(rmLbl, 0, { at: voice.on(5, 'unit tests') - 0.25, dur: 0.3, ease: ease.enter });
+  tl.tween(testsLbl, 1, { at: voice.on(5, 'unit tests') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(testSplit, 1, { at: voice.on(5, 'failures') - 0.1, dur: 0.8, ease: ease.move });
   tl.tween(moreTicks, 1, { at: voice.on(5, 'failures') + 0.2, dur: 0.9, ease: ease.move });
   for (const ch of [tests, testsLbl]) tl.tween(ch, 0, { at: voice.at(6) - 0.2, dur: 0.5, ease: ease.enter });
@@ -372,7 +380,7 @@ function buildScene() {
   tl.tween(drift, 1, { at: voice.on(10, 'change'), dur: 1.0, ease: ease.move });
   tl.tween(motion, 1, { at: voice.on(10, 'not how') - 0.1, dur: 0.8, ease: ease.move });
 
-  return { tl, crackGone, life, cam, aPos, aTilt, aPh, aGlow, cPos, cIn, cPose, loosen, wobble, tasks, tasksLbl, gauge, feedbackLbl, worlds, worldsLbl, ticks, ticksOut, gridVis, band, edgeLbl, miss, split, lessonLit, bandOut, writer, regrow, envGlow, writerLbl, envLbl, peerLbl, place, judgeK, judgeLbl, rmLbl, tickLit, retrain, pairIn, check, needleOn, wPulse, tests, testSplit, moreTicks, testsLbl, haze, sharp, wmLbl, shake, cracks, threeLbl, push, needleHigh, f1Lbl, stranger, f2Lbl, attacks, same, f3Lbl, crumble, ghosts, redraw, reachC, gear, ruleLbl, orbit, drift, motion };
+  return { tl, failLbl, newTags, crackGone, life, cam, aPos, aTilt, aPh, aGlow, cPos, cIn, cPose, loosen, wobble, tasks, tasksLbl, gauge, feedbackLbl, worlds, worldsLbl, ticks, ticksOut, gridVis, band, edgeLbl, miss, split, lessonLit, bandOut, writer, regrow, envGlow, writerLbl, envLbl, peerLbl, place, judgeK, judgeLbl, rmLbl, tickLit, retrain, pairIn, check, needleOn, wPulse, tests, testSplit, moreTicks, testsLbl, haze, sharp, wmLbl, shake, cracks, threeLbl, push, needleHigh, f1Lbl, stranger, f2Lbl, attacks, same, f3Lbl, crumble, ghosts, redraw, reachC, gear, ruleLbl, orbit, drift, motion };
 }
 const scene = buildScene();
 
@@ -475,11 +483,17 @@ export function Render({ s }: { s: SceneState }) {
   });
   const missMark = miss > 0.01 && split < 0.99 && (
     <g opacity={miss * (1 - split)}>
-      <circle cx={B_MISS[0]} cy={B_MISS[1]} r={18 + 22 * clamp(miss * 1.5)} fill="none" stroke={ROSE} strokeWidth={2.5} opacity={1 - clamp(miss * 1.2) * 0.7} />
+      <circle cx={B_MISS[0]} cy={B_MISS[1]} r={24} fill="#3a0f1a" fillOpacity={0.55} stroke={ROSE} strokeWidth={3} />
       <path
-        d={`M${B_MISS[0] - 13},${B_MISS[1] - 13} L${B_MISS[0] + 13},${B_MISS[1] + 13} M${B_MISS[0] + 13},${B_MISS[1] - 13} L${B_MISS[0] - 13},${B_MISS[1] + 13}`}
+        d={`M${B_MISS[0] - 15},${B_MISS[1] - 15} L${B_MISS[0] + 15},${B_MISS[1] + 15} M${B_MISS[0] + 15},${B_MISS[1] - 15} L${B_MISS[0] - 15},${B_MISS[1] + 15}`}
+        stroke="#07090d"
+        strokeWidth={10}
+        strokeLinecap="round"
+      />
+      <path
+        d={`M${B_MISS[0] - 15},${B_MISS[1] - 15} L${B_MISS[0] + 15},${B_MISS[1] + 15} M${B_MISS[0] + 15},${B_MISS[1] - 15} L${B_MISS[0] - 15},${B_MISS[1] + 15}`}
         stroke={ROSE}
-        strokeWidth={5}
+        strokeWidth={6}
         strokeLinecap="round"
       />
     </g>
@@ -564,7 +578,7 @@ export function Render({ s }: { s: SceneState }) {
   const ticksAt = toStage(cam, WALL.x - 168, A0[1] - 92);
   const writerAt = toStage(cam, WALL.x + WW + 30, WRITER[1] - 30);
   const peerAt = toStage(cam, cp.x - 26, cp.y - 50);
-  const testsAt = toStage(cam, gaugeCx + 54, G_Y0 - 6);
+  const testsAt = toStage(cam, gaugeCx + 46, G_Y0 - 20);
   const crackAt = [toStage(cam, gaugeCx + 46, WALL.y + 46), leftOf(WALL.y + 160), toStage(cam, gaugeCx + 46, WALL.y + WH - 60)];
   const gearAt = toStage(cam, GEAR[0] - STILL_GEAR_R - 18, GEAR[1] - 8);
   const worldsAt = toStage(cam, 300, 70);
@@ -680,8 +694,8 @@ export function Render({ s }: { s: SceneState }) {
                 y={WRITER[1]}
                 color={GREY}
                 pose={1}
-                reach={clamp(Math.sin(place * Math.PI) * 0.9 + clamp(regrow * 3) * (1 - clamp(regrow * 2 - 1)) * 0.7 + pulse(split * 2) * 0.9 + pulse(band * 2) * 0.8)}
-                reachTo={split > 0.01 && split < 0.99 ? [-60, -40] : band > 0.01 && band < 0.99 ? [-70, 10] : [34, -70]}
+                reach={clamp(Math.sin(place * Math.PI) * 0.9 + clamp(regrow * 3) * (1 - clamp(regrow * 2 - 1)) * 0.7 + pulse(band * 2) * 0.8)}
+                reachTo={band > 0.01 && band < 0.99 ? [-70, 10] : [34, -70]}
                 tilt={Math.sin(t * 2) * 2}
               />
               <Hold id={ID} x={placed[0]} y={placed[1]} line={WHITE} flash={pulse(place * 2) * 0.8} opacity={clamp(place * 2)} size={30 * clamp(place * 1.5)} />
@@ -740,16 +754,39 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={ticksAt[0]} y={ticksAt[1] + 62} text="an example" size={20} anchor="start" color={MUTED} weight={500} opacity={clamp(ticks * 3) * ticksOut} />
       <Label x={rightOf(holdY(B_ROW))[0]} y={rightOf(holdY(B_ROW))[1] + 10} text="at the edge" size={30} anchor="start" opacity={s.get(scene.edgeLbl)} />
       <Label x={rightOf(holdY(B_ROW))[0]} y={rightOf(holdY(B_ROW))[1] + 44} text="of its reach" size={30} anchor="start" opacity={s.get(scene.edgeLbl)} />
+      {(() => {
+        const at = toStage(cam, B_MISS[0], B_MISS[1] - 34);
+        return <Label x={at[0]} y={at[1]} text="failed" size={30} color={ROSE} opacity={s.get(scene.failLbl)} />;
+      })()}
+      {s.get(scene.newTags) > 0.01 &&
+        VARIANTS.map((v, i) => {
+          const at = toStage(cam, v.x, v.y - 24);
+          return <Label key={i} x={at[0]} y={at[1]} text="new" size={20} weight={500} opacity={s.get(scene.newTags) * bandOut} />;
+        })}
       <Label x={writerAt[0]} y={writerAt[1]} text="task writer" size={30} anchor="start" color="#d4d8df" opacity={s.get(scene.writerLbl)} />
       <Label x={writerAt[0]} y={writerAt[1] + 36} text="= environment" size={30} anchor="start" opacity={s.get(scene.envLbl)} />
       <Label x={peerAt[0]} y={peerAt[1]} text="peer" size={30} anchor="end" color={CYAN} opacity={s.get(scene.peerLbl)} />
       <Label x={gaugeTop[0] - 14} y={gaugeTop[1]} text="judge" size={32} anchor="start" opacity={s.get(scene.judgeLbl)} />
       <Label x={gaugeTop[0] - 14} y={gaugeTop[1]} text="reward model" size={32} anchor="start" opacity={s.get(scene.rmLbl)} />
       {check > 0.01 && (() => {
-        const at = toStage(cam, PAIR_X + 72, PAIR[1].y - 40);
-        return <Label x={at[0]} y={at[1]} text="script" size={24} anchor="start" color={GREEN} weight={500} opacity={clamp(check * 2) * pairIn} />;
+        const at = toStage(cam, PAIR_X + 50, PAIR[1].y + 2);
+        const o = clamp(check * 2) * pairIn;
+        return (
+          <g>
+            <Label x={at[0]} y={at[1]} text="scripted teacher," size={22} anchor="start" color={GREEN} weight={600} opacity={o} />
+            <Label x={at[0]} y={at[1] + 28} text="not a person" size={22} anchor="start" color={GREEN} weight={500} opacity={o} />
+          </g>
+        );
       })()}
       <Label x={testsAt[0]} y={testsAt[1]} text="tests that learn" size={28} anchor="start" opacity={s.get(scene.testsLbl)} />
+      {tests > 0.01 &&
+        ([
+          [0, 'pass', GREEN],
+          [2, 'fail', ROSE],
+        ] as [number, string, string][]).map(([i, w, c]) => {
+          const at = toStage(cam, GAUGE_X + 58 + 34, G_Y0 + 10 + i * 34 + 7);
+          return <Label key={w} x={at[0]} y={at[1]} text={w} size={24} anchor="start" color={c} weight={600} opacity={stag(tests, i, TESTS.length, 1) * s.get(scene.testsLbl)} />;
+        })}
       <Label x={toStage(cam, GAUGE_X, 0)[0] - 40} y={toStage(cam, 0, 140)[1] - 0} text="world model" size={32} anchor="start" opacity={s.get(scene.wmLbl)} />
       <Label x={1080} y={330} text="Three ways" size={40} opacity={s.get(scene.threeLbl)} />
       <Label x={1080} y={378} text="to fail" size={40} opacity={s.get(scene.threeLbl)} />

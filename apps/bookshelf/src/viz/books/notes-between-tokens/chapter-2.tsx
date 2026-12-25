@@ -92,6 +92,7 @@ function buildScene() {
   const doc = tl.channel('doc', 0);
   const only = tl.channel('only', 0);
   const shimmer = tl.channel('shimmer', 0);
+  const noiseLbl = tl.channel('noiseLbl', 0);
   const pulse = tl.channel('pulse', 0);
   const lowSpin = tl.channel('lowSpin', 0);
   const bracket = tl.channel('bracket', 0);
@@ -149,7 +150,11 @@ function buildScene() {
   tl.tween(doc, 0, { at: V.on(3, 'it is'), dur: 0.5, ease: ease.move });
   tl.tween(only, 1, { at: V.on(3, 'just before it'), dur: 0.6, ease: ease.move });
   tl.tween(only, 0, { at: V.on(3, 'with a little'), dur: 0.5, ease: ease.move });
-  tl.tween(shimmer, 1, { at: V.on(3, 'noise'), dur: 1.0, ease: ease.linear });
+  //    The threads keep shimmering, and the noise is named, until the line has ended.
+  const noiseT = V.on(3, 'noise');
+  tl.tween(shimmer, 1, { at: noiseT - 0.1, dur: V.end(3) + 0.5 - noiseT, ease: ease.linear });
+  tl.tween(noiseLbl, 1, { at: noiseT, dur: 0.5, ease: ease.enter });
+  tl.tween(noiseLbl, 0, { at: V.end(3) + 0.25, dur: 0.5, ease: ease.move });
 
   // 4: [nothing waits]: the threads pulse together and the read-2 rings all spin at once. [at the same time]: bracket.
   tl.tween(pulse, 3, { at: V.on(4, 'nothing waits'), dur: 3.6, ease: ease.linear });
@@ -195,7 +200,7 @@ function buildScene() {
 
   return {
     tl,
-    c: { life, spread, spot, chain, seq, fuseOut, allSpin, topY, bot, read1Lbl, read2Lbl, botLit, read1, topCore, down, doc, only, shimmer, pulse, lowSpin, bracket },
+    c: { life, spread, spot, chain, seq, fuseOut, allSpin, topY, bot, read1Lbl, read2Lbl, botLit, read1, topCore, down, doc, only, shimmer, noiseLbl, pulse, lowSpin, bracket },
     d: { focus, beam, gate, filterLbl, grow, caliper, ghostS, ghostB, bar, level, num, cross, dial, dialAt, tidy, rest, clean, cleanLbl, lean },
   };
 }
@@ -219,7 +224,8 @@ export function Render({ s }: { s: SceneState }) {
   const only = s.get(c.only);
   const pulse = s.get(c.pulse);
   const sh = s.get(c.shimmer);
-  const wob = Math.sin(sh * Math.PI * 7) * bump(sh);
+  // the shimmer: a quick wobble that rises at once, holds, and settles after the line
+  const wob = Math.sin(sh * Math.PI * 11) * clamp01(sh * 8) * clamp01((1 - sh) * 5);
   const f = s.get(d.focus);
   const away = 1 - clamp01(f * 1.6);
   const bob = Math.sin(t * 0.9) * 2.5;
@@ -358,6 +364,7 @@ export function Render({ s }: { s: SceneState }) {
         const xl = lerp(mid, x0, b);
         return <path d={`M${xl} ${y - 12} L${xl} ${y} L${xm} ${y} L${xm} ${y - 12}`} fill="none" stroke={LABEL} strokeOpacity={0.7} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />;
       })()}
+      <Label x={(XS[0] + XS[N - 1]) / 2} y={BOT + RR + 50} text="noise = jitter that regularizes training only" size={24} weight={500} opacity={s.get(c.noiseLbl) * away} />
       <Label x={XS[0] - RR - 22} y={topY + 10} text="read 1" anchor="end" size={30} opacity={s.get(c.read1Lbl) * away} />
       <Label x={XS[0] - RR - 22} y={botY + 10} text="read 2" anchor="end" size={30} opacity={s.get(c.read2Lbl) * away} />
       <Label x={1240} y={560} text="an example" size={22} color={DIM} anchor="end" weight={500} opacity={spread * away} />

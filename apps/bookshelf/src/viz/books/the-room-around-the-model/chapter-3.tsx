@@ -48,8 +48,6 @@ const DOOR_DX = 136;
 /** the four shelves in the sort section, one per test, each named at its left end */
 const SHELF_Y = [0, 1, 2, 3].map((k) => TOP_Y + 35 + k * 27);
 const SHELF_X = -60; // a card waiting on its shelf sits here, relative to the gate's centre
-/** at the end the gate moves to the middle and down, to leave a clear band for the headline */
-const END_DROP = 40;
 
 // ── the stream of questions ──────────────────────────────────────────────────
 // a card's chance of being answered by code, by test: the paper's mean shares
@@ -81,23 +79,9 @@ const py = (a: number) => lerp(PLOT.y1 - 12, PLOT.y0 + 12, (a - ACC.lo) / (ACC.h
 const pxShare = (v: number) => lerp(PLOT.x0 + 16, PLOT.x1 - 16, v);
 const LINES = { lo: 700, hi: 1700 };
 const pxLines = (n: number) => lerp(PLOT.x0 + 16, PLOT.x1 - 16, (n - LINES.lo) / (LINES.hi - LINES.lo));
-// practice checks: the paper gives no points, only r = 0.17, so the x of each run is made up (a sketch)
-// to have exactly that correlation with the real scores
-const SKETCH_X = (() => {
-  const r = mulberry32(17);
-  const zs = (v: number[]) => {
-    const m = v.reduce((a, b) => a + b, 0) / v.length;
-    const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length);
-    return v.map((x) => (x - m) / sd);
-  };
-  const zy = zs(RUNS.map((p) => p[1]));
-  const e0 = zs(RUNS.map(() => r() + r() + r() - 1.5));
-  const dot = e0.reduce((a, e, i) => a + e * zy[i], 0) / N;
-  const e = zs(e0.map((v, i) => v - dot * zy[i]));
-  const zx = zy.map((y, i) => 0.17 * y + Math.sqrt(1 - 0.17 * 0.17) * e[i]);
-  return zx.map((z) => lerp(PLOT.x0 + 16, PLOT.x1 - 16, clamp((z + 2.3) / 4.6)));
-})();
-const XS = [RUNS.map((p) => pxShare(p[0])), RUNS.map((p) => pxLines(p[2])), SKETCH_X];
+// x = share answered by code (line 6), then lines of code (line 7). Practice checks (line 8) get no
+// scatter: the paper gives no points for them, only r = 0.17.
+const XS = [RUNS.map((p) => pxShare(p[0])), RUNS.map((p) => pxLines(p[2]))];
 const YS = RUNS.map((p) => py(p[1]));
 /** least-squares line through each set of points, as two end points on the stage */
 const FITS = XS.map((xs) => {
@@ -108,20 +92,21 @@ const FITS = XS.map((xs) => {
   const xb = Math.max(...xs);
   return { xa, ya: my + b * (xa - mx), xb, yb: my + b * (xb - mx) };
 });
-const CAPTION = [
-  { r: '0.72', note: 'scale −1 to 1 · 18 runs, real points' },
-  { r: '0.22', note: 'scale −1 to 1 · the same 18 runs' },
-  { r: '0.17', note: 'scale −1 to 1 · dots: a sketch' },
-];
-const X_NAME = ['share answered by code', 'lines of code', 'practice checks'];
 const X_TICKS: [string, string][] = [
   ['0%', '100%'],
-  ['700', '1,700'],
-  ['fewer', 'more'],
+  ['700', '1,700 lines'],
 ];
 
+// ── the score gauge beside the gate (lines 8–9): green rises with the score ──
+const GAUGE = { x: 668, top: 196, bottom: 450, w: 28 };
+const gaugeY = (v: number) => lerp(GAUGE.bottom, GAUGE.top, v / 100);
+/** the stack of code pages (line 7) */
+const STACK = { x: 700, base: 452, sheet: 9, min: 3, max: 15 };
+/** practice checks, as tally marks (line 8): no numbers, the paper gives none per run */
+const TALLY = { x: 1000, y: 214, min: 4, max: 25 };
+
 // ── bars ─────────────────────────────────────────────────────────────────────
-const BASE = 460;
+const BASE = 440;
 const FULL = 280; // 100 out of 100
 /** share of questions code answers on its own, by test (mean over runs) */
 const CODE_SHARE = [
@@ -130,7 +115,7 @@ const CODE_SHARE = [
   { test: 2, v: 0.44, spoken: false },
   { test: 3, v: 0.36, spoken: true },
 ];
-const SB_X = (k: number) => 812 + k * 124;
+const SB_X = (k: number) => 846 + k * 114;
 /** Opus-4.7's builds, six per effort step, pooled over two platforms; the two ticks are the platforms */
 const EFFORT = [
   { name: 'low', v: 71.1, p: [72.8, 69.4] },
@@ -192,9 +177,12 @@ function buildScene() {
   const door = tl.channel('door', 0);
   tl.tween(door, 1, { at: voice.on(3, 'Plain'), dur: 0.6, ease: ease.enter });
 
-  // line 4: how much, by test
+  // line 4: how much, by test. Each bar arrives with its fill and its number; the door's name steps
+  // aside for good, so it never meets the charts that follow
   const bars = tl.channel('bars', 0);
-  tl.tween(bars, 1, { at: voice.on(4, 'depends'), dur: 0.6, ease: ease.enter });
+  tl.tween(bars, 1, { at: voice.on(4, '94') - 0.3, dur: 0.3, ease: ease.enter });
+  const doorName = tl.channel('doorName', 1);
+  tl.tween(doorName, 0, { at: voice.on(4, 'depends'), dur: 0.5, ease: ease.enter });
   const fills = [0, 1, 2, 3].map((k) => tl.channel(`fill${k}`, 0));
   tl.tween(fills[0], 1, { at: voice.on(4, '94') - 0.12, dur: 0.9, ease: ease.move });
   tl.tween(fills[3], 1, { at: voice.on(4, '36') - 0.12, dur: 0.8, ease: ease.move });
@@ -208,7 +196,7 @@ function buildScene() {
   tl.tween(saw, 1, { at: voice.on(5, 'whether'), dur: 0.6, ease: ease.enter });
   const keysGreen = tl.channel('keysGreen', 0);
   tl.tween(keysGreen, 1, { at: voice.on(5, 'Code'), dur: 0.5, ease: ease.enter });
-  tl.tween(keys, 2, { at: voice.on(5, 'read'), dur: 1.1, ease: ease.move });
+  tl.tween(keys, 2, { at: voice.on(5, 'read') + 0.1, dur: 1.9, ease: ease.move });
   const flowDim = tl.channel('flowDim', 0);
   tl.tween(flowDim, 1, { at: voice.at(5) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(flowDim, 0, { at: voice.end(5) + 0.2, dur: 0.6, ease: ease.enter });
@@ -220,80 +208,101 @@ function buildScene() {
     tl.tween(c, 1, { at: voice.at(11), dur: 0.6, ease: ease.enter });
   }
 
-  // line 6: the share code answered moves with the score (real runs)
-  tl.tween(bars, 0, { at: voice.at(6), dur: 0.6, ease: ease.enter });
+  // line 6: the share code answered moves with the score (real runs). A link, not a proven cause.
+  tl.tween(bars, 0, { at: voice.at(6) - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(laneNames, 0, { at: voice.at(5) - 0.2, dur: 0.5, ease: ease.enter });
   const plot = tl.channel('plot', 0);
-  tl.tween(plot, 1, { at: voice.on(6, 'moved'), dur: 0.7, ease: ease.enter });
-  const fit = tl.channel('fit', 0);
-  tl.tween(fit, 1, { at: voice.on(6, 'higher'), dur: 1.0, ease: ease.draw });
-  // which x: 0 = share answered by code (r 0.72), 1 = lines of code (0.22), 2 = practice checks (0.17, a sketch)
-  const which = tl.channel('which', 0);
+  tl.tween(plot, 1, { at: voice.on(6, 'moved together'), dur: 0.7, ease: ease.enter });
+  const fit = tl.channel('fit', 0); // the line through the share-answered dots
+  tl.tween(fit, 1, { at: voice.on(6, 'the higher'), dur: 1.0, ease: ease.draw });
+  const link = tl.channel('link', 0);
+  tl.tween(link, 1, { at: voice.on(6, 'A link') - 0.1, dur: 0.5, ease: ease.enter });
+
+  // line 7: the same 18 runs against lines of code; one flat fit, drawn once
+  const old = tl.channel('old', 0); // line 6's caption and fit step out once line 6 is said
+  tl.tween(old, 1, { at: voice.at(7) - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(link, 0, { at: voice.at(7) - 0.1, dur: 0.5, ease: ease.enter });
+  const stack = tl.channel('stack', 0); // the stack of code pages grows
+  tl.tween(stack, 0.25, { at: voice.at(7), dur: 0.4, ease: ease.enter });
+  tl.tween(stack, 1, { at: voice.on(7, 'Longer programs') - 0.05, dur: 1.3, ease: ease.move });
+  const which = tl.channel('which', 0); // 0 = share answered by code, 1 = lines of code
   const axis = tl.channel('axis', 0);
-  tl.tween(axis, 1, { at: voice.at(7), dur: 0.6, ease: ease.move });
-  tl.tween(which, 1, { at: voice.on(7, 'Length') - 0.2, dur: 1.2, ease: ease.move });
-  tl.tween(axis, 2, { at: voice.at(8), dur: 0.6, ease: ease.move });
-  tl.tween(which, 2, { at: voice.on(8, 'more often') - 0.2, dur: 1.1, ease: ease.move });
-  const noBetter = tl.channel('noBetter', 0);
-  tl.tween(noBetter, 1, { at: voice.on(8, 'no better'), dur: 0.6, ease: ease.enter });
-  // while the axis means something new, the old cloud steps back until its new shape lands
+  tl.tween(which, 1, { at: voice.on(7, 'barely') - 0.1, dur: 1.1, ease: ease.move });
+  tl.tween(axis, 1, { at: voice.on(7, 'barely') - 0.1, dur: 0.7, ease: ease.move });
+  const fit2 = tl.channel('fit2', 0);
+  tl.tween(fit2, 1, { at: voice.on(7, 'barely') + 0.55, dur: 0.8, ease: ease.draw });
+  // while the axis means something new, the cloud steps back until its new shape lands
   const dim = tl.channel('dim', 0);
   tl.tween(dim, 1, { at: voice.at(7), dur: 0.4, ease: ease.enter });
-  tl.tween(dim, 0, { at: voice.on(7, 'Length') - 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(dim, 1, { at: voice.at(8), dur: 0.4, ease: ease.enter });
-  tl.tween(dim, 0, { at: voice.on(8, 'more often') - 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(dim, 0, { at: voice.on(7, 'barely') - 0.1, dur: 0.6, ease: ease.enter });
 
-  // line 9: one builder, Opus-4.7, thinks longer; each step up scores higher
-  tl.tween(plot, 0, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
+  // line 8: no scatter. The practice checks tick up; the score gauge stays level
+  // the finished chart holds a beat past line 7, then clears before the gauge takes its place
+  tl.tween(plot, 0, { at: voice.at(8) + 0.1, dur: 0.5, ease: ease.enter });
+  const gauge = tl.channel('gauge', 0);
+  tl.tween(gauge, 1, { at: voice.at(8) + 0.6, dur: 0.6, ease: ease.enter });
+  const tally = tl.channel('tally', 0); // 0 hidden; 1 = a few checks; 2 = many
+  tl.tween(tally, 1, { at: voice.on(8, 'checked') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(tally, 2, { at: voice.on(8, 'more often') - 0.05, dur: 1.4, ease: ease.move });
+  const noBetter = tl.channel('noBetter', 0);
+  tl.tween(noBetter, 1, { at: voice.on(8, 'did no better') - 0.05, dur: 0.6, ease: ease.enter });
+  const level = tl.channel('level', 0); // a mark across the gauge: it stayed where it was
+  tl.tween(level, 1, { at: voice.on(8, 'did no better') - 0.05, dur: 0.7, ease: ease.draw });
+  const l8out = tl.channel('l8out', 0);
+  // the notes stand into line 9 until the dial starts to turn, and are gone before the gloss arrives
+  tl.tween(l8out, 1, { at: voice.on(9, 'thinking') - 0.5, dur: 0.5, ease: ease.enter });
+
+  // line 9: for one builder, Opus-4.7, thinking longer helped; the score climbs with each step
   const builder = tl.channel('builder', 0);
-  tl.tween(builder, 1, { at: voice.on(9, 'builder'), dur: 0.8, ease: ease.enter });
+  tl.tween(builder, 1, { at: voice.on(9, 'one builder') - 0.1, dur: 0.8, ease: ease.enter });
   const opus = tl.channel('opus', 0);
   tl.tween(opus, 1, { at: voice.on(9, 'Opus') - 0.1, dur: 0.5, ease: ease.enter });
   const effortOn = tl.channel('effortOn', 0);
-  tl.tween(effortOn, 1, { at: voice.on(9, 'thinking'), dur: 0.6, ease: ease.enter });
+  tl.tween(effortOn, 1, { at: voice.on(9, 'thinking') - 0.1, dur: 0.5, ease: ease.enter });
+  // the dial turns on 'thinking longer' and passes a notch on each step up; the gauge climbs with it
   const effort = tl.channel('effort', 0); // 0..3, the dial's notch
-  const ebar = tl.channel('ebar', 0); // how many bars are up, 0..4
-  const chart = tl.channel('chart', 0);
-  tl.tween(chart, 1, { at: voice.on(9, 'Opus') + 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(ebar, 1, { at: voice.on(9, 'every'), dur: 0.6, ease: ease.move });
-  tl.tween(effort, 1, { at: voice.on(9, 'up'), dur: 0.5, ease: ease.move });
-  tl.tween(ebar, 2, { at: voice.on(9, 'up'), dur: 0.6, ease: ease.move });
-  tl.tween(effort, 2, { at: voice.on(9, 'setting'), dur: 0.5, ease: ease.move });
-  tl.tween(ebar, 3, { at: voice.on(9, 'setting'), dur: 0.6, ease: ease.move });
-  tl.tween(effort, 3, { at: voice.on(9, 'scored'), dur: 0.5, ease: ease.move });
-  tl.tween(ebar, 4, { at: voice.on(9, 'scored'), dur: 0.7, ease: ease.move });
+  const turnAt = voice.on(9, 'thinking longer');
+  const turnEnd = voice.on(9, 'up') + 0.4;
+  tl.tween(effort, 3, { at: turnAt, dur: turnEnd - turnAt, ease: ease.linear });
+  const gloss = tl.channel('gloss', 0);
+  tl.tween(gloss, 1, { at: voice.on(9, 'effort') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(gloss, 0, { at: voice.at(10) - 0.2, dur: 0.5, ease: ease.enter });
 
   // line 10: six builds a step; 71 at the lowest, 86 at the highest; the small model alone for scale
-  const six = tl.channel('six', 0);
-  tl.tween(six, 1, { at: voice.on(10, 'Six'), dur: 0.6, ease: ease.enter });
-  const alone = tl.channel('alone', 0);
-  tl.tween(alone, 1, { at: voice.on(10, 'averaged'), dur: 0.7, ease: ease.draw });
+  const chart = tl.channel('chart', 0);
+  tl.tween(chart, 1, { at: voice.on(10, 'Six') - 0.1, dur: 0.5, ease: ease.enter });
+  const ebar = tl.channel('ebar', 0); // the axis and all four bars rise on '71 out of 100'
+  tl.tween(ebar, 1, { at: voice.on(10, '71') - 0.12, dur: 1.2, ease: ease.move });
+  tl.tween(gauge, 0, { at: voice.on(10, '71') - 0.12, dur: 0.6, ease: ease.enter });
   const n71 = tl.channel('n71', 0);
   tl.tween(n71, 1, { at: voice.on(10, '71') - 0.1, dur: 0.5, ease: ease.enter });
   const lowLit = tl.channel('lowLit', 0);
   tl.tween(lowLit, 1, { at: voice.on(10, 'lowest'), dur: 0.4, ease: ease.enter });
   const n86 = tl.channel('n86', 0);
   tl.tween(n86, 1, { at: voice.on(10, '86') - 0.1, dur: 0.5, ease: ease.enter });
+  const alone = tl.channel('alone', 0);
+  tl.tween(alone, 1, { at: voice.on(10, '86'), dur: 0.8, ease: ease.draw });
   const highLit = tl.channel('highLit', 0);
   tl.tween(highLit, 1, { at: voice.on(10, 'highest'), dur: 0.4, ease: ease.enter });
+  const worst = tl.channel('worst', 0);
+  tl.tween(worst, 1, { at: voice.on(10, 'effort') + 0.1, dur: 0.6, ease: ease.enter });
+  const eOut = tl.channel('eOut', 0); // the chart holds through line 10 and clears before the reading
+  tl.tween(eOut, 1, { at: voice.at(11) - 0.2, dur: 0.4, ease: ease.enter });
 
   // line 11: the authors' reading; the builder goes, the gate runs on
   tl.tween(builder, 0, { at: voice.on(11, 'thinks'), dur: 0.9, ease: ease.enter });
   tl.tween(effortOn, 0, { at: voice.on(11, 'thinks'), dur: 0.6, ease: ease.enter });
-  const eOut = tl.channel('eOut', 0);
-  tl.tween(eOut, 1, { at: voice.on(11, 'thinks'), dur: 0.6, ease: ease.enter });
-  const center = tl.channel('center', 0);
-  tl.tween(center, 1, { at: voice.on(11, 'writes'), dur: 1.4, ease: ease.move });
   const motto = tl.channel('motto', 0);
-  tl.tween(motto, 1, { at: voice.on(11, 'method'), dur: 0.7, ease: ease.enter });
+  tl.tween(motto, 1, { at: voice.at(11) + 0.2, dur: 0.6, ease: ease.enter });
   const smallName = tl.channel('smallName', 1);
-  tl.tween(smallName, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
+  tl.tween(smallName, 0, { at: voice.at(6) - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(smallName, 1, { at: voice.on(11, 'small') - 0.1, dur: 0.5, ease: ease.enter });
 
   return {
     tl, life, morph, nSort, nTidy, nCode, sortGlow, shelves, laneNames, stat1, stat2, ribbon, slot, drops, l2out, hero,
-    heroGreen, door, bars, fills, keys, saw, keysGreen, flowDim, plot, fit, which, axis, noBetter, dim, builder, opus,
-    effortOn, effort, ebar, chart, six, alone, n71, lowLit, n86, highLit, eOut, center, motto, smallName,
+    heroGreen, door, doorName, bars, fills, keys, saw, keysGreen, flowDim, plot, fit, link, old, stack, which, axis, fit2,
+    dim, gauge, tally, noBetter, level, l8out, builder, opus, effortOn, effort, gloss, chart, ebar, n71, lowLit, n86,
+    alone, highLit, worst, eOut, motto, smallName,
   };
 }
 const scene = buildScene();
@@ -331,6 +340,7 @@ export function Render({ s }: { s: SceneState }) {
   const hero = s.get(scene.hero);
   const heroGreen = s.get(scene.heroGreen);
   const door = s.get(scene.door);
+  const doorName = s.get(scene.doorName);
   const bars = s.get(scene.bars);
   const fills = scene.fills.map((c) => s.get(c));
   const keys = s.get(scene.keys);
@@ -339,31 +349,38 @@ export function Render({ s }: { s: SceneState }) {
   const flowDim = s.get(scene.flowDim);
   const plot = s.get(scene.plot);
   const fit = s.get(scene.fit);
+  const link = s.get(scene.link);
+  const old = s.get(scene.old);
+  const stack = s.get(scene.stack);
   const which = s.get(scene.which);
   const axis = s.get(scene.axis);
-  const noBetter = s.get(scene.noBetter);
+  const fit2 = s.get(scene.fit2);
   const dim = s.get(scene.dim);
+  const gauge = s.get(scene.gauge);
+  const tally = s.get(scene.tally);
+  const noBetter = s.get(scene.noBetter);
+  const level = s.get(scene.level);
+  const l8out = s.get(scene.l8out);
   const builder = s.get(scene.builder);
   const opus = s.get(scene.opus);
   const effortOn = s.get(scene.effortOn);
   const effort = s.get(scene.effort);
-  const ebar = s.get(scene.ebar);
+  const gloss = s.get(scene.gloss);
   const chart = s.get(scene.chart);
-  const six = s.get(scene.six);
-  const alone = s.get(scene.alone);
+  const ebar = s.get(scene.ebar);
   const n71 = s.get(scene.n71);
   const lowLit = s.get(scene.lowLit);
   const n86 = s.get(scene.n86);
+  const alone = s.get(scene.alone);
   const highLit = s.get(scene.highLit);
+  const worst = s.get(scene.worst);
   const eOut = s.get(scene.eOut);
-  const center = s.get(scene.center);
   const motto = s.get(scene.motto);
   const smallName = s.get(scene.smallName);
 
   const t = life * D;
   const m = smooth(morph);
-  const cen = smooth(center);
-  const gx = lerp(GX, 640, cen);
+  const gx = GX;
   const view: View = {
     cx: lerp(660, gx, m),
     cy: lerp(318, GY, m),
@@ -383,8 +400,6 @@ export function Render({ s }: { s: SceneState }) {
   };
   const cubeX = lerp(660, gx, m);
   const cubeY = lerp(318, CUBE_Y, m);
-  // something big is up on the right: the door's name steps aside for it
-  const sideBusy = Math.max(bars, plot, chart * (1 - clamp((eOut - 0.85) / 0.15)));
 
   // ── the stream through the gate ──
   const flowEls: ReactNode[] = [];
@@ -438,7 +453,7 @@ export function Render({ s }: { s: SceneState }) {
         o = 1 - clamp((u - 0.55) / 0.4);
       }
       if (o <= 0.01) continue;
-      flowEls.push(<TestCard key={c.t0} x={x} y={y + END_DROP * cen} test={c.test} s={sc} o={o * flowO} green={green} />);
+      flowEls.push(<TestCard key={c.t0} x={x} y={y} test={c.test} s={sc} o={o * flowO} green={green} />);
     }
   }
 
@@ -454,49 +469,52 @@ export function Render({ s }: { s: SceneState }) {
     }
   }
 
-  // ── the scatter ──
+  // ── the scatter (lines 6–7) ──
   const plotEls: ReactNode[] = [];
   if (plot > 0.01) {
-    const w = which;
-    const k0 = Math.min(1, Math.floor(w));
-    const u = smooth(w - k0);
+    const u = smooth(which);
     for (let i = 0; i < N; i++) {
       const p = clamp(plot * 2.2 - (i / N) * 1.2);
-      const x = lerp(XS[k0][i], XS[k0 + 1][i], u);
+      const x = lerp(XS[0][i], XS[1][i], u);
       plotEls.push(<circle key={i} cx={f2(x)} cy={f2(YS[i])} r={7} fill={AMBER} opacity={0.92 * p * (1 - 0.7 * dim)} />);
     }
-    const fa = FITS[k0];
-    const fb = FITS[k0 + 1];
-    const xa = lerp(fa.xa, fb.xa, u);
-    const ya = lerp(fa.ya, fb.ya, u);
-    const xb = lerp(fa.xb, fb.xb, u);
-    const yb = lerp(fa.yb, fb.yb, u);
-    plotEls.push(
-      <line key="fit" x1={f2(xa)} y1={f2(ya)} x2={f2(lerp(xa, xb, fit))} y2={f2(lerp(ya, yb, fit))} stroke={CREAM} strokeWidth={3} strokeLinecap="round" opacity={0.85 * (1 - dim)} />,
-    );
+    // line 6's fit, through the share-answered dots; it steps out before the dots move
+    const f0 = FITS[0];
+    if (fit > 0.01 && old < 0.99)
+      plotEls.push(
+        <line key="fit" x1={f2(f0.xa)} y1={f2(f0.ya)} x2={f2(lerp(f0.xa, f0.xb, fit))} y2={f2(lerp(f0.ya, f0.yb, fit))} stroke={CREAM} strokeWidth={3} strokeLinecap="round" opacity={0.85 * (1 - old)} />,
+      );
+    // line 7's fit, the least-squares line through the lines-of-code dots: drawn once, never moved
+    const f1 = FITS[1];
+    if (fit2 > 0.01)
+      plotEls.push(
+        <line key="fit2" x1={f2(f1.xa)} y1={f2(f1.ya)} x2={f2(lerp(f1.xa, f1.xb, fit2))} y2={f2(lerp(f1.ya, f1.yb, fit2))} stroke={CREAM} strokeWidth={3} strokeLinecap="round" opacity={0.85} />,
+      );
   }
 
-  // ── code-share bars (lines 4–5) ──
+  // ── code-share bars (lines 4–5): each arrives with its fill and its number ──
   const shareEls = CODE_SHARE.map((b, k) => {
+    if (fills[k] <= 0.001) return null;
     const x = SB_X(k);
     const v = b.v * fills[k];
+    const on = clamp(fills[k] * 6);
     return (
-      <g key={k}>
+      <g key={k} opacity={on}>
         <rect x={x - 42} y={BASE - FULL} width={84} height={FULL} rx={8} fill="none" stroke="#3a4152" strokeWidth={2} />
         <rect x={x - 42} y={f2(BASE - FULL * v)} width={84} height={f2(FULL * v)} rx={8} fill={TESTS[b.test]} opacity={0.8} />
-        <T x={x} y={BASE - FULL * v - 16} size={b.spoken ? 54 : 36} weight={800} color={b.spoken ? CREAM : '#aab3c5'} o={clamp(fills[k] * 6)}>
+        <T x={x} y={BASE - FULL * v - 14} size={b.spoken ? 54 : 36} weight={800} color={b.spoken ? CREAM : '#c3cad8'}>
           {Math.round(b.v * 100)}%
         </T>
-        <T x={x} y={BASE + 34} size={20} color={TESTS[b.test]}>
+        <T x={x} y={BASE + 34 + (k % 2) * 26} size={20} color={TESTS[b.test]}>
           {TEST_NAMES[b.test]}
         </T>
       </g>
     );
   });
 
-  // ── effort bars (lines 9–10) ──
+  // ── effort bars (line 10): the axis and all four rise together on '71 out of 100' ──
   const ebarEls = EFFORT.map((e, k) => {
-    const p = smooth(clamp(ebar - k));
+    const p = smooth(clamp(ebar * 1.6 - k * 0.2));
     if (p <= 0.01) return null;
     const x = EB_X(k);
     const top = lerp(EB.base, ey(e.v), p);
@@ -505,24 +523,22 @@ export function Render({ s }: { s: SceneState }) {
       <g key={k}>
         <rect x={x - 33} y={f2(top)} width={66} height={f2(EB.base - top)} rx={6} fill={GOOD} opacity={0.42 + 0.14 * k + 0.2 * lit} />
         <rect x={x - 33} y={f2(top)} width={66} height={5} rx={2.5} fill={GOOD} />
-        {/* the two platforms, each a tick at its own score */}
-        {e.p.map((v, j) => (
-          <line key={j} x1={x - 30 + j * 34} x2={x - 4 + j * 34} y1={f2(ey(v))} y2={f2(ey(v))} stroke={CREAM} strokeWidth={3} strokeLinecap="round" opacity={six * p} />
-        ))}
-        <text x={x} y={EB.base - 34} textAnchor="middle" fontFamily={FONT} fontSize={20} fill="#0b1a14" opacity={six * p}>
-          <tspan fontSize={22} fontWeight={800}>
-            6
-          </tspan>
-          <tspan x={x} dy={22} fontSize={20} fontWeight={700}>
-            builds
-          </tspan>
-        </text>
-        <T x={x} y={EB.base + 28} size={20} color={CREAM} weight={lit > 0.5 ? 800 : 600} o={p}>
-          {e.name}
-        </T>
+        {(k === 0 || k === 3) && (
+          <T x={x} y={EB.base + 28} size={22} color={CREAM} weight={800} o={lit}>
+            {e.name}
+          </T>
+        )}
       </g>
     );
   });
+
+  // the score gauge (lines 8–9): level while the checks pile up, then a step up at each notch
+  const gaugeV = (() => {
+    const k = Math.min(2, Math.floor(effort));
+    const u = smooth(clamp((effort - k - 0.55) / 0.45));
+    return lerp(EFFORT[k].v, EFFORT[k + 1].v, effort >= 3 ? 1 : u);
+  })();
+  const tallyN = Math.round(tally <= 1 ? TALLY.min * clamp(tally) : lerp(TALLY.min, TALLY.max, tally - 1));
 
   // the builder's effort dial (line 9)
   const dialA = (k: number) => Math.PI * (1 - k / 3);
@@ -534,14 +550,14 @@ export function Render({ s }: { s: SceneState }) {
     const p2 = smooth(Math.max(0, keys - 1));
     const x = lerp(gx + 10, gx + DOOR_DX + 70, p2);
     const y = lerp(130, MID, p1) + p2 * 30;
-    const o = clamp(keys * 3) * (1 - clamp((keys - 1.75) / 0.25));
+    const o = clamp(keys * 3) * (1 - clamp((keys - 1.88) / 0.12));
     return (
       <g>
       <rect x={x - 70} y={y - 94} width={140} height={30} rx={15} fill="#0b0f17" opacity={0.9 * o * (1 - p2)} />
       <T x={x} y={y - 72} size={22} weight={500} color={MUTED} o={o * (1 - p2)}>
         an example
       </T>
-      <Card x={x} y={y} w={250} h={118} s={1 - 0.4 * p2} o={clamp(keys * 3) * (1 - clamp((keys - 1.75) / 0.25))} right={keysGreen}>
+      <Card x={x} y={y} w={250} h={118} s={1 - 0.4 * p2} o={o} right={keysGreen}>
         <rect x={-125} y={-59} width={250} height={9} rx={4} fill={TESTS[0]} />
         {saw > 0.01 && <rect x={-110} y={-30} width={f2(220 * saw)} height={64} rx={8} fill="#fde68a" opacity={0.9 * (1 - keysGreen)} />}
         <text x={0} y={-6} fontSize={24} fontWeight={700} textAnchor="middle" fill={INKD} fontFamily={FONT} opacity={1 - keysGreen}>
@@ -565,8 +581,8 @@ export function Render({ s }: { s: SceneState }) {
 
   return (
     <g>
-      {/* the gate and everything on it; at the end it moves to the middle and down */}
-      <g transform={`translate(0,${f2(END_DROP * cen)})`}>
+      {/* the gate and everything on it */}
+      <g>
         <Lattice {...lat} layer="back" />
         {shelfEls}
 
@@ -576,14 +592,14 @@ export function Render({ s }: { s: SceneState }) {
 
       {flowEls}
 
-      <g transform={`translate(0,${f2(END_DROP * cen)})`}>
+      <g>
         <Lattice {...lat} layer="front" />
 
         {/* the door code answers through */}
         {door > 0.01 && (
           <g opacity={door}>
             <line x1={gx + DOOR_DX} y1={SEC1 + 10} x2={gx + DOOR_DX} y2={SEC2 - 10} stroke={GOOD} strokeWidth={6} strokeLinecap="round" />
-            <T x={gx + DOOR_DX + 20} y={SEC1 + 4} size={28} anchor="start" color={GOOD} o={1 - sideBusy}>
+            <T x={gx + DOOR_DX + 20} y={SEC1 + 4} size={28} anchor="start" color={GOOD} o={doorName}>
               answered by code
             </T>
           </g>
@@ -609,31 +625,38 @@ export function Render({ s }: { s: SceneState }) {
         {ribbon > 0.01 && l2out < 1 && (
           <g opacity={(1 - l2out) * smooth(ribbon)}>
             <rect
-              x={f2(lerp(Bx - 106, Bx - 30, shrinkR) - (1 - smooth(ribbon)) * 60)}
+              x={f2(lerp(Bx - 120, Bx - 30, shrinkR) - (1 - smooth(ribbon)) * 60)}
               y={By - 22}
-              width={f2(lerp(300, 60, shrinkR))}
+              width={f2(lerp(340, 60, shrinkR))}
               height={44}
               rx={22}
               fill="#0d1a2c"
               stroke={BLUE}
               strokeWidth={1.5}
             />
-            <text x={Bx - 18} y={By + 8} fontSize={22} fontWeight={600} fontFamily={FONT} fill={BLUE} textAnchor="end" opacity={1 - shrinkR}>
+            {/* the words around the letter fall away on 'drops the rest' */}
+            <text x={Bx - 26} y={f2(By + 8 + 34 * shrinkR)} fontSize={22} fontWeight={600} fontFamily={FONT} fill={BLUE} textAnchor="end" opacity={1 - shrinkR}>
               I&apos;d say
             </text>
-            <text x={Bx + 18} y={By + 8} fontSize={22} fontWeight={600} fontFamily={FONT} fill={BLUE} opacity={1 - shrinkR}>
+            <text x={Bx + 24} y={f2(By + 8 + 34 * shrinkR)} fontSize={22} fontWeight={600} fontFamily={FONT} fill={BLUE} opacity={1 - shrinkR}>
               , because Sam…
             </text>
             <text x={Bx} y={By + 8 + 8 * shrinkR} fontSize={f2(lerp(24, 48, shrinkR))} fontWeight={800} fontFamily={FONT} fill={mix(BLUE, CREAM, shrinkR)} textAnchor="middle">
               B
             </text>
-            {/* the slot that reads the option */}
-            {slot > 0.01 && (
-              <g opacity={slot}>
-                <path d={`M${Bx - 22},${By - 34} h-8 v68 h8`} fill="none" stroke={AMBER} strokeWidth={4} strokeLinecap="round" />
-                <path d={`M${Bx + 22},${By - 34} h8 v68 h-8`} fill="none" stroke={AMBER} strokeWidth={4} strokeLinecap="round" />
-              </g>
-            )}
+            {/* the slot that reads the option: it closes round the letter B only */}
+            {slot > 0.01 &&
+              (() => {
+                const hw = lerp(12, 21, shrinkR); // inner half-width, just clear of the B
+                const hh = lerp(16, 25, shrinkR);
+                const cy = By - 1;
+                return (
+                  <g opacity={slot}>
+                    <path d={`M${f2(Bx - hw)},${f2(cy - hh)} h-5 v${f2(hh * 2)} h5`} fill="none" stroke={AMBER} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+                    <path d={`M${f2(Bx + hw)},${f2(cy - hh)} h5 v${f2(hh * 2)} h-5`} fill="none" stroke={AMBER} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+                  </g>
+                );
+              })()}
             <T x={Bx + 40} y={By + 62} size={22} weight={500} color={MUTED}>
               an example
             </T>
@@ -680,17 +703,14 @@ export function Render({ s }: { s: SceneState }) {
       {/* lines 4–5: how much code answers on its own, by test */}
       {bars > 0.01 && (
         <g opacity={bars}>
-          <T x={1000} y={94} size={28} color={GOOD}>
-            share the code answers on its own
-          </T>
-          <T x={1000} y={124} size={22} color={MUTED} weight={500}>
-            mean over runs
-          </T>
           {shareEls}
+          <T x={SB_X(1.5)} y={BASE + 98} size={22} color={GOOD} o={clamp(fills[0] * 4)}>
+            share of questions code answers alone
+          </T>
         </g>
       )}
 
-      {/* lines 6–8: the scatter */}
+      {/* lines 6–7: the scatter of the paper's 18 runs */}
       {plot > 0.01 && (
         <g opacity={plot}>
           <line x1={PLOT.x0} y1={PLOT.y1} x2={PLOT.x1} y2={PLOT.y1} stroke="#5b6375" strokeWidth={2} />
@@ -705,7 +725,7 @@ export function Render({ s }: { s: SceneState }) {
           <T x={PLOT.x0 - 10} y={py(0.6) + 7} size={20} anchor="end" color={MUTED} weight={500}>
             60
           </T>
-          {[0, 1, 2].map((k) => {
+          {[0, 1].map((k) => {
             const o = clamp(1 - Math.abs(axis - k) * 2);
             if (o <= 0.01) return null;
             return (
@@ -713,26 +733,104 @@ export function Render({ s }: { s: SceneState }) {
                 <T x={PLOT.x0 + 16} y={PLOT.y1 + 26} size={20} color={MUTED} weight={500}>
                   {X_TICKS[k][0]}
                 </T>
-                <T x={PLOT.x1 - 16} y={PLOT.y1 + 26} size={20} color={MUTED} weight={500}>
+                <T x={PLOT.x1 - 16} y={PLOT.y1 + 26} size={20} color={MUTED} weight={500} anchor={k === 1 ? 'end' : 'middle'}>
                   {X_TICKS[k][1]}
                 </T>
-                <T x={PLOT.x1} y={PLOT.y1 + 56} size={24} anchor="end" color={k === 0 ? GOOD : AMBER}>
-                  {X_NAME[k]} →
-                </T>
-                <T x={PLOT.x0 - 30} y={146} size={26} anchor="start" color={CREAM}>
-                  correlation r ={' '}
-                  <tspan fontSize={52} fontWeight={800} fill={k === 0 ? CREAM : AMBER}>
-                    {CAPTION[k].r}
-                  </tspan>
-                </T>
-                <T x={PLOT.x0 - 30} y={178} size={20} anchor="start" color={MUTED} weight={500}>
-                  {CAPTION[k].note}
-                </T>
+                {k === 0 && (
+                  <T x={PLOT.x1} y={PLOT.y1 + 56} size={24} anchor="end" color={GOOD}>
+                    share answered by code →
+                  </T>
+                )}
               </g>
             );
           })}
-          <T x={1015} y={86} size={30} color={CREAM} o={noBetter}>
-            more checks ≠ better
+          {/* line 6: the correlation, and what it does not show */}
+          <g opacity={1 - old}>
+            <T x={PLOT.x0 - 30} y={146} size={26} anchor="start" color={CREAM}>
+              correlation r ={' '}
+              <tspan fontSize={52} fontWeight={800}>
+                0.72
+              </tspan>
+            </T>
+            <T x={PLOT.x0 - 30} y={178} size={20} anchor="start" color={MUTED} weight={500}>
+              (scale −1 to 1) · 18 runs, real points
+            </T>
+          </g>
+          <T x={1015} y={86} size={30} color={CREAM} o={link}>
+            a link, not a proven cause
+          </T>
+          {/* line 7: lines of code, the paper's figure and the one its own table gives */}
+          <g opacity={clamp((axis - 0.5) * 2)}>
+            <T x={PLOT.x0 - 30} y={86} size={22} anchor="start" color={CREAM}>
+              lines of code vs score · same 18 runs
+            </T>
+            <T x={PLOT.x0 - 30} y={140} size={24} anchor="start" color={CREAM}>
+              paper:{' '}
+              <tspan fontSize={40} fontWeight={800} fill={AMBER}>
+                0.22
+              </tspan>
+            </T>
+            <T x={PLOT.x0 - 30} y={180} size={22} anchor="start" color={CREAM}>
+              on a scale from −1 to 1: only weakly related
+            </T>
+          </g>
+          {/* line 7: the stack of code pages grows on 'more code' */}
+          {stack > 0.01 &&
+            (() => {
+              const n = Math.max(1, Math.round(STACK.max * stack));
+              const els: ReactNode[] = [];
+              for (let i = 0; i < n; i++) {
+                const y = STACK.base - (i + 1) * STACK.sheet;
+                const dx = Math.sin(i * 2.3) * 4;
+                els.push(<rect key={i} x={f2(STACK.x - 37 + dx)} y={f2(y)} width={74} height={STACK.sheet - 2} rx={2} fill={PAPER} opacity={0.9} />);
+              }
+              const topY = STACK.base - n * STACK.sheet;
+              return (
+                <g opacity={clamp(stack * 4)}>
+                  {els}
+                  {/* the top page, with lines of code on it */}
+                  <rect x={STACK.x - 40} y={f2(topY - 52)} width={80} height={54} rx={4} fill={PAPER} />
+                  {[0, 1, 2, 3].map((j) => (
+                    <rect key={j} x={STACK.x - 32 + (j % 2) * 8} y={f2(topY - 44 + j * 11)} width={[44, 36, 50, 28][j]} height={5} rx={2} fill={j % 2 ? TESTS[1] : TESTS[0]} opacity={0.85} />
+                  ))}
+                </g>
+              );
+            })()}
+        </g>
+      )}
+
+      {/* lines 8–9: the score gauge beside the gate */}
+      {gauge > 0.01 && (
+        <g opacity={gauge}>
+          <rect x={GAUGE.x - GAUGE.w / 2} y={GAUGE.top} width={GAUGE.w} height={GAUGE.bottom - GAUGE.top} rx={GAUGE.w / 2} fill="#0e1420" stroke="#3a4152" strokeWidth={2} />
+          <rect x={GAUGE.x - GAUGE.w / 2 + 4} y={f2(gaugeY(gaugeV))} width={GAUGE.w - 8} height={f2(GAUGE.bottom - 4 - gaugeY(gaugeV))} rx={(GAUGE.w - 8) / 2} fill={GOOD} opacity={0.85 + 0.1 * Math.sin(life * 80)} />
+          <T x={GAUGE.x} y={GAUGE.top - 18} size={24} color={GOOD}>
+            score
+          </T>
+          {level > 0.01 && (
+            <line x1={f2(GAUGE.x - (GAUGE.w / 2 + 12) * level)} x2={f2(GAUGE.x + (GAUGE.w / 2 + 12) * level)} y1={f2(gaugeY(gaugeV))} y2={f2(gaugeY(gaugeV))} stroke={CREAM} strokeWidth={3} strokeLinecap="round" opacity={1 - l8out} />
+          )}
+        </g>
+      )}
+
+      {/* line 8: practice checks pile up; the score does not move */}
+      {tally > 0.01 && l8out < 0.99 && (
+        <g opacity={clamp(tally * 2) * (1 - l8out)}>
+          <T x={TALLY.x} y={TALLY.y - 26} size={28} color={AMBER}>
+            practice checks
+          </T>
+          {Array.from({ length: tallyN }, (_, i) => {
+            const g = Math.floor(i / 5);
+            const j = i % 5;
+            const gx0 = TALLY.x - 136 + g * 58;
+            if (j === 4) return <line key={i} x1={gx0 - 6} y1={TALLY.y + 36} x2={gx0 + 36} y2={TALLY.y + 4} stroke={AMBER} strokeWidth={4} strokeLinecap="round" />;
+            return <line key={i} x1={gx0 + j * 10} y1={TALLY.y} x2={gx0 + j * 10} y2={TALLY.y + 40} stroke={AMBER} strokeWidth={4} strokeLinecap="round" />;
+          })}
+          <T x={TALLY.x} y={TALLY.y + 112} size={34} weight={700} color={CREAM} o={noBetter}>
+            checks barely helped
+          </T>
+          <T x={TALLY.x} y={TALLY.y + 152} size={24} weight={500} color={'#c3cad8'} o={noBetter}>
+            r = 0.17 · the paper gives no points
           </T>
         </g>
       )}
@@ -757,24 +855,36 @@ export function Render({ s }: { s: SceneState }) {
           </T>
         </g>
       )}
+      {/* line 9: what the term means */}
+      <g opacity={gloss}>
+        <T x={1000} y={268} size={30} color={AMBER}>
+          effort =
+        </T>
+        <T x={1000} y={308} size={28} color={CREAM}>
+          the builder&apos;s reasoning setting
+        </T>
+      </g>
 
-      {/* lines 9–10: score by effort, from zero, with the small model alone for scale */}
-      {chart > 0.01 && (
+      {/* line 10: score by effort, from zero, with the small model alone for scale */}
+      {chart > 0.01 && eOut < 0.99 && (
         <g opacity={chart * (1 - eOut)}>
           <T x={1000} y={92} size={26} color={CREAM}>
-            <tspan fill={AMBER}>Opus-4.7</tspan> · score by builder effort
+            <tspan fill={AMBER}>Opus-4.7</tspan> only · 6 builds per bar
           </T>
-          <T x={1000} y={122} size={20} color={MUTED} weight={500}>
-            score out of 100 · <tspan opacity={six}>ticks: each of the 2 platforms</tspan>
+          <T x={1000} y={124} size={22} color={CREAM} weight={500} o={n71}>
+            71
+            <tspan opacity={n86}> → 86</tspan> · score out of 100
           </T>
-          <line x1={EB.axis} y1={EB.base} x2={1196} y2={EB.base} stroke="#5b6375" strokeWidth={2} />
-          <line x1={EB.axis} y1={EB.base} x2={EB.axis} y2={ey(100)} stroke="#5b6375" strokeWidth={2} />
-          <T x={EB.axis - 8} y={ey(100) + 7} size={20} anchor="end" color={MUTED} weight={500}>
-            100
-          </T>
-          <T x={EB.axis - 8} y={EB.base + 7} size={20} anchor="end" color={MUTED} weight={500}>
-            0
-          </T>
+          <g opacity={clamp(ebar * 4)}>
+            <line x1={EB.axis} y1={EB.base} x2={1196} y2={EB.base} stroke="#5b6375" strokeWidth={2} />
+            <line x1={EB.axis} y1={EB.base} x2={EB.axis} y2={ey(100)} stroke="#5b6375" strokeWidth={2} />
+            <T x={EB.axis - 8} y={ey(100) + 7} size={20} anchor="end" color={MUTED} weight={500}>
+              100
+            </T>
+            <T x={EB.axis - 8} y={EB.base + 7} size={20} anchor="end" color={MUTED} weight={500}>
+              0
+            </T>
+          </g>
           {ebarEls}
           {/* the small model alone */}
           {alone > 0.01 && (
@@ -794,13 +904,24 @@ export function Render({ s }: { s: SceneState }) {
           <T x={EB_X(3)} y={ey(85.6) - 14} size={52} weight={800} o={n86}>
             86
           </T>
+          <T x={1000} y={EB.base + 64} size={20} color={'#c3cad8'} weight={500} o={worst}>
+            widest setup, Sonnet 4.6: 20 points apart
+          </T>
         </g>
       )}
 
-      {/* line 11: the reading, with a clear band above the gate */}
-      <T x={640} y={58} size={38} color={CREAM} o={motto}>
-        <tspan fill={AMBER}>think once.</tspan> run on every question.
-      </T>
+      {/* line 11: the reading, on the right, clear of the gate and of every card */}
+      <g opacity={motto}>
+        <T x={950} y={236} size={48} weight={800} color={AMBER}>
+          think once.
+        </T>
+        <T x={950} y={290} size={40} weight={700} color={CREAM}>
+          run on every question.
+        </T>
+        <T x={950} y={328} size={22} weight={500} color={'#c3cad8'}>
+          the authors&apos; reading
+        </T>
+      </g>
     </g>
   );
 }

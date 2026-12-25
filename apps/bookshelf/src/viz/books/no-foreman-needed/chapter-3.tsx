@@ -29,7 +29,7 @@ const T = {
   says: voice.on(1, 'A claim says'),
   stale: voice.on(2, 'go stale'),
   readers: voice.on(2, 'readers'),
-  misled: voice.on(2, 'misled'),
+  misled: voice.on(2, 'can be misled'),
   shift: voice.on(2, 'shift'),
   finish: voice.on(2, 'finish'),
   oldClaims: voice.on(3, 'old claims'),
@@ -47,6 +47,7 @@ const T = {
   staleNote: voice.on(6, 'stale note'),
   reprocess: voice.on(6, 'reprocess'),
   costsMore: voice.on(6, 'costs more'),
+  costsEnd: voice.after(6, 'costs more'),
   fix: voice.on(7, 'fix'),
   later: voice.on(7, 'Every later search'),
   latest: voice.on(7, 'latest version'),
@@ -56,13 +57,13 @@ const T = {
   whatEach: voice.on(8, 'what each part buys'),
   ffmpeg: voice.on(8, 'FFmpeg'),
   fixedTeam: voice.on(8, 'fixed-size team'),
-  tripled: voice.on(8, 'tripled'),
+  tripled: voice.on(8, 'more than tripled'),
   two: voice.on(8, 'two more'),
   recruit: voice.on(9, 'recruit'),
   tripling: voice.on(9, 'tripling'),
   ten: voice.on(9, 'ten more'),
   add: voice.on(9, 'Add the board'),
-  threeFour: voice.on(9, 'three to four'),
+  threeFour: voice.on(9, 'three to four points more'),
 };
 
 type Card = {
@@ -145,7 +146,7 @@ function buildScene() {
   const sweep1 = tl.channel('sweep1', 0);
   tl.tween(sweep1, 1, { at: T.search, dur: 1.2, ease: ease.linear });
   const ill = tl.channel('ill', 0);
-  tl.tween(ill, 1, { at: T.says + 0.5, dur: 0.5, ease: ease.enter });
+  tl.tween(ill, 1, { at: T.claim + 0.5, dur: 0.4, ease: ease.enter });
   tl.tween(ill, 0, { at: voice.at(2) - 0.4, dur: 0.4, ease: ease.enter });
   const staleLbl = tl.channel('staleLbl', 0);
   tl.tween(staleLbl, 1, { at: voice.on(2, 'stale'), dur: 0.5, ease: ease.enter });
@@ -153,7 +154,9 @@ function buildScene() {
   const reader = tl.channel('reader', 0);
   tl.tween(reader, 1, { at: T.readers - 0.1, dur: 0.9, ease: ease.move });
   const misled = tl.channel('misled', 0);
-  tl.tween(misled, 1, { at: T.misled, dur: 1.1, ease: ease.move });
+  tl.tween(misled, 1, { at: T.misled, dur: 0.8, ease: ease.move });
+  const deadEnd = tl.channel('deadEnd', 0);
+  tl.tween(deadEnd, 1, { at: T.misled, dur: 0.45, ease: ease.enter });
   const readerOut = tl.channel('readerOut', 1);
   tl.tween(readerOut, 0, { at: voice.at(3), dur: 0.5, ease: ease.enter });
 
@@ -194,8 +197,14 @@ function buildScene() {
   tl.tween(memLbl, 1, { at: T.staleNote + 0.4, dur: 0.5, ease: ease.enter });
   const reread = tl.channel('reread', 0);
   tl.tween(reread, 1, { at: T.reprocess, dur: 2.2, ease: ease.linear });
+  const keptLbl = tl.channel('keptLbl', 0);
+  tl.tween(keptLbl, 1, { at: voice.at(6) + 0.3, dur: 0.5, ease: ease.enter });
+  const redoneLbl = tl.channel('redoneLbl', 0);
+  tl.tween(redoneLbl, 1, { at: T.reprocess + 0.5, dur: 0.5, ease: ease.enter });
   const costLbl = tl.channel('costLbl', 0);
-  tl.tween(costLbl, 1, { at: T.reprocess + 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(costLbl, 1, { at: T.costsMore - 0.05, dur: 0.3, ease: ease.enter });
+  const costFill = tl.channel('costFill', 0);
+  tl.tween(costFill, 1, { at: T.costsMore, dur: Math.max(0.4, T.costsEnd - T.costsMore), ease: ease.move });
   const memOut = tl.channel('memOut', 1);
   tl.tween(memOut, 0, { at: voice.at(7), dur: 0.5, ease: ease.enter });
 
@@ -216,9 +225,9 @@ function buildScene() {
   const ffName = tl.channel('ffName', 0);
   tl.tween(ffName, 1, { at: T.ffmpeg - 0.1, dur: 0.4, ease: ease.enter });
   const fixedLine = tl.channel('fixedLine', 0);
-  tl.tween(fixedLine, 1, { at: T.fixedTeam - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(fixedLine, 1, { at: T.fixedTeam - 0.05, dur: T.tripled - T.fixedTeam, ease: ease.move });
   const brace1 = tl.channel('brace1', 0);
-  tl.tween(brace1, 1, { at: T.tripled - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(brace1, 1, { at: T.tripled - 0.05, dur: 0.5, ease: ease.move });
   const plus2 = tl.channel('plus2', 0);
   tl.tween(plus2, 1, { at: T.two, dur: 0.5, ease: ease.enter });
   const recLine = tl.channel('recLine', 0);
@@ -228,14 +237,16 @@ function buildScene() {
   const plus10 = tl.channel('plus10', 0);
   tl.tween(plus10, 1, { at: T.ten, dur: 0.5, ease: ease.enter });
   const fullLine = tl.channel('fullLine', 0);
-  tl.tween(fullLine, 1, { at: T.add, dur: 1.2, ease: ease.draw });
+  tl.tween(fullLine, 1, { at: T.add, dur: 0.9, ease: ease.draw });
+  const fullEnd = tl.channel('fullEnd', 0);
+  tl.tween(fullEnd, 1, { at: T.add + 0.1, dur: 0.5, ease: ease.enter });
   const higher = tl.channel('higher', 0);
   tl.tween(higher, 1, { at: T.threeFour - 0.05, dur: 0.6, ease: ease.move });
 
   return {
     tl, life, cam, board, postLbl, sweep1, ill, staleLbl, reader, misled, readerOut, sweep2, count, countLbl, pileOut,
-    editLbl, zero, grid, l5Out, memory, strike, mate, memLbl, reread, costLbl, memOut, readers, copies, fixLbl, l7Out,
-    away, axes, ffName, fixedLine, brace1, plus2, recLine, brace2, plus10, fullLine, higher, cardNames, pileLbl,
+    editLbl, zero, grid, l5Out, memory, strike, mate, memLbl, reread, keptLbl, redoneLbl, costLbl, costFill, memOut, readers, copies, fixLbl, l7Out,
+    away, axes, ffName, fixedLine, brace1, plus2, recLine, brace2, plus10, fullLine, fullEnd, higher, cardNames, pileLbl, deadEnd,
   };
 }
 const scene = buildScene();
@@ -474,12 +485,17 @@ export function Render({ s }: { s: SceneState }) {
         </g>
         {/* line 1: the claim's words are an example */}
       </Camera>
-      {s.get(scene.ill) > 0.01 && (
-        <g opacity={s.get(scene.ill)}>
-          <rect x={560} y={192} width={160} height={36} rx={18} fill="#120d08" opacity={0.85} />
-          <Label x={640} y={211} text="an example" size={24} color={CREAM} />
-        </g>
-      )}
+      {s.get(scene.ill) > 0.01 && (() => {
+        // just above the claim card, wherever the camera has it
+        const ex = 640 + (audio.x - camS.x) * camS.k;
+        const ey = 360 + (audio.y - 76 - camS.y) * camS.k;
+        return (
+          <g opacity={s.get(scene.ill)}>
+            <rect x={ex - 92} y={ey - 21} width={184} height={42} rx={21} fill="#120d08" opacity={0.9} />
+            <Label x={ex} y={ey + 1} text="an example" size={28} weight={700} color={INK} />
+          </g>
+        );
+      })()}
       <Label x={audio.x} y={audio.y + 74} text="stale claim" size={28} weight={700} color={RUST} opacity={s.get(scene.staleLbl)} />
 
       {ownerO > 0.01 && <Worker x={ownerP.x} y={ownerP.y} r={12} opacity={ownerO} lit={1 - ownerGo * 0.6} phase={life} shade={SH} />}
@@ -494,10 +510,14 @@ export function Render({ s }: { s: SceneState }) {
             <path d={trail.map((p, k) => `${k ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('')} fill="none" stroke={RUST} strokeWidth={3} strokeDasharray="6 7" />
           )}
           <Worker x={rp.x} y={rp.y} r={13} phase={life} shade={SH} />
-          {misled > 0.9 && (
-            <g transform="translate(1088,430)" opacity={span(misled, 0.9, 1)}>
-              <line x1={-14} y1={-14} x2={14} y2={14} stroke={RUST} strokeWidth={5} strokeLinecap="round" />
-              <line x1={14} y1={-14} x2={-14} y2={14} stroke={RUST} strokeWidth={5} strokeLinecap="round" />
+          {s.get(scene.deadEnd) > 0.01 && (
+            <g opacity={s.get(scene.deadEnd)}>
+              <g transform="translate(1088,430)">
+                <line x1={-14} y1={-14} x2={14} y2={14} stroke={RUST} strokeWidth={5} strokeLinecap="round" />
+                <line x1={14} y1={-14} x2={-14} y2={14} stroke={RUST} strokeWidth={5} strokeLinecap="round" />
+              </g>
+              <Label x={1072} y={352} text="dead end:" size={28} weight={700} color={RUST} />
+              <Label x={1072} y={386} text="trusted a stale claim" size={26} />
             </g>
           )}
         </g>
@@ -549,7 +569,9 @@ export function Render({ s }: { s: SceneState }) {
       {/* line 6: a worker's own past messages */}
       {memory > 0.01 && (
         <g opacity={memory}>
-          <Worker x={COL - 110} y={130} r={14} phase={life} shade={SH} />
+          <Worker x={COL - 110} y={116} r={14} phase={life} shade={SH} />
+          <Label x={COL - 120} y={160} text="kept from before" size={24} color={QUIET} anchor="start" opacity={s.get(scene.keptLbl)} />
+          <Label x={COL - 120} y={408} text="redone after the edit" size={24} weight={700} color={AMBER} anchor="start" opacity={s.get(scene.redoneLbl)} />
           {BUB.map((w, k) => {
             const y = 180 + k * 44;
             // the turns after the edit are erased and drawn again, twice over
@@ -557,9 +579,10 @@ export function Render({ s }: { s: SceneState }) {
             const wave = redo > 0 && redo < 1 ? Math.abs(Math.sin(redo * Math.PI * 2)) : 0;
             const lit = redo > 0 && redo < 1 ? 0.4 + 0.6 * wave : 0;
             const ww = w * (redo > 0 && redo < 1 ? 1 - 0.85 * wave : 1);
+            const redone = redo >= 1;
             return (
               <g key={k}>
-                <rect x={COL - 120} y={y} width={ww} height={30} rx={15} fill={lit > 0.05 ? mixLit(lit) : '#2a2218'} stroke={lit > 0.05 ? AMBER : QUIET} strokeWidth={1.2} opacity={0.9} />
+                <rect x={COL - 120} y={y} width={ww} height={30} rx={15} fill={lit > 0.05 ? mixLit(lit) : '#2a2218'} stroke={lit > 0.05 || redone ? AMBER : QUIET} strokeWidth={redone ? 2 : 1.2} opacity={0.9} />
                 {k === 2 && strike > 0.01 && (
                   <line x1={COL - 128} y1={y + 15} x2={lerp(COL - 128, COL - 112 + w, strike)} y2={y + 15} stroke={RUST} strokeWidth={4} strokeLinecap="round" />
                 )}
@@ -570,12 +593,12 @@ export function Render({ s }: { s: SceneState }) {
           {s.get(scene.costLbl) > 0.01 && (
             <g opacity={s.get(scene.costLbl)}>
               <rect x={COL + 136} y={190} width={20} height={166} rx={6} fill="none" stroke={QUIET} strokeWidth={1.6} />
-              <rect x={COL + 139} y={353 - 120 * clamp(reread * 1.15)} width={14} height={120 * clamp(reread * 1.15)} rx={4} fill={RUST} />
+              <rect x={COL + 139} y={353 - 160 * s.get(scene.costFill)} width={14} height={160 * s.get(scene.costFill)} rx={4} fill={RUST} />
               <Label x={COL + 146} y={168} text="cost" size={26} weight={700} color={RUST} />
             </g>
           )}
-          <Label x={COL} y={420} text="private memory" size={28} opacity={s.get(scene.memLbl)} />
-          <Label x={COL} y={456} text="≠ shared board" size={28} opacity={s.get(scene.memLbl)} />
+          <Label x={COL} y={450} text="private memory" size={28} opacity={s.get(scene.memLbl)} />
+          <Label x={COL} y={484} text="≠ shared board" size={28} opacity={s.get(scene.memLbl)} />
         </g>
       )}
       {mate > 0.01 && memory > 0.01 && (
@@ -620,6 +643,12 @@ export function Render({ s }: { s: SceneState }) {
             <line x1={CH_X(80)} y1={AXIS_Y} x2={lerp(CH_X(80), CH_X(460), axes)} y2={AXIS_Y} stroke={QUIET} strokeWidth={2} />
             <line x1={CH_X(80)} y1={AXIS_Y} x2={CH_X(80)} y2={lerp(AXIS_Y, CH_Y(55), axes)} stroke={QUIET} strokeWidth={2} />
             <Label x={CH_X(80) - 14} y={CH_Y(52)} text="pass rate" size={24} color={QUIET} anchor="end" opacity={axes} />
+            {[30, 40, 50].map((p) => (
+              <g key={p} opacity={axes}>
+                <line x1={CH_X(80) - 7} y1={CH_Y(p)} x2={CH_X(80)} y2={CH_Y(p)} stroke={QUIET} strokeWidth={2} />
+                <Label x={CH_X(80) - 14} y={CH_Y(p)} text={`${p}%`} size={22} color={QUIET} anchor="end" />
+              </g>
+            ))}
             <Label x={CH_X(460) + 12} y={AXIS_Y} text="spending →" size={24} color={QUIET} anchor="start" opacity={axes} />
             <Label x={CH_X(80) + 20} y={CH_Y(55) - 6} text="FFmpeg" size={30} weight={700} color={INK} anchor="start" opacity={s.get(scene.ffName)} />
             {/* dollar ends on the axis, each with its line */}
@@ -627,7 +656,7 @@ export function Render({ s }: { s: SceneState }) {
             <Tick c={FIXED.c1} o={b1} />
             <Tick c={NOBOARD.c0} o={b2} anchor="end" />
             <Tick c={NOBOARD.c1} o={b2} />
-            <Tick c={FULL.c1} o={span(ul, 0.6, 1)} />
+            <Tick c={FULL.c1} o={s.get(scene.fullEnd)} />
             {/* each tripling, a bracket under its own line */}
             <Brace c0={FIXED.c0} c1={FIXED.c1} u={b1} y={AXIS_Y - 40} label="spending ×3" />
             <Brace c0={NOBOARD.c0} c1={NOBOARD.c1} u={b2} y={CH_Y(NOBOARD.p0) + 30} label="×3" color={AMBER} />
@@ -643,13 +672,18 @@ export function Render({ s }: { s: SceneState }) {
             {ul > 0.98 && <circle cx={ue.x} cy={ue.y} r={7} fill={FULLC} />}
             {/* names at the ends of the lines */}
             <Label x={fe.x + 20} y={fe.y + 32} text="fixed-size team" size={26} color={QUIET} anchor="start" opacity={span(fl, 0, 0.3)} />
-            <Label x={fe.x + 20} y={fe.y - 34} text="+2 per hundred" size={32} weight={800} anchor="start" opacity={s.get(scene.plus2)} />
-            <Label x={re.x + 20} y={re.y + 72} text="recruiting only" size={26} color={AMBER} anchor="start" opacity={span(rl, 0.2, 0.6)} />
-            <Label x={re.x + 20} y={re.y + 42} text="+10 points" size={32} weight={800} color={AMBER} anchor="start" opacity={s.get(scene.plus10)} />
-            {/* the pass rate at each line's top-spend end */}
-            <Label x={fe.x + 20} y={fe.y} text="25.0%" size={26} weight={700} color={QUIET} anchor="start" opacity={hi} />
-            <Label x={re.x + 20} y={re.y + 2} text="47.4%" size={26} weight={700} color={AMBER} anchor="start" opacity={hi} />
-            <Label x={ue.x} y={ue.y - 28} text="51.1%" size={26} weight={700} color={FULLC} opacity={hi} />
+            <Label x={fe.x + 20} y={fe.y - 68} text="+2 points" size={32} weight={800} anchor="start" opacity={s.get(scene.plus2)} />
+            <Label x={fe.x + 20} y={fe.y - 36} text="(per hundred tests)" size={22} color={QUIET} anchor="start" opacity={s.get(scene.plus2) * (1 - s.get(scene.fullEnd))} />
+            {span(rl, 0.2, 0.6) > 0.01 && (
+              <text x={re.x + 20} y={re.y + 44} fontFamily={FONT} fontSize={30} fontWeight={800} textAnchor="start" dominantBaseline="middle" fill={AMBER} opacity={span(rl, 0.2, 0.6)}>
+                <tspan>recruiting</tspan>
+                <tspan opacity={s.get(scene.plus10)}>: +9.8 points</tspan>
+              </text>
+            )}
+            {/* the pass rate at each line's top-spend end, as its gain is said */}
+            <Label x={fe.x + 20} y={fe.y} text="25.0%" size={26} weight={700} color={QUIET} anchor="start" opacity={s.get(scene.plus2)} />
+            <Label x={re.x + 20} y={re.y + 2} text="47.4%" size={26} weight={700} color={AMBER} anchor="start" opacity={s.get(scene.plus10)} />
+            <Label x={ue.x} y={ue.y - 28} text="51.1%" size={26} weight={700} color={FULLC} opacity={s.get(scene.fullEnd)} />
             <Label x={CH_X(180)} y={CH_Y(FULL.p0 + ((280 - FULL.c0) / (FULL.c1 - FULL.c0)) * (FULL.p1 - FULL.p0)) - 30} text="recruiting + board fixes" size={26} color={FULLC} opacity={span(ul, 0.3, 0.7)} />
             {/* the board fixes' gain: small, between the two tops at comparable cost */}
             {hi > 0.01 && (

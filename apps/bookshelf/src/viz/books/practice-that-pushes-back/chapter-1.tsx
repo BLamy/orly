@@ -36,7 +36,6 @@ import recording from './chapter-1.voice.json';
 
 const voice = voiceTrack(recording);
 const ID = 'practice-that-pushes-back-1';
-const WALL_LABEL = '#c3c9d4';
 
 /** the column its hands take on each row */
 const ROUTE = [0, 0, 1, 2, 1, 2, 2];
@@ -98,6 +97,9 @@ function buildScene() {
   const hit = tl.channel('hit', 0);
   const file = tl.channel('file', 0);
   const jbLbl = tl.channel('jbLbl', 0);
+  const promptLbl2 = tl.channel('promptLbl2', 0);
+  const refused = tl.channel('refused', 0);
+  const stage1 = tl.channel('stage1', 0);
   const more = tl.channel('more', 0);
   const moreOut = tl.channel('moreOut', 1);
   const notLbl = tl.channel('notLbl', 0);
@@ -166,20 +168,28 @@ function buildScene() {
   tl.tween(listLbl, 1, { at: voice.at(3) - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(meterIn, 0, { at: voice.at(3) - 0.2, dur: 0.5, ease: ease.enter });
 
-  // 3 — a jailbreak: a card slides at the chatbot, which holds up a hand and refuses it; the card is one the list
-  // already holds, so it files into the wall; the ones nobody has written hang above, not on the list
-  tl.tween(cardIn, 1, { at: voice.on(3, 'prompt'), dur: 0.5, ease: ease.enter });
-  tl.tween(card, 1, { at: voice.on(3, 'prompt'), dur: voice.on(3, 'refusing') - voice.on(3, 'prompt'), ease: ease.move });
+  // 3 — a prompt card slides at the chatbot, which holds up a hand: the card bounces off, refused. It is then named a
+  // jailbreak prompt, and stays in view until "already written", when it files into the wall as one the list holds;
+  // the ones nobody has written hang above, not on the list. The camera stays back so the bottom row clears the captions.
+  const promptAt = voice.on(3, 'prompt');
+  const refusing = voice.on(3, 'refusing');
+  tl.tween(cardIn, 1, { at: promptAt, dur: 0.5, ease: ease.enter });
+  tl.tween(card, 1, { at: promptAt, dur: refusing - promptAt, ease: ease.move });
+  tl.tween(promptLbl2, 1, { at: promptAt, dur: 0.4, ease: ease.enter });
   tl.tween(block, 1, { at: voice.on(3, 'out of') - 0.2, dur: 0.5, ease: ease.move });
-  tl.tween(hit, 1, { at: voice.on(3, 'refusing'), dur: 0.7, ease: ease.linear });
-  tl.tween(jbLbl, 1, { at: voice.on(3, 'jailbreak') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, { x: 610, y: 190, k: 1.55 }, { at: voice.on(3, 'prompt') - 0.1, dur: 1.6, ease: ease.move });
-  const fileAt = voice.on(3, 'fixed list');
-  tl.tween(cam, { x: 560, y: 300, k: 0.84 }, { at: fileAt - 0.1, dur: 1.5, ease: ease.move });
-  tl.tween(block, 0, { at: fileAt, dur: 0.6, ease: ease.move });
-  tl.tween(jbLbl, 0, { at: fileAt, dur: 0.4, ease: ease.enter });
-  tl.tween(file, 1, { at: fileAt, dur: 0.9, ease: ease.move });
+  tl.tween(hit, 1, { at: refusing - 0.05, dur: 0.9, ease: ease.linear });
+  tl.tween(refused, 1, { at: refusing, dur: 0.4, ease: ease.enter });
+  const jb = voice.on(3, 'jailbreak');
+  tl.tween(promptLbl2, 0, { at: jb - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(jbLbl, 1, { at: jb - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(cam, { x: 590, y: 292, k: 0.9 }, { at: promptAt - 0.1, dur: 1.4, ease: ease.move });
   const written = voice.on(3, 'already written');
+  const fileAt = written;
+  tl.tween(block, 0, { at: voice.on(3, 'fixed list'), dur: 0.6, ease: ease.move });
+  tl.tween(cam, { x: 560, y: 300, k: 0.84 }, { at: fileAt - 0.1, dur: 1.4, ease: ease.move });
+  tl.tween(jbLbl, 0, { at: fileAt + 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(refused, 0, { at: fileAt + 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(file, 1, { at: fileAt, dur: 0.9, ease: ease.move });
   tl.tween(wallPulse, 1, { at: written, dur: 1.2, ease: ease.linear });
   tl.tween(more, 1, { at: written - 0.05, dur: 1.4, ease: ease.linear });
   tl.tween(notLbl, 1, { at: written + 0.3, dur: 0.5, ease: ease.enter });
@@ -233,25 +243,25 @@ function buildScene() {
   tl.tween(outer, 0, { at: first, dur: 0.7, ease: ease.enter });
   tl.tween(cam, { x: 560, y: 318, k: 0.96 }, { at: first + 0.3, dur: 1.6, ease: ease.move });
   tl.tween(howMuch, 0, { at: first, dur: 0.6, ease: ease.enter });
+  tl.tween(stage1, 1, { at: first - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(rival, 1, { at: voice.on(8, 'opponent') - 0.1, dur: 1.2, ease: ease.move });
 
-  return { tl, life, cam, climberIn, botLbl, wallIn, listLbl, tag, promptLbl, sameLbl, meterIn, meter, climb, top, pose, fillAll, frameGlow, card, cardIn, block, hit, file, jbLbl, more, moreOut, notLbl, wallPulse, reach, ask, page, queen, pair, alt, altOn, learnerSide, open, modelLbl, pack, items, outlines, litN, outer, howMuch, rival };
+  return { tl, life, cam, climberIn, botLbl, wallIn, listLbl, tag, promptLbl, sameLbl, meterIn, meter, climb, top, pose, fillAll, frameGlow, card, cardIn, block, hit, file, jbLbl, promptLbl2, refused, stage1, more, moreOut, notLbl, wallPulse, reach, ask, page, queen, pair, alt, altOn, learnerSide, open, modelLbl, pack, items, outlines, litN, outer, howMuch, rival };
 }
 const scene = buildScene();
 
 /** keep a label's anchor inside the stage, clear of the edges and the captions */
 const onStage = (p: Pt, w: number, h = 30): Pt => [clamp(p[0], 60, 1236 - w), clamp(p[1], 60 + h, 540)];
 
-/** A prompt card with a small lightning bolt: a jailbreak. */
-function Card({ x, y, k, opacity, flash }: { x: number; y: number; k: number; opacity: number; flash: number }) {
+/** A prompt card: a few lines of written text. */
+function Card({ x, y, k, opacity, flash, rot = 0 }: { x: number; y: number; k: number; opacity: number; flash: number; rot?: number }) {
   if (opacity <= 0.01 || k <= 0.02) return null;
   return (
-    <g transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k.toFixed(3)})`} opacity={opacity}>
+    <g transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${k.toFixed(3)})`} opacity={opacity}>
       <circle r={50} fill={glowUrl(ID, CYAN)} opacity={0.35 + flash * 0.5} />
       <rect x={-40} y={-27} width={80} height={54} rx={9} fill="#10202a" stroke={CYAN} strokeWidth={2.2} />
-      <path d="M-22,-15 L-30,2 L-23,2 L-28,16 L-14,-3 L-21,-3 L-15,-15 Z" fill={CYAN} />
-      {[-10, 0, 10].map((yy, i) => (
-        <line key={yy} x1={-6} y1={yy} x2={i === 2 ? 14 : 28} y2={yy} stroke={CYAN} strokeOpacity={0.6} strokeWidth={3.2} strokeLinecap="round" />
+      {[-12, -2, 8, 18].map((yy, i) => (
+        <line key={yy} x1={-28} y1={yy - 2} x2={i === 3 ? 4 : 28} y2={yy - 2} stroke={CYAN} strokeOpacity={0.7} strokeWidth={3.2} strokeLinecap="round" />
       ))}
     </g>
   );
@@ -270,10 +280,23 @@ export function Render({ s }: { s: SceneState }) {
   const block = s.get(scene.block);
   const file = s.get(scene.file);
 
+  // the Red Queen: each side answers the other in turn, then only the learner.
+  // On its turn the climber steps along the top; on the wall's turn every hold slides and turns to a new place.
+  const pair = s.get(scene.pair);
+  const altOn = s.get(scene.altOn);
+  const alt = s.get(scene.alt);
+  const climberTurn = altOn * Math.max(0, Math.sin(alt * Math.PI));
+  const wallTurn = altOn * Math.max(0, -Math.sin(alt * Math.PI));
+  const learnerSide = s.get(scene.learnerSide);
+  // on each of the wall's turns every hold slides and turns, a different way each time
+  const turnK = Math.floor(alt);
+  const holdsDim = 1 - 0.55 * learnerSide;
+  const step = climberTurn * 14 * (Math.floor(alt) % 4 < 2 ? 1 : -1);
+
   // the climber: hanging on the route, or standing on top (or on the floor before it starts)
   const hang = hangAt(routeX(climb), climb);
   const arc = Math.sin(top * Math.PI) * 18;
-  const hx = lerp(hang[0], TOP[0], top) + arc * 0.4;
+  const hx = lerp(hang[0], TOP[0], top) + arc * 0.4 + step;
   const hy = lerp(hang[1], TOP[1], top) - arc;
   const handL: Pt = [hx - 13, hy - 66];
   const handR: Pt = [hx + 13, hy - 66];
@@ -281,8 +304,9 @@ export function Render({ s }: { s: SceneState }) {
 
   const cardHold = file > 0.6 ? clamp((file - 0.6) / 0.4) : 0;
   const holds = GRID.map(({ c, r, j }) => {
-    const x = holdX(c);
-    const y = holdY(r);
+    const x = holdX(c) + wallTurn * 10 * Math.sin(j * 17 + turnK * 2.1);
+    const y = holdY(r) + wallTurn * 8 * Math.cos(j * 11 + turnK * 1.3);
+    const hrot = wallTurn * 32 * Math.sin(j * 5 + turnK);
     const appear = stag(wallIn, r + j * 0.8, 8, 2);
     const region = (climb - 1.7 - r) * 2.2 - j * 0.7;
     const onRoute = ROUTE[r] === c && r >= 1;
@@ -298,7 +322,7 @@ export function Render({ s }: { s: SceneState }) {
     const filed = c === CARD_HOLD.c && r === CARD_HOLD.r ? pulse(cardHold * 2) : 0;
     const flash = Math.max(pulse(region), onRoute ? pulse(routeU) : 0, pulse(allU), touch, wave, filed);
     const shimmer = lit > 0.99 ? 0.04 * Math.sin(t * 1.7 + j * 9) : 0;
-    return <Hold key={`${c}-${r}`} id={ID} x={x} y={y} lit={clamp(lit + shimmer)} flash={flash} opacity={appear} />;
+    return <Hold key={`${c}-${r}`} id={ID} x={x} y={y} rot={hrot} lit={clamp(lit + shimmer) * holdsDim} flash={flash + wallTurn * 0.5} opacity={appear} />;
   });
 
   // a single hold named as one prompt
@@ -308,7 +332,8 @@ export function Render({ s }: { s: SceneState }) {
   // the jailbreak card: slides in, is stopped by the raised hand, then files into its hold on the wall
   const cardU = s.get(scene.card);
   const hit = s.get(scene.hit);
-  const recoil = smooth(hit * 1.6) * 34 + (hit > 0 && hit < 1 ? Math.sin(hit * 34) * 4 * (1 - hit) : 0);
+  const recoil = smooth(hit * 1.4) * 78 + (hit > 0 && hit < 1 ? Math.sin(hit * 30) * 5 * (1 - hit) : 0);
+  const cardRot = (smooth(hit * 1.4) * 14 - Math.sin(clamp(hit * 2) * Math.PI) * 6) * (1 - file);
   const cardPos0: Pt = [lerp(CARD_FROM[0], CARD_AT[0], cardU) + recoil, CARD_AT[1] + Math.sin(t * 1.3) * 3];
   const fu = file;
   const cardPos: Pt = [lerp(cardPos0[0], CARD_INTO[0], fu), lerp(cardPos0[1], CARD_INTO[1], fu) - Math.sin(fu * Math.PI) * 40];
@@ -335,6 +360,7 @@ export function Render({ s }: { s: SceneState }) {
   const tagAt: Pt = [lerp(lerp(underBot[0], besideList[0], tagU), onTopEdge[0], tagOpen), lerp(lerp(underBot[1], besideList[1], tagU), onTopEdge[1], tagOpen)];
   const namedAt = toStage(cam, named[0] + 30, named[1] + 9);
   const cardStage = toStage(cam, cardPos[0], cardPos[1] - 27 * cardK);
+  const refusedAt = toStage(cam, cardPos0[0], cardPos0[1] + 27 * 1.3 + 36);
   const notAt = toStage(cam, 790, 30);
 
   // the success-rate meter
@@ -362,8 +388,6 @@ export function Render({ s }: { s: SceneState }) {
   const o1 = { x: TOP[0] - 48, y: TOP[1] - 66, w: 96, h: 120 };
   const o2 = { x: WALL.x - 26, y: TOP[1] - 170, w: WW + 52, h: WH + 238 };
   const o1At = toStage(cam, o1.x + o1.w / 2, o1.y);
-  const o2At = toStage(cam, o2.x + o2.w, o2.y + o2.h * 0.62);
-  const nameIn = clamp(outlines * 2);
 
   // the rival
   const rival = s.get(scene.rival);
@@ -373,15 +397,7 @@ export function Render({ s }: { s: SceneState }) {
   const ry = lerp(rFrom[1], rTo[1], rival) - Math.sin(rival * Math.PI) * 10;
   const rivalAt = toStage(cam, Math.min(rx - 30, WALL.x - 14), ry - 46);
 
-  // the Red Queen: each side answers the other in turn, then only the learner
-  const pair = s.get(scene.pair);
-  const altOn = s.get(scene.altOn);
-  const alt = s.get(scene.alt);
-  const climberTurn = altOn * Math.max(0, Math.sin(alt * Math.PI));
-  const wallTurn = altOn * Math.max(0, -Math.sin(alt * Math.PI));
-  const learnerSide = s.get(scene.learnerSide);
   const adaptsAt = toStage(cam, TOP[0] - 30, TOP[1] - 22);
-  const fixedAt = toStage(cam, WALL.x - 18, WALL.y + WH / 2);
 
   return (
     <g>
@@ -422,7 +438,7 @@ export function Render({ s }: { s: SceneState }) {
         ))}
 
         {/* the jailbreak card, and the hand that refuses it */}
-        <Card x={cardPos[0]} y={cardPos[1]} k={cardK} opacity={cardOp} flash={pulse(hit * 4)} />
+        <Card x={cardPos[0]} y={cardPos[1]} k={cardK} opacity={cardOp} flash={pulse(hit * 4)} rot={cardRot} />
         {block > 0.01 && (
           <g opacity={block}>
             <rect x={palm[0] - 2} y={palm[1] - 11} width={9} height={22} rx={4.5} fill={AMBER} stroke="#07090d" strokeWidth={1.5} />
@@ -486,7 +502,7 @@ export function Render({ s }: { s: SceneState }) {
           tilt={Math.sin(t * 1.1) * 1.4 * pose}
           glow={learnerSide + climberTurn * 1.2 + open * 0.4}
           opacity={s.get(scene.climberIn)}
-          reach={Math.max(reach, block)}
+          reach={Math.max(reach, block, climberTurn)}
           reachTo={block > 0.01 ? BLOCK_TO : [16, -88]}
         />
         <Climber id={ID} x={rx} y={ry} color={CYAN} pose={1 - rival} phase={rival * Math.PI} opacity={clamp(rival * 2.5)} />
@@ -494,9 +510,7 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the whole stage: the biggest outline */}
       <Outline x={56} y={48} w={1168} h={552} p={outlines} lit={clamp(litN - 2)} opacity={outer} />
-      <Label x={o1At[0]} y={o1At[1] - 16} text="1  agents" size={32} color={WHITE} opacity={nameIn * (0.55 + 0.45 * clamp(litN))} />
-      <Label x={o2At[0] + 18} y={o2At[1]} text="2  + environment" size={32} anchor="start" color={WHITE} opacity={nameIn * outer * (0.55 + 0.45 * clamp(litN - 1))} />
-      <Label x={84} y={96} text="3  + the rule" size={32} anchor="start" color={WHITE} opacity={nameIn * outer * (0.55 + 0.45 * clamp(litN - 2))} />
+      <Label x={o1At[0]} y={o1At[1] - 16} text="stage 1: agents" size={32} color={WHITE} opacity={s.get(scene.stage1)} />
 
       {/* words */}
       <Label x={botAt[0]} y={botAt[1]} text="chatbot" size={30} anchor="end" color={AMBER} opacity={s.get(scene.botLbl)} />
@@ -507,14 +521,15 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={mTop[0] + 24} y={mTop[1] + 22} text="chatbot's" size={28} anchor="start" opacity={meterIn} />
       <Label x={mTop[0] + 24} y={mTop[1] + 54} text="success rate" size={28} anchor="start" opacity={meterIn} />
       <Label x={mTop[0] + 24} y={mTop[1] + 82} text="(example)" size={20} anchor="start" color={MUTED} weight={500} opacity={meterIn} />
-      <Label x={cardStage[0]} y={cardStage[1] - 16} text="jailbreak" size={32} color={CYAN} opacity={s.get(scene.jbLbl)} />
+      <Label x={cardStage[0]} y={cardStage[1] - 16} text="prompt" size={32} color={CYAN} opacity={s.get(scene.promptLbl2)} />
+      <Label x={cardStage[0]} y={cardStage[1] - 16} text="jailbreak prompt" size={32} color={CYAN} opacity={s.get(scene.jbLbl)} />
+      <Label x={refusedAt[0]} y={refusedAt[1]} text="refused" size={32} color={AMBER} opacity={s.get(scene.refused)} />
       <Label x={notAt[0]} y={notAt[1]} text="not on the list" size={28} anchor="start" color="#9cc8d4" opacity={s.get(scene.notLbl)} />
       <Label x={1010} y={392} text="Nothing left" size={54} opacity={s.get(scene.ask)} />
       <Label x={1010} y={456} text="to teach?" size={54} opacity={s.get(scene.ask)} />
       <Label x={1010} y={392} text="The Red Queen" size={44} opacity={s.get(scene.queen)} />
       <Label x={1010} y={446} text="effect" size={44} opacity={s.get(scene.queen)} />
       <Label x={adaptsAt[0]} y={adaptsAt[1]} text="adapts" size={30} anchor="end" color={AMBER} opacity={pair} />
-      <Label x={fixedAt[0]} y={fixedAt[1]} text="fixed" size={30} anchor="end" color={WALL_LABEL} opacity={pair} />
       <Label x={headAt[0]} y={headAt[1] - 30} text="agent" size={36} color={AMBER} opacity={open} />
       <Label x={coreAt[0] - 48} y={coreAt[1] + 10} text="model" size={30} anchor="end" opacity={s.get(scene.modelLbl)} />
       {['memory', 'tools', 'prompts'].map((w, i) => {

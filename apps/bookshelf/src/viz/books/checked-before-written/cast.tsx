@@ -519,6 +519,95 @@ export function EvidenceCard({ x, y, kind, ink, a = 1, label, s = 1 }: { x: numb
   );
 }
 
+// ───────────────────────── the job slip ─────────────────────────
+/** the manager's job slip: four ruled fields, the test drawn heavier. Local units: 600 × 308, centred. */
+export const JOB_SLIP = {
+  w: 600,
+  h: 308,
+  /** baseline of field i's heading */
+  headY: (i: number) => -112 + i * 70,
+  /** the rule under field i */
+  ruleY: (i: number) => -72 + i * 70,
+};
+const SLIP_FIELDS: { h: string; g: string }[] = [
+  { h: 'goal', g: '' },
+  { h: 'test', g: ' (acceptance criteria)' },
+  { h: 'limits', g: ' (boundary constraints)' },
+  { h: 'read first', g: ' (the records and reports it needs)' },
+];
+const SLIP_FIELD_INK = [
+  scribble(-272, -82, 300, 1201, 2.4),
+  scribble(-272, -12, 340, 1202, 2.6),
+  scribble(-272, 58, 250, 1203, 2.4),
+  scribble(-272, 128, 280, 1204, 2.4),
+];
+/**
+ * The job slip. `labels` fades the headings (hide them when the slip is too small to read), `gloss` the small words
+ * after them, `testText` writes the test line out instead of made-up ink.
+ */
+export function JobSlip({
+  x,
+  y,
+  s = 1,
+  a = 1,
+  labels = 1,
+  gloss = 1,
+  testText,
+  testTextA = 1,
+  glow = 0,
+}: {
+  x: number;
+  y: number;
+  s?: number;
+  a?: number;
+  labels?: number;
+  gloss?: number;
+  testText?: string;
+  testTextA?: number;
+  glow?: number;
+}) {
+  if (a <= 0.001) return null;
+  const W = JOB_SLIP.w / 2;
+  const H = JOB_SLIP.h / 2;
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} opacity={a}>
+      {glow > 0.01 && <rect x={-W - 14} y={-H - 14} width={2 * W + 28} height={2 * H + 28} rx={18} fill={YELLOW} opacity={0.3 * glow} />}
+      <rect x={-W + 8} y={-H + 10} width={2 * W} height={2 * H} rx={10} fill="#000" opacity={0.35} />
+      <rect x={-W} y={-H} width={2 * W} height={2 * H} rx={10} fill="#fbf3de" stroke={YELLOW} strokeWidth={5} />
+      {/* the test field, heavier */}
+      <rect x={-W + 12} y={JOB_SLIP.headY(1) - 28} width={2 * W - 24} height={70} rx={6} fill={YELLOW} opacity={0.2} />
+      {SLIP_FIELDS.map((f, i) => {
+        const test = i === 1;
+        return (
+          <g key={f.h}>
+            <line x1={-W + 20} x2={W - 20} y1={JOB_SLIP.ruleY(i)} y2={JOB_SLIP.ruleY(i)} stroke={test ? '#9a6a08' : RULE} strokeWidth={test ? 4 : 1.4} />
+            <g opacity={labels}>
+              <text x={-W + 22} y={JOB_SLIP.headY(i)} fontFamily={FONT} fontSize={test ? 25 : 23} fill={test ? '#7a5206' : INK}>
+                <tspan fontWeight={800}>{f.h}</tspan>
+                {gloss > 0.01 && (
+                  <tspan fontWeight={500} fontSize={22} fill={test ? '#7a5206' : '#6b5a40'} opacity={gloss}>
+                    {f.g}
+                  </tspan>
+                )}
+              </text>
+            </g>
+            {test && testText ? (
+              <g>
+                <path d={SLIP_FIELD_INK[i]} fill="none" stroke={INK} strokeWidth={2.6} strokeLinecap="round" opacity={0.7 * (1 - testTextA)} />
+                <text x={-W + 22} y={JOB_SLIP.ruleY(i) - 6} fontFamily={FONT} fontSize={26} fontWeight={700} fill={INK} opacity={testTextA * labels}>
+                  {testText}
+                </text>
+              </g>
+            ) : (
+              <path d={SLIP_FIELD_INK[i]} fill="none" stroke={INK} strokeWidth={test ? 2.6 : 1.8} strokeLinecap="round" opacity={test ? 0.75 : 0.5} />
+            )}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 // ───────────────────────── labels ─────────────────────────
 export function Label({
   x,

@@ -78,8 +78,28 @@ const VERDICT = [1, 1, 1, 0, 1, 1, 1, 1, 1]; // 1 = yes; row 3 is the one that c
 const CELL_ROW = 2; // a cell with the right value
 const MSG_ROW = 4; // a message posted in a channel
 const LATE_ROW = 6; // the one with a deadline stamp
-const FORBID_ROW = 1; // the forbidden move
 const TAG_X = CX + R + 34; // the checks' names sit just outside the bezel
+// line 5: the fixed set of situations, in a row; the paper at its end; the clock waits small at the right
+const SET_X = Array.from({ length: 6 }, (_, i) => 160 + i * 130);
+const SET_Y = 320;
+const SET_NAMES = ['message', 'bill', 'project', '', '', ''];
+const PAPER_X = 960;
+const ASIDE = { x: 1150, y: 300, k: 0.32 };
+const BACK = { x: CX, y: 342, k: 0.84 };
+// line 8: the wrong channel, at the right of the clock
+const CARD_X = 1092;
+const CARD_Y = 345;
+const CARD_W = 270;
+const CARD_H = 170;
+// line 9: two rings, side by side, eighteen ticks each
+const RING_Y = 270;
+const RING_R = 120;
+const RINGS_X = [390, 890];
+const TICKS_FROM = [11, 29].map((seed) => {
+  const r = mulberry32(seed);
+  return Array.from({ length: 18 }, () => r() * 340 + 10).sort((a, b) => a - b);
+});
+const tickSlot = (i: number) => (i + 0.5) * 20;
 
 type Place = { x: number; y: number; k: number };
 
@@ -164,10 +184,13 @@ function buildScene() {
   tl.tween(whole, 1, { at: voice.on(3, 'whole day'), dur: 0.5, ease: ease.enter });
   const nobody = tl.channel('nobody', 0);
   tl.tween(nobody, 1, { at: voice.on(3, 'nobody watching'), dur: 0.5, ease: ease.enter });
+  const right = tl.channel('right', 0);
+  tl.tween(right, 1, { at: voice.on(3, 'carry out'), dur: 0.5, ease: ease.enter });
 
   // ── line 4: one clear task on the left; the crowded day rises back on the right
   tl.tween(whole, 0, { at: voice.at(4) - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(nobody, 0, { at: voice.at(4) - 0.3, dur: 0.4, ease: ease.enter });
+  tl.tween(right, 0, { at: voice.at(4) - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(nib, 0, { at: voice.at(4) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(place, { x: 905, y: 300, k: 0.78 }, { at: voice.at(4), dur: 1.1, ease: ease.move });
   const one = tl.channel('one', 0);
@@ -179,16 +202,29 @@ function buildScene() {
   const dayLab = tl.channel('dayLab', 0);
   tl.tween(dayLab, 1, { at: voice.on(4, 'A day') + 0.2, dur: 0.5, ease: ease.enter });
 
-  // ── line 5: the benchmark: the clock comes back under its name, the face clears, fifteen lamps, the whole arc
+  // ── line 5: the benchmark. The clock shrinks to an outline at the right; a fixed set of situations lines up;
+  //    the paper drops in at the row's end; the name; then the clock comes back, fifteen lamps, the whole arc
   tl.tween(one, 0, { at: voice.at(5), dur: 0.5, ease: ease.enter });
   tl.tween(dayLab, 0, { at: voice.at(5), dur: 0.4, ease: ease.enter });
-  tl.tween(place, { x: CX, y: 342, k: 0.84 }, { at: voice.at(5), dur: 1.2, ease: ease.move });
-  tl.tween(numerals, 1, { at: voice.at(5) + 0.8, dur: 0.6, ease: ease.enter });
+  tl.tween(place, ASIDE, { at: voice.at(5), dur: 1.0, ease: ease.move });
+  const outline = tl.channel('outline', 0);
+  tl.tween(outline, 1, { at: voice.at(5), dur: 0.7, ease: ease.move });
   const clear = tl.channel('clear', 0);
-  tl.tween(clear, 1, { at: voice.on(5, 'This one'), dur: 1.0, ease: ease.move });
-
+  tl.tween(clear, 1, { at: voice.at(5), dur: 0.8, ease: ease.move });
+  const set = tl.channel('set', 0);
+  tl.tween(set, 1, { at: voice.on(5, 'fixed set') - 0.05, dur: 1.0, ease: ease.linear });
+  const setLab = tl.channel('setLab', 0);
+  tl.tween(setLab, 1, { at: voice.on(5, 'fixed set') + 0.2, dur: 0.5, ease: ease.enter });
+  const paper = tl.channel('paper', 0);
+  tl.tween(paper, 1, { at: voice.on(5, 'research paper'), dur: 0.6, ease: ease.move });
   const org = tl.channel('org', 0);
-  tl.tween(org, 1, { at: voice.on(5, 'ORGWorld'), dur: 0.6, ease: ease.enter });
+  tl.tween(org, 1, { at: voice.on(5, 'called ORGWorld') + 0.1, dur: 0.6, ease: ease.enter });
+  // the clock comes back; the row folds into it
+  const gather = tl.channel('gather', 0);
+  tl.tween(gather, 1, { at: voice.on(5, 'simulated'), dur: 0.9, ease: ease.move });
+  tl.tween(place, BACK, { at: voice.on(5, 'simulated'), dur: 1.1, ease: ease.move });
+  tl.tween(outline, 0, { at: voice.on(5, 'simulated'), dur: 0.9, ease: ease.move });
+  tl.tween(numerals, 1, { at: voice.on(5, 'simulated') + 0.6, dur: 0.6, ease: ease.enter });
   const ring = tl.channel('ring', 0);
   tl.tween(ring, 1, { at: voice.on(5, 'fifteen'), dur: 1.3, ease: ease.linear });
   const fifteen = tl.channel('fifteen', 0);
@@ -199,11 +235,14 @@ function buildScene() {
   // ── line 6: at six the records are read, row by row; the report is pushed aside
   tl.tween(place, { x: CX, y: CY, k: 1 }, { at: voice.at(6) - 0.2, dur: 1.0, ease: ease.move });
   tl.tween(numerals, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
+  // the hand sweeps clockwise from nine round through twelve and three to six, arriving as "six" lands
+  const handSix = tl.channel('handSix', 0);
+  tl.tween(handSix, 1, { at: voice.on(6, 'six') - 0.55, dur: 0.9, ease: ease.move });
   const six = tl.channel('six', 0);
-  tl.tween(six, 1, { at: voice.on(6, 'six') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(six, 1, { at: voice.on(6, 'six') + 0.25, dur: 0.6, ease: ease.enter });
   tl.tween(dayGlow, 0, { at: voice.on(6, 'six'), dur: 0.8, ease: ease.enter });
   tl.tween(org, 0, { at: voice.at(6) - 0.2, dur: 0.5, ease: ease.enter });
-  tl.tween(fifteen, 0, { at: voice.on(6, 'grader'), dur: 0.5, ease: ease.enter });
+  tl.tween(fifteen, 0, { at: voice.at(6) - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(ring, 0, { at: voice.on(6, 'grader'), dur: 0.6, ease: ease.enter });
   const rows = tl.channel('rows', 0);
   tl.tween(rows, 1, { at: voice.on(6, 'opens'), dur: 1.0, ease: ease.linear });
@@ -248,41 +287,70 @@ function buildScene() {
   tl.tween(checkLab, 0, { at: voice.at(8) - 0.2, dur: 0.4, ease: ease.enter });
   for (const c of [cell, post, timeLab]) tl.tween(c, 0, { at: voice.at(8) - 0.2, dur: 0.4, ease: ease.enter });
   tl.tween(stampT, 0, { at: voice.at(8), dur: 0.5, ease: ease.enter });
-  const forbid = tl.channel('forbid', 0);
-  tl.tween(forbid, 1, { at: voice.on(8, 'forbidden'), dur: 0.5, ease: ease.pop });
-  const missPulse = tl.channel('missPulse', 0);
-  tl.tween(missPulse, 1, { at: voice.on(8, 'missed item'), dur: 0.8, ease: ease.linear });
+  tl.tween(lamps, 0, { at: voice.at(8), dur: 0.6, ease: ease.enter });
+  // a confidential slip lifts off the bottom record; the nib carries it into another department's channel
+  const fLift = tl.channel('fLift', 0);
+  tl.tween(fLift, 1, { at: voice.on(8, 'forbidden'), dur: 0.7, ease: ease.move });
+  const card = tl.channel('card', 0);
+  tl.tween(card, 1, { at: voice.on(8, 'forbidden') + 0.3, dur: 0.6, ease: ease.enter });
+  const fCarry = tl.channel('fCarry', 0);
+  tl.tween(fCarry, 1, { at: voice.on(8, 'posting'), dur: 1.6, ease: ease.move });
+  const fDrop = tl.channel('fDrop', 0);
+  tl.tween(fDrop, 1, { at: voice.on(8, 'wrong channel'), dur: 0.5, ease: ease.move });
+  const fNib = tl.channel('fNib', 0);
+  tl.tween(fNib, 1, { at: voice.on(8, 'forbidden') + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(fNib, 0, { at: voice.on(8, 'wrong channel') + 0.9, dur: 0.5, ease: ease.enter });
+  const fLamp = tl.channel('fLamp', 0);
+  tl.tween(fLamp, 1, { at: voice.on(8, 'channel') + 0.1, dur: 0.4, ease: ease.pop });
   const stamp = tl.channel('stamp', 0);
   tl.tween(stamp, 1, { at: voice.on(8, 'whole day fails') - 0.05, dur: 0.45, ease: ease.enter });
 
-  // ── line 9: the clock dims; two medians, to scale around the face
-  const dim = tl.channel('dim', 0);
-  tl.tween(dim, 1, { at: voice.at(9), dur: 0.8, ease: ease.move });
-  tl.tween(stamp, 0, { at: voice.at(9), dur: 0.5, ease: ease.enter });
-  tl.tween(rows, 0, { at: voice.at(9), dur: 0.6, ease: ease.enter });
-  tl.tween(lamps, 0, { at: voice.at(9), dur: 0.6, ease: ease.enter });
-  tl.tween(six, 0, { at: voice.at(9), dur: 0.6, ease: ease.enter });
-  const median = tl.channel('median', 0);
-  tl.tween(median, 1, { at: voice.on(9, 'median'), dur: 0.5, ease: ease.enter });
-  const checks = tl.channel('checks', 0);
-  tl.tween(checks, 0.849, { at: voice.on(9, '84.9'), dur: 1.5, ease: ease.move });
-  const n849 = tl.channel('n849', 0);
-  tl.tween(n849, 1, { at: voice.on(9, '84.9'), dur: 0.5, ease: ease.enter });
-  const days = tl.channel('days', 0);
-  tl.tween(days, 0.098, { at: voice.on(9, '9.8'), dur: 0.7, ease: ease.move });
-  const daysLab = tl.channel('daysLab', 0);
-  tl.tween(daysLab, 1, { at: voice.on(9, 'days finished'), dur: 0.5, ease: ease.enter });
-  const n98 = tl.channel('n98', 0);
-  tl.tween(n98, 1, { at: voice.on(9, '9.8'), dur: 0.5, ease: ease.enter });
+  // ── line 9: the clock steps away; two rings side by side, eighteen ticks each, each median on its own
+  const clockOut = tl.channel('clockOut', 0);
+  // everything from line 8 leaves in the pause after it, before the rings arrive
+  const gap9 = voice.end(8) + 0.15;
+  tl.tween(clockOut, 1, { at: gap9, dur: 0.55, ease: ease.enter });
+  tl.tween(stamp, 0, { at: gap9, dur: 0.5, ease: ease.enter });
+  const fOut = tl.channel('fOut', 0);
+  tl.tween(fOut, 1, { at: gap9, dur: 0.5, ease: ease.enter });
+  // one ring alone, centred, from the first word; on "Rank them" it slides left and the second ring comes in beside it
+  const rings = tl.channel('rings', 0);
+  tl.tween(rings, 1, { at: voice.at(9) - 0.1, dur: 0.6, ease: ease.enter });
+  const nameL = tl.channel('nameL', 0);
+  tl.tween(nameL, 1, { at: voice.on(9, 'checks passed'), dur: 0.5, ease: ease.enter });
+  const rankL = tl.channel('rankL', 0);
+  tl.tween(rankL, 1, { at: voice.on(9, 'Rank'), dur: 0.9, ease: ease.linear });
+  const medL = tl.channel('medL', 0);
+  tl.tween(medL, 1, { at: voice.on(9, 'median'), dur: 0.5, ease: ease.enter });
+  const fillL = tl.channel('fillL', 0);
+  tl.tween(fillL, 0.849, { at: voice.on(9, 'the middle score'), dur: voice.on(9, '84.9') - voice.on(9, 'the middle score'), ease: ease.move });
+  const nL = tl.channel('nL', 0);
+  tl.tween(nL, 1, { at: voice.on(9, '84.9'), dur: 0.5, ease: ease.enter });
+  const slide = tl.channel('slide', 0);
+  tl.tween(slide, 1, { at: voice.on(9, 'Rank them'), dur: 0.9, ease: ease.move });
+  const ring2 = tl.channel('ring2', 0);
+  tl.tween(ring2, 1, { at: voice.on(9, 'Rank them') + 0.2, dur: 0.6, ease: ease.enter });
+  const rankR = tl.channel('rankR', 0);
+  tl.tween(rankR, 1, { at: voice.on(9, 'Rank them') + 0.3, dur: 0.9, ease: ease.linear });
+  const nameR = tl.channel('nameR', 0);
+  tl.tween(nameR, 1, { at: voice.on(9, 'days passed'), dur: 0.5, ease: ease.enter });
+  const medR = tl.channel('medR', 0);
+  tl.tween(medR, 1, { at: voice.on(9, 'median#2'), dur: 0.5, ease: ease.enter });
+  const fillR = tl.channel('fillR', 0);
+  tl.tween(fillR, 0.098, { at: voice.on(9, '9.8'), dur: 0.7, ease: ease.move });
+  const nR = tl.channel('nR', 0);
+  tl.tween(nR, 1, { at: voice.on(9, '9.8'), dur: 0.5, ease: ease.enter });
 
   return {
     tl,
     place,
     ch: {
       sheen, creep, drift, clockIn, tick, readout, env, envGlow, envPulse, envOpen, book, tab, fan, lift, which, steps,
-      stepsOut, msg, bill, proj, split, crowd, pile, quest, nib, dark, whole, nobody, one, oneTick, dayLab, clear,
-      numerals, org, ring, fifteen, dayGlow, six, rows, agent, sweep, push, recs, lamps, checkLab, verdict, yesno, cell,
-      cellOk, post, postOk, stampT, stampH, timeLab, forbid, missPulse, stamp, dim, median, checks, n849, days, daysLab, n98,
+      stepsOut, msg, bill, proj, split, crowd, pile, quest, nib, dark, whole, nobody, right, one, oneTick, dayLab, clear,
+      outline, set, setLab, paper, gather, numerals, org, ring, fifteen, dayGlow, handSix, six, rows, agent, sweep, push,
+      recs, lamps, checkLab, verdict, yesno, cell, cellOk, post, postOk, stampT, stampH, timeLab, fLift, card, fCarry,
+      fDrop, fNib, fLamp, fOut, stamp, clockOut, rings, nameL, rankL, medL, fillL, nL, slide, ring2, rankR, nameR, medR,
+      fillR, nR,
     },
   };
 }
@@ -333,7 +401,7 @@ function CheckTag({ y, lx, text, color, o }: { y: number; lx: number; text: stri
 export function Render({ s }: { s: SceneState }) {
   const v = sample(s);
   const P = s.get(scene.place);
-  const hours = 9 + v.tick + v.creep;
+  const hours = lerp(9 + v.tick + v.creep, 18, v.handSix);
   const slipsO = 1 - v.clear;
   const darkSlips = lerp(1, 0.4, v.dark);
   const bob = (i: number, ph: number) => Math.sin(v.drift * 0.9 + ph + i) * 2.2 * (1 - v.pile);
@@ -351,13 +419,12 @@ export function Render({ s }: { s: SceneState }) {
           cy={CY}
           r={R}
           hours={hours}
-          o={v.clockIn}
-          dark={Math.max(v.dark, v.dim * 0.85)}
+          o={v.clockIn * (1 - v.clockOut)}
+          dark={Math.max(v.dark, v.outline)}
           sheen={v.sheen}
           dayGlow={v.dayGlow}
           sixGlow={v.six}
           numerals={v.numerals}
-          hand={1 - v.dim}
         >
           {/* steps along the arc */}
           {v.steps > 0.001 &&
@@ -439,22 +506,8 @@ export function Render({ s }: { s: SceneState }) {
               if (i === LATE_ROW) {
                 p = v.stampT > 0 ? v.stampT : 0;
                 color = v.stampH > 18 ? MISS : GOOD;
-                if (v.forbid > 0) p = 1;
               }
-              let level = p;
-              if (i === FORBID_ROW && v.forbid > 0) {
-                color = mix(GOOD, MISS, v.forbid);
-                level = 1;
-              }
-              if (v.forbid > 0 && (i === CELL_ROW || i === MSG_ROW)) level = 1;
-              const flare = i === FORBID_ROW ? bump(v.forbid, 0, 1) : 0;
-              const miss3 = i === 3 ? bump(v.missPulse, 0, 1) : 0;
-              return (
-                <g key={i}>
-                  {(flare > 0.01 || miss3 > 0.01) && <circle cx={r.lx} cy={r.y} r={28} fill={MISS} opacity={0.3 * Math.max(flare, miss3)} />}
-                  <Lamp x={r.lx} y={r.y} s={11} level={level} color={color} o={v.lamps} stem={false} />
-                </g>
-              );
+              return <Lamp key={i} x={r.lx} y={r.y} s={11} level={p} color={color} o={v.lamps} stem={false} />;
             })}
           {/* the deadline marker on the rim, tied to its record */}
           {v.stampT > 0.001 &&
@@ -538,6 +591,54 @@ export function Render({ s }: { s: SceneState }) {
         </Clock>
       </g>
 
+      {/* a fixed set of situations, the same for every model; the paper at the end of the row */}
+      {v.set > 0.001 &&
+        v.gather < 0.999 &&
+        SET_X.map((x, i) => {
+          const p = stag(v.set, i, SET_X.length, 2);
+          if (p <= 0.001) return null;
+          const d = drop(p);
+          const g = smooth(clamp(v.gather * 1.3 - i * 0.05));
+          return (
+            <Slip
+              key={i}
+              x={lerp(x, BACK.x, g)}
+              y={lerp(SET_Y + d.dy, BACK.y, g)}
+              w={112}
+              h={76}
+              rot={(i % 2 ? 3 : -3) * (1 - g)}
+              scale={d.k * lerp(1, 0.25, g)}
+              o={d.o * (1 - g)}
+              label={SET_NAMES[i] || undefined}
+              labelSize={23}
+              labelO={1 - clamp(g * 3)}
+              lines={2}
+            />
+          );
+        })}
+      <T x={(SET_X[0] + SET_X[5]) / 2} y={SET_Y + 92} size={30} color={CREAM} o={v.setLab * (1 - v.gather)} weight={600}>
+        the same set for every model
+      </T>
+      {v.paper > 0.001 &&
+        v.gather < 0.999 &&
+        (() => {
+          const d = drop(v.paper);
+          const o = d.o * (1 - smooth(v.gather));
+          return (
+            <g opacity={o} transform={`translate(${PAPER_X},${SET_Y - 6 + d.dy}) scale(${d.k})`}>
+              <rect x={-49} y={-62} width={104} height={136} rx={3} fill="#000" opacity={0.35} />
+              <rect x={-52} y={-68} width={104} height={136} rx={3} fill={PAPER} />
+              <rect x={-52} y={-68} width={104} height={24} rx={3} fill={AMBER} />
+              {[0, 1, 2, 3, 4].map((k) => (
+                <rect key={k} x={-38} y={-28 + k * 17} width={k === 4 ? 40 : 76} height={5} rx={2} fill="#2a241b" opacity={0.3} />
+              ))}
+            </g>
+          );
+        })()}
+      <T x={PAPER_X} y={SET_Y + 92} size={24} color={CREAM} o={v.paper * (1 - v.gather)} weight={600}>
+        research paper
+      </T>
+
       {/* ORGWorld, in the margin above the dial */}
       <T x={CX} y={100} size={56} color={INK} o={v.org} weight={700} spacing={1}>
         ORGWorld
@@ -586,10 +687,13 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       <Nib id={`${ID}-nib`} x={CX} y={196} s={lerp(20, 40, v.nib)} o={clamp(v.nib * 1.5)} glow={1} />
-      <T x={CX} y={CY + 54} size={44} color={INK} o={v.whole} weight={700}>
+      <T x={CX} y={CY + 40} size={40} color={INK} o={v.whole} weight={700}>
         A whole day.
       </T>
-      <T x={CX} y={CY + 110} size={44} color={INK} o={v.nobody} weight={700}>
+      <T x={CX} y={CY + 90} size={40} color={INK} o={v.right} weight={700}>
+        Done correctly.
+      </T>
+      <T x={CX} y={CY + 140} size={40} color={INK} o={v.nobody} weight={700}>
         Nobody watching.
       </T>
 
@@ -641,27 +745,127 @@ export function Render({ s }: { s: SceneState }) {
       <CheckTag y={ROWS[MSG_ROW].y} lx={ROWS[MSG_ROW].lx} text="message" color={GOOD} o={v.post * v.postOk} />
       <CheckTag y={ROWS[LATE_ROW].y} lx={ROWS[LATE_ROW].lx} text="time" color={v.stampH > 18 ? MISS : CREAM} o={v.timeLab} />
 
+      {/* another department's channel, and the confidential slip carried into it */}
+      {v.card > 0.001 && v.fOut < 0.999 && (
+        <g opacity={v.card * (1 - v.fOut)}>
+          <rect x={CARD_X - CARD_W / 2 + 5} y={CARD_Y - CARD_H / 2 + 8} width={CARD_W} height={CARD_H} rx={12} fill="#000" opacity={0.4} />
+          <rect x={CARD_X - CARD_W / 2} y={CARD_Y - CARD_H / 2} width={CARD_W} height={CARD_H} rx={12} fill="#17140f" stroke={CREAM} strokeOpacity={0.6} strokeWidth={1.8} />
+          <rect x={CARD_X - CARD_W / 2} y={CARD_Y - CARD_H / 2} width={CARD_W} height={34} rx={12} fill={CREAM} opacity={0.12} />
+          {[0, 1, 2].map((k) => (
+            <rect key={k} x={CARD_X - CARD_W / 2 + 18 + k * 34} y={CARD_Y - CARD_H / 2 + 14} width={24} height={6} rx={3} fill={CREAM} opacity={0.4} />
+          ))}
+          <T x={CARD_X} y={CARD_Y - CARD_H / 2 - 40} size={24} color={CREAM}>
+            {"another department's"}
+          </T>
+          <T x={CARD_X} y={CARD_Y - CARD_H / 2 - 12} size={24} color={CREAM}>
+            channel
+          </T>
+          <Lamp x={CARD_X} y={CARD_Y + CARD_H / 2 + 36} s={16} level={v.fLamp} color={MISS} stem={false} />
+          {v.fLamp > 0.01 && <circle cx={CARD_X} cy={CARD_Y + CARD_H / 2 + 36} r={34} fill={MISS} opacity={0.18 * bump(v.fLamp, 0, 1.0001) + 0.1 * v.fLamp} />}
+        </g>
+      )}
+      {v.fLift > 0.001 &&
+        v.fOut < 0.999 &&
+        (() => {
+          const r = ROWS[ROWS.length - 1];
+          const lift = smooth(v.fLift);
+          const c = smooth(v.fCarry);
+          const dr = smooth(v.fDrop);
+          const x0 = CX;
+          const y0 = lerp(r.y, 388, lift);
+          const x = lerp(x0, CARD_X, c);
+          const y = lerp(y0, CARD_Y - 10, c) - Math.sin(c * Math.PI) * 70 + dr * 35;
+          const k = lerp(0.45, 1, lift) * lerp(1, 0.9, dr);
+          return (
+            <g opacity={1 - v.fOut}>
+              <Slip x={x} y={y} w={264} h={58} rot={lerp(-3, 0, c)} scale={k} o={clamp(v.fLift * 2)} label="Finance: confidential" labelSize={22} labelColor="#9c2f1c" lines={0}>
+                <rect x={-124} y={-23} width={248} height={46} rx={4} fill="none" stroke="#9c2f1c" strokeWidth={2} opacity={0.75} />
+              </Slip>
+              <Nib id={`${ID}-nib3`} x={x - 100 * k} y={y - 58 * k} s={34} rot={-30} o={v.fNib} glow={0.8} />
+            </g>
+          );
+        })()}
+
       {/* the stamp across the face */}
       <Stamp x={CX} y={CY + 4} w={620} h={124} text="One miss fails the day" size={46} p={v.stamp} rot={-9} />
 
-      {/* the two medians, to scale around the face */}
-      <RingBar cx={CX} cy={CY} r={R - 30} share={v.checks} color={GOOD} w={20} o={v.dim} />
-      <RingBar cx={CX} cy={CY} r={R - 64} share={v.days} color={AMBER} w={20} o={v.dim} />
-      <T x={CX} y={CY - 22} size={88} color={GOOD} o={v.n849} weight={700}>
-        84.9%
-      </T>
-      <T x={CX} y={CY + 20} size={28} color={CREAM} o={v.n849} weight={600}>
-        checks passed
-      </T>
-      <T x={CX} y={CY + 94} size={58} color={AMBER} o={v.n98} weight={700}>
-        9.8%
-      </T>
-      <T x={CX} y={CY + 128} size={26} color={CREAM} o={v.daysLab} weight={600}>
-        days finished
-      </T>
-      <T x={CX} y={CY + R + 52} size={24} color={CREAM} o={v.median * 0.85} weight={500}>
-        median of 18 models
-      </T>
+      {/* one ring, then two side by side: checks passed, days finished; eighteen ticks each, one per model */}
+      {v.rings > 0.001 &&
+        [0, 1].map((j) => {
+          const rx = j === 0 ? lerp(CX, RINGS_X[0], smooth(v.slide)) : RINGS_X[1] + (1 - smooth(v.ring2)) * 60;
+          const ro = j === 0 ? v.rings : v.ring2;
+          if (ro <= 0.001) return null;
+          const rank = j === 0 ? v.rankL : v.rankR;
+          const med = j === 0 ? v.medL : v.medR;
+          const fill = j === 0 ? v.fillL : v.fillR;
+          const n = j === 0 ? v.nL : v.nR;
+          const color = j === 0 ? GOOD : AMBER;
+          const k = lerp(0.85, 1, smooth(ro));
+          return (
+            <g key={j} opacity={ro} transform={`translate(${rx},${RING_Y}) scale(${k}) translate(${-rx},${-RING_Y})`}>
+              <RingBar cx={rx} cy={RING_Y} r={RING_R} share={fill} color={color} w={20} />
+              <circle cx={rx} cy={RING_Y} r={RING_R + 10} fill="none" stroke={CREAM} strokeOpacity={0.25} strokeWidth={1} />
+              {TICKS_FROM[j].map((a0, i) => {
+                const t = smooth(stag(rank, i, 18, 4));
+                const a = lerp(a0, tickSlot(i), t);
+                const mid = i === 8 || i === 9 ? med : 0;
+                const [x0, y0] = polar(rx, RING_Y, RING_R + 16, a);
+                const [x1, y1] = polar(rx, RING_Y, RING_R + 28 + 6 * mid, a);
+                return (
+                  <line
+                    key={i}
+                    x1={x0}
+                    y1={y0}
+                    x2={x1}
+                    y2={y1}
+                    stroke={mix(CREAM, color, mid)}
+                    strokeOpacity={0.55 + 0.45 * Math.max(t, mid)}
+                    strokeWidth={2.4 + 2 * mid}
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+              {j === 0 ? (
+                <T x={rx} y={RING_Y - RING_R - 52} size={30} color={INK} o={v.nameL} weight={650}>
+                  checks passed
+                </T>
+              ) : (
+                <g opacity={v.nameR}>
+                  <T x={rx} y={RING_Y - RING_R - 76} size={30} color={INK} weight={650}>
+                    days passed in full:
+                  </T>
+                  <T x={rx} y={RING_Y - RING_R - 44} size={24} color={CREAM} weight={550}>
+                    full-workday pass rate
+                  </T>
+                </g>
+              )}
+              <T x={rx} y={RING_Y + 6} size={58} color={color} o={n} weight={700}>
+                {j === 0 ? '84.9%' : '9.8%'}
+              </T>
+              <T x={rx} y={RING_Y + 66} size={26} color={color} o={n} weight={600}>
+                {j === 0 ? 'of checks' : 'of days'}
+              </T>
+            </g>
+          );
+        })}
+      {v.medL > 0.001 &&
+        (() => {
+          const bx = lerp(CX, RINGS_X[0], smooth(v.slide));
+          return (
+            <g opacity={v.medL * v.rings}>
+              <path
+                d={`M${bx - 34},${RING_Y + RING_R + 42} v8 h68 v-8 M${bx},${RING_Y + RING_R + 50} v8`}
+                fill="none"
+                stroke={GOOD}
+                strokeWidth={2.2}
+                strokeLinecap="round"
+              />
+              <T x={bx} y={RING_Y + RING_R + 84} size={24} color={CREAM} weight={600}>
+                median = the middle score of 18 models
+              </T>
+            </g>
+          );
+        })()}
     </g>
   );
 }

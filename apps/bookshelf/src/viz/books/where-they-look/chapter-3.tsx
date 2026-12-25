@@ -8,6 +8,7 @@ import {
   COL,
   CYAN,
   DIM,
+  GREEN,
   INK,
   LEN,
   Label,
@@ -61,17 +62,24 @@ const ORAND = [3, 10, 6, 0, 11, 5, 8, 1, 9, 2, 7, 4];
 const OLAST = [SIGN, ...O0.filter((i) => i !== SIGN)];
 const OCLOSE = [SIGN, KEY, ...O0.filter((i) => i !== SIGN && i !== KEY)];
 const withSign = (w: number) => BW.map((b, i) => (i === SIGN ? w : b));
-const NARROW = BW.map((b, i) => (i === KEY ? BW[KEY] * 0.6 : b));
 
-// the last frame: two guesses over two thinner copies of the strip
-const S_TOP = { y: 178, h: 90 };
-const S_BOT = { y: 368, h: 90 };
+// the last frame: the wide guess's strip, small, over three stacks of turns
 const WIN40 = W * 0.4;
-/** the wide guess fronts three setup lines, wide enough to fill the window */
+/** the wide guess names three setup lines; fronted and wide, they fill the window */
 const WIDE_PICK = [1, 4, 6];
 const WIDE_ORDER = [...WIDE_PICK, KEY, ...O0.filter((i) => !WIDE_PICK.includes(i) && i !== KEY)];
 const WIDE_W = BW.map((b, i) => (WIDE_PICK.includes(i) ? 112 : b));
 const WIDE_X = pack(WIDE_ORDER, WIDE_W);
+/** the strip shrinks a little and rises to sit over the stacks */
+const ZOOM = { k: 0.9, x: 640, y: 190, cx: X0 + W / 2, cy: TOP + H / 2 };
+const zoomAt = (u: number) => {
+  const k = lerp(1, ZOOM.k, u);
+  return `translate(${(lerp(ZOOM.cx, ZOOM.x, u) - ZOOM.cx * k).toFixed(1)} ${(lerp(ZOOM.cy, ZOOM.y, u) - ZOOM.cy * k).toFixed(1)}) scale(${k.toFixed(4)})`;
+};
+/** the three stacks of the last frame (Table C.6: 22.04, 14.82, and 13.56 / 12.86 turns) */
+const END = { base: 512, tile: 8, gap: 2, a: 164, b: 560, c1: 900, c2: 990, w: 72 };
+const endTop = (n: number) => END.base - n * (END.tile + END.gap) + END.gap;
+const WIDE_TINT = '#7cc4e6';
 
 // ── the right side ──
 const BASE = 462;
@@ -79,7 +87,7 @@ const PER = 3;
 const valY = (v: number) => BASE - v * PER;
 const TILE = { h: 11, gap: 3 };
 const stackTop = (n: number) => BASE - n * (TILE.h + TILE.gap) + TILE.gap;
-const STK = { a: 930, b: 1030, c: 1130, w: 58 };
+const STK = { a: 926, b: 1030, c: 1150, w: 54 };
 
 /** the five settings: mean change in task success after the cut, points (Table B.2) */
 const SETTINGS = [
@@ -90,17 +98,19 @@ const SETTINGS = [
   { name: 'Math (proactive)', d: 0.75 },
 ];
 const BIG = 2;
-const SET = { x: 940, w: 220, top: 192, step: 62, perPt: 10 };
+/** each panel: its name, a zero line and a short bar hanging down by the drop (12 px a point); no before/after pair,
+ * because the paper prints the changes, not the levels */
+const SET = { x: 932, top: 210, step: 64, perPt: 12, bx: 1120, bw: 18 };
+const SET_NOTES = ['Telecom: multi-step troubleshooting tasks', 'Code and Math: coding and maths tasks', '(proactive): assistant asks and guides'];
 
 // Telecom: solved out of 100, full replies against the opening greeting only
-const TEL = { a: 960, b: 1110, w: 64 };
-// solved out of 100 by order, given plenty of turns
-const ORD = [
-  { x: 940, v: 77.19, name: ['original', 'order'] },
-  { x: 1040, v: 76.32, name: ['random', 'order'] },
-  { x: 1140, v: 71.05, name: ['last line', 'first'] },
-];
-const ORD_W = 58;
+const TEL = { a: 944, b: 1064, w: 64 };
+// solved in 100 by order (second test, 200-step cap), as rows: the original order is the start mark, the two
+// reorderings are bars, and full replies are a dashed line
+const ORD = { x: 940, perPt: 2.9, rows: [222, 308], h: 26 };
+const ordX = (v: number) => ORD.x + v * ORD.perPt;
+/** the two Telecom tests: their titles stand top right, where one replaces the other */
+const TITLE = { x: 1240, y: 60 };
 
 function buildScene() {
   const tl = new Timeline();
@@ -148,6 +158,11 @@ function buildScene() {
   const ord3Op = tl.channel('ord3Op', 0);
   const ord3 = tl.channel('ord3', 0);
   const n71 = tl.channel('n71', 0);
+  const n76 = tl.channel('n76', 0);
+  const predLbl = tl.channel('predLbl', 0);
+  const title2 = tl.channel('title2', 0);
+  const setupLbl = tl.channel('setupLbl', 0);
+  const fixLbl = tl.channel('fixLbl', 0);
   const n77 = tl.channel('n77', 0);
   const n100 = tl.channel('n100', 0);
   const lblRand = tl.channel('lblRand', 0);
@@ -155,9 +170,14 @@ function buildScene() {
   const signTxt = tl.channel('signTxt', 0);
   const repair = tl.channel('repair', 0);
   const crowd = tl.channel('crowd', 0);
-  const narrow = tl.channel('narrow', 0);
-  const wide = tl.channel('wide', 0);
-  const guessRing = tl.channel('guessRing', 0);
+  const setNotes = tl.channel('setNotes', 0);
+  const zoom = tl.channel('zoom', 0);
+  const guess8 = tl.channel('guess8', 0);
+  const endOp = tl.channel('endOp', 0);
+  const endWide = tl.channel('endWide', 0);
+  const endWideLbl = tl.channel('endWideLbl', 0);
+  const setupDef = tl.channel('setupDef', 0);
+  const narrowRing = tl.channel('narrowRing', 0);
 
   tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
@@ -177,21 +197,24 @@ function buildScene() {
   tl.tween(reads, 0, { at: voice.on(1, 'keeping'), dur: 0.6, ease: ease.move });
   tl.tween(setOp, 1, { at: voice.on(1, 'five'), dur: 0.3, ease: ease.enter });
   tl.tween(setIn, 1, { at: voice.on(1, 'five'), dur: 1.2, ease: ease.linear });
+  tl.tween(setNotes, 1, { at: voice.on(1, 'all'), dur: 1.2, ease: ease.linear });
+  tl.tween(setNotes, 0, { at: voice.end(1) + 0.2, dur: 0.5, ease: ease.move });
   tl.tween(setTitle, 1, { at: voice.on(1, 'fell'), dur: 0.5, ease: ease.enter });
   tl.tween(setDrop, 1, { at: voice.on(1, 'fell') - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(setBig, 1, { at: voice.on(1, '3.3'), dur: 0.5, ease: ease.enter });
 
   // 2 — tighten it and success collapses: 61 against 14 in 100
   tl.tween(win, W * 0.25, { at: voice.on(2, 'tighten'), dur: 0.9, ease: ease.move });
-  tl.tween(setOp, 0, { at: voice.on(2, 'telecom'), dur: 0.6, ease: ease.move });
+  tl.tween(setOp, 0, { at: voice.on(2, 'telecom') - 0.35, dur: 0.45, ease: ease.move });
+  tl.tween(telOp, 1, { at: voice.on(2, 'telecom'), dur: 0.5, ease: ease.enter });
   const tTask = voice.on(2, 'a task');
-  tl.tween(telOp, 1, { at: tTask, dur: 0.5, ease: ease.enter });
   tl.tween(task, 1, { at: tTask, dur: 0.5, ease: ease.enter });
   tl.tween(win, W, { at: voice.on(2, 'full'), dur: 0.9, ease: ease.move });
-  tl.tween(telName, 1, { at: voice.on(2, 'full'), dur: 0.5, ease: ease.enter });
-  tl.tween(telScale, 1, { at: voice.on(2, 'in 100'), dur: 0.5, ease: ease.enter });
-  tl.tween(tel1, 60.53, { at: voice.on(2, 'about'), dur: 0.9, ease: ease.move });
+  // the bar rises on the number; its scale and 100 come up on "in 100"
+  tl.tween(tel1, 60.53, { at: voice.on(2, '61') - 0.1, dur: 0.8, ease: ease.move });
   tl.tween(n61, 1, { at: voice.on(2, '61'), dur: 0.4, ease: ease.enter });
+  tl.tween(telName, 1, { at: voice.on(2, '61'), dur: 0.4, ease: ease.enter });
+  tl.tween(telScale, 1, { at: voice.on(2, 'in 100'), dur: 0.5, ease: ease.enter });
   tl.tween(win, W * 0.035, { at: voice.on(2, 'only'), dur: 1.0, ease: ease.move });
   tl.tween(tel2Op, 1, { at: voice.on(2, 'only'), dur: 0.5, ease: ease.enter });
   tl.tween(tel2, 14.04, { at: voice.on(2, '14') - 0.1, dur: 0.6, ease: ease.move });
@@ -200,21 +223,30 @@ function buildScene() {
   // 3 — keep every word, change only the order
   const t3 = voice.at(3);
   tl.tween(task, 0, { at: t3, dur: 0.6, ease: ease.move });
+  // the 61 and 14 chart leaves as the line starts
+  tl.tween(telOp, 0, { at: t3, dur: 0.6, ease: ease.move });
   tl.tween(win, W * 0.4, { at: t3, dur: 1.0, ease: ease.move });
   tl.tween(order, 1, { at: voice.on(3, 'keep'), dur: 0.6, ease: ease.enter });
-  tl.tween(keyAmb, 1, { at: voice.on(3, 'change'), dur: 0.6, ease: ease.enter });
-  tl.tween(lift, 1, { at: voice.on(3, 'change'), dur: 0.7, ease: ease.move });
-  tl.tween(xs, pack(OKEY), { at: voice.on(3, 'comes') - 0.1, dur: 1.0, ease: ease.move });
-  tl.tween(lift, 0, { at: voice.on(3, 'comes') + 0.6, dur: 0.6, ease: ease.move });
+  // the amber block lifts out of the strip on "change only the order" …
+  tl.tween(keyAmb, 1, { at: voice.on(3, 'change') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(lift, 1, { at: voice.on(3, 'change'), dur: 0.6, ease: ease.move });
+  // … and slides to the front on "First comes"; it is named on "predicts"
+  tl.tween(xs, pack(OKEY), { at: voice.on(3, 'first') - 0.05, dur: 1.0, ease: ease.move });
+  tl.tween(lift, 0, { at: voice.on(3, 'first') + 1.0, dur: 0.6, ease: ease.move });
+  tl.tween(predLbl, 1, { at: voice.on(3, 'predicts'), dur: 0.4, ease: ease.enter });
 
   // 4 — 40% visible, original order: about 22 turns
   const t4 = voice.at(4);
-  tl.tween(telOp, 0, { at: t4, dur: 0.6, ease: ease.move });
   tl.tween(order, 0, { at: t4, dur: 0.5, ease: ease.move });
+  tl.tween(predLbl, 0, { at: t4, dur: 0.5, ease: ease.move });
+  // the title changes: this is a new test, with another assistant, and it stays through line 8
+  tl.tween(title2, 1, { at: voice.on(4, 'another'), dur: 0.5, ease: ease.enter });
   tl.tween(pct40, 1, { at: voice.on(4, '40'), dur: 0.5, ease: ease.enter });
   tl.tween(xs, pack(O0), { at: voice.on(4, 'original'), dur: 1.0, ease: ease.move });
-  tl.tween(stackOp, 1, { at: voice.on(4, 'took') - 0.3, dur: 0.3, ease: ease.enter });
-  tl.tween(stackA, 22.04, { at: voice.on(4, 'took') - 0.3, dur: 1.0, ease: ease.linear });
+  // the stack starts on "original order", one tile per turn, and stops on the spoken 22
+  const tOrig4 = voice.on(4, 'original order');
+  tl.tween(stackOp, 1, { at: tOrig4, dur: 0.3, ease: ease.enter });
+  tl.tween(stackA, 22.04, { at: tOrig4, dur: voice.on(4, '22') + 0.2 - tOrig4, ease: ease.linear });
   tl.tween(n114, 1, { at: voice.on(4, '22'), dur: 0.5, ease: ease.enter });
 
   // 5 — the guessed line first: 13 to 14 turns, up to 42% fewer
@@ -223,27 +255,30 @@ function buildScene() {
   tl.tween(n42, 1, { at: voice.on(5, '42'), dur: 0.5, ease: ease.enter });
 
   // 6 — a random shuffle does about as well as the original; the last line first does worse: 71, down from 77
-  for (const c of [stackOp, n42, n114]) tl.tween(c, 0, { at: voice.on(6, 'random'), dur: 0.6, ease: ease.move });
-  tl.tween(xs, pack(ORAND), { at: voice.on(6, 'random'), dur: 1.0, ease: ease.move });
-  tl.tween(lblRand, 1, { at: voice.on(6, 'random'), dur: 0.5, ease: ease.enter });
-  const tOrig = voice.on(6, 'original');
-  tl.tween(metOp, 1, { at: tOrig, dur: 0.5, ease: ease.enter });
-  tl.tween(ord1, 1, { at: tOrig, dur: 0.8, ease: ease.move });
-  tl.tween(ord2, 1, { at: tOrig + 0.5, dur: 0.8, ease: ease.move });
+  for (const c of [stackOp, n42, n114]) tl.tween(c, 0, { at: voice.at(6), dur: 0.6, ease: ease.move });
+  // the chart comes up with its first mark, the dashed full-replies line, as the stacks leave
+  tl.tween(metOp, 1, { at: voice.at(6) + 0.3, dur: 0.6, ease: ease.enter });
+  const tRand = voice.on(6, 'random shuffle');
+  tl.tween(xs, pack(ORAND), { at: tRand, dur: 1.0, ease: ease.move });
+  tl.tween(lblRand, 1, { at: tRand, dur: 0.5, ease: ease.enter });
+  tl.tween(ord2, 1, { at: tRand, dur: 0.8, ease: ease.move });
+  tl.tween(n76, 1, { at: tRand, dur: 0.4, ease: ease.enter });
+  // the start mark lands at 77 on "original order", and the scale label names it
+  const tOrig = voice.on(6, 'original order');
+  tl.tween(ord1, 1, { at: tOrig, dur: 0.7, ease: ease.draw });
+  tl.tween(n77, 1, { at: tOrig, dur: 0.4, ease: ease.enter });
   tl.tween(lblRand, 0, { at: voice.on(6, 'always') - 0.1, dur: 0.4, ease: ease.move });
   tl.tween(xs, pack(OLAST), { at: voice.on(6, 'always'), dur: 1.0, ease: ease.move });
   tl.tween(lblLast, 1, { at: voice.on(6, 'always'), dur: 0.5, ease: ease.enter });
   tl.tween(ord3Op, 1, { at: voice.on(6, 'always'), dur: 0.5, ease: ease.enter });
   tl.tween(ord3, 1, { at: voice.on(6, '71') - 0.1, dur: 0.8, ease: ease.move });
   tl.tween(n71, 1, { at: voice.on(6, '71'), dur: 0.4, ease: ease.enter });
-  tl.tween(n100, 1, { at: voice.on(6, 'in 100'), dur: 0.4, ease: ease.enter });
-  tl.tween(n77, 1, { at: voice.on(6, '77'), dur: 0.4, ease: ease.enter });
 
   // 7 — the sign-off fills the window and pushes the repair steps out
   const t7 = voice.at(7);
   tl.tween(lblLast, 0, { at: t7, dur: 0.5, ease: ease.move });
   tl.tween(xs, pack(OCLOSE), { at: t7, dur: 1.0, ease: ease.move });
-  for (const c of [metOp, n71, n77, n100]) tl.tween(c, 0, { at: voice.on(7, 'routine'), dur: 0.6, ease: ease.move });
+  for (const c of [metOp, n71, n76, n77, n100]) tl.tween(c, 0, { at: voice.on(7, 'routine'), dur: 0.6, ease: ease.move });
   const w240 = withSign(236);
   tl.tween(ws, w240, { at: voice.on(7, 'sign-off'), dur: 0.9, ease: ease.move });
   tl.tween(xs, pack(OCLOSE, w240), { at: voice.on(7, 'sign-off'), dur: 0.9, ease: ease.move });
@@ -257,24 +292,34 @@ function buildScene() {
   tl.tween(xs, pack(OCLOSE, w350), { at: voice.on(7, 'repair') - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(repair, 1, { at: voice.on(7, 'repair'), dur: 0.5, ease: ease.enter });
 
-  // 8 — precise guesses helped most: a narrow guess beside a wide one
+  // 8 — from one test: gains hinge on a precise guess; a wider guess used up the window on setup lines and cost turns
   const t8 = voice.at(8);
-  for (const c of [crowd, signTxt, repair]) tl.tween(c, 0, { at: t8, dur: 0.5, ease: ease.move });
-  const tPre = voice.on(8, 'precise');
-  tl.tween(ws, NARROW, { at: tPre - 0.4, dur: 1.0, ease: ease.move });
-  tl.tween(xs, pack(OKEY, NARROW), { at: tPre - 0.4, dur: 1.0, ease: ease.move });
-  tl.tween(sy, S_TOP.y, { at: tPre - 0.4, dur: 1.0, ease: ease.move });
-  tl.tween(sh, S_TOP.h, { at: tPre - 0.4, dur: 1.0, ease: ease.move });
-  tl.tween(pct40, 0, { at: tPre - 0.4, dur: 0.4, ease: ease.move });
-  tl.tween(narrow, 1, { at: tPre, dur: 0.6, ease: ease.enter });
-  tl.tween(stackOp, 1, { at: tPre + 0.4, dur: 0.8, ease: ease.enter });
-  tl.tween(wide, 1, { at: voice.on(8, 'named'), dur: 0.8, ease: ease.move });
-  tl.tween(guessRing, 1, { at: voice.on(8, 'before'), dur: 0.6, ease: ease.enter });
+  for (const c of [crowd, signTxt, repair, pct40]) tl.tween(c, 0, { at: t8, dur: 0.5, ease: ease.move });
+  tl.tween(ws, BW.slice(), { at: t8, dur: 1.0, ease: ease.move });
+  tl.tween(xs, pack(O0), { at: t8, dur: 1.0, ease: ease.move });
+  tl.tween(zoom, 1, { at: t8, dur: 1.2, ease: ease.move });
+  // the original 22 and the narrow pair stand from the start of the line
+  tl.tween(endOp, 1, { at: t8 + 0.9, dur: 0.6, ease: ease.enter });
+  // gains hinge on a precise guess: the narrow pair's stacks are ringed
+  tl.tween(narrowRing, 1, { at: voice.on(8, 'hinged on a precise guess'), dur: 0.8, ease: ease.draw });
+  // the wide guess names three setup lines …
+  tl.tween(guess8, 1, { at: voice.on(8, 'a wider one'), dur: 0.6, ease: ease.enter });
+  // … which take much of the window, pushing the repair steps out into shadow
+  tl.tween(ws, WIDE_W, { at: voice.on(8, 'much of what'), dur: 1.0, ease: ease.move });
+  tl.tween(xs, WIDE_X, { at: voice.on(8, 'much of what'), dur: 1.0, ease: ease.move });
+  const tSetup = voice.on(8, 'setup lines');
+  tl.tween(setupLbl, 1, { at: tSetup, dur: 0.5, ease: ease.enter });
+  tl.tween(fixLbl, 1, { at: tSetup + 0.3, dur: 0.5, ease: ease.enter });
+  tl.tween(setupDef, 1, { at: tSetup, dur: 0.5, ease: ease.enter });
+  // it cost more turns: the middle stack grows to 14.82, a notch above the narrow pair
+  tl.tween(endWide, 14.82, { at: voice.on(8, 'more turns') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(endWideLbl, 1, { at: voice.on(8, 'more turns') - 0.1, dur: 0.4, ease: ease.enter });
 
   return {
     tl, cam, life, m, xs, ws, sy, sh, lift, keyAmb, win, winOp, shade, user, reads, asst, setOp, setIn, setDrop, setTitle,
     setBig, telOp, telName, telScale, tel1, tel2Op, tel2, task, n61, n14, order, pct40, stackA, stackOp, n114, stackB,
-    n42, metOp, ord1, ord2, ord3Op, ord3, n71, n77, n100, lblRand, lblLast, signTxt, repair, crowd, narrow, wide, guessRing,
+    n42, metOp, ord1, ord2, ord3Op, ord3, n71, n77, n100, lblRand, lblLast, signTxt, repair, crowd, setNotes, zoom,
+    guess8, endOp, endWide, endWideLbl, n76, predLbl, title2, setupLbl, fixLbl, setupDef, narrowRing,
   };
 }
 const scene = buildScene();
@@ -309,6 +354,20 @@ function Stack({ x, w, n, op, color, label, lblX, anchor = 'middle' }: { x: numb
   );
 }
 
+/** A stack of turn tiles for the last frame; partial tiles fill from the bottom. */
+function EndStack({ x, n, color }: { x: number; n: number; color: string }) {
+  if (n <= 0.02) return null;
+  return (
+    <g>
+      {Array.from({ length: Math.ceil(n) }, (_, k) => {
+        const frac = clamp(n - k);
+        const y = END.base - (k + 1) * (END.tile + END.gap) + END.gap;
+        return <rect key={k} x={x} y={y + END.tile * (1 - frac)} width={END.w} height={END.tile * frac} rx={2.5} fill={color} />;
+      })}
+    </g>
+  );
+}
+
 /** An AI model: a small rounded robot head. */
 function Bot({ x, y, op, color = CARD }: { x: number; y: number; op: number; color?: string }) {
   if (op <= 0.003) return null;
@@ -326,42 +385,6 @@ function Bot({ x, y, op, color = CARD }: { x: number; y: number; op: number; col
   );
 }
 
-/** A thinner copy of the strip for the last frame: the wide guess, three setup lines fronted, the repair steps out. */
-function WideStrip({ op, life }: { op: number; life: number }) {
-  if (op <= 0.003) return null;
-  const y = S_BOT.y + (1 - op) * 30 + Math.sin(life * Math.PI * 2 * 7 + 1) * 2;
-  const h = S_BOT.h;
-  const winR = X0 + WIN40;
-  return (
-    <g opacity={op}>
-      <clipPath id={`${ID}-wide`}>
-        <rect x={0} y={y - 40} width={912} height={h + 80} />
-      </clipPath>
-      <g clipPath={`url(#${ID}-wide)`}>
-        {WIDE_ORDER.map((i) => {
-          const x = WIDE_X[i];
-          const w = WIDE_W[i];
-          const isKey = i === KEY;
-          const guess = WIDE_PICK.includes(i);
-          const out = x + w / 2 > winR;
-          let tone = isKey ? AMBER : REPLY;
-          if (out) tone = mix(tone, DIM, 0.65);
-          return (
-            <g key={i}>
-              <path d={rr(x, y, w, h, 10)} fill={isKey ? '#3a2a12' : '#1b2232'} stroke={isKey ? AMBER : '#ffffff'} strokeOpacity={isKey ? 0.6 : 0.16} strokeWidth={1.5} />
-              <path d={rowsPath(i, x, y, w, h)} fill={tone} opacity={guess ? 0.9 : 1} />
-            </g>
-          );
-        })}
-        <rect x={winR} y={y - 12} width={912 - winR} height={h + 24} rx={12} fill="#03050a" opacity={0.5} />
-      </g>
-      {/* the guess: three lines, drawn round in cyan like every guess */}
-      <path d={rr(X0 - 7, y - 7, WIDE_X[WIDE_PICK[2]] + WIDE_W[WIDE_PICK[2]] - X0 + 14, h + 14, 13)} fill="none" stroke={CYAN} strokeWidth={2.2} strokeDasharray="7 5" />
-      <WindowFrame x={X0 - 12} y={y - 18} w={WIN40 + 24} h={h + 36} op={1} />
-    </g>
-  );
-}
-
 export function Render({ s }: { s: SceneState }) {
   const S = scene;
   const life = s.get(S.life);
@@ -371,6 +394,8 @@ export function Render({ s }: { s: SceneState }) {
   const sy = s.get(S.sy);
   const sh = s.get(S.sh);
   const lift = s.get(S.lift);
+  const zoom = s.get(S.zoom);
+  const guess8 = s.get(S.guess8);
   const keyAmb = s.get(S.keyAmb);
   const win = s.get(S.win);
   const winOp = s.get(S.winOp);
@@ -390,7 +415,8 @@ export function Render({ s }: { s: SceneState }) {
     const h = lerp(COL.h, sh, m);
     const isKey = i === KEY;
     const amb = isKey ? keyAmb : 0;
-    const outside = winOp > 0 ? clamp((x + w * 0.5 - winRight) / 30 + 0.5) * shade : 0;
+    // a block lifted out of the strip is held up to the light, not left in the shadow
+    const outside = winOp > 0 ? clamp((x + w * 0.5 - winRight) / 30 + 0.5) * shade * (isKey ? 1 - lift : 1) : 0;
     let tone = mix(REPLY, AMBER, amb);
     tone = mix(tone, DIM, outside * 0.65);
     return { i, x, y, w, h, amb, tone, outside };
@@ -405,14 +431,13 @@ export function Render({ s }: { s: SceneState }) {
   const signTxt = s.get(S.signTxt);
   const user = s.get(S.user);
   const asst = s.get(S.asst);
-  const narrow = s.get(S.narrow);
-  const wide = s.get(S.wide);
 
   const setOp = s.get(S.setOp);
   const telOp = s.get(S.telOp);
   const metOp = s.get(S.metOp);
 
   return (
+    <>
     <Camera {...s.get(S.cam)}>
       <defs>
         <linearGradient id={`${ID}-cone`} x1="0" y1="0" x2="0" y2="1">
@@ -444,6 +469,7 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={924} y={110} text="assistant" size={28} color="#bfe9ff" op={asst} />
       <Label x={924} y={146} text="sees it all" size={24} color={MUTED} op={asst} weight={500} />
 
+      <g transform={zoom > 0.001 ? zoomAt(zoom) : undefined}>
       {/* the blocks */}
       {blocks.map((b) => {
         const one = 1 - clamp(m * 2.2);
@@ -462,6 +488,9 @@ export function Render({ s }: { s: SceneState }) {
             )}
             {one > 0.003 && <path d={wordsPath(b.i, b.x, b.y, b.w, b.h)} fill={b.tone} opacity={one} />}
             {four > 0.003 && <path d={rowsPath(b.i, b.x, b.y, b.w, b.h)} fill={b.tone} opacity={four * (b.i === SIGN ? 1 - signTxt : 1)} />}
+            {guess8 > 0.003 && WIDE_PICK.includes(b.i) && (
+              <path d={rr(b.x - 6, b.y - 6, b.w + 12, b.h + 12, 13)} fill={CYAN} fillOpacity={0.07} stroke={CYAN} strokeWidth={4} strokeDasharray="12 8" opacity={guess8} />
+            )}
           </g>
         );
       })}
@@ -480,28 +509,45 @@ export function Render({ s }: { s: SceneState }) {
         <rect x={winRight} y={sy - 30} width={Math.max(0, stripRight - winRight)} height={sh + 60} rx={12} fill="#03050a" opacity={0.5 * shade * winOp} />
       )}
       <WindowFrame x={X0 - 12} y={sy - 18 + float} w={win + 12 + 12} h={sh + 36} op={winOp} />
-      <Label x={winRight} y={sy - 34} text="40% visible" size={28} color="#ffffff" anchor="end" op={s.get(S.pct40) * (1 - signTxt)} />
+      <Label x={winRight} y={sy - 34} text="40% visible" size={32} color="#ffffff" anchor="end" op={s.get(S.pct40) * (1 - signTxt)} />
 
       {/* names on the strip */}
-      <Label x={keyBlock.x + keyBlock.w / 2} y={keyBlock.y - 22} text="predicted line" size={26} color={AMBER} anchor="middle" op={lift} />
+      <Label x={keyBlock.x} y={sy + sh + 50} text="predicted line" size={26} color={AMBER} op={s.get(S.predLbl)} />
       <Label x={keyBlock.x + keyBlock.w / 2} y={keyBlock.y + sh + 40} text="repair steps" size={26} color={AMBER} anchor="middle" op={s.get(S.repair)} />
       <Label x={signBlock.x + 8} y={sy - 32} text="sign-off" size={26} color={REPLY} op={signTxt} />
-      <Label x={signBlock.x + 8} y={sy + sh + 36} text="an example" size={20} color={MUTED} op={signTxt} weight={500} />
+      {/* the last frame: the wide guess's three setup lines fill the window, the fix sits outside it */}
+      <Label x={(blocks[WIDE_PICK[0]].x + blocks[WIDE_PICK[2]].x + blocks[WIDE_PICK[2]].w) / 2} y={sy - 34} text="setup lines" size={30} color={CYAN} anchor="middle" op={s.get(S.setupLbl)} weight={700} />
+      <Label x={keyBlock.x + keyBlock.w / 2} y={sy + sh + 58} text="the fix" size={30} color={AMBER} anchor="middle" op={s.get(S.fixLbl)} weight={700} />
+      </g>
       <Label x={X0} y={452} text="same words, new order" size={30} color={INK} op={s.get(S.order)} />
       <Label x={X0} y={452} text="random order" size={30} color={INK} op={s.get(S.lblRand)} />
       <Label x={X0} y={452} text="last line first" size={30} color={INK} op={s.get(S.lblLast)} />
       <Label x={X0} y={452} text="the close crowds out the fix" size={30} color={INK} op={s.get(S.crowd)} />
       <Label x={X0} y={452} text="task = one troubleshooting case" size={26} color={MUTED} op={s.get(S.task)} weight={500} />
 
-      {/* the last frame: a narrow guess and a wide one */}
-      {narrow > 0.003 && (
-        <path d={rr(keyBlock.x - 7, keyBlock.y - 7, keyBlock.w + 14, keyBlock.h + 14, 13)} fill={CYAN} fillOpacity={0.08 * s.get(S.guessRing)} stroke={CYAN} strokeWidth={2.2 + 1.2 * s.get(S.guessRing)} strokeDasharray="7 5" opacity={narrow} />
+      {/* the last frame: turns per task, original order against the wide guess and the narrow pair */}
+      {s.get(S.endOp) > 0.003 && (
+        <g opacity={s.get(S.endOp)}>
+          <EndStack x={END.a} n={22.04} color="#9aa6bd" />
+          <EndStack x={END.c1} n={13.56} color={AMBER} />
+          <EndStack x={END.c2} n={12.86} color={AMBER} />
+          <line x1={END.a - 30} x2={END.c2 + END.w + 30} y1={END.base + 6} y2={END.base + 6} stroke="#ffffff" strokeOpacity={0.18} strokeWidth={1.5} />
+          <Label x={END.a + END.w / 2} y={END.base + 42} text="original order: 22 turns" size={28} color={INK} anchor="middle" weight={700} />
+          <Label x={(END.c1 + END.c2 + END.w) / 2} y={END.base + 42} text="narrow guess: 13 to 14 turns," size={28} color={AMBER} anchor="middle" weight={700} />
+          <Label x={(END.c1 + END.c2 + END.w) / 2} y={END.base + 74} text="82 solved" size={28} color={AMBER} anchor="middle" weight={600} />
+          {/* gains hinge on a precise guess: the narrow pair ringed */}
+          {s.get(S.narrowRing) > 0.003 && (
+            <path d={rr(END.c1 - 16, endTop(13.56) - 16, END.c2 + END.w - END.c1 + 32, END.base - endTop(13.56) + 24, 16)} fill="none" stroke={INK} strokeWidth={2.6} pathLength={1} strokeDasharray={`${clamp(s.get(S.narrowRing))} 2`} />
+          )}
+        </g>
       )}
-      <Label x={X0 - 12} y={S_TOP.y - 30} text="narrow guess: few lines" size={28} color={AMBER} op={narrow} weight={700} />
-      <Label x={X0 + W - 12} y={S_TOP.y - 30} text="an example" size={20} color={MUTED} op={narrow} anchor="end" weight={500} />
-      <WideStrip op={wide} life={life} />
-      <Label x={X0 - 12} y={S_BOT.y - 30 + (1 - wide) * 30} text="wide guess: crowds the window" size={28} color={INK} op={wide} weight={700} />
-      <Label x={X0 + W - 12} y={S_BOT.y - 30 + (1 - wide) * 30} text="an example" size={20} color={MUTED} op={wide} anchor="end" weight={500} />
+      {/* what "setup lines" means, on two lines at the right, clear of "the fix" under the strip */}
+      <Label x={1236} y={316} text="setup lines =" size={24} color={CYAN} anchor="end" weight={600} op={s.get(S.setupDef)} />
+      <Label x={1236} y={344} text="lines ahead of the fix" size={24} color={CYAN} anchor="end" weight={600} op={s.get(S.setupDef)} />
+      <EndStack x={END.b} n={s.get(S.endWide)} color={WIDE_TINT} />
+      <Label x={END.b + END.w / 2} y={END.base + 42} text="wide guess: 15 turns," size={28} color={WIDE_TINT} anchor="middle" weight={700} op={s.get(S.endWideLbl)} />
+      <Label x={END.b + END.w / 2} y={END.base + 74} text="75 solved" size={28} color={WIDE_TINT} anchor="middle" weight={600} op={s.get(S.endWideLbl)} />
+
       {/* five settings, each a little lower after the cut */}
       {setOp > 0.003 && (
         <g opacity={setOp}>
@@ -511,86 +557,94 @@ export function Render({ s }: { s: SceneState }) {
             const p = stag(s.get(S.setIn), k, SETTINGS.length, 0.4);
             if (p <= 0.003) return null;
             const y = SET.top + k * SET.step;
-            const cut = st.d * SET.perPt * s.get(S.setDrop);
+            const drop = s.get(S.setDrop);
             const big = k === BIG ? s.get(S.setBig) : 0;
+            const quiet = k === BIG ? 1 : 1 - 0.3 * s.get(S.setBig);
+            const tone = k === BIG ? mix('#c5cede', ROSE, big) : '#c5cede';
+            // the zero line sits at the name's cap height; the bar hangs from it by the drop
+            const y0 = y - 16;
+            const hBar = st.d * SET.perPt * drop;
             return (
               <g key={st.name} opacity={p}>
-                <Label x={SET.x} y={y} text={st.name} size={22} color={k === BIG ? mix('#c5cede', ROSE, big) : '#c5cede'} />
-                <rect x={SET.x} y={y + 8} width={SET.w * p} height={13} rx={6.5} fill="#8d99b0" />
-                <rect x={SET.x} y={y + 30} width={Math.max(0, SET.w * p - cut)} height={13} rx={6.5} fill="#d6dcea" />
-                {cut > 0.5 && <rect x={SET.x + SET.w - cut} y={y + 30} width={cut} height={13} rx={4} fill="none" stroke={ROSE} strokeWidth={1.6} strokeDasharray="3 2" />}
-                {k === 0 && (
-                  <g>
-                    <Label x={SET.x + SET.w + 10} y={y + 21} text="before" size={20} color={MUTED} weight={500} />
-                    <Label x={SET.x + SET.w + 10} y={y + 43} text="after" size={20} color={MUTED} weight={500} op={s.get(S.setDrop)} />
-                  </g>
-                )}
-                {k === BIG && <Label x={1236} y={y} text="3.3 points" size={22} color={ROSE} op={big} anchor="end" weight={700} />}
+                <Label x={SET.x} y={y} text={st.name} size={20} color={tone} op={quiet} />
+                <line x1={SET.bx - 7} x2={SET.bx + SET.bw + 7} y1={y0} y2={y0} stroke="#8d99b0" strokeWidth={2} opacity={quiet} />
+                {hBar > 0.5 && <rect x={SET.bx} y={y0} width={SET.bw} height={hBar} rx={3} fill={k === BIG ? mix('#d6dcea', ROSE, big) : '#d6dcea'} opacity={quiet} />}
+                <Label x={SET.bx + SET.bw + 9} y={y} text={`-${st.d.toFixed(1)}${k === BIG ? ' points' : ''}`} size={k === BIG ? 21 : 20} color={tone} weight={700} op={drop * quiet} />
               </g>
             );
           })}
+          <Label x={SET.x - 40} y={SET.top + SETTINGS.length * SET.step - 10} text="bars show each drop, not the score" size={20} color={MUTED} weight={500} op={clamp(s.get(S.setIn) * 3)} />
         </g>
       )}
+      {/* what the settings are */}
+      {SET_NOTES.map((t, k) => (
+        <Label key={t} x={X0} y={428 + k * 34} text={t} size={22} color="#c5cede" weight={500} op={stag(s.get(S.setNotes), k, 3, 0.5)} />
+      ))}
 
       {/* Telecom: solved out of 100, full replies against the opening greeting only */}
       {telOp > 0.003 && (
         <g opacity={telOp}>
-          <Label x={TEL.a - 20} y={112} text="Telecom" size={30} color={INK} weight={700} op={s.get(S.telName)} />
-          <Label x={TEL.a - 20} y={142} text="solved out of 100" size={24} color={MUTED} op={s.get(S.telScale)} />
+          <Label x={TITLE.x} y={TITLE.y} text="Telecom, first test: Nex-N2-Pro, 4-run average" size={28} color={INK} weight={700} anchor="end" />
+          <Label x={TEL.a - 20} y={139} text="solved out of 100" size={22} color={INK} op={s.get(S.telScale)} weight={500} />
           {[TEL.a, TEL.b].map((x) => (
-            <rect key={x} x={x} y={valY(100)} width={TEL.w} height={100 * PER} rx={8} fill="#222a3a" />
+            <rect key={x} x={x} y={valY(100)} width={TEL.w} height={100 * PER} rx={8} fill="#222a3a" opacity={s.get(S.telScale)} />
           ))}
           <Label x={TEL.a - 10} y={valY(100) + 8} text="100" size={20} color={MUTED} anchor="end" weight={500} op={s.get(S.telScale)} />
           <Label x={TEL.a - 10} y={BASE} text="0" size={20} color={MUTED} anchor="end" weight={500} op={s.get(S.telScale)} />
-          <rect x={TEL.a} y={valY(s.get(S.tel1))} width={TEL.w} height={s.get(S.tel1) * PER} rx={8} fill="#d6dcea" />
+          {s.get(S.tel1) > 0.05 && <rect x={TEL.a} y={valY(s.get(S.tel1))} width={TEL.w} height={s.get(S.tel1) * PER} rx={8} fill="#d6dcea" />}
           <Label x={TEL.a + TEL.w / 2} y={valY(60.53) - 14} text="61" size={52} color="#d6dcea" op={s.get(S.n61)} weight={700} anchor="middle" />
-          <Label x={TEL.a + TEL.w / 2} y={BASE + 32} text="full replies" size={24} color={INK} op={s.get(S.telName)} anchor="middle" />
+          {/* each bar named by its test, so this 61 is never read as the second test's 82 */}
+          <Label x={TEL.a + TEL.w + 6} y={BASE + 34} text="full replies, first test: 61" size={22} color={INK} op={s.get(S.telName)} anchor="end" />
           {s.get(S.tel2) > 0.05 && <rect x={TEL.b} y={valY(s.get(S.tel2))} width={TEL.w} height={s.get(S.tel2) * PER} rx={8} fill={ROSE} />}
           <Label x={TEL.b + TEL.w / 2} y={valY(14.04) - 14} text="14" size={52} color={ROSE} op={s.get(S.n14)} weight={700} anchor="middle" />
-          <Label x={TEL.b + TEL.w / 2} y={BASE + 32} text="greeting only" size={24} color={INK} op={s.get(S.tel2Op)} anchor="middle" />
+          <Label x={TEL.b - 6} y={BASE + 34} text="greeting only: 14" size={22} color={INK} op={s.get(S.n14)} />
         </g>
       )}
 
-      {/* solved out of 100 by order, given plenty of turns */}
-      {metOp > 0.003 && (
-        <g opacity={metOp}>
-          <Label x={ORD[0].x - 10} y={112} text="tasks solved" size={26} color={INK} weight={700} />
-          <Label x={ORD[0].x - 12} y={valY(100) + 8} text="100" size={20} color={MUTED} anchor="end" weight={500} op={s.get(S.n100)} />
-          <Label x={ORD[0].x - 12} y={BASE} text="0" size={20} color={MUTED} anchor="end" weight={500} op={s.get(S.n100)} />
-          <Label x={ORD[0].x - 10} y={140} text="given plenty of turns" size={22} color={MUTED} weight={500} />
-          {ORD.map((o, k) => {
-            const p = [s.get(S.ord1), s.get(S.ord2), s.get(S.ord3)][k];
-            const op = k === 2 ? s.get(S.ord3Op) : clamp(p * 3);
-            if (op <= 0.003) return null;
-            const v = o.v * p;
-            const color = k === 2 ? mix('#d6dcea', ROSE, p) : '#d6dcea';
-            return (
-              <g key={k} opacity={op}>
-                <rect x={o.x} y={valY(100)} width={ORD_W} height={100 * PER} rx={8} fill="#222a3a" />
-                <rect x={o.x} y={valY(v)} width={ORD_W} height={v * PER} rx={8} fill={color} />
-                <Label x={o.x + ORD_W / 2} y={BASE + 28} text={o.name[0]} size={20} color={INK} anchor="middle" />
-                <Label x={o.x + ORD_W / 2} y={BASE + 52} text={o.name[1]} size={20} color={INK} anchor="middle" />
-              </g>
-            );
-          })}
-          <line x1={ORD[0].x - 8} x2={ORD[2].x + ORD_W + 8} y1={valY(77.19)} y2={valY(77.19)} stroke="#ffffff" strokeWidth={2} strokeDasharray="6 4" opacity={s.get(S.ord1)} />
-          <Label x={ORD[0].x + ORD_W / 2} y={valY(77.19) - 14} text="77" size={40} color={INK} op={s.get(S.n77)} weight={700} anchor="middle" />
-          <Label x={ORD[2].x + ORD_W / 2} y={valY(71.05) + 42} text="71" size={38} color="#2a0d14" op={s.get(S.n71)} weight={800} anchor="middle" />
-        </g>
-      )}
+      {/* solved in 100 by order, second test: the original order is the start mark, the reorderings are bars */}
+      {metOp > 0.003 && (() => {
+        const x77 = ordX(77.19);
+        const x82 = ordX(82.46);
+        const [rA, rB] = ORD.rows;
+        const v2 = 76.32 * s.get(S.ord2);
+        const v3 = 71.05 * s.get(S.ord3);
+        return (
+          <g opacity={metOp}>
+            {/* the scale's name carries the base; its end sits over the start mark */}
+            <Label x={x77 - 196} y={150} text="solved in 100" size={22} color={INK} anchor="end" />
+            <Label x={x77 - 188} y={150} text="· original order: 77" size={22} color={INK} op={s.get(S.n77)} />
+            {[rA, rB].map((y) => (
+              <rect key={y} x={ORD.x} y={y} width={100 * ORD.perPt} height={ORD.h} rx={ORD.h / 2} fill="#222a3a" />
+            ))}
+            {v2 > 0.3 && <rect x={ORD.x} y={rA} width={Math.max(ORD.h, v2 * ORD.perPt)} height={ORD.h} rx={ORD.h / 2} fill="#d6dcea" />}
+            {v3 > 0.3 && <rect x={ORD.x} y={rB} width={Math.max(ORD.h, v3 * ORD.perPt)} height={ORD.h} rx={ORD.h / 2} fill={mix('#d6dcea', ROSE, s.get(S.ord3))} />}
+            <Label x={ORD.x} y={rA - 12} text="random order: 76" size={22} color={INK} op={s.get(S.n76)} />
+            <Label x={ORD.x} y={rB - 12} text="last line first: 71" size={22} color={mix(INK, ROSE, 0.6)} op={s.get(S.n71)} />
+            {/* the start mark at 77, drawn down from the scale name */}
+            <line x1={x77} x2={x77} y1={160} y2={lerp(160, rB + ORD.h + 12, s.get(S.ord1))} stroke="#ffffff" strokeWidth={2.4} opacity={0.9 * clamp(s.get(S.ord1) * 4)} />
+            {/* full replies in the same test: every bar sits below it */}
+            <line x1={x82} x2={x82} y1={178} y2={rB + ORD.h + 64} stroke={GREEN} strokeWidth={2.4} strokeDasharray="8 6" />
+            <Label x={x82 + 40} y={rB + ORD.h + 92} text="full replies, second test (200-step cap): 82" size={21} color={GREEN} weight={600} anchor="end" />
+          </g>
+        );
+      })()}
 
       {/* turns per task: the original order against the two models' guesses moved to the front */}
-      <Stack x={STK.a} w={STK.w} n={stackA} op={stackOp} color="#9aa6bd" label="22" />
-      <Label x={STK.a + STK.w / 2} y={stackTop(22.04) - 52} text="turns" size={22} color={MUTED} anchor="middle" op={stackOp * clamp(stackA / 22)} weight={500} />
-      <Label x={STK.a + STK.w + 14} y={stackTop(22.04) - 14} text="114 tasks" size={22} color={MUTED} op={s.get(S.n114) * stackOp} weight={500} />
-      <Label x={STK.a + STK.w / 2} y={BASE + 28} text="original" size={20} color={INK} anchor="middle" op={stackOp * clamp(stackA / 22)} />
-      <Label x={STK.a + STK.w / 2} y={BASE + 52} text="order" size={20} color={INK} anchor="middle" op={stackOp * clamp(stackA / 22)} />
+      {/* the second Telecom test, with another assistant: its title stays through the last line */}
+      <Label x={TITLE.x} y={TITLE.y} text="Telecom again: DeepSeek-V4.1-Flash" size={30} color={INK} weight={700} anchor="end" op={s.get(S.title2)} />
+
+      <Stack x={STK.a} w={STK.w} n={stackA} op={stackOp} color="#9aa6bd" />
+      <Label x={STK.a + STK.w / 2} y={stackTop(22.04) - 16} text="original order" size={24} color={INK} anchor="middle" op={stackOp} />
+      {/* the stack's label, with what a turn is, from the moment it starts to grow; the 22 lands on its word */}
+      <Label x={STK.a + STK.w + 6} y={BASE + 34} text="turns" size={28} color={INK} anchor="end" op={stackOp} weight={700} />
+      <Label x={STK.a + STK.w + 6 - 78} y={BASE + 34} text="22" size={28} color={INK} anchor="end" op={stackOp * s.get(S.n114)} weight={700} />
+      <Label x={STK.a + STK.w + 6} y={BASE + 64} text="(1 turn = a round of back-and-forth)" size={20} color={MUTED} anchor="end" op={stackOp} weight={500} />
       <Stack x={STK.b} w={STK.w} n={13.56 * stackB} op={stackOp} color={AMBER} />
       <Stack x={STK.c} w={STK.w} n={12.86 * stackB} op={stackOp} color={AMBER} />
       <Label x={(STK.b + STK.c + STK.w) / 2} y={stackTop(13.56) - 16} text="13 to 14" size={30} color={INK} anchor="middle" op={stackOp * clamp(stackB * 3 - 2)} weight={700} />
-      <Label x={STK.b + STK.w / 2} y={BASE + 28} text="GLM-5.3" size={20} color={AMBER} anchor="middle" op={stackOp * clamp(stackB * 2)} />
-      <Label x={STK.c + STK.w / 2} y={BASE + 28} text="DeepSeek" size={20} color={AMBER} anchor="middle" op={stackOp * clamp(stackB * 2)} />
-      <Label x={STK.c + STK.w / 2} y={BASE + 52} text="V4-Pro" size={20} color={AMBER} anchor="middle" op={stackOp * clamp(stackB * 2)} />
+      <Label x={STK.b + STK.w / 2} y={BASE + 30} text="GLM-5.3" size={24} color={AMBER} anchor="middle" op={stackOp * clamp(stackB * 2)} />
+      <Label x={STK.c + STK.w / 2} y={BASE + 30} text="DeepSeek" size={24} color={AMBER} anchor="middle" op={stackOp * clamp(stackB * 2)} />
+      <Label x={STK.c + STK.w / 2} y={BASE + 58} text="V4-Pro" size={24} color={AMBER} anchor="middle" op={stackOp * clamp(stackB * 2)} />
       {n42 > 0.003 && (
         <g opacity={n42}>
           <path d={`M${STK.a + STK.w + 6},${stackTop(22.04)} h8 V${stackTop(13.56)} h-8`} fill="none" stroke={AMBER} strokeWidth={2.5} />
@@ -598,6 +652,10 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
     </Camera>
+    {/* one quiet note: the strip is the report, laid on its side */}
+    {/* (it steps aside while the five settings' names are defined, so the stage stays readable) */}
+    <Label x={40} y={34} text="the report is our picture; the numbers are the paper's" size={20} color={MUTED} weight={500} op={1 - clamp(s.get(S.setNotes) * 3)} />
+    </>
   );
 }
 export const vizScene = () => scene;

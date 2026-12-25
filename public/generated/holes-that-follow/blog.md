@@ -8,7 +8,7 @@ A 3D model can look right and still be wrong in a way you only find when you try
 
 Start with the usual output of a 3D generator: a mesh, which is a skin of tiny triangles. It records the surface and nothing about how the part was built.
 
-{% viz scene="books/holes-that-follow/chapter-1" section="chapter-1" cue="0" from="0.000" to="74.799" title="A Model That Looks Right" %}
+{% viz scene="books/holes-that-follow/chapter-1" section="chapter-1" cue="0" from="0.000" to="82.016" title="A Model That Looks Right" %}
 {% endviz %}
 
 Stretch it and the round holes shear into ovals. Two models that look the same at rest can behave completely differently once someone edits one, and that is the question of the book: how do you tell a model that understood the design from one that copied the shape?
@@ -17,7 +17,7 @@ Stretch it and the round holes shear into ovals. Two models that look the same a
 
 The alternative is to store the recipe: the steps that build the part, with the numbers inside them. Run it in CAD software and the plate comes out.
 
-{% viz scene="books/holes-that-follow/chapter-2" section="chapter-2" cue="0" from="0.000" to="81.919" title="The Part as a Recipe" %}
+{% viz scene="books/holes-that-follow/chapter-2" section="chapter-2" cue="0" from="0.000" to="91.909" title="The Part as a Recipe" %}
 {% endviz %}
 
 Written as a rule about its length, the holes follow the plate when it grows. But many different programs build the same part, and at one size two of them are indistinguishable.
@@ -26,19 +26,19 @@ Written as a rule about its length, the holes follow the plate when it grows. Bu
 
 Grade the two flange programs by the volume each shares with the original, divided by the volume they cover together, and both get a perfect score. The score only ever sees the part at rest.
 
-{% viz scene="books/holes-that-follow/chapter-3" section="chapter-3" cue="0" from="0.000" to="106.257" title="A Perfect Score, Broken" %}
+{% viz scene="books/holes-that-follow/chapter-3" section="chapter-3" cue="0" from="0.000" to="117.165" title="A Perfect Score, Broken" %}
 {% endviz %}
 
-Resize to the longer length and the program with a fixed distance puts its holes six millimeters in from where they belong, cutting into the ribs, the solid bars of metal between them. A tube sealed with a one millimeter wall across its bore, the paper's example, scores about 0.996 and still blocks the shaft. Only six of the 71 benchmarks the survey tabulates check the number of holes in a shape. The survey names a second gap in training: models learn numbers like ordinary words, so nothing punishes a millimeter of error.
+Resize to the longer length and the program with a fixed distance puts its holes six millimeters in from where they belong, cutting into the ribs, the solid bars of metal between them. A bushing, a tube, sealed with a one millimeter wall across its bore, the paper's example, scores about 0.996 and still blocks the shaft. Counting holes is a topology check, and only six of the 71 benchmarks the survey tabulates check topology at all. The survey names a second gap in training: models learn numbers like ordinary words, so nothing punishes a millimeter of error.
 
 ### Change it, then score it
 
 The survey's proposed test writes the design intent down first, names the numbers that may change (for the flange, its length), keeps one edit hidden from the model, and then changes one of them, runs the program again and compares the result with a reference program known to be right.
 
-{% viz scene="books/holes-that-follow/chapter-4" section="chapter-4" cue="0" from="0.000" to="92.912" title="Change It, Then Score It" %}
+{% viz scene="books/holes-that-follow/chapter-4" section="chapter-4" cue="0" from="0.000" to="103.910" title="Change It, Then Score It" %}
 {% endviz %}
 
-Of the 71 benchmarks the survey tabulates, only one rebuilds newly written programs over a range of settings, and only in part. The test is a proposal, the authors labeled which checks each benchmark runs without measuring whether a second person would label them the same, and testing a program read from a photo, which names no parameters, is still open.
+Of the 71 benchmarks the survey tabulates, only one rebuilds newly written programs over a range of settings, and only in part. The test is a proposal, the survey's authors labeled which checks each benchmark runs without measuring whether a second person would label them the same, and testing a program read from a photo, which names no parameters, is still open.
 
 ### Where this comes from
 

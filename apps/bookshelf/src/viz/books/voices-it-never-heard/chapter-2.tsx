@@ -1,8 +1,8 @@
-// Voices It Never Heard, chapter 2: each maker leaves its own marks; a swatch on the ring's wall (what it has met)
+// Voices It Never Heard, chapter 2: some makers leave marks that differ by kind; a swatch on the ring's wall (what it has met)
 // lets it catch that maker. Two named rings of the same design, fed different data, are scored on the same clips
 // (19% against 7%); three named head-to-head rows give 2.4–4.6×; on one scale, data swings the error far more than
 // the final-call part or the training tricks; and two readings remain: more hours, or more kinds.
-import { Timeline, ease, voiceTrack } from '../../core';
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
 import type { ChannelRef, SceneState } from '../../core';
 import {
   BAD,
@@ -25,11 +25,9 @@ import {
   VARIED,
   VerdictTag,
   clamp,
-  grainPoints,
   kindTint,
   passView,
   lerp,
-  markPath,
   ringGeo,
   slotCenter,
   smooth,
@@ -48,18 +46,85 @@ const THETA2 = (44 * Math.PI) / 180;
 
 // ── lines 0–1: two makers and their fingerprints, and the one ring ──
 const RY0 = 310;
-const A = { x: 260, y: 180, w: 340, h: 58, maker: 2, seed: 51 };
-const B = { x: 260, y: 390, w: 340, h: 58, maker: 7, seed: 52 };
+const A = { x: 220, y: 180, w: 300, h: 58, maker: 2, seed: 51 };
+const B = { x: 220, y: 390, w: 300, h: 58, maker: 7, seed: 52 };
 const SW_X = 580;
 const SW = 104;
-const A_PTS = grainPoints(A.x, A.y, A.w, A.h, A.seed);
-const A_DST = A_PTS.map((_, j) => {
-  const n = Math.ceil(Math.sqrt(A_PTS.length));
-  const c = j % n;
-  const r = Math.floor(j / n);
-  const step = (SW - 16) / (n - 1);
-  return [SW_X - SW / 2 + 8 + c * step, A.y - SW / 2 + 8 + r * step] as [number, number];
-});
+
+// line 0: each ribbon's edge blown up into a small time-and-frequency patch (our picture of the marks, made up),
+// which then folds into that maker's square swatch
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const PATCH_A: Box = { x: 560, y: 195, w: 220, h: 130 };
+const PATCH_B: Box = { x: 560, y: 400, w: 220, h: 130 };
+const SRC_A: Box = { x: A.x + 70, y: A.y - 34, w: 34, h: 26 };
+const SRC_B: Box = { x: B.x + 70, y: B.y + 34, w: 34, h: 26 };
+const SWATCH_A: Box = { x: SW_X, y: A.y, w: SW, h: SW };
+const SWATCH_B: Box = { x: SW_X, y: B.y, w: SW, h: SW };
+const lerpBox = (a: Box, b: Box, u: number): Box => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), w: lerp(a.w, b.w, u), h: lerp(a.h, b.h, u) });
+/**
+ * The streaks in a patch, in units of the patch (0..1 across, 0..1 up). Maker A: short strokes slanting up, in three
+ * bands, repeated at a steady beat. Maker B: pairs of steep strokes slanting down, in two other bands, at a faster beat.
+ */
+function streaks(kind: 'a' | 'b'): [number, number, number, number][] {
+  const rand = mulberry32(kind === 'a' ? 211 : 977);
+  const out: [number, number, number, number][] = [];
+  if (kind === 'a') {
+    for (const band of [0.2, 0.47, 0.74]) {
+      for (let i = 0; i < 9; i++) {
+        const u = 0.07 + i * 0.105 + (rand() - 0.5) * 0.015;
+        const v = band + (rand() - 0.5) * 0.04;
+        out.push([u, v, u + 0.055, v + 0.08]);
+      }
+    }
+  } else {
+    for (const band of [0.32, 0.62]) {
+      for (let i = 0; i < 12; i++) {
+        const u = 0.06 + i * 0.078 + (rand() - 0.5) * 0.01;
+        const v = band + 0.09 + (rand() - 0.5) * 0.03;
+        out.push([u, v, u + 0.02, v - 0.16], [u + 0.028, v, u + 0.048, v - 0.16]);
+      }
+    }
+  }
+  return out;
+}
+const STREAKS = { a: streaks('a'), b: streaks('b') };
+/** faint background energy: a few soft bands where speech always sits, so it reads as sound, not a chart */
+const BANDS = [
+  { v: 0.08, h: 0.16, o: 0.34 },
+  { v: 0.3, h: 0.1, o: 0.16 },
+  { v: 0.55, h: 0.08, o: 0.1 },
+];
+
+function HeatPatch({ b, kind, heat, swatch, maker, opacity = 1 }: { b: Box; kind: 'a' | 'b'; heat: number; swatch: number; maker: number; opacity?: number }) {
+  if (opacity <= 0.001) return null;
+  const x0 = b.x - b.w / 2;
+  const y0 = b.y - b.h / 2;
+  const px = (u: number) => x0 + u * b.w;
+  const py = (v: number) => y0 + (1 - v) * b.h;
+  let d = '';
+  for (const [u0, v0, u1, v1] of STREAKS[kind]) d += `M${px(u0).toFixed(1)},${py(v0).toFixed(1)}L${px(u1).toFixed(1)},${py(v1).toFixed(1)}`;
+  return (
+    <g opacity={opacity}>
+      <rect x={x0} y={y0} width={b.w} height={b.h} rx={4} fill="#080b11" />
+      {heat > 0.001 && (
+        <g opacity={heat}>
+          {BANDS.map((bd, i) => (
+            <rect key={i} x={x0 + 2} y={py(bd.v + bd.h)} width={b.w - 4} height={bd.h * b.h} fill={FAKE} opacity={bd.o * 0.5} />
+          ))}
+          <path d={d} stroke={FAKE} strokeWidth={7} strokeOpacity={0.22} strokeLinecap="round" fill="none" />
+          <path d={d} stroke="#ffd9a8" strokeWidth={2.4} strokeLinecap="round" fill="none" />
+        </g>
+      )}
+      {swatch > 0.001 && <rect x={x0} y={y0} width={b.w} height={b.h} rx={3} fill={`url(#${ID}-g${maker % MAKERS})`} opacity={swatch} />}
+      <rect x={x0} y={y0} width={b.w} height={b.h} rx={4} fill="none" stroke={FAKE} strokeWidth={2} />
+    </g>
+  );
+}
 const SLOT_A = 19;
 const RING0_X = 930;
 const SPEED = 330;
@@ -73,6 +138,8 @@ const PY = 225;
 const PK = 0.52;
 const LX = 390;
 const RX2 = 890;
+// line 2: the twin stands beside the first ring before the line starts, then both slide into place
+const TWIN_X = 450;
 const STACK = { x: 112, n: 8 };
 const HEAP_BASE = 100;
 const GRID_GAP = 13;
@@ -122,24 +189,29 @@ const ROW_Y = [178, 292, 406];
 const ROW_K = 0.22;
 const ROW_LX = 575;
 const ROW_RX = 765;
-const RATIO_X = 1080;
+const RATIO_X = 1150;
+// rows 2 and 3 both end in one box: the authors' model scored 6.77% against each
+const BOTH_X = 840;
+const BOTH_W = 220;
 const ROWS = [
   { name: 'Wav2Vec2-AASIST', from: '18.93%', to: '7.31%', ratio: '2.6×', tag: 'same design', seen: [19] },
   { name: 'XLSR+SLS', from: '16.29%', to: '6.77%', ratio: '2.4×', tag: 'looser', seen: [16, 25] },
   { name: 'AI4TRUST 300M', from: '30.81%', to: '6.77%', ratio: '4.6×', tag: 'looser', seen: [22] },
 ];
 
-// ── line 7: three needles on one scale, in points of error ──
+// ── line 7: four bars on one scale, in percentage points of error, each drawn to its pair's real swing ──
 const BIG = { x: 320, y: 300, k: 0.85 };
 const SC_X0 = 640;
-const SC_U = 46;
+const SC_U = 30;
 const scX = (v: number) => SC_X0 + v * SC_U;
 const BARS = [
-  { name: 'final call', y: 180, w: 119 },
-  { name: 'training tricks off', y: 282, w: 236 },
-  { name: 'data', y: 384, w: 63 },
+  { name: 'final call (back-end)', value: ': 4 points', sub: 'a generic back-end: 7.07% → 11.29%', y: 128, len: 11.29 - 7.07, data: false },
+  { name: 'training tricks off', value: ': 4 points', sub: 'same model: 6.77% → 10.77%', y: 222, len: 10.77 - 6.77, data: false },
+  // the two data bars are two different pairs, each named for itself (their grey lines are left out: the names say it)
+  { name: 'Wav2Vec2 pair: data, more tricks', value: ': 11.6 points', sub: '', y: 316, len: 18.93 - 7.31, data: true },
+  { name: 'Arena pair: + CodecFake data: 15.2 points', value: '', sub: '', y: 404, len: 24.6 - 9.4, data: true },
 ];
-const AXIS_Y = 440;
+const AXIS_Y = 462;
 
 // ── line 8: two readings ──
 const SPLIT_LX = 350;
@@ -155,20 +227,40 @@ function buildScene() {
   const clock = ch('clock');
   tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
 
-  // 0 — marks, fingerprints, one per maker
+  // 0 — on "marks" the ribbon's edge is blown up into a time-and-frequency patch, its two axes named flat beside it; a
+  // second maker's patch, with other streaks, lands on "differ by kind"; "built on the idea…" on "listen for such
+  // marks"; on "fingerprints" both patches flatten into swatches, and the axis names go once the word is said
   const aIn = ch('aIn');
   const glow = ch('glow');
-  const lift = ch('lift');
+  const popA = ch('popA');
+  const foldA = ch('foldA');
   const swA = ch('swA');
   const bIn = ch('bIn');
+  const popB = ch('popB');
+  const foldB = ch('foldB');
   const swB = ch('swB');
+  const ourLbl = ch('ourLbl');
+  const ideaLbl = ch('ideaLbl');
+  const axesOut = ch('axesOut');
   tl.tween(aIn, 1, { at: 0, dur: 1.4, ease: ease.enter });
   tl.tween(glow, 1, { at: voice.on(0, 'marks') - 0.05, dur: 0.6, ease: ease.enter });
-  tl.tween(lift, 1, { at: voice.on(0, 'fingerprints') - 0.05, dur: 1.3, ease: ease.move });
-  tl.tween(swA, 1, { at: voice.on(0, 'fingerprints') + 0.9, dur: 0.5, ease: ease.enter });
+  tl.tween(popA, 1, { at: voice.on(0, 'marks') - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(ourLbl, 1, { at: voice.on(0, 'marks') + 0.45, dur: 0.5, ease: ease.enter });
+  const foldAEnd = tl.tween(foldA, 1, { at: voice.on(0, 'fingerprints') - 0.05, dur: 0.9, ease: ease.move });
+  tl.set(swA, 1, foldAEnd);
   tl.tween(glow, 0, { at: voice.on(0, 'fingerprints') + 1.2, dur: 0.8, ease: ease.enter });
-  tl.tween(bIn, 1, { at: voice.on(0, 'one set') - 0.4, dur: 0.9, ease: ease.enter });
-  tl.tween(swB, 1, { at: voice.on(0, 'each kind') - 0.05, dur: 0.6, ease: ease.pop });
+  tl.tween(bIn, 1, { at: 0.5, dur: 1.1, ease: ease.enter });
+  tl.tween(popB, 1, { at: voice.on(0, 'differ by kind') - 0.05, dur: 0.6, ease: ease.move });
+  const foldBEnd = tl.tween(foldB, 1, { at: voice.on(0, 'fingerprints') - 0.05, dur: 0.9, ease: ease.move });
+  tl.set(swB, 1, foldBEnd);
+  tl.tween(ideaLbl, 1, { at: voice.on(0, 'listen for such marks') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(axesOut, 1, { at: voice.after(0, 'fingerprints') + 0.05, dur: 0.4, ease: ease.enter });
+  // "our picture of the marks" moves up between the swatches only once the axis names have gone
+  const ourMove = ch('ourMove');
+  tl.tween(ourMove, 1, { at: voice.after(0, 'fingerprints') + 0.4, dur: 0.7, ease: ease.move });
+  // the two makers' names make room for "built on the idea…" (the stage holds six labels at most)
+  const makerOut = ch('makerOut');
+  tl.tween(makerOut, 1, { at: voice.on(0, 'listen for such marks') - 0.25, dur: 0.4, ease: ease.enter });
 
   // 1 — the swatch is pinned to the wall: what it has met. Met: caught; new: missed
   const pin = ch('pin');
@@ -193,14 +285,19 @@ function buildScene() {
   const sameLbl = ch('sameLbl');
   const heaps = ch('heaps');
   const stack = ch('stack');
-  tl.tween(clear1, 1, { at: voice.at(2), dur: 0.6, ease: ease.enter });
-  tl.tween(toPair, 1, { at: voice.on(2, 'theory') - 0.2, dur: 1.3, ease: ease.move });
-  tl.tween(split2, 1, { at: voice.on(2, 'same design') - 0.1, dur: 1.1, ease: ease.move });
+  const twin = ch('twin');
+  const theoryLbl = ch('theoryLbl');
+  // line 1's things leave in the pause; the twin ring is on stage beside the first before line 2 begins
+  tl.tween(clear1, 1, { at: voice.end(1) + 0.15, dur: 0.45, ease: ease.enter });
+  tl.tween(twin, 1, { at: voice.at(2) - 0.4, dur: 0.45, ease: ease.enter });
+  tl.tween(toPair, 1, { at: voice.on(2, 'theory') - 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(split2, 1, { at: voice.on(2, 'theory') - 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(theoryLbl, 1, { at: voice.on(2, 'theory') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(sameLbl, 1, { at: voice.on(2, 'same design'), dur: 0.6, ease: ease.enter });
   tl.tween(heaps, 1, { at: voice.on(2, 'different piles') - 0.05, dur: 0.9, ease: ease.enter });
   tl.tween(stack, 1, { at: voice.on(2, 'same clips') - 0.1, dur: 0.6, ease: ease.enter });
 
-  // 3 — the released one, named; the classic set pours in as one swatch; 19%
+  // 3 — the released one, named; its ASVspoof 2019 training clips pour in as one swatch; 19%, at each set's own cutoff
   const nameL = ch('nameL');
   const pourS = ch('pourS');
   const classicLbl = ch('classicLbl');
@@ -208,6 +305,9 @@ function buildScene() {
   const redL = ch('redL');
   const n19 = ch('n19');
   tl.tween(sameLbl, 0, { at: voice.at(3), dur: 0.5, ease: ease.enter });
+  tl.tween(theoryLbl, 0, { at: voice.at(3), dur: 0.5, ease: ease.enter });
+  const pooled15 = ch('pooled15');
+  tl.tween(pooled15, 1, { at: voice.on(3, '19') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(nameL, 1, { at: voice.on(3, 'Wav2Vec2') - 0.05, dur: 0.6, ease: ease.enter });
   tl.tween(pourS, 1, { at: voice.on(3, 'classic') - 0.15, dur: 1.2, ease: ease.move });
   tl.tween(classicLbl, 1, { at: voice.on(3, 'classic') - 0.05, dur: 0.6, ease: ease.enter });
@@ -228,7 +328,7 @@ function buildScene() {
   tl.tween(pourB, 1, { at: voice.on(4, '26,000') - 0.25, dur: 1.2, ease: ease.move });
   tl.tween(flood, 1, { at: voice.on(4, '26,000') - 0.05, dur: 1.5, ease: ease.move });
   tl.tween(hoursLbl, 1, { at: voice.on(4, '26,000') - 0.05, dur: 0.6, ease: ease.enter });
-  tl.tween(tricks, 1, { at: voice.on(4, 'more training') - 0.05, dur: 0.7, ease: ease.pop });
+  tl.tween(tricks, 1, { at: voice.on(4, 'tricks') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(gridR, 1, { at: R_PASSES[0].t - 0.1, dur: voice.on(4, '7') - R_PASSES[0].t, ease: ease.linear });
   tl.tween(redR, 7, { at: voice.on(4, '7') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(n7, 1, { at: voice.on(4, '7') - 0.05, dur: 0.6, ease: ease.pop });
@@ -238,7 +338,9 @@ function buildScene() {
   const rowIn = ch('rowIn');
   const r24 = ch('r24');
   const r46 = ch('r46');
+  const header = ch('header');
   tl.tween(rows, 1, { at: voice.at(5) - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(header, 1, { at: voice.on(5, 'three head') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(rowIn, 1, { at: voice.on(5, 'three') - 0.05, dur: 1.2, ease: ease.enter });
   tl.tween(r24, 1, { at: voice.on(5, '2.4') - 0.05, dur: 0.5, ease: ease.pop });
   tl.tween(r46, 1, { at: voice.on(5, '4.6') - 0.05, dur: 0.5, ease: ease.pop });
@@ -251,41 +353,53 @@ function buildScene() {
   tl.tween(morph, 1, { at: voice.on(6, 'share') - 0.05, dur: 1.0, ease: ease.move });
   tl.tween(looser, 1, { at: voice.on(6, 'looser') - 0.05, dur: 0.5, ease: ease.pop });
 
-  // 7 — three needles on one scale
+  // 7 — four bars on one scale; each grey line under a bar stays while that bar is the one being talked about
   const back = ch('back');
   const axis = ch('axis');
-  const bar = [ch('bar0'), ch('bar1'), ch('bar2')];
+  const bar = [ch('bar0'), ch('bar1'), ch('bar2'), ch('bar3')];
+  const sub = [ch('sub0'), ch('sub1'), ch('sub2'), ch('sub3')];
   const val4 = ch('val4');
   const val10 = ch('val10');
+  const lbl0 = ch('lbl0');
+  const barAt = [voice.on(7, 'final call'), voice.on(7, 'every training trick'), voice.on(7, 'Changing the data'), voice.on(7, '10 or more')];
   tl.tween(back, 1, { at: voice.on(7, 'swings') - 0.1, dur: 1.2, ease: ease.move });
-  tl.tween(axis, 1, { at: voice.on(7, 'swings') + 0.2, dur: 1.0, ease: ease.draw });
-  tl.tween(bar[0], 1, { at: voice.on(7, 'final call') - 0.05, dur: 0.9, ease: ease.pop });
-  tl.tween(bar[1], 1, { at: voice.on(7, 'switching') - 0.05, dur: 0.9, ease: ease.pop });
+  // the first bar's name and the axis it sits on are up on "Compare"; the bar itself grows on "the final call"
+  // the rows' names and numbers leave in the pause before "Compare", so the first bar's name has a clear place
+  const rowsOut = ch('rowsOut');
+  tl.tween(rowsOut, 1, { at: voice.at(7) - 0.45, dur: 0.4, ease: ease.enter });
+  tl.tween(lbl0, 1, { at: voice.on(7, 'Compare') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(axis, 1, { at: voice.on(7, 'Compare') - 0.05, dur: 0.8, ease: ease.draw });
+  barAt.forEach((t, i) => {
+    tl.tween(bar[i], 1, { at: t - 0.05, dur: i === 2 ? 1.3 : 0.9, ease: ease.pop });
+    tl.tween(sub[i], 1, { at: t + 0.25, dur: 0.5, ease: ease.enter });
+  });
+  // the two 4-point lines go when the data bar arrives; the two data lines stay
+  tl.tween(sub[0], 0, { at: barAt[1] - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(sub[1], 0, { at: barAt[2] - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(val4, 1, { at: voice.on(7, '4') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(bar[2], 1, { at: voice.on(7, 'Changing') - 0.05, dur: 1.3, ease: ease.pop });
   tl.tween(val10, 1, { at: voice.on(7, '10') - 0.05, dur: 0.5, ease: ease.enter });
 
   // 8 — "mostly a data effect"; two readings: more hours, more kinds
   const dataGlow = ch('dataGlow');
   const barsOut = ch('barsOut');
-  const floodOut = ch('floodOut');
   const split = ch('split');
   const hours = ch('hours');
   const kinds = ch('kinds');
   const apart = ch('apart');
+  const readLbl = ch('readLbl');
   tl.tween(dataGlow, 1, { at: voice.on(8, 'data') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(barsOut, 1, { at: voice.on(8, 'Two') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(floodOut, 1, { at: voice.on(8, 'Two'), dur: 0.5, ease: ease.enter });
+  tl.tween(barsOut, 1, { at: voice.on(8, 'Two') - 0.5, dur: 0.45, ease: ease.enter });
   tl.tween(split, 1, { at: voice.on(8, 'Two readings') - 0.1, dur: 1.1, ease: ease.move });
+  tl.tween(readLbl, 1, { at: voice.on(8, 'Two readings') - 0.05, dur: 0.6, ease: ease.enter });
   tl.tween(hours, 1, { at: voice.on(8, 'more hours') - 0.05, dur: 1.4, ease: ease.move });
   tl.tween(kinds, 1, { at: voice.on(8, 'more kinds') - 0.05, dur: 1.4, ease: ease.move });
   tl.tween(apart, 1, { at: voice.on(8, 'pulls') - 0.05, dur: 0.9, ease: ease.move });
 
   return {
-    tl, clock, aIn, glow, lift, swA, bIn, swB, pin, swBOut, laneA, laneB, metLbl, caughtLbl, missLbl,
-    clear1, toPair, split2, sameLbl, heaps, stack, nameL, pourS, classicLbl, gridL, redL, n19,
-    nameR, pourB, flood, hoursLbl, tricks, gridR, redR, n7, rows, rowIn, r24, r46, sameOne, morph, looser,
-    back, axis, bar, val4, val10, dataGlow, barsOut, floodOut, split, hours, kinds, apart,
+    tl, clock, aIn, glow, popA, foldA, swA, bIn, popB, foldB, swB, ourLbl, ideaLbl, axesOut, ourMove, makerOut, pin, swBOut, laneA, laneB, metLbl, caughtLbl, missLbl,
+    clear1, twin, theoryLbl, toPair, split2, sameLbl, heaps, stack, nameL, pourS, classicLbl, gridL, redL, n19, pooled15,
+    nameR, pourB, flood, hoursLbl, tricks, gridR, redR, n7, rows, header, rowIn, r24, r46, sameOne, morph, looser,
+    back, axis, bar, sub, val4, val10, lbl0, rowsOut, dataGlow, barsOut, split, hours, kinds, apart, readLbl,
   };
 }
 const scene = buildScene();
@@ -335,7 +449,7 @@ export function Render({ s }: { s: SceneState }) {
   const mainY = lerp(RY0, PY, toPair);
   const mainK = lerp(1, PK, toPair);
   // the released ring and the authors' copy
-  const lx = lerp(lerp(mainX, LX, split2), ROW_LX, rows);
+  const lx = lerp(lerp(TWIN_X, LX, split2), ROW_LX, rows);
   const ly = lerp(mainY, ROW_Y[0], rows);
   const lk = lerp(mainK, ROW_K, rows);
   const rxP = lerp(lerp(mainX, RX2, split2), ROW_RX, rows);
@@ -352,7 +466,6 @@ export function Render({ s }: { s: SceneState }) {
   const clear1 = v(S.clear1);
   const pourS = v(S.pourS);
   const flood = v(S.flood);
-  const floodOut = v(S.floodOut);
   const hours = v(S.hours);
   const kinds = v(S.kinds);
 
@@ -368,12 +481,15 @@ export function Render({ s }: { s: SceneState }) {
   }
   const swatchLand = smooth(span(pourS, 0.75, 1));
   const lTiles: Tile[] = swatchLand > 0 ? [{ k: SLOT_A, maker: 1, a: swatchLand, lit: 0.35 + 0.3 * Math.max(0, Math.sin(clock * 1.6)) }] : [];
+  // the authors' copy keeps its varied wall until "more hours", when each slot is stamped over with a repeated maker
   const rTiles: Tile[] =
-    split > 0.5
-      ? HOURS.map((t, i) => ({ ...t, a: stag(hours, i, SLOTS, 12), lit: 0.12 }))
-      : flood > 0
-        ? VARIED.map((t, i) => ({ ...t, a: stag(flood, i, VARIED.length, 12) * (1 - floodOut), lit: 0.18 + 0.12 * Math.sin(clock * 1.2 + i) }))
-        : [];
+    flood > 0
+      ? VARIED.map((t, i) => {
+          const h = stag(hours, i, SLOTS, 12);
+          if (h >= 0.5) return { ...HOURS[i], a: 2 * h - 1, lit: 0.12 };
+          return { ...t, a: stag(flood, i, VARIED.length, 12) * (1 - 2 * h), lit: 0.18 + 0.12 * Math.sin(clock * 1.2 + i) };
+        })
+      : [];
   const kTiles: Tile[] = KINDS.map((t, i) => ({ ...t, a: stag(kinds, i, SLOTS, 12), lit: 0.18 + 0.12 * Math.sin(clock * 1.2 + i) }));
 
   // ── lines 0–1 ribbons ──
@@ -387,7 +503,13 @@ export function Render({ s }: { s: SceneState }) {
   const rb = ribbonPos(B, v(S.laneB), bGo);
   const aIn = smooth(v(S.aIn));
   const bIn = smooth(v(S.bIn));
-  const lift = v(S.lift);
+  const popA = v(S.popA);
+  const foldA = v(S.foldA);
+  const popB = v(S.popB);
+  const foldB = v(S.foldB);
+  const boxA = lerpBox(lerpBox(SRC_A, PATCH_A, popA), SWATCH_A, foldA);
+  const boxB = lerpBox(lerpBox(SRC_B, PATCH_B, popB), SWATCH_B, foldB);
+  const axesOn = clamp(popA * 2 - 1) * (1 - v(S.axesOut));
 
   // swatch A: lifted from the ribbon, then pinned into the wall
   const pinU = smooth(pin);
@@ -396,15 +518,6 @@ export function Render({ s }: { s: SceneState }) {
   const swAy = lerp(A.y, RY0 + tcy, pinU);
   const swAsize = lerp(SW, 34, pinU);
 
-  let liftD = '';
-  if (lift > 0 && v(S.swA) < 1) {
-    A_PTS.forEach(([sx0, sy0], j) => {
-      const u = smooth(stag(lift, j, A_PTS.length, 14));
-      if (u <= 0) return;
-      const [dx, dy] = A_DST[j];
-      liftD += markPath(A.maker, lerp(sx0, dx, u), lerp(sy0, dy, u) - 60 * Math.sin(Math.PI * u), 3);
-    });
-  }
 
   // ── lines 2–4: heaps, stack, names, grids ──
   const pairOn = 1 - rows;
@@ -425,7 +538,7 @@ export function Render({ s }: { s: SceneState }) {
   // ── rows ──
   const rowIn = v(S.rowIn);
   const morph = smooth(v(S.morph));
-  const rowsOn = rows * (1 - back);
+  const rowsOn = rows * (1 - back) * (1 - v(S.rowsOut));
   const n19 = v(S.n19);
   const n7 = v(S.n7);
 
@@ -464,7 +577,7 @@ export function Render({ s }: { s: SceneState }) {
         })}
 
       {/* the released ring (left), then row 1's released ring */}
-      <Ring id={ID} cx={lx} cy={ly} k={lk} theta={theta} tiles={lTiles} flash={vL.amt} flashColor={vL.color} opacity={(split2 > 0 ? 1 : 0) * releasedOn}>
+      <Ring id={ID} cx={lx} cy={ly} k={lk} theta={theta} tiles={lTiles} flash={vL.amt} flashColor={vL.color} opacity={v(S.twin) * releasedOn}>
         <g transform={`translate(0,${PY})`}>
           <Passes passes={S3.l} clock={clock} ringX={LX} phase={phase} />
           <ClipsIn passes={S4.l} clock={clock} phase={phase} x0={0} x1={MID_X} />
@@ -508,16 +621,55 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* line 0: names, the lifting marks and the swatches */}
       <g opacity={1 - clear1}>
-        <Label x={A.x} y={A.y - 78} size={30} opacity={aIn * (1 - smooth(v(S.laneA)) * 2)}>
+        <Label x={A.x} y={A.y - 78} size={30} opacity={aIn * (1 - smooth(v(S.laneA)) * 2) * (1 - v(S.makerOut))}>
           one maker
         </Label>
-        <Label x={B.x} y={B.y + 92} size={30} opacity={bIn * (1 - smooth(v(S.laneB)) * 2)}>
+        <Label x={B.x} y={B.y + 92} size={30} opacity={bIn * (1 - smooth(v(S.laneB)) * 2) * (1 - v(S.makerOut))}>
           another maker
         </Label>
-        <Label x={A.x} y={A.y + 92} size={28} color={FAKE} opacity={v(S.glow) * (1 - lift * 2)}>
-          marks
+        {/* the patch lifts out of the ribbon's edge, with thin lines back to where it came from */}
+        {popA > 0.001 && foldA < 1 && (
+          <g>
+            <g stroke={FAKE} strokeWidth={1.2} opacity={0.5 * clamp(popA * 3) * (1 - clamp(foldA * 2))}>
+              <rect x={SRC_A.x - SRC_A.w / 2} y={SRC_A.y - SRC_A.h / 2} width={SRC_A.w} height={SRC_A.h} fill="none" />
+              <line x1={SRC_A.x + SRC_A.w / 2} y1={SRC_A.y - SRC_A.h / 2} x2={boxA.x - boxA.w / 2} y2={boxA.y - boxA.h / 2} />
+            </g>
+            <HeatPatch b={boxA} kind="a" heat={1 - smooth(foldA)} swatch={smooth(foldA)} maker={A.maker} opacity={clamp(popA * 4)} />
+          </g>
+        )}
+        {axesOn > 0.001 && (
+          <g opacity={axesOn}>
+            <Label x={PATCH_A.x} y={PATCH_A.y - PATCH_A.h / 2 - 20} size={24} color={INK} weight={500}>
+              ↑ where the energy sits in frequency
+            </Label>
+            <Label x={PATCH_A.x} y={PATCH_A.y + PATCH_A.h / 2 + 34} size={24} color={INK} weight={500}>
+              when it changes in time →
+            </Label>
+          </g>
+        )}
+        {popB > 0.001 && foldB < 1 && (
+          <g>
+            <g stroke={FAKE} strokeWidth={1.2} opacity={0.5 * clamp(popB * 3) * (1 - clamp(foldB * 2))}>
+              <rect x={SRC_B.x - SRC_B.w / 2} y={SRC_B.y - SRC_B.h / 2} width={SRC_B.w} height={SRC_B.h} fill="none" />
+              <line x1={SRC_B.x + SRC_B.w / 2} y1={SRC_B.y - SRC_B.h / 2} x2={boxB.x - boxB.w / 2} y2={boxB.y - boxB.h / 2} />
+              <line x1={SRC_B.x + SRC_B.w / 2} y1={SRC_B.y + SRC_B.h / 2} x2={boxB.x - boxB.w / 2} y2={boxB.y + boxB.h / 2} />
+            </g>
+            <HeatPatch b={boxB} kind="b" heat={1 - smooth(foldB)} swatch={smooth(foldB)} maker={B.maker} opacity={clamp(popB * 4)} />
+          </g>
+        )}
+        <Label
+          x={lerp(PATCH_B.x, SW_X, v(S.ourMove))}
+          y={lerp(PATCH_B.y + PATCH_B.h / 2 + 36, (A.y + B.y) / 2 + 8, v(S.ourMove))}
+          size={23}
+          color={DIM}
+          weight={500}
+          opacity={v(S.ourLbl) * (1 - pin * 2)}
+        >
+          our picture of the marks
         </Label>
-        {liftD && <path d={liftD} fill="none" stroke={FAKE} strokeWidth={1.8} strokeLinecap="round" opacity={1 - v(S.swA) * 0.9} />}
+        <Label x={PATCH_B.x} y={PATCH_B.y + PATCH_B.h / 2 + 74} size={24} color={INK} weight={500} opacity={v(S.ideaLbl) * (1 - v(S.axesOut))}>
+          built on the idea that fakes leave such marks
+        </Label>
         <Swatch id={ID} x={swAx} y={swAy} size={swAsize} maker={A.maker} opacity={v(S.swA) * (pin > 0.85 ? clamp((1 - pin) / 0.15) : 1)} lit={0.3} />
         <Swatch
           id={ID}
@@ -528,12 +680,6 @@ export function Render({ s }: { s: SceneState }) {
           opacity={v(S.swB) * (1 - smooth(v(S.swBOut)))}
           lit={0.3}
         />
-        <Label x={SW_X} y={(A.y + B.y) / 2 - 4} size={28} color={INK} opacity={v(S.swA) * (1 - pin * 2)}>
-          like a fingerprint
-        </Label>
-        <Label x={SW_X} y={(A.y + B.y) / 2 + 28} size={22} color={DIM} weight={500} opacity={v(S.swA) * (1 - pin * 2)}>
-          a picture, not data
-        </Label>
         {/* the wall, named the first time it holds something */}
         {v(S.metLbl) > 0.001 && (
           <g opacity={v(S.metLbl)}>
@@ -553,6 +699,9 @@ export function Render({ s }: { s: SceneState }) {
       <VerdictTag v={v0} x={RING0_X} y={verdictY(RY0)} opacity={1 - clear1} />
 
       {/* line 2: same design; the heaps; the test stack */}
+      <Label x={640} y={64} size={32} color={DIM} opacity={v(S.theoryLbl) * pairOn}>
+        a theory
+      </Label>
       <Label x={640} y={PY - 70} size={32} opacity={v(S.sameLbl) * Math.min(1, Math.max(0, (split2 - 0.55) / 0.3))}>
         same design
       </Label>
@@ -584,12 +733,18 @@ export function Render({ s }: { s: SceneState }) {
           </tspan>
           Wav2Vec2-AASIST
         </Label>
-        <Label x={LX} y={HEAP_BASE - 4} size={28} color={FAKE} opacity={v(S.classicLbl)}>
-          classic set
+        <Label x={LX} y={HEAP_BASE - 4} size={26} color={FAKE} opacity={v(S.classicLbl)}>
+          ASVspoof 2019 training clips
         </Label>
         <DotGrid x={LX - 4.5 * GRID_GAP} y={GRID_Y} gap={GRID_GAP} r={4.8} shown={v(S.gridL)} red={v(S.redL)} />
-        <Label x={LX - 82} y={GRID_Y + 86} size={64} anchor="end" weight={700} color={BAD} opacity={n19}>
+        <Label x={LX - 82} y={GRID_Y + 18} size={22} anchor="end" color={INK} weight={500} opacity={n19}>
+          15 test sets, pooled:
+        </Label>
+        <Label x={LX - 82} y={GRID_Y + 80} size={64} anchor="end" weight={700} color={BAD} opacity={n19}>
           19%
+        </Label>
+        <Label x={LX} y={GRID_Y + 160} size={22} color={DIM} weight={500} opacity={v(S.pooled15)}>
+          {"error rate at each set's own cutoff"}
         </Label>
         <Label x={RX2} y={PY + 137} size={28} opacity={v(S.nameR)}>
           {"authors' copy"}
@@ -597,12 +752,15 @@ export function Render({ s }: { s: SceneState }) {
         <Label x={RX2} y={HEAP_BASE - 4} size={28} color={FAKE} opacity={v(S.hoursLbl)}>
           26,000 h
         </Label>
-        <Label x={RX2 + 128} y={PY + 10} size={26} anchor="start" color={DIM} opacity={tricks}>
-          more tricks
+        <Label x={RX2} y={58} size={23} color={DIM} weight={500} opacity={tricks}>
+          more tricks: codec squeeze, noise, echo
         </Label>
         <DotGrid x={RX2 - 4.5 * GRID_GAP} y={GRID_Y} gap={GRID_GAP} r={4.8} shown={v(S.gridR)} red={v(S.redR)} />
-        <Label x={RX2 + 82} y={GRID_Y + 86} size={64} anchor="start" weight={700} color={REAL} opacity={n7}>
+        <Label x={RX2 + 82} y={GRID_Y + 80} size={64} anchor="start" weight={700} color={REAL} opacity={n7}>
           7%
+        </Label>
+        <Label x={RX2} y={GRID_Y + 160} size={22} color={DIM} weight={500} opacity={n7}>
+          {"error rate at each set's own cutoff"}
         </Label>
       </g>
 
@@ -627,20 +785,55 @@ export function Render({ s }: { s: SceneState }) {
                   {r.from}
                 </Label>
                 <Arrow x0={ROW_LX + 58} x1={ROW_RX - 58} y={y} opacity={1} />
-                <Label x={ROW_RX + 64} y={y + 10} size={30} anchor="start" weight={700} color={REAL}>
-                  {r.to}
-                </Label>
+                {i === 0 ? (
+                  <Label x={ROW_RX + 64} y={y + 10} size={30} anchor="start" weight={700} color={REAL}>
+                    {r.to}
+                  </Label>
+                ) : (
+                  <Arrow x0={ROW_RX + 52} x1={BOTH_X - 16} y={y} opacity={1} />
+                )}
                 <Label x={RATIO_X} y={y + 16} size={46} weight={700} opacity={ru}>
                   {r.ratio}
                 </Label>
               </g>
             );
           })}
+          {/* what the rows compare */}
+          <Label x={(ROW_LX + ROW_RX) / 2 - 20} y={116} size={24} color={DIM} weight={500} opacity={v(S.header)}>
+            {"released → authors' copy, pooled"}
+          </Label>
+          {/* rows 2 and 3: one bracket, one box, the same 6.77% for both */}
+          {(() => {
+            const u = smooth(stag(rowIn, 1, 2, 1));
+            if (u <= 0.001) return null;
+            const y0 = ROW_Y[1] - 26;
+            const y1 = ROW_Y[2] + 26;
+            const ym = (ROW_Y[1] + ROW_Y[2]) / 2;
+            return (
+              <g opacity={u}>
+                <path
+                  d={`M${BOTH_X - 14},${y0}h10V${y1}h-10M${BOTH_X - 4},${ym}h12`}
+                  fill="none"
+                  stroke={DIM}
+                  strokeWidth={2.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <rect x={BOTH_X + 10} y={ym - 40} width={BOTH_W} height={80} rx={10} fill="#0d1a17" stroke={REAL} strokeWidth={2} />
+                <Label x={BOTH_X + 10 + BOTH_W / 2} y={ym - 10} size={21} color={INK} weight={500}>
+                  {"authors' model:"}
+                </Label>
+                <Label x={BOTH_X + 10 + BOTH_W / 2} y={ym + 24} size={27} color={REAL} weight={700}>
+                  6.77% for both
+                </Label>
+              </g>
+            );
+          })()}
           {/* row 1's numbers grow out of the 19% and 7% */}
-          <Label x={RATIO_X - 34} y={96} size={52} weight={700} anchor="end" opacity={v(S.r24)}>
+          <Label x={RATIO_X - 44} y={96} size={48} weight={700} anchor="end" opacity={v(S.r24)}>
             2.4
           </Label>
-          <Label x={RATIO_X - 34} y={96} size={52} weight={700} anchor="start" opacity={v(S.r46)}>
+          <Label x={RATIO_X - 44} y={96} size={48} weight={700} anchor="start" opacity={v(S.r46)}>
             –4.6×
           </Label>
           <Label x={RATIO_X} y={128} size={24} color={DIM} weight={500} opacity={v(S.r24)}>
@@ -649,43 +842,53 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* line 7: three needles on one scale */}
+      {/* line 7: four bars on one scale, each with the pair behind it in small grey type */}
       {axis > 0.001 && (
         <g opacity={Math.min(1, axis * 3)}>
-          <line x1={scX(0)} y1={AXIS_Y} x2={lerp(scX(0), scX(12), v(S.axis))} y2={AXIS_Y} stroke={RING} strokeOpacity={0.5} strokeWidth={2} />
+          <line x1={scX(0)} y1={AXIS_Y} x2={lerp(scX(0), scX(16), v(S.axis))} y2={AXIS_Y} stroke={RING} strokeOpacity={0.5} strokeWidth={2} />
           {[0, 4, 10].map((t) => (
             <g key={t} opacity={t === 0 ? clamp(v(S.axis) * 13) : t === 4 ? v(S.val4) : v(S.val10)}>
               <line x1={scX(t)} y1={AXIS_Y} x2={scX(t)} y2={AXIS_Y + 10} stroke={RING} strokeOpacity={0.6} strokeWidth={2} />
-              <Label x={scX(t)} y={AXIS_Y + 38} size={24} color={DIM} weight={500}>
+              <Label x={scX(t)} y={AXIS_Y + 36} size={22} color={DIM} weight={500}>
                 {String(t)}
               </Label>
             </g>
           ))}
-          <Label x={scX(12.2)} y={AXIS_Y - 14} size={22} color={DIM} weight={500} anchor="end" opacity={v(S.axis)}>
-            points of error
+          <Label x={1236} y={AXIS_Y + 36} size={22} color={DIM} weight={500} anchor="end" opacity={v(S.axis)}>
+            percentage points of error
           </Label>
           <line x1={scX(4)} y1={BARS[0].y - 40} x2={scX(4)} y2={AXIS_Y} stroke={RING} strokeOpacity={0.18 * v(S.val4)} strokeWidth={1.5} strokeDasharray="4 6" />
           {BARS.map((b, i) => {
             const u = v(S.bar[i]);
-            if (u <= 0.001) return null;
-            const isData = i === 2;
-            const len = (isData ? 10 : 4) * Math.min(1, u);
-            const color = isData ? FAKE : RING;
-            const val = isData ? v(S.val10) : v(S.val4);
+            const named = i === 0 ? Math.max(v(S.lbl0), clamp(u * 3)) : clamp(u * 3);
+            if (named <= 0.001) return null;
+            const thin = i === 3;
+            const len = b.len * Math.min(1, u);
+            const color = b.data ? FAKE : RING;
+            const val = b.data ? v(S.val10) : v(S.val4);
+            const glowW = i === 2 ? 6 * dataGlow : 0;
             return (
               <g key={i}>
-                <line x1={scX(0)} y1={b.y} x2={scX(len)} y2={b.y} stroke={color} strokeWidth={14 + (isData ? 6 * dataGlow : 0)} strokeOpacity={0.16} strokeLinecap="round" />
-                <line x1={scX(0)} y1={b.y} x2={scX(len)} y2={b.y} stroke={color} strokeWidth={5} strokeLinecap="round" />
-                <circle cx={scX(len)} cy={b.y} r={8} fill={color} />
-                {isData && (
-                  <line x1={scX(10)} y1={b.y} x2={scX(11.2)} y2={b.y} stroke={FAKE} strokeWidth={3} strokeDasharray="5 6" opacity={val} />
+                {u > 0.001 && (
+                  <>
+                    <line x1={scX(0)} y1={b.y} x2={scX(len)} y2={b.y} stroke={color} strokeWidth={(thin ? 8 : 14) + glowW} strokeOpacity={0.16} strokeLinecap="round" />
+                    <line x1={scX(0)} y1={b.y} x2={scX(len)} y2={b.y} stroke={color} strokeWidth={thin ? 2.5 : 5} strokeLinecap="round" />
+                    <circle cx={scX(len)} cy={b.y} r={thin ? 5 : 8} fill={color} />
+                  </>
                 )}
-                <Label x={scX(0)} y={b.y - 22} size={28} anchor="start" color={isData ? FAKE : INK} opacity={clamp(u * 3)}>
+                <Label x={scX(0)} y={b.y - (thin ? 16 : 20)} size={thin ? 24 : b.data ? 26 : 28} anchor="start" color={b.data ? FAKE : INK} opacity={named}>
                   {b.name}
+                  {b.value && (
+                    <tspan fontWeight={700} opacity={val}>
+                      {b.value}
+                    </tspan>
+                  )}
                 </Label>
-                <Label x={scX(0) + b.w} y={b.y - 22} size={28} anchor="start" weight={700} color={isData ? FAKE : INK} opacity={val}>
-                  {isData ? ': 10+ points' : ': 4 points'}
-                </Label>
+                {b.sub && (
+                  <Label x={scX(0)} y={b.y + 30} size={20} anchor="start" color={DIM} weight={500} opacity={v(S.sub[i])}>
+                    {b.sub}
+                  </Label>
+                )}
               </g>
             );
           })}
@@ -693,10 +896,10 @@ export function Render({ s }: { s: SceneState }) {
       )}
 
       {/* line 8: two readings */}
-      <Label x={rx} y={verdictY(BIG.y, rk) - 4} size={34} opacity={clamp(hours * 3)}>
+      <Label x={rx} y={verdictY(BIG.y, rk) - 4} size={34} opacity={v(S.readLbl)}>
         more hours
       </Label>
-      <Label x={sx} y={verdictY(BIG.y, rk) - 4} size={34} color={FAKE} opacity={clamp(kinds * 3)}>
+      <Label x={sx} y={verdictY(BIG.y, rk) - 4} size={34} color={FAKE} opacity={v(S.readLbl)}>
         more kinds
       </Label>
     </g>

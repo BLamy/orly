@@ -12,6 +12,7 @@ import {
   Glow,
   Hands,
   INK,
+  JobSlip,
   LEDGER,
   Label,
   Lamp,
@@ -47,7 +48,9 @@ const BOX_X = LX + LEDGER.boxX * LS;
 const BOARD = { x: 175, y: 300, s: 0.9 };
 const LENS_HOME = { x: 1130, y: 330 };
 const PEN_HOME = { x: 820, y: 172 };
-const SLIP_PARK = { x: 282, y: 150 };
+/** the 'our reading' tag, just beside the ledger's lower right corner */
+const READING_X = 1020;
+const SLIP_PARK = { x: 266, y: 128 };
 const DESK = { x: 1000, y: 452 };
 const FILES = { x: 1160, y: 452 };
 const TOGGLE = { x: 1093, y: 440 };
@@ -57,40 +60,26 @@ const GOAL = { x: 985, y: 130 };
 const REPORTS = { x: 992, y: 250 };
 /** the computer the manager can't touch, far top-left, behind glass */
 const MONITOR = { x: 130, y: 96 };
-/** what the worker is handed, clipped along the top edge of its slate */
-const EDGE_Y = 200;
-const EDGE_X = [90, 160, 230, 300];
+/** what the worker is handed, clipped along the top edge of its slate; the checker report clips on at its side */
+const C_GOAL = { x: 92, y: 196, w: 64 };
+const C_REC = { x: 172, y: 196, w: 84 };
+const C_JOB = { x: 268, y: 196, w: 98 };
+const C_REP = { x: 298, y: 272 };
+/** the job slip, open and big enough to read, while line 2 says what it holds */
+const SLIP_OPEN = { x: 640, y: 332 };
+/** line 1 looks closely at the first four rows */
+const L1_CAM = { x: 470, y: 246, k: 1.8 };
+const l1Screen = (i: number) => (rowY(i) - L1_CAM.y) * L1_CAM.k + 360;
 const JOB_ROW = 2;
 const ROSE_ROW = 4;
 const NEXT_ROW = 5;
 const LOCK_ROW = 6;
 type XY = { x: number; y: number };
 
-const SLIP_INK = [scribble(-44, -12, 96, 51, 2.2), scribble(-44, 16, 80, 52, 2.2)];
 const REPORT_INK = [scribble(-32, -10, 64, 61, 2), scribble(-32, 4, 50, 62, 2), scribble(-32, 18, 58, 63, 2)];
 const GOAL_INK = [scribble(-32, 4, 64, 71, 1.8), scribble(-32, 14, 48, 72, 1.8)];
 const SCROLL_INK = Array.from({ length: 14 }, (_, i) => scribble(-60, -150 + i * 22, 90 + ((i * 37) % 60), 80 + i, 2));
 const STATES = ['complete', 'incomplete', 'blocked'];
-
-/** a paper slip ruled with the job and its test */
-function Slip({ x, y, s = 1, a = 1, labels = 1 }: { x: number; y: number; s?: number; a?: number; labels?: number }) {
-  if (a <= 0.001) return null;
-  return (
-    <g transform={`translate(${x},${y}) scale(${s})`} opacity={a}>
-      <rect x={-78} y={-36} width={156} height={72} rx={5} fill="#fbf3de" stroke="#b9a57c" strokeWidth={1.5} />
-      <g opacity={labels}>
-        <text x={-68} y={-4} fontFamily={FONT} fontSize={24} fontWeight={700} fill={INK}>
-          job
-        </text>
-        <text x={-68} y={27} fontFamily={FONT} fontSize={24} fontWeight={700} fill="#9a6a08">
-          test
-        </text>
-      </g>
-      <path d={SLIP_INK[0]} transform="translate(66,-12)" fill="none" stroke={INK} strokeWidth={1.6} opacity={0.6} />
-      <path d={SLIP_INK[1]} transform="translate(66,16)" fill="none" stroke={INK} strokeWidth={1.6} opacity={0.6} />
-    </g>
-  );
-}
 
 /** the worker's short report */
 function Report({ x, y, a = 1, s = 1 }: { x: number; y: number; a?: number; s?: number }) {
@@ -138,14 +127,31 @@ function ReportStack({ x, y, a = 1, glow = 0 }: { x: number; y: number; a?: numb
   );
 }
 
-/** a small card clipped to the slate: one word */
-function MiniCard({ x, y, word, edge, a = 1 }: { x: number; y: number; word: string; edge: string; a?: number }) {
+/** a small card clipped to the slate, tagged with one word */
+function MiniCard({ x, y, word, edge, a = 1, w = 68 }: { x: number; y: number; word: string; edge: string; a?: number; w?: number }) {
   if (a <= 0.001) return null;
   return (
     <g transform={`translate(${x},${y})`} opacity={a}>
-      <rect x={-34} y={-21} width={68} height={42} rx={4} fill="#fbf3de" stroke={edge} strokeWidth={2} />
+      <rect x={-w / 2} y={-21} width={w} height={42} rx={4} fill="#fbf3de" stroke={edge} strokeWidth={edge === YELLOW ? 3.5 : 2} />
       <text y={7} textAnchor="middle" fontFamily={FONT} fontSize={20} fontWeight={800} fill={INK}>
         {word}
+      </text>
+    </g>
+  );
+}
+
+/** a thin card with a cyan edge: one checker report, so it never looks like the job slip */
+function CheckerReportCard({ x, y, a = 1 }: { x: number; y: number; a?: number }) {
+  if (a <= 0.001) return null;
+  return (
+    <g transform={`translate(${x},${y})`} opacity={a}>
+      <rect x={-46} y={-31} width={92} height={62} rx={4} fill="#eef5f4" stroke={CYAN} strokeWidth={2} />
+      <rect x={-46} y={-31} width={9} height={62} rx={3} fill={CYAN} />
+      <text x={5} y={-5} textAnchor="middle" fontFamily={FONT} fontSize={20} fontWeight={800} fill="#1d4650">
+        checker
+      </text>
+      <text x={5} y={20} textAnchor="middle" fontFamily={FONT} fontSize={20} fontWeight={800} fill="#1d4650">
+        report
       </text>
     </g>
   );
@@ -204,6 +210,7 @@ function buildScene() {
   const goal = tl.channel('goal', 0);
   const goalGlow = tl.channel('goalGlow', 0);
   const slip = tl.channel('slip', 0);
+  const slipPark = tl.channel('slipPark', 0);
   const slipA = tl.channel('slipA', 0);
   const slipLbl = tl.channel('slipLbl', 0);
   // line 3: no hands; the three things the manager works from
@@ -263,6 +270,9 @@ function buildScene() {
   const loopDraw = tl.channel('loopDraw', 0);
   const loopA = tl.channel('loopA', 0);
   const loopLbl = tl.channel('loopLbl', 0);
+  const auditTag = tl.channel('auditTag', 0);
+  /** 'only as good as the checks' is the book's reading, not the paper's words: a small tag says so */
+  const ourReading = tl.channel('ourReading', 0);
   const nextDone = tl.channel('nextDone', 0);
   const r0final = tl.channel('r0final', 0);
   const carry = tl.channel('carry', 0);
@@ -274,33 +284,33 @@ function buildScene() {
   tl.tween(scrollUp, 1, { at: 0.1, dur: 1.4, ease: ease.move });
   tl.tween(scrollOff, 1, { at: voice.on(0, 'out') - 0.2, dur: 0.9, ease: ease.move });
   tl.tween(ledger, 1, { at: voice.on(0, 'separate') - 0.1, dur: 1.1, ease: ease.move });
-  tl.tween(recordLbl, 1, { at: voice.on(0, 'record'), dur: 0.5, ease: ease.enter });
+  // the label rides up with the ledger, in chapter one's yellow for the notes: the record is that notebook, moved out
+  tl.tween(recordLbl, 1, { at: voice.on(0, 'separate record'), dur: 0.6, ease: ease.enter });
   tl.tween(rowInk, 1, { at: voice.on(0, 'holds'), dur: 2.6, ease: ease.linear });
 
-  // 1 — close in on one row: done, pending, blocked, untrusted; a thread to the evidence
+  // 1 — close in on four rows; each takes its look on its word, with the word beside it, and keeps it (so every look,
+  //     pending too, is lit well over a second); on "points" the words go, row 0 stays done, a thread to the evidence
   tl.tween(recordLbl, 0, { at: voice.at(1) - 0.5, dur: 0.4, ease: ease.enter });
-  tl.tween(cam, { x: 470, y: 205, k: 2.2 }, { at: voice.at(1) - 0.5, dur: 1.2, ease: ease.move });
+  tl.tween(cam, L1_CAM, { at: voice.at(1) - 0.5, dur: 1.2, ease: ease.move });
   tl.tween(wordA, 1, { at: voice.on(1, 'done') - 0.05, dur: 0.3, ease: ease.enter });
   tl.tween(r0done, 1, { at: voice.on(1, 'done') - 0.05, dur: 0.35, ease: ease.enter });
-  tl.tween(r0done, 0, { at: voice.on(1, 'pending') - 0.05, dur: 0.3, ease: ease.enter });
-  tl.tween(word, 1, { at: voice.on(1, 'pending') - 0.05, dur: 0.25, ease: ease.enter });
-  // pending gets its own mark: a small open clock on the grey box, up while "pending" is
+  tl.tween(word, 1, { at: voice.on(1, 'done') - 0.05, dur: 0.25, ease: ease.enter });
+  // pending: a small open clock on row 1's grey box
   tl.tween(r0clock, 1, { at: voice.on(1, 'pending') - 0.05, dur: 0.25, ease: ease.enter });
-  tl.tween(r0clock, 0, { at: voice.on(1, 'blocked') - 0.1, dur: 0.2, ease: ease.enter });
+  tl.tween(word, 2, { at: voice.on(1, 'pending') - 0.05, dur: 0.25, ease: ease.enter });
   tl.tween(r0lock, 1, { at: voice.on(1, 'blocked') - 0.05, dur: 0.3, ease: ease.enter });
-  tl.tween(word, 2, { at: voice.on(1, 'blocked') - 0.05, dur: 0.25, ease: ease.enter });
-  tl.tween(r0lock, 0, { at: voice.on(1, 'untrusted') - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(word, 3, { at: voice.on(1, 'blocked') - 0.05, dur: 0.25, ease: ease.enter });
   tl.tween(r0rose, 1, { at: voice.on(1, 'untrusted') - 0.05, dur: 0.3, ease: ease.enter });
-  tl.tween(word, 3, { at: voice.on(1, 'untrusted') - 0.05, dur: 0.25, ease: ease.enter });
+  tl.tween(word, 4, { at: voice.on(1, 'untrusted') - 0.05, dur: 0.25, ease: ease.enter });
+  tl.tween(wordA, 0, { at: voice.on(1, 'points'), dur: 0.4, ease: ease.enter });
+  tl.tween(r0clock, 0, { at: voice.on(1, 'points'), dur: 0.4, ease: ease.enter });
+  tl.tween(r0lock, 0, { at: voice.on(1, 'points'), dur: 0.4, ease: ease.enter });
   tl.tween(r0rose, 0, { at: voice.on(1, 'points'), dur: 0.4, ease: ease.enter });
-  tl.tween(r0done, 1, { at: voice.on(1, 'points'), dur: 0.4, ease: ease.enter });
-  tl.tween(word, 0, { at: voice.on(1, 'points'), dur: 0.25, ease: ease.enter });
   tl.tween(thread, 1, { at: voice.on(1, 'evidence') - 0.1, dur: 1.0, ease: ease.draw });
 
   // 2 — back out; manager, worker, checker; the manager reads the record and the goal, writes one small job and a test
   const l2 = voice.at(2) - 0.4;
   tl.tween(cam, CAMERA_HOME, { at: l2, dur: 1.3, ease: ease.move });
-  tl.tween(wordA, 0, { at: l2, dur: 0.4, ease: ease.enter });
   tl.tween(thread, 0, { at: l2, dur: 0.5, ease: ease.enter });
   tl.tween(r0done, 0, { at: l2 + 0.6, dur: 0.6, ease: ease.enter });
   tl.tween(penA, 1, { at: voice.on(2, 'manager') - 0.1, dur: 0.6, ease: ease.enter });
@@ -317,15 +327,18 @@ function buildScene() {
   tl.tween(goalGlow, 0, { at: voice.on(2, 'goal') + 0.6, dur: 0.4, ease: ease.enter });
   tl.tween(pen, { x: 640, y: rowY(JOB_ROW) - 8 }, { at: voice.on(2, 'writes') - 0.4, dur: 0.6, ease: ease.move });
   tl.tween(jobLit, 1, { at: voice.on(2, 'writes'), dur: 0.4, ease: ease.enter });
+  // on "one small job" the slip comes out of its row and opens, big enough to read: goal, test, limits, read first
   tl.tween(slipA, 1, { at: voice.on(2, 'one small') - 0.1, dur: 0.3, ease: ease.enter });
-  tl.tween(slip, 1, { at: voice.on(2, 'one small'), dur: 1.3, ease: ease.move });
-  tl.tween(slipLbl, 1, { at: voice.on(2, 'test'), dur: 0.5, ease: ease.enter });
-  tl.tween(pen, PEN_HOME, { at: voice.on(2, 'test') + 0.4, dur: 0.9, ease: ease.move });
+  tl.tween(slip, 1, { at: voice.on(2, 'one small'), dur: 1.0, ease: ease.move });
+  tl.tween(pen, PEN_HOME, { at: voice.on(2, 'small'), dur: 0.8, ease: ease.move });
+  tl.tween(slipLbl, 1, { at: voice.on(2, 'test') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(jobLit, 0, { at: voice.end(2), dur: 0.6, ease: ease.enter });
+  // then it folds small and parks at the top left
+  tl.tween(slipLbl, 0, { at: voice.end(2) + 0.25, dur: 0.4, ease: ease.enter });
+  tl.tween(slipPark, 1, { at: voice.end(2) + 0.3, dur: 0.8, ease: ease.move });
 
   // 3 — the manager has no hands: a dark screen behind glass, top-left, out of reach; it touches only the goal, the
   //     record and the checker's reports
-  tl.tween(slipLbl, 0, { at: voice.at(3) - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(screen, 1, { at: voice.on(3, "can't") - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(reach, 1, { at: voice.on(3, 'touch') - 0.1, dur: 1.0, ease: ease.draw });
   tl.tween(reach, 0, { at: voice.on(3, 'only') - 0.2, dur: 0.5, ease: ease.enter });
@@ -354,8 +367,8 @@ function buildScene() {
   tl.tween(cRecord, 1, { at: voice.on(4, 'record') - 0.15, dur: 0.8, ease: ease.move });
   tl.tween(cJob, 1, { at: voice.on(4, 'job#2') - 0.15, dur: 0.8, ease: ease.move });
   tl.tween(cReport, 1, { at: voice.on(4, 'checker') - 0.15, dur: 0.8, ease: ease.move });
-  tl.tween(reportsLbl, 0, { at: voice.on(4, 'but') - 0.2, dur: 0.4, ease: ease.enter });
-  tl.tween(stack, 1, { at: voice.on(4, 'but') - 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(reportsLbl, 0, { at: voice.after(4, 'cites') + 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(stack, 1, { at: voice.on(4, 'never') - 0.25, dur: 0.5, ease: ease.enter });
   tl.tween(crossed, 1, { at: voice.on(4, 'raw') - 0.05, dur: 0.6, ease: ease.draw });
 
   // 5 — it works; its history is wiped, with what it was handed; only a short report goes to the checker
@@ -377,7 +390,7 @@ function buildScene() {
   tl.tween(jobLit, 0.6, { at: voice.on(6, 'record'), dur: 0.3, ease: ease.enter });
   tl.tween(nudge, 1, { at: voice.on(6, "doesn't") - 0.05, dur: 0.35, ease: ease.enter });
   tl.tween(nudge, 0, { at: voice.on(6, "doesn't") + 0.3, dur: 0.5, ease: ease.pop });
-  tl.tween(jobLit, 0, { at: voice.end(6), dur: 0.6, ease: ease.enter });
+  tl.tween(jobLit, 0, { at: voice.end(6) + 1.0, dur: 0.5, ease: ease.enter });
 
   // 7 — the checker looks at the real files and screens, compares them with the manager's test, and reports
   tl.tween(claimLbl, 0, { at: voice.at(7) - 0.4, dur: 0.4, ease: ease.enter });
@@ -386,7 +399,7 @@ function buildScene() {
   tl.tween(desk, 1, { at: voice.on(7, 'looks') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(lens, FILES, { at: voice.on(7, 'files') - 0.35, dur: 0.7, ease: ease.move });
   tl.tween(lens, DESK, { at: voice.on(7, 'screens') - 0.1, dur: 0.7, ease: ease.move });
-  tl.tween(lens, { x: EDGE_X[2] + 40, y: EDGE_Y + 30 }, { at: voice.on(7, "manager's") - 0.5, dur: 0.8, ease: ease.move });
+  tl.tween(lens, { x: C_JOB.x + 40, y: C_JOB.y + 34 }, { at: voice.on(7, "manager's") - 0.5, dur: 0.8, ease: ease.move });
   tl.tween(testGlow, 1, { at: voice.on(7, 'test') - 0.1, dur: 0.3, ease: ease.enter });
   tl.tween(testGlow, 0, { at: voice.on(7, 'reports') - 0.2, dur: 0.4, ease: ease.enter });
   tl.tween(lens, LENS_HOME, { at: voice.on(7, 'test') + 0.3, dur: 0.75, ease: ease.move });
@@ -449,22 +462,25 @@ function buildScene() {
   tl.tween(busy, 12, { at: voice.on(10, 'execute') - 0.1, dur: 1.0, ease: ease.linear });
   tl.tween(boardGlow, 0, { at: voice.on(10, 'audit') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(lensGlow, 1, { at: voice.on(10, 'audit') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(auditTag, 1, { at: voice.on(10, 'audit') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(slip2, 2, { at: voice.on(10, 'audit') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(nextDone, 1, { at: voice.on(10, 'audit') + 0.2, dur: 0.6, ease: ease.pop });
   tl.tween(lensGlow, 0, { at: voice.on(10, 'Only') - 0.1, dur: 0.6, ease: ease.enter });
   tl.tween(r0final, 1, { at: voice.on(10, 'record'), dur: 0.6, ease: ease.pop });
   tl.tween(loopA, 0, { at: voice.on(10, 'carry') - 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(loopLbl, 0, { at: voice.on(10, 'carry') - 0.4, dur: 0.6, ease: ease.enter });
+  tl.tween(auditTag, 0, { at: voice.on(10, 'carry') - 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(carry, 1, { at: voice.on(10, 'carry') - 0.1, dur: 1.2, ease: ease.draw });
-  tl.tween(eyes, 1, { at: voice.on(10, 'only#2') - 0.05, dur: 1.3, ease: ease.linear });
+  tl.tween(ourReading, 1, { at: voice.on(10, 'only as good') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(eyes, 1, { at: voice.on(10, 'checks') - 0.05, dur: 0.75, ease: ease.linear });
 
   return {
     tl, cam, life, scrollUp, scrollOff, ledger, rowInk, recordLbl, r0done, r0lock, r0rose, r0clock, word, wordA, thread, penA, pen,
-    boardGhost, boardSolid, lensGhost, lensSolid, lens, roleLbl, jobLit, goal, goalGlow, slip, slipA, slipLbl, screen, reach,
+    boardGhost, boardSolid, lensGhost, lensSolid, lens, roleLbl, jobLit, goal, goalGlow, slip, slipPark, slipA, slipLbl, screen, reach,
     reports, reportsLbl, reportsGlow, ledgerTouch, hands, busy, chalk, cGoal, cRecord, cJob, cReport, cardsOff, stack,
     crossed, scrib, wipe, report, reportGo, reportLbl, held, nudge, claimLbl, desk, testGlow, card, lit0, lit1, lit2,
     cardGrey, touch, grab, fileRose, toggleRose, violation, lensGrey, jobDone, roseRow, lockRow, rowLbls, seenLbl, nextLit,
-    slip2, jobOff, penGlow, boardGlow, lensGlow, loopDraw, loopA, loopLbl, nextDone, r0final, carry, eyes,
+    slip2, jobOff, penGlow, boardGlow, lensGlow, loopDraw, loopA, loopLbl, auditTag, ourReading, nextDone, r0final, carry, eyes,
   };
 }
 const scene = buildScene();
@@ -485,12 +501,14 @@ const REACH = Array.from({ length: 34 }, (_, i) => {
   return [(1 - t) * (1 - t) * a.x + 2 * t * (1 - t) * c.x + t * t * b.x, (1 - t) * (1 - t) * a.y + 2 * t * (1 - t) * c.y + t * t * b.y];
 });
 
+/** the four looks, one on each of the first four rows */
 const WORDS = [
   { t: 'done', c: YELLOW },
   { t: 'pending', c: '#d6cdbb' },
   { t: 'blocked', c: GREY },
   { t: 'untrusted', c: ROSE },
 ];
+const LOOK_ROW = [0, 1, 2, 3];
 
 /** the report's way from the slate, over the record, to the checker */
 function reportAt(go: number, held: number): XY {
@@ -544,8 +562,8 @@ export function Render({ s }: { s: SceneState }) {
     ink: stag(s.get(scene.rowInk), i, LEDGER.rows, 0.35),
   }));
   rows[0].done = Math.max(s.get(scene.r0done), s.get(scene.r0final));
-  rows[0].lock = s.get(scene.r0lock);
-  rows[0].rose = s.get(scene.r0rose);
+  rows[LOOK_ROW[2]].lock = s.get(scene.r0lock);
+  rows[LOOK_ROW[3]].rose = s.get(scene.r0rose);
   rows[0].eye = s.get(scene.r0final);
   rows[JOB_ROW].lit = jobLit;
   rows[JOB_ROW].done = s.get(scene.jobDone);
@@ -563,13 +581,15 @@ export function Render({ s }: { s: SceneState }) {
   const cJob = s.get(scene.cJob);
   const jobOff = s.get(scene.jobOff);
   const slipFrom = { x: 560, y: rowY(JOB_ROW) };
-  const parked = { x: lerp(slipFrom.x, SLIP_PARK.x, slip), y: lerp(slipFrom.y, SLIP_PARK.y, slip) };
-  const jobAt = fly(parked, { x: EDGE_X[2], y: EDGE_Y }, cJob);
-  const slipS = lerp(lerp(0.6, 0.85, slip), 0.42, clamp(cJob));
+  const slipPark = s.get(scene.slipPark);
+  const opened = { x: lerp(slipFrom.x, SLIP_OPEN.x, slip), y: lerp(slipFrom.y, SLIP_OPEN.y, slip) };
+  const parked = { x: lerp(opened.x, SLIP_PARK.x, slipPark), y: lerp(opened.y, SLIP_PARK.y, slipPark) };
+  const jobAt = fly(parked, { x: C_JOB.x, y: C_JOB.y }, cJob);
+  const slipS = lerp(lerp(lerp(0.2, 1, slip), 0.24, slipPark), 0.16, clamp(cJob));
   const slipAlpha = s.get(scene.slipA) * (1 - span(cJob, 0.6, 0.9));
   const jobCardA = span(cJob, 0.6, 0.9) * (1 - jobOff);
   const slip2From = { x: 560, y: rowY(NEXT_ROW) };
-  const slip2At = fly(slip2From, { x: EDGE_X[2], y: EDGE_Y }, slip2);
+  const slip2At = fly(slip2From, { x: C_JOB.x, y: C_JOB.y }, slip2);
   const slip2Fade = 1 - clamp(slip2 - 1);
 
   // what the worker is handed
@@ -577,9 +597,9 @@ export function Render({ s }: { s: SceneState }) {
   const cGoal = s.get(scene.cGoal);
   const cRecord = s.get(scene.cRecord);
   const cReport = s.get(scene.cReport);
-  const goalAt = fly(GOAL, { x: EDGE_X[0], y: EDGE_Y }, cGoal);
-  const recAt = fly({ x: 520, y: 250 }, { x: EDGE_X[1], y: EDGE_Y }, cRecord);
-  const repAt = fly(REPORTS, { x: EDGE_X[3], y: EDGE_Y }, cReport);
+  const goalAt = fly(GOAL, C_GOAL, cGoal);
+  const recAt = fly({ x: 520, y: 250 }, C_REC, cRecord);
+  const repAt = fly(REPORTS, C_REP, cReport);
 
   const rp = reportAt(s.get(scene.reportGo), s.get(scene.held));
   const nudge = s.get(scene.nudge);
@@ -642,7 +662,7 @@ export function Render({ s }: { s: SceneState }) {
               <rect x={-19} y={-15} width={38} height={24} fill="#2c4a58" />
               <path d="M-15,4 L-6,-4 L2,1 L14,-10" fill="none" stroke={CYAN} strokeWidth={1.4} />
               <circle cx={0} cy={-20} r={2.6} fill="#b0573f" />
-              <text y={32} textAnchor="middle" fontFamily={FONT} fontSize={10} fontWeight={700} fill={TXT}>
+              <text y={32} textAnchor="middle" fontFamily={FONT} fontSize={12} fontWeight={700} fill={TXT}>
                 evidence
               </text>
             </g>
@@ -650,7 +670,7 @@ export function Render({ s }: { s: SceneState }) {
         )}
         {/* the pending mark: a small open clock on the row's grey box */}
         {s.get(scene.r0clock) > 0.01 && (
-          <g transform={`translate(${BOX_X},${rowY(0)})`} opacity={s.get(scene.r0clock)}>
+          <g transform={`translate(${BOX_X},${rowY(LOOK_ROW[1])})`} opacity={s.get(scene.r0clock)}>
             <circle r={8.5} fill="#fbf6ea" stroke="#4a4236" strokeWidth={1.8} strokeDasharray="44 9.4" transform="rotate(-62)" />
             <path d="M0,-5 V0 L3.8,2.6" fill="none" stroke="#4a4236" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
           </g>
@@ -659,18 +679,15 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* line 1: the word for the mark */}
       {wordA > 0.01 &&
-        WORDS.map((w, i) => {
-          const a = clamp(1 - Math.abs(word - i) * 2.5) * wordA;
-          return (
-            <Label key={w.t} x={372} y={348} size={46} anchor="end" color={w.c} a={a} weight={800}>
-              {w.t}
-            </Label>
-          );
-        })}
+        WORDS.map((w, i) => (
+          <Label key={w.t} x={474} y={l1Screen(LOOK_ROW[i]) + 14} size={40} anchor="end" color={w.c} a={clamp(word - i) * wordA} weight={800}>
+            {w.t}
+          </Label>
+        ))}
 
       {/* the label for the record */}
-      <Label x={LX + 310} y={LY + 180} size={34} anchor="start" a={s.get(scene.recordLbl)}>
-        the record
+      <Label x={LX} y={LY - 30 + rise} size={34} weight={700} color={YELLOW} a={s.get(scene.recordLbl)}>
+        the notebook, moved out: <tspan fontWeight={800}>the record</tspan>
       </Label>
 
       {/* rows the checker could not confirm stay in the ledger, named */}
@@ -712,7 +729,6 @@ export function Render({ s }: { s: SceneState }) {
       )}
       {reach > 0.01 &&
         REACH.map(([x, y], i) => (i / REACH.length < reach ? <circle key={i} cx={x} cy={y} r={2.6} fill={YELLOW} opacity={0.75 * screen} /> : null))}
-      <Pen id={`${ID}-pen`} x={pen.x} y={pen.y} angle={40} s={0.66} opacity={s.get(scene.penA)} glow={s.get(scene.penGlow)} />
 
       {/* the worker: old slates, crossed out; the slate; the hands */}
       {s.get(scene.stack) > 0.01 && (
@@ -744,21 +760,23 @@ export function Render({ s }: { s: SceneState }) {
       <Hands x={BOARD.x} y={BOARD.y + 92} s={0.78} busy={busy} opacity={s.get(scene.hands)} chalk={s.get(scene.chalk)} />
 
       {/* what the worker is handed: the goal, a page of the record, the job, one checker report */}
-      <MiniCard x={goalAt.x} y={goalAt.y} word="goal" edge="#b9a57c" a={span(cGoal, 0, 0.15) * (1 - cardsOff)} />
-      <MiniCard x={recAt.x} y={recAt.y} word="record" edge="#8f7a52" a={span(cRecord, 0, 0.15) * (1 - cardsOff)} />
-      <MiniCard x={repAt.x} y={repAt.y} word="report" edge={CYAN} a={span(cReport, 0, 0.15) * (1 - cardsOff)} />
+      <MiniCard x={goalAt.x} y={goalAt.y} word="goal" edge="#b9a57c" w={C_GOAL.w} a={span(cGoal, 0, 0.15) * (1 - cardsOff)} />
+      <MiniCard x={recAt.x} y={recAt.y} word="record" edge="#8f7a52" w={C_REC.w} a={span(cRecord, 0, 0.15) * (1 - cardsOff)} />
+      <CheckerReportCard x={repAt.x} y={repAt.y} a={span(cReport, 0, 0.15) * (1 - cardsOff)} />
       {s.get(scene.testGlow) > 0.01 && (
-        <rect x={EDGE_X[2] - 43} y={EDGE_Y - 30} width={86} height={60} rx={8} fill={YELLOW} opacity={0.45 * s.get(scene.testGlow)} />
+        <rect x={C_JOB.x - C_JOB.w / 2 - 9} y={C_JOB.y - 30} width={C_JOB.w + 18} height={60} rx={8} fill={YELLOW} opacity={0.45 * s.get(scene.testGlow)} />
       )}
-      <MiniCard x={jobAt.x} y={jobAt.y} word="job" edge={YELLOW} a={jobCardA} />
-      <MiniCard x={slip2At.x} y={slip2At.y} word="job" edge={YELLOW} a={span(slip2, 0.6, 0.9) * slip2Fade} />
+      <MiniCard x={jobAt.x} y={jobAt.y} word="job slip" edge={YELLOW} w={C_JOB.w} a={jobCardA} />
+      <MiniCard x={slip2At.x} y={slip2At.y} word="job slip" edge={YELLOW} w={C_JOB.w} a={span(slip2, 0.6, 0.9) * slip2Fade} />
 
-      {/* the slips */}
-      <Slip x={jobAt.x} y={jobAt.y} s={slipS} a={slipAlpha} labels={span(slip, 0.5, 1) * (1 - span(cJob, 0, 0.4))} />
-      <Label x={SLIP_PARK.x} y={SLIP_PARK.y - 48} size={26} color={YELLOW} a={s.get(scene.slipLbl)}>
-        1 job + a test
+      {/* the job slips */}
+      <JobSlip x={jobAt.x} y={jobAt.y} s={slipS} a={slipAlpha} labels={span(slipS, 0.75, 0.95)} />
+      <Label x={SLIP_OPEN.x} y={SLIP_OPEN.y + 186} size={30} color={YELLOW} a={s.get(scene.slipLbl)}>
+        the job slip: goal · test · limits
       </Label>
-      <Slip x={slip2At.x} y={slip2At.y} s={lerp(0.6, 0.42, clamp(slip2))} a={span(slip2, 0, 0.15) * (1 - span(slip2, 0.6, 0.9))} labels={0} />
+      <JobSlip x={slip2At.x} y={slip2At.y} s={lerp(0.24, 0.16, clamp(slip2))} a={span(slip2, 0, 0.15) * (1 - span(slip2, 0.6, 0.9))} labels={0} />
+
+      <Pen id={`${ID}-pen`} x={pen.x} y={pen.y} angle={40} s={0.66} opacity={s.get(scene.penA)} glow={s.get(scene.penGlow)} />
 
       {/* the checker's desk: a screen, a settings toggle and files */}
       {desk > 0.01 && (
@@ -862,6 +880,20 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={LENS_HOME.x} y={LENS_HOME.y - 104} size={32} color={CYAN} a={loopLbl * span(s.t, voice.on(10, 'audit') - 0.1, voice.on(10, 'audit') + 0.3)}>
         audit
       </Label>
+
+      <Label x={1236} y={458} size={24} anchor="end" color={CYAN} a={s.get(scene.auditTag)}>
+        audit = the checker&rsquo;s turn
+      </Label>
+
+      {/* 'only as good as the checks': our reading, not a finding of the paper */}
+      {s.get(scene.ourReading) > 0.001 && (
+        <g opacity={s.get(scene.ourReading)}>
+          <rect x={READING_X - 80} y={436} width={160} height={38} rx={19} fill="#16120d" stroke={DIM} strokeWidth={1.8} />
+          <Label x={READING_X} y={462} size={23} color={DIM} italic>
+            our reading
+          </Label>
+        </g>
+      )}
 
       {/* what carries over: the checker's report into the record, the record to the pen */}
       {carry > 0.01 && (

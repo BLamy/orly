@@ -65,7 +65,7 @@ const FINAL: Frame = { x: 300, y: 40, k: 0.7 };
 
 // bars on a 0 to 100 scale
 const AX = 760;
-const AY0 = 380;
+const AY0 = 440;
 const AH = 250;
 const BW = 130;
 const barY = (val: number) => AY0 - (val / 100) * AH;
@@ -118,6 +118,15 @@ const TILE_W = 568;
 const TILE_H = 80;
 const TILE_Y = [196, 296, 396];
 const TILE_TEXT = ['models stay consistent alone', 'words and pictures become enough', 'boxes cost more than a stronger model'];
+// line 6: three chips in a row under the full-size courtyard
+const CHIP_Y = 548;
+const CHIP_GAP = 26;
+const CHIP_W = ['nothing to persist', 'no selective edits', 'nothing to verify'].map((t) => tagWidth(t, 24));
+const CHIP_X = CHIP_W.map((w, i) => {
+  const total = CHIP_W.reduce((a, b) => a + b, 0) + CHIP_GAP * 2;
+  const left = 640 - total / 2 + CHIP_W.slice(0, i).reduce((a, b) => a + b, 0) + CHIP_GAP * i;
+  return left + w / 2;
+});
 
 
 function buildScene() {
@@ -167,7 +176,6 @@ function buildScene() {
   const goneLbl = tl.channel('goneLbl', 0);
   const plate = tl.channel('plate', 0);
   const mood = tl.channel('mood', 0);
-  const skipLbl = tl.channel('skipLbl', 0);
   const tiles = tl.channel('tiles', 0);
   const tileTitle = tl.channel('tileTitle', 0);
   const notYet = tl.channel('notYet', 0);
@@ -175,6 +183,13 @@ function buildScene() {
   const light = tl.channel('light', 0.7);
   const engLbl = tl.channel('engLbl', 0);
   const modLbl = tl.channel('modLbl', 0);
+  const study = tl.channel('study', 0);
+  const entity = tl.channel('entity', 0);
+  const chips = tl.channel('chips', 0);
+  const chipsOut = tl.channel('chipsOut', 0);
+  const moodLbl = tl.channel('moodLbl', 0);
+  const splitLbl = tl.channel('splitLbl', 0);
+  const paper = tl.channel('paper', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(fade, 1, { at: 0, dur: 1.0, ease: ease.enter });
@@ -194,8 +209,8 @@ function buildScene() {
   tl.tween(nameP, 1, { at: voice.on(0, 'lingbot') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(barP, 1, { at: voice.on(0, 'only') - 0.1, dur: voice.on(0, '8') - voice.on(0, 'only') + 0.5, ease: ease.move });
 
-  // 1 — read with care: a few dozen clips, and a test built around what the engine holds as true
-  tl.tween(dozen, 1, { at: voice.on(1, 'few') - 0.05, dur: 0.4, ease: ease.pop });
+  // 1 — read with care: 50 clips, and a test built around what the engine holds as true
+  tl.tween(dozen, 1, { at: voice.on(1, '50 clips') - 0.05, dur: 0.4, ease: ease.pop });
   tl.tween(bracket, 1, { at: voice.on(1, 'built') - 0.05, dur: 0.7, ease: ease.draw });
   tl.tween(favors, 1, { at: voice.on(1, 'favors') - 0.05, dur: 0.4, ease: ease.pop });
 
@@ -215,6 +230,7 @@ function buildScene() {
   const t3 = voice.at(3);
   tl.tween(same, 0, { at: t3 - 0.2, dur: 0.6, ease: ease.move });
   tl.tween(stack, 1, { at: voice.on(3, 'drafts') - 0.4, dur: 2.4, ease: ease.move });
+  tl.tween(study, 1, { at: voice.on(3, 'user') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(novices, 1, { at: voice.on(3, 'novices') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(perShot, 1, { at: voice.on(3, 'attempts') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(n18, 1, { at: voice.on(3, '18.6') - 0.05, dur: 0.5, ease: ease.enter });
@@ -223,7 +239,7 @@ function buildScene() {
 
   // 4 — the limits: twelve checks, all at once, by the leading models, in about one case in seven
   const t4 = voice.at(4);
-  [stack, n18, n5, perShot, novices].forEach((c) => tl.tween(c, 0, { at: voice.on(4, 'real') - 0.2, dur: 0.6, ease: ease.move }));
+  [stack, n18, n5, perShot, novices, study].forEach((c) => tl.tween(c, 0, { at: voice.on(4, 'real') - 0.2, dur: 0.6, ease: ease.move }));
   tl.tween(frame, LIMITS, { at: t4 - 0.1, dur: 1.1, ease: ease.move });
   tl.tween(layer, 0, { at: t4 - 0.1, dur: 0.6, ease: ease.move });
   tl.tween(twelve, 1, { at: cue(4, 'twelve checks', 'twelve') - 0.05, dur: 0.5, ease: ease.enter });
@@ -239,36 +255,49 @@ function buildScene() {
   tl.tween(layer, 1, { at: t5, dur: 0.7, ease: ease.move });
   tl.tween(mem, 1, { at: voice.on(5, 'systems') - 0.1, dur: 1.0, ease: ease.move });
   tl.tween(memTags, 1, { at: voice.on(5, 'object') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(entity, 1, { at: voice.on(5, 'object or surface') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(memLit, 1, { at: voice.on(5, 'none') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(plate, 1, { at: voice.on(5, 'none describes') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(plate, 1, { at: voice.on(5, 'destroyed') + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(smash, 1, { at: voice.on(5, 'destroyed') - 0.05, dur: 0.8, ease: ease.move });
   tl.tween(goneLbl, 1, { at: voice.on(5, 'destroyed') + 0.35, dur: 0.5, ease: ease.enter });
 
   // 6 — with nothing to persist, edit or verify, a plain video model is the better choice
   const t6 = voice.at(6);
   tl.tween(layer, 0, { at: voice.on(6, 'plain') - 0.05, dur: 1.0, ease: ease.move });
-  [mem, memTags, memLit, goneLbl, plate, crate].forEach((c) => tl.tween(c, 0, { at: voice.on(6, 'choice') - 0.3, dur: 0.6, ease: ease.move }));
+  [mem, memTags, memLit, goneLbl, plate, crate, entity].forEach((c) => tl.tween(c, 0, { at: voice.on(6, 'choice') - 0.3, dur: 0.6, ease: ease.move }));
   tl.tween(frame, FRAME_HOME, { at: voice.on(6, 'choice'), dur: 1.1, ease: ease.move });
-  tl.tween(skipLbl, 1, { at: voice.on(6, 'nothing'), dur: 0.5, ease: ease.enter });
+  // three chips, each on its own words, each staying
+  tl.tween(chips, 1, { at: voice.on(6, 'persist') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(chips, 2, { at: voice.on(6, 'edited selectively') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(chips, 3, { at: voice.on(6, 'verified') - 0.05, dur: 0.4, ease: ease.enter });
+  // "mood shot": the courtyard goes loose and warm, and the paper's reason lands with the word
   tl.tween(mood, 1, { at: voice.on(6, 'mood') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(moodLbl, 1, { at: voice.on(6, 'mood shot') - 0.05, dur: 0.5, ease: ease.enter });
 
   // 7 — the split would end if... three open questions; so far the first two favor the split, and cost is open
   const t7 = voice.at(7);
-  tl.tween(skipLbl, 0, { at: t7 - 0.3, dur: 0.5, ease: ease.move });
-  tl.tween(mood, 0, { at: t7 - 0.2, dur: 1.0, ease: ease.move });
+  // line 6 lets go in the pause after its last word, and the frame is in its new place before "The split"
+  tl.tween(chipsOut, 1, { at: t7 - 0.6, dur: 0.4, ease: ease.move });
+  tl.tween(moodLbl, 0, { at: t7 - 0.6, dur: 0.4, ease: ease.move });
+  tl.tween(mood, 0, { at: t7 - 0.6, dur: 0.9, ease: ease.move });
   tl.set(smash, 0, t7 - 0.2);
-  tl.tween(layer, 1, { at: t7, dur: 1.0, ease: ease.move });
-  tl.tween(frame, TILES, { at: t7 - 0.1, dur: 1.1, ease: ease.move });
-  tl.tween(tileTitle, 1, { at: voice.on(7, 'split') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(tiles, 1, { at: voice.on(7, 'end') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(tiles, 2, { at: voice.on(7, 'words') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(tiles, 3, { at: voice.on(7, 'boxes') - 0.05, dur: 0.5, ease: ease.enter });
+  // "The split": the box layer slides back in under the paint, and the split is named with the word
+  tl.tween(layer, 1, { at: voice.on(7, 'split') - 0.15, dur: 0.9, ease: ease.move });
+  tl.tween(splitLbl, 1, { at: voice.on(7, 'split') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(frame, TILES, { at: t7 - 0.55, dur: 1.0, ease: ease.move });
+  tl.tween(tileTitle, 1, { at: voice.on(7, 'would end') - 0.05, dur: 0.5, ease: ease.enter });
+  // each condition on its own words, not before
+  tl.tween(tiles, 1, { at: voice.on(7, 'plain models') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(tiles, 2, { at: voice.on(7, 'words and pictures') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(tiles, 3, { at: voice.on(7, 'boxes cost') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(notYet, 1, { at: voice.on(7, 'first') - 0.05, dur: 0.6, ease: ease.move });
   tl.tween(open, 1, { at: voice.on(7, 'cost#2') - 0.05, dur: 0.4, ease: ease.enter });
 
   // 8 — the engine decides red falls at 0:04 and stays down; the model decides what the fall looks like
   const t8 = voice.at(8);
-  [tiles, tileTitle, notYet].forEach((c) => tl.tween(c, 0, { at: t8 - 0.4, dur: 0.6, ease: ease.move }));
+  [tiles, tileTitle, notYet, splitLbl].forEach((c) => tl.tween(c, 0, { at: t8 - 0.4, dur: 0.6, ease: ease.move }));
+  // the paper itself, named under the timeline from the first word, and kept to the end
+  tl.tween(paper, 1, { at: voice.on(8, 'So the engine') - 0.05, dur: 0.6, ease: ease.enter });
   tl.tween(open, 0, { at: t8 - 0.4, dur: 0.4, ease: ease.move });
   tl.tween(frame, FINAL, { at: t8 - 0.3, dur: 1.1, ease: ease.move });
   cut(t8 + 0.05, (t) => {
@@ -284,17 +313,20 @@ function buildScene() {
   tl.tween(tip, 1, { at: voice.on(8, 'four'), dur: 0.6, ease: ease.move });
   tl.tween(down, 1, { at: voice.on(8, 'four') + 0.35, dur: 0.25, ease: ease.move });
   tl.tween(clock, 8, { at: voice.on(8, 'stays'), dur: 2.4, ease: ease.linear });
-  tl.tween(fling, 1, { at: voice.on(8, 'what') - 0.1, dur: 1.3, ease: ease.pop });
-  tl.tween(light, 1, { at: voice.on(8, 'what') - 0.1, dur: 1.3, ease: ease.move });
-
-  // 9 — the engine holds the facts; the video model paints the picture
-  tl.tween(engLbl, 1, { at: voice.on(9, 'holds') - 0.05, dur: 0.6, ease: ease.enter });
-  tl.tween(modLbl, 1, { at: voice.on(9, 'paints') - 0.05, dur: 0.6, ease: ease.enter });
+  // complete on the last word, "like", and held through the quiet
+  const settle = voice.on(8, 'what') - 0.1;
+  tl.tween(fling, 1, { at: settle, dur: voice.on(8, 'like') - 0.05 - settle, ease: ease.pop });
+  tl.tween(light, 1, { at: settle, dur: voice.on(8, 'like') - 0.05 - settle, ease: ease.move });
+  // the two marks: the engine's lights on "the engine decides"; the video model's is whole by "The video model".
+  // This is the book's last picture, and nothing leaves it.
+  tl.tween(engLbl, 1, { at: voice.on(8, 'engine') - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(modLbl, 1, { at: voice.on(8, 'video') - 0.8, dur: 0.5, ease: ease.enter });
 
   return {
     tl, life, fade, frame, clock, dim, redFall, fling, tip, down, layer, axis, combat, engRole, nameE, nameP, barE, barP, dozen,
     bracket, favors, perShot, novices, same, plusBox, bench, sameFill, sameRise, stack, stackN, n18, n5, twelve, leading, takesOp, seven,
-    crate, mem, memTags, memLit, smash, goneLbl, plate, mood, skipLbl, tiles, tileTitle, notYet, open, light, engLbl, modLbl,
+    crate, mem, memTags, memLit, smash, goneLbl, plate, mood, tiles, tileTitle, notYet, open, light, engLbl, modLbl, study,
+    entity, chips, chipsOut, moodLbl, splitLbl, paper,
   };
 }
 const scene = buildScene();
@@ -471,10 +503,20 @@ export function Render({ s }: { s: SceneState }) {
     <g opacity={s.get(scene.fade)}>
       {/* the courtyard */}
       <Shot frame={frame} id={`${ID}-f`} opacity={1}>
-        <World v={v} paint={1} light={s.get(scene.light) * (1 + mood * 0.5)} id={`${ID}-w`} dim={mood * 0.4} />
-        <Crate v={v} smash={smash} opacity={crateOp} />
-        <Fighter v={v} x={BX} facing={-1} pose={UP} jacket={BLUE} size={1.08} phase={phase + 2} solid={1 - mood * 0.25} id={`${ID}-blue`} />
-        <Fighter v={v} x={RX} facing={1} pose={red} jacket={RED} phase={phase} solid={1 - mood * 0.25} id={`${ID}-red`} />
+        {/* on "mood shot" the courtyard loosens into one soft painted scene */}
+        {mood > 0.01 && (
+          <defs>
+            <filter id={`${ID}-loose`} x="-5%" y="-5%" width="110%" height="110%">
+              <feGaussianBlur stdDeviation={3.2 * mood} />
+            </filter>
+          </defs>
+        )}
+        <g filter={mood > 0.01 ? `url(#${ID}-loose)` : undefined}>
+          <World v={v} paint={1} light={s.get(scene.light) * (1 + mood * 0.5)} id={`${ID}-w`} dim={mood * 0.4} />
+          <Crate v={v} smash={smash} opacity={crateOp} />
+          <Fighter v={v} x={BX} facing={-1} pose={UP} jacket={BLUE} size={1.08} phase={phase + 2} solid={1 - mood * 0.25} id={`${ID}-blue`} />
+          <Fighter v={v} x={RX} facing={1} pose={red} jacket={RED} phase={phase} solid={1 - mood * 0.25} id={`${ID}-red`} />
+        </g>
         <g transform={`translate(0, ${slide})`} opacity={layer}>
           <GrayBox v={v} x={BX} facing={-1} tip={0} trace={1} opacity={0.6} />
           <GrayBox v={v} x={RX} facing={1} tip={tip} trace={1} opacity={0.6} />
@@ -511,17 +553,15 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* 0, 1: states right, to scale */}
+      {/* 0, 1: who is alive, who is down, right in % of cases, to scale */}
       {axis > 0.01 && (
         <g opacity={axis}>
           <line x1={AX} y1={AY0} x2={AX} y2={AY0 - AH * axis} stroke={INK} strokeOpacity={0.6} strokeWidth={2.5} />
           <line x1={AX} y1={AY0} x2={1200} y2={AY0} stroke={INK} strokeOpacity={0.6} strokeWidth={2.5} />
           <line x1={AX} y1={AY0 - AH} x2={1200} y2={AY0 - AH} stroke={INK} strokeOpacity={0.18} strokeWidth={2} strokeDasharray="6 8" />
           <Label x={AX - 12} y={AY0 + 8} text="0" size={22} anchor="end" color={MUTED} mono />
-          <g transform={`rotate(-90, ${AX - 20}, ${AY0 - AH / 2})`}>
-            <Label x={AX - 20} y={AY0 - AH / 2} text="states right" size={26} color={MUTED} />
-          </g>
-          <Label x={1236} y={52} text="CombatStateBench" size={30} anchor="end" color={INK} opacity={s.get(scene.combat)} />
+          <Label x={AX - 40} y={84} text="who is alive, who is down: % right" size={22} color={MUTED} anchor="start" />
+          <Label x={1236} y={46} text="CombatStateBench" size={30} anchor="end" color={INK} opacity={s.get(scene.combat)} />
         </g>
       )}
       {[
@@ -547,7 +587,11 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         );
       })}
-      <Tag x={ENGINE.cx + 46} y={300} text="a few dozen clips" size={22} opacity={s.get(scene.dozen) * axis} />
+      {/* what the test is: 50 clips; the paper also prints 94% without saying for which system */}
+      <g opacity={s.get(scene.dozen) * axis}>
+        <Label x={PROMPT.cx} y={244} text="50 clips;" size={26} color={INK} weight={700} />
+        <Label x={PROMPT.cx} y={276} text="the paper also prints 94%" size={22} color={MUTED} />
+      </g>
       {bracket > 0.01 && (
         <g opacity={axis}>
           <path
@@ -558,8 +602,7 @@ export function Render({ s }: { s: SceneState }) {
             strokeDasharray={400}
             strokeDashoffset={400 * (1 - bracket)}
           />
-          <Label x={ENGINE.cx - BW / 2 - 30} y={barY(98) - 70} text="built around" size={24} color={AMBER} anchor="end" opacity={clamp(bracket * 2 - 1)} />
-          <Label x={ENGINE.cx - BW / 2 - 30} y={barY(98) - 42} text="engine state" size={24} color={AMBER} anchor="end" opacity={clamp(bracket * 2 - 1)} />
+          <Label x={ENGINE.cx + BW / 2 + 16} y={barY(98) - 67} text="built around engine state" size={22} color={AMBER} anchor="start" opacity={clamp(bracket * 2 - 1)} />
         </g>
       )}
 
@@ -573,7 +616,7 @@ export function Render({ s }: { s: SceneState }) {
           <g opacity={s.get(scene.bench)}>
             <Label x={AX} y={AY0 - AH - 64} text="ProxyGenBench" size={30} anchor="start" color={INK} />
             <g transform={`rotate(-90, ${AX - 20}, ${AY0 - AH / 2})`}>
-              <Label x={AX - 20} y={AY0 - AH / 2} text="action to action" size={26} color={MUTED} />
+              <Label x={AX - 20} y={AY0 - AH / 2} text="next action right, %" size={22} color={MUTED} />
             </g>
           </g>
           {[SAME_L, SAME_R].map((bar) => (
@@ -620,11 +663,14 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
+      <Label x={760} y={490} text="World Narrative Model study, Seedance 2.0" size={22} color={MUTED} anchor="start" opacity={s.get(scene.study)} />
+
       {/* 4: twelve checks, all kept at once, in about one case in seven */}
       {s.get(scene.twelve) > 0.01 && (
         <g opacity={s.get(scene.twelve)}>
-          <rect x={LIMITS.x} y={LIMITS.y - 66} width={FW * LIMITS.k} height={50} rx={10} fill="#0d0a09" stroke="#ffffff" strokeOpacity={0.3} strokeWidth={2} />
-          <Label x={LIMITS.x + (FW * LIMITS.k) / 2} y={LIMITS.y - 30} text="all 12 kept at once?" size={30} color={INK} weight={700} />
+          <rect x={LIMITS.x} y={LIMITS.y - 92} width={480} height={76} rx={10} fill="#0d0a09" stroke="#ffffff" strokeOpacity={0.3} strokeWidth={2} />
+          <Label x={LIMITS.x + 240} y={LIMITS.y - 62} text="12 critical checks, all at once" size={24} color={INK} weight={700} />
+          <Label x={LIMITS.x + 240} y={LIMITS.y - 30} text="the paper's 'critical Preserve' checks" size={20} color={MUTED} />
         </g>
       )}
       <Tag x={ROW_X} y={ROW_Y - 28} text="Seedance 2.5 · Kling 4.0" size={22} anchor="start" opacity={s.get(scene.leading)} />
@@ -639,7 +685,7 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={ROW_MID - 168} y={ROW_Y + TAKE_H + 124} text="all kept" size={24} color={INK} anchor="start" />
           <rect x={ROW_MID - 30} y={ROW_Y + TAKE_H + 104} width={34} height={22} rx={4} fill="none" stroke={BAD} strokeWidth={3} />
           <Label x={ROW_MID + 16} y={ROW_Y + TAKE_H + 124} text="not all kept" size={24} color={INK} anchor="start" />
-          <Label x={ROW_MID} y={ROW_Y + TAKE_H + 156} text="an example" size={20} color={MUTED} />
+          <Label x={ROW_MID} y={ROW_Y + TAKE_H + 156} text="the seven clips are an illustration" size={20} color={MUTED} />
         </g>
       )}
 
@@ -663,6 +709,8 @@ export function Render({ s }: { s: SceneState }) {
           );
         })}
       <Label x={MEM_X + (FW * MEM_K) / 2 - 8} y={MEM_Y[2] + FH * MEM_K + 40} text="visual memory" size={30} color={AMBER} opacity={memP} />
+      {/* the paper's word for what each look is tied to */}
+      <Label x={MEM_X + (FW * MEM_K) / 2 - 8} y={MEM_Y[0] - 26} text="kept by entity or surface" size={26} color={INK} opacity={s.get(scene.entity) * memP} />
       {goneLbl > 0.01 && (
         <line
           x1={wreck.x + 30}
@@ -682,10 +730,16 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* 6: nothing to hold? */}
-      <Label x={640} y={86} text="nothing to hold? skip the engine" size={36} color={INK} opacity={s.get(scene.skipLbl)} />
+      {/* 6: when a plain video model is better: three chips, then the mood shot */}
+      {['nothing to persist', 'no selective edits', 'nothing to verify'].map((t, i) => {
+        const p = clamp(s.get(scene.chips) - i) * (1 - s.get(scene.chipsOut));
+        if (p <= 0.01) return null;
+        return <Tag key={t} x={CHIP_X[i]} y={CHIP_Y} text={t} size={24} opacity={p} />;
+      })}
+      <Label x={640} y={86} text="mood shot: novelty over exact arrangement" size={34} color={INK} opacity={s.get(scene.moodLbl)} />
 
-      {/* 7: will the split last? three open questions */}
+      {/* 7: the split, named under the courtyard that shows it; will it last? three open questions */}
+      <Label x={TILES.x + (FW * TILES.k) / 2} y={TILES.y + FH * TILES.k + 44} text="the split: engine decides, model paints" size={28} color={INK} opacity={s.get(scene.splitLbl)} />
       <Label x={TILE_X} y={130} text="will it last?" size={40} color={INK} weight={800} anchor="start" opacity={s.get(scene.tileTitle)} />
       {TILE_TEXT.map((t, i) => {
         const p = clamp(tiles - i);
@@ -706,15 +760,18 @@ export function Render({ s }: { s: SceneState }) {
         );
       })}
 
-      {/* 8, 9: the engine holds the facts, the video model paints the picture */}
+      {/* 8: the engine decides what happens, the video model how it looks */}
       <EngineIcon x={160} y={168} size={58} opacity={s.get(scene.engLbl)} lit={s.get(scene.engLbl)} />
       <Label x={160} y={268} text="engine" size={34} color="#d6d8dd" opacity={s.get(scene.engLbl)} />
-      <Label x={160} y={308} text="holds the facts" size={28} color="#d6d8dd" opacity={s.get(scene.engLbl)} />
+      <Label x={150} y={306} text="decides what happens" size={22} color="#d6d8dd" opacity={s.get(scene.engLbl)} />
       {s.get(scene.modLbl) > 0.01 && (
         <ModelOrb x={1110} y={170} r={44} phase={life * 0.8} id={`${ID}-orb`} opacity={s.get(scene.modLbl)} />
       )}
       <Label x={1110} y={268} text="video model" size={32} color={AMBER} opacity={s.get(scene.modLbl)} />
-      <Label x={1110} y={306} text="paints the picture" size={24} color={AMBER} opacity={s.get(scene.modLbl)} />
+      <Label x={1120} y={304} text="decides how it looks" size={22} color={AMBER} opacity={s.get(scene.modLbl)} />
+      {/* the paper itself, under the timeline */}
+      <Label x={FINAL.x + (FW * FINAL.k) / 2} y={FINAL.y + FH * FINAL.k + 46} text="Video Models as Generative Renderers" size={24} color={INK} opacity={s.get(scene.paper)} />
+      <Label x={FINAL.x + (FW * FINAL.k) / 2} y={FINAL.y + FH * FINAL.k + 76} text="arXiv 2612.02428" size={22} color={MUTED} mono opacity={s.get(scene.paper)} />
     </g>
   );
 }

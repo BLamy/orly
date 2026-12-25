@@ -1027,6 +1027,25 @@
   transform: rotate(45deg);
 }
 
+/* series row: its name wraps, because the set of spines and two buttons leave it little room */
+.libm-row-series { gap: 10px; }
+.libm-row-series .libm-row-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  line-height: 1.2;
+}
+.libm-row-part {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--wood-heading);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* series row: the mini boxed set of spines */
 .libm-set-box {
   flex: 0 0 auto;

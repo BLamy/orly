@@ -2,7 +2,8 @@
 //
 // The latest Claude Code CLI, through npx, signed in with the person's own plan (never an API key). No fallback model:
 // when a plan limit is reached the result says `limited` and nothing else is tried. The session sees user settings only,
-// no MCP servers and no subagents, so a run is the same wherever it is started from.
+// no MCP servers and no subagents, so a run is the same wherever it is started from. The CLI's own transcript is off:
+// a session that looks at pages saves up to 90 MB of pictures, and `out` already has every word.
 import { spawn } from 'node:child_process';
 import { appendFileSync, createWriteStream, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -23,7 +24,7 @@ const NOT_INHERITED = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_M
 export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,Glob', turns = 200, label = '' }) {
   mkdirSync(dirname(out), { recursive: true });
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !NOT_INHERITED.includes(k)));
-  const args = ['--yes', '@anthropic-ai/claude-code@latest', '--print', '--verbose', '--model', model, '--setting-sources', 'user',
+  const args = ['--yes', '@anthropic-ai/claude-code@latest', '--print', '--verbose', '--model', model, '--no-session-persistence', '--setting-sources', 'user',
     '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--output-format', 'stream-json', '--max-turns', String(turns),
     '--allowedTools', tools, '--disallowedTools', 'Agent,Task,Workflow,WebSearch,WebFetch,Skill', ...(effort ? ['--effort', effort] : [])];
   const started = Date.now();

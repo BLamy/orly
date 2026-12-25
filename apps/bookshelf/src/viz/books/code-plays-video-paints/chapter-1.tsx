@@ -1,12 +1,11 @@
 // Code Plays, Video Paints, chapter 1: the window answers a key, then waits, plays by itself, clears from noise, streams
 // in slices, meets a locked door, asks who keeps the rules, and lets a stranger in a green coat walk in.
+import type { ReactNode } from 'react';
 import { CanvasLayer, Timeline, ease, mulberry32, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
 import {
-  AgentDots,
   Brush,
   CAM0,
-  CHAR,
   CODE,
   COAT,
   CodeColumn,
@@ -28,6 +27,7 @@ import {
   WW,
   Window,
   clamp,
+  mix,
   placeAt,
   project,
   winH,
@@ -51,6 +51,48 @@ const NOISE = Array.from({ length: 4 }, (_, k) => {
 
 const LEFT = -Math.PI / 2;
 const LOCKC = '#f0d9a0'; // the lock, and the door's remembered glow
+
+// line 7: "outside it" in the big window's right margin, the "door: locked" card in its left margin, and the three
+// actors as one row of chips under it
+const TAG7 = { x: 1150, y: 150 };
+const CARD7 = { x: 122, y: 260 };
+const CHIP_Y = FULL.y + winH(FULL.w) + 34;
+const CHIP_H = 44;
+const CHIP_GAP = 18;
+const CHIP_W = [452, 376, 290];
+const CHIP_X = (() => {
+  const total = CHIP_W.reduce((a, b) => a + b, 0) + CHIP_GAP * 2;
+  let x = 640 - total / 2;
+  return CHIP_W.map((w) => {
+    const x0 = x;
+    x += w + CHIP_GAP;
+    return x0;
+  });
+})();
+
+/** One actor's chip under the window: always readable once it is there; lit while its sentence is spoken. */
+function Chip({ i, o, lit, color, children }: { i: number; o: number; lit: number; color: string; children: ReactNode }) {
+  if (o <= 0) return null;
+  const x = CHIP_X[i];
+  const w = CHIP_W[i];
+  return (
+    <g opacity={o}>
+      {lit > 0 ? <rect x={x - 6} y={CHIP_Y - CHIP_H / 2 - 6} width={w + 12} height={CHIP_H + 12} rx={(CHIP_H + 12) / 2} fill={color} opacity={0.14 * lit} /> : null}
+      <rect
+        x={x}
+        y={CHIP_Y - CHIP_H / 2}
+        width={w}
+        height={CHIP_H}
+        rx={CHIP_H / 2}
+        fill={mix('#12151d', color, 0.1 + 0.12 * lit)}
+        stroke={color}
+        strokeOpacity={0.4 + 0.6 * lit}
+        strokeWidth={1.8 + 1.4 * lit}
+      />
+      {children}
+    </g>
+  );
+}
 
 function buildScene() {
   const tl = new Timeline();
@@ -99,31 +141,35 @@ function buildScene() {
   const keyO = tl.channel('keyO', 0);
   const keyLit = tl.channel('keyLit', 0);
   const keyPress = tl.channel('keyPress', 0);
+  /** the cap lights and stays down for half a second */
   const pressAt = (t: number) => {
     tl.tween(keyLit, 1, { at: t, dur: 0.1, ease: ease.enter });
     tl.tween(keyPress, 1, { at: t, dur: 0.08, ease: ease.enter });
-    tl.tween(keyPress, 0, { at: t + 0.18, dur: 0.2, ease: ease.enter });
-    tl.tween(keyLit, 0, { at: t + 0.45, dur: 0.5, ease: ease.enter });
+    tl.tween(keyPress, 0, { at: t + 0.5, dur: 0.15, ease: ease.enter });
+    tl.tween(keyLit, 0, { at: t + 0.55, dur: 0.35, ease: ease.enter });
   };
   tl.tween(keyO, 1, { at: 0, dur: 0.15, ease: ease.enter });
-  // each press: the player steps forward at once, and the camera behind it follows, so the room's perspective shifts
-  const press1 = voice.on(0, 'press');
-  pressAt(press1);
-  walk(1.3, { z: 2.7 }, press1 + 0.04, 0.55);
-  camTo({ z: -1.9 }, press1 + 0.06, 0.65);
-  const press2 = voice.on(0, 'answers');
-  pressAt(press2);
-  walk(1.1, { z: 3.8 }, press2 + 0.02, 0.5);
-  camTo({ z: -0.8 }, press2 + 0.04, 0.6);
-  pressAt(voice.on(0, "That's"));
-  walk(0.8, { z: 4.6 }, voice.on(0, "That's") + 0.04, 0.55);
-  camTo({ z: 0 }, voice.on(0, "That's") + 0.06, 0.65);
+  const pressL = tl.channel('pressL', 0);
+  tl.tween(pressL, 1, { at: 0, dur: 0.15, ease: ease.enter });
+  // the key goes down on "press a key" and is held; the figure takes its first step within half a second of the press,
+  // so it is already walking when "answers at once" is said. The view holds still, so it keeps what it gains: about a
+  // third of the way to the door by the end of the line
+  const holdAt = voice.on(0, 'press');
+  tl.tween(keyLit, 1, { at: holdAt, dur: 0.1, ease: ease.enter });
+  tl.tween(keyPress, 1, { at: holdAt, dur: 0.08, ease: ease.enter });
+  const step1 = holdAt + 0.3;
+  tl.tween(pressL, 0, { at: voice.on(0, 'answers'), dur: 0.4, ease: ease.enter });
+  const walkEnd = voice.end(0) - 0.35;
+  walk(3.0, { z: 4.4 }, step1, walkEnd - step1, ease.linear);
+  tl.tween(keyPress, 0, { at: walkEnd, dur: 0.15, ease: ease.enter });
+  tl.tween(keyLit, 0, { at: walkEnd + 0.05, dur: 0.3, ease: ease.enter });
   const ill = tl.channel('ill', 0);
   tl.tween(ill, 1, { at: 0.4, dur: 0.5, ease: ease.enter });
   tl.tween(ill, 0, { at: voice.at(1), dur: 0.4, ease: ease.enter });
 
   // ── 1: type a request, wait, and a finished clip arrives
   tl.tween(keyO, 0, { at: voice.at(1), dur: 0.45, ease: ease.enter });
+  tl.tween(pressL, 0, { at: voice.at(1), dur: 0.45, ease: ease.enter });
   tl.tween(content, 0, { at: voice.on(1, 'video generators'), dur: 1.1, ease: ease.move });
   const bar = tl.channel('bar', 0);
   const typed = tl.channel('typed', 0);
@@ -210,6 +256,10 @@ function buildScene() {
   steps.forEach((at, i) => tl.tween(reveal, i + 1, { at, dur: 0.32, ease: ease.enter }));
   const chunk = tl.channel('chunk', 0);
   tl.tween(chunk, 1, { at: voice.on(4, 'chunk'), dur: 0.4, ease: ease.enter });
+  // the paper this book follows, named once, under the window
+  const paper = tl.channel('paper', 0);
+  tl.tween(paper, 1, { at: voice.on(4, 'Vidu'), dur: 0.45, ease: ease.enter });
+  tl.tween(paper, 0, { at: voice.end(4), dur: 0.4, ease: ease.enter });
   walk(1.6, { z: 5.0 }, steps[0], voice.end(4) - steps[0], ease.linear);
   camTo({ z: 0.4 }, steps[0], voice.end(4) - steps[0]);
 
@@ -219,8 +269,8 @@ function buildScene() {
   tl.tween(sliceLines, 0, { at: voice.on(5, 'fixes'), dur: 0.9, ease: ease.enter });
   const rules = tl.channel('rules', 0);
   tl.tween(rules, 1, { at: voice.on(5, 'rules') - 0.1, dur: 0.45, ease: ease.enter });
-  // 0: "rules" in the margin; 1: on the padlock that has just stopped the player
-  const rulesOn = tl.channel('rulesOn', 0);
+  // "rules" comes in on the door itself, where the padlock will be, and stays pinned to it
+  const rulesOn = tl.channel('rulesOn', 1);
   // the padlock sits on the door's own face; the player walks right up to the door beside it, is stopped, and is
   // pushed back one step
   const lock = tl.channel('lock', 0);
@@ -249,7 +299,6 @@ function buildScene() {
   const bumpAt = walkAt + 1.4;
   bumpDoor(bumpAt);
   tl.tween(ph, 0, { at: bumpAt, dur: 0.4, ease: ease.move });
-  tl.tween(rulesOn, 1, { at: bumpAt - 0.1, dur: 0.6, ease: ease.move });
   // remembered: after the step back the lock keeps a glow, on the door
   tl.tween(ghost, 1, { at: voice.on(5, 'remember') - 0.1, dur: 0.7, ease: ease.enter });
   tl.tween(memL, 1, { at: voice.on(5, 'remember') - 0.1, dur: 0.5, ease: ease.enter });
@@ -274,46 +323,84 @@ function buildScene() {
   tl.tween(tagV, 1, { at: voice.on(6, 'video model'), dur: 0.45, ease: ease.pop });
   tl.tween(tagC, 1, { at: voice.on(6, 'outside it'), dur: 0.45, ease: ease.pop });
 
-  // ── 7: outside, played out on the locked door. Code lights the padlock and it stops the player; the AI programs
-  // keep it locked when the player comes back, and play the characters; the video model only paints the door.
-  tl.tween(question, 0, { at: voice.at(7), dur: 0.5, ease: ease.enter });
+  // ── 7: outside, played out on the locked door, with the window back at its door-beat size. The three actors are
+  // chips in one row under the window, each lit on its own sentence: the agent writes the rules as code and the lock
+  // stops the player; the other agents keep it locked when the player comes back, and play the characters; the
+  // painter only draws the door.
+  const a7 = voice.at(7);
+  tl.tween(question, 0, { at: a7, dur: 0.5, ease: ease.enter });
+  tl.tween(tagV, 0, { at: a7, dur: 0.4, ease: ease.enter });
+  tl.tween(place, FULL, { at: a7, dur: 1.2, ease: ease.move });
+  tl.tween(dim, 0.06, { at: a7, dur: 0.9, ease: ease.enter });
+  const tagMove = tl.channel('tagMove', 0);
+  tl.tween(tagMove, 1, { at: a7, dur: 1.2, ease: ease.move });
   const codeBig = tl.channel('codeBig', 0);
-  tl.tween(codeBig, 1, { at: voice.on(7, 'outside'), dur: 0.6, ease: ease.pop });
-  const codeAt = voice.on(7, 'Code sets up') - 0.1;
-  const split = tl.channel('split', 0);
-  tl.tween(split, 1, { at: codeAt, dur: 0.8, ease: ease.move });
-  const codeRules = tl.channel('codeRules', 0);
-  tl.tween(codeRules, 1, { at: codeAt, dur: 0.5, ease: ease.enter });
-  tl.tween(dim, 0.1, { at: codeAt, dur: 0.6, ease: ease.enter });
-  tl.tween(lock, 1, { at: codeAt, dur: 0.45, ease: ease.pop });
-  tl.tween(ghost, 1, { at: codeAt, dur: 0.5, ease: ease.enter });
-  walk(7.1, { x: DOOR_X, z: DOOR_Z }, codeAt + 0.1, 1.5, ease.move);
-  tl.tween(ph, -0.06, { at: codeAt + 0.1, dur: 0.4, ease: ease.move });
-  camTo(DOOR_CAM, codeAt + 0.15, 1.6);
-  bumpDoor(codeAt + 1.6);
-  tl.tween(ph, 0, { at: codeAt + 1.6, dur: 0.4, ease: ease.move });
-  const aiAt = voice.on(7, 'AI programs') - 0.1;
-  const agents = tl.channel('agents', 0);
-  tl.tween(agents, 1, { at: aiAt, dur: 0.5, ease: ease.enter });
-  const stateL = tl.channel('stateL', 0);
-  tl.tween(stateL, 1, { at: aiAt, dur: 0.5, ease: ease.enter });
-  // the player steps away, comes back, and the lock still holds
-  walk(0.8, { z: BACK_Z - 0.8 }, aiAt + 0.5, 0.6, ease.move);
-  walk(1.65, { z: DOOR_Z }, aiAt + 1.2, 0.7, ease.move);
-  bumpDoor(aiAt + 1.9);
+  tl.tween(codeBig, 1, { at: voice.on(7, 'keeps them outside'), dur: 0.6, ease: ease.pop });
+  // the player sets off for the door as the window opens up again
+  tl.tween(ph, -0.06, { at: a7 + 0.1, dur: 0.4, ease: ease.move });
+  walk(5.2, { x: DOOR_X, z: 8.6 }, a7 + 0.1, 1.9, ease.move);
+  camTo({ ...DOOR_CAM, z: 2.6 }, a7 + 0.15, 2.0);
+  const DOOR_CAM7: Partial<Cam> = { ...DOOR_CAM, z: 5.0, pitch: 0.12 };
+  // chip 1: on "A coding agent" its chip lights and code types in; on "writes the scene and core rules" the padlock
+  // lights and the player is stopped at the door
+  const agentAt = voice.on(7, 'A coding agent');
+  const chip1 = tl.channel('chip1', 0);
+  const lit1 = tl.channel('lit1', 0);
+  const codeT = tl.channel('codeT', 0);
+  tl.tween(chip1, 1, { at: agentAt, dur: 0.4, ease: ease.enter });
+  tl.tween(lit1, 1, { at: agentAt, dur: 0.4, ease: ease.enter });
+  tl.tween(codeT, 1, { at: agentAt + 0.1, dur: voice.after(7, 'writes code') - agentAt, ease: ease.linear });
+  const writesAt = voice.on(7, 'writes the scene');
+  tl.tween(lock, 1, { at: writesAt, dur: 0.45, ease: ease.pop });
+  tl.tween(ghost, 1, { at: writesAt, dur: 0.5, ease: ease.enter });
+  walk(1.9, { z: DOOR_Z }, writesAt + 0.15, 0.6, ease.move);
+  camTo(DOOR_CAM7, writesAt + 0.2, 1.1);
+  bumpDoor(writesAt + 0.75);
+  tl.tween(ph, 0, { at: writesAt + 0.75, dur: 0.4, ease: ease.move });
+  // chip 2: the other agents keep the world's state; the card says the door is locked and that the runtime keeps a
+  // record, a record line typing in as it comes and another at the next bump; it still says so when the player steps
+  // away and comes back
+  const otherAt = voice.on(7, 'Other agents');
+  const chip2 = tl.channel('chip2', 0);
+  const lit2 = tl.channel('lit2', 0);
+  tl.tween(chip2, 1, { at: otherAt, dur: 0.4, ease: ease.enter });
+  tl.tween(lit2, 1, { at: otherAt, dur: 0.4, ease: ease.enter });
+  tl.tween(lit1, 0, { at: otherAt, dur: 0.4, ease: ease.enter });
+  walk(0.8, { z: BACK_Z - 0.8 }, otherAt + 0.25, 0.6, ease.move);
+  const card = tl.channel('card', 0);
+  const cardExample = tl.channel('cardExample', 0);
+  const rec = tl.channel('rec', 0);
+  const stateAt = voice.on(7, "world's state");
+  const cardPop = tl.channel('cardPop', 0);
+  tl.tween(card, 1, { at: stateAt, dur: 0.45, ease: ease.enter });
+  tl.tween(cardPop, 1, { at: stateAt, dur: 0.45, ease: ease.pop });
+  tl.tween(cardExample, 1, { at: stateAt, dur: 0.45, ease: ease.enter });
+  tl.tween(rec, 1, { at: stateAt + 0.15, dur: 0.4, ease: ease.linear });
+  const backAt = stateAt - 0.05;
+  walk(1.65, { z: DOOR_Z }, backAt, 0.6, ease.move);
+  bumpDoor(backAt + 0.6);
+  tl.tween(rec, 2, { at: backAt + 0.6, dur: 0.4, ease: ease.linear });
   const chars = tl.channel('chars', 0);
-  tl.tween(chars, 1, { at: voice.on(7, 'play the characters') - 0.1, dur: 0.5, ease: ease.pop });
-  const brush = tl.channel('brush', 0);
-  tl.tween(brush, 1, { at: voice.on(7, 'the video model') - 0.1, dur: 0.9, ease: ease.move });
-  // one charcoal stroke across the door only, laid by a small brush
-  const doorStroke = tl.channel('doorStroke', 0);
-  tl.tween(doorStroke, 1, { at: voice.on(7, 'draws') - 0.15, dur: 1.0, ease: ease.draw });
+  const charIcon = tl.channel('charIcon', 1);
+  tl.tween(chars, 1, { at: voice.on(7, 'play the characters'), dur: 0.5, ease: ease.pop });
+  // chip 3: the painter, lit on "The video model"; the card and the characters icon go, to make room. A brush then
+  // sweeps charcoal over the whole window, left to right, and the door stays locked
+  const painterAt = voice.on(7, 'The video model');
+  const chip3 = tl.channel('chip3', 0);
+  const lit3 = tl.channel('lit3', 0);
+  tl.tween(chip3, 1, { at: painterAt, dur: 0.4, ease: ease.enter });
+  tl.tween(lit3, 1, { at: painterAt, dur: 0.4, ease: ease.enter });
+  tl.tween(lit2, 0, { at: painterAt, dur: 0.4, ease: ease.enter });
+  tl.tween(card, 0, { at: painterAt, dur: 0.4, ease: ease.enter });
+  tl.tween(charIcon, 0, { at: painterAt, dur: 0.4, ease: ease.enter });
+  const wash = tl.channel('wash', 0);
+  tl.tween(wash, 8, { at: voice.on(7, 'draws'), dur: 1.1, ease: ease.linear });
 
   // ── 8: back to the courtyard; a stranger in a green coat walks in
   const a8 = voice.at(8);
-  for (const c of [tagV, tagC, codeBig, split, codeRules, agents, stateL, chars, lock, ghost, doorStroke])
+  for (const c of [tagC, codeBig, chip1, chip2, chip3, lit3, codeT, cardExample, chars, lock, ghost])
     tl.tween(c, 0, { at: a8, dur: 0.5, ease: ease.enter });
-  tl.tween(brush, 2, { at: a8, dur: 0.6, ease: ease.enter });
+  tl.tween(wash, 0, { at: a8, dur: 0.9, ease: ease.move });
   tl.tween(place, FULL, { at: a8 + 0.2, dur: 1.3, ease: ease.move });
   tl.tween(dim, 0, { at: a8 + 0.2, dur: 1.0, ease: ease.enter });
   // the player turns from the door and walks back to the middle
@@ -384,17 +471,27 @@ function buildScene() {
     lockHit,
     ghost,
     memL,
+    pressL,
     chars,
-    doorStroke,
-    split,
+    wash,
+    paper,
     question,
     tagV,
     tagC,
+    tagMove,
     codeBig,
-    codeRules,
-    agents,
-    stateL,
-    brush,
+    chip1,
+    chip2,
+    chip3,
+    lit1,
+    lit2,
+    lit3,
+    codeT,
+    card,
+    cardExample,
+    cardPop,
+    rec,
+    charIcon,
     coatGlow,
   };
 }
@@ -475,33 +572,27 @@ export function Render({ s }: { s: SceneState }) {
   const rulesOn = s.get(scene.rulesOn);
   const rulesX = 130 + (pl.x + lockAt.x * sc - 130) * rulesOn;
   const rulesY = midY + rulesOn * (pl.y + (lockAt.y - 30 * lockS) * sc - 26 - midY);
-  // the charcoal stroke: three passes across the upper door, above the player's head, clipped to the door
-  const ds = s.get(scene.doorStroke);
-  const strokePts = (dy: number) =>
-    Array.from({ length: 9 }, (_, i) => project(cam, [-1.1 + i * 0.275, 2.02 + dy + Math.sin(i * 1.7 + dy * 9) * 0.04, DOOR_FACE[2]]));
-  const strokeD = (dy: number) => `M${strokePts(dy).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L')}`;
-  const tipPts = strokePts(0);
-  const tipF = clamp(ds) * (tipPts.length - 1);
-  const tipI = Math.min(tipPts.length - 2, Math.floor(tipF));
-  const tipX = tipPts[tipI].x + (tipPts[tipI + 1].x - tipPts[tipI].x) * (tipF - tipI);
-  const tipY = tipPts[tipI].y + (tipPts[tipI + 1].y - tipPts[tipI].y) * (tipF - tipI);
+  // the charcoal wash over the whole window, and the brush riding its edge
+  const wash = s.get(scene.wash);
+  const washX = (wash / 8) * WW;
+  const brushO = clamp(wash * 4) * clamp((8 - wash) * 3);
   const chars = s.get(scene.chars);
 
-  // tags beside the small window
+  // tags beside the small window; in line 7 the right one moves into the margin of the big window
   const tagV = s.get(scene.tagV);
   const tagC = s.get(scene.tagC);
   const codeBig = s.get(scene.codeBig);
-  const split = s.get(scene.split);
-  const brush = s.get(scene.brush);
-  const bu = clamp(brush);
-  const brushO = brush <= 1 ? clamp(brush * 2) : clamp(2 - brush);
+  const tagMove = s.get(scene.tagMove);
   const vx = 190;
-  const cx = 1088;
   const tagY = midY - 40;
-  const agents = s.get(scene.agents);
-  const stateL = s.get(scene.stateL);
-  const codeRules = s.get(scene.codeRules);
-  const dotY = tagY + 76;
+  const tagX = 1088 + (TAG7.x - 1088) * tagMove;
+  const tagCY = tagY + (TAG7.y - tagY) * tagMove;
+  const tagS = 1 - 0.12 * tagMove;
+  const chipO = [s.get(scene.chip1), s.get(scene.chip2), s.get(scene.chip3)];
+  const chipLit = [s.get(scene.lit1), s.get(scene.lit2), s.get(scene.lit3)];
+  const card = s.get(scene.card);
+  const rec = s.get(scene.rec);
+  const charIcon = s.get(scene.charIcon);
 
   return (
     <g>
@@ -519,6 +610,7 @@ export function Render({ s }: { s: SceneState }) {
         shift={s.get(scene.shift)}
         reveal={reveal < 8 ? reveal : undefined}
         sliceLines={s.get(scene.sliceLines)}
+        paint={wash}
         glow={s.get(scene.glow) + coatGlow * 0}
         wob={t * 2}
       >
@@ -574,32 +666,6 @@ export function Render({ s }: { s: SceneState }) {
         {lock > 0 ? (
           <g opacity={clamp(lock)}>
             <path d={doorD} fill={LOCKC} fillOpacity={0.1 + 0.16 * ghost} stroke={LOCKC} strokeWidth={3} strokeOpacity={0.55 + 0.45 * ghost} strokeLinejoin="round" />
-            {ds > 0 ? (
-              <g>
-                <defs>
-                  <clipPath id={`${ID}-door`}>
-                    <path d={doorD} />
-                  </clipPath>
-                </defs>
-                <g clipPath={`url(#${ID}-door)`} fill="none" stroke={CHAR} strokeLinecap="round" strokeLinejoin="round">
-                  {[
-                    [0, 9, 0.9],
-                    [0.09, 5, 0.7],
-                    [-0.08, 4, 0.6],
-                  ].map(([dy, w, op], k) => (
-                    <path
-                      key={k}
-                      d={strokeD(dy)}
-                      pathLength={1}
-                      strokeDasharray={`${clamp(ds * 1.08 - k * 0.04).toFixed(3)} 2`}
-                      strokeWidth={w * lockS}
-                      strokeOpacity={op}
-                    />
-                  ))}
-                </g>
-                <Brush x={tipX} y={tipY} s={0.55 * lockS} o={clamp(ds * 6) * clamp((1 - ds) * 8)} rot={-30} />
-              </g>
-            ) : null}
             <Padlock
               x={lockAt.x}
               y={lockAt.y}
@@ -615,13 +681,14 @@ export function Render({ s }: { s: SceneState }) {
             </g>
           </g>
         ) : null}
-        {coatGlow > 0 ? <circle cx={sHead.x} cy={sHead.y} r={110 / Math.max(1, sHead.z / 4)} fill={COAT} opacity={0.1 * coatGlow} /> : null}
+        {brushO > 0 ? <Brush x={washX + 6} y={WH * 0.5} s={1.25} o={brushO} rot={-30} /> : null}
+        {coatGlow > 0 ? <circle cx={sHead.x}cy={sHead.y} r={110 / Math.max(1, sHead.z / 4)} fill={COAT} opacity={0.1 * coatGlow} /> : null}
       </Window>
       <CanvasLayer state={s} draw={drawNoise} x={pl.x} y={pl.y} width={pl.w} height={h} />
 
       {/* the key, beside the window */}
       <KeyCap x={130} y={midY - 20} o={s.get(scene.keyO)} lit={s.get(scene.keyLit)} press={s.get(scene.keyPress)} />
-      <Label x={130} y={midY + 62} size={26} o={s.get(scene.keyO) * (1 - s.get(scene.noSteer))}>
+      <Label x={130} y={midY + 62} size={26} o={s.get(scene.pressL)}>
         Press a key
       </Label>
       <Label x={130} y={midY + 62} size={26} color="#ff9d8a" o={s.get(scene.noSteer) * s.get(scene.keyO)}>
@@ -630,6 +697,13 @@ export function Render({ s }: { s: SceneState }) {
       {/* chunk name, beside the newest slice */}
       <Label x={pl.x + (Math.max(1, Math.ceil(reveal - 0.02)) - 0.5) * 100 * sc} y={pl.y + 78 * sc} size={28} o={chunk * (reveal > 0.5 ? 1 : 0)}>
         chunk
+      </Label>
+      {/* line 4: the model's name, and the paper it comes from */}
+      <Label x={640} y={pl.y + h + 42} size={30} color={PAINT} weight={700} o={s.get(scene.paper)}>
+        Vidu
+      </Label>
+      <Label x={640} y={pl.y + h + 74} size={22} color={DIMTXT} weight={500} o={s.get(scene.paper)}>
+        Vidu S3 paper, arXiv 2612.05429
       </Label>
       {/* whole clip, then done */}
       <Label x={1150} y={midY - 10} size={28} o={s.get(scene.whole)}>
@@ -652,63 +726,98 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={640} y={122} size={44} o={s.get(scene.question)} weight={650}>
         Who keeps the rules?
       </Label>
-      {tagV > 0 && bu < 0.4 ? (
-        <g opacity={tagV * clamp(1 - bu * 2.5)} transform={`translate(${vx},${tagY}) scale(${1 - bu * 0.5})`}>
+      {tagV > 0 ? (
+        <g opacity={tagV} transform={`translate(${vx},${tagY})`}>
           <rect x={-102} y={-30} width={204} height={60} rx={30} fill="#2a1a15" stroke={PAINT} strokeWidth={2.5} />
           <Label x={0} y={10} size={28} color={PAINT}>
             video model
           </Label>
         </g>
       ) : null}
-      {/* the right tag: outside it. On "outside" it brightens; then it rises over code and the AI programs */}
+      {/* the right tag: outside it. In line 7 it moves into the big window's margin and brightens on "outside" */}
       {tagC > 0 ? (
-        <g opacity={tagC} transform={`translate(${cx},${tagY - split * 146}) scale(${1 + codeBig * 0.12 * (1 - split)})`}>
-          {codeBig > 0 ? <rect x={-100} y={-40} width={200} height={80} rx={40} fill={FRAME} opacity={0.12 * codeBig} /> : null}
+        <g opacity={tagC} transform={`translate(${tagX},${tagCY}) scale(${tagS * (1 + 0.06 * codeBig)})`}>
+          {codeBig > 0 ? <rect x={-92} y={-38} width={184} height={76} rx={38} fill={FRAME} opacity={0.12 * codeBig} /> : null}
           <rect x={-84} y={-30} width={168} height={60} rx={30} fill="#1b1d24" stroke={FRAME} strokeWidth={2.5 + codeBig * 1.5} />
           <Label x={0} y={10} size={30} color={INK}>
             outside it
           </Label>
         </g>
       ) : null}
-      <g opacity={tagC} transform={`translate(0,${(1 - split) * -40})`}>
-        <CodeColumn x={cx - 60} y={tagY - 92} w={120} lines={5} gap={12} o={codeRules * split} glow={codeRules} />
-        <Label x={cx} y={tagY - 2} size={24} color={CODE} o={codeRules * split}>
-          code =
+
+      {/* line 7: the card that keeps the door locked, an example */}
+      {card > 0 ? (
+        <g opacity={clamp(card)} transform={`translate(${CARD7.x},${CARD7.y}) scale(${(0.8 + 0.2 * s.get(scene.cardPop)) * (1 + 0.04 * lockHit)})`}>
+          {lockHit > 0 ? <rect x={-100} y={-90} width={200} height={180} rx={22} fill={LOCKC} opacity={0.12 * lockHit} /> : null}
+          <rect x={-92} y={-82} width={184} height={164} rx={14} fill="#15120c" stroke={LOCKC} strokeWidth={2 + 1.5 * lockHit} />
+          <text x={0} y={-48} fontFamily={FONT} fontSize={26} fontWeight={700} textAnchor="middle">
+            <tspan fill={DIMTXT}>door: </tspan>
+            <tspan fill={LOCKC}>locked</tspan>
+          </text>
+          <line x1={-74} y1={-34} x2={74} y2={-34} stroke={LOCKC} strokeOpacity={0.35} strokeWidth={1.5} />
+          {/* the record: one line types in as the card comes, another at the next bump */}
+          {[0, 1].map((k) => {
+            const u = clamp(rec - k);
+            if (u <= 0) return null;
+            const y = -18 + k * 16;
+            return (
+              <g key={k} opacity={0.5 + 0.5 * u}>
+                <circle cx={-68} cy={y} r={3.5} fill={LOCKC} />
+                <rect x={-58} y={y - 3.5} width={(k === 0 ? 120 : 96) * u} height={7} rx={3.5} fill={LOCKC} opacity={0.75} />
+              </g>
+            );
+          })}
+          <Label x={0} y={36} size={20} color={INK} weight={500}>
+            the runtime
+          </Label>
+          <Label x={0} y={62} size={20} color={INK} weight={500}>
+            keeps a record
+          </Label>
+        </g>
+      ) : null}
+      <Label x={CARD7.x} y={CARD7.y + 116} size={20} color={DIMTXT} weight={500} o={s.get(scene.cardExample) * clamp(card)}>
+        an example
+      </Label>
+
+      {/* line 7: the three actors, one chip each, in one row under the window */}
+      <Chip i={0} o={chipO[0]} lit={chipLit[0]} color={CODE}>
+        <CodeColumn x={CHIP_X[0] + 20} y={CHIP_Y - 13} w={40} lines={3} gap={10} typed={s.get(scene.codeT)} glow={chipLit[0]} />
+        <Label x={CHIP_X[0] + 74} y={CHIP_Y + 8} size={21} color={CODE} anchor="start">
+          coding agent = scene + core rules
         </Label>
-        <Label x={cx} y={tagY + 26} size={24} color={CODE} o={codeRules * split}>
-          scene + core rules
-        </Label>
-      </g>
-      <g opacity={tagC}>
-        {/* the AI programs, a tiny lock kept among them; one dot plays a character */}
-        <AgentDots x={cx - 22} y={dotY} r={28} turn={t * 1.4} o={agents} />
-        <Padlock x={cx - 22} y={dotY - 2} s={0.42} color={LOCKC} o={agents} />
-        {chars > 0 ? (
-          <g opacity={clamp(chars)}>
-            <line x1={cx + 8} y1={dotY} x2={cx + 38} y2={dotY} stroke={STATE} strokeWidth={2} />
-            <circle cx={cx + 8} cy={dotY} r={8.5} fill="#e4dcff" />
-            <circle cx={cx + 8} cy={dotY} r={15} fill={STATE} opacity={0.3} />
-            <g transform={`translate(${cx + 54},${dotY}) scale(${0.7 + 0.3 * chars})`} fill={STATE}>
-              <circle cx={0} cy={-13} r={6.5} />
-              <path d="M-10,13V0A6,6 0 0 1 -4,-6H4A6,6 0 0 1 10,0V13Z" />
-            </g>
+      </Chip>
+      <Chip i={1} o={chipO[1]} lit={chipLit[1]} color={STATE}>
+        {Array.from({ length: 4 }, (_, k) => {
+          const a = t * 1.4 + (k / 4) * Math.PI * 2;
+          const lead = k === 0 ? chars * charIcon : 0;
+          return (
+            <circle
+              key={k}
+              cx={CHIP_X[1] + 30 + Math.cos(a) * 13 * (1 - lead)}
+              cy={CHIP_Y + Math.sin(a) * 7 * (1 - lead)}
+              r={3.6 + 1.6 * lead}
+              fill={lead > 0 ? mix(STATE, '#ffffff', 0.6 * lead) : STATE}
+            />
+          );
+        })}
+        {chars * charIcon > 0 ? (
+          <g opacity={clamp(chars) * charIcon} transform={`translate(${CHIP_X[1] + 58},${CHIP_Y + 2}) scale(${0.75 + 0.25 * clamp(chars)})`} fill={mix(STATE, '#ffffff', 0.35)}>
+            <circle cx={0} cy={-10} r={5} />
+            <path d="M-8,11V0A5,5 0 0 1 -3,-5H3A5,5 0 0 1 8,0V11Z" />
           </g>
         ) : null}
-        <Label x={cx} y={dotY + 52} size={24} color={STATE} o={stateL}>
-          AI programs =
-        </Label>
-        <text x={cx} y={dotY + 80} fontSize={24} fontFamily={FONT} fontWeight={600} textAnchor="middle" opacity={stateL}>
-          <tspan fill={STATE}>state</tspan>
-          <tspan fill={STATE} opacity={chars}>
+        <text x={CHIP_X[1] + 76} y={CHIP_Y + 8} fontSize={21} fontFamily={FONT} fontWeight={600} textAnchor="start">
+          <tspan fill={STATE}>agents = state</tspan>
+          <tspan fill={STATE} opacity={clamp(chars)}>
             {' + characters'}
           </tspan>
         </text>
-      </g>
-      {/* the video model tag becomes a brush */}
-      <Brush x={vx + 10} y={tagY + 40 - bu * 10} s={0.85} o={brushO * clamp(bu * 3)} rot={-35 + bu * 10} />
-      <Label x={vx} y={tagY + 96} size={24} color={PAINT} o={brushO * clamp(bu * 2 - 1)}>
-        video model = paint
-      </Label>
+      </Chip>
+      <Chip i={2} o={chipO[2]} lit={chipLit[2]} color={PAINT}>
+        <Label x={CHIP_X[2] + CHIP_W[2] / 2} y={CHIP_Y + 8} size={21} color={PAINT}>
+          video model = the painter
+        </Label>
+      </Chip>
 
       {/* example mark */}
       <Label x={pl.x + pl.w} y={pl.y + h + 32} size={22} color={DIMTXT} anchor="end" weight={500} o={s.get(scene.ill)}>

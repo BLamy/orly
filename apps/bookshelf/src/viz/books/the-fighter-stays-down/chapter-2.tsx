@@ -1,6 +1,6 @@
 // The Fighter Stays Down, chapter 2: the engine holds the duel as two tagged gray boxes, draws them into a picture
 // for every frame, and the video model paints over them.
-import { Timeline, ease, voiceTrack } from '../../core';
+import { Timeline, ease, mulberry32, voiceTrack } from '../../core';
 import type { SceneState } from '../../core';
 import recording from './chapter-2.voice.json';
 import {
@@ -25,10 +25,12 @@ import {
   FlipTag,
   Tag,
   World,
+  boxCorners,
   boxTop,
   clamp,
   lerp,
   orbitYaw,
+  project,
   smooth,
   toStage,
   view,
@@ -39,7 +41,10 @@ const voice = voiceTrack(recording);
 const ID = `${BOOK}-2`;
 const RX = -0.9;
 const BX = 1.1;
-const EDIT = -0.55;
+// one clear step left: about the length of a fallen box's top half
+const EDIT = -1.3;
+// line 7's view: centred on the fight, so A's old place, its new one and B all fit in a small frame
+const PAN_FX = -0.9;
 
 const frameInterp = (a: Frame, b: Frame) => (u: number) => ({
   x: lerp(a.x, b.x, u),
@@ -48,9 +53,15 @@ const frameInterp = (a: Frame, b: Frame) => (u: number) => ({
 });
 const TOP: Frame = { x: 300, y: 26, k: 0.6 };
 const WEST: Frame = { x: 56, y: 40, k: 0.9 };
-const EAST: Frame = { x: 350, y: 64, k: 0.89 };
+const EAST: Frame = { x: 455, y: 70, k: 0.82 };
+// line 7: two small frames side by side, before on the left and after (the big frame, shrunk) on the right
+const SMALL_K = 0.6;
+const BEFORE: Frame = { x: 44, y: 98, k: SMALL_K };
+const AFTER: Frame = { x: 660, y: 98, k: SMALL_K };
+const DICE = { x: 640, y: 500 };
 const ORB = { x: 1100, y: 146 };
-const RUNGS = ['words', 'portraits', 'clips', 'built scene'];
+// the paper's four tiers, in its own terms; the long ones take two lines
+const RUNGS: string[][] = [['words'], ['portraits'], ['clips, sound,', 'timed notes'], ['built: by an artist,', 'a program, an engine']];
 const RUNG_Y = [418, 326, 234, 142];
 
 // the proxy: one small picture of the boxes for every frame of the shot
@@ -61,6 +72,18 @@ const STRIP = { x: 60, y: 350, w: 1072, h: 112 };
 const cellFrame = (i: number): Frame => ({ x: STRIP.x + 22 + i * CELL_PITCH, y: STRIP.y + 19, k: CELL_K });
 const STRIP_C = { x: STRIP.x + STRIP.w / 2, y: STRIP.y + STRIP.h / 2 };
 const SHOT_RATE = 3.1; // shot seconds per real second while the strip prints
+// the box picture that is laid onto the static: the second one in the strip, both fighters standing
+const LAID = 1;
+
+// gray static, the noise the model starts from: one tile of random grays, repeated and jittered every frame
+// two tiles of different sizes, laid over each other, so the repeat doesn't show
+const NOISE_LAYERS = [
+  { cell: 6, n: 13, seed: 2612, opacity: 0.85 },
+  { cell: 4, n: 17, seed: 2428, opacity: 0.45 },
+].map((l) => {
+  const rand = mulberry32(l.seed);
+  return { ...l, tile: l.cell * l.n, grays: Array.from({ length: l.n * l.n }, () => Math.round(48 + rand() * 92)) };
+});
 
 function buildScene() {
   const tl = new Timeline();
@@ -120,6 +143,15 @@ function buildScene() {
   const copyLbl = tl.channel('copyLbl', 0);
   const lift = tl.channel('lift', 0);
   const liftX = tl.channel('liftX', 0);
+  const noise = tl.channel('noise', 0);
+  const noiseLbl = tl.channel('noiseLbl', 0);
+  const fly = tl.channel('fly', 0);
+  const links = tl.channel('links', 0);
+  const clear = tl.channel('clear', 0);
+  const pan = tl.channel('pan', 0);
+  const before = tl.channel('before', 0);
+  const afterLbl = tl.channel('afterLbl', 0);
+  const oldPlace = tl.channel('oldPlace', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(fade, 1, { at: 0, dur: 1.2, ease: ease.enter });
@@ -146,7 +178,8 @@ function buildScene() {
   tl.tween(down, 1, { at: voice.on(1, 'down') - 0.1, dur: 0.3, ease: ease.linear });
   tl.tween(clock, 4.6, { at: voice.after(1, 'fall'), dur: 2.5, ease: ease.linear });
 
-  // 2 — a picture of the boxes for every frame of the shot, each box tagged: the proxy. The model reads it and paints.
+  // 2 — one picture of the boxes per frame, each box tagged: the proxy. The model starts from static, and the box
+  // picture is laid onto it, spot for spot.
   const t2 = voice.at(2);
   tl.tween(frame, TOP, { at: t2 - 0.2, dur: 1.1, ease: ease.move });
   tl.tween(tagsOn, 0, { at: t2 - 0.2, dur: 0.4, ease: ease.move });
@@ -159,23 +192,36 @@ function buildScene() {
   tl.tween(shot, 8.4, { at: tp, dur: 8.4 / SHOT_RATE, ease: ease.linear });
   tl.tween(tip, 1, { at: tp + 4 / SHOT_RATE, dur: 0.3, ease: ease.move });
   tl.tween(down, 1, { at: tp + 4 / SHOT_RATE + 0.1, dur: 0.2, ease: ease.move });
-  tl.tween(perFrame, 1, { at: voice.on(2, 'every') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(perFrame, 1, { at: voice.on(2, 'one') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(cellTags, 1, { at: voice.on(2, 'marked') - 0.1, dur: voice.after(2, 'fighter') - voice.on(2, 'marked'), ease: ease.linear });
   tl.tween(proxy, 1, { at: voice.on(2, 'proxy') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(orb, 1, { at: voice.on(2, 'model') - 0.1, dur: 0.5, ease: ease.enter });
-  tl.tween(glide, 1, { at: voice.on(2, 'reads') - 0.05, dur: 0.8, ease: ease.move });
-  tl.tween(perFrame, 0, { at: voice.on(2, 'reads') - 0.05, dur: 0.4, ease: ease.move });
-  tl.tween(proxy, 0, { at: voice.on(2, 'reads') - 0.05, dur: 0.4, ease: ease.move });
-  tl.tween(frame, WEST, { at: voice.on(2, 'reads') + 0.2, dur: 1.0, ease: ease.move });
-  tl.tween(clock, 0, { at: voice.on(2, 'reads') + 0.2, dur: 0.8, ease: ease.move });
-  tl.tween(tip, 0, { at: voice.on(2, 'reads') + 0.3, dur: 0.5, ease: ease.move });
-  tl.tween(down, 0, { at: voice.on(2, 'reads') + 0.4, dur: 0.3, ease: ease.move });
-  tl.tween(tagsOn, 1, { at: voice.on(2, 'reads') + 0.8, dur: 0.5, ease: ease.enter });
-  tl.tween(tab, 0, { at: voice.on(2, 'paints'), dur: 0.5, ease: ease.move });
-  // one wipe of paint, from the model's side, across the whole frame in a single pass
-  tl.tween(sweep, 1, { at: voice.on(2, 'paints') - 0.05, dur: 3.0, ease: ease.move });
+  // the frame above the strip opens into gray static
+  const tStatic = voice.on(2, 'static');
+  const tStarts = voice.on(2, 'starts');
+  tl.tween(perFrame, 0, { at: tStarts - 0.3, dur: 0.4, ease: ease.move });
+  tl.tween(tab, 0, { at: tStarts - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(noise, 1, { at: tStarts, dur: tStatic - tStarts, ease: ease.move });
+  tl.tween(noiseLbl, 1, { at: tStarts, dur: 0.5, ease: ease.enter });
+  tl.tween(tip, 0, { at: tStatic + 0.6, dur: 0.2, ease: ease.linear });
+  tl.tween(down, 0, { at: tStatic + 0.6, dur: 0.2, ease: ease.linear });
+  // one box picture lifts out of the strip and lines up over the static; its corners are joined to the same spots
+  tl.tween(clock, CELL_T[LAID], { at: voice.on(2, 'laid'), dur: 0.9, ease: ease.move });
+  tl.tween(fly, 1, { at: voice.on(2, 'laid'), dur: 0.9, ease: ease.move });
+  tl.tween(links, 1, { at: voice.on(2, 'spot'), dur: 0.6, ease: ease.draw });
+  tl.tween(clear, 1, { at: voice.on(2, 'spot') + 0.1, dur: 1.4, ease: ease.move });
 
-  // 3 — a generative renderer: surfaces, cloth and light
+  // 3 — a generative renderer: the strip goes into the model, and the clearing spreads over the whole frame as paint
+  const t3 = voice.at(3);
+  tl.tween(orb, 1, { at: t3 - 0.15, dur: 0.5, ease: ease.enter });
+  tl.tween(glide, 1, { at: t3 - 0.05, dur: 0.8, ease: ease.move });
+  tl.tween(proxy, 0, { at: t3 - 0.05, dur: 0.4, ease: ease.move });
+  tl.tween(noiseLbl, 0, { at: t3 - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(links, 0, { at: t3 - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(frame, WEST, { at: t3 + 0.2, dur: 1.0, ease: ease.move });
+  tl.tween(sweep, 1, { at: t3 + 0.9, dur: 2.6, ease: ease.move });
+  tl.set(noise, 0, t3 + 3.7);
+  tl.set(fly, 0, t3 + 3.7);
+  tl.tween(tagsOn, 1, { at: t3 + 1.3, dur: 0.5, ease: ease.enter });
   tl.tween(genTag, 1, { at: voice.on(3, 'generative') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(surface, 1, { at: voice.on(3, 'surfaces'), dur: 1.2, ease: ease.move });
   tl.tween(light, 1, { at: voice.on(3, 'light'), dur: 0.9, ease: ease.enter });
@@ -202,40 +248,58 @@ function buildScene() {
   tl.tween(rungs, 1, { at: voice.on(5, 'words') - 0.05, dur: 0.35, ease: ease.enter });
   tl.tween(rungs, 2, { at: voice.on(5, 'portraits') - 0.05, dur: 0.35, ease: ease.enter });
   tl.tween(rungs, 3, { at: voice.on(5, 'clips') - 0.05, dur: 0.35, ease: ease.enter });
-  tl.tween(rungs, 4, { at: voice.on(5, 'scene#2') - 0.05, dur: 0.35, ease: ease.enter });
+  // the top rung comes up on "a scene built outside the model"
+  tl.tween(rungs, 4, { at: voice.on(5, 'a scene built') - 0.05, dur: 0.35, ease: ease.enter });
   tl.tween(top, 1, { at: voice.on(5, 'takes'), dur: 0.5, ease: ease.enter });
+  // the boxes glow once on "takes the decision", and let go after the last word
   tl.tween(glow, 1, { at: voice.on(5, 'takes'), dur: 0.4, ease: ease.enter });
-  tl.tween(glow, 0, { at: voice.on(5, 'model') + 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(glow, 0, { at: voice.after(5, 'decision') + 0.1, dur: 0.6, ease: ease.move });
 
   // 6 — built, not copied from footage, so it can be edited and run again
   tl.tween(ladder, 0, { at: voice.on(6, 'structure') - 0.2, dur: 0.6, ease: ease.move });
   tl.tween(built, 1, { at: voice.on(6, 'built'), dur: 0.6, ease: ease.enter });
   tl.tween(footage, 1, { at: voice.on(6, 'not') - 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(cross, 1, { at: voice.on(6, 'copied'), dur: 0.5, ease: ease.draw });
-  // what you edit is the boxes: the paint lifts off, A stays where it fell, and its start shows as an outline
-  tl.tween(sweep, 0, { at: voice.on(6, 'edit') - 0.1, dur: 0.8, ease: ease.move });
+  // what is built, and edited, is the boxes: the paint lifts off on "built", A stays where it fell, and on "edit" its
+  // start shows as an outline
+  tl.tween(sweep, 0, { at: voice.on(6, 'built') - 0.35, dur: 0.8, ease: ease.move });
   tl.tween(startOp, 1, { at: voice.on(6, 'edit') + 0.3, dur: 0.5, ease: ease.enter });
   tl.tween(clock, 4.6, { at: voice.on(6, 'run') - 0.1, dur: 1.2, ease: ease.move });
 
-  // 7 — same fight, one change: A and its start move one step left, and the renderer draws it again; no dice
-  tl.tween(built, 0, { at: voice.at(7) - 0.3, dur: 0.5, ease: ease.move });
-  tl.tween(footage, 0, { at: voice.at(7) - 0.3, dur: 0.5, ease: ease.move });
+  // 7 — same fight, one change: two small frames, before and after. In the after frame box A moves one clear step
+  // left, its old place left as a dashed outline, and the renderer paints red again on the moved box; no dice
+  const t7 = voice.at(7);
+  tl.tween(built, 0, { at: t7 - 0.3, dur: 0.5, ease: ease.move });
+  tl.tween(footage, 0, { at: t7 - 0.3, dur: 0.5, ease: ease.move });
+  tl.tween(startOp, 0, { at: t7 - 0.3, dur: 0.5, ease: ease.move });
+  tl.tween(tagsOn, 0, { at: t7 - 0.3, dur: 0.5, ease: ease.move });
+  // the big frame shrinks to the right half and centres on the fight, making room for its "before"
+  tl.tween(frame, AFTER, { at: voice.on(7, 'point') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(pan, 1, { at: voice.on(7, 'point') - 0.1, dur: 1.2, ease: ease.move });
   tl.tween(sameLbl, 1, { at: voice.on(7, 'same'), dur: 0.5, ease: ease.enter });
-  tl.tween(changeLbl, 1, { at: voice.on(7, 'one') - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(editArrow, 1, { at: voice.on(7, 'one') - 0.1, dur: 0.4, ease: ease.enter });
-  tl.tween(edit, 1, { at: voice.on(7, 'one') + 0.1, dur: 0.9, ease: ease.move });
-  tl.tween(editArrow, 0, { at: voice.on(7, 'draws') - 0.2, dur: 0.4, ease: ease.move });
-  tl.tween(startOp, 0.45, { at: voice.on(7, 'draws'), dur: 0.6, ease: ease.move });
+  tl.tween(before, 1, { at: voice.on(7, 'same') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(changeLbl, 1, { at: voice.on(7, 'one') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(afterLbl, 1, { at: voice.on(7, 'one') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(oldPlace, 1, { at: voice.on(7, 'one') - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(edit, 1, { at: voice.on(7, 'one') + 0.05, dur: 0.9, ease: ease.move });
+  tl.tween(editArrow, 1, { at: voice.on(7, 'one') + 0.5, dur: 0.5, ease: ease.draw });
   tl.tween(sweep, 1, { at: voice.on(7, 'draws') - 0.05, dur: 1.4, ease: ease.move });
   tl.tween(clock, 6, { at: voice.on(7, 'draws'), dur: 4, ease: ease.linear });
   tl.tween(dice, 1, { at: voice.on(7, 'instead') - 0.05, dur: 0.4, ease: ease.pop });
-  tl.tween(diceX, 1, { at: voice.on(7, 'dice') - 0.1, dur: 0.4, ease: ease.draw });
-  tl.tween(diceFall, 1, { at: Number(recording.lines[7].end) - 0.05, dur: 0.8, ease: (u) => u * u });
+  tl.tween(diceX, 1, { at: voice.on(7, 'rolling the dice') - 0.05, dur: 0.4, ease: ease.draw });
+  // all of it stays to the end of the line, and leaves after the last word
+  const t8 = voice.at(8);
+  tl.tween(diceFall, 1, { at: t8 - 0.4, dur: 0.5, ease: ease.move });
 
   // 8 — rough on purpose: follow where it stands and when it falls, but not its flat gray shading
-  tl.tween(sameLbl, 0, { at: voice.at(8) - 0.4, dur: 0.5, ease: ease.move });
-  tl.tween(changeLbl, 0, { at: voice.at(8) - 0.4, dur: 0.5, ease: ease.move });
-  tl.tween(startOp, 0, { at: voice.at(8) - 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(sameLbl, 0, { at: t8 - 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(changeLbl, 0, { at: t8 - 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(afterLbl, 0, { at: t8 - 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(before, 0, { at: t8 - 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(editArrow, 0, { at: t8 - 0.4, dur: 0.4, ease: ease.move });
+  tl.tween(oldPlace, 0, { at: t8 - 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(frame, EAST, { at: t8 - 0.2, dur: 1.0, ease: ease.move });
+  tl.tween(tagsOn, 1, { at: t8 + 0.4, dur: 0.5, ease: ease.enter });
   tl.tween(pulse, 1, { at: voice.on(8, 'rough'), dur: 0.3, ease: ease.enter });
   tl.tween(pulse, 0, { at: voice.on(8, 'rough') + 0.6, dur: 0.6, ease: ease.move });
   tl.tween(followLbl, 1, { at: voice.on(8, 'follow') - 0.05, dur: 0.5, ease: ease.enter });
@@ -251,7 +315,7 @@ function buildScene() {
     tl, life, fade, frame, clock, mark, tab, tagA, tagB, tagHit, named, tagsOn, price, priceOp, boxes, tip, down, shot,
     strip, cellTags, perFrame, proxy, glide, orb, genTag, sweep, surface, light, redFall, fling, whatLbl, howLbl,
     ladder, rungs, top, glow, built, footage, cross, startOp, edit, editArrow, sameLbl, changeLbl, dice, diceFall, diceX, edgeA, edgeB,
-    pulse, lock, followLbl, copyLbl, lift, liftX,
+    pulse, lock, followLbl, copyLbl, lift, liftX, noise, noiseLbl, fly, links, clear, pan, before, afterLbl, oldPlace,
   };
 }
 const scene = buildScene();
@@ -356,10 +420,25 @@ function Cell({ f, t, i, v, tags }: { f: Frame; t: number; i: number; v: View; t
   );
 }
 
+/** the outline of a standing box, as faces, for clipping what shows through the static */
+function boxFaces(v: View, x: number, facing: 1 | -1) {
+  const c = boxCorners(x, 0, facing, 0).map((q) => project(v, q[0], q[1], q[2]));
+  return [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]].map((f) =>
+    f.map((i) => `${c[i].x.toFixed(1)},${c[i].y.toFixed(1)}`).join(' '),
+  );
+}
+/** box A's four front corners, in frame units */
+function frontCorners(v: View) {
+  return boxCorners(RX, 0, 1, 0)
+    .filter((_, i) => i & 4)
+    .map((q) => project(v, q[0], q[1], q[2]));
+}
+
 export function Render({ s }: { s: SceneState }) {
   const life = s.get(scene.life);
   const yaw = orbitYaw(life * 0.1, 0.13);
-  const v = view({ yaw, zoom: 1.1 });
+  const pan = smooth(s.get(scene.pan));
+  const v = view({ yaw, zoom: 1.1, fx: PAN_FX * pan });
   const phase = life * 2.4;
   const frame = s.get(scene.frame);
   const sweep = s.get(scene.sweep);
@@ -415,9 +494,31 @@ export function Render({ s }: { s: SceneState }) {
 
   const lockTop = toStage(frame, boxTop(v, ax, 1, tip));
   const diceFall = s.get(scene.diceFall);
-  const diceOp = s.get(scene.dice) * (1 - clamp(diceFall * 1.4 - 0.4));
+  const diceOp = s.get(scene.dice) * (1 - diceFall);
   const diceX = s.get(scene.diceX);
   const startOp = s.get(scene.startOp);
+
+  // the static the model starts from, the box picture laid onto it, and the clearing inside the boxes
+  const noise = s.get(scene.noise);
+  const fly = s.get(scene.fly);
+  const linksP = s.get(scene.links);
+  const clearP = s.get(scene.clear);
+  const tick = Math.floor(life * 14);
+  const laidFrom = cellFrame(LAID);
+  const fe = smooth(fly);
+  const laidF: Frame = { x: lerp(laidFrom.x, frame.x, fe), y: lerp(laidFrom.y, frame.y, fe), k: lerp(laidFrom.k, frame.k, fe) };
+  const laidBg = 1 - clamp((fly - 0.65) / 0.35);
+  const painted = (key: string, rx = ax) => (
+    <g>
+      <World v={v} paint={1} light={s.get(scene.light)} id={`${ID}-${key}w`} />
+      <Fighter v={v} x={BX} facing={-1} pose={blue} jacket={BLUE} size={1.08} paint={surface} phase={phase + 2} id={`${ID}-${key}b`} />
+      <Fighter v={v} x={rx} facing={1} pose={red} jacket={RED} paint={surface} phase={phase} id={`${ID}-${key}r`} />
+    </g>
+  );
+  // line 7: the "before" frame, and A's old place in the "after" frame
+  const beforeOp = s.get(scene.before);
+  const oldPlace = s.get(scene.oldPlace);
+  const afterLbl = s.get(scene.afterLbl);
 
   // the gray copy of box A that lifts out to be crossed
   const lift = s.get(scene.lift);
@@ -436,7 +537,53 @@ export function Render({ s }: { s: SceneState }) {
             <GrayBox v={v} x={ax} facing={1} tip={tip} lift={boxLift} opacity={boxOp} glow={glow} />
           </g>
         )}
-        {startOp > 0.01 && <GrayBox v={v} x={ax} facing={1} tip={0} trace={1} opacity={startOp * 0.75} />}
+        {startOp > 0.01 && <GrayBox v={v} x={RX} facing={1} tip={0} trace={1} opacity={startOp * 0.75} />}
+        {oldPlace > 0.01 && <GrayBox v={v} x={RX} facing={1} tip={1} trace={1} opacity={oldPlace * 0.9} />}
+        {noise > 0.001 && (
+          <g>
+            <defs>
+              {NOISE_LAYERS.map((l, li) => (
+                <pattern
+                  key={li}
+                  id={`${ID}-noise${li}`}
+                  width={l.tile}
+                  height={l.tile}
+                  patternUnits="userSpaceOnUse"
+                  patternTransform={`translate(${(tick * (37 + li * 14)) % l.tile}, ${(tick * (23 + li * 9)) % l.tile})`}
+                >
+                  {l.grays.map((g, i) => (
+                    <rect key={i} x={(i % l.n) * l.cell} y={Math.floor(i / l.n) * l.cell} width={l.cell} height={l.cell} fill={`rgb(${g},${g},${g})`} />
+                  ))}
+                </pattern>
+              ))}
+              <clipPath id={`${ID}-open`}>
+                <rect x={-10} y={(FH / 2) * (1 - noise)} width={FW + 20} height={FH * noise} />
+              </clipPath>
+              <clipPath id={`${ID}-hole`}>
+                {[...boxFaces(v, RX, 1), ...boxFaces(v, BX, -1)].map((pts, i) => (
+                  <polygon key={i} points={pts} />
+                ))}
+              </clipPath>
+            </defs>
+            <g clipPath={`url(#${ID}-open)`}>
+              <rect x={-10} y={-10} width={FW + 20} height={FH + 20} fill="#5a5c60" />
+              {NOISE_LAYERS.map((l, li) => (
+                <rect key={li} x={-10} y={-10} width={FW + 20} height={FH + 20} fill={`url(#${ID}-noise${li})`} opacity={l.opacity} />
+              ))}
+              {clearP > 0.001 && (
+                <g clipPath={`url(#${ID}-hole)`} opacity={clearP}>
+                  {painted('c')}
+                </g>
+              )}
+              {fly >= 0.999 && (
+                <g>
+                  <GrayBox v={v} x={BX} facing={-1} tip={0} trace={1} glow={0.6} />
+                  <GrayBox v={v} x={RX} facing={1} tip={0} trace={1} glow={0.6} />
+                </g>
+              )}
+            </g>
+          </g>
+        )}
         {sweep > 0.001 && (
           <g>
             <defs>
@@ -450,18 +597,26 @@ export function Render({ s }: { s: SceneState }) {
               </linearGradient>
             </defs>
             <g clipPath={`url(#${ID}-paint)`}>
-              <World v={v} paint={1} light={s.get(scene.light)} id={`${ID}-pw`} />
-              <Fighter v={v} x={BX} facing={-1} pose={blue} jacket={BLUE} size={1.08} paint={surface} phase={phase + 2} id={`${ID}-blue`} />
-              <Fighter v={v} x={ax} facing={1} pose={red} jacket={RED} paint={surface} phase={phase} id={`${ID}-red`} />
+              {painted('p')}
               <GrayBox v={v} x={BX} facing={-1} tip={0} trace={1} opacity={0.55} />
               <GrayBox v={v} x={ax} facing={1} tip={tip} trace={1 - pulse * 0.8} opacity={0.6 + 0.4 * Math.max(pulse, lockP)} glow={Math.max(glow, lockP)} />
-              {startOp > 0.01 && <GrayBox v={v} x={ax} facing={1} tip={0} trace={1} opacity={startOp * 0.75} />}
+              {startOp > 0.01 && <GrayBox v={v} x={RX} facing={1} tip={0} trace={1} opacity={startOp * 0.75} />}
+              {oldPlace > 0.01 && <GrayBox v={v} x={RX} facing={1} tip={1} trace={1} opacity={oldPlace * 0.9} />}
             </g>
             {sweep > 0.002 && sweep < 0.998 && <rect x={cut - 30} y={-20} width={60} height={FH + 40} fill={`url(#${ID}-edge)`} />}
           </g>
         )}
       </Shot>
       <Scrubber frame={frame} t={s.get(scene.clock)} mark={s.get(scene.mark)} glow={glow * (lockP > 0.01 || pulse > 0 ? 1 : 0)} />
+
+      {/* 7: the take as it was: red down on box A where it fell */}
+      <Shot frame={BEFORE} id={`${ID}-before`} opacity={beforeOp}>
+        {painted('bf', RX)}
+        <GrayBox v={v} x={BX} facing={-1} tip={0} trace={1} opacity={0.55} />
+        <GrayBox v={v} x={RX} facing={1} tip={1} trace={1} opacity={0.6} />
+      </Shot>
+      <Label x={BEFORE.x + (FW * SMALL_K) / 2} y={BEFORE.y + FH * SMALL_K + 42} text="before" size={30} color={INK} opacity={beforeOp} />
+      <Label x={AFTER.x + (FW * SMALL_K) / 2} y={AFTER.y + FH * SMALL_K + 42} text="after: A starts one step left" size={30} color={INK} opacity={afterLbl} />
 
       {/* the engine's tab, and its facts */}
       <Tag x={frame.x + 22 * frame.k} y={frame.y + 34 * frame.k} text="game engine" size={22} anchor="start" opacity={s.get(scene.tab)} />
@@ -498,6 +653,39 @@ export function Render({ s }: { s: SceneState }) {
           })}
         </g>
       )}
+      {/* one box picture, lifted out of the strip and laid onto the static */}
+      {fly > 0.001 && fly < 0.999 && noise > 0.001 && (
+        <g transform={`translate(${laidF.x}, ${laidF.y}) scale(${laidF.k})`}>
+          <defs>
+            <clipPath id={`${ID}-laid`}>
+              <rect x={0} y={0} width={FW} height={FH} rx={16} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${ID}-laid)`}>
+            <g opacity={laidBg}>
+              <World v={v} paint={0} id={`${ID}-lw`} />
+            </g>
+            <GrayBox v={v} x={BX} facing={-1} tip={0} trace={1 - laidBg} />
+            <GrayBox v={v} x={RX} facing={1} tip={0} trace={1 - laidBg} />
+          </g>
+          <rect x={0} y={0} width={FW} height={FH} rx={16} fill="none" stroke="#c9ccd2" strokeOpacity={0.4 + 0.5 * laidBg} strokeWidth={2 / laidF.k} />
+        </g>
+      )}
+      {linksP > 0.001 && stripShown > 0.01 && (
+        <g stroke={INK} strokeWidth={1.6} strokeDasharray="5 6" fill="none" opacity={0.85}>
+          {frontCorners(v).map((c, i) => {
+            const a = toStage(laidFrom, c);
+            const b = toStage(frame, c);
+            return <line key={i} x1={a.x} y1={a.y} x2={lerp(a.x, b.x, linksP)} y2={lerp(a.y, b.y, linksP)} />;
+          })}
+          {frontCorners(v).map((c, i) => {
+            const b = toStage(frame, c);
+            return <circle key={`d${i}`} cx={b.x} cy={b.y} r={4} fill={INK} stroke="none" opacity={clamp(linksP * 3 - 2)} />;
+          })}
+        </g>
+      )}
+      <Label x={frame.x + FW * frame.k + 24} y={frame.y + 120} text="what the model" size={30} anchor="start" opacity={s.get(scene.noiseLbl)} />
+      <Label x={frame.x + FW * frame.k + 24} y={frame.y + 158} text="starts from" size={30} anchor="start" opacity={s.get(scene.noiseLbl)} />
       <Label x={STRIP.x} y={STRIP.y - 18} text="one picture per frame" size={30} anchor="start" opacity={s.get(scene.perFrame)} />
       <Label x={STRIP.x + STRIP.w} y={STRIP.y - 16} text="proxy" size={40} color="#d6d8dd" anchor="end" weight={700} opacity={s.get(scene.proxy)} />
 
@@ -528,17 +716,19 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={48} y={74} text="the paper's ladder" size={26} color={MUTED} anchor="start" />
           <rect x={52} y={104} width={12} height={352} rx={5} fill={`url(#${ID}-rail)`} />
           <rect x={112} y={104} width={12} height={352} rx={5} fill={`url(#${ID}-rail)`} />
-          {RUNGS.map((name, i) => {
+          {RUNGS.map((lines, i) => {
             const shown = clamp(ladder * 5 - i);
             const on = clamp(rungs - i);
             const lit = i === 3 ? top : 0;
             const c = lit > 0.5 ? AMBER : INK;
             return (
-              <g key={name} opacity={shown}>
+              <g key={i} opacity={shown}>
                 {lit > 0.01 && <rect x={50} y={RUNG_Y[i] - 14} width={76} height={28} rx={10} fill={AMBER} opacity={0.3 * lit} />}
                 {on > 0.01 && lit < 0.01 && <rect x={50} y={RUNG_Y[i] - 12} width={76} height={24} rx={10} fill={INK} opacity={0.12 * on} />}
                 <rect x={58} y={RUNG_Y[i] - 5} width={60} height={10} rx={4} fill={lit > 0.5 ? AMBER : on > 0.5 ? '#e8d6bf' : '#6b5d50'} />
-                <Label x={140} y={RUNG_Y[i] + 10} text={name} size={30} color={c} anchor="start" opacity={0.4 + 0.6 * on} />
+                {lines.map((line, j) => (
+                  <Label key={j} x={140} y={RUNG_Y[i] + 9 + (j - (lines.length - 1) / 2) * 30} text={line} size={26} color={c} anchor="start" opacity={0.4 + 0.6 * on} />
+                ))}
               </g>
             );
           })}
@@ -556,33 +746,37 @@ export function Render({ s }: { s: SceneState }) {
       <Cross x={175} y={244} size={110} p={s.get(scene.cross)} opacity={s.get(scene.footage)} />
       <Label x={175} y={358} text="extracted" size={32} color={INK} opacity={s.get(scene.footage) * clamp(s.get(scene.cross) * 2)} />
       {(() => {
-        const st = toStage(frame, boxTop(v, ax, 1, 0));
+        const st = toStage(frame, boxTop(v, RX, 1, 0));
         return <Label x={st.x + 20} y={st.y - 18} text="start" size={24} color="#d6d8dd" anchor="start" opacity={clamp(startOp * 2 - 0.9)} />;
       })()}
 
       {/* same fight, one change */}
-      <Label x={180} y={150} text="same fight," size={36} color={INK} opacity={s.get(scene.sameLbl)} />
-      <Label x={180} y={198} text="one change" size={36} color={INK} opacity={s.get(scene.changeLbl)} />
+      <Label x={634} y={66} text="same fight," size={36} color={INK} anchor="end" opacity={s.get(scene.sameLbl)} />
+      <Label x={646} y={66} text="one change" size={36} color={INK} anchor="start" opacity={s.get(scene.changeLbl)} />
+      {/* a short arrow from A's old place to its new one, above the fallen boxes */}
       {s.get(scene.editArrow) > 0.01 && (() => {
+        const p = s.get(scene.editArrow);
         const from = toStage(frame, boxTop(v, RX, 1, 1));
         const to = toStage(frame, boxTop(v, RX + EDIT, 1, 1));
-        const y = from.y + 82;
+        const y = Math.min(from.y, to.y) - 34;
+        const x0 = from.x - 6;
+        const x1 = lerp(x0, to.x + 6, p);
         return (
-          <g opacity={s.get(scene.editArrow)} stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none">
-            <line x1={from.x + 10} y1={y} x2={to.x - 10} y2={y} />
-            <path d={`M${to.x - 10},${y} l14,-10 M${to.x - 10},${y} l14,10`} />
+          <g stroke={INK} strokeWidth={4} strokeLinecap="round" fill="none">
+            <line x1={x0} y1={y} x2={x1} y2={y} />
+            {p > 0.9 && <path d={`M${x1},${y} l13,-9 M${x1},${y} l13,9`} />}
           </g>
         );
       })()}
-      {/* no second roll: two dice at the stage edge, crossed out and greyed on "dice", falling away once the line ends */}
+      {/* no second roll: two dice under the frames, greyed and crossed on "rolling the dice", and left there to the end of the line */}
       {diceOp > 0.01 && (
         <g opacity={diceOp}>
-          <g opacity={1 - 0.5 * diceX}>
-            <Die x={122 - diceFall * 30} y={326 + diceFall * 200} size={84} rot={-12 + diceFall * 160} pips={5} opacity={1} />
-            <Die x={232 + diceFall * 20} y={356 + diceFall * 180} size={76} rot={18 - diceFall * 140} pips={3} opacity={1} />
+          <g opacity={1 - 0.55 * diceX}>
+            <Die x={DICE.x - 46} y={DICE.y - 4} size={66} rot={-12} pips={5} opacity={1} />
+            <Die x={DICE.x + 40} y={DICE.y + 6} size={66} rot={14} pips={3} opacity={1} />
           </g>
-          <Cross x={177} y={342 + diceFall * 190} size={120} p={diceX} opacity={0.85} />
-          <Tag x={177} y={452 + diceFall * 120} text="re-roll" size={26} />
+          <Cross x={DICE.x - 3} y={DICE.y + 1} size={112} p={diceX} opacity={0.9} />
+          <Tag x={DICE.x - 3} y={DICE.y + 78} text="re-roll" size={26} opacity={clamp(diceX * 2)} />
         </g>
       )}
 

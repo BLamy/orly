@@ -8,10 +8,15 @@
    "claims": [
     {
      "id": "c1-0",
-     "claim": "Coding agents can already work for hours on a single project, and agents act on a computer by clicking, typing and running shell commands.",
+     "claim": "LLM agents use tools to act on a computer, by clicking, typing and running shell commands; the book glosses this as a chatbot that can use a computer (its own wording). Coding agents can already sustain hours-long work on a single project.",
      "caption": 0,
      "status": "paraphrase",
      "sources": [
+      {
+       "label": "Abstract, what an agent is",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Large language model (LLM) agents increasingly undertake long-horizon tasks that require sustained reasoning, tool use, and revision"
+      },
       {
        "label": "Introduction",
        "url": "https://arxiv.org/abs/2608.01964v2",
@@ -235,12 +240,17 @@
        "label": "Section 2.2, task-state update",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "and retains references to the audit evidence supporting its current status"
+      },
+      {
+       "label": "Section 2.2, task-state update",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "Each record is marked as completed , pending , blocked , or untrusted , and retains references to the audit evidence supporting its current status."
       }
      ]
     },
     {
      "id": "c2-2",
-     "claim": "The manager builds a bounded subtask contract that specifies the goal and acceptance criteria.",
+     "claim": "The manager builds a bounded subtask contract that specifies the goal, the acceptance criteria (the book's 'test'), the boundary constraints, and the records and reports relevant to the job.",
      "caption": 2,
      "status": "verified",
      "sources": [
@@ -248,6 +258,26 @@
        "label": "Figure 2",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "which specifies the goal, acceptance criteria,"
+      },
+      {
+       "label": "Section 2.2, manager",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "contract $c_{i+1}$ specifying the immediate goal, acceptance criteria,"
+      },
+      {
+       "label": "Section 2.2, manager",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "boundary constraints, and the task-state records and prior audit reports"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "Its Manage-Execute-Audit (MEA) loop uses a manager to maintain the task state and determine the next subtask, a fresh-context executor to perform it, and a read-only auditor to verify the resulting environment state before the next round."
+      },
+      {
+       "label": "Section 2.2, manager",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "It has access to the original task $\\mathcal{T}$ , the current task state, and all accumulated audit reports"
       }
      ]
     },
@@ -464,7 +494,7 @@
     },
     {
      "id": "c3-2",
-     "claim": "The task required the styles to be applied through the LibreOffice workflow, so the direct edit scored 0.00.",
+     "claim": "The task required the styles to be applied through the LibreOffice workflow, so the direct edit scored 0.00. The paper states the requirement without giving a reason for it.",
      "caption": 2,
      "status": "verified",
      "sources": [
@@ -477,6 +507,11 @@
        "label": "Section 3.4, auditing apparent completion",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "However, the task requires the styles to be applied through the LibreOffice workflow, and the result therefore receives a score of 0.00."
+      },
+      {
+       "label": "Figure 8 caption",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "Because the required LibreOffice workflow is not followed, the result receives a score of 0.00."
       }
      ]
     },
@@ -495,6 +530,11 @@
        "label": "Section 3.4, case studies (intro)",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "We further compare paired trajectories in which the Claude Code baseline and LongHorizon-Harness execute the same task using the same Qwen 3.7-Plus model."
+      },
+      {
+       "label": "Section 3.4, auditing apparent completion",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "The auditor then parses the document XML"
       }
      ]
     },
@@ -574,7 +614,7 @@
     },
     {
      "id": "c3-8",
-     "claim": "The auditor uses 19.4%, 24.8% and 38.1% of the tokens across the three benchmarks (WeaveBench and Terminal-Bench count total tokens, OSWorld counts output tokens), making verification the main added investment.",
+     "claim": "Across the paper's three benchmarks the auditor uses 19.4%, 24.8% and 38.1% of the tokens (WeaveBench and Terminal-Bench count total tokens, OSWorld counts output tokens), making verification the main added investment. The paper does not say which share belongs to which benchmark.",
      "caption": 8,
      "status": "verified",
      "sources": [
@@ -592,6 +632,16 @@
        "label": "Section 3.3, computation across roles",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "The auditor accounts for 19.4%, 24.8%, and 38.1% of the tokens, indicating that independent verification constitutes the main additional investment of the framework."
+      },
+      {
+       "label": "Figure 5 caption, what the shares are",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Segment labels report the fraction consumed by each role."
+      },
+      {
+       "label": "Section 3.3, computation across roles: the sentence that names the benchmarks gives the manager's shares, not the auditor's",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The manager accounts for only 2.8%, 2.0%, and 8.1% of the total tokens on WeaveBench, OSWorld 2.0, and Terminal-Bench 2.1, respectively"
       }
      ]
     },
@@ -644,6 +694,11 @@
      "status": "verified",
      "sources": [
       {
+       "label": "Introduction, which model",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "raises WeaveBench PassRate from 51.8% to 80.7% using Qwen 3.7-Plus and Claude Code"
+      },
+      {
        "label": "Section 3.2, effectiveness on long-horizon computer use",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "achieves a PassRate of 51.8%"
@@ -657,6 +712,11 @@
        "label": "Appendix A.1",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "We report two aggregate metrics: PassRate, defined as the fraction of tasks with score at least 0.8, and Overall, defined as the average score over all 114 tasks."
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "Black rows denote our runs with Qwen 3.7-Plus."
       }
      ]
     },
@@ -680,31 +740,18 @@
        "label": "Section 3.3, agent capability as a system property",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "Table 4 compares the Claude Code baseline and LongHorizon-Harness on the same 17 WeaveBench Games tasks using Claude Opus 4.7 and Qwen 3.7-Plus."
+      },
+      {
+       "label": "Appendix A.1, what game tasks are: one of eight domains",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "spanning eight domains: Desktop Applications, Document Processing, Games,"
       }
      ]
     },
     {
      "id": "c4-3",
-     "claim": "Terminal-Bench 2.1 tasks are performed entirely through the command line, and the harness improved Qwen's success rate there from 69.7% to 77.2%.",
-     "caption": 3,
-     "status": "verified",
-     "sources": [
-      {
-       "label": "Section 3.2, generalization beyond computer use",
-       "url": "https://arxiv.org/abs/2608.01964v2",
-       "quote": "Terminal-Bench tasks are performed entirely through the command line"
-      },
-      {
-       "label": "Section 3.2, generalization beyond computer use",
-       "url": "https://arxiv.org/abs/2608.01964v2",
-       "quote": "from 69.7% to 77.2%"
-      }
-     ]
-    },
-    {
-     "id": "c4-4",
      "claim": "On the stalled-interaction task, later executors focused on the missing simulcast-layer charts and packet evidence, raising the score from 0.59 to 0.92.",
-     "caption": 4,
+     "caption": 3,
      "status": "verified",
      "sources": [
       {
@@ -725,9 +772,9 @@
      ]
     },
     {
-     "id": "c4-5",
+     "id": "c4-4",
      "claim": "On OSWorld 2.0's 108 tasks (median human time about 1.6 hours), binary completion with Qwen 3.7-Plus rose from the benchmark's published 2.8% to 8.3% with the loop, a threefold increase, so more than nine in ten tasks were still not fully completed.",
-     "caption": 5,
+     "caption": 4,
      "status": "paraphrase",
      "sources": [
       {
@@ -764,13 +811,23 @@
        "label": "Appendix A.2, OSWorld 2.0",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "Unlike the main official baselines, which typically rely only on GUI actions, LongHorizon-Harness uses a hybrid tool pool on OSWorld-v2."
+      },
+      {
+       "label": "Appendix A.2, OSWorld 2.0, what the pool holds",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The CLI role can execute shell commands in the same VM for filesystem inspection, script execution, and long-context task processing."
+      },
+      {
+       "label": "Table 2, the loop's row",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Qwen 3.7-Plus | LongHorizon-Harness (hybrid) | 8.3 | 35.2"
       }
      ]
     },
     {
-     "id": "c4-6",
+     "id": "c4-5",
      "claim": "Where task performance is dominated by an individual model capability (such as mathematical reasoning or coding), independent auditing can detect an incorrect result and initiate recovery, but it cannot supply a capability that the model does not possess.",
-     "caption": 6,
+     "caption": 5,
      "status": "verified",
      "sources": [
       {
@@ -786,21 +843,79 @@
      ]
     },
     {
-     "id": "c4-7",
-     "claim": "On Terminal-Bench 2.1 data-science tasks the category score fell from 0.792 to 0.667.",
-     "caption": 7,
-     "status": "verified",
+     "id": "c4-6",
+     "claim": "On Terminal-Bench 2.1 data-science tasks (24 runs, with Qwen 3.7-Plus) the category score fell from 0.792 to 0.667. The paper's reading of its negative Terminal-Bench results, given at tag level for data-science, is that the official pass rule can depend on hidden thresholds or conventions.",
+     "caption": 6,
+     "status": "paraphrase",
      "sources": [
       {
        "label": "Table 9",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "data-science | 24 | 0.792 | 0.667 | -0.125"
+      },
+      {
+       "label": "Table 9 caption",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Table 9: Terminal-Bench 2.1 category-level results."
+      },
+      {
+       "label": "Section 3.2, Terminal-Bench is all command line",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Terminal-Bench tasks are performed entirely through the command line"
+      },
+      {
+       "label": "Figure 6 caption, what the counts are",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Parenthesized values report the number of OSWorld tasks or Terminal-Bench trajectories in each category."
+      },
+      {
+       "label": "Appendix A.3, runs per task",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "We run three independent trials per task, report the average score over the three runs for each task"
+      },
+      {
+       "label": "Appendix A.3, the model",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "both the baseline and CUA-Harness settings use Claude Code as the underlying CLI execution agent, connected to the qwen3.7-plus model"
+      },
+      {
+       "label": "Appendix B.2.3, the paper's reading",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Negative tags such as mteb, data-science, and video-processing expose a different limitation."
+      },
+      {
+       "label": "Appendix B.2.3, the paper's reading",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "the official correctness condition can depend on hidden thresholds, ranking semantics, temporal localization, or evaluation conventions that are not fully recoverable from visible state"
+      },
+      {
+       "label": "Abstract, the overall score",
+       "url": "https://arxiv.org/abs/2608.01964v1",
+       "quote": "from 69.7% to 77.2% on Terminal-Bench 2.1"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Where the loop did worse, the paper reads it as tasks whose official pass condition can depend on hidden rules, so that a misread job can end in a confidently verified wrong answer.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix B.2.3, the paper's reading",
+       "url": "https://arxiv.org/abs/2608.01964v1",
+       "quote": "the official correctness condition can depend on hidden thresholds, ranking semantics, temporal localization, or evaluation conventions that are not fully recoverable from visible state"
+      },
+      {
+       "label": "Appendix B.2.3, the paper's reading",
+       "url": "https://arxiv.org/abs/2608.01964v1",
+       "quote": "a misinterpreted contract can still lead to a confidently verified wrong answer"
       }
      ]
     },
     {
      "id": "c4-8",
-     "claim": "On the Games tasks the harness raised Qwen's average token use from 10.7M to 34.3M per task and reduced Opus's from 16.5M to 11.1M.",
+     "claim": "On the Games tasks the harness raised Qwen's average token use from 10.7M to 34.3M per task and reduced Opus's from 16.5M to 11.1M. The paper suggests, without testing it, that a stronger model can satisfy subtask contracts with fewer audit-replan rounds, whereas a weaker model must spend additional inference on repeated execution and recovery.",
      "caption": 8,
      "status": "verified",
      "sources": [
@@ -813,6 +928,16 @@
        "label": "Section 3.3, agent capability as a system property",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "LongHorizon-Harness increases Qwen’s average consumption from 10.7M to 34.3M tokens per task, but reduces Opus consumption from 16.5M to 11.1M."
+      },
+      {
+       "label": "Section 3.3, the paper's suggested cause",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "This opposite pattern suggests that a stronger model can satisfy subtask contracts with fewer audit–replan rounds, whereas a weaker model must spend additional inference on repeated execution and recovery."
+      },
+      {
+       "label": "Section 3.3, agent capability as a system property",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "Table 4 compares the Claude Code baseline and LongHorizon-Harness on the same 17 WeaveBench Games tasks using Claude Opus 4.7 and Qwen 3.7-Plus."
       }
      ]
     },
@@ -841,12 +966,17 @@
        "label": "Section 2.2, task-state update",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "a record is marked as completed only when supported by clean audit evidence."
+      },
+      {
+       "label": "Section 2.4, independent environment inspection",
+       "url": "https://arxiv.org/abs/2608.01964",
+       "quote": "determines completion by independently comparing the resulting"
       }
      ]
     },
     {
      "id": "c4-10",
-     "claim": "The one who does the work shouldn't be the one who marks it done.",
+     "claim": "Whoever does the work shouldn't be the one who marks it done; someone else has to look at the environment (the book's own summary of the design). Closing card: the paper's title and arXiv number.",
      "caption": 10,
      "status": "verified",
      "sources": [
@@ -854,6 +984,11 @@
        "label": "Section 2.4, independent environment inspection",
        "url": "https://arxiv.org/abs/2608.01964v2",
        "quote": "In both cases, audit conclusions must be supported by evidence obtained directly from the environment rather than by the executor’s completion claim."
+      },
+      {
+       "label": "Title, on the closing card",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "LongHorizon-Harness: Advancing Long-Horizon Agents for Real-World Tasks"
       }
      ]
     }

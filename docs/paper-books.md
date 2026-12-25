@@ -16,7 +16,8 @@ npm run papers -- record 2612.39766
 npm run papers -- draw 2612.39766
 npm run papers -- grade 2612.39766           # binds the book, plays it, grades it
 
-npm run papers -- polish 2612.39766          # these five are one round; do them again until the book passes
+npm run papers -- polish 2612.39766          # these six are one round; do them again until the book passes or levels off
+npm run papers -- audit 2612.39766           # the new words against their quotes
 npm run papers -- changes 2612.39766         # read this before paying for the recording
 npm run papers -- record 2612.39766
 npm run papers -- fix 2612.39766
@@ -35,16 +36,17 @@ Leave out a day that isn't over: votes still move. When two papers tie, take the
 | `record` | ElevenLabs, then speech-to-text | `chapter-<n>.voice.json` with the time of every word, and the MP3s | nothing: a word the voice got wrong is recorded again |
 | `draw` | Opus 5.5 | the scenes in `viz/books/<slug>/` | |
 | `grade` | the player, then Haiku: three graders the first time, five reviewers after a fix | pages of frames, measurements, `docs/book-grades/watched/<slug>.json` | look at the frames yourself |
-| `polish` | Sonnet 5.5 | first at most 14 changed lines and `fix.md` for the artist; later an answer to every note, with at most 4 changed lines, in `touch.md` | `changes`: check every new line against its quote |
+| `polish` | Sonnet 5.5 | first at most 14 changed lines and `fix.md` for the artist; later a short list, 10 to 16 items and at most 4 changed lines, in `touch.md` | `changes`: check every new line against its quote |
 | `fix` | Opus 5.5 | corrected scenes | |
 
 Each paper has a folder in `.orly-work/daily/<id>/`, which is never committed. A finished step is skipped; `--again`
 repeats it. `record` only pays for lines whose words changed, and `grade` only for books that changed.
 
 **How it is read.** The voice reads fast: over a thousand lines it averaged 176 words a minute between the first and last
-word of a line, and some reached 230. `record` slows every line to at most about 182 without changing its pitch, and keeps
+word of a line, and some reached 230. `record` slows every line to at most about 168 without changing its pitch, and keeps
 the pauses. That is free, and so is `"hold": 0.6` on a line in the plan: that many extra seconds of silence after it, for a
-sentence that needs a moment. When a line is still hurried, `record` says so; `narrate-book.mjs --plan … --again 4.10` records
+sentence that needs a moment. On a chapter's last line it holds the closing picture longer; the last chapter gets 1.4 more
+seconds there unless the plan says otherwise. When a line is still hurried, `record` says so; `narrate-book.mjs --plan … --again 4.10` records
 chapter 4, line 10 once more, read slowly.
 
 The cover is separate: one animal on pure white from Codex's image generation, kept as `animal.webp` (see AGENTS.md).
@@ -55,6 +57,7 @@ The cover is separate: one animal on pure white from Codex's image generation, k
 
 - a quote that isn't in the paper, or code that isn't at the pinned commit;
 - a spoken number that isn't in the line's evidence, or a `voice` that rounds what the caption says exactly;
+- a `voice` that is another sentence than its caption (it may only spell names and numbers for the ear);
 - a term used before the line that explains it;
 - a picture change tied to a word the line doesn't say;
 - lines over 215 characters, or chapters outside 820 to 1450.
@@ -77,17 +80,38 @@ Two runs on the same book differ by about 0.3. Don't regrade a book to get a bet
 the book changed or `--again "why"` says what was wrong with the last run. A grade below the bar is published like any
 other.
 
-A pass takes rounds, not luck. `neural-net-history`, the first film to pass, went 7.42, 7.83, 8.04, 8.27, 8.43, 8.57, while
-its major faults went 36, 17, 9, 6, 2, 0. A book starts at about the same place.
+### What a round is worth
 
-What moves a score, from two rounds over 28 books:
+The 28 books of August and December 2026 went through three to seven rounds. How much a book's mean changed, on average:
 
-- A thorough second round (up to 14 lines, and every scene the notes name) gained 0.15 to 0.6.
-- A short third round (the major faults that more than one reviewer named, 5 lines and 10 pictures) gained 0.05. Reviewers
-  write "held at 7.5 because…" with three to five small, exact things for every score, and those were still there.
+| into round | books | change |
+|---|---|---|
+| 2 | 28 | +0.23 |
+| 3 | 28 | +0.07 |
+| 4 | 27 | +0.04 |
+| 5 | 18 | +0.04 |
+| 6 and 7 | 17 | −0.07 |
 
-So a later round answers **every** true note, also the small ones: that is what `answer-notes.md` asks for, and
-`held-back.md` in the paper's folder lists them. Words are the scarce part; pictures, sources and pauses are not.
+The second round pays: up to 14 lines, and every scene the notes name. It also removes most critical faults: the 28 books
+had 10 on the first look, 4 after the second round, 2 after the third and none from the fourth on. A third round is worth it
+while critical faults are left. After that a book stays where it is, between 7.6 and 8.4, and what moves its score is chance.
+
+So correct what is wrong because it is wrong, not for the score. Sixteen books got a careful round by hand, every change
+checked in the picture, and came back 0.11 **lower**.
+
+### Why no book passes yet
+
+A pass needs a mean of 8.5 with nothing below 8. These reviewers never go there: of the 773 score sheets
+they filled in for these books, none averaged 8.5 (the best was 8.47), and no single score was above 9. The best result ever
+seen in each field, put together in one imaginary book, makes 8.62.
+
+Reviewers who come back might grow kinder, so the last look at each book is by three graders who never saw it. They agree
+with the ones who came back: 7.89 on average, against 7.90. On its own first look, by the same kind of graders, a book had
+averaged 7.58; 26 of the 28 rose, and the critical faults are gone.
+
+The one title on the shelf that passes, the film `neural-net-history` (8.57), was judged by another panel with other
+questions (`.claude/workflows/film-review.js`). Three panels of book graders gave the same film 6.81, 7.31 and 7.19. So the
+two numbers don't measure the same thing: compare books with books.
 
 ## What it needs
 

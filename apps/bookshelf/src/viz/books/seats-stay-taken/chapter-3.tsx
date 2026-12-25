@@ -22,6 +22,7 @@ import {
   LEVERS,
   Label,
   RIGHT,
+  Tag,
   ROW_E,
   SeatMap,
   TEST,
@@ -39,6 +40,8 @@ import {
 import type { CabPose, LeverLook, Pt } from './cast';
 
 const voice = voiceTrack(recording);
+/** The brighter of line 9's two fills (the 78%), against AGENT at low strength for the 40%. */
+const AGENT_HI = '#eef5ff';
 const ID = 'seats-stay-taken-3';
 
 const T = {
@@ -53,12 +56,14 @@ const T = {
   three: voice.on(2, 'three'),
   four: voice.on(2, 'four in all'),
   outcome: voice.on(2, 'final outcome'),
+  end2: voice.end(2),
   l3: voice.at(3),
-  ninety: voice.on(3, 'ninety'),
-  booking: voice.on(3, 'booking'),
-  failed: voice.on(3, 'failed in the copy'),
-  tried: voice.on(3, 'tried them'),
+  saveChanges: voice.on(3, 'save changes'),
+  tried: voice.on(3, 'tried on the real site'),
   realSite: voice.on(3, 'real site'),
+  eight: voice.on(3, 'eight models'),
+  nine: voice.on(3, 'nine in ten'),
+  failed: voice.on(3, 'failed in the copy'),
   l4: voice.at(4),
   same: voice.on(4, 'same cinema site'),
   local: voice.on(4, 'local check'),
@@ -80,25 +85,42 @@ const T = {
   clicked: voice.on(7, 'clicked through'),
   trace: voice.on(7, 'trace'),
   l8: voice.at(8),
+  expertS: voice.on(8, "expert's session"),
   minutes: voice.on(8, 'minutes'),
+  agentAlone: voice.on(8, 'agent working alone'),
   hours: voice.on(8, 'hours'),
   l9: voice.at(9),
   withTrace: voice.on(9, 'With the trace'),
-  seventyEight: voice.on(9, 'seventy-eight'),
-  visited: voice.on(9, 'visited the last page'),
-  upFrom: voice.on(9, 'up from forty'),
-  finishing: voice.on(9, 'rougher measure'),
+  lastPage: voice.on(9, "last page's address"),
+  forty: voice.on(9, 'forty percent'),
+  seventyEight: voice.on(9, 'seventy-eight percent'),
+  anAddress: voice.on(9, 'An address'),
+  isnt: voice.on(9, "isn't a finished"),
+  finished: voice.on(9, 'finished workflow'),
+  end8: voice.end(8),
 };
 
 // ───────────────────────── geometry ─────────────────────────
 const SOLO: CabPose = { x: 640, y: 58, scale: 1 };
-const LEFT: CabPose = { x: 370, y: 74, scale: 0.9 };
-const RIGHTP: CabPose = { x: 850, y: 74, scale: 0.9 };
+// the pair sits a little low, leaving a band at the top for line 3's "9 in 10"
+const LEFT: CabPose = { x: 370, y: 112, scale: 0.9 };
+const RIGHTP: CabPose = { x: 850, y: 112, scale: 0.9 };
+// line 3: a stage of its own, the pair a little smaller so a row of ten tiles fits under them
+const L3_REAL: CabPose = { x: 370, y: 90, scale: 0.8 };
+const L3_TWIN: CabPose = { x: 850, y: 90, scale: 0.8 };
+const TEN_Y = 468;
+const TEN_P = 28;
+const TEN_S = 22;
+const TEN_KEEP = 6; // the one that still works in the copy
+// the order in which the other nine fail
+const TEN_FALL = [3, 8, 0, 5, 1, 9, 4, 7, 2];
 // line 4: the copy takes the middle, the real site steps aside
 const FOCUS_COPY: CabPose = { x: 540, y: 40, scale: 1 };
-const FOCUS_REAL: CabPose = { x: 150, y: 74, scale: 0.9 };
-// line 9: both shift left to make room for the gauge
-const SHIFT = 56;
+const FOCUS_REAL: CabPose = { x: 150, y: 112, scale: 0.9 };
+// line 9: the copy alone on the left, the gauge and the strip on the right
+const L9_COPY: CabPose = { x: 300, y: 60, scale: 1 };
+// line 5: the copy at full size, so the browser sketch on its front reads
+const L5_COPY: CabPose = { x: 850, y: 64, scale: 1 };
 const lerpPose = (a: CabPose, b: CabPose, u: number): CabPose => ({
   x: lerp(a.x, b.x, u),
   y: lerp(a.y, b.y, u),
@@ -186,12 +208,22 @@ const nearRoute = (() => {
   return set;
 })();
 
-// tabs on the copy's front
-const TABS = [0, 1, 2].map((k) => ({ x: GLASS.x + 18 + k * 92, y: GLASS.y + 22, w: 84, h: 34 }));
+// line 5: a browser sketch on the copy's front: an address bar, two tabs, the tab's page
+const ADDR = { x: GLASS.x + 10, y: GLASS.y + 10, w: GLASS.w - 20, h: 36 };
+const TABS = ['Now showing', 'Coming soon'].map((name, k) => ({ name, x: GLASS.x + 6 + k * 146, y: GLASS.y + 56, w: 142, h: 38 }));
+const URL_FULL = '/movies?tab=coming-soon';
 
-// gauge
-const G = { x: 1086, base: 470, top: 196 };
-const gY = (p: number) => G.base - ((G.base - G.top) * p) / 100;
+// line 8: two bars on one scale, 2.5 hours ending at 85% of the stage width
+const BAR_X0 = 170;
+const BAR_END = 1088;
+// line 9: the bars step right, to one smaller scale, so the copy can come back on the left beside them
+const BAR_X0_9 = 560;
+const BAR_END_9 = 1180;
+// line 9: a horizontal gauge, 0 to 100%, and a strip of three example cards under it
+const G = { x0: 600, x1: 1180, y: 168, h: 26 };
+const gX = (p: number) => G.x0 + ((G.x1 - G.x0) * p) / 100;
+// line 9: a workflow as three unnamed steps on a line (a sketch); the last one is the page whose address was seen
+const DOTS = { y: 372, xs: [700, 890, 1080], r: 13 };
 // line 4: the agent's own check sits left of the copy; the hidden test's results to its right
 const OWN = { x: 210, y: 268 };
 const NF_X = 948;
@@ -204,17 +236,30 @@ function buildScene() {
   tl.tween(clock, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
 
   const real = tl.channel('real', { ...SOLO });
-  tl.tween(real, { ...LEFT }, { at: T.l3, dur: 1.3, ease: ease.move });
+  tl.tween(real, { ...LEFT }, { at: T.end2 + 0.25, dur: 1.3, ease: ease.move });
   const twinIn = tl.channel('twinIn', 0);
-  tl.tween(twinIn, 1, { at: T.l3 + 0.5, dur: 1.2, ease: ease.move });
+  tl.tween(twinIn, 1, { at: T.end2 + 0.55, dur: 1.15, ease: ease.move });
+  // line 3's own, slightly smaller places; back to the usual ones as line 4 begins
+  const small = tl.channel('small', 0);
+  tl.tween(small, 1, { at: T.end2 + 0.25, dur: 1.3, ease: ease.move });
+  tl.tween(small, 0, { at: T.l4, dur: 1.2, ease: ease.move });
+  // line 2's field of levers goes back to plain before line 3
+  const lv2out = tl.channel('lv2out', 0);
+  tl.tween(lv2out, 1, { at: T.end2 + 0.05, dur: 0.5, ease: ease.enter });
   const realSign = tl.channel('realSign', 0);
   tl.tween(realSign, 1, { at: T.realSite - 0.1, dur: 0.5, ease: ease.enter });
   // line 4 gives the copy the middle of the stage; line 9 shifts both left for the gauge
   const focus = tl.channel('focus', 0);
   tl.tween(focus, 1, { at: T.l4, dur: 1.2, ease: ease.move });
   tl.tween(focus, 0, { at: T.l5, dur: 1.2, ease: ease.move });
-  const shift = tl.channel('shift', 0);
-  tl.tween(shift, 1, { at: T.l9, dur: 1.1, ease: ease.move });
+  const l5f = tl.channel('l5f', 0);
+  tl.tween(l5f, 1, { at: T.l5, dur: 1.2, ease: ease.move });
+  tl.tween(l5f, 0, { at: T.l6, dur: 1.0, ease: ease.move });
+  // line 8: both cabinets step out for the two bars; line 9: the copy comes back alone on the left
+  const l8out = tl.channel('l8out', 0);
+  tl.tween(l8out, 1, { at: T.l8 - 0.6, dur: 0.4, ease: ease.enter });
+  const l9in = tl.channel('l9in', 0);
+  tl.tween(l9in, 1, { at: T.end8 + 0.55, dur: 0.5, ease: ease.enter }); // only once the bars have gone
 
   const open = tl.channel('open', 0);
   tl.tween(open, 1, { at: T.watch, dur: 1.0, ease: ease.move });
@@ -242,37 +287,50 @@ function buildScene() {
   const pulled = tl.channel('pulled', 0);
   tl.tween(pulled, 1, { at: T.four - 0.05, dur: 0.6, ease: ease.move });
   const lamps = tl.channel('lamps', 0);
-  tl.tween(lamps, 1, { at: T.four + 0.25, dur: 0.5, ease: ease.enter });
+  tl.tween(lamps, 1, { at: T.outcome, dur: 0.4, ease: ease.enter });
+  const defIn = tl.channel('defIn', 0); // the definition, only once the lights are on
+  tl.tween(defIn, 1, { at: T.outcome + 0.3, dur: 0.5, ease: ease.enter });
   const fourIn = tl.channel('fourIn', 0);
   tl.tween(fourIn, 1, { at: T.four, dur: 0.5, ease: ease.enter });
 
   const n98 = tl.channel('n98', 0);
   tl.tween(n98, 1, { at: T.ninetyEight - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(n98, 0, { at: T.l3, dur: 0.5, ease: ease.enter });
+  tl.tween(n98, 0, { at: T.end2 + 0.05, dur: 0.5, ease: ease.enter });
   const n99 = tl.channel('n99', 0);
   tl.tween(n99, 1, { at: T.ninetyNine - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(n99, 0, { at: T.l3, dur: 0.5, ease: ease.enter });
+  tl.tween(n99, 0, { at: T.end2 + 0.05, dur: 0.5, ease: ease.enter });
   const n3 = tl.channel('n3', 0);
   tl.tween(n3, 1, { at: T.three - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(n3, 0, { at: T.l4, dur: 0.5, ease: ease.enter });
-  const n3move = tl.channel('n3move', 0);
-  tl.tween(n3move, 1, { at: T.l3, dur: 1.3, ease: ease.move });
+  tl.tween(n3, 0, { at: T.end2 + 0.05, dur: 0.5, ease: ease.enter });
+  const n3move = tl.channel('n3move', 0); // stays 0: the 3% no longer travels into line 3
 
-  // the copy fails nine in ten
+  // line 3: ten tried workflows that save changes; nine of them fail in the copy
   const fail = tl.channel('fail', 0);
   tl.tween(fail, 1, { at: T.failed, dur: 1.2, ease: ease.linear });
   const n90 = tl.channel('n90', 0);
-  tl.tween(n90, 1, { at: T.ninety, dur: 0.6, ease: ease.enter });
-  tl.tween(n90, 0, { at: T.l5, dur: 0.5, ease: ease.enter });
-  const triedPulse = tl.channel('triedPulse', 0);
-  tl.tween(triedPulse, 1, { at: T.tried, dur: 1.2, ease: ease.linear });
+  tl.tween(n90, 1, { at: T.nine - 0.4, dur: 0.35, ease: ease.enter }); // complete as "nine in ten" is said
+  tl.tween(n90, 0, { at: T.l4, dur: 0.4, ease: ease.enter });
+  const saveIn = tl.channel('saveIn', 0);
+  tl.tween(saveIn, 1, { at: voice.on(3, 'workflows that save'), dur: 0.5, ease: ease.enter });
+  tl.tween(saveIn, 0, { at: T.l4, dur: 0.4, ease: ease.enter });
+  const models8 = tl.channel('models8', 0);
+  // said first, before any picture: this is a different count from the 3%
+  tl.tween(models8, 1, { at: T.l3, dur: 0.5, ease: ease.enter });
+  tl.tween(models8, 0, { at: T.l4, dur: 0.4, ease: ease.enter });
+  const ten = tl.channel('ten', 0); // the ten light, one after another
+  tl.tween(ten, 1, { at: T.tried, dur: 0.9, ease: ease.linear });
+  tl.tween(ten, 0, { at: T.l4, dur: 0.3, ease: ease.enter });
+  const slide = tl.channel('slide', 0);
+  tl.tween(slide, 1, { at: T.nine, dur: 0.9, ease: ease.move });
+  const fall = tl.channel('fall', 0);
+  tl.tween(fall, 1, { at: T.failed, dur: 0.85, ease: ease.linear });
   const cur = tl.channel('cur', { x: 0, y: 0 });
   const curOn = tl.channel('curOn', 0);
-  tl.tween(curOn, 1, { at: T.booking - 0.4, dur: 0.4, ease: ease.enter });
-  tl.tween(curOn, 0, { at: T.l4, dur: 0.4, ease: ease.enter });
+  tl.tween(curOn, 1, { at: T.tried - 0.45, dur: 0.4, ease: ease.enter });
+  tl.tween(curOn, 0, { at: T.nine, dur: 0.4, ease: ease.enter });
   const pullOne = tl.channel('pullOne', 0);
   tl.tween(pullOne, 1, { at: T.tried, dur: 0.5, ease: ease.move });
-  tl.tween(pullOne, 0, { at: T.l4, dur: 0.5, ease: ease.move });
+  tl.tween(pullOne, 0, { at: T.nine, dur: 0.5, ease: ease.move });
 
   // line 4: the same three seats; the copy's own check saves them; the hidden test can't even find the steps
   const seatsOn = tl.channel('seatsOn', 0);
@@ -282,8 +340,12 @@ function buildScene() {
   tl.tween(own, 1, { at: T.local, dur: 0.9, ease: ease.draw });
   const ok = tl.channel('ok', 0);
   tl.tween(ok, 1, { at: T.local, dur: 0.45, ease: ease.pop });
+  const oneCase = tl.channel('oneCase', 0);
+  tl.tween(oneCase, 1, { at: T.same, dur: 0.5, ease: ease.enter });
   const hidden = tl.channel('hidden', 0);
   tl.tween(hidden, 1, { at: T.hiddenTest - 0.05, dur: 0.45, ease: ease.enter });
+  const nf = tl.channel('nf', 0);
+  tl.tween(nf, 1, { at: T.notFound, dur: 0.4, ease: ease.enter });
   const sel = tl.channel('sel', 0); // probe reaches "Select seats"
   tl.tween(sel, 1, { at: T.seatSel - 0.6, dur: 0.6, ease: ease.move });
   const sub = tl.channel('sub', 0); // probe reaches "Submit tickets"
@@ -299,8 +361,8 @@ function buildScene() {
   tl.tween(tabCur, 1, { at: T.switched - 0.6, dur: 0.55, ease: ease.move });
   const tabOpen = tl.channel('tabOpen', 0);
   tl.tween(tabOpen, 1, { at: T.switched, dur: 0.35, ease: ease.enter });
-  const link = tl.channel('link', 0);
-  tl.tween(link, 1, { at: T.names, dur: 0.8, ease: ease.move });
+  const link = tl.channel('link', 0); // a fresh page; its address types out
+  tl.tween(link, 1, { at: T.names, dur: 1.0, ease: ease.linear });
   const shut = tl.channel('shut', 0);
   tl.tween(shut, 1, { at: T.didnt, dur: 0.8, ease: ease.linear });
 
@@ -313,39 +375,52 @@ function buildScene() {
   tl.tween(gapsOut, 1, { at: T.l7, dur: 0.5, ease: ease.enter });
   const flag = tl.channel('flag', 0);
   tl.tween(flag, 1, { at: T.head, dur: 0.8, ease: ease.pop });
-  tl.tween(flag, 2, { at: T.l8, dur: 0.5, ease: ease.enter });
+  tl.tween(flag, 2, { at: T.l8 - 0.6, dur: 0.4, ease: ease.enter });
 
   // line 7: the expert's route and trace
   const route = tl.channel('route', 0);
   tl.tween(route, 1, { at: T.clicked, dur: 2.0, ease: ease.draw });
   const scroll = tl.channel('scroll', 0);
   tl.tween(scroll, 1, { at: T.trace, dur: 1.6, ease: ease.move });
-  tl.tween(scroll, 2, { at: T.l8 + 0.2, dur: 0.6, ease: ease.enter });
+  tl.tween(scroll, 2, { at: T.l8 - 0.6, dur: 0.35, ease: ease.enter });
 
   // line 8: minutes and hours
   const timers = tl.channel('timers', 0);
-  tl.tween(timers, 1, { at: T.l8, dur: 0.5, ease: ease.enter });
-  tl.tween(timers, 0, { at: T.l9, dur: 0.5, ease: ease.enter });
+  tl.tween(timers, 1, { at: T.l8 - 0.3, dur: 0.35, ease: ease.enter });
+  tl.tween(timers, 0, { at: T.end8 + 0.1, dur: 0.4, ease: ease.enter }); // held through "hours", then gone
   const tExpert = tl.channel('tExpert', 0);
-  tl.tween(tExpert, 1, { at: T.minutes, dur: 0.4, ease: ease.enter });
+  tl.tween(tExpert, 1, { at: T.minutes - 0.1, dur: 0.5, ease: ease.move });
+  const agentName = tl.channel('agentName', 1); // both names are there from the first word
   const tAgent = tl.channel('tAgent', 0);
-  tl.tween(tAgent, 1, { at: T.hours, dur: 1.4, ease: ease.linear });
+  tl.tween(tAgent, 1, { at: T.agentAlone, dur: T.hours + 0.1 - T.agentAlone, ease: ease.move });
+  // the bars no longer step aside for line 9: they leave before the copy comes back
+  const barsShift = tl.channel('barsShift', 0);
 
   // line 9: the route lights the copy's front; the gauge
   const route2 = tl.channel('route2', 0);
-  tl.tween(route2, 1, { at: T.withTrace, dur: 1.8, ease: ease.draw });
-  const gauge = tl.channel('gauge', 0);
-  tl.tween(gauge, 1, { at: T.visited - 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(route2, 1, { at: T.withTrace, dur: T.lastPage + 0.4 - T.withTrace, ease: ease.draw });
+  const gauge = tl.channel('gauge', 0); // after the bars have left, with its first value
+  tl.tween(gauge, 1, { at: T.forty - 0.45, dur: 0.45, ease: ease.enter });
+  // two fills on one track: a lighter one to 40% (alone), a brighter one past it to 78% (with the trace); both stay
   const fill = tl.channel('fill', 0);
-  tl.tween(fill, 77.8, { at: T.seventyEight - 0.05, dur: 1.1, ease: ease.move });
+  tl.tween(fill, 40, { at: T.forty - 0.05, dur: 0.6, ease: ease.move });
+  const fill78 = tl.channel('fill78', 0);
+  tl.tween(fill78, 77.8, { at: T.seventyEight - 0.05, dur: 0.9, ease: ease.move });
   const mark40 = tl.channel('mark40', 0);
-  tl.tween(mark40, 1, { at: T.upFrom - 0.05, dur: 0.45, ease: ease.enter });
+  tl.tween(mark40, 1, { at: T.forty - 0.05, dur: 0.45, ease: ease.enter });
+  const strip = tl.channel('strip', 0);
+  tl.tween(strip, 1, { at: T.anAddress, dur: 0.5, ease: ease.enter });
   const notDone = tl.channel('notDone', 0);
-  tl.tween(notDone, 1, { at: T.finishing, dur: 0.5, ease: ease.enter });
+  tl.tween(notDone, 1, { at: T.isnt, dur: 0.45, ease: ease.enter });
+  const lastDot = tl.channel('lastDot', 0);
+  tl.tween(lastDot, 1, { at: T.finished, dur: 0.45, ease: ease.enter });
+  const noLink = tl.channel('noLink', 0);
+  tl.tween(noLink, 1, { at: T.finished + 0.3, dur: 0.45, ease: ease.enter });
 
   return {
-    tl, clock, real, twinIn, realSign, focus, shift, open, flowsName, runs, grok, seventeen, runsOut, tiles, sweep, touch,
-    pulled, lamps, fourIn, n98, n99, n3, n3move, fail, n90, triedPulse, cur, curOn, pullOne, seatsOn, own, ok, hidden,
+    tl, clock, real, twinIn, realSign, focus, l5f, l8out, l9in, defIn, saveIn, oneCase, nf, agentName, strip, noLink, open, flowsName, runs, grok, seventeen, runsOut, tiles, sweep, touch,
+    pulled, lamps, fourIn, n98, n99, n3, n3move, fail, n90, cur, curOn, pullOne, seatsOn, own, ok, hidden,
+    small, lv2out, models8, ten, slide, fall, barsShift, fill78, lastDot,
     sel, sub, l4Out, tabs, tabCur, tabOpen, link, shut, gaps, gaps2, gapsOut, flag, route, scroll, timers, tExpert,
     tAgent, route2, gauge, fill, mark40, notDone,
   };
@@ -384,12 +459,14 @@ function CodeGlyph({ x, y, opacity }: { x: number; y: number; opacity: number })
 export function Render({ s }: { s: SceneState }) {
   const t = s.get(scene.clock);
   const focus = s.get(scene.focus);
-  const shift = s.get(scene.shift);
-  const realBase = s.get(scene.real);
-  const real0 = lerpPose(realBase, FOCUS_REAL, focus);
-  const real: CabPose = { ...real0, x: real0.x - SHIFT * shift };
-  const realO = 1 - focus;
-  const twinIn = s.get(scene.twinIn);
+  const l8out = s.get(scene.l8out);
+  const l9in = s.get(scene.l9in);
+  const small = s.get(scene.small);
+  const lv2out = s.get(scene.lv2out);
+  const realBase = lerpPose(s.get(scene.real), L3_REAL, small);
+  const real: CabPose = lerpPose(realBase, FOCUS_REAL, focus);
+  const realO = (1 - focus) * (1 - l8out);
+  const twinIn = s.get(scene.twinIn) * (l9in > 0 ? l9in : 1 - l8out);
   const grok = s.get(scene.grok);
   const fourIn = s.get(scene.fourIn);
   const seatsOn = s.get(scene.seatsOn);
@@ -405,7 +482,6 @@ export function Render({ s }: { s: SceneState }) {
   const pulled = s.get(scene.pulled);
   const lamps = s.get(scene.lamps);
   const fail = s.get(scene.fail);
-  const triedPulse = s.get(scene.triedPulse);
   const curOn = s.get(scene.curOn);
   const pullOne = s.get(scene.pullOne);
   const own = s.get(scene.own);
@@ -429,11 +505,13 @@ export function Render({ s }: { s: SceneState }) {
   const route2 = s.get(scene.route2);
   const gauge = s.get(scene.gauge);
   const fill = s.get(scene.fill);
+  const fill78 = s.get(scene.fill78);
   const mark40 = s.get(scene.mark40);
   const notDone = s.get(scene.notDone);
   const breath = 0.5 + 0.5 * Math.sin(t * 1.4);
-  const twin0 = lerpPose({ ...RIGHTP, y: RIGHTP.y + (1 - twinIn) * 40 }, FOCUS_COPY, focus);
-  const twin: CabPose = { ...twin0, x: twin0.x - SHIFT * shift };
+  const twinHome = lerpPose({ ...RIGHTP, y: RIGHTP.y + (1 - s.get(scene.twinIn)) * 40 }, { ...L3_TWIN, y: L3_TWIN.y + (1 - s.get(scene.twinIn)) * 40 }, small);
+  const twin0 = lerpPose(lerpPose(twinHome, L5_COPY, s.get(scene.l5f)), FOCUS_COPY, focus);
+  const twin: CabPose = l9in > 0 ? { ...L9_COPY, y: L9_COPY.y + (1 - l9in) * 24 } : twin0;
 
   // the agent's sweep across the tiles
   const sweepCut = cutPolyline(SWEEP, sweep);
@@ -465,24 +543,23 @@ export function Render({ s }: { s: SceneState }) {
   const realLever = (i: number): LeverLook | null => {
     const L = leverAt(i);
     const look: LeverLook = {};
-    if (i !== UNTRIED && touch > 0) look.touched = clamp((touchX - L.x) / 20) * (0.75 + 0.25 * (i % 3 === 0 ? breath : 1));
-    if (DONE.includes(i)) {
-      look.pull = pulled;
-      look.lit = lamps;
-      look.hi = lamps * (1 - s.get(scene.n3move));
+    if (i !== UNTRIED && touch > 0 && lv2out < 1) look.touched = clamp((touchX - L.x) / 20) * (0.75 + 0.25 * (i % 3 === 0 ? breath : 1)) * (1 - lv2out);
+    if (DONE.includes(i) && lv2out < 1) {
+      look.pull = pulled * (1 - lv2out);
+      look.lit = lamps * (1 - lv2out);
+      look.hi = pulled * (1 - lv2out);
     }
     if (i === 30 && pullOne > 0) {
       look.pull = pullOne;
       look.lit = pullOne;
     }
-    if (triedPulse > 0 && triedPulse < 1 && i !== UNTRIED) look.touched = Math.min(1, (look.touched ?? 0) + bump(triedPulse, 0, 1) * 0.6);
     return look.touched || look.pull || look.lit || look.hi ? look : null;
   };
 
   // the copy's front and levers
   const twinGlass = (
     <g>
-      <Tiles lit={(i) => (route2 > 0 ? 0 : seenTile(i) * 0.5)} route={route2Tile} alpha={(1 - tabs) * (1 - seatsOn)} copy />
+      <Tiles lit={(i) => (route2 > 0 ? 0 : seenTile(i) * 0.5)} route={(i) => route2Tile(i) * (0.72 + 0.28 * Math.sin(t * 1.8 - (nearRoute.get(i) ?? 0) * 6) ** 2)} alpha={(1 - tabs) * (1 - seatsOn)} copy />
       {seatsOn > 0.01 && (
         <g opacity={seatsOn}>
           <SeatMap
@@ -497,20 +574,39 @@ export function Render({ s }: { s: SceneState }) {
       {route2 > 0 && <Trail pts={route2Cut.pts} color={AMBER} width={2.6} />}
       {tabs > 0.01 && (
         <g opacity={tabs}>
-          {TABS.map((b, k) => {
-            const isOpen = k === 1 ? tabOpen : 0;
-            const red = k === 2 ? bump(shut, 0, 0.5) : 0;
+          {(() => {
+            // before the link: the click works. With the link: a fresh page types its address and opens on the wrong tab
+            const fresh = link > 0;
+            const active = fresh ? 0 : tabOpen;
+            const typed = fresh ? URL_FULL.slice(0, Math.max(7, Math.round(link * URL_FULL.length))) : '/movies';
+            const red = shut > 0 ? Math.max(bump(shut, 0, 0.45), 0.7 * span(shut, 0.3, 0.6)) : 0;
+            const wipe = bump(link, 0, 0.25);
             return (
-              <g key={k}>
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill={red > 0.05 ? FAIL : isOpen > 0.5 ? COPY : '#1d2633'} fillOpacity={red > 0.05 ? 0.25 + 0.6 * red : isOpen > 0.5 ? 0.9 : 1} stroke={red > 0.05 ? FAIL : COPY} strokeWidth={1.5} />
-                <rect x={b.x + 20} y={b.y + 14} width={44} height={6} rx={3} fill={isOpen > 0.5 ? '#0b0e15' : '#5a6782'} />
-              </g>
+              <>
+                <rect x={ADDR.x} y={ADDR.y} width={ADDR.w} height={ADDR.h} rx={ADDR.h / 2} fill="#0b0e15" stroke={COPY} strokeOpacity={0.7} strokeWidth={1.5} />
+                <text x={ADDR.x + 12} y={ADDR.y + ADDR.h / 2 + 1} fontSize={20.5} fill={fresh ? '#e8f6ff' : DIM} fontFamily={FONT} fontWeight={600} dominantBaseline="middle">
+                  {typed}
+                </text>
+                {TABS.map((b, k) => {
+                  const on = k === 1 ? active : 1 - active;
+                  const r = k === 1 ? red : 0;
+                  return (
+                    <g key={k}>
+                      <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill={r > 0.05 ? FAIL : on > 0.5 ? COPY : '#1d2633'} fillOpacity={r > 0.05 ? 0.15 + 0.35 * r : on > 0.5 ? 0.9 : 1} stroke={r > 0.05 ? FAIL : COPY} strokeWidth={1.5 + 1.5 * r} />
+                      <text x={b.x + b.w / 2} y={b.y + b.h / 2 + 1} fontSize={20} fontWeight={600} fill={on > 0.5 ? '#0b0e15' : '#b9c4d6'} textAnchor="middle" dominantBaseline="middle" fontFamily={FONT}>
+                        {b.name}
+                      </text>
+                    </g>
+                  );
+                })}
+                <rect x={GLASS.x + 10} y={GLASS.y + 104} width={GLASS.w - 20} height={124} rx={10} fill="#111a22" stroke={COPY} strokeOpacity={0.4} />
+                {[0, 1, 2].map((k) => (
+                  <rect key={k} x={GLASS.x + 28} y={GLASS.y + 126 + k * 32} width={active > 0.5 ? [210, 150, 180][k] : [120, 170, 90][k]} height={12} rx={6} fill={active > 0.5 ? COPY : '#3a4459'} opacity={0.75} />
+                ))}
+                {wipe > 0.01 && <rect x={GLASS.x} y={GLASS.y} width={GLASS.w} height={GLASS.h} rx={10} fill="#e8f6ff" opacity={0.35 * wipe} />}
+              </>
             );
-          })}
-          <rect x={GLASS.x + 18} y={GLASS.y + 66} width={268} height={150} rx={10} fill="#111a22" stroke={COPY} strokeOpacity={0.4} />
-          {[0, 1, 2, 3].map((k) => (
-            <rect key={k} x={GLASS.x + 36} y={GLASS.y + 88 + k * 30} width={tabOpen > 0.5 ? [200, 150, 180, 120][k] : [120, 170, 90, 140][k]} height={10} rx={5} fill={tabOpen > 0.5 ? COPY : '#3a4459'} opacity={0.7} />
-          ))}
+          })()}
         </g>
       )}
     </g>
@@ -553,10 +649,9 @@ export function Render({ s }: { s: SceneState }) {
   const tabCurPt: Pt = (() => {
     const b = TABS[1];
     const a = onCab(twin, GLASS_C.x + 40, GLASS_C.y + 60);
-    const z = onCab(twin, b.x + b.w / 2, b.y + b.h / 2);
+    const z = onCab(twin, b.x + b.w - 16, b.y + b.h - 8);
     return [lerp(a[0], z[0], tabCur), lerp(a[1], z[1], tabCur)];
   })();
-  const tab3 = onCab(twin, TABS[2].x + TABS[2].w / 2, TABS[2].y);
 
   // labels' column at the right of the copy
   const colX = twin.x + (CABW / 2) * twin.scale + 24;
@@ -636,39 +731,112 @@ export function Render({ s }: { s: SceneState }) {
           {(() => {
             const m = s.get(scene.n3move);
             const x = lerp(SOLO.x + CABW / 2 + 40, gapX, m);
-            const y = lerp(onCab(SOLO, 0, BAY.y + 22)[1], onCab(LEFT, 0, BAY.y + 10)[1], m);
+            const y = lerp(250, onCab(LEFT, 0, BAY.y + 10)[1], m);
             const anchor = m < 0.5 ? 'start' : 'middle';
+            const defO = s.get(scene.defIn) * (1 - span(m, 0, 0.3));
             return (
               <>
                 <Label x={x} y={y} size={lerp(90, 72, m)} weight={800} anchor={anchor} color={AMBER}>
                   3%
                 </Label>
-                <Label x={x} y={y + lerp(62, 52, m)} size={26} anchor={anchor} color={INK} opacity={1 - span(m, 0.2, 0.5)}>
-                  reached a final outcome
-                </Label>
-                <Label x={x} y={y + lerp(98, 52, m)} size={lerp(30, 28, m)} weight={700} anchor={anchor} color={AMBER_HI} opacity={fourIn}>
+                <Label x={x} y={y + lerp(70, 52, m)} size={lerp(32, 28, m)} weight={700} anchor={anchor} color={AMBER_HI} opacity={fourIn}>
                   4 in all
                 </Label>
+                {defO > 0.01 && (
+                  <g opacity={defO}>
+                    <Label x={x} y={y + 138} size={26} anchor="start" color={INK} weight={700}>
+                      Final outcome:
+                    </Label>
+                    <Label x={x} y={y + 172} size={26} anchor="start" color={INK}>
+                      a workflow done to its end
+                    </Label>
+                    <Label x={x} y={y + 208} size={22} anchor="start" color={DIM} weight={500}>
+                      e.g. a booking confirmed
+                    </Label>
+                  </g>
+                )}
               </>
             );
           })()}
         </g>
       )}
 
-      {/* line 3 */}
+      {/* line 3: ten tried workflows that save changes cross to the copy; nine fail there */}
+      {s.get(scene.ten) > 0.001 && (
+        <g>
+          {(() => {
+            const ten = s.get(scene.ten);
+            const slide = s.get(scene.slide);
+            const fall = s.get(scene.fall);
+            const out = t >= T.l4 ? ten : 1; // the leaving fade, once line 4 begins
+            const cx = lerp(L3_REAL.x, L3_TWIN.x, slide);
+            const els: ReactNode[] = [];
+            for (let k = 0; k < 10; k++) {
+              const on = t >= T.l4 ? 1 : clamp(ten * 12 - k * 0.9);
+              if (on <= 0.001) continue;
+              const x = cx + (k - 4.5) * TEN_P;
+              const fi = TEN_FALL.indexOf(k);
+              const f = fi < 0 ? 0 : clamp((fall - fi * 0.05) / 0.5);
+              const red = clamp(f * 2.5);
+              const drop = f * f * 8;
+              const y = TEN_Y + drop;
+              const color = red > 0.5 ? FAIL : AMBER;
+              els.push(
+                <g key={k} opacity={on * out} transform={`translate(${x},${y}) rotate(${fi < 0 ? 0 : f * (k % 2 ? 9 : -9)}) scale(${0.6 + 0.4 * on})`}>
+                  <rect x={-TEN_S / 2 - 4} y={-TEN_S / 2 - 4} width={TEN_S + 8} height={TEN_S + 8} rx={8} fill={color} opacity={0.16} />
+                  <rect x={-TEN_S / 2} y={-TEN_S / 2} width={TEN_S} height={TEN_S} rx={5} fill={color} />
+                  <line x1={-4} y1={6} x2={3} y2={-5} stroke="#1a1208" strokeWidth={2.4} strokeLinecap="round" />
+                  <circle cx={3.5} cy={-5.5} r={3} fill="#1a1208" />
+                </g>,
+              );
+            }
+            return (
+              <>
+                {els}
+                <Label x={cx} y={TEN_Y + 52} size={24} color={AMBER_HI} weight={600} opacity={span(ten, 0.3, 0.7) * out}>
+                  tried on the real site
+                </Label>
+              </>
+            );
+          })()}
+        </g>
+      )}
       {s.get(scene.n90) > 0.01 && (
         <g opacity={s.get(scene.n90)}>
-          <Label x={colX} y={170} size={72} weight={800} anchor="start" color={FAIL}>
-            90%
+          <text x={640} y={58} fontSize={30} textAnchor="middle" dominantBaseline="middle" fontFamily={FONT} fill={INK}>
+            <tspan fontSize={52} fontWeight={800} fill={FAIL}>
+              About 9 in 10
+            </tspan>
+            <tspan fontSize={30} fontWeight={600} opacity={span(t, T.failed - 0.05, T.failed + 0.35)} dx={14}>
+              fail in the copy
+            </tspan>
+          </text>
+        </g>
+      )}
+      {s.get(scene.saveIn) > 0.01 && (
+        <g opacity={s.get(scene.saveIn)}>
+          <Label x={colX} y={onCab(twin, 0, BAY_C.y)[1] - 44} size={26} anchor="start" color={INK} weight={700}>
+            Workflows that
           </Label>
-          <Label x={colX} y={226} size={26} anchor="start" color={INK}>
-            fail in the copy
+          <Label x={colX} y={onCab(twin, 0, BAY_C.y)[1] - 10} size={26} anchor="start" color={INK} weight={700}>
+            save changes
           </Label>
         </g>
       )}
+      <Tag x={colX} y={onCab(twin, 0, BAY_C.y)[1] - 124} size={24} chars={18} color={INK} opacity={s.get(scene.models8)}>
+        A different count:
+      </Tag>
+      <Tag x={colX} y={onCab(twin, 0, BAY_C.y)[1] - 90} size={24} chars={18} color={INK} opacity={s.get(scene.models8)}>
+        all 8 models
+      </Tag>
       <Cursor x={lvPt[0]} y={lvPt[1] - 4} size={1} opacity={curOn} press={bump(t, T.tried, T.tried + 0.45)} />
 
       {/* line 4: the copy's own check saves the booking; the hidden test can't find the steps */}
+      {s.get(scene.oneCase) > 0.01 && l4Out < 1 && (
+        <Tag x={OWN.x} y={128} size={24} anchor="middle" color={DIM} chars={20} opacity={s.get(scene.oneCase) * (1 - l4Out)}>
+          One case, not a rate
+        </Tag>
+      )}
       {own > 0.01 && l4Out < 1 && (
         <g opacity={1 - l4Out}>
           {(() => {
@@ -690,7 +858,7 @@ export function Render({ s }: { s: SceneState }) {
                 Own check:
               </Label>
               <Label x={OWN.x} y={OWN.y + 32} size={26} color={RIGHT} weight={700}>
-                booking saved
+                passed
               </Label>
             </g>
           )}
@@ -699,7 +867,7 @@ export function Render({ s }: { s: SceneState }) {
       {hidden > 0.01 && l4Out < 1 && (
         <g opacity={1 - l4Out}>
           <Label x={colX} y={selPt[1] - 56} size={26} anchor="start" color={TEST} weight={700} opacity={hidden}>
-            Hidden test:
+            Hidden test:<tspan fill={FAIL} fontWeight={800} opacity={s.get(scene.nf)}> NOT FOUND (404)</tspan>
           </Label>
           {[
             { u: sel, pt: selPt, name: 'Select seats' },
@@ -728,31 +896,18 @@ export function Render({ s }: { s: SceneState }) {
       {tabs > 0.01 && (
         <g opacity={tabs}>
           <Cursor x={tabCurPt[0]} y={tabCurPt[1]} size={0.95} press={bump(t, T.switched, T.switched + 0.45)} />
-          <Label x={colX} y={150} size={26} anchor="start" color={INK} opacity={tabOpen}>
+          <Label x={colX} y={onCab(twin, 0, GLASS.y + 70)[1]} size={26} anchor="start" color={INK} weight={700} opacity={tabOpen}>
             Click: works
           </Label>
-          {link > 0.01 && (
-            <g>
-              {(() => {
-                const a: Pt = [1250, 70];
-                const b: Pt = [tab3[0] + 6, tab3[1] - 8];
-                const pts = cutPolyline(smoothPath([a, [1120, 40], [b[0] + 50, b[1] - 40], b], 8), link).pts;
-                const tip = pts[pts.length - 1];
-                return (
-                  <>
-                    <path d={pathD(pts)} stroke={AGENT} strokeWidth={2.5} fill="none" strokeDasharray="7 5" />
-                    <circle cx={tip[0]} cy={tip[1]} r={5} fill={AGENT} />
-                  </>
-                );
-              })()}
-              <Label x={colX} y={236} size={26} anchor="start" color={INK} opacity={span(link, 0.5, 1)}>
-                Direct link:
-              </Label>
-              <Label x={colX} y={270} size={26} anchor="start" color={FAIL} opacity={span(shut, 0, 0.3)}>
-                doesn't
-              </Label>
-            </g>
-          )}
+          <Label x={colX} y={onCab(twin, 0, GLASS.y + 70)[1] + 66} size={26} anchor="start" color={INK} opacity={span(link, 0, 0.3)}>
+            Direct link:
+          </Label>
+          <Label x={colX} y={onCab(twin, 0, GLASS.y + 70)[1] + 100} size={26} anchor="start" color={FAIL} weight={700} opacity={span(shut, 0, 0.3)}>
+            tab not active
+          </Label>
+          <Label x={colX} y={onCab(twin, 0, GLASS.y + 70)[1] + 152} size={22} anchor="start" color={DIM} weight={500}>
+            a sketch
+          </Label>
         </g>
       )}
 
@@ -803,7 +958,7 @@ export function Render({ s }: { s: SceneState }) {
       )}
 
       {/* line 7: the expert and the trace */}
-      <Label x={onCab(LEFT, GLASS.x, 0)[0] - 30} y={onCab(LEFT, 0, GLASS.y + 120)[1]} size={28} anchor="end" color={AMBER_HI} opacity={span(t, T.clicked, T.clicked + 0.5) * (1 - span(t, T.l8, T.l8 + 0.5))}>
+      <Label x={onCab(LEFT, GLASS.x, 0)[0] - 30} y={onCab(LEFT, 0, GLASS.y + 120)[1]} size={28} anchor="end" color={AMBER_HI} opacity={span(t, T.clicked, T.clicked + 0.5) * (1 - span(t, T.l8 - 0.6, T.l8 - 0.3))}>
         Expert
       </Label>
       {scroll > 0.01 && scroll < 2 && (
@@ -811,7 +966,7 @@ export function Render({ s }: { s: SceneState }) {
           {(() => {
             const u = Math.min(1, scroll);
             const a = onCab(LEFT, ROUTE[ROUTE.length - 1][0], ROUTE[ROUTE.length - 1][1]);
-            const b: Pt = [gapX, 200];
+            const b: Pt = [gapX, 280];
             const x = lerp(a[0], b[0], u);
             const y = lerp(a[1], b[1], u) - Math.sin(u * Math.PI) * 60;
             const w = lerp(20, 130, u);
@@ -822,8 +977,11 @@ export function Render({ s }: { s: SceneState }) {
                   <rect key={k} x={x - w / 2 + 12} y={y - 12 + k * 10} width={Math.max(0, w - 24 - k * 18)} height={4} rx={2} fill="#7a6640" opacity={0.7} />
                 ))}
                 <Cursor x={x + w / 2 + 4} y={y + 10} size={0.9} opacity={span(u, 0.7, 1)} />
-                <Label x={x} y={y - 50} size={26} color={AMBER_HI} opacity={span(u, 0.6, 1)}>
-                  Expert's trace
+                <Label x={x} y={y - 72} size={26} color={AMBER_HI} opacity={span(u, 0.6, 1)}>
+                  Expert's
+                </Label>
+                <Label x={x} y={y - 42} size={26} color={AMBER_HI} opacity={span(u, 0.6, 1)}>
+                  trace
                 </Label>
               </g>
             );
@@ -831,59 +989,97 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
 
-      {/* line 8: minutes against hours */}
-      {timers > 0.01 && (
-        <g opacity={timers}>
-          <Label x={colX} y={150} size={28} anchor="start" color={AMBER_HI} weight={700}>
-            Expert
-          </Label>
-          <rect x={colX} y={174} width={8 * tExpert} height={22} rx={4} fill={AMBER} />
-          <Label x={colX + 20} y={186} size={24} anchor="start" color={AMBER_HI} opacity={tExpert}>
-            minutes
-          </Label>
-          <Label x={colX} y={262} size={28} anchor="start" color={INK} weight={700}>
-            Agent alone
-          </Label>
-          <rect x={colX} y={286} width={lerp(0, 1320 - colX, tAgent)} height={22} rx={4} fill={AGENT} />
-          <Label x={colX + 12} y={330} size={24} anchor="start" color={AGENT} opacity={span(tAgent, 0.2, 0.5)}>
-            hours
-          </Label>
-        </g>
-      )}
+      {/* line 8: minutes against hours, on one scale; 2.5 hours ends at 85% of the stage width */}
+      {timers > 0.01 && (() => {
+        const bs = s.get(scene.barsShift);
+        const x0 = lerp(BAR_X0, BAR_X0_9, bs);
+        const x1 = lerp(BAR_END, BAR_END_9, bs);
+        const mx = (min: number) => x0 + ((x1 - x0) * min) / 150;
+        const lab = lerp(30, 28, bs);
+        return (
+          <g opacity={timers}>
+            <Label x={x0} y={196} size={lab} anchor="start" color={AMBER_HI} weight={700}>
+              Expert<tspan opacity={tExpert}>: just over 5 min (median)</tspan>
+            </Label>
+            <rect x={x0} y={226} width={x1 - x0} height={24} rx={6} fill="none" stroke="#4a5570" strokeWidth={1.5} />
+            {tExpert > 0.01 && <rect x={x0} y={226} width={Math.max(2, (mx(5.3) - x0) * tExpert)} height={24} rx={5} fill={AMBER} />}
+            <Label x={x0} y={316} size={lab} anchor="start" color={INK} weight={700} opacity={s.get(scene.agentName)}>
+              Agent alone<tspan opacity={span(tAgent, 0.5, 1)}>: 1.5 to 2.5 hours</tspan>
+            </Label>
+            <rect x={x0} y={342} width={x1 - x0} height={32} rx={16} fill="none" stroke="#4a5570" strokeWidth={1.5} />
+            {tAgent > 0.01 && (
+              <g>
+                <rect x={x0} y={342} width={Math.max(32, (x1 - x0) * tAgent)} height={32} rx={16} fill={AGENT} opacity={0.35} />
+                <rect x={x0} y={342} width={Math.max(32, Math.min(mx(90) - x0, (x1 - x0) * tAgent))} height={32} rx={16} fill={AGENT} opacity={0.95} />
+              </g>
+            )}
+            <line x1={x0} x2={x1} y1={404} y2={404} stroke="#4a5570" strokeWidth={2} />
+            {[0, 60, 120].map((m) => (
+              <g key={m}>
+                <line x1={mx(m)} x2={mx(m)} y1={398} y2={410} stroke={DIM} strokeWidth={2} />
+                <Label x={mx(m)} y={432} size={20} color={DIM} weight={500}>
+                  {m === 0 ? '0' : `${m / 60} h`}
+                </Label>
+              </g>
+            ))}
+          </g>
+        );
+      })()}
 
-      {/* line 9: the gauge measures a different thing from the 3%: the last page visited */}
+      {/* line 9: a gauge of a different thing from the 3%: the last page visited; then why that isn't finishing */}
       {gauge > 0.01 && (
         <g opacity={gauge}>
-          <Label x={G.x} y={G.top - 98} size={28} weight={700} color={INK}>
-            Last page visited<tspan opacity={notDone}>,</tspan>
+          <Label x={G.x0} y={112} size={28} weight={700} anchor="start" color={INK}>
+            Median site: last address seen before coding
           </Label>
-          <Label x={G.x} y={G.top - 64} size={26} weight={700} color={AMBER_HI} opacity={notDone}>
-            not an outcome
-          </Label>
-          <rect x={G.x - 14} y={G.top} width={28} height={G.base - G.top} rx={14} fill="#121722" stroke="#4a5570" strokeWidth={1.5} />
-          {fill > 2 && <rect x={G.x - 10} y={gY(fill)} width={20} height={Math.max(0, G.base - gY(fill) - 4)} rx={10} fill={AGENT} opacity={0.9} />}
-          <Label x={G.x} y={G.top - 22} size={22} color={DIM}>
-            100%
-          </Label>
-          <g opacity={span(t, T.seventyEight - 0.05, T.seventyEight + 0.4)}>
-            <Label x={G.x + 28} y={gY(fill) + 2} size={58} weight={800} anchor="start" color={AGENT}>
-              78%
-            </Label>
-            <Label x={G.x + 30} y={gY(fill) + 50} size={24} anchor="start" color={INK}>
-              with trace
-            </Label>
-          </g>
+          <rect x={G.x0} y={G.y - G.h / 2} width={G.x1 - G.x0} height={G.h} rx={G.h / 2} fill="#121722" stroke="#4a5570" strokeWidth={1.5} />
+          {fill > 0.5 && <rect x={G.x0 + 3} y={G.y - G.h / 2 + 3} width={Math.max(0, gX(fill) - G.x0 - 6)} height={G.h - 6} rx={(G.h - 6) / 2} fill={AGENT} opacity={0.5} />}
+          {fill78 > 0.5 && <rect x={G.x0 + 3} y={G.y - G.h / 2 + 8} width={Math.max(0, gX(fill78) - G.x0 - 6)} height={G.h - 16} rx={(G.h - 16) / 2} fill={AGENT_HI} opacity={1} />}
           {mark40 > 0.01 && (
             <g opacity={mark40}>
-              <line x1={G.x - 24} x2={G.x + 24} y1={gY(40)} y2={gY(40)} stroke={INK} strokeWidth={3} />
-              <Label x={G.x - 32} y={gY(40) - 2} size={34} weight={800} anchor="end" color={INK}>
+              <line x1={gX(40)} x2={gX(40)} y1={G.y - 22} y2={G.y + 22} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+              <Label x={gX(40)} y={G.y + 50} size={34} weight={800} color={INK}>
                 40%
               </Label>
-              <Label x={G.x - 32} y={gY(40) + 30} size={24} anchor="end" color={INK}>
+              <Label x={gX(40)} y={G.y + 82} size={22} color={INK} weight={500}>
                 alone
               </Label>
             </g>
           )}
+          <g opacity={t > T.seventyEight - 0.1 ? span(fill78, 58, 74) : 0}>
+            <Label x={gX(77.8)} y={G.y + 52} size={48} weight={800} color={AGENT}>
+              78%
+            </Label>
+            <Label x={gX(77.8)} y={G.y + 88} size={22} color={INK} weight={500}>
+              with trace
+            </Label>
+          </g>
+        </g>
+      )}
+      {s.get(scene.strip) > 0.01 && (
+        <g opacity={s.get(scene.strip)}>
+          <line x1={DOTS.xs[0]} x2={DOTS.xs[2]} y1={DOTS.y} y2={DOTS.y} stroke="#4a5570" strokeWidth={2.5} strokeLinecap="round" />
+          {/* what the gauge counts is lit: the address was seen. The finished workflow stays an open, dashed ring, and
+              "finished" draws that ring in amber */}
+          {DOTS.xs.map((x, k) => {
+            const seen = k === 1;
+            const wanted = k === 2 ? s.get(scene.lastDot) : 0;
+            return (
+              <g key={k}>
+                {seen && <circle cx={x} cy={DOTS.y} r={DOTS.r + 12} fill={AGENT} opacity={0.18} />}
+                <circle cx={x} cy={DOTS.y} r={DOTS.r + 3 * wanted} fill={seen ? AGENT_HI : '#1b2231'} stroke={seen ? AGENT_HI : wanted > 0.5 ? AMBER_HI : '#5a6782'} strokeWidth={2 + wanted} strokeDasharray={k === 2 ? '6 5' : undefined} />
+                <Label x={x} y={DOTS.y + 44} size={22} color={seen ? AGENT_HI : wanted > 0.5 ? AMBER_HI : DIM} weight={600}>
+                  {['pages visited', 'address seen', 'workflow finished'][k]}
+                </Label>
+              </g>
+            );
+          })}
+          <Label x={(G.x0 + G.x1) / 2} y={DOTS.y - 58} size={28} weight={700} color={AMBER_HI} opacity={notDone}>
+            Address seen is not finished
+          </Label>
+          <Label x={(G.x0 + G.x1) / 2} y={DOTS.y + 86} size={22} color={DIM} weight={500} opacity={s.get(scene.noLink)}>
+            visits: no positive link to browser pass rates (8 models)
+          </Label>
         </g>
       )}
     </g>

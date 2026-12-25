@@ -893,7 +893,7 @@ export const CARD_W = 236;
 export const CARD_H = 50;
 /**
  * One training choice, written on a small card. `glow` lights it; `out` 0..1 is how far it has been pulled out of
- * its tray (it slides by `dx`, turns dashed and dims).
+ * its tray (it slides by `dx`, turns dashed and dims, unless it is glowing).
  */
 export function RecipeCard({
   x,
@@ -914,7 +914,7 @@ export function RecipeCard({
 }) {
   if (o <= 0.002) return null;
   const px = x + dx * out;
-  const dim = 1 - 0.55 * out;
+  const dim = 1 - 0.55 * out * (1 - glow); // a card that is being talked about stays bright, even pulled out
   return (
     <g opacity={o}>
       {glow > 0.01 && (

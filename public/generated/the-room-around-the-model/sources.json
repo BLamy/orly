@@ -95,6 +95,11 @@
        "label": "Table 1",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "| GPT-5.4-mini vanilla baseline | 0.488 |"
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307",
+       "quote": "The primary metric is the unweighted macro average of the four per-benchmark full set accuracies"
       }
      ]
     },
@@ -185,6 +190,16 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "The target model is not trained"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.12307",
+       "quote": "without any parameter updates"
+      },
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2608.12307",
+       "quote": "Builder submits an executable entry point"
       }
      ]
     }
@@ -268,6 +283,11 @@
        "label": "Algorithm 1, Step 2",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "Implement scaffold"
+      },
+      {
+       "label": "Algorithm 1, line 16",
+       "url": "https://arxiv.org/abs/2608.12307",
+       "quote": "$\\mathcal{E}_{k}\\leftarrow\\{(x,y,\\hat{y})\\in\\mathcal{V}:\\hat{y}\\neq y\\}$"
       }
      ]
     },
@@ -342,6 +362,11 @@
        "quote": "We repeat each experiment setting 3 times to investigate into the harness stability."
       },
       {
+       "label": "Section 5.2, setting",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "defined by the same platform, builder, and target model"
+      },
+      {
        "label": "Section 5.4, technique table (scaffolds with GPT-5.4-mini as target)",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "| Format enforcement | 57/57 | 100% |"
@@ -350,6 +375,11 @@
        "label": "Section 4, experiment design",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "Gemini-3.5-flash is used for the target-model only to contrast different target model’s impact."
+      },
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307",
+       "quote": "Across all 57 scaffolded GPT-5.4-mini runs"
       }
      ]
     },
@@ -397,6 +427,11 @@
        "label": "Section 5.8, insight",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "deterministic solving distinguish the strongest scaffolds"
+      },
+      {
+       "label": "Section 5.4, technique table",
+       "url": "https://arxiv.org/abs/2608.12307",
+       "quote": "| Format enforcement | 57/57 | 100% |"
       }
      ]
     },
@@ -433,6 +468,11 @@
        "label": "Section 5.4, insight",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "they prevent the weak target model from losing accuracy to malformed outputs, format confusion, or sampling variance"
+      },
+      {
+       "label": "Section 5.4, setting",
+       "url": "https://arxiv.org/abs/2608.12307",
+       "quote": "We report three levels of prevalence for scaffolds that uses GPT-5.4-mini as the target"
       }
      ]
     },
@@ -451,7 +491,7 @@
     },
     {
      "id": "c3-4",
-     "claim": "Mean determinism is about 0.94 on BigToM and about 0.36 on MuMA-ToM, with GPT-5.4-mini as the target.",
+     "claim": "Mean determinism is about 0.94 on BigToM, 0.51 on Hi-ToM, 0.44 on MMToM-QA and 0.36 on MuMA-ToM, with GPT-5.4-mini as the target.",
      "caption": 4,
      "status": "verified",
      "sources": [
@@ -459,6 +499,11 @@
        "label": "Section 5.9, results",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "BigToM is almost fully offloadable, with mean determinism around $0.94$"
+      },
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Hi-ToM is partially offloadable ( $\\approx 0.51$ ), typically through symbolic belief-state tracking. MMToM-QA is similar but slightly lower ( $\\approx 0.44$ )"
       },
       {
        "label": "Section 5.9, results",
@@ -477,6 +522,11 @@
        "label": "Section 5.9, results",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "because its questions often expose the observed/unobserved distinction needed for many answers"
+      },
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "reflecting the difficulty of compiling free-form dialogue reasoning into deterministic rules"
       }
      ]
     },
@@ -505,14 +555,24 @@
     },
     {
      "id": "c3-7",
-     "claim": "Scaffold code size is only weakly related to accuracy (r about 0.22).",
+     "claim": "The paper states that scaffold code size is only weakly related to accuracy (r about 0.22); the 18 rows of its own Table 4 give a still weaker r of about 0.06. Either way, length does not track the score.",
      "caption": 7,
-     "status": "verified",
+     "status": "paraphrase",
      "sources": [
       {
        "label": "Section 5.9, results",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "scaffold code size is only weakly related to accuracy ( $r\\approx 0.22$ )"
+      },
+      {
+       "label": "Section 5.9, Table 4 caption",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Statistics about determinism fraction, final accuracy, and scaffold code size for runs with prediction-provenance tags."
+      },
+      {
+       "label": "Section 5.9, Table 4 row",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Opus-4.7 (x-high) | Claude Code | 1.00 | 0.879 | 1052 |"
       }
      ]
     },
@@ -577,6 +637,11 @@
        "label": "Section 5.7, results",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "The extra-high tier significantly outperforms both the adjacent high tier ( $0.856{}$ vs. $0.807{}$ ; permutation test $p=0.013{}$ ) and the low tier ( $p=0.002{}$ )"
+      },
+      {
+       "label": "Section 5.2, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the widest setting has a repeat range of $0.201{}$ , indicating that the build process is still not fully deterministic"
       }
      ]
     },
@@ -637,6 +702,11 @@
        "label": "Table 1",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "| Mean over all scaffolded runs | 0.763 (+0.275) |"
+      },
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Across all 57 scaffolded GPT-5.4-mini runs, the mean macro-average accuracy is $0.763{}$"
       }
      ]
     },
@@ -683,6 +753,16 @@
        "label": "Section 5.1, results",
        "url": "https://arxiv.org/abs/2608.12307v1",
        "quote": "slightly exceeds UserHarness ( $1.00$ vs. $0.95$ )"
+      },
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "(b) The per-benchmark comparison between the best scaffold and three references"
+      },
+      {
+       "label": "Section 5.1, Table 2, baseline row",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Baseline (no scaffold) | – | 0.503 | 0.569 | 0.412 | 0.469 | 0.488 | – |"
       },
       {
        "label": "Section 5.1, results",

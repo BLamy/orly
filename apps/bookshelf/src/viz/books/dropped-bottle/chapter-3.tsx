@@ -1,6 +1,7 @@
 // The Dropped Bottle, chapter 3: a tall glass success gauge. Failed rollouts are sorted, a patch to the approach
-// lifts it from 10% to 15%, a probe walks down the layers and finds the missing critic, the level jumps to 95%, and the
-// repair is kept only after three tests, as a folder of plain files.
+// lifts it from 10% to 15% but the bottle is still dropped mid-carry, a probe walks down the layers and stops on the
+// critics (the bottleneck: is the bottle still held?), a fresh try is watched before and during the carry, the level
+// jumps to 95%, and the repair is kept only after three tests, as a folder of plain files.
 import { Camera, Timeline, cameraInterp, ease, mulberry32, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
 import {
@@ -14,6 +15,7 @@ import {
   CastDefs,
   CriticRing,
   DIM,
+  FONT,
   INK,
   Label,
   Rail,
@@ -41,12 +43,24 @@ const ID = 'dropped-bottle-3';
 
 // ── the gauge ──
 const G = { x: 320, top: 128, bot: 478, w: 96 };
-const READ = { x: 160 };
+const READ = { x: 158, big: 88 };
 
 // ── the ladder of layers, top down ──
 const RUNGS = ['success rules', 'critics', 'object positions', 'planning', 'recovery', 'fine-tuned numbers'];
 const RUNG_WORDS = ['success rules', 'critics', 'object positions', 'planning', 'recovery', 'fine-tuned numbers'];
 const RUNG_Y = (i: number) => 166 + i * 56;
+/** what each layer checks: one line under the ladder, changing as the probe touches each rung */
+const GLOSS: [string, string][] = [
+  ['success rules:', 'is a win judged correctly?'],
+  ['critics:', 'do the checks catch the failure?'],
+  ['object positions:', 'were poses read right?'],
+  ['planning:', 'are the steps in the right order?'],
+  ['recovery:', 'does the repair do its job?'],
+  ['fine-tuned numbers:', 'control gains, thresholds'],
+];
+const GLOSS_AT = { x: 380, y: 528 };
+/** the blank patch of line 2, and the word written on it */
+const PATCH_W = 'approach'.length * 24 * 0.56 + 30;
 const LAD = { x: 404 };
 
 // ── the bench, drawn smaller on the right ──
@@ -58,12 +72,28 @@ const HY = 290;
 const BOWL = { x: 560, y: 405, w: 104 };
 const B0 = { x: 120, y: 358 }; // the bottle standing, before it is picked up
 const HX_OFF = 30;
-const T_LIFT = voice.at(3) + 0.1;
+/** line 3: on "targeted the approach" the hand comes down along the guide and grips well, lifts and carries; on
+ *  "still lost" the bottle slides out of the fingers and falls onto its side */
+const T_APP = voice.on(3, 'targeted the approach');
+const T_LIFT = T_APP + 1.05;
+const T_CARRY = T_LIFT + 0.6;
 const CARRY_V = 52;
-const T_SLIP = voice.on(3, 'lost on the way') - 0.05;
-const handXAt = (t: number) => B0.x + CARRY_V * clamp(t - (T_LIFT + 0.8), 0, 5);
-const X_REL = handXAt(T_SLIP + SLIDE_T);
-const LANDED = slipPose(6, X_REL, X_REL, HY, CARRY_V, { upright: true });
+const T_SLIP = voice.on(3, 'still lost') - 0.05;
+const SLOW = 0.45;
+const slipTau = (r: number) => (r <= 0 ? 0 : r < SLOW ? SLIDE_T * (r / SLOW) ** 2 : SLIDE_T + (r - SLOW));
+const CARRY_DUR = 6.5;
+const handXAt = (t: number) => B0.x + CARRY_V * clamp(t - T_CARRY, 0, CARRY_DUR);
+const X_REL = handXAt(T_SLIP + SLOW);
+const LANDED = slipPose(slipTau(8), X_REL, X_REL, HY, CARRY_V);
+/** the middle of the fallen bottle (it lies with its base to the left) */
+const LAID: Pt = [LANDED.x - 4, LANDED.y];
+/** line 6: the watched path of the fresh try, from the bottle to the bowl */
+const WATCH_PATH: Pt[] = [
+  [B0.x, B0.y],
+  [B0.x, HY],
+  [BOWL.x, HY],
+  [BOWL.x, 366],
+];
 
 // ── rollouts: grey ones stay on the healthy path, amber ones drift off it ──
 const RX0 = 700;
@@ -164,6 +194,13 @@ function buildScene() {
   const pass = tl.channel('pass', 0);
   const folder = tl.channel('folder', 0);
   const files = tl.channel('files', 0);
+  const fresh = tl.channel('fresh', 0);
+  const watch = tl.channel('watch', 0);
+  const tick = tl.channel('tick', 0);
+  const rounds = tl.channel('rounds', 0);
+  const patchWord = tl.channel('patchWord', 0);
+  const glIdx = tl.channel('glIdx', 0);
+  const glOp = tl.channel('glOp', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
   tl.tween(cam, { x: 640, y: 348, k: 1.05 }, { at: 0, dur: D - 1, ease: ease.linear });
@@ -181,23 +218,26 @@ function buildScene() {
   tl.tween(healthy, 1, { at: voice.on(1, 'successful'), dur: 0.5, ease: ease.enter });
   tl.tween(rollOut, 0, { at: voice.at(2) - 0.4, dur: 0.6, ease: ease.enter });
 
-  // 2: patch the approach; 10% to 15%
+  // 2: a blank patch slides toward the arm on "first patch"; "approach" is written on it only when it is said
   tl.tween(world, 1, { at: voice.at(2), dur: 0.8, ease: ease.enter });
-  tl.tween(patch, 1, { at: voice.on(2, 'patch'), dur: 0.9, ease: ease.move });
+  tl.tween(patch, 1, { at: voice.on(2, 'first patch'), dur: 1.0, ease: ease.move });
+  tl.tween(patchWord, 1, { at: voice.on(2, 'approach'), dur: 0.5, ease: ease.linear });
+  tl.tween(rounds, 1, { at: voice.at(2), dur: 0.6, ease: ease.enter });
   tl.tween(guide, 1, { at: voice.on(2, 'approach'), dur: 0.6, ease: ease.draw });
-  tl.tween(hy, B0.y, { at: voice.on(2, 'approach') + 0.2, dur: 0.9, ease: ease.move });
-  tl.tween(gap, 56, { at: voice.on(2, 'Success') - 0.1, dur: 0.3, ease: ease.enter });
-  tl.set(held, 1, voice.on(2, 'Success') + 0.2);
-  tl.tween(guide, 0, { at: voice.on(2, 'Success'), dur: 0.4, ease: ease.enter });
   tl.tween(readA, 1, { at: voice.on(2, 'ten'), dur: 0.5, ease: ease.enter });
   tl.tween(level, 15, { at: voice.on(2, 'fifteen'), dur: 0.7, ease: ease.move });
   tl.tween(readB, 1, { at: voice.on(2, 'fifteen'), dur: 0.5, ease: ease.enter });
 
-  // 3: a neat approach, a good grip, and the bottle still lost on the way
-  tl.tween(hy, HY, { at: T_LIFT, dur: 0.8, ease: ease.move });
-  tl.tween(hx, B0.x + CARRY_V * 5, { at: T_LIFT + 0.8, dur: 5, ease: ease.linear });
+  // 3: a neat approach down the guide and a good grip; the bottle is carried, then slips out mid-carry and falls
+  tl.tween(hy, B0.y, { at: T_APP, dur: 0.8, ease: ease.move });
+  tl.tween(gap, 56, { at: T_APP + 0.75, dur: 0.25, ease: ease.enter });
+  tl.set(held, 1, T_APP + 1.0);
+  tl.tween(guide, 0, { at: T_APP + 0.8, dur: 0.4, ease: ease.enter });
+  tl.tween(hy, HY, { at: T_LIFT, dur: 0.6, ease: ease.move });
+  tl.tween(hx, B0.x + CARRY_V * CARRY_DUR, { at: T_CARRY, dur: CARRY_DUR, ease: ease.linear });
   tl.tween(drop, 8, { at: T_SLIP, dur: 8, ease: ease.linear });
-  tl.tween(gap, 16, { at: T_SLIP + 0.3, dur: 0.3, ease: ease.enter });
+  tl.tween(gap, 68, { at: T_SLIP, dur: 0.22, ease: ease.enter });
+  tl.tween(gap, 16, { at: T_SLIP + SLOW + 0.1, dur: 0.3, ease: ease.enter });
 
   // 4: top down through the layers: the ladder is empty, and each rung appears on its word as the probe reaches it
   tl.tween(patch, 0, { at: voice.at(4), dur: 0.5, ease: ease.enter });
@@ -205,9 +245,14 @@ function buildScene() {
   tl.tween(probeOn, 1, { at: voice.on(4, 'top down'), dur: 0.4, ease: ease.enter });
   RUNG_WORDS.forEach((w, i) => {
     const t = voice.on(4, w);
-    tl.tween(probe, i, { at: t - 0.3, dur: 0.35, ease: ease.move });
-    tl.tween(rungs, i + 1, { at: t, dur: 0.4, ease: ease.enter });
+    tl.tween(probe, i, { at: t - 0.35, dur: 0.35, ease: ease.move });
+    tl.tween(rungs, i + 1, { at: t, dur: 0.3, ease: ease.enter });
+    // the gloss: the old line goes before the new one comes, so only one is ever up
+    if (i > 0) tl.tween(glOp, 0, { at: t - 0.18, dur: 0.16, ease: ease.enter });
+    tl.set(glIdx, i, t - 0.01);
+    tl.tween(glOp, 1, { at: t, dur: 0.3, ease: ease.enter });
   });
+  tl.tween(glOp, 0, { at: voice.end(4) + 0.2, dur: 0.5, ease: ease.enter });
 
   // 5: nudging the numbers fixes one case and hurts the rest
   tl.tween(dialOn, 1, { at: voice.at(5), dur: 0.4, ease: ease.enter });
@@ -218,48 +263,50 @@ function buildScene() {
   tl.tween(crack, 1, { at: voice.on(5, 'hurt'), dur: 0.45, ease: ease.enter });
   tl.tween(casesBad, 1, { at: voice.on(5, 'hurt'), dur: 0.9, ease: ease.linear });
 
-  // 6: the cause was a missing check; the agent writes that critic
+  // 6: the probe stops on the critics rung, which lights on "bottleneck"; a fresh try: the fallen bottle goes, a new one
+  //    stands at the start; on "wrote a critic" the ring and its question arrive on the gripper; the hand grips; on
+  //    "before the carry" a tick lights on the grip at the start of the path to the bowl; on "during" it rides along
   tl.tween(dial, 0, { at: voice.at(6), dur: 0.7, ease: ease.move });
   tl.tween(dialOn, 0, { at: voice.at(6) + 0.5, dur: 0.4, ease: ease.enter });
   tl.tween(crack, 0, { at: voice.at(6), dur: 0.6, ease: ease.enter });
   tl.tween(cases, 0, { at: voice.at(6), dur: 0.6, ease: ease.enter });
   tl.tween(caseRing, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
   tl.tween(caseOk, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
-  tl.tween(probe, 1, { at: voice.on(6, 'missing') - 0.6, dur: 0.6, ease: ease.move });
-  tl.tween(lit, 1, { at: voice.on(6, 'missing'), dur: 0.4, ease: ease.enter });
-  tl.tween(ring, 1, { at: voice.on(6, 'wrote that critic'), dur: 0.6, ease: ease.enter });
-  tl.tween(critic, 1, { at: voice.on(6, 'critic'), dur: 0.5, ease: ease.enter });
+  tl.tween(probe, 1, { at: voice.on(6, 'bottleneck') - 0.6, dur: 0.6, ease: ease.move });
+  tl.tween(lit, 1, { at: voice.on(6, 'bottleneck'), dur: 0.4, ease: ease.enter });
+  tl.tween(hx, B0.x, { at: voice.at(6) + 0.2, dur: 1.3, ease: ease.move });
+  tl.tween(hy, 250, { at: voice.at(6) + 0.2, dur: 1.3, ease: ease.move });
+  tl.tween(gap, 92, { at: voice.at(6) + 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(fresh, 1, { at: voice.at(6) + 0.6, dur: 0.8, ease: ease.enter });
+  const tWrote = voice.on(6, 'wrote a critic');
+  tl.tween(ring, 1, { at: tWrote, dur: 0.6, ease: ease.enter });
+  tl.tween(critic, 1, { at: tWrote, dur: 0.5, ease: ease.enter });
+  tl.tween(hy, B0.y, { at: tWrote + 0.4, dur: 0.8, ease: ease.move });
+  const tGrip = voice.on(6, 'grip') - 0.15;
+  tl.tween(gap, 56, { at: tGrip, dur: 0.2, ease: ease.enter });
+  tl.set(held, 2, tGrip + 0.2);
+  tl.tween(watch, 1, { at: voice.on(6, 'before the carry'), dur: 0.9, ease: ease.draw });
+  tl.tween(tick, 1, { at: voice.on(6, 'before the carry'), dur: 0.4, ease: ease.pop });
+  const tDuring = voice.on(6, 'during');
+  tl.tween(hy, HY, { at: tDuring, dur: 0.6, ease: ease.move });
 
-  // 7: the last try picks the bottle up and carries it; the bottle starts to slip, the critic sees it and the carry
-  //    stops before the hand reaches the bowl; it regrips, carries on and places the bottle; the level jumps
-  const t7 = voice.on(6, 'critic') + 0.2;
-  tl.tween(hx, LANDED.x, { at: t7 - 0.2, dur: 0.5, ease: ease.move });
-  tl.tween(gap, 92, { at: t7 - 0.2, dur: 0.3, ease: ease.enter });
-  tl.tween(hy, LANDED.y, { at: t7 + 0.3, dur: 0.5, ease: ease.move });
-  tl.tween(gap, 56, { at: t7 + 0.8, dur: 0.2, ease: ease.enter });
-  tl.set(held, 2, t7 + 1.0);
-  tl.tween(hy, HY, { at: t7 + 1.05, dur: 0.6, ease: ease.move });
-  const tCarry = t7 + 1.7;
-  tl.tween(hx, LANDED.x + 70, { at: tCarry, dur: 0.75, ease: ease.linear });
-  tl.tween(slide, 1, { at: tCarry + 0.4, dur: 0.35, ease: ease.enter });
-  tl.tween(ringAmber, 1, { at: tCarry + 0.55, dur: 0.12, ease: ease.enter });
-  tl.tween(gap, 66, { at: tCarry + 0.95, dur: 0.2, ease: ease.enter });
-  tl.tween(gap, 50, { at: tCarry + 1.2, dur: 0.2, ease: ease.enter });
-  tl.tween(slide, 0, { at: tCarry + 1.2, dur: 0.35, ease: ease.move });
-  tl.tween(ringAmber, 0, { at: tCarry + 1.55, dur: 0.4, ease: ease.enter });
-  const tOver = voice.on(7, 'jumped') - 0.2;
-  tl.tween(hx, BOWL.x, { at: tCarry + 1.7, dur: tOver - (tCarry + 1.7), ease: ease.move });
+  // 7: the carry goes on, watched, to the bowl; the level rises from "fifteen" and the figure reads 95% on "ninety-five"
+  const tJump = voice.on(7, 'jumped');
+  const tOver = tJump - 0.2;
+  tl.tween(hx, BOWL.x, { at: tDuring + 0.6, dur: tOver - (tDuring + 0.6), ease: ease.move });
   tl.tween(hy, 366, { at: tOver, dur: 1.3, ease: ease.move });
-  tl.tween(level, 95, { at: voice.on(7, 'jumped'), dur: 0.8, ease: ease.move });
-  tl.tween(spark, 1, { at: voice.on(7, 'jumped') + 0.5, dur: 1.0, ease: ease.linear });
-  tl.tween(readC, 1, { at: voice.on(7, 'fifteen'), dur: 0.6, ease: ease.move });
+  const t95 = voice.on(7, 'ninety-five');
+  tl.tween(readC, 1, { at: t95, dur: 0.25, ease: ease.enter });
+  tl.tween(level, 95, { at: t95 - 0.45, dur: 0.8, ease: ease.move });
+  tl.tween(spark, 1, { at: t95 + 0.35, dur: 1.0, ease: ease.linear });
+  tl.tween(rounds, 0, { at: voice.end(7) + 0.1, dur: 0.5, ease: ease.enter });
 
   // 8: another task: a late fix does nothing, fixing the approach lifts it
   tl.tween(world, 0, { at: voice.at(8) - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(ladder, 0, { at: voice.at(8) - 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(g2, 1, { at: voice.on(8, 'Another'), dur: 0.6, ease: ease.enter });
+  tl.tween(g2, 1, { at: voice.on(8, 'cream-cheese'), dur: 0.6, ease: ease.enter });
   tl.tween(p1, 1, { at: voice.on(8, 'late symptom'), dur: 0.8, ease: ease.move });
-  tl.tween(p2, 1, { at: voice.on(8, 'rose') - 0.6, dur: 0.6, ease: ease.move });
+  tl.tween(p2, 1, { at: voice.on(8, 'approach'), dur: 0.6, ease: ease.move });
   tl.tween(g2level, 90, { at: voice.on(8, 'rose'), dur: 0.8, ease: ease.move });
   tl.tween(r90, 1, { at: voice.on(8, 'rose'), dur: 0.5, ease: ease.enter });
 
@@ -283,14 +330,14 @@ function buildScene() {
   tl.tween(tests, 0, { at: voice.at(10) - 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(folder, 1, { at: voice.at(10), dur: 0.6, ease: ease.enter });
   tl.tween(repX, 780, { at: voice.at(10), dur: 0.6, ease: ease.move });
-  tl.tween(rep, 2, { at: voice.on(10, 'saved') - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(rep, 2, { at: voice.on(10, 'kept as a skill') - 0.1, dur: 0.6, ease: ease.move });
   tl.tween(files, 1, { at: voice.on(10, 'files'), dur: 1.4, ease: ease.linear });
 
   return {
     tl, cam, life, gauge, level, spark, readA, readB, readC, rolls, failTint, rollLbl, rollOut, sort, notch, healthy,
     world, patch, guide, hx, hy, gap, drop, held, ladder, rungs, probe, probeOn, lit, dial, dialOn, caseRing, caseOk, crack,
     cases, casesBad, critic, ring, ringAmber, slide, g2, g2level, p1, p2, r90, tests, st0, st1, st1Lbl, st2, st2Lbl, rep,
-    repX, pass, folder, files,
+    repX, pass, folder, files, fresh, watch, tick, rounds, patchWord, glIdx, glOp,
   };
 }
 const scene = buildScene();
@@ -405,6 +452,10 @@ export function Render({ s }: { s: SceneState }) {
   const pass = s.get(scene.pass);
   const folder = s.get(scene.folder);
   const files = s.get(scene.files);
+  const fresh = s.get(scene.fresh);
+  const watch = s.get(scene.watch);
+  const tick = s.get(scene.tick);
+  const rounds = s.get(scene.rounds);
 
   // the arm, in bench units
   const hxW = s.get(scene.hx) + 1.5 * Math.sin(life * 1.3);
@@ -412,9 +463,12 @@ export function Render({ s }: { s: SceneState }) {
   const pose: ArmPose = { cx: hxW - HX_OFF, hx: hxW, hy: hyW, gap: s.get(scene.gap) };
   const { W } = armJoints(pose);
   let bottle = { x: B0.x, y: B0.y, angle: 0 };
+  let bottleOp = 1;
   if (held > 1.5) bottle = { x: hxW, y: hyW + 22 * slide, angle: 0 };
-  else if (drop > 0) bottle = slipPose(drop, hxW, X_REL, HY, CARRY_V, { upright: true });
+  else if (fresh > 0.01) bottleOp = fresh; // a fresh try: a new bottle stands at the start
+  else if (drop > 0) bottle = slipPose(slipTau(drop), hxW, X_REL, HY, CARRY_V);
   else if (held > 0.5) bottle = { x: hxW, y: hyW, angle: 0 };
+  const oldOp = fresh > 0.01 && held < 1.5 ? 1 - fresh : 0;
   const wristS = toStage(W);
   const ringS = toStage([hxW, hyW - 8]);
 
@@ -439,17 +493,18 @@ export function Render({ s }: { s: SceneState }) {
 
       {/* the gauge, and what it reads */}
       <g opacity={gauge}>
-        <Label x={G.x} y={G.top - 22} text="success" size={30} color={INK} weight={700} />
+        <Label x={G.x} y={G.top - 48} text="success" size={30} color={INK} weight={700} />
+        <Label x={G.x} y={G.top - 20} text="during the evolution rounds" size={22} color={DIM} weight={500} opacity={rounds} />
         <Gauge id={ID} x={G.x} top={G.top} bot={G.bot} w={G.w} level={level} life={life} spark={s.get(scene.spark)} marks={readB > 0.5 ? (readC > 0.5 ? [10, 15] : [10]) : []} />
       </g>
-      {aloneA > 0.01 && <Label x={READ.x} y={372} text="10%" size={104} weight={750} opacity={aloneA} />}
+      {aloneA > 0.01 && <Label x={READ.x} y={372} text="10%" size={READ.big} weight={750} opacity={aloneA} />}
       {topOp > 0.01 && (
         <g opacity={topOp}>
           <Label x={READ.x} y={236} text={pctTop} size={54} weight={650} color={DIM} />
           <path d={`M${READ.x},252 v26 m-9,-10 l9,10 l9,-10`} fill="none" stroke={DIM} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
         </g>
       )}
-      {bigOp > 0.01 && <Label x={READ.x} y={372} text={pctBig} size={104} weight={750} color={readC > 0.5 ? TEAL : INK} opacity={bigOp} />}
+      {bigOp > 0.01 && <Label x={READ.x} y={372} text={pctBig} size={READ.big} weight={750} color={readC > 0.5 ? TEAL : INK} opacity={bigOp} />}
 
       {/* rollouts */}
       {rolls > 0.01 && rollOut > 0.01 && (
@@ -501,7 +556,8 @@ export function Render({ s }: { s: SceneState }) {
             <Rail x0={0} x1={680} />
             <Shadow x={BOWL.x} w={130} />
             <BowlBack id={ID} x={BOWL.x} y={BOWL.y} w={BOWL.w} />
-            <Bottle id={ID} x={bottle.x} y={bottle.y} angle={bottle.angle} />
+            <Bottle id={ID} x={LANDED.x} y={LANDED.y} angle={LANDED.angle} opacity={oldOp} />
+            <Bottle id={ID} x={bottle.x} y={bottle.y} angle={bottle.angle} opacity={bottleOp} />
             <BowlFront id={ID} x={BOWL.x} y={BOWL.y} w={BOWL.w} />
             {guide > 0.01 && (
               <path d={`M${B0.x},${250} V${B0.y}`} stroke={INK} strokeWidth={3} strokeDasharray="4 8" opacity={guide} pathLength={1} />
@@ -509,10 +565,10 @@ export function Render({ s }: { s: SceneState }) {
             <Arm pose={pose} />
             <Brain x={pose.cx} label={1} crack={crack} />
             {caseRing > 0.01 && (
-              <circle cx={LANDED.x} cy={LANDED.y - 6} r={118} fill="none" stroke={INK} strokeWidth={3} strokeDasharray={`${caseRing * 742} 742`} transform={`rotate(-90 ${LANDED.x} ${LANDED.y - 6})`} />
+              <ellipse cx={LAID[0]} cy={LAID[1] - 4} rx={136} ry={62} fill="none" stroke={INK} strokeWidth={3} pathLength={1} strokeDasharray={`${caseRing} 1`} />
             )}
             {caseOk > 0.01 && (
-              <path d={`M${LANDED.x - 214},${LANDED.y - 30} l18,18 l36,-38`} fill="none" stroke={TEAL} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={caseOk} />
+              <path d={`M${LAID[0] - 118},${LAID[1] - 112} l18,18 l36,-38`} fill="none" stroke={TEAL} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" opacity={caseOk} />
             )}
             {dialOn > 0.01 && (
               <g opacity={dialOn} transform={`translate(${W[0] + 46},${W[1] - 6})`}>
@@ -522,14 +578,43 @@ export function Render({ s }: { s: SceneState }) {
             )}
           </g>
           <CriticRing x={ringS[0]} y={ringS[1]} r={54} opacity={ring} amber={ringAmber} />
+          {/* the watched path of the fresh try, and the tick on the grip that rides along it */}
+          {watch > 0.01 && (
+            <path d={pathD(WATCH_PATH.map((p) => toStage([p[0], p[1] + 50])))} fill="none" stroke={TEAL} strokeOpacity={0.75} strokeWidth={3} strokeLinejoin="round" pathLength={1} strokeDasharray={`${watch} 1`} />
+          )}
           {critic > 0.01 && (
             <g opacity={critic}>
-              <line x1={ringS[0] - 76} x2={ringS[0] - 56} y1={ringS[1]} y2={ringS[1]} stroke={mix(TEAL, AMBER, ringAmber)} strokeWidth={2.5} />
-              <Tag x={ringS[0] - 214} y={ringS[1]} text="bottle still held?" color={mix(TEAL, AMBER, ringAmber)} edge={mix(TEAL, AMBER, ringAmber)} size={24} w={276} />
+              <Tag x={clamp(ringS[0], 820, 1041)} y={140} text="Is the bottle still held?" color={TEAL} edge={TEAL} size={22} />
             </g>
           )}
-          {caseOk > 0.01 && <Label x={WX + WK * (LANDED.x - 134)} y={WY + WK * (LANDED.y + 26)} text="one case" size={24} color={TEAL} anchor="end" opacity={caseOk} />}
-          {patch > 0.01 && <Tag x={lerp(560, wristS[0] + 104, smooth(patch))} y={wristS[1] - 6} text="approach" size={24} edge={INK} opacity={clamp(patch * 2)} />}
+          {tick > 0.01 && (
+            <g opacity={clamp(tick)} transform={`translate(${ringS[0] + 40},${ringS[1] - 40}) scale(${0.6 + 0.4 * tick})`}>
+              <circle r={16} fill="#0f2a28" stroke={TEAL} strokeWidth={3} />
+              <path d="M-7,0 l5,6 l10,-12" fill="none" stroke={TEAL} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          )}
+          {caseOk > 0.01 && <Label x={WX + WK * (LAID[0] - 48)} y={WY + WK * (LAID[1] - 96)} text="one case" size={24} color={TEAL} anchor="start" opacity={caseOk} />}
+          {patch > 0.01 &&
+            (() => {
+              const px = lerp(560, wristS[0] + 104, smooth(patch));
+              const py = wristS[1] - 6;
+              const pw = s.get(scene.patchWord);
+              return (
+                <g opacity={clamp(patch * 2)}>
+                  <rect x={px - PATCH_W / 2} y={py - 22} width={PATCH_W} height={44} rx={10} fill="#141922" stroke={INK} strokeWidth={2.5} />
+                  {pw > 0.01 && (
+                    <>
+                      <clipPath id={`${ID}-patchword`}>
+                        <rect x={px - PATCH_W / 2} y={py - 22} width={PATCH_W * pw} height={44} />
+                      </clipPath>
+                      <text x={px} y={py + 8.6} textAnchor="middle" fontFamily={FONT} fontSize={24} fontWeight={600} fill={INK} clipPath={`url(#${ID}-patchword)`}>
+                        approach
+                      </text>
+                    </>
+                  )}
+                </g>
+              );
+            })()}
         </g>
       )}
 
@@ -550,6 +635,21 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             );
           })}
+          {(() => {
+            const op = s.get(scene.glOp);
+            if (op < 0.01) return null;
+            const [name, what] = GLOSS[Math.round(s.get(scene.glIdx))];
+            return (
+              <text x={GLOSS_AT.x} y={GLOSS_AT.y} textAnchor="middle" fontFamily={FONT} fontSize={24} opacity={op}>
+                <tspan fill={INK} fontWeight={700}>
+                  {name}
+                </tspan>{' '}
+                <tspan fill="#c9d3df" fontWeight={500}>
+                  {what}
+                </tspan>
+              </text>
+            );
+          })()}
           {probeOn > 0.01 && probe >= -0.5 && (
             <g opacity={probeOn}>
               <circle cx={LAD.x} cy={probeY} r={16} fill={TEAL} opacity={0.2} />
@@ -562,7 +662,10 @@ export function Render({ s }: { s: SceneState }) {
       {/* unseen cases the nudge breaks */}
       {cases > 0.01 && (
         <g opacity={cases}>
-          <Label x={760} y={112} text="unseen cases" size={26} color={INK} anchor="end" />
+          <text x={760} y={112} textAnchor="end" fontFamily={FONT} fontSize={26} fontWeight={600} fill={INK}>
+            unseen cases
+            <tspan fill={AMBER} opacity={clamp(casesBad * 2)}>: fail</tspan>
+          </text>
           {[0, 1, 2, 3, 4].map((i) => (
             <Tile key={i} x={808 + i * 92} y={102} s={50} color={mix(SIGNAL, AMBER, stag(casesBad, i, 5, 0.5))} mark={i * 1.7} />
           ))}
@@ -582,8 +685,20 @@ export function Render({ s }: { s: SceneState }) {
               <Label x={1090} y={364} text="90%" size={80} weight={750} color={TEAL} />
             </g>
           )}
-          <Tag x={lerp(580, 720, smooth(p1))} y={300} text="release gate" size={24} color={AMBER} edge={AMBER} w={290} opacity={clamp(p1 * 2) * (1 - 0.6 * p2)} />
-          <Tag x={lerp(580, 720, smooth(p2))} y={372} text="pre-contact approach" size={24} color={TEAL} edge={TEAL} w={290} opacity={clamp(p2 * 2)} />
+          <g opacity={clamp(p1 * 2) * (1 - 0.6 * p2)}>
+            <Tag x={lerp(580, 700, smooth(p1))} y={290} text="release gate" size={24} color={AMBER} edge={AMBER} w={290} />
+            <Label x={lerp(580, 700, smooth(p1))} y={336} text="when to let go" size={22} color={AMBER} weight={500} />
+          </g>
+          {/* the cause that was really wrong here, so this approach fix reads apart from the bottle's patch */}
+          <g opacity={clamp(p2 * 2)} transform={`translate(${lerp(580, 700, smooth(p2))},398)`}>
+            <rect x={-170} y={-40} width={340} height={80} rx={12} fill="#141922" stroke={TEAL} strokeWidth={2.5} />
+            <text x={0} y={-8} textAnchor="middle" fontFamily={FONT} fontSize={24} fontWeight={700} fill={TEAL}>
+              real cause:
+            </text>
+            <text x={0} y={24} textAnchor="middle" fontFamily={FONT} fontSize={24} fontWeight={500} fill={TEAL}>
+              no progress before contact
+            </text>
+          </g>
         </g>
       )}
 

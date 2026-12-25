@@ -27,7 +27,9 @@ import {
   geminiTraces,
   lerp,
   pathD,
+  span,
   stag,
+  trace,
   typed,
 } from './cast';
 import type { Pt } from './cast';
@@ -74,11 +76,42 @@ const GAP: Pt[] = [...G.amberLate.pts, ...G.blueLate.pts.slice().reverse()];
 const RULER = { x: 1130, y0: 440, y1: 170 };
 const rulerY = (v: number, z: number) => lerp(RULER.y0 - v * (RULER.y0 - RULER.y1), yOf(v), z);
 
-// ── the panel of tuning dials: one or two more at each version, not counted ──
-const ADD = [1, 2, 1, 2, 1, 1, 2, 1, 2];
-const DIAL_STEP: number[] = ADD.flatMap((n, i) => Array.from({ length: n }, () => i));
-const PANEL = { x0: 604, x1: 958, y: 82 };
-const dialX = (i: number) => PANEL.x0 + 22 + i * ((PANEL.x1 - PANEL.x0 - 44) / (DIAL_STEP.length - 1));
+// ── line 6's rig, top left: practice cards in a stencil frame that closes a notch per version, new cards beside it,
+//    and exactly nine dials under them, one per version ──
+const CARD_W = 54;
+const CARD_H = 70;
+const STACK = { x: 176, y: 143 };
+const amberCard = (i: number): Pt => [STACK.x - 6 + 3 * i, STACK.y + 6 - 3 * i];
+const NEW = { x: 246, y: 144, rot: 6 };
+const newCard = (i: number): Pt => [NEW.x - 6 + 3 * i, NEW.y + 6 - 3 * i];
+/** the frame, loose (round both stacks) and tight (hugging the practice cards' edges) */
+const FRAME_LOOSE = { x0: 122, x1: 302, y0: 84, y1: 200 };
+const FRAME_TIGHT = { x0: 140, x1: 212, y0: 101, y1: 186 };
+const DIALS = { x0: 200, dx: 30, y: 262 };
+const DROP = { x: 326, y: 190, rot: 24 };
+
+// ── the unseen line after 2.2 hours: flat at 0.857 while the versions are made, then sagging to its real path ──
+const BL = G.blueLate.pts;
+function blueYAt(x: number): number {
+  if (x <= BL[0][0]) return BL[0][1];
+  for (let i = 1; i < BL.length; i++) {
+    if (BL[i][0] >= x) {
+      const f = (x - BL[i - 1][0]) / (BL[i][0] - BL[i - 1][0] || 1);
+      return lerp(BL[i - 1][1], BL[i][1], f);
+    }
+  }
+  return BL[BL.length - 1][1];
+}
+function bluePath(xEnd: number, sag: number): Pt[] {
+  const y0 = BL[0][1];
+  const out: Pt[] = [];
+  for (const p of BL) {
+    if (p[0] > xEnd) break;
+    out.push([p[0], lerp(y0, p[1], sag)]);
+  }
+  if (out.length && out[out.length - 1][0] < xEnd) out.push([xEnd, lerp(y0, blueYAt(xEnd), sag)]);
+  return out;
+}
 
 /** the agent's home while it is introduced */
 const HOME = { x: 600, y: 362, s: 2.3 };
@@ -128,15 +161,28 @@ function buildScene() {
   const tiny = ch('tiny');
   const more = ch('more');
   const vers = ch('vers');
-  const panel = ch('panel');
   const onlyLbl = ch('onlyLbl');
   const blueDim = ch('blueDim');
   const example = ch('example');
   const aLate = ch('aLate');
   const n916 = ch('n916');
-  const bLate = ch('bLate');
+  const blueOn = ch('blueOn');
+  const sag = ch('sag');
   const n848 = ch('n848');
   const gap = ch('gap');
+  const grew = ch('grew');
+  // line 2: the ruler's bracket, the model chip and its label
+  const bracket = ch('bracket');
+  const chip = ch('chip');
+  const agentLbl = ch('agentLbl');
+  // line 6: the stencil rig
+  const rig = ch('rig');
+  const dials = ch('dials');
+  const tags = ch('tags');
+  const drop = ch('drop');
+  const rigOut = ch('rigOut');
+  const tinyMove = ch('tinyMove');
+  const moreOut = ch('moreOut');
   const big = ch('big');
   const old = ch('old');
   const arrow = ch('arrow');
@@ -159,10 +205,15 @@ function buildScene() {
   tl.tween(b0, 1, { at: voice.on(1, '0'), dur: 0.35, ease: ease.enter });
   tl.tween(b1, 1, { at: voice.on(1, '1'), dur: 0.35, ease: ease.enter });
 
-  // 2 — the line straightens into a chart's floor, the ruler zooms into its score axis; the agent loops
+  // 2 — the line straightens into a chart's floor while the 0-to-1 ruler stays; a bracket marks its 0.80 to 0.95
+  //     stretch, which then grows to fill the score axis. The agent: a model chip inside, the loop round it.
   tl.tween(fold, 1, { at: voice.at(2), dur: 1.3, ease: ease.move });
-  tl.tween(zoom, 1, { at: voice.at(2) + 0.2, dur: 1.6, ease: ease.move });
+  tl.tween(bracket, 1, { at: voice.on(2, 'Hand'), dur: 0.5, ease: ease.enter });
+  tl.tween(zoom, 1, { at: voice.on(2, 'AI') + 0.1, dur: 1.6, ease: ease.move });
   tl.tween(agent, 1, { at: voice.on(2, 'agent'), dur: 0.6, ease: ease.pop });
+  tl.tween(chip, 1, { at: voice.on(2, 'agent') + 0.1, dur: 0.5, ease: ease.pop });
+  tl.tween(agentLbl, 1, { at: voice.on(2, 'a model plus a program'), dur: 0.5, ease: ease.enter });
+  tl.tween(agentLbl, 0, { at: voice.on(2, 'hours'), dur: 0.5, ease: ease.enter });
   tl.tween(erc, 1, { at: voice.on(2, 'edit'), dur: 0.4, ease: ease.enter });
   tl.tween(erc, 2, { at: voice.on(2, 'run'), dur: 0.4, ease: ease.enter });
   tl.tween(erc, 3, { at: voice.on(2, 'check'), dur: 0.4, ease: ease.enter });
@@ -197,43 +248,53 @@ function buildScene() {
   tl.tween(fill, 1, { at: voice.on(5, '0.865'), dur: 0.9, ease: ease.move });
   tl.tween(fair, 0, { at: voice.on(5, 'unseen') - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(n857, 1, { at: voice.on(5, '0.857'), dur: 0.5, ease: ease.pop });
+  // the small bracket opens between the two dots on "0.857" itself, and stays
+  tl.tween(tiny, 1, { at: voice.on(5, '0.857'), dur: 0.7, ease: ease.move });
 
-  // 6 — the two numbers fold into a tiny bracket; 5.2 more hours; nine versions, tuned on practice cases alone
+  // 6 — 5.2 more hours, nine versions. Practice cards in a stencil frame, new cards beside them, nine dials: at each
+  //     version a dial turns, the practice line gains a step and the frame closes a notch, hugging the practice cards
+  //     on "alone". The unseen line runs flat and dim from 2.2 hours, and starts to bend down on "miss new ones".
   const six = voice.at(6);
   tl.tween(n865, 0, { at: six, dur: 0.6, ease: ease.enter });
   tl.tween(n857, 0, { at: six, dur: 0.6, ease: ease.enter });
-  tl.tween(tiny, 1, { at: six + 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(blueOn, 1, { at: six, dur: 0.6, ease: ease.enter });
+  tl.tween(rig, 1, { at: six + 0.4, dur: 0.8, ease: ease.enter });
   tl.tween(hoursOut, 0, { at: voice.on(6, '5.2') - 0.1, dur: 0.4, ease: ease.enter });
   tl.tween(more, 1, { at: voice.on(6, '5.2') - 0.1, dur: 1.1, ease: ease.draw });
   const nine = voice.on(6, 'nine');
-  const stepsEnd = voice.on(6, 'hurt');
+  const alone = voice.on(6, 'alone');
   tl.tween(vers, 1, { at: nine - 0.05, dur: 0.5, ease: ease.enter });
-  tl.tween(panel, 1, { at: nine - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(aLate, NINTH, { at: nine, dur: stepsEnd - nine, ease: ease.linear });
+  tl.tween(dials, 1, { at: nine - 0.05, dur: 0.7, ease: ease.linear });
+  tl.tween(example, 1, { at: nine, dur: 0.5, ease: ease.enter });
+  tl.tween(blueDim, 1, { at: nine - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(aLate, NINTH, { at: nine + 0.3, dur: alone - nine - 0.3, ease: ease.linear });
+  tl.tween(tags, 1, { at: voice.on(6, 'penalty'), dur: 0.5, ease: ease.enter });
+  tl.tween(tags, 0, { at: voice.on(6, 'It'), dur: 0.5, ease: ease.enter });
   tl.tween(onlyLbl, 1, { at: voice.on(6, 'practice'), dur: 0.5, ease: ease.enter });
-  tl.tween(blueDim, 1, { at: voice.on(6, 'practice') - 0.1, dur: 0.6, ease: ease.move });
-  tl.tween(example, 1, { at: voice.on(6, 'suits'), dur: 0.5, ease: ease.enter });
+  const miss = voice.on(6, 'miss');
+  tl.tween(drop, 1, { at: miss, dur: 0.8, ease: ease.move });
+  tl.tween(sag, 1, { at: miss, dur: voice.on(7, '0.848') - miss, ease: ease.linear });
+  tl.tween(tinyMove, 1, { at: six + 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(rigOut, 1, { at: voice.end(6) + 0.6, dur: 0.6, ease: ease.enter });
 
-  // 7 — it climbs to 0.916; the unseen line wakes, sags and ends at 0.848; the gap is bracketed
+  // 7 — it climbs to 0.916; the unseen line, sagging since "miss", brightens and ends at 0.848; the gap is bracketed
   tl.tween(aLate, 1, { at: voice.on(7, 'climbs'), dur: 0.6, ease: ease.move });
   tl.tween(n916, 1, { at: voice.on(7, '0.916'), dur: 0.5, ease: ease.enter });
-  tl.tween(panel, 0, { at: voice.on(7, '0.916') + 0.8, dur: 0.6, ease: ease.enter });
-  tl.tween(onlyLbl, 0, { at: voice.on(7, '0.916') + 0.8, dur: 0.6, ease: ease.enter });
   tl.tween(pose, 1, { at: voice.on(7, '0.916') + 0.6, dur: 1.0, ease: ease.move });
   tl.tween(blueDim, 0, { at: voice.on(7, 'unseen') - 0.15, dur: 0.5, ease: ease.enter });
-  tl.tween(bLate, 1, { at: voice.on(7, 'unseen') - 0.05, dur: 1.6, ease: ease.move });
   tl.tween(n848, 1, { at: voice.on(7, '0.848'), dur: 0.5, ease: ease.enter });
   tl.tween(gap, 1, { at: voice.on(7, '0.848'), dur: 0.8, ease: ease.enter });
-  tl.tween(vers, 0, { at: voice.on(7, '0.848') + 0.3, dur: 0.5, ease: ease.enter });
-  tl.tween(big, 1, { at: voice.on(7, '0.848') + 0.7, dur: 0.8, ease: ease.move });
+  tl.tween(big, 1, { at: voice.on(7, '0.848'), dur: 0.8, ease: ease.move });
+  tl.tween(grew, 1, { at: voice.on(7, '0.848') + 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(moreOut, 1, { at: voice.end(7) + 0.1, dur: 0.5, ease: ease.enter });
 
   // 8 — lower than it was: 0.857 then, 0.848 now
   tl.tween(old, 1, { at: voice.on(8, 'unseen'), dur: 0.8, ease: ease.draw });
   tl.tween(arrow, 1, { at: voice.on(8, 'lower') - 0.1, dur: 0.5, ease: ease.pop });
 
-  // 9 — improved where it could see, slipped where it couldn't
+  // 9 — improved where it could see, but not where it couldn't
   tl.tween(sight, 1, { at: voice.on(9, 'could'), dur: 0.6, ease: ease.enter });
-  tl.tween(slip, 1, { at: voice.on(9, 'slipped'), dur: 0.6, ease: ease.enter });
+  tl.tween(slip, 1, { at: voice.on(9, 'not'), dur: 0.6, ease: ease.enter });
 
   // 10 — the gap, both brackets and the question
   tl.tween(clear, 1, { at: voice.at(10), dur: 1.0, ease: ease.move });
@@ -259,7 +320,8 @@ function buildScene() {
   return {
     tl, cam, life, tap, spin, town, wrong, meters, volt, ruler, b0, b1, fold, zoom, agent, erc, ercOut, hours, hoursOut,
     cards, cardTicks, cardsGo, shrink, aEarly, pracLbl, mark22, gemLbl, bEarly, fair, n865, n857, fill, tiny, more, vers,
-    panel, onlyLbl, blueDim, example, aLate, n916, bLate, n848, gap, big, old, arrow, pose, sight, slip, clear, ask, D,
+    onlyLbl, blueDim, example, aLate, n916, blueOn, sag, n848, gap, grew, big, old, arrow, pose, sight, slip, clear, ask,
+    bracket, chip, agentLbl, rig, dials, tags, drop, rigOut, tinyMove, moreOut, D,
   };
 }
 const scene = buildScene();
@@ -318,7 +380,7 @@ function Dial({ x, y, turn, lit, u }: { x: number; y: number; turn: number; lit:
 }
 
 /** The score ruler: 0 to 1 beside the town, then zoomed so 0.80 to 0.95 spans the chart. Fills to `fillV`. */
-function ScoreRuler({ u, z, b0, b1, fillU, fillV, op }: { u: number; z: number; b0: number; b1: number; fillU: number; fillV: number; op: number }) {
+function ScoreRuler({ u, z, b0, b1, br, fillU, fillV, op }: { u: number; z: number; b0: number; b1: number; br: number; fillU: number; fillV: number; op: number }) {
   if (u <= 0.01 || op <= 0.01) return null;
   const x = lerp(RULER.x, AXIS_X, z);
   const yTop = rulerY(1, z);
@@ -356,8 +418,16 @@ function ScoreRuler({ u, z, b0, b1, fillU, fillV, op }: { u: number; z: number; 
       <Label x={x + 20} y={yTop + 10} size={28} opacity={b1 * endsOp}>
         1
       </Label>
-      <Label x={x} y={lerp(RULER.y1 - 30, BIG.yt - 22, z)} size={lerp(32, 24, z)} anchor="middle" color={z > 0.5 ? DIM : INK} opacity={clamp(u * 2)}>
+      {/* the bracket on the 0.80 to 0.95 stretch: it rides the stretch as it grows into the axis, then gives way to the title */}
+      <Brace x={x - 16} y0={rulerY(0.95, z)} y1={rulerY(0.8, z)} d={-14} u={br} color={AMBER} width={3} opacity={1 - span(z, 0.8, 1)} />
+      <Label x={x - 40} y={(rulerY(0.95, z) + rulerY(0.8, z)) / 2 + 9} size={26} color={AMBER} anchor="end" opacity={br * (1 - clamp(z * 3))}>
+        0.80 to 0.95
+      </Label>
+      <Label x={x} y={lerp(RULER.y1 - 30, BIG.yt - 22, z)} size={lerp(32, 24, z)} anchor="middle" color={z > 0.5 ? DIM : INK} opacity={clamp(u * 2) * (1 - span(z, 0.85, 1))}>
         score
+      </Label>
+      <Label x={AXIS_X + 62} y={BIG.yt - 22} size={24} anchor="end" color={INK} opacity={span(z, 0.85, 1)}>
+        zoomed in: 0.80 to 0.95
       </Label>
     </g>
   );
@@ -382,7 +452,8 @@ export function Render({ s }: { s: SceneState }) {
   const aEarly = s.get(S.aEarly);
   const aLate = s.get(S.aLate);
   const bEarly = s.get(S.bEarly);
-  const bLate = s.get(S.bLate);
+  const blueOn = s.get(S.blueOn);
+  const sagU = s.get(S.sag);
   const pose = s.get(S.pose);
   const clear = s.get(S.clear);
   const keep = 1 - clear;
@@ -452,12 +523,17 @@ export function Render({ s }: { s: SceneState }) {
   const agentOp = agentU * keep;
   const headV = vOf(head[1]);
 
+  // ── the unseen line after 2.2 hours: as far as the practice line has got, flat until "miss new ones", then sagging ──
+  const blueX = aLate > 0.001 ? Math.max(X22, la[0]) : X22;
+  const blueLatePts = blueOn > 0.01 && blueX > X22 + 1 ? bluePath(blueX, sagU) : [];
+  const blueDone = sagU >= 0.999 && aLate >= 0.999;
+
   // ── edit / run / check loop around the agent at home ──
   const loopOp = Math.min(agentU, ercOut);
   const spin = s.get(S.spin);
   const loopWords = [
     { t: 'edit', a: -50 },
-    { t: 'run', a: 70 },
+    { t: 'run', a: 40 },
     { t: 'check', a: 190 },
   ];
 
@@ -492,10 +568,11 @@ export function Render({ s }: { s: SceneState }) {
   const n916 = s.get(S.n916);
   const n848 = s.get(S.n848);
   const tiny = s.get(S.tiny);
+  const tinyMove = s.get(S.tinyMove);
   const more = s.get(S.more);
   const vers = s.get(S.vers);
-  const panelU = s.get(S.panel);
   const gap = s.get(S.gap);
+  const grew = s.get(S.grew);
   const big = s.get(S.big);
   const old = s.get(S.old);
   const arrow = s.get(S.arrow);
@@ -513,6 +590,83 @@ export function Render({ s }: { s: SceneState }) {
   const bEnd = G.bEnd;
   const moreX = lerp(X22, BIG.x1, more);
 
+  // ── line 6's rig ──
+  const rigOp = s.get(S.rig) * (1 - s.get(S.rigOut));
+  const rigEls: ReactNode[] = [];
+  if (rigOp > 0.01) {
+    // one notch per version, eased; the same moment as that version's dial turn and stair step
+    const turnOf = (i: number) => clamp((aLate - STEP_AT[i] + 0.02) * 22);
+    let notch = 0;
+    for (let i = 0; i < 9; i++) notch += turnOf(i);
+    const f = notch / 9;
+    const fx0 = lerp(FRAME_LOOSE.x0, FRAME_TIGHT.x0, f);
+    const fx1 = lerp(FRAME_LOOSE.x1, FRAME_TIGHT.x1, f);
+    const fy0 = lerp(FRAME_LOOSE.y0, FRAME_TIGHT.y0, f);
+    const fy1 = lerp(FRAME_LOOSE.y1, FRAME_TIGHT.y1, f);
+    const dropU = s.get(S.drop);
+    const dialsU = s.get(S.dials);
+    const tagsU = s.get(S.tags);
+    // new cards: never move; the top one slips out of the frame and drops on "miss new ones"
+    for (let i = 0; i < 5; i++) {
+      const [cx, cy] = newCard(i);
+      const top = i === 4;
+      const x = top ? lerp(cx, DROP.x, dropU) : cx;
+      const y = top ? lerp(cy, DROP.y, dropU * dropU) : cy;
+      const rot = top ? lerp(NEW.rot, DROP.rot, dropU) : NEW.rot - (4 - i) * 1.5;
+      rigEls.push(<Card key={`n${i}`} x={x} y={y} w={CARD_W} h={CARD_H} rot={rot} color={BLUE} fill="#121a2d" pattern="dots" marks={4} dash />);
+    }
+    // practice cards: a neat stack
+    for (let i = 0; i < 5; i++) {
+      const [cx, cy] = amberCard(i);
+      rigEls.push(<Card key={`a${i}`} x={cx} y={cy} w={CARD_W} h={CARD_H} color={AMBER} fill="#1d1a16" marks={4} glow={i === 4 ? 0.6 : 0} />);
+    }
+    // the stencil frame, with a notch mark on each side for every step it has closed
+    rigEls.push(
+      <g key="frame">
+        <rect x={fx0} y={fy0} width={fx1 - fx0} height={fy1 - fy0} rx={6} fill="none" stroke={AMBER} strokeWidth={2.5} />
+        <rect x={fx0 - 4} y={fy0 - 4} width={fx1 - fx0 + 8} height={fy1 - fy0 + 8} rx={9} fill="none" stroke={AMBER} strokeWidth={6} opacity={0.12} />
+      </g>,
+    );
+    // the miss mark on the dropped card
+    if (dropU > 0.4) {
+      const mx = DROP.x + 18;
+      const my = DROP.y - 30;
+      const mu = clamp((dropU - 0.4) / 0.4);
+      rigEls.push(
+        <g key="miss" opacity={mu} transform={`translate(${mx},${my}) scale(${0.6 + 0.4 * mu})`}>
+          <circle r={14} fill={ROSE} />
+          <path d="M-5.5,-5.5 L5.5,5.5 M5.5,-5.5 L-5.5,5.5" stroke="#2a0b12" strokeWidth={3.4} strokeLinecap="round" />
+        </g>,
+      );
+    }
+    // nine dials, one per version
+    for (let i = 0; i < 9; i++) {
+      const born = clamp(dialsU * 9 - i * 0.85);
+      const t = turnOf(i);
+      rigEls.push(<Dial key={`d${i}`} x={DIALS.x0 + i * DIALS.dx} y={DIALS.y} turn={t} lit={t > 0 && t < 1 ? 1 : 0} u={born} />);
+    }
+    rigEls.push(
+      <g key="tags" opacity={tagsU}>
+        <Label x={DIALS.x0 - 18} y={DIALS.y + 8} size={22} color={INK} anchor="end">
+          penalty term
+        </Label>
+        <Label x={DIALS.x0 + DIALS.dx} y={DIALS.y + 40} size={22} color={INK} anchor="middle">
+          weight
+        </Label>
+      </g>,
+    );
+    rigEls.push(
+      <Label key="new" x={FRAME_LOOSE.x1 + 14} y={NEW.y - 14} size={24} color={BLUE}>
+        new cases
+      </Label>,
+    );
+    rigEls.push(
+      <Label key="only" x={FRAME_LOOSE.x0} y={FRAME_LOOSE.y0 - 12} size={24} color={AMBER} opacity={s.get(S.onlyLbl)}>
+        set on practice cases only
+      </Label>,
+    );
+  }
+
   return (
     <Camera {...s.get(S.cam)}>
       <defs>
@@ -525,7 +679,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* chart frame */}
       <Grid x0={BIG.x0} x1={BIG.x1} y0={BIG.yt} y1={BIG.yb} step={50} opacity={gridU * keep} />
       {fold > 0.999 && <line x1={BIG.x0} x2={BIG.x1} y1={BIG.yb} y2={BIG.yb} stroke={INK} strokeWidth={2.4} opacity={0.85} />}
-      <ScoreRuler u={s.get(S.ruler)} z={s.get(S.zoom)} b0={s.get(S.b0)} b1={s.get(S.b1)} fillU={s.get(S.fill)} fillV={headV} op={1} />
+      <ScoreRuler u={s.get(S.ruler)} z={s.get(S.zoom)} b0={s.get(S.b0)} b1={s.get(S.b1)} br={s.get(S.bracket)} fillU={s.get(S.fill)} fillV={headV} op={1} />
       <Label x={BIG.x1} y={BIG.yb - 14} size={26} color={DIM} anchor="end" opacity={hoursU * s.get(S.hoursOut)}>
         hours
       </Label>
@@ -568,6 +722,9 @@ export function Render({ s }: { s: SceneState }) {
           })}
         </g>
       )}
+      <Label x={HOME.x} y={446} size={28} color={INK} anchor="middle" opacity={s.get(S.agentLbl)}>
+        AI agent = AI model + its program
+      </Label>
       {cardEls}
 
       {/* the 2.2-hour mark, and the 5.2 hours after it */}
@@ -583,8 +740,11 @@ export function Render({ s }: { s: SceneState }) {
         <g opacity={keep}>
           <line x1={X22} x2={moreX} y1={BIG.yb - 6} y2={BIG.yb - 6} stroke={AMBER} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
           <path d={`M${moreX - 10},${BIG.yb - 13} L${moreX},${BIG.yb - 6} L${moreX - 10},${BIG.yb + 1}`} fill="none" stroke={AMBER} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" opacity={0.8} />
-          <Label x={BIG.x1} y={BIG.yb - 20} size={28} color={INK} anchor="end" opacity={clamp(more * 2 - 1)}>
-            +5.2 hours
+          <Label x={BIG.x1} y={BIG.yb - 20} size={28} color={INK} anchor="end" opacity={clamp(more * 2 - 1) * (1 - s.get(S.moreOut))}>
+            <tspan fill={AMBER} fillOpacity={vers}>
+              9 versions,{' '}
+            </tspan>
+            <tspan>5.2 hours</tspan>
           </Label>
         </g>
       )}
@@ -600,7 +760,7 @@ export function Render({ s }: { s: SceneState }) {
       {/* the lines */}
       <ScoreLine tr={G.blueEarly} u={bEarly} kind="unseen" width={4} opacity={blueOp} />
       <ScoreLine tr={G.amberEarly} u={aEarly} kind="practice" width={4} />
-      <ScoreLine tr={G.blueLate} u={bLate} kind="unseen" width={4} />
+      {blueLatePts.length > 1 && <ScoreLine tr={trace(blueLatePts)} kind="unseen" width={4} opacity={blueOn * blueOp} />}
       <ScoreLine tr={G.amberLate} u={aLate} kind="practice" width={4} />
       {G.earlyDots.map((p, i) => (
         <Dot key={`e${i}`} x={p[0]} y={p[1]} r={4.5} kind="practice" halo={0.3} opacity={clamp((aEarly - (0.2 + i * 0.25)) * 8)} />
@@ -611,7 +771,7 @@ export function Render({ s }: { s: SceneState }) {
       <Dot x={b22[0]} y={b22[1]} r={lerp(5, 9, n857)} kind="unseen" opacity={(bEarly >= 0.99 ? 1 : 0) * blueOp} />
       <Dot x={a22[0]} y={a22[1]} r={lerp(5, 10, n865)} kind="practice" opacity={aEarly >= 0.99 ? 1 : 0} />
       <Dot x={aEnd[0]} y={aEnd[1]} r={11 * (aLate >= 0.999 ? endBreath : 0.0001)} kind="practice" halo={1} opacity={aLate >= 0.999 ? 1 : 0} />
-      <Dot x={bEnd[0]} y={bEnd[1]} r={bLate >= 0.999 ? 11 : 0.0001} kind="unseen" halo={0.6 + 0.4 * Math.sin(lifeT * 1.7)} opacity={bLate >= 0.999 ? 1 : 0} />
+      <Dot x={bEnd[0]} y={bEnd[1]} r={blueDone ? 11 : 0.0001} kind="unseen" halo={0.6 + 0.4 * Math.sin(lifeT * 1.7)} opacity={blueDone ? blueOp : 0} />
       {slip > 0.01 && <circle cx={bEnd[0]} cy={bEnd[1]} r={20 + 6 * slip} fill="none" stroke={ROSE} strokeWidth={3} opacity={slip * 0.9} />}
 
       {/* names */}
@@ -644,37 +804,18 @@ export function Render({ s }: { s: SceneState }) {
       <Brace x={X22 + 12} y0={a22[1]} y1={b22[1]} d={10} u={tiny} color={INK} width={2.5} />
       {tiny > 0.01 && (
         <g opacity={tiny}>
-          <line x1={X22 + 24} y1={(a22[1] + b22[1]) / 2 + 4} x2={X22 + 28} y2={BIG.yb - 76} stroke={INK} strokeWidth={1.5} opacity={0.5} />
-          <Label x={X22 + 14} y={BIG.yb - 50} size={26} color={INK}>
+          {/* opens beside the bracket, clear of the big 0.857; slides down under the chart once that number has gone */}
+          <line x1={X22 + 24} y1={(a22[1] + b22[1]) / 2 + 4} x2={X22 + 28} y2={BIG.yb - 76} stroke={INK} strokeWidth={1.5} opacity={0.5 * tinyMove} />
+          <Label x={lerp(X22 + 32, X22 + 14, tinyMove)} y={lerp((a22[1] + b22[1]) / 2 - 2, BIG.yb - 50, tinyMove)} size={26} color={INK}>
             0.865 − 0.857 = 0.008
           </Label>
         </g>
       )}
 
-      {/* nine versions, tuned on practice cases only */}
-      <Label x={560} y={192} size={30} color={AMBER} anchor="middle" opacity={vers * keep}>
-        9 versions
-      </Label>
-      <Label x={560} y={222} size={21} color={DIM} anchor="middle" opacity={s.get(S.example) * keep * vers}>
+      {/* line 6: practice cards in the stencil frame, new cards beside them, nine dials */}
+      {rigEls.length > 0 && <g opacity={rigOp}>{rigEls}</g>}
+      <Label x={560} y={196} size={21} color={DIM} anchor="middle" opacity={s.get(S.example) * keep}>
         line shapes: an example
-      </Label>
-      <Label x={BIG.x0 + 10} y={BIG.yt + 10} size={21} color={DIM} opacity={s.get(S.example) * keep * (1 - vers)}>
-        line shapes: an example
-      </Label>
-      {panelU > 0.01 && (
-        <g opacity={panelU}>
-          <rect x={PANEL.x0} y={PANEL.y - 28} width={PANEL.x1 - PANEL.x0} height={56} rx={14} fill="#121a2b" stroke={AMBER} strokeOpacity={0.35} strokeWidth={1.5} />
-          {DIAL_STEP.map((st, i) => {
-            const at = st < 8 ? STEP_AT[st] : STEP_AT[8];
-            const born = clamp((aLate - at + 0.02) * 40);
-            const turn = clamp((aLate - at + 0.02) * 22);
-            const lit = turn > 0 && turn < 1 ? 1 : 0;
-            return <Dial key={i} x={dialX(i)} y={PANEL.y} turn={turn} lit={lit} u={born} />;
-          })}
-        </g>
-      )}
-      <Label x={PANEL.x0 - 18} y={PANEL.y + 9} size={26} color={INK} anchor="end" opacity={s.get(S.onlyLbl)}>
-        set on practice cases only
       </Label>
 
       {/* the end numbers */}
@@ -693,13 +834,16 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={BIG.x1 - 44} y={318} size={32} color={INK} anchor="end" weight={700} opacity={clamp(big * 2 - 0.6)}>
         = 0.068
       </Label>
+      <Label x={BIG.x1 - 40} y={bEnd[1] + 50} size={24} color={INK} anchor="end" opacity={grew}>
+        the gap grew: 0.008 to 0.068
+      </Label>
 
       {/* lower than before: 0.857, then 0.848 */}
       {arrow > 0.01 && (
         <g opacity={clamp(arrow) * keep}>
           <path d={`M${BIG.x1 - 30},${b22[1] + 1} L${BIG.x1 - 30},${lerp(b22[1] + 1, bEnd[1] - 2, clamp(arrow))}`} stroke={ROSE} strokeWidth={3.5} strokeLinecap="round" />
           <path d={`M${BIG.x1 - 37},${bEnd[1] - 9} L${BIG.x1 - 30},${bEnd[1] - 1} L${BIG.x1 - 23},${bEnd[1] - 9}`} fill="none" stroke={ROSE} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
-          <Label x={BIG.x1 + 2} y={bEnd[1] + 40} size={27} color={ROSE} anchor="end">
+          <Label x={BIG.x1} y={BIG.yb - 18} size={24} color={ROSE} anchor="end">
             lower than before: 0.857 → 0.848
           </Label>
         </g>
@@ -709,7 +853,7 @@ export function Render({ s }: { s: SceneState }) {
       {sight > 0.01 && (
         <path d={`M${POSE_END.x + 4},${POSE_END.y - 46} L${aEnd[0] - 6},${aEnd[1] - 12} L${aEnd[0] - 6},${aEnd[1] + 10} Z`} fill={AMBER} opacity={0.16 * sight * keep} />
       )}
-      <Agent id={`${ID}-agent`} x={ax} y={ay} s={asz * (0.4 + 0.6 * agentU)} rot={arot} lift={pose > 0.5 ? 3 * (0.5 - 0.5 * Math.cos(lifeT * 2.4)) : lift} gaze={gaze + (pose > 0.5 ? 6 * Math.sin(lifeT * 0.9) : 0)} opacity={agentOp} />
+      <Agent id={`${ID}-agent`} chip={s.get(S.chip)} x={ax} y={ay} s={asz * (0.4 + 0.6 * agentU)} rot={arot} lift={pose > 0.5 ? 3 * (0.5 - 0.5 * Math.cos(lifeT * 2.4)) : lift} gaze={gaze + (pose > 0.5 ? 6 * Math.sin(lifeT * 0.9) : 0)} opacity={agentOp} />
 
       {/* the question */}
       <Label x={620} y={548} size={42} color={INK} anchor="middle" weight={600} opacity={ask > 0 ? 1 : 0}>

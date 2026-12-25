@@ -30,7 +30,7 @@ import {
   winH,
   winXY,
 } from './cast';
-import type { Cam, Place, V3 } from './cast';
+import type { Actor, Cam, Place, V3 } from './cast';
 import recording from './chapter-2.voice.json';
 
 const voice = voiceTrack(recording);
@@ -39,13 +39,22 @@ const ID = 'code-plays-video-paints-2';
 const FULL = placeAt(640, 282, 820);
 const RIGHT = placeAt(752, 290, 790);
 const HIGH: Cam = { x: 0, y: 10.5, z: -7.5, pitch: 0.66, yaw: 0 };
-const NEAR_WALL: Cam = { x: -2.6, y: 2.3, z: 8.2, pitch: 0.02, yaw: 0 };
+// up close: one box, the low wide crate at the back right, seen from above its front-left corner so three faces show
+const BOX_MIN: V3 = [3.0, 0, 9.0];
+const BOX_MAX: V3 = [5.3, 0.65, 10.1];
+const ZOOM_BOX: Cam = { x: 2.6, y: 1.6, z: 7.4, pitch: 0.55, yaw: 0.6 };
+const BOX_TONE = ['#c3c9d6', '#9aa2b4', '#737c90']; // top, front, side: three flat shades of the crate's one color
 const POOL: V3 = [-1.6, 0, 4.4];
 const SENTENCE = 'a quiet courtyard, a stranger arrives';
-const LEFT = -Math.PI / 2;
+// where the player stands in the bare strip of blocks in line 9
+const J_AT: [number, number] = [4.62, 5.6];
 
 const COL_X = 66; // the left column, beside the window
 const CARD = { x: 78, y: 104, s: 1.05 };
+// line 5: the sketch and the knitted swatch side by side, left of the window
+const TWO = { x: 50, y: 120, s: 0.8 };
+const TWO_W = 160 * TWO.s;
+const KNIT_X = TWO.x + TWO_W + 18;
 
 function buildScene() {
   const tl = new Timeline();
@@ -71,12 +80,8 @@ function buildScene() {
   const pphase = tl.channel('pphase', 0);
   const pstride = tl.channel('pstride', 0);
   const pshow = tl.channel('pshow', 0);
-  const sx = tl.channel('sx', 8.4);
-  const sz = tl.channel('sz', 5.6);
-  const sh = tl.channel('sh', LEFT);
-  const sphase = tl.channel('sphase', 0);
-  const sstride = tl.channel('sstride', 0);
-  const sshow = tl.channel('sshow', 0);
+  const ph = tl.channel('ph', 0);
+  const jacket = tl.channel('jacket', 0);
 
   let walked = 0;
   const walk = (dist: number, to: { x?: number; z?: number }, at: number, dur: number, e = ease.move) => {
@@ -132,7 +137,7 @@ function buildScene() {
   tl.tween(basic, 0, { at: voice.end(2) + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(cam, CAM0, { at: voice.on(2, 'seen'), dur: 1.4, ease: ease.move });
 
-  // ── 3: where, how it moves, where the camera looks; and up close, nothing
+  // ── 3: where, how it moves, where the camera looks; and on "surface detail", nothing
   const where = tl.channel('where', 0);
   tl.tween(where, 1, { at: voice.on(3, 'where everything'), dur: 0.5, ease: ease.enter });
   const moves = tl.channel('moves', 0);
@@ -144,12 +149,18 @@ function buildScene() {
   tl.tween(cam, { ...CAM0, z: -2.0, yaw: 0 }, { at: voice.on(3, 'camera') + 0.9, dur: 0.7, ease: ease.move });
   tl.tween(engine, 2, { at: voice.at(3), dur: 0.5, ease: ease.enter });
   for (const c of [where, moves, camL]) tl.tween(c, 0, { at: voice.on(3, 'They say'), dur: 0.5, ease: ease.enter });
-  tl.tween(cam, NEAR_WALL, { at: voice.on(3, 'up close') - 0.6, dur: 1.2, ease: ease.move });
+  // surface detail: the view flies into one box until it fills the window; its faces are three plain shades, nothing
+  // on them
+  const closeAt = voice.on(3, 'surface detail');
+  const zoom = tl.channel('zoom', 0);
+  tl.tween(cam, ZOOM_BOX, { at: closeAt, dur: 1.0, ease: ease.move });
+  tl.tween(zoom, 1, { at: closeAt, dur: 1.0, ease: ease.move });
   const noTex = tl.channel('noTex', 0);
-  tl.tween(noTex, 1, { at: voice.on(3, 'up close') + 0.4, dur: 0.5, ease: ease.enter });
+  tl.tween(noTex, 1, { at: closeAt + 0.35, dur: 0.4, ease: ease.enter });
 
   // ── 4: a video model paints over the blocks; textures, then light
   tl.tween(noTex, 0, { at: voice.at(4), dur: 0.4, ease: ease.enter });
+  tl.tween(zoom, 0, { at: voice.at(4), dur: 1.3, ease: ease.move });
   tl.tween(cam, { ...CAM0, z: -2.0 }, { at: voice.at(4), dur: 1.3, ease: ease.move });
   const brush = tl.channel('brush', 0);
   tl.tween(brush, 1, { at: voice.on(4, 'video model'), dur: 0.5, ease: ease.enter });
@@ -160,17 +171,24 @@ function buildScene() {
   tl.tween(pool, 1, { at: voice.on(4, 'lighting'), dur: 0.9, ease: ease.enter });
 
   // ── 5: one style picture, of a different scene
+  // two cards side by side, the charcoal sketch and then the knitted swatch, both up until "completely different
+  // scene" begins; then the swatch goes and the sketch steps forward as the one used here
   const card = tl.channel('card', 0);
-  tl.tween(card, 1, { at: voice.on(5, 'style picture'), dur: 0.6, ease: ease.pop });
+  tl.tween(card, 1, { at: voice.on(5, 'charcoal sketch') - 0.05, dur: 0.6, ease: ease.pop });
   const cardGlow = tl.channel('cardGlow', 0);
-  tl.tween(cardGlow, 1, { at: voice.on(5, 'charcoal'), dur: 0.4, ease: ease.enter });
-  tl.tween(cardGlow, 0, { at: voice.on(5, 'knitted'), dur: 0.5, ease: ease.enter });
-  // knitted textile is only an example: a small chip beside the one card, then gone
   const knit = tl.channel('knit', 0);
-  tl.tween(knit, 1, { at: voice.on(5, 'knitted'), dur: 0.45, ease: ease.pop });
-  tl.tween(knit, 0, { at: voice.on(5, 'That picture'), dur: 0.5, ease: ease.enter });
+  tl.tween(knit, 1, { at: voice.on(5, 'knitted textile') - 0.05, dur: 0.5, ease: ease.pop });
+  const chosenAt = voice.on(5, 'completely different');
+  tl.tween(knit, 0, { at: chosenAt, dur: 0.35, ease: ease.enter });
+  const forward = tl.channel('forward', 0);
+  // "style picture" heads the two cards from its own word, then sits under the one that is used
+  const head = tl.channel('head', 0);
+  tl.tween(head, 1, { at: voice.on(5, 'style picture'), dur: 0.45, ease: ease.enter });
+  tl.tween(forward, 1, { at: chosenAt + 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(cardGlow, 1, { at: chosenAt + 0.2, dur: 0.4, ease: ease.enter });
+  tl.tween(cardGlow, 0, { at: voice.at(6), dur: 0.5, ease: ease.enter });
   const feed = tl.channel('feed', 0);
-  tl.tween(feed, 1, { at: voice.on(5, 'charcoal') + 0.3, dur: 1.0, ease: ease.draw });
+  tl.tween(feed, 1, { at: chosenAt + 0.5, dur: 0.9, ease: ease.draw });
   const cardBig = tl.channel('cardBig', 0);
   tl.tween(cardBig, 1, { at: voice.on(5, 'completely different'), dur: 0.6, ease: ease.move });
   tl.tween(cardBig, 0, { at: voice.at(6), dur: 0.6, ease: ease.move });
@@ -213,23 +231,23 @@ function buildScene() {
   walk(0.9, { x: 0.15, z: 4.7 }, voice.on(8, 'same moment') - 0.3, 0.9);
   const sameMoment = tl.channel('sameMoment', 0);
   tl.tween(sameMoment, 1, { at: voice.on(8, 'same moment'), dur: 0.5, ease: ease.enter });
+  // the block frames just before and after are dimmed and crossed: each painted frame looks only at its own moment
+  const own = tl.channel('own', 0);
+  tl.tween(own, 1, { at: voice.on(8, 'same moment'), dur: 0.5, ease: ease.enter });
+  tl.tween(own, 0, { at: voice.at(9) + 0.5, dur: 0.5, ease: ease.enter });
 
   // ── 9: the blocks carry shape, motion and clothes; texture and light come from the picture
   for (const c of [threads, sameStyle, sameMoment, peek]) tl.tween(c, 0, { at: voice.at(9), dur: 0.5, ease: ease.enter });
   const strip = tl.channel('strip', 0);
   tl.tween(strip, 1, { at: voice.on(9, 'blocks'), dur: 0.5, ease: ease.enter });
-  // the stranger is already standing in the bare strip when "shapes" is said
-  const sIn = voice.at(9) - 0.7;
-  tl.set(sx, 6.2, sIn - 0.1);
-  tl.set(sshow, 1, sIn - 0.05);
-  const sTo = 4.35;
-  tl.tween(sx, sTo, { at: sIn, dur: 1.5, ease: ease.enter });
-  tl.tween(sphase, (6.2 - sTo) * STEP, { at: sIn, dur: 1.5, ease: ease.enter });
-  tl.tween(sstride, 1, { at: sIn, dur: 0.15, ease: ease.enter });
-  tl.tween(sstride, 0, { at: sIn + 1.2, dur: 0.3, ease: ease.enter });
+  // the player, in a plain blue jacket, walks over into the bare strip of blocks
+  const a9 = voice.at(9);
+  tl.tween(jacket, 1, { at: a9 - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(ph, 1.35, { at: a9 - 0.4, dur: 0.35, ease: ease.move });
+  walk(4.15, { x: J_AT[0], z: J_AT[1] }, a9 - 0.2, voice.on(9, 'shapes') - a9 - 0.05, ease.move);
   const blocksL = tl.channel('blocksL', 0);
   tl.tween(blocksL, 1, { at: voice.on(9, 'shapes'), dur: 0.5, ease: ease.enter });
-  // shapes: the stranger's outlines glow; motion: an arrow; clothing colors: only the coat
+  // shapes: the figure's outlines glow; motion: an arrow; clothing colors: only the jacket
   const outline = tl.channel('outline', 0);
   tl.tween(outline, 1, { at: voice.on(9, 'shapes'), dur: 0.4, ease: ease.enter });
   tl.tween(outline, 0, { at: voice.on(9, 'clothing'), dur: 0.4, ease: ease.enter });
@@ -237,13 +255,13 @@ function buildScene() {
   tl.tween(arrow, 1, { at: voice.on(9, 'motion'), dur: 0.5, ease: ease.draw });
   tl.tween(arrow, 0, { at: voice.on(9, 'clothing'), dur: 0.4, ease: ease.enter });
   // it turns toward the courtyard and takes a step, so the arrow points into the picture, not off its edge
-  tl.tween(sh, -Math.PI * 0.62, { at: voice.on(9, 'motion'), dur: 0.8, ease: ease.move });
-  tl.tween(sx, sTo - 0.25, { at: voice.on(9, 'motion'), dur: 0.8, ease: ease.move });
-  tl.tween(sphase, (6.2 - sTo + 0.4) * STEP, { at: voice.on(9, 'motion'), dur: 0.8, ease: ease.move });
-  tl.tween(sstride, 1, { at: voice.on(9, 'motion'), dur: 0.2, ease: ease.enter });
-  tl.tween(sstride, 0, { at: voice.on(9, 'motion') + 0.6, dur: 0.2, ease: ease.enter });
+  const motionAt = voice.on(9, 'motion');
+  tl.tween(ph, -Math.PI * 0.62, { at: motionAt, dur: 0.8, ease: ease.move });
+  walk(0.4, { x: J_AT[0] - 0.37, z: J_AT[1] - 0.15 }, motionAt + 0.1, 0.7, ease.move);
   const coat = tl.channel('coat', 0);
   tl.tween(coat, 1, { at: voice.on(9, 'clothing colors'), dur: 0.5, ease: ease.enter });
+  // then the wash crosses half the figure: the jacket is blue in the blocks and blue in the painting
+  tl.tween(paint, 7.2, { at: voice.on(9, 'colors') + 0.1, dur: 0.8, ease: ease.move });
   tl.tween(cardGlow, 1, { at: voice.on(9, 'Textures'), dur: 0.5, ease: ease.enter });
   const texL = tl.channel('texL', 0);
   tl.tween(texL, 1, { at: voice.on(9, 'Textures'), dur: 0.5, ease: ease.enter });
@@ -267,12 +285,10 @@ function buildScene() {
     pphase,
     pstride,
     pshow,
-    sx,
-    sz,
-    sh,
-    sphase,
-    sstride,
-    sshow,
+    ph,
+    jacket,
+    forward,
+    head,
     write,
     settle,
     ill,
@@ -285,6 +301,8 @@ function buildScene() {
     moves,
     camL,
     noTex,
+    zoom,
+    own,
     brush,
     card,
     cardGlow,
@@ -311,6 +329,71 @@ function buildScene() {
 }
 const scene = buildScene();
 
+const BOX_CORNERS: V3[] = Array.from({ length: 8 }, (_, i) => [
+  i & 1 ? BOX_MAX[0] : BOX_MIN[0],
+  i & 2 ? BOX_MAX[1] : BOX_MIN[1],
+  i & 4 ? BOX_MAX[2] : BOX_MIN[2],
+]);
+const BOX_FACES = [
+  [2, 3, 7, 6], // top
+  [0, 1, 3, 2], // front
+  [0, 2, 6, 4], // left side
+];
+/** where "no texture" sits, under the box when the view is in close */
+const BOX_LABEL: [number, number] = [400, 420];
+
+/** The one box, up close: three faces in three flat shades of its color, hard dark edges, nothing on them. */
+function CloseBox({ cam, o }: { cam: Cam; o: number }) {
+  if (o <= 0) return null;
+  const pts = BOX_CORNERS.map((p) => project(cam, p));
+  return (
+    <g opacity={o}>
+      {BOX_FACES.map((f, i) => (
+        <path
+          key={i}
+          d={`M${f.map((k) => `${pts[k].x.toFixed(1)},${pts[k].y.toFixed(1)}`).join('L')}Z`}
+          fill={BOX_TONE[i]}
+          stroke="#161a24"
+          strokeWidth={3.5}
+          strokeLinejoin="round"
+        />
+      ))}
+    </g>
+  );
+}
+
+/** Three block frames in a row under the window: the moment the painted frame looks at, lit and linked; the
+ * moments just before and after it, dimmed and crossed. */
+function OwnMoment({ cx, top, cam, player, o }: { cx: number; top: number; cam: Cam; player: Actor; o: number }) {
+  const TW = 118;
+  const TH = winH(TW);
+  const GAP = 18;
+  const c = clamp(cx, 60 + TW * 1.5 + GAP, 1220 - TW * 1.5 - GAP);
+  const y = top + 16;
+  return (
+    <g opacity={o}>
+      <line x1={cx} y1={top - 2} x2={c} y2={y} stroke={FRAME} strokeWidth={2.5} />
+      {[-1, 0, 1].map((k) => {
+        const x = c + k * (TW + GAP) - TW / 2;
+        const v = { cam, build: 1, player: { ...player, z: player.z + k * 0.5, phase: player.phase + k * 1.3 } };
+        return (
+          <g key={k}>
+            <Window id={`${ID}-own${k + 1}`} defs={ID} x={x} y={y} w={TW} view={v} opacity={k === 0 ? 1 : 0.38} rim={k === 0 ? 1 : 0} glow={k === 0 ? 1 : 0} />
+            {k !== 0 ? (
+              <path
+                d={`M${x + TW / 2 - 13},${y + TH / 2 - 13}l26,26M${x + TW / 2 + 13},${y + TH / 2 - 13}l-26,26`}
+                stroke="#fb7185"
+                strokeWidth={4}
+                strokeLinecap="round"
+              />
+            ) : null}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 /** A small pill label, readable over any picture. */
 // the brush's name: the book calls the video model "the painter" from here on
 const PAINTER = 'video model = the painter';
@@ -336,10 +419,20 @@ export function Render({ s }: { s: SceneState }) {
   const h = winH(pl.w);
   const sc = pl.w / WW;
   const camBase = s.get(scene.cam);
-  const cam: Cam = { ...camBase, x: camBase.x + Math.sin(t * 0.31) * 0.28, yaw: camBase.yaw + Math.sin(t * 0.19) * 0.015 };
-  const player = { x: s.get(scene.px), z: s.get(scene.pz), heading: 0, phase: s.get(scene.pphase), stride: s.get(scene.pstride), show: s.get(scene.pshow), wire: 0 };
-  const stranger = { x: s.get(scene.sx), z: s.get(scene.sz), heading: s.get(scene.sh), phase: s.get(scene.sphase), stride: s.get(scene.sstride), show: s.get(scene.sshow) };
-  const view = { cam, player, stranger, build: s.get(scene.build) };
+  const zoom = s.get(scene.zoom);
+  const sway = 1 - 0.85 * zoom;
+  const cam: Cam = { ...camBase, x: camBase.x + Math.sin(t * 0.31) * 0.28 * sway, yaw: camBase.yaw + Math.sin(t * 0.19) * 0.015 * sway };
+  const player = {
+    x: s.get(scene.px),
+    z: s.get(scene.pz),
+    heading: s.get(scene.ph),
+    phase: s.get(scene.pphase),
+    stride: s.get(scene.pstride),
+    show: s.get(scene.pshow),
+    wire: 0,
+    jacket: s.get(scene.jacket),
+  };
+  const view = { cam, player, build: s.get(scene.build) };
 
   const paint = s.get(scene.paint);
   const write = s.get(scene.write);
@@ -354,23 +447,28 @@ export function Render({ s }: { s: SceneState }) {
   const codeO = s.get(scene.code) * (1 - eu);
   const gearO = clamp(eu * 2 - 0.6) * engineO;
 
+  // the style picture: first one of two cards side by side, then forward on its own
   const card = s.get(scene.card);
-  const cardS = CARD.s * (1 + s.get(scene.cardBig) * 0.22) * (0.6 + 0.4 * card);
+  const fwd = s.get(scene.forward);
+  const knit = s.get(scene.knit);
+  const cardX = TWO.x + (CARD.x - TWO.x) * fwd;
+  const cardY = TWO.y + (CARD.y - TWO.y) * fwd;
+  const cardS = (TWO.s + (CARD.s - TWO.s) * fwd) * (1 + s.get(scene.cardBig) * 0.22) * (0.6 + 0.4 * card);
   const cardW = 160 * cardS;
-  const cardR: [number, number] = [CARD.x + cardW, CARD.y + cardW / 2];
+  const cardR: [number, number] = [cardX + cardW, cardY + cardW / 2];
 
   // the brush (the video model) rides the front of the wash, near the top of the window
   const brush = s.get(scene.brush);
   const brushGlow = s.get(scene.brushGlow);
   const [ex, ey] = winXY(pl, (paint / 8) * WW, 118);
   const seam = s.get(scene.seam);
-  // the stranger's own faces, for its outline on "shapes"
+  // the player's own faces, for its outline on "shapes"
   const outline = s.get(scene.outline);
   const arrow = s.get(scene.arrow);
-  const sFaces = outline > 0 ? courtFaces(view).filter((f) => f.owner === 'stranger') : [];
-  const sDir: [number, number] = [Math.sin(stranger.heading), Math.cos(stranger.heading)];
-  const sA = project(cam, [stranger.x + sDir[0] * 0.45, 0.02, stranger.z + sDir[1] * 0.45]);
-  const sB = project(cam, [stranger.x + sDir[0] * 1.9, 0.02, stranger.z + sDir[1] * 1.9]);
+  const sFaces = outline > 0 ? courtFaces(view).filter((f) => f.owner === 'player') : [];
+  const sDir: [number, number] = [Math.sin(player.heading), Math.cos(player.heading)];
+  const sA = project(cam, [player.x + sDir[0] * 0.45, 0.02, player.z + sDir[1] * 0.45]);
+  const sB = project(cam, [player.x + sDir[0] * 1.9, 0.02, player.z + sDir[1] * 1.9]);
   const sAng = Math.atan2(sB.y - sA.y, sB.x - sA.x);
 
   const where = s.get(scene.where);
@@ -386,12 +484,14 @@ export function Render({ s }: { s: SceneState }) {
     [0, 0, 11.1],
   ];
 
+  const noTex = s.get(scene.noTex);
+  const own = s.get(scene.own);
   const threads = s.get(scene.threads);
   const peek = s.get(scene.peek);
   const pHead = project(cam, [player.x, 1.0, player.z]);
   const strip = s.get(scene.strip);
   const coat = s.get(scene.coat);
-  const sHead = project(cam, [stranger.x, 1.1, stranger.z]);
+  const sHead = project(cam, [player.x, 1.1, player.z]);
 
   return (
     <g>
@@ -448,9 +548,9 @@ export function Render({ s }: { s: SceneState }) {
             <path d={`M${arrowB.x - 13},${arrowB.y + 14}L${arrowB.x},${arrowB.y - 6}L${arrowB.x + 13},${arrowB.y + 14}Z`} fill={FRAME} />
           </g>
         ) : null}
-        {/* the stranger's bare strip */}
+        {/* the bare strip of blocks, right of the wash */}
         {strip > 0 ? (
-          <rect x={(6.75 / 8) * WW + 8} y={3} width={(1.25 / 8) * WW - 11} height={WH - 6} rx={12} fill="none" stroke={BLOCK} strokeWidth={3} opacity={strip} />
+          <rect x={(Math.max(6.75, paint) / 8) * WW + 8} y={3} width={((8 - Math.max(6.75, paint)) / 8) * WW - 11} height={WH - 6} rx={12} fill="none" stroke={BLOCK} strokeWidth={3} opacity={strip} />
         ) : null}
         {/* each painted chunk ends in a thin bright seam, while the next slice of blocks is still bare */}
         {seam > 0
@@ -461,7 +561,7 @@ export function Render({ s }: { s: SceneState }) {
               </g>
             ))
           : null}
-        {/* shapes: the stranger's block outlines */}
+        {/* shapes: the figure's block outlines */}
         {outline > 0 ? (
           <g fill="none" stroke={FRAME} strokeLinejoin="round" opacity={outline}>
             {sFaces.map((f, i) => (
@@ -480,8 +580,23 @@ export function Render({ s }: { s: SceneState }) {
             />
           </g>
         ) : null}
+        {/* up close: the one box, three plain shades and hard edges, nothing drawn on any face */}
+        {zoom > 0.02 ? <CloseBox cam={cam} o={clamp(zoom * 1.6 - 0.4)} /> : null}
+        {noTex > 0 ? (
+          <g opacity={noTex}>
+            <rect x={22} y={20} width={150} height={40} rx={20} fill="#11141b" fillOpacity={0.9} stroke={FRAME} strokeWidth={2} />
+            <Label x={97} y={47} size={22} color={INK}>
+              zoomed in
+            </Label>
+            <rect x={BOX_LABEL[0] - 112} y={BOX_LABEL[1] - 34} width={224} height={50} rx={25} fill="#11141b" fillOpacity={0.88} />
+            <Label x={BOX_LABEL[0]} y={BOX_LABEL[1]} size={34} color={INK} weight={700}>
+              no texture
+            </Label>
+          </g>
+        ) : null}
+        {/* clothing colors: a ring round the blue jacket */}
         {coat > 0 ? (
-          <g fill="none" stroke="#5fbf6a">
+          <g fill="none" stroke="#6f9cff">
             <ellipse cx={sHead.x} cy={sHead.y - 4} rx={34 + coat * 4} ry={52 + coat * 4} strokeWidth={3} opacity={0.9 * coat} />
             <ellipse cx={sHead.x} cy={sHead.y - 4} rx={44} ry={62} strokeWidth={6} opacity={0.2 * coat} />
           </g>
@@ -502,7 +617,7 @@ export function Render({ s }: { s: SceneState }) {
       <Pill x={pl.x + pl.w * 0.75} y={pl.y + h - 34} text="works" color={CODE} o={s.get(scene.works)} />
       <Pill x={pl.x + pl.w * 0.25} y={pl.y + h - 34} text="looks" color={PAINT} o={s.get(scene.looks)} />
       {s.get(scene.works) > 0 ? (
-        <rect x={pl.x + pl.w / 2 + 4} y={pl.y + 4} width={pl.w / 2 - 8} height={h - 8} rx={14} fill="none" stroke={CODE} strokeWidth={3} opacity={s.get(scene.works) * (1 - s.get(scene.looks) * 0.6)} />
+        <rect x={pl.x + pl.w / 2 + 4} y={pl.y + 4} width={pl.w / 2 - 8} height={h - 8} rx={14} fill="none" stroke={CODE} strokeWidth={3} opacity={s.get(scene.works)} />
       ) : null}
       {s.get(scene.looks) > 0 ? (
         <rect x={pl.x + 4} y={pl.y + 4} width={pl.w / 2 - 8} height={h - 8} rx={14} fill="none" stroke={PAINT} strokeWidth={3} opacity={s.get(scene.looks)} />
@@ -541,25 +656,23 @@ export function Render({ s }: { s: SceneState }) {
         how it moves
       </Label>
       <CameraGlyph x={COL_X + 100} y={372} s={1.4} o={camL} />
-      <Label x={pl.x + pl.w / 2} y={pl.y + h / 2 + 12} size={40} o={s.get(scene.noTex)} color="#1a1e29" weight={700}>
-        no texture
-      </Label>
 
       {/* the style picture */}
-      <StyleCard x={CARD.x} y={CARD.y} s={cardS} o={card} glow={s.get(scene.cardGlow)} />
-      {/* knitted textile: only an example of another style, a small chip beside the one card */}
-      {s.get(scene.knit) > 0 ? (
-        <g opacity={clamp(s.get(scene.knit))} transform={`translate(${CARD.x + cardW + 18},${CARD.y + cardW / 2 + 18}) scale(${0.45 * (0.7 + 0.3 * s.get(scene.knit))})`}>
-          <StyleCard x={0} y={0} knit={1} />
-        </g>
+      <StyleCard x={cardX} y={cardY} s={cardS} o={card} glow={s.get(scene.cardGlow)} />
+      {/* the knitted swatch beside it, the other kind of style picture the voice names */}
+      {knit > 0 ? (
+        <StyleCard x={KNIT_X} y={TWO.y + 8 * (1 - clamp(knit))} s={TWO.s * (0.85 + 0.15 * clamp(knit))} o={clamp(knit)} knit={1} />
       ) : null}
-      <Label x={CARD.x + cardW + 18 + 36} y={CARD.y + cardW / 2 + 18 + 98} size={22} color={DIMTXT} o={clamp(s.get(scene.knit))}>
-        e.g.
-      </Label>
-      <Label x={CARD.x + cardW / 2} y={CARD.y + cardW + 40} size={28} o={card}>
+      <Label x={TWO.x + TWO_W + 9 + (cardX + cardW / 2 - TWO.x - TWO_W - 9) * fwd} y={cardY - 22} size={28} o={s.get(scene.head)}>
         style picture
       </Label>
-      <Label x={CARD.x + cardW / 2} y={CARD.y + cardW + 76} size={26} color={DIMTXT} o={s.get(scene.texL)}>
+      <Label x={TWO.x + TWO_W / 2} y={TWO.y + TWO_W + 34} size={24} color={INK} o={card * clamp(1 - fwd * 2.5)}>
+        charcoal
+      </Label>
+      <Label x={KNIT_X + TWO_W / 2} y={TWO.y + TWO_W + 34} size={24} color={INK} o={clamp(knit)}>
+        knitted
+      </Label>
+      <Label x={cardX + cardW / 2} y={cardY + cardW + 40} size={26} color={DIMTXT} o={s.get(scene.texL)}>
         texture, light
       </Label>
       {/* its strokes feed the wash */}
@@ -584,7 +697,7 @@ export function Render({ s }: { s: SceneState }) {
             return (
               <path
                 key={i}
-                d={`M${cardR[0] + 4},${CARD.y + 40}C${cardR[0] + 80},${CARD.y + 10} ${tx},${ty - 30} ${tx},${ty}`}
+                d={`M${cardR[0] + 4},${cardY + 40}C${cardR[0] + 80},${cardY + 10} ${tx},${ty - 30} ${tx},${ty}`}
                 fill="none"
                 stroke={PAINT}
                 strokeWidth={1.5}
@@ -595,10 +708,18 @@ export function Render({ s }: { s: SceneState }) {
             );
           })
         : null}
-      <Label x={CARD.x + cardW / 2} y={CARD.y + cardW + 112} size={26} color={PAINT} o={s.get(scene.sameStyle)}>
+      <Label x={cardX + cardW / 2} y={cardY + cardW + 40} size={26} color={PAINT} o={s.get(scene.sameStyle)}>
         same style
       </Label>
       <Pill x={pl.x + pHead.x * sc} y={pl.y + h - 40} text="same moment" color={INK} o={s.get(scene.sameMoment)} size={26} />
+      {/* the block frames of the moments just before and after: dimmed and crossed */}
+      {own > 0 ? <OwnMoment cx={pl.x + pHead.x * sc} top={pl.y + h} cam={cam} player={player} o={own} /> : null}
+      <Label x={180} y={446} size={24} o={own}>
+        each frame looks
+      </Label>
+      <Label x={180} y={478} size={24} o={own}>
+        only at its own moment
+      </Label>
 
       {/* the brush at the front of the wash: the video model, also called the painter; it glows on "painter" */}
       <Glow x={ex} y={ey} r={70} color={PAINT} o={brush * brushGlow * 2.2} />

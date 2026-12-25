@@ -11,7 +11,6 @@ import {
   ClockRing,
   DIM,
   ERR,
-  ErrorColumn,
   FILE,
   FONT,
   FileBook,
@@ -42,9 +41,22 @@ const GMID = (G.top + G.bot) / 2;
 const SIDE_X = G.x - G.w / 2 - 20; // right edge of the labels on the gauge's left
 
 // the ring of beads: the quantum code, drawn as a sketch of a code (not its real layout)
-const RING = { x: 930, y: 270, rx: 200, ry: 84, n: 30 };
-const SMALL_ERR = new Set([4, 12, 19, 27]);
-const LAMP = { x: RING.x + 110, y: 262 }; // beside the data box, inside the ring
+const RING = { x: 952, y: 268, rx: 190, ry: 96, n: 30 };
+const N_ERR = 24;
+/** the order in which 24 of the ring's 30 beads turn red: rank of bead i, or -1 if it never does */
+const ERR_RANK = (() => {
+  const rnd = mulberry32(2024);
+  const idx = Array.from({ length: RING.n }, (_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  const rank = new Array<number>(RING.n).fill(-1);
+  idx.slice(0, N_ERR).forEach((b, r) => (rank[b] = r));
+  return rank;
+})();
+const BOX_Y = RING.y + 12; // the data box, in the middle of the ring
+const BELL = { x: RING.x, y: RING.y - 52 }; // the alarm bell, above the data box
 
 // fifty small gauges: the benchmark; the big one becomes cell (4, 2)
 const COLS = 10;
@@ -107,13 +119,23 @@ function buildScene() {
   const band = tl.channel('band', 0);
   const ring = tl.channel('ring', 0);
   const card = tl.channel('card', 0);
-  const beads = tl.channel('beads', 0);
-  const ghost = tl.channel('ghost', 0);
-  const errs = tl.channel('errs', 0);
-  const alarm = tl.channel('alarm', 0);
+  const tagName = tl.channel('tagName', 0);
+  const tagNote = tl.channel('tagNote', 0);
+  const tagSize = tl.channel('tagSize', 0);
+  const scale = tl.channel('scale', 0);
+  const zones = tl.channel('zones', 0);
+  const count = tl.channel('count', 0);
+  const colOn = tl.channel('colOn', 0);
+  const bell = tl.channel('bell', 0);
+  const noAlarm = tl.channel('noAlarm', 0);
+  const ding = tl.channel('ding', 0);
+  const noticed = tl.channel('noticed', 0);
+  const glab = tl.channel('glab', 1);
+  const shrink = tl.channel('shrink', 0);
   const flip = tl.channel('flip', 0);
   const sheet = tl.channel('sheet', 0);
   const sheetQ = tl.channel('sheetQ', 0);
+  const blank = tl.channel('blank', 0);
   const pulse = tl.channel('pulse', 0);
   const agent = tl.channel('agent', 0);
   const grid = tl.channel('grid', 0);
@@ -123,6 +145,7 @@ function buildScene() {
   const clock = tl.channel('clock', 0);
   const clockOn = tl.channel('clockOn', 0);
   const claimIn = tl.channel('claimIn', 0);
+  const step = tl.channel('step', 0);
   const dim = tl.channel('dim', 0);
   const twin = tl.channel('twin', 0);
   const sounds = tl.channel('sounds', 0);
@@ -134,6 +157,7 @@ function buildScene() {
   const fileName = tl.channel('fileName', 0);
   const light = tl.channel('light', 0);
   const box = tl.channel('box', 0);
+  const boxName = tl.channel('boxName', 0);
   const slide = tl.channel('slide', 0);
   const open = tl.channel('open', 0);
 
@@ -147,48 +171,80 @@ function buildScene() {
   tl.tween(cam, { x: 650, y: 290, k: 1 }, { at: voice.on(2, 'normal') - 0.3, dur: 1.4, ease: ease.move });
   tl.tween(cam, { x: 650, y: 296, k: 1.06 }, { at: voice.on(8, 'evidence'), dur: 2.2, ease: ease.move });
 
-  // 0 — a number that was hard to pin down; when the task was set, somewhere between sixteen and twenty-four
+  // 0 — a number that was hard to pin down; when this task was set, somewhere between sixteen and twenty-four
   tl.tween(rise, 1, { at: 0.1, dur: 1.8, ease: ease.move });
   tl.tween(wander, 1, { at: 1.4, dur: 0.6, ease: ease.enter });
   tl.tween(pin16, 1, { at: voice.on(0, 'sixteen') - 0.05, dur: 0.5, ease: ease.move });
-  tl.tween(tag, 1, { at: voice.on(0, 'sixteen') + 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(tag, 1, { at: voice.on(0, 'When the authors') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(pin24, 1, { at: voice.on(0, 'twenty-four') - 0.05, dur: 0.5, ease: ease.move });
   tl.tween(haze, 1, { at: voice.after(0, 'twenty-four') - 0.2, dur: 0.9, ease: ease.enter });
   tl.tween(unk, 1, { at: voice.after(0, 'twenty-four') + 0.1, dur: 0.6, ease: ease.enter });
 
   // 1 — a quantum code; its distance: how many small errors it takes to corrupt the data without anyone noticing
+  tl.tween(tag, 0, { at: voice.at(1), dur: 0.6, ease: ease.move });
   tl.tween(ring, 1, { at: voice.on(1, 'quantum code') - 0.1, dur: 0.9, ease: ease.enter });
+  // its name tag: the name, then the notation to search for, then what it is made of
+  tl.tween(tagName, 1, { at: voice.on(1, 'quantum code'), dur: 0.5, ease: ease.enter });
+  tl.tween(tagNote, 1, { at: voice.on(1, 'code,') + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(tagSize, 1, { at: voice.on(1, 'protect') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(card, 1, { at: voice.on(1, 'quantum data') - 0.1, dur: 0.6, ease: ease.pop });
+  // the tag steps back once the line moves on to distance; the gauge gets its scale and its three zones
+  tl.tween(tagName, 0, { at: voice.on(1, 'distance') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(tagNote, 0, { at: voice.on(1, 'distance') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(tagSize, 0, { at: voice.on(1, 'distance') - 0.1, dur: 0.5, ease: ease.move });
   tl.tween(title, 1, { at: voice.on(1, 'distance'), dur: 0.6, ease: ease.enter });
+  tl.tween(scale, 1, { at: voice.on(1, 'distance'), dur: 0.6, ease: ease.enter });
   tl.tween(band, 1, { at: voice.on(1, 'distance'), dur: 0.6, ease: ease.enter });
-  tl.tween(band, 0, { at: voice.on(1, 'how many') + 0.6, dur: 1.0, ease: ease.move });
-  tl.tween(beads, 1, { at: voice.on(1, 'how many') - 0.05, dur: 1.5, ease: ease.linear });
-  tl.tween(ghost, 1, { at: voice.on(1, 'how many') + 1.0, dur: 0.9, ease: ease.enter });
-  // a few small errors flash red on the ring; on "corrupt" the data flips; the alarm beside it stays dark
-  tl.tween(errs, 1, { at: voice.on(1, 'small errors') - 0.05, dur: 0.4, ease: ease.enter });
-  tl.tween(flip, 1, { at: voice.on(1, 'corrupt') - 0.05, dur: 0.6, ease: ease.move });
-  tl.tween(alarm, 1, { at: voice.on(1, 'without anyone') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(band, 0, { at: voice.on(1, 'how many') + 0.2, dur: 0.8, ease: ease.move });
+  tl.tween(zones, 1, { at: voice.on(1, 'distance') + 0.4, dur: 0.7, ease: ease.enter });
+  tl.tween(bell, 1, { at: voice.on(1, 'how many') - 0.1, dur: 0.5, ease: ease.enter });
+  // on "errors" red beads light on the ring one at a time and the red column climbs with them; the bell rings once,
+  // when the column reaches 7 (a sketch: some small pattern sets off the alarm), then stays dark; on "corrupt" the
+  // column reaches 24 and the data flips
+  const tErr = voice.on(1, 'errors') - 0.1;
+  const tCor = voice.after(1, 'corrupt') - 0.05;
+  const countEase = (u: number) => u * (0.35 + 0.65 * u);
+  tl.tween(colOn, 1, { at: tErr, dur: 0.2, ease: ease.enter });
+  tl.tween(count, N_ERR, { at: tErr, dur: tCor - tErr, ease: countEase });
+  // the moment the count reaches 7: solve 24 * countEase(u) = 7 for u
+  const u7 = (-0.35 + Math.sqrt(0.35 * 0.35 + 4 * 0.65 * (7 / N_ERR))) / (2 * 0.65);
+  const tDing = tErr + u7 * (tCor - tErr);
+  tl.tween(ding, 1, { at: tDing, dur: 0.12, ease: ease.enter });
+  tl.tween(ding, 0, { at: tDing + 0.12, dur: 0.45, ease: ease.move });
+  tl.tween(noticed, 1, { at: tDing, dur: 0.3, ease: ease.enter });
+  tl.tween(noticed, 0, { at: tDing + 0.95, dur: 0.05, ease: ease.linear });
+  tl.tween(flip, 1, { at: tCor - 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(noAlarm, 1, { at: voice.on(1, 'without anyone') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(ring, 0, { at: voice.at(2) - 0.05, dur: 0.5, ease: ease.move });
+  tl.tween(colOn, 0, { at: voice.at(2) - 0.05, dur: 0.5, ease: ease.move });
+  tl.tween(scale, 0, { at: voice.at(2) - 0.05, dur: 0.5, ease: ease.move });
+  tl.tween(zones, 0, { at: voice.at(2) - 0.05, dur: 0.5, ease: ease.move });
 
-  // 2 — a normal test has an answer key; here there is no key
+  // 2 — a normal test has an answer key; this task had none: nobody had proved the exact distance
   tl.tween(sheet, 1, { at: voice.on(2, 'normal'), dur: 0.8, ease: ease.move });
-  tl.tween(sheetQ, 1, { at: voice.on(2, 'no key'), dur: 0.5, ease: ease.pop });
-  tl.tween(pulse, 1, { at: voice.on(2, 'no key'), dur: 0.35, ease: ease.enter });
-  tl.tween(pulse, 0, { at: voice.on(2, 'no key') + 0.35, dur: 0.9, ease: ease.move });
+  tl.tween(blank, 1, { at: voice.on(2, 'answer key') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(sheetQ, 1, { at: voice.on(2, 'had none'), dur: 0.5, ease: ease.pop });
+  tl.tween(pulse, 1, { at: voice.on(2, 'nobody had proved'), dur: 0.35, ease: ease.enter });
+  tl.tween(pulse, 0, { at: voice.on(2, 'nobody had proved') + 0.35, dur: 0.9, ease: ease.move });
   tl.tween(sheet, 2, { at: voice.end(2) + 0.2, dur: 0.8, ease: ease.move });
 
   // 3 — hand it to an AI agent
   tl.tween(agent, 1, { at: voice.on(3, 'AI agent') - 0.1, dur: 0.7, ease: ease.enter });
 
-  // 4 — fifty problems; forty-one open, nine reproduce known results
+  // 4 — fifty problems; forty-one open, nine reproduce known results. The gauge's labels go first, then the gauge
+  // shrinks into its own cell; only then do the other tiles come in, on "fifty physics problems".
+  tl.tween(glab, 0, { at: voice.at(4), dur: 0.6, ease: ease.move });
   tl.tween(agent, 0, { at: voice.on(4, 'benchmark'), dur: 0.6, ease: ease.move });
-  tl.tween(grid, 1, { at: voice.on(4, 'fifty') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(shrink, 1, { at: voice.on(4, 'benchmark') - 0.1, dur: voice.on(4, 'fifty') - voice.on(4, 'benchmark') - 0.1, ease: ease.move });
+  tl.tween(grid, 1, { at: voice.on(4, 'fifty') - 0.05, dur: 1.2, ease: ease.move });
   tl.tween(n50, 1, { at: voice.on(4, 'fifty'), dur: 0.6, ease: ease.enter });
   tl.tween(n41, 1, { at: voice.on(4, 'forty-one') - 0.05, dur: 1.2, ease: ease.linear });
   tl.tween(n9, 1, { at: voice.on(4, 'forty-one') + 0.7, dur: 0.6, ease: ease.enter });
 
   // 5 — each agent worked alone, six hours per problem
-  tl.tween(grid, 0, { at: voice.at(5) - 0.3, dur: 1.1, ease: ease.move });
+  tl.tween(grid, 0, { at: voice.at(5) - 0.3, dur: 0.7, ease: ease.move });
+  tl.tween(shrink, 0, { at: voice.at(5) + 0.3, dur: 1.0, ease: ease.move });
+  tl.tween(glab, 1, { at: voice.at(5) + 1.0, dur: 0.6, ease: ease.enter });
   tl.tween(n50, 0, { at: voice.at(5) - 0.3, dur: 0.6, ease: ease.move });
   tl.tween(n41, 0, { at: voice.at(5) - 0.3, dur: 0.6, ease: ease.move });
   tl.tween(n9, 0, { at: voice.at(5) - 0.3, dur: 0.6, ease: ease.move });
@@ -198,6 +254,7 @@ function buildScene() {
 
   // 6 — it hands back a claim; nobody has the right answer
   tl.tween(claimIn, 1, { at: voice.on(6, 'hands'), dur: 0.9, ease: ease.move });
+  tl.tween(step, 1, { at: voice.on(6, 'hands') + 0.1, dur: 0.9, ease: ease.move });
   tl.tween(dim, 1, { at: voice.on(6, 'nobody'), dur: 0.8, ease: ease.move });
   tl.tween(clockOn, 0, { at: voice.on(6, 'nobody') - 0.1, dur: 0.8, ease: ease.move });
   tl.tween(agent, 0, { at: voice.on(6, 'nobody') - 0.1, dur: 0.8, ease: ease.move });
@@ -216,14 +273,15 @@ function buildScene() {
   tl.tween(fileName, 1, { at: voice.on(8, 'evidence') + 0.2, dur: 0.5, ease: ease.enter });
   tl.tween(light, 1, { at: voice.on(8, 'program') - 0.05, dur: 1.0, ease: ease.draw });
   tl.tween(box, 1, { at: voice.on(8, 'checked again') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(boxName, 1, { at: voice.on(8, 'clean setup') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(slide, 1, { at: voice.on(8, 'clean setup') - 0.1, dur: 1.0, ease: ease.move });
   tl.tween(open, 1, { at: voice.on(8, 'clean setup') + 0.9, dur: 0.8, ease: ease.move });
 
-  return { tl, cam, drift, life, work, rise, wander, pin16, pin24, tag, haze, unk, title, band, ring, card, beads, ghost, errs, alarm, flip, sheet, sheetQ, pulse, agent, grid, n50, n41, n9, clock, clockOn, claimIn, dim, twin, sounds, example, nameW, nameR, drop, file, fileName, light, box, slide, open };
+  return { tl, cam, drift, life, work, rise, wander, pin16, pin24, tag, haze, unk, title, band, ring, card, tagName, tagNote, tagSize, scale, zones, count, colOn, bell, noAlarm, ding, noticed, glab, shrink, flip, sheet, sheetQ, blank, pulse, agent, grid, n50, n41, n9, clock, clockOn, claimIn, step, dim, twin, sounds, example, nameW, nameR, drop, file, fileName, light, box, boxName, slide, open };
 }
 const scene = buildScene();
 
-function Ring({ s, half, life, errs }: { s: number; half: 'back' | 'front'; life: number; errs: number }) {
+function Ring({ s, half, life, count }: { s: number; half: 'back' | 'front'; life: number; count: number }) {
   if (s <= 0.001) return null;
   const out: ReactNode[] = [];
   for (let i = 0; i < RING.n; i++) {
@@ -233,8 +291,8 @@ function Ring({ s, half, life, errs }: { s: number; half: 'back' | 'front'; life
     const x = RING.x + RING.rx * Math.cos(a);
     const y = RING.y + RING.ry * sin;
     const depth = 0.55 + (0.45 * (sin + 1)) / 2;
-    const bad = SMALL_ERR.has(i) ? errs * (0.65 + 0.35 * Math.sin(life * 11 + i)) : 0;
-    const c = bad > 0.05 ? ERR : GLASS;
+    const bad = ERR_RANK[i] >= 0 ? clamp((count - ERR_RANK[i]) * 4) : 0;
+    const c = bad > 0.5 ? ERR : GLASS;
     out.push(
       <g key={i} opacity={s * depth}>
         <circle cx={x} cy={y} r={13 * depth} fill={c} opacity={0.1 + bad * 0.22} />
@@ -252,21 +310,40 @@ function DataCard({ u, flip }: { u: number; flip: number }) {
   const changed = flip > 0.5;
   const s = u < 1 ? 0.6 + 0.4 * u : 1;
   return (
-    <g transform={`translate(${RING.x},${RING.y}) scale(${s * Math.max(0.04, sx)},${s})`} opacity={clamp(u * 2)}>
-      <rect x={-52} y={-24} width={104} height={48} rx={8} fill={changed ? '#3a1714' : '#1a2431'} stroke={changed ? ERR : GLASS} strokeOpacity={0.8} strokeWidth={2} />
-      <Label x={0} y={2} text={changed ? '0 1 1 0' : '1 0 1 1'} size={24} mono weight={600} color={changed ? ERR : INK} />
+    <g transform={`translate(${RING.x},${BOX_Y}) scale(${s * Math.max(0.04, sx)},${s})`} opacity={clamp(u * 2)}>
+      <rect x={-86} y={-30} width={172} height={60} rx={9} fill={changed ? '#3a1714' : '#1a2431'} stroke={changed ? ERR : GLASS} strokeOpacity={0.9} strokeWidth={2} />
+      {sx > 0.6 && <Label x={0} y={2} text={changed ? '0 1 1 0' : '1 0 1 1'} size={34} mono weight={700} color={changed ? '#ff8a7c' : INK} />}
     </g>
   );
 }
 
-/** A small alarm light that never comes on: the errors go unnoticed. */
-function AlarmLamp({ opacity }: { opacity: number }) {
+/** A small grey alarm bell above the data. `ring` 0..1 is how hard it is ringing right now. */
+function AlarmBell({ opacity, ring, life }: { opacity: number; ring: number; life: number }) {
   if (opacity <= 0.001) return null;
-  const { x, y } = LAMP;
+  const { x, y } = BELL;
+  const swing = ring * 16 * Math.sin(life * 38);
   return (
     <g opacity={opacity}>
-      <path d={`M${x - 16},${y + 6} L${x - 16},${y - 4} A16,16 0 0 1 ${x + 16},${y - 4} L${x + 16},${y + 6} Z`} fill="#3a4452" stroke={GLASS} strokeOpacity={0.5} strokeWidth={1.5} />
-      <rect x={x - 22} y={y + 6} width={44} height={8} rx={3} fill="#4b5563" />
+      {ring > 0.01 && (
+        <g stroke="#e9eef5" strokeWidth={3} strokeLinecap="round" fill="none" opacity={ring}>
+          <circle cx={x} cy={y} r={34} fill="#e9eef5" stroke="none" opacity={0.16} />
+          <path d={`M${x - 30},${y - 12} Q${x - 38},${y} ${x - 30},${y + 12}`} />
+          <path d={`M${x - 40},${y - 18} Q${x - 51},${y} ${x - 40},${y + 18}`} opacity={0.6} />
+          <path d={`M${x + 30},${y - 12} Q${x + 38},${y} ${x + 30},${y + 12}`} />
+          <path d={`M${x + 40},${y - 18} Q${x + 51},${y} ${x + 40},${y + 18}`} opacity={0.6} />
+        </g>
+      )}
+      <g transform={`rotate(${swing},${x},${y - 20})`}>
+        <path
+          d={`M${x},${y - 22} C${x - 12},${y - 22} ${x - 14},${y - 10} ${x - 15},${y + 2} C${x - 16},${y + 9} ${x - 20},${y + 11} ${x - 21},${y + 14} L${x + 21},${y + 14} C${x + 20},${y + 11} ${x + 16},${y + 9} ${x + 15},${y + 2} C${x + 14},${y - 10} ${x + 12},${y - 22} ${x},${y - 22} Z`}
+          fill={ring > 0.01 ? '#cfd8e3' : '#4a5463'}
+          stroke={GLASS}
+          strokeOpacity={0.55}
+          strokeWidth={1.5}
+        />
+        <circle cx={x} cy={y + 18} r={4} fill={ring > 0.01 ? '#cfd8e3' : '#4a5463'} />
+        <circle cx={x} cy={y - 25} r={3} fill="#4a5463" stroke={GLASS} strokeOpacity={0.5} />
+      </g>
     </g>
   );
 }
@@ -336,13 +413,23 @@ export function Render({ s }: { s: SceneState }) {
   const band = s.get(S.band);
   const ring = s.get(S.ring);
   const card = s.get(S.card);
-  const beads = s.get(S.beads);
-  const ghost = s.get(S.ghost);
-  const errs = s.get(S.errs);
-  const alarm = s.get(S.alarm);
+  const tagName = s.get(S.tagName);
+  const tagNote = s.get(S.tagNote);
+  const tagSize = s.get(S.tagSize);
+  const scaleOn = s.get(S.scale);
+  const zones = s.get(S.zones);
+  const count = s.get(S.count);
+  const colOn = s.get(S.colOn);
+  const bell = s.get(S.bell);
+  const noAlarm = s.get(S.noAlarm);
+  const ding = s.get(S.ding);
+  const noticed = s.get(S.noticed);
+  const glab = s.get(S.glab);
+  const shrink = s.get(S.shrink);
   const flip = s.get(S.flip);
   const sheet = s.get(S.sheet);
   const sheetQ = s.get(S.sheetQ);
+  const blank = s.get(S.blank);
   const pulse = s.get(S.pulse);
   const agent = s.get(S.agent);
   const grid = s.get(S.grid);
@@ -352,6 +439,7 @@ export function Render({ s }: { s: SceneState }) {
   const clock = s.get(S.clock);
   const clockOn = s.get(S.clockOn);
   const claimIn = s.get(S.claimIn);
+  const agX = AG.x + 110 * s.get(S.step);
   const dim = s.get(S.dim);
   const twin = s.get(S.twin);
   const sounds = s.get(S.sounds);
@@ -363,6 +451,7 @@ export function Render({ s }: { s: SceneState }) {
   const fileName = s.get(S.fileName);
   const light = s.get(S.light);
   const box = s.get(S.box);
+  const boxName = s.get(S.boxName);
   const slide = s.get(S.slide);
   const open = s.get(S.open);
 
@@ -373,17 +462,22 @@ export function Render({ s }: { s: SceneState }) {
 
   // the big gauge folding into the grid of fifty
   const [cx, cy] = cellXY(HOME_CELL);
-  const k = lerp(1, MINI_H / (G.bot - G.top), smooth(grid));
-  const gx = lerp(G.x, cx, smooth(grid));
-  const gyy = lerp(GMID, cy, smooth(grid));
-  const big = 1 - clamp(grid * 1.6);
+  const sh = smooth(shrink);
+  const k = lerp(1, MINI_H / (G.bot - G.top), sh);
+  const gx = lerp(G.x, cx, sh);
+  const gyy = lerp(GMID, cy, sh);
+  const big = 1 - clamp(shrink * 1.6);
   const gaugeT = `translate(${gx},${gyy}) scale(${k}) translate(${-G.x},${-GMID})`;
-  const gridShow = clamp(grid * 1.4 - 0.2);
+  const gridShow = grid;
 
-  // labels that belong to the big gauge
-  const labels = rise * big * (1 - dim * 0.3);
+  // labels that belong to the big gauge: they leave before it shrinks, and come back only once it is full size again
+  const labels = rise * glab * (1 - dim * 0.3);
   const ringOp = ring;
-  const errName = errs * ringOp;
+
+  // the errors: whole beads light one at a time; the bell rings once, at 7, then stays dark
+  const nLit = Math.floor(count + 1e-6);
+  const ringNow = ding * clamp(colOn * 3);
+  const colTop = gy(G, Math.min(nLit, N_ERR), LO, HI);
 
   // the claim, and its twin
   const bob = Math.sin(life * 1.4) * 4;
@@ -413,25 +507,42 @@ export function Render({ s }: { s: SceneState }) {
   return (
     <Camera {...camAt(s.get(S.cam), s.get(S.drift))}>
       {/* the clock ring and the agent, behind everything else */}
-      <ClockRing x={AG.x} y={AG.y} r={128} u={clock} opacity={clockOn * (1 - dim * 0.6)} />
-      <Label x={AG.x} y={AG.y + 168} text="six hours" size={32} color={GLASS} opacity={clockOn * clamp(clock * 4) * (1 - dim * 0.6)} />
-      <Agent x={AG.x} y={AG.y} s={1.35} opacity={agent * (1 - dim * 0.65)} work={work} />
-      <Label x={AG.x} y={AG.y - 128} text="agent" size={32} color={AGENT} opacity={agent * (1 - clockOn) * (1 - dim)} />
+      <ClockRing x={agX} y={AG.y} r={128} u={clock} opacity={clockOn * (1 - dim * 0.6)} />
+      <Label x={agX} y={AG.y - 166} text="six hours" size={32} color={GLASS} opacity={clockOn * clamp(clock * 4) * (1 - dim * 0.6)} />
+      <Agent x={agX} y={AG.y} s={1.35} opacity={agent * (1 - dim * 0.65)} work={work} />
+      <Label x={agX} y={AG.y - 128} text="agent" size={32} color={AGENT} opacity={agent * (1 - clockOn) * (1 - dim) * (1 - clamp(claimIn * 5))} />
 
       {/* the quantum code: a ring of beads, the data it protects, and an alarm */}
       {ringOp > 0.001 && (
         <g>
-          <Ring s={ringOp} half="back" life={life} errs={errs} />
+          <Ring s={ringOp} half="back" life={life} count={count} />
           <DataCard u={card * ringOp} flip={flip} />
-          <Ring s={ringOp} half="front" life={life} errs={errs} />
-          <Label x={RING.x} y={RING.y - 52} text="data" size={24} color={flip > 0.5 ? ERR : GLASS} opacity={card * ringOp} weight={600} />
-          <Label x={RING.x} y={RING.y + 46} text="an example" size={20} color={DIM} opacity={card * ringOp} />
-          <AlarmLamp opacity={ringOp * alarm} />
-          <Label x={LAMP.x} y={LAMP.y + 36} text="no alarm" size={20} color={DIM} opacity={ringOp * alarm} weight={600} />
-          <Label x={RING.x} y={RING.y + RING.ry + 40} text="quantum code" size={32} color={GLASS} weight={600} opacity={ringOp} />
-          <Label x={RING.x} y={RING.y + RING.ry + 74} text="bivariate bicycle code" size={22} color={DIM} opacity={ringOp} />
-          <Label x={RING.x} y={RING.y + RING.ry + 102} text="360 qubits, 12 protected" size={22} color={DIM} opacity={ringOp} />
-          <Label x={RING.x - RING.rx - 22} y={RING.y + 30} text="errors" size={28} color={ERR} anchor="end" weight={600} opacity={errName} />
+          <Ring s={ringOp} half="front" life={life} count={count} />
+          <Label x={RING.x - 100} y={BOX_Y + 2} text="data" size={26} color={flip > 0.5 ? ERR : GLASS} anchor="end" opacity={card * ringOp} weight={600} />
+          <AlarmBell opacity={ringOp * bell} ring={ringNow} life={life} />
+          <Label x={BELL.x + 58} y={BELL.y + 4} text="a sketch" size={20} color={DIM} anchor="start" opacity={ringOp * bell} />
+          <Label
+            x={BELL.x}
+            y={RING.y - RING.ry - 34}
+            text={noAlarm > 0.5 ? 'no alarm: not noticed' : noticed > 0.001 ? 'alarm: noticed' : 'alarm'}
+            size={26}
+            color={noAlarm > 0.5 ? INK : noticed > 0.001 ? '#e9eef5' : DIM}
+            opacity={ringOp * bell * (noAlarm > 0.001 && noAlarm < 0.999 ? Math.abs(noAlarm * 2 - 1) : 1)}
+            weight={600}
+          />
+          <Label x={RING.x} y={RING.y + RING.ry + 34} text="quantum code" size={32} color={GLASS} weight={600} opacity={ringOp * (1 - clamp(count * 4))} />
+          <Label x={RING.x} y={RING.y + RING.ry + 68} text="bivariate bicycle code" size={26} color={INK} opacity={ringOp * tagName} />
+          <Label x={RING.x} y={RING.y + RING.ry + 98} text="[[360,12]]" size={24} mono color={GLASS} opacity={ringOp * tagNote} />
+          <Label x={RING.x} y={RING.y + RING.ry + 126} text="360 qubits, 12 protected" size={22} color={DIM} opacity={ringOp * tagSize} />
+          <Label
+            x={RING.x}
+            y={RING.y + RING.ry + 34}
+            text={`${Math.min(nLit, N_ERR)} ${nLit === 1 ? 'error' : 'errors'}`}
+            size={30}
+            color={ERR}
+            weight={600}
+            opacity={ringOp * colOn * clamp(count * 4)}
+          />
         </g>
       )}
 
@@ -439,13 +550,20 @@ export function Render({ s }: { s: SceneState }) {
       <g transform={gaugeT} opacity={1 - dim * 0.3}>
         <Gauge id={ID} g={G} rise={rise} glow={0.45 + 0.1 * Math.sin(life * 0.9) + pulse * 0.3} ticks={big}>
           <Haze g={G} y1={y24} y2={Y16} life={life} opacity={haze} glow={band} pulse={pulse} />
-          <ErrorColumn g={G} lo={LO} hi={HI} known={16} fill={beads} ghost={ghost} life={life} />
+          {colOn > 0.001 && nLit > 0 && (
+            <g opacity={colOn}>
+              <rect x={G.x - 4} y={colTop - 7} width={28} height={G.bot + 12 - colTop} rx={10} fill={ERR} opacity={0.16} />
+              {Array.from({ length: Math.min(nLit, N_ERR) }, (_, v) => (
+                <circle key={v} cx={G.x + 10} cy={gy(G, v + 1, LO, HI)} r={5.4} fill={ERR} />
+              ))}
+            </g>
+          )}
           {wander > 0.001 && pin24 < 0.999 && (
             <line x1={G.x - G.w / 2} x2={G.x + G.w / 2} y1={pointerY} y2={pointerY} stroke={INK} strokeWidth={3} opacity={wander * (1 - pin16) * 0.9} />
           )}
         </Gauge>
-        {pin16 > 0.001 && <Mark g={G} y={pointerY} label="16" size={88} opacity={clamp(pin16 * 2) * big} grow={pin16} />}
-        {pin24 > 0.001 && <Mark g={G} y={y24} label="24" size={88} opacity={clamp(pin24 * 2) * big} grow={pin24} />}
+        {pin16 > 0.001 && <Mark g={G} y={pointerY} label="16" size={88} opacity={clamp(pin16 * 2) * big * glab} grow={pin16} />}
+        {pin24 > 0.001 && <Mark g={G} y={y24} label="24" size={88} opacity={clamp(pin24 * 2) * big * glab} grow={pin24} />}
         {wander > 0.001 && pin16 < 0.999 && (
           <line x1={G.x - G.w / 2 - 14} x2={G.x + G.w / 2 + 14} y1={pointerY} y2={pointerY} stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={wander * (1 - pin16)} />
         )}
@@ -457,8 +575,13 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={G.x + G.w / 2 + 28} y={(Y16 + Y24) / 2 + 2} text="unknown" size={28} color="#c9d3df" anchor="start" weight={500} />
         </g>
       )}
-      <Label x={SIDE_X} y={Y16 + 68} text="when the task was set" size={22} color={DIM} anchor="end" opacity={tag * labels} />
-      <Label x={SIDE_X} y={gy(G, 5, LO, HI)} text="errors" size={28} color={ERR} anchor="end" weight={600} opacity={clamp(beads * 2) * labels} />
+      <Label x={SIDE_X} y={Y16 + 68} text="bounds as of the literature freeze" size={24} color={DIM} anchor="end" opacity={tag * labels} />
+      {/* the scale, counted in errors, and the three zones: below 16 the data can't be silently changed, unknown
+          between, numerical at 24 */}
+      <Label x={SIDE_X} y={G.bot + 2} text="0 errors" size={28} color={GLASS} anchor="end" weight={600} opacity={scaleOn * labels} />
+      <Label x={SIDE_X} y={Y16 + 58} text="fewer than 16:" size={24} color={INK} anchor="end" weight={600} opacity={zones * labels} />
+      <Label x={SIDE_X} y={Y16 + 88} text="cannot silently change the data" size={24} color={INK} anchor="end" opacity={zones * labels} />
+      <Label x={SIDE_X} y={Y24 - 64} text="numerical: some pattern of 24" size={24} color={INK} anchor="end" opacity={zones * labels} />
 
       {/* the answer sheet with its blank key */}
       {sheet > 0.001 && sheet < 1.999 && (
@@ -474,7 +597,7 @@ export function Render({ s }: { s: SceneState }) {
           {[0, 1, 2, 3].map((r) => (
             <g key={r}>
               <line x1={748} x2={848} y1={236 + r * 50} y2={236 + r * 50} stroke="#5b6573" strokeWidth={6} strokeLinecap="round" opacity={0.5} />
-              <rect x={890} y={216 + r * 50} width={100} height={38} rx={5} fill="none" stroke="#1c2430" strokeOpacity={0.4} strokeWidth={2} />
+              <rect x={890} y={216 + r * 50} width={100} height={38} rx={5} fill={blank > 0.001 ? '#ffffff' : 'none'} fillOpacity={blank * 0.7} stroke={blank > 0.001 ? '#c2410c' : '#1c2430'} strokeOpacity={0.4 + 0.4 * blank} strokeWidth={2 + blank} />
             </g>
           ))}
           {sheetQ > 0.001 && (
@@ -526,7 +649,7 @@ export function Render({ s }: { s: SceneState }) {
       {claimOp > 0.001 && (
         <g transform={`translate(0,${fall * 120})`}>
           <Claim x={cA.x} y={cA.y} w={cw} scale={lerp(0.5, 1, smooth(claimIn))} q={1 - clamp(sounds * 2)} opacity={claimOp} text={sounds > 0.5 ? 'sounds right' : undefined} />
-          <Label x={cA.x + cw / 2 + 22} y={cA.y - 4} text="claim" size={30} color={DIM} anchor="start" opacity={claimOp * clamp((claimIn - 0.8) * 5) * (1 - agent) * (1 - clamp(tw * 3))} />
+          <Label x={cA.x} y={cA.y + 100} text="what it hands back" size={28} color={INK} opacity={claimOp * clamp((claimIn - 0.3) * 3) * (1 - clamp(tw * 3))} />
           {twin > 0.001 && <Claim x={cB.x} y={cB.y} w={cw} q={1 - clamp(sounds * 2)} opacity={claimOp * clamp(twin * 3)} text={sounds > 0.5 ? 'sounds right' : undefined} />}
           <Label x={(cA.x + cB.x) / 2} y={cA.y - 92} text="an example" size={24} color={DIM} opacity={example * claimOp} />
           <Label x={cA.x} y={cA.y + 92} text="wrong" size={32} color={INK} opacity={nameW * claimOp} />
@@ -556,14 +679,14 @@ export function Render({ s }: { s: SceneState }) {
         </g>
       )}
       <OpenFile x={FILE_IN_BOX[0]} y={FILE_IN_BOX[1] - 6} u={openX} />
-      <Label x={nameX} y={nameY} text="evidence" size={34} color={FILE} anchor={sl > 0.5 ? 'middle' : 'start'} opacity={fileName * (sl > 0.15 && sl < 0.85 ? 0 : 1)} weight={600} />
+      <Label x={nameX} y={nameY} text="evidence" size={34} color={FILE} anchor={sl > 0.5 ? 'middle' : 'start'} opacity={fileName * (sl > 0.15 && sl < 0.85 ? 0 : 1) * (sl > 0.85 ? 1 : 1 - clamp(boxName * 3))} weight={600} />
 
       {/* the clean box: its glass front, over the file */}
       {box > 0.001 && (
         <g opacity={box}>
           <rect x={BOX.x - BOX.hw} y={BOX.top} width={BOX.hw * 2} height={BOX.bot - BOX.top} rx={4} fill="#1d2836" fillOpacity={0.82} stroke={GLASS} strokeOpacity={0.7} strokeWidth={1.8} />
           <line x1={BOX.x - BOX.hw + 10} x2={BOX.x + BOX.hw - 10} y1={BOX.top + 8} y2={BOX.top + 8} stroke="#ffffff" strokeOpacity={0.18} strokeWidth={2} />
-          <Label x={BOX.x} y={BOX.bot + 46} text="clean setup" size={30} color={GLASS} weight={600} />
+          <Label x={BOX.x + 10} y={BOX.bot + 46} text="original verifier, run again" size={28} color={GLASS} weight={600} opacity={boxName} />
         </g>
       )}
     </Camera>

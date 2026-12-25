@@ -1,8 +1,10 @@
-// The Dropped Bottle, chapter 4: what it buys. Eighteen RoboCasa tasks, each drawn at its own rate (plain brain as a grey
-// tick, with critics and repairs as a teal fill), the average rising 74 → 94 and the rounds that got it there; a stove
-// skill copied to three other tasks (64 → 84) and the two checks that let it travel; forty LIBERO-Pro settings drawn as
-// before-and-after bars, eight of them unchanged; all of it inside "simulation only"; and at the end the arm with its
-// frozen policy, the bottle task's gauge rising from 10% to 95%, and the code around the policy lit.
+// The Dropped Bottle, chapter 4: what it buys. Eighteen RoboCasa tasks, each column an outline that rises to the plain
+// brain's own score (a grey tick), then fills grey and gains a teal top with critics and repairs; the average rising
+// 74 → 94 and the rounds that got it there, on their own zoomed axis; a stove skill copied to three other tasks
+// (64 → 84) and the two checks that let it travel; forty LIBERO-Pro settings drawn as before-and-after bars, eight of
+// them unchanged; all of it inside "simulation only", a real robot left outside as future work; and at the end the arm
+// with its frozen policy, the bottle task's gauge (LIBERO-Pro, final test) rising from 10% to 95% against its grey 10%,
+// and the AI agent marking the code it rewrote.
 import { Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
 import {
@@ -51,20 +53,25 @@ interface Wall {
   bot: number;
   colW: number;
 }
-const A_BIG: Wall = { x0: 330, x1: 900, top: 150, bot: 470, colW: 20 };
-const A_SMALL: Wall = { x0: 760, x1: 1196, top: 224, bot: 450, colW: 14 };
-/** Before the gauge comes in, the small wall sits in the middle of the box. */
-const A_MID: Wall = { ...A_SMALL, x0: 624, x1: 1060 };
+const A_BIG: Wall = { x0: 300, x1: 820, top: 172, bot: 440, colW: 18 };
+/** the axis of the RoboCasa chart, and where its labels stand */
+const A_AXIS_X = A_BIG.x0 - 14;
+const A_LBL_X = 232;
+/** at the end: the RoboCasa wall, small, in its own box on the right */
+const A_SMALL: Wall = { x0: 806, x1: 986, top: 216, bot: 450, colW: 7 };
 const yOf = (L: Wall, pct: number) => L.bot - ((L.bot - L.top) * pct) / 100;
 const aXs = (L: Wall) => A_PRE.map((_, i) => L.x0 + ((L.x1 - L.x0) * (i + 0.5)) / A_PRE.length);
-const STAIR_X = 962;
-const STAIR_W = 52;
-/** The rounds are drawn on their own scale (70 at y 440, 8 px a point) so every step can carry its number. */
+const STAIR_X = 975;
+const STAIR_W = 50;
+/** The rounds are drawn on their own zoomed axis (70 at y 440, 100 at y 200), marked as such. */
 const stairY = (v: number) => 440 - (v - 70) * 8;
+const STAIR_AXIS_X = 940;
 
 // ── the transfer: a stove skill copied to three pick-and-place tasks ──
 const STOVE = { x: 210, y: 300 };
 const T_WALL: Wall = { x0: 630, x1: 1050, top: 190, bot: 460, colW: 64 };
+/** the stove task's stand, which the skill lifts from: not a measured column, so no height that means anything */
+const STAND = { x: 210, y: 358, w: 74, h: 34 };
 const T_X = [680, 840, 1000];
 const T_NAMES = ['sink', 'cabinet', 'toaster'];
 const T_PRE = [58, 62, 72];
@@ -86,7 +93,7 @@ const B_POST = [
   ...[90, 50, 95, 75, 15, 65, 5, 0, 0, 5],
 ];
 const BLOCKS = ['Goal T', 'Goal S', 'LIBERO-10 T', 'LIBERO-10 S'];
-const B_WALL: Wall = { x0: 200, x1: 1120, top: 170, bot: 420, colW: 13 };
+const B_WALL: Wall = { x0: 200, x1: 1120, top: 230, bot: 420, colW: 13 };
 const B_GAP = 30;
 const B_BLOCK_W = (B_WALL.x1 - B_WALL.x0 - 3 * B_GAP) / 4;
 const blockX = (b: number) => B_WALL.x0 + b * (B_BLOCK_W + B_GAP);
@@ -94,16 +101,32 @@ const B_XS = B_PRE.map((_, i) => blockX(Math.floor(i / 10)) + ((i % 10) + 0.5) *
 const UNCHANGED = B_PRE.map((_, i) => i).filter((i) => B_PRE[i] === B_POST[i]); // 4, 17, 18, 21, 23, 29, 37, 38
 const AT_TOP = UNCHANGED.filter((i) => B_POST[i] === 100);
 const AT_ZERO = UNCHANGED.filter((i) => B_POST[i] === 0);
+const AT_95 = UNCHANGED.filter((i) => B_POST[i] === 95);
+/** the chapter-one bottle: the Goal (T) block's third column, task 2 */
+const BOTTLE_COL = 2;
+/** the combs of the line-7 tags: above the wall for the three at 100%, below it for the four at 0% */
+const COMB_TOP_Y = 178;
+const COMB_ZERO_Y = 436;
+const TOP_MID = (B_XS[AT_TOP[0]] + B_XS[AT_TOP[AT_TOP.length - 1]]) / 2;
+const ZERO_MID = (B_XS[AT_ZERO[0]] + B_XS[AT_ZERO[AT_ZERO.length - 1]]) / 2;
 
 // ── the box, a real arm outside it, and the arm with its frozen policy at the end ──
 const BOX_B = { x0: 56, y0: 66, x1: 1014, y1: 480 };
-const BOX_END = { x0: 452, y0: 110, x1: 1232, y1: 482 };
+const BOX_END = { x0: 440, y0: 110, x1: 1088, y1: 482 };
+/** the two boxes inside it at the end: the bottle task's gauge, and the RoboCasa wall */
+const IN_L = { x0: 456, y0: 134, x1: 776, y1: 466 };
+const IN_R = { x0: 792, y0: 134, x1: 1072, y1: 466 };
+/** the real robot's dashed outline shrinks to the right of the box at the end */
+const REAL_K = 0.72;
+const REAL_O = { x: 1236, y: 150 };
 const B_SHRINK = { k: 0.85, x: 545, y: 290 };
 const ARM_CX = 210;
 const HAND = { x: 240, y: 300 };
-const GAUGE = { x: 520, top: 196, bot: 440, w: 54 };
-const NUM = { x: 650, y: 300 };
-const DOTS = Array.from({ length: 20 }, (_, i) => ({ x: NUM.x - 54 + (i % 10) * 12, y: 338 + Math.floor(i / 10) * 16 }));
+const GAUGE = { x: 524, top: 214, bot: 450, w: 54 };
+const NUM = { x: 676, y: 296 };
+const DOTS = Array.from({ length: 20 }, (_, i) => ({ x: NUM.x - 54 + (i % 10) * 12, y: 330 + Math.floor(i / 10) * 16 }));
+/** the gauge's 10% line, where the plain robot's grey mark stands */
+const LV10 = GAUGE.bot - 8 - ((GAUGE.bot - GAUGE.top - 16) * 10) / 100;
 const NOTE = { x: 100, y: 432 };
 const FOLDER = { x: 370, y: 425 };
 
@@ -117,7 +140,11 @@ function buildScene() {
   const results = tl.channel('results', 0);
   const aOn = tl.channel('aOn', 1);
   const aTitle = tl.channel('aTitle', 0);
-  const aSlots = tl.channel('aSlots', 0);
+  const aCols = tl.channel('aCols', 0);
+  const aTicks = tl.channel('aTicks', 0);
+  const capMove = tl.channel('capMove', 0);
+  const counter = tl.channel('counter', 0);
+  const ffOut = tl.channel('ffOut', 1);
   const faucet = tl.channel('faucet', 0);
   const fridge = tl.channel('fridge', 0);
   const unseen = tl.channel('unseen', 0);
@@ -131,12 +158,18 @@ function buildScene() {
   const n94 = tl.channel('n94', 0);
   const aSweep = tl.channel('aSweep', 0);
   const stairs = tl.channel('stairs', 0);
+  const lastStep = tl.channel('lastStep', 1);
+  const pen = tl.channel('pen', 0);
+  const stoveFiles = tl.channel('stoveFiles', 0);
+  const realDim = tl.channel('realDim', 0);
 
   const tr = tl.channel('tr', 0);
   const stoveLbl = tl.channel('stoveLbl', 0);
   const lift = tl.channel('lift', 0);
   const fly = tl.channel('fly', 0);
-  const tSlots = tl.channel('tSlots', 0);
+  const tCols = tl.channel('tCols', 0);
+  const raise = tl.channel('raise', 0);
+  const pairs = tl.channel('pairs', 0);
   const same = tl.channel('same', 0);
   const tNames = tl.channel('tNames', 0);
   const tGrey = tl.channel('tGrey', 0);
@@ -158,6 +191,13 @@ function buildScene() {
   const unch = tl.channel('unch', 0);
   const topTag = tl.channel('topTag', 0);
   const zeroTag = tl.channel('zeroTag', 0);
+  const tag95 = tl.channel('tag95', 0);
+  const keyT = tl.channel('keyT', 0);
+  const keyS = tl.channel('keyS', 0);
+  const cap40 = tl.channel('cap40', 0);
+  const pointer = tl.channel('pointer', 0);
+  const wallDim = tl.channel('wallDim', 0);
+  const endCap = tl.channel('endCap', 0);
   const bShrink = tl.channel('bShrink', 0);
   const box = tl.channel('box', 0);
   const real = tl.channel('real', 0);
@@ -175,22 +215,22 @@ function buildScene() {
   const gauge = tl.channel('gauge', 0);
   const gIn = tl.channel('gIn', 0);
   const dots = tl.channel('dots', 0);
-  const level = tl.channel('level', 10);
+  const level = tl.channel('level', 0);
   const bright = tl.channel('bright', 0);
 
   tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
-  // 0: the results; eighteen kitchen tasks rise one by one; a faucet, a fridge
+  // 0: the results; on "eighteen" eighteen outlines at zero height; each gets a grey tick at the plain robot's own
+  //    score, left to right, one every quarter second (the axis arrives with the first); a faucet, a fridge
   tl.tween(results, 1, { at: voice.on(0, 'results'), dur: 0.5, ease: ease.enter });
   tl.tween(results, 0, { at: voice.on(0, 'eighteen') - 0.4, dur: 0.4, ease: ease.enter });
   tl.tween(aTitle, 1, { at: voice.on(0, 'eighteen'), dur: 0.5, ease: ease.enter });
-  tl.tween(aSlots, 1, { at: voice.on(0, 'eighteen') - 0.05, dur: 1.6, ease: ease.linear });
+  tl.tween(aCols, 1, { at: voice.on(0, 'eighteen') - 0.05, dur: 0.6, ease: ease.linear });
+  tl.tween(aTicks, A_PRE.length, { at: voice.on(0, 'eighteen') + 0.45, dur: A_PRE.length * 0.25, ease: ease.linear });
   tl.tween(faucet, 1, { at: voice.on(0, 'faucet'), dur: 0.4, ease: ease.enter });
   tl.tween(fridge, 1, { at: voice.on(0, 'fridge'), dur: 0.4, ease: ease.enter });
 
   // 1: scored on setups the agent never saw
-  tl.tween(faucet, 0, { at: voice.at(1), dur: 0.5, ease: ease.enter });
-  tl.tween(fridge, 0, { at: voice.at(1), dur: 0.5, ease: ease.enter });
   tl.tween(unseen, 1, { at: voice.on(1, 'setups'), dur: 0.5, ease: ease.enter });
   tl.tween(locks, 1, { at: voice.on(1, 'never'), dur: 0.9, ease: ease.linear });
 
@@ -203,32 +243,49 @@ function buildScene() {
   tl.tween(miniGlow, 0, { at: voice.on(2, 'same') + 0.9, dur: 0.8, ease: ease.enter });
   tl.tween(aGrey, 1, { at: voice.on(2, 'Alone'), dur: 0.9, ease: ease.linear });
   tl.tween(n74, 1, { at: voice.on(2, 'seventy-four'), dur: 0.5, ease: ease.enter });
+  tl.tween(capMove, 1, { at: voice.on(2, 'seventy-four'), dur: 0.5, ease: ease.move });
   tl.tween(aTeal, 1, { at: voice.on(2, 'critics and repairs'), dur: 1.1, ease: ease.linear });
   tl.tween(n94, 1, { at: voice.on(2, 'ninety-four'), dur: 0.5, ease: ease.enter });
 
   // 3: every task improved (a light runs across the gains); the rounds, step by step
   tl.tween(aSweep, 1, { at: voice.on(3, 'Every'), dur: 1.2, ease: ease.linear });
+  tl.tween(counter, 1, { at: voice.on(3, 'Every task'), dur: 0.5, ease: ease.enter });
+  // to keep the stage calm, the labels that came first (faucet, fridge, "average", the small policy box) give way
+  // to the rounds' staircase
+  tl.tween(ffOut, 0, { at: voice.on(3, 'climbed') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(stairs, 4, { at: voice.on(3, 'climbed'), dur: voice.after(3, 'failures') - voice.on(3, 'climbed'), ease: ease.linear });
 
   // 4: a stove skill copied to three other tasks, no extra learning; 64 → 84
   tl.tween(aOn, 0, { at: voice.at(4) - 0.4, dur: 0.6, ease: ease.enter });
-  tl.tween(tr, 1, { at: voice.at(4), dur: 0.5, ease: ease.enter });
+  // the stage is never bare: the staircase's last step, 93.56, stays up, faint, until the stove column stands; the
+  // stove column, its name and the skill folder are drawn at once on "Skills"
+  tl.tween(lastStep, 0, { at: voice.on(4, 'Skills') + 0.6, dur: 0.5, ease: ease.enter });
+  tl.tween(tr, 1, { at: voice.on(4, 'Skills') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(stoveLbl, 1, { at: voice.on(4, 'Skills') - 0.05, dur: 0.5, ease: ease.enter });
+  //    on "carried over" the skill folder lifts from the stove task's stand; on "three other tasks" the sink column
+  //    arrives filled grey to its plain score, then cabinet and toaster a beat apart; the 64 average on its word; on 84
+  //    the three teal fills rise together and each column shows its pair
   tl.tween(lift, 1, { at: voice.on(4, 'carried'), dur: 0.5, ease: ease.enter });
   tl.tween(lift, 0, { at: voice.on(4, 'carried') + 0.6, dur: 0.6, ease: ease.enter });
-  tl.tween(stoveLbl, 1, { at: voice.on(4, 'stove'), dur: 0.4, ease: ease.enter });
+  tl.tween(raise, 1, { at: voice.on(4, 'carried'), dur: 0.7, ease: ease.move });
+  // while the skill is the only thing on the stage, the camera leans in and the folder shows what it holds (the same
+  // four plain files as in chapter 3); it closes and the camera leans back as the copies fly to the three tasks
+  tl.tween(cam, { x: 312, y: 318, k: 1.55 }, { at: voice.on(4, 'carried') + 0.1, dur: 1.3, ease: ease.move });
+  tl.tween(stoveFiles, 1, { at: voice.on(4, 'learned'), dur: 0.8, ease: ease.linear });
+  tl.tween(stoveFiles, 0, { at: voice.on(4, 'went') - 0.15, dur: 0.4, ease: ease.enter });
+  tl.tween(cam, { x: 640, y: 360, k: 1 }, { at: voice.on(4, 'went') - 0.1, dur: 1.1, ease: ease.move });
   tl.tween(fly, 1, { at: voice.on(4, 'went'), dur: 1.4, ease: ease.move });
-  tl.tween(tSlots, 1, { at: voice.on(4, 'carried'), dur: 1.0, ease: ease.linear });
-  tl.tween(tNames, 1, { at: voice.on(4, 'carried') + 0.2, dur: 0.6, ease: ease.enter });
+  // each column arrives already filled grey to its plain score, one beat apart
+  tl.tween(tCols, 3, { at: voice.on(4, 'three other tasks'), dur: 1.5, ease: ease.linear });
   tl.tween(same, 1, { at: voice.on(4, 'no extra'), dur: 0.4, ease: ease.enter });
   tl.tween(same, 0, { at: voice.on(4, 'no extra') + 0.6, dur: 0.7, ease: ease.enter });
   tl.tween(tGrey, 1, { at: voice.on(4, 'sixty-four'), dur: 0.7, ease: ease.linear });
-  tl.tween(tTeal, 1, { at: voice.on(4, 'eighty-four'), dur: 0.9, ease: ease.linear });
-  tl.tween(gainLbl, 1, { at: voice.on(4, 'eighty-four') + 0.6, dur: 0.4, ease: ease.enter });
+  tl.tween(tTeal, 1, { at: voice.on(4, 'eighty-four'), dur: 0.9, ease: ease.move });
+  tl.tween(pairs, 1, { at: voice.on(4, 'eighty-four') + 0.3, dur: 0.5, ease: ease.enter });
 
   // 5: they carry over because the checks watch hands and objects: grip firm? item drifting?
   tl.tween(same, 1, { at: voice.on(5, 'carry'), dur: 0.4, ease: ease.enter });
   tl.tween(same, 0, { at: voice.on(5, 'carry') + 0.6, dur: 0.7, ease: ease.enter });
-  tl.tween(gainLbl, 0, { at: voice.on(5, 'hands') - 0.3, dur: 0.4, ease: ease.enter });
   tl.tween(check, 1, { at: voice.on(5, 'hands'), dur: 0.6, ease: ease.enter });
   tl.tween(firm, 1, { at: voice.on(5, 'grip'), dur: 0.8, ease: ease.linear });
   tl.tween(firmTag, 1, { at: voice.on(5, 'grip'), dur: 0.4, ease: ease.enter });
@@ -239,16 +296,29 @@ function buildScene() {
   tl.tween(tr, 0, { at: voice.at(6) - 0.4, dur: 0.6, ease: ease.enter });
   tl.tween(bOn, 1, { at: voice.at(6) - 0.1, dur: 0.3, ease: ease.enter });
   tl.tween(bTitle, 1, { at: voice.on(6, 'LIBERO-Pro'), dur: 0.5, ease: ease.enter });
+  tl.tween(cap40, 1, { at: voice.at(6), dur: 0.5, ease: ease.enter });
+  tl.tween(keyT, 1, { at: voice.on(6, 'changed instructions'), dur: 0.4, ease: ease.enter });
+  tl.tween(keyS, 1, { at: voice.on(6, 'moved objects'), dur: 0.4, ease: ease.enter });
   tl.tween(bGrey, 1, { at: voice.on(6, 'second'), dur: 1.6, ease: ease.linear });
   tl.tween(bBlocks, 4, { at: voice.on(6, 'changed'), dur: voice.after(6, 'objects') - voice.on(6, 'changed'), ease: ease.linear });
   tl.tween(bAvg, 1, { at: voice.on(6, 'thirty-two'), dur: 0.7, ease: ease.draw });
   tl.tween(bTeal, 1, { at: voice.on(6, 'seventy-one'), dur: 1.2, ease: ease.linear });
+  tl.tween(pointer, 1, { at: voice.on(6, 'seventy-one') + 1.25, dur: 0.5, ease: ease.enter });
 
-  // 7: eight of forty unchanged: three already at 100, four stuck at 0 (the one at 95 gets no tag)
+  // 7: eight of forty unchanged: 3 already at 100%, 1 stayed at 95%, 4 stayed at 0%, each bracket over its own outlines
   tl.tween(bSweep, 1, { at: voice.on(7, 'forty'), dur: 1.0, ease: ease.linear });
   tl.tween(unch, 1, { at: voice.on(7, "didn't change"), dur: 0.5, ease: ease.enter });
-  tl.tween(topTag, 1, { at: voice.on(7, 'top'), dur: 0.5, ease: ease.enter });
+  tl.tween(cap40, 0, { at: voice.on(7, "didn't change") - 0.3, dur: 0.3, ease: ease.enter });
+  tl.tween(pointer, 0, { at: voice.on(7, "didn't change") - 0.3, dur: 0.3, ease: ease.enter });
+  tl.tween(topTag, 1, { at: voice.on(7, 'near the top') - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(tag95, 1, { at: voice.on(7, 'near the top') - 0.05, dur: 0.5, ease: ease.enter });
   tl.tween(zeroTag, 1, { at: voice.on(7, 'zero'), dur: 0.5, ease: ease.enter });
+  // the key and the four tags stay through the line and its half second of quiet, then leave before line 8 so the box
+  // has the stage to itself
+  const tTagsOut = Math.max(voice.end(7) + 0.55, voice.at(8) - 0.45);
+  tl.tween(keyT, 0, { at: tTagsOut, dur: 0.35, ease: ease.enter });
+  tl.tween(keyS, 0, { at: tTagsOut, dur: 0.35, ease: ease.enter });
+  for (const c of [unch, topTag, tag95, zeroTag]) tl.tween(c, 0, { at: tTagsOut, dur: 0.35, ease: ease.enter });
 
   // 8: all in simulation; real robots outside the box, future work
   tl.tween(bShrink, 1, { at: voice.at(8) - 0.2, dur: 0.9, ease: ease.move });
@@ -256,11 +326,10 @@ function buildScene() {
   tl.tween(real, 1, { at: voice.on(8, 'Real'), dur: 0.5, ease: ease.enter });
   tl.tween(future, 1, { at: voice.on(8, 'future'), dur: 0.4, ease: ease.enter });
 
-  // 9: the arm returns with its frozen policy; in simulation, yes: the AI agent rewrote the code; the bottle task
+  // 9: the arm returns with its frozen policy; in simulation, yes; the bottle task, from rarely to almost always,
+  //    against the plain robot's 10%. The real robot steps back (faint) until the last line brings it forward again
   tl.tween(bOn, 0, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(boxMove, 1, { at: voice.at(9) - 0.1, dur: 1.2, ease: ease.move });
-  tl.tween(real, 0, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
-  tl.tween(future, 0, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(armOn, 1, { at: voice.at(9) + 0.3, dur: 1.0, ease: ease.move });
   tl.tween(iceGlow, 1, { at: voice.on(9, 'frozen'), dur: 0.4, ease: ease.enter });
   tl.tween(iceGlow, 0, { at: voice.on(9, 'frozen') + 0.8, dur: 0.8, ease: ease.enter });
@@ -268,25 +337,35 @@ function buildScene() {
   tl.tween(tab, 1, { at: voice.on(9, 'simulated'), dur: 0.3, ease: ease.enter });
   tl.tween(tab, 0, { at: voice.on(9, 'simulated') + 0.7, dur: 0.8, ease: ease.enter });
   tl.tween(heads, 1, { at: voice.on(9, 'yes'), dur: 0.5, ease: ease.enter });
-  tl.tween(agent, 1, { at: voice.on(9, 'AI agent'), dur: 0.8, ease: ease.enter });
-  tl.tween(write, 1, { at: voice.on(9, 'rewrote'), dur: 0.7, ease: ease.draw });
-  tl.tween(beat, 1, { at: voice.on(9, 'code'), dur: 0.3, ease: ease.enter });
-  tl.tween(beat, 0, { at: voice.on(9, 'code') + 0.6, dur: 0.8, ease: ease.enter });
-  tl.tween(gIn, 1, { at: voice.on(9, 'bottle task') - 0.3, dur: 0.7, ease: ease.move });
+  tl.tween(future, 0, { at: voice.at(9) - 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(realDim, 1, { at: voice.at(9) - 0.2, dur: 0.6, ease: ease.enter });
   tl.tween(gauge, 1, { at: voice.on(9, 'bottle task'), dur: 0.5, ease: ease.enter });
+  tl.tween(wallDim, 1, { at: voice.on(9, 'bottle task'), dur: 0.6, ease: ease.enter });
+  tl.tween(gIn, 1, { at: voice.on(9, 'rarely'), dur: 0.4, ease: ease.enter });
+  tl.tween(level, 10, { at: voice.on(9, 'rarely'), dur: 0.5, ease: ease.move });
   tl.tween(dots, 1, { at: voice.on(9, 'rarely'), dur: 0.6, ease: ease.linear });
   tl.tween(level, 95, { at: voice.on(9, 'almost'), dur: 1.3, ease: ease.move });
 
-  // 10: the brain never changed; the code around it did
+  // 10: the brain never changed; an AI agent rewrote the code around it (the ring and folder pulse, a pen marks the
+  //     folder); so far only in simulation: the real robot comes forward again, "real robot: future work"
   tl.tween(iceGlow, 1, { at: voice.on(10, 'brain'), dur: 0.4, ease: ease.enter });
   tl.tween(iceGlow, 0, { at: voice.on(10, 'changed') + 0.4, dur: 0.8, ease: ease.enter });
+  tl.tween(agent, 1, { at: voice.on(10, 'AI agent') - 0.05, dur: 0.6, ease: ease.enter });
+  const tRewrote = voice.on(10, 'rewrote');
+  tl.tween(write, 1, { at: tRewrote - 0.05, dur: 0.5, ease: ease.draw });
+  tl.tween(beat, 1, { at: tRewrote - 0.05, dur: 0.3, ease: ease.enter });
+  tl.tween(beat, 0, { at: tRewrote + 0.5, dur: 0.6, ease: ease.enter });
+  tl.tween(pen, 1, { at: tRewrote + 0.2, dur: 1.0, ease: ease.linear });
   tl.tween(bright, 1, { at: voice.on(10, 'code around it'), dur: 0.5, ease: ease.enter });
+  const tOnly = voice.on(10, 'only in simulation');
+  tl.tween(realDim, 0, { at: tOnly - 0.05, dur: 0.5, ease: ease.enter });
+  tl.tween(endCap, 1, { at: tOnly - 0.05, dur: voice.after(10, 'simulation') - tOnly, ease: ease.linear });
 
   return {
-    tl, cam, life, results, aOn, aTitle, aSlots, faucet, fridge, unseen, locks, rc, miniBrain, miniGlow, aGrey, n74, aTeal,
-    n94, aSweep, stairs, tr, stoveLbl, lift, fly, tSlots, tNames, same, tGrey, tTeal, gainLbl, check, firm, firmTag, drift,
-    driftTag, bOn, bTitle, bGrey, bBlocks, bAvg, bTeal, bSweep, unch, topTag, zeroTag, bShrink, box, real, future, armOn,
-    iceGlow, boxMove, tab, smallA, heads, agent, write, beat, gauge, gIn, dots, level, bright,
+    tl, cam, life, results, aOn, aTitle, aCols, aTicks, capMove, counter, ffOut, faucet, fridge, unseen, locks, rc, miniBrain, miniGlow, aGrey, n74, aTeal,
+    n94, aSweep, stairs, tr, stoveLbl, lift, fly, tCols, raise, pairs, tNames, same, tGrey, tTeal, gainLbl, check, firm, firmTag, drift,
+    driftTag, bOn, bTitle, bGrey, bBlocks, bAvg, bTeal, bSweep, unch, topTag, zeroTag, tag95, keyT, keyS, cap40, pointer, wallDim, endCap, bShrink, box, real, future, armOn,
+    iceGlow, boxMove, tab, smallA, heads, agent, write, beat, gauge, gIn, dots, level, bright, lastStep, pen, realDim, stoveFiles,
   };
 }
 const scene = buildScene();
@@ -366,6 +445,77 @@ function AvgLine({ L, pct, color, draw = 1, dashed = false }: { L: Wall; pct: nu
       strokeDasharray={dashed ? '10 7' : undefined}
       strokeLinecap="round"
     />
+  );
+}
+
+/**
+ * Columns that are never drawn taller than their data: an open outline that starts at zero height (`stubs`), rises to
+ * the plain brain's score as its grey tick arrives (`arrive` counts columns: column i rises while arrive goes i → i+1),
+ * fills grey (`grey`), then gains a teal top up to the score with critics and repairs (`teal`).
+ */
+function OutlineBars({
+  xs,
+  L,
+  pre,
+  post,
+  stubs = 0,
+  arrive,
+  grey,
+  teal,
+  together = false,
+  fillOnArrive = false,
+  sweep = 0,
+}: {
+  xs: number[];
+  L: Wall;
+  pre: number[];
+  post: number[];
+  stubs?: number;
+  arrive: number;
+  grey: number;
+  teal: number;
+  together?: boolean;
+  /** each column rises already filled grey, never an empty outline */
+  fillOnArrive?: boolean;
+  sweep?: number;
+}) {
+  const n = xs.length;
+  const w = L.colW;
+  const base = Math.max(stubs, clamp(arrive * 3));
+  if (base < 0.01) return null;
+  return (
+    <g>
+      <line x1={L.x0 - 10} x2={L.x1 + 10} y1={L.bot} y2={L.bot} stroke={DIM} strokeOpacity={0.6} strokeWidth={2} opacity={base} />
+      {xs.map((x, i) => {
+        const ua = clamp(arrive - i);
+        const show = Math.max(stag(stubs, i, n, 0.3), clamp((arrive - i) * 3));
+        if (show < 0.01) return null;
+        const up = ua * ua * (3 - 2 * ua);
+        const yTick = yOf(L, pre[i] * up);
+        const ug = fillOnArrive ? up : stag(grey, i, n, 0.3);
+        const ut = together ? teal : stag(teal, i, n, 0.3);
+        const yg = yOf(L, pre[i] * ug);
+        const tv = lerp(pre[i], post[i], ut);
+        const yt = yOf(L, tv);
+        const f = sweep > 0 && sweep < 1 ? Math.exp(-(((sweep * (n + 8) - 4 - i) / 2.4) ** 2)) : 0;
+        return (
+          <g key={i} opacity={show}>
+            {ug > 0.001 && pre[i] * ug > 0.5 && <rect x={x - w / 2} y={yg} width={w} height={L.bot - yg} fill={GREY_BAR} />}
+            {ut > 0.001 && tv - pre[i] > 0.3 && <rect x={x - w / 2} y={yt} width={w} height={yOf(L, pre[i]) - yt} fill={TEAL} />}
+            <path d={`M${x - w / 2},${L.bot} V${yTick} H${x + w / 2} V${L.bot}`} fill="none" stroke="#8793a3" strokeWidth={2} strokeLinejoin="round" opacity={1 - 0.6 * ug} />
+            {f > 0.02 && post[i] > pre[i] && (
+              <rect x={x - w / 2 - 3} y={yOf(L, post[i]) - 3} width={w + 6} height={yOf(L, pre[i]) - yOf(L, post[i]) + 6} rx={3} fill="none" stroke="#ffffff" strokeWidth={2.5} opacity={f} />
+            )}
+            {ua > 0.001 && (
+              <g opacity={clamp(ua * 3)}>
+                <line x1={x - w / 2 - 4} x2={x + w / 2 + 4} y1={yTick} y2={yTick} stroke="#0b0f14" strokeWidth={7} strokeLinecap="round" />
+                <line x1={x - w / 2 - 3} x2={x + w / 2 + 3} y1={yTick} y2={yTick} stroke={SIGNAL} strokeWidth={3.5} strokeLinecap="round" />
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </g>
   );
 }
 
@@ -454,7 +604,11 @@ export function Render({ s }: { s: SceneState }) {
 
   // RoboCasa
   const aOn = s.get(scene.aOn);
-  const aSlots = s.get(scene.aSlots);
+  const aCols = s.get(scene.aCols);
+  const aTicks = s.get(scene.aTicks);
+  const capMove = s.get(scene.capMove);
+  const axisOn = clamp((aTicks - 1) * 4);
+  const ffOut = s.get(scene.ffOut);
   const aGrey = s.get(scene.aGrey);
   const aTeal = s.get(scene.aTeal);
   const n74 = s.get(scene.n74);
@@ -474,6 +628,8 @@ export function Render({ s }: { s: SceneState }) {
   const tTeal = s.get(scene.tTeal);
   const check = s.get(scene.check);
   const avgT = lerp(64, 84, tTeal);
+  const tCols = s.get(scene.tCols);
+  const raise = s.get(scene.raise);
 
   // LIBERO-Pro
   const bOn = s.get(scene.bOn);
@@ -483,6 +639,7 @@ export function Render({ s }: { s: SceneState }) {
   const unch = s.get(scene.unch);
   const topTag = s.get(scene.topTag);
   const zeroTag = s.get(scene.zeroTag);
+  const tag95 = s.get(scene.tag95);
   const bShrink = s.get(scene.bShrink);
   const avgB = lerp(32, 71, bTeal);
   const bk = lerp(1, B_SHRINK.k, bShrink);
@@ -514,10 +671,14 @@ export function Render({ s }: { s: SceneState }) {
   const slide = lerp(-300, 0, armOn);
   const pose: ArmPose = { cx: ARM_CX + slide, hx: HAND.x + slide, hy: HAND.y + sway, gap: 56 };
   const gIn = s.get(scene.gIn);
-  const AS: Wall = { ...A_SMALL, x0: lerp(A_MID.x0, A_SMALL.x0, gIn), x1: lerp(A_MID.x1, A_SMALL.x1, gIn) };
+  const AS = A_SMALL;
   const SX = aXs(AS);
-  const headX = (AS.x0 + AS.x1) / 2;
   const lit = Math.max(beat, bright);
+  const wallDim = s.get(scene.wallDim);
+  // the real robot's outline: full size in line 8, smaller and to the right of the box once the box has moved
+  const rk = lerp(1, REAL_K, bm);
+  const realX = (x: number) => REAL_O.x - (REAL_O.x - x) * rk;
+  const realY = (y: number) => REAL_O.y + (y - REAL_O.y) * rk;
 
   return (
     <Camera {...s.get(scene.cam)}>
@@ -530,43 +691,69 @@ export function Render({ s }: { s: SceneState }) {
           <Label x={640} y={86} text="18 kitchen tasks" size={40} weight={700} opacity={s.get(scene.aTitle)} />
           {/* the same frozen policy throughout */}
           {s.get(scene.miniBrain) > 0.01 && (
-            <g transform="translate(386,110) scale(0.75)" opacity={s.get(scene.miniBrain)}>
+            <g transform="translate(386,110) scale(0.75)" opacity={s.get(scene.miniBrain) * ffOut}>
               <Brain x={0} y={0} label={1} ice={1} glow={s.get(scene.miniGlow)} />
             </g>
           )}
-          <Label x={456} y={118} text="RoboCasa · brain: GR00T, frozen" size={22} color={DIM} anchor="start" weight={500} opacity={s.get(scene.rc)} />
+          <Label x={456} y={118} text="RoboCasa · frozen brain: the GR00T model" size={22} color={DIM} anchor="start" weight={500} opacity={s.get(scene.rc)} />
           <Label x={640} y={119} text="50 unseen setups per task" size={24} color={INK} opacity={s.get(scene.unseen)} />
           {AX.map((x, i) => (
             <Lock key={i} x={x} y={138} opacity={stag(locks, i, AX.length, 0.3)} />
           ))}
 
-          <g opacity={clamp(aSlots * 2) * (1 - locks)}>
-            <Label x={A.x0 - 24} y={A.top + 8} text="100%" size={20} color={DIM} anchor="end" weight={500} opacity={1 - clamp(aTeal * 3)} />
-            <Label x={A.x0 - 24} y={A.bot + 7} text="0" size={20} color={DIM} anchor="end" weight={500} />
-          </g>
-          <Bars xs={AX} L={A} pre={A_PRE} post={A_POST} slots={aSlots} grey={aGrey} teal={aTeal} sweep={s.get(scene.aSweep)} />
+          {/* the axis: it arrives with the first tick */}
+          {axisOn > 0.01 && (
+            <g opacity={axisOn}>
+              <line x1={A_AXIS_X} x2={A_AXIS_X} y1={A.bot} y2={A.top} stroke={DIM} strokeOpacity={0.7} strokeWidth={2} />
+              <line x1={A_AXIS_X - 6} x2={A_AXIS_X} y1={A.top} y2={A.top} stroke={DIM} strokeWidth={2} />
+              <Label x={A_AXIS_X} y={A.top - 16} text="success" size={20} color={DIM} weight={600} />
+              <Label x={A_AXIS_X - 10} y={A.top + 7} text="100" size={20} color={DIM} anchor="end" weight={500} />
+              <Label x={A_AXIS_X - 10} y={A.bot + 7} text="0" size={20} color={DIM} anchor="end" weight={500} />
+            </g>
+          )}
+          <OutlineBars xs={AX} L={A} pre={A_PRE} post={A_POST} stubs={aCols} arrive={aTicks} grey={aGrey} teal={aTeal} sweep={s.get(scene.aSweep)} />
+          {AX.map((x, i) => (
+            <Lock key={i} x={x} y={yOf(A, A_PRE[i]) - 20} opacity={stag(locks, i, AX.length, 0.3)} />
+          ))}
           {aTeal > 0.01 && <AvgLine L={A} pct={AVG_A0} color={SIGNAL} dashed />}
           <AvgLine L={A} pct={avgA} color={mix('#e3e8ee', TEAL, aTeal)} draw={aGrey} dashed={aTeal < 0.01} />
-          {aGrey > 0.01 && <Label x={A.x1 + 18} y={yOf(A, avgA) + 7} text="average" size={22} color={mix(SIGNAL, TEAL, aTeal)} anchor="start" weight={600} opacity={clamp(aGrey * 4 - 3)} />}
+          {aGrey > 0.01 && <Label x={A.x1 + 18} y={yOf(A, avgA) + 7} text="average" size={22} color={mix(SIGNAL, TEAL, aTeal)} anchor="start" weight={600} opacity={clamp(aGrey * 4 - 3) * ffOut} />}
 
-          {/* faucet and fridge, each pointing at its own column */}
+          {/* faucet and fridge, each under its own column; their two values once the teal has arrived */}
           {[
             { i: FAUCET, name: 'faucet', op: s.get(scene.faucet) },
             { i: FRIDGE, name: 'fridge', op: s.get(scene.fridge) },
           ].map(({ i, name, op }) =>
-            op > 0.01 ? (
-              <g key={name} opacity={op}>
-                <Label x={AX[i]} y={124} text={name} size={26} />
-                <line x1={AX[i]} x2={AX[i]} y1={132} y2={A.top - 4} stroke={INK} strokeWidth={2.5} strokeLinecap="round" />
+            op * ffOut > 0.01 ? (
+              <g key={name} opacity={op * ffOut}>
+                <Label x={AX[i]} y={A.bot + 30} text={name} size={24} />
+                <Label x={AX[i]} y={A.bot + 55} text={`${A_PRE[i]} → ${A_POST[i]}`} size={20} color={TEAL} weight={600} opacity={clamp(stag(aTeal, i, AX.length, 0.3) * 2 - 1)} />
               </g>
             ) : null,
           )}
 
+          {/* the plain brain's caption sits at the first tick, then moves under the 74% when it is said */}
+          <Label
+            x={A_LBL_X}
+            y={lerp(yOf(A, A_PRE[0]) + 7, yOf(A, AVG_A0) + 44, capMove)}
+            text="plain brain"
+            size={22}
+            color={SIGNAL}
+            anchor="end"
+            weight={600}
+            opacity={clamp((aTicks - 0.6) * 3)}
+          />
           {/* the two averages, with what they are */}
-          <Label x={A.x0 - 24} y={yOf(A, AVG_A0) + 15} text="74%" size={44} color={SIGNAL} anchor="end" weight={700} opacity={n74} />
-          <Label x={A.x0 - 24} y={yOf(A, AVG_A0) + 44} text="plain brain" size={22} color={SIGNAL} anchor="end" weight={600} opacity={clamp(aGrey * 2)} />
-          <Label x={A.x0 - 24} y={yOf(A, AVG_A1) + 15} text="94%" size={44} color={TEAL} anchor="end" weight={700} opacity={n94} />
-          <Label x={A.x0 - 24} y={yOf(A, AVG_A1) - 30} text="with critics and repairs" size={20} color={TEAL} anchor="end" weight={600} opacity={clamp(aTeal * 2)} />
+          <Label x={A_LBL_X} y={yOf(A, AVG_A0) + 15} text="74%" size={44} color={SIGNAL} anchor="end" weight={700} opacity={n74} />
+          <Label x={A_LBL_X} y={yOf(A, AVG_A1) + 15} text="94%" size={44} color={TEAL} anchor="end" weight={700} opacity={n94} />
+          <text x={A_LBL_X} y={A.top - 46} textAnchor="end" fontFamily={FONT} fontSize={20} fontWeight={600} fill={TEAL} opacity={clamp(aTeal * 2)}>
+            with critics
+            <tspan x={A_LBL_X} dy={22}>
+              and repairs
+            </tspan>
+          </text>
+          {/* every task improved: on RoboCasa, all eighteen */}
+          <Label x={1230} y={152} text="RoboCasa: 18 of 18 tasks up" size={24} color={TEAL} anchor="end" weight={650} opacity={s.get(scene.counter)} />
 
           {/* the rounds: the average after each round of finding and fixing failures */}
           {stairs > 0.01 && (
@@ -590,34 +777,53 @@ export function Render({ s }: { s: SceneState }) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
+              {/* the staircase's own axis: zoomed, 70 to 100 */}
+              <g opacity={clamp(stairs * 3)}>
+                <line x1={STAIR_AXIS_X} x2={STAIR_AXIS_X} y1={stairY(70)} y2={stairY(100)} stroke={DIM} strokeOpacity={0.7} strokeWidth={2} />
+                {[70, 100].map((v) => (
+                  <line key={v} x1={STAIR_AXIS_X - 6} x2={STAIR_AXIS_X + 6} y1={stairY(v)} y2={stairY(v)} stroke={DIM} strokeWidth={2} />
+                ))}
+                <Label x={STAIR_AXIS_X} y={stairY(100) - 18} text="zoomed: 70 to 100" size={20} color={DIM} anchor="start" weight={600} />
+              </g>
+              {/* each round's value, beside its step and clear of the risers: the first under its step, the rest to the
+                  upper left of where their step begins */}
               {ROUNDS.map((v, k) => (
                 <Label
                   key={k}
-                  x={STAIR_X + STAIR_W * (k + 0.5)}
-                  y={stairY(v) - 12}
+                  x={k === 0 ? STAIR_X + 2 : STAIR_X + STAIR_W * k - 6}
+                  y={k === 0 ? stairY(v) + 24 : stairY(v) + 6}
                   text={v.toFixed(2)}
                   size={20}
                   color={k === 0 ? SIGNAL : TEAL}
+                  anchor={k === 0 ? 'start' : 'end'}
                   weight={600}
                   opacity={clamp((stairs - (k === 0 ? 0 : k - 0.5)) * 3)}
                 />
               ))}
-              <Label x={STAIR_X + STAIR_W * 2.5} y={stairY(ROUNDS[0]) + 44} text="rounds of fixing" size={22} color={DIM} weight={500} opacity={clamp(stairs * 2)} />
+              <Label x={STAIR_X + STAIR_W * 2.5} y={stairY(70) + 40} text="rounds of fixing" size={22} color={DIM} weight={500} opacity={clamp(stairs * 2)} />
             </g>
           )}
+        </g>
+      )}
+
+      {/* the staircase's last step, left faint while the stove column arrives */}
+      {stairs > 3.9 && aOn < 0.99 && s.get(scene.lastStep) > 0.01 && (
+        <g opacity={0.45 * s.get(scene.lastStep)}>
+          <line x1={STAIR_X + STAIR_W * 4} x2={STAIR_X + STAIR_W * 5} y1={stairY(ROUNDS[4])} y2={stairY(ROUNDS[4])} stroke={TEAL} strokeWidth={4} strokeLinecap="round" />
+          <Label x={STAIR_X + STAIR_W * 4 - 6} y={stairY(ROUNDS[4]) + 6} text={ROUNDS[4].toFixed(2)} size={20} color={TEAL} anchor="end" weight={600} />
         </g>
       )}
 
       {/* ───── the transfer: a stove skill, copied to three tasks ───── */}
       {tr > 0.01 && (
         <g opacity={tr}>
-          <SkillFolder x={STOVE.x} y={STOVE.y} s={0.9} glow={Math.max(lift, same)} />
-          <Label x={STOVE.x} y={STOVE.y + 98} text="stove task" size={28} opacity={s.get(scene.stoveLbl)} />
+          {/* the stove task's stand, and the skill that lifts from it */}
+          <rect x={STAND.x - STAND.w / 2} y={STAND.y} width={STAND.w} height={STAND.h} rx={6} fill="#1b2029" stroke="#8793a3" strokeWidth={2} />
+          <SkillFolder x={STOVE.x} y={STOVE.y - 22 * raise} s={0.9} glow={Math.max(lift, same)} files={s.get(scene.stoveFiles)} />
+          <Label x={STOVE.x} y={STAND.y + STAND.h + 32} text="stove task" size={28} opacity={s.get(scene.stoveLbl)} />
 
-          <g opacity={clamp(s.get(scene.tSlots) * 2)}>
-            <Label x={T_WALL.x0 - 4} y={T_WALL.top + 8} text="100%" size={20} color={DIM} anchor="end" weight={500} opacity={1 - check} />
-          </g>
-          <Bars xs={T_X} L={T_WALL} pre={T_PRE} post={T_POST} slots={s.get(scene.tSlots)} grey={tGrey} teal={tTeal} />
+          {/* the three tasks arrive one at a time, each filled grey to its plain score; no empty tracks wait for them */}
+          <OutlineBars xs={T_X} L={T_WALL} pre={T_PRE} post={T_POST} arrive={tCols} grey={tGrey} teal={tTeal} together fillOnArrive />
           {tTeal > 0.01 && (
             <rect x={T_WALL.x0 - 14} y={yOf(T_WALL, avgT)} width={T_WALL.x1 - T_WALL.x0 + 28} height={yOf(T_WALL, 64) - yOf(T_WALL, avgT)} fill={TEAL} opacity={0.14} />
           )}
@@ -625,10 +831,12 @@ export function Render({ s }: { s: SceneState }) {
           <AvgLine L={T_WALL} pct={avgT} color={mix('#e3e8ee', TEAL, tTeal)} draw={tGrey} dashed={tTeal < 0.01} />
           <Label x={T_WALL.x1 + 24} y={yOf(T_WALL, 64) + 15} text="64%" size={44} color={SIGNAL} anchor="start" weight={700} opacity={clamp(tGrey * 2)} />
           <Label x={T_WALL.x1 + 24} y={yOf(T_WALL, 84) + 15} text="84%" size={44} color={TEAL} anchor="start" weight={700} opacity={clamp(tTeal * 2 - 0.6)} />
-          <Label x={(T_X[0] + T_X[1]) / 2} y={(yOf(T_WALL, 64) + yOf(T_WALL, 84)) / 2 + 8} text="gain" size={24} color={TEAL} weight={700} opacity={s.get(scene.gainLbl)} />
 
           {T_X.map((x, i) => (
-            <Label key={T_NAMES[i]} x={x} y={T_WALL.top - 16} text={T_NAMES[i]} size={26} opacity={stag(s.get(scene.tNames), i, 3, 0.5)} />
+            <g key={T_NAMES[i]}>
+              <Label x={x} y={T_WALL.top - 16} text={T_NAMES[i]} size={26} opacity={clamp((tCols - i) * 3)} />
+              <Label x={x} y={yOf(T_WALL, T_POST[i]) - 14} text={`${T_PRE[i]} → ${T_POST[i]}`} size={22} color={TEAL} weight={650} opacity={s.get(scene.pairs)} />
+            </g>
           ))}
           {/* the copies fly to the three tasks and land over their columns */}
           {T_X.map((x, i) => {
@@ -660,15 +868,37 @@ export function Render({ s }: { s: SceneState }) {
       {/* ───── LIBERO-Pro: forty settings, before and after ───── */}
       {bOn > 0.01 && (
         <g opacity={bOn} transform={`translate(${bcx},${bcy}) scale(${bk}) translate(-640,-300)`}>
-          <Label x={640} y={84} text="LIBERO-Pro" size={40} weight={700} opacity={s.get(scene.bTitle)} />
+          <Label x={640} y={70} text="LIBERO-Pro" size={40} weight={700} opacity={s.get(scene.bTitle)} />
+          {/* the key: T and S, each half on its own words */}
+          <text x={640} y={106} textAnchor="middle" fontFamily={FONT} fontSize={22} fontWeight={600} fill={INK}>
+            <tspan opacity={s.get(scene.keyT)}>T = instruction changed</tspan>
+            <tspan opacity={s.get(scene.keyS)}> · S = objects moved</tspan>
+          </text>
+          <Label x={640} y={152} text="10 tasks × 4 settings = 40" size={22} color={DIM} weight={600} opacity={s.get(scene.cap40)} />
           {BLOCKS.map((name, b) => (
-            <Label key={name} x={blockX(b)} y={152} text={name} size={24} color={DIM} anchor="start" weight={600} opacity={clamp(bBlocks - b)} />
+            <Label key={name} x={blockX(b) - 8} y={208} text={name} size={28} color={INK} anchor="start" weight={650} opacity={clamp(bBlocks - b)} />
           ))}
           <Bars xs={B_XS} L={B_WALL} pre={B_PRE} post={B_POST} slots={s.get(scene.bGrey)} grey={s.get(scene.bGrey)} teal={bTeal} sweep={s.get(scene.bSweep)} />
           {bTeal > 0.01 && <AvgLine L={B_WALL} pct={32} color={SIGNAL} dashed />}
           <AvgLine L={B_WALL} pct={avgB} color={mix('#e3e8ee', TEAL, bTeal)} draw={bAvg} dashed={bTeal < 0.01} />
           <Label x={B_WALL.x0 - 24} y={yOf(B_WALL, 32) + 15} text="32%" size={44} color={SIGNAL} anchor="end" weight={700} opacity={bAvg} />
           <Label x={B_WALL.x0 - 24} y={yOf(B_WALL, 71) + 15} text="71%" size={44} color={TEAL} anchor="end" weight={700} opacity={clamp(bTeal * 2 - 0.6)} />
+
+          {/* the chapter-one bottle among the forty */}
+          {s.get(scene.pointer) > 0.01 && (
+            <g opacity={s.get(scene.pointer)}>
+              <Label x={B_WALL.x0 - 14} y={yOf(B_WALL, 100) - 4} text="bottle task:" size={22} color={INK} anchor="end" weight={650} />
+              <Label x={B_WALL.x0 - 14} y={yOf(B_WALL, 100) + 22} text={`${B_PRE[BOTTLE_COL]} → ${B_POST[BOTTLE_COL]}`} size={22} color={TEAL} anchor="end" weight={700} />
+              <path
+                d={`M${B_WALL.x0 - 8},${yOf(B_WALL, 100) - 10} H${B_XS[BOTTLE_COL]} V${yOf(B_WALL, B_POST[BOTTLE_COL]) - 6}`}
+                fill="none"
+                stroke={INK}
+                strokeWidth={2.5}
+                strokeLinejoin="round"
+              />
+              <path d={`M${B_XS[BOTTLE_COL] - 6},${yOf(B_WALL, B_POST[BOTTLE_COL]) - 13} l6,8 l6,-8`} fill="none" stroke={INK} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          )}
 
           {/* the eight that did not change, outlined */}
           {unch > 0.01 &&
@@ -678,28 +908,37 @@ export function Render({ s }: { s: SceneState }) {
               const y0 = v > 0 ? yOf(B_WALL, v) - 5 : B_WALL.bot - 10;
               return <rect key={i} x={x - B_WALL.colW / 2 - 5} y={y0} width={B_WALL.colW + 10} height={B_WALL.bot + 6 - y0} rx={4} fill="none" stroke={INK} strokeWidth={2.5} opacity={unch} />;
             })}
-          <Tag x={1040} y={96} text="8 of 40 unchanged" size={24} edge={INK} opacity={unch} />
+          <Tag x={1040} y={148} text="8 of 40 unchanged" size={24} edge={INK} opacity={unch} />
+          {/* 3 already at 100%: a comb whose teeth land on exactly its three outlines */}
           {topTag > 0.01 && (
             <g opacity={topTag}>
-              <Tag x={380} y={96} text="already at 100%" size={24} edge={INK} />
+              <Tag x={TOP_MID} y={148} text="3 already at 100%" size={22} edge={INK} />
               <path
-                d={`M380,118 V126 M${B_XS[AT_TOP[0]]},126 H${B_XS[AT_TOP[AT_TOP.length - 1]]} ${AT_TOP.map((i) => `M${B_XS[i]},126 V${yOf(B_WALL, 100) - 7}`).join(' ')}`}
+                d={`M${TOP_MID},170 V${COMB_TOP_Y} M${B_XS[AT_TOP[0]]},${COMB_TOP_Y} H${B_XS[AT_TOP[AT_TOP.length - 1]]} ${AT_TOP.map((i) => `M${B_XS[i]},${COMB_TOP_Y} V${yOf(B_WALL, 100) - 7}`).join(' ')}`}
                 fill="none"
                 stroke={INK}
                 strokeWidth={2}
-                strokeOpacity={0.8}
+                strokeOpacity={0.85}
               />
             </g>
           )}
+          {/* 1 stayed at 95%: a short tag pointing up at the base of its column */}
+          {tag95 > 0.01 && (
+            <g opacity={tag95}>
+              <Tag x={B_XS[AT_95[0]] - 20} y={472} text="1 stayed at 95%" size={22} edge={INK} />
+              <path d={`M${B_XS[AT_95[0]]},450 V${B_WALL.bot + 10}`} fill="none" stroke={INK} strokeWidth={2} strokeOpacity={0.85} />
+            </g>
+          )}
+          {/* 4 stayed at 0%: a comb exactly as wide as its four outlines */}
           {zeroTag > 0.01 && (
             <g opacity={zeroTag}>
-              <Tag x={918} y={476} text="stayed at 0%" size={24} edge={INK} />
+              <Tag x={ZERO_MID} y={472} text="4 stayed at 0%" size={22} edge={INK} />
               <path
-                d={`M918,454 V442 M${B_XS[AT_ZERO[0]]},442 H${B_XS[AT_ZERO[AT_ZERO.length - 1]]} ${AT_ZERO.map((i) => `M${B_XS[i]},442 V${B_WALL.bot + 8}`).join(' ')}`}
+                d={`M${ZERO_MID},450 V${COMB_ZERO_Y} M${B_XS[AT_ZERO[0]]},${COMB_ZERO_Y} H${B_XS[AT_ZERO[AT_ZERO.length - 1]]} ${AT_ZERO.map((i) => `M${B_XS[i]},${COMB_ZERO_Y} V${B_WALL.bot + 8}`).join(' ')}`}
                 fill="none"
                 stroke={INK}
                 strokeWidth={2}
-                strokeOpacity={0.8}
+                strokeOpacity={0.85}
               />
             </g>
           )}
@@ -707,44 +946,59 @@ export function Render({ s }: { s: SceneState }) {
       )}
       <SimBox b={boxAt} draw={box} opacity={clamp(box * 4)} glow={s.get(scene.tab)} />
 
-      {/* a real arm, outside the box: future work */}
+      {/* a real arm, outside the box: future work. It stays to the end, smaller, to the right of the box. */}
       {real > 0.01 && (
-        <g opacity={real}>
-          <Label x={1150} y={166} text="real robots" size={28} color={INK} />
-          <line x1={1080} x2={1236} y1={210} y2={210} stroke={DIM} strokeWidth={2.5} strokeDasharray="6 6" />
-          <rect x={1120} y={194} width={80} height={32} rx={8} fill="none" stroke={DIM} strokeWidth={2.5} strokeDasharray="6 6" />
-          <Arm pose={{ cx: 1160, hx: 1176, hy: 400, gap: 60 }} railY={210} ghost />
-          <Label x={1160} y={470} text="future work" size={22} color={DIM} weight={500} opacity={s.get(scene.future)} />
+        <g opacity={real * (1 - 0.65 * s.get(scene.realDim))}>
+          <Label x={realX(1150)} y={realY(166)} text="real robots" size={lerp(28, 22, bm)} color={INK} opacity={1 - clamp(armOn * 3)} />
+          <g transform={`translate(${REAL_O.x},${REAL_O.y}) scale(${rk}) translate(${-REAL_O.x},${-REAL_O.y})`}>
+            <line x1={1080} x2={1236} y1={210} y2={210} stroke={DIM} strokeWidth={2.5} strokeDasharray="6 6" />
+            <rect x={1120} y={194} width={80} height={32} rx={8} fill="none" stroke={DIM} strokeWidth={2.5} strokeDasharray="6 6" />
+            <Arm pose={{ cx: 1160, hx: 1176, hy: 400, gap: 60 }} railY={210} ghost />
+          </g>
+          <Label x={realX(1160)} y={lerp(470, 392, bm)} text="future work" size={22} color={DIM} weight={500} opacity={s.get(scene.future)} />
+          {/* the last words build as they are said: "real robot:" first, "future work" complete on the last word */}
+          <Label x={1166} y={392} text="real robot:" size={20} color={INK} weight={600} opacity={clamp(s.get(scene.endCap) * 2.5)} />
+          <Label x={1166} y={416} text="future work" size={20} color={INK} weight={600} opacity={clamp(s.get(scene.endCap) * 2.5 - 1.5)} />
         </g>
       )}
 
-      {/* ───── the end: inside the box, RoboCasa small and the bottle task's gauge ───── */}
+      {/* ───── the end: two boxes inside "simulation only": the bottle task's gauge, and the RoboCasa wall ───── */}
       {smallA > 0.01 && (
         <g opacity={smallA}>
-          <Bars xs={SX} L={AS} pre={A_PRE} post={A_POST} slots={1} grey={1} teal={1} />
-          <AvgLine L={AS} pct={AVG_A0} color={SIGNAL} dashed />
-          <AvgLine L={AS} pct={AVG_A1} color={TEAL} />
-          <g opacity={heads}>
-            <text x={headX} y={162} textAnchor="middle" fontFamily={FONT} fontSize={22} fontWeight={600} fill={TEAL}>
-              with critics and repairs <tspan fontWeight={800}>93.56</tspan>
-            </text>
-            <text x={headX} y={194} textAnchor="middle" fontFamily={FONT} fontSize={22} fontWeight={600} fill={SIGNAL}>
-              plain brain <tspan fontWeight={800}>73.56</tspan>
-            </text>
+          {[IN_L, IN_R].map((b, k) => (
+            <rect key={k} x={b.x0} y={b.y0} width={b.x1 - b.x0} height={b.y1 - b.y0} rx={12} fill="none" stroke={DIM} strokeOpacity={0.45} strokeWidth={1.5} opacity={k === 1 ? 1 - 0.6 * wallDim : gauge} />
+          ))}
+          <g opacity={1 - 0.6 * wallDim}>
+            <Label x={(IN_R.x0 + IN_R.x1) / 2} y={IN_R.y0 + 34} text="RoboCasa" size={24} color={INK} weight={650} />
+            <Bars xs={SX} L={AS} pre={A_PRE} post={A_POST} slots={0} grey={1} teal={1} />
+            <AvgLine L={AS} pct={AVG_A0} color={SIGNAL} dashed />
+            <AvgLine L={AS} pct={AVG_A1} color={TEAL} />
+            <g opacity={heads}>
+              <Label x={AS.x1 + 18} y={yOf(AS, AVG_A1) + 7} text="93.56" size={20} color={TEAL} anchor="start" weight={750} />
+              <Label x={AS.x1 + 18} y={yOf(AS, AVG_A0) + 7} text="73.56" size={20} color={SIGNAL} anchor="start" weight={750} />
+            </g>
           </g>
         </g>
       )}
       {gauge > 0.01 && (
         <g opacity={gauge}>
-          <Label x={(GAUGE.x + NUM.x) / 2} y={176} text="bottle task" size={24} color={INK} />
+          <Label x={(IN_L.x0 + IN_L.x1) / 2} y={IN_L.y0 + 34} text="LIBERO-Pro · bottle task" size={24} color={INK} weight={650} />
+          <Label x={(IN_L.x0 + IN_L.x1) / 2} y={IN_L.y0 + 60} text="task Goal T2 · model pi-0.5" size={20} color={DIM} weight={500} />
           <Gauge id={ID} x={GAUGE.x} top={GAUGE.top} bot={GAUGE.bot} w={GAUGE.w} level={level} life={life} />
-          <Label x={NUM.x} y={NUM.y} text={`${Math.round(level)}%`} size={60} weight={700} color={mix(INK, TEAL, rise95)} />
-          {DOTS.map((d, i) => {
-            const u = stag(dots, i, DOTS.length, 0.35);
-            if (u < 0.01) return null;
-            const ok = i < 2 ? 1 : i < 19 ? clamp(stag(rise95, i - 2, 17, 0.35)) : 0;
-            return <circle key={i} cx={d.x} cy={d.y} r={5 * (0.6 + 0.4 * u)} fill={mix('#5d6676', TEAL, ok)} opacity={u} />;
-          })}
+          <g opacity={gIn}>
+            <Label x={NUM.x} y={NUM.y} text={`${Math.round(level)}%`} size={60} weight={700} color={mix(INK, TEAL, rise95)} />
+            {DOTS.map((d, i) => {
+              const u = stag(dots, i, DOTS.length, 0.35);
+              if (u < 0.01) return null;
+              const ok = i < 2 ? 1 : i < 19 ? clamp(stag(rise95, i - 2, 17, 0.35)) : 0;
+              return <circle key={i} cx={d.x} cy={d.y} r={5 * (0.6 + 0.4 * u)} fill={mix('#5d6676', TEAL, ok)} opacity={u} />;
+            })}
+            <Label x={NUM.x} y={NUM.y + 82} text="final test, 20 tries" size={20} color={DIM} weight={500} />
+            {/* the plain robot's 10%, kept beside the teal level to the last frame */}
+            <line x1={GAUGE.x - GAUGE.w / 2 - 6} x2={GAUGE.x + GAUGE.w / 2 + 14} y1={LV10} y2={LV10} stroke="#0b0f14" strokeWidth={7} strokeLinecap="round" />
+            <line x1={GAUGE.x - GAUGE.w / 2 - 5} x2={GAUGE.x + GAUGE.w / 2 + 13} y1={LV10} y2={LV10} stroke={SIGNAL} strokeWidth={3.5} strokeLinecap="round" />
+            <Label x={GAUGE.x + GAUGE.w / 2 + 22} y={LV10 + 7} text="plain robot: 10%" size={20} color={SIGNAL} anchor="start" weight={650} />
+          </g>
         </g>
       )}
 
@@ -766,6 +1020,29 @@ export function Render({ s }: { s: SceneState }) {
           {[0, 1, 2, 3].map((i) => (
             <line key={i} x1={NOTE.x - 20} x2={NOTE.x - 20 + 40 * clamp(agent * 1.6 - i * 0.18)} y1={NOTE.y - 20 + i * 16} y2={NOTE.y - 20 + i * 16} stroke={DIM} strokeWidth={2.5} />
           ))}
+          {s.get(scene.pen) > 0.01 &&
+            (() => {
+              const p = s.get(scene.pen);
+              // a short underline written across the folder's face, the pen riding its tip
+              const x0 = FOLDER.x - 34;
+              const x1 = FOLDER.x + 34;
+              const yL = FOLDER.y + 26;
+              const px = lerp(x0, x1, p);
+              const py = yL - 3 * Math.sin(p * Math.PI * 6);
+              const markPts = Array.from({ length: 25 }, (_, k) => {
+                const u = (k / 24) * p;
+                return `${lerp(x0, x1, u).toFixed(1)},${(yL - 3 * Math.sin(u * Math.PI * 6)).toFixed(1)}`;
+              });
+              return (
+                <g>
+                  <polyline points={markPts.join(' ')} fill="none" stroke={TEAL} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+                  <g transform={`translate(${px},${py}) rotate(-35)`} opacity={1 - clamp((p - 0.85) / 0.15)}>
+                    <rect x={-4} y={-38} width={8} height={30} rx={2} fill={INK} />
+                    <path d="M-4,-8 L0,0 L4,-8 Z" fill={TEAL} />
+                  </g>
+                </g>
+              );
+            })()}
           {write > 0.01 && (
             <g>
               <line x1={NOTE.x + 40} y1={NOTE.y} x2={lerp(NOTE.x + 40, FOLDER.x - 66, write)} y2={FOLDER.y} stroke={TEAL} strokeWidth={3} strokeDasharray="8 6" />

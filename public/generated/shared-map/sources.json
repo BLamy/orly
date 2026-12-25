@@ -42,6 +42,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "through modality-specific dual encoders"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "Early CLIP-style models [ 33 , 49 , 37 ] established the effectiveness of large-scale cross-modal alignment through modality-specific dual encoders."
       }
      ]
     },
@@ -73,6 +78,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "composed multimodal queries, or videos paired with transcripts"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "However, their modality-specific encoding pathways do not naturally support the joint representation of inputs that combine multiple modalities, such as interleaved text–image documents, composed multimodal queries, or videos paired with transcripts."
       }
      ]
     },
@@ -109,6 +119,11 @@
        "label": "Section 3.1, Eq. 5",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "The final-layer hidden state corresponding to each <embedding> token is L2-normalized to obtain the output representation"
+      },
+      {
+       "label": "Author affiliations, paper.md line 14",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "WeChat Vision, Tencent Inc."
       }
      ]
     },
@@ -290,6 +305,16 @@
        "label": "Section 2.1, unified pair-based format",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "targets from other examples in the same batch serve as in-batch negatives"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "Standard paired examples are optimized with contrastive learning [ 30 ] , whereas examples carrying native graded relevance annotations use a score-gap-weighted CoSENT-style ranking objective [ 16 ] ."
+      },
+      {
+       "label": "Section 2.1, unified pair-based format",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "For standard source–target pairs, $c_{i}$ serves as the positive target, while both $\\mathcal{N}_{i}$ and $y_{i}$ may be omitted."
       }
      ]
     },
@@ -303,6 +328,11 @@
        "label": "Section 3.2.1, Stage 1",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "comprising several hundred million source–target pairs across diverse modalities, domains, and tasks"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "In the first stage, the models are trained on several hundred million heterogeneous pairs spanning diverse modalities, tasks, and domains, establishing broad multimodal coverage and a strong initial representation space."
       }
      ]
     },
@@ -350,6 +380,11 @@
        "label": "Section 4.4.2, Stage-1 design analysis",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "The resulting variants are evaluated on MMEB-v2 under a common experimental protocol"
+      },
+      {
+       "label": "Section 4.4.2, Table 5",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "| w/o task-consistent batching | 68.5 | 71.5 | 56.3 | 73.1 |"
       }
      ]
     },
@@ -363,6 +398,11 @@
        "label": "Section 3.2.1, contrastive learning",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "Each batch is drawn from a single dataset, keeping the task definition and candidate space consistent within the batch"
+      },
+      {
+       "label": "Section 4.4.2, Stage-1 design analysis",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "We conduct a small-scale ablation study with a 2B model to examine some of the key Stage-1 design choices, including task-specific instructions, task-consistent batching, and duplicate-aware masking."
       }
      ]
     },
@@ -425,6 +465,11 @@
        "label": "Section 4.4.2, Table 5 discussion",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "removing task-specific instructions leads to a 0.8-point decrease in the overall score"
+      },
+      {
+       "label": "Section 2.1, unified pair-based format (Eq. 1)",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "where $I_{i}$ denotes an optional task-specific instruction"
       }
      ]
     },
@@ -476,6 +521,11 @@
        "label": "Section 2.2, Semantic-ID-Guided Resampling",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "Examples associated with densely populated codes are sampled at lower rates"
+      },
+      {
+       "label": "Section 4.4.3, Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "Starting from the Stage-1 checkpoint, these strategies are introduced sequentially, and each resulting configuration is evaluated on MMEB-v2."
       }
      ]
     },
@@ -494,6 +544,11 @@
        "label": "Section 3.2.2, embedding distillation",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "embedding distillation derives online soft targets from the batch-wise source–target similarity distributions produced by the teacher"
+      },
+      {
+       "label": "Section 3.2.2, embedding distillation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "the teacher distributions retain relative similarity differences among candidates, providing softer and more structured targets"
       }
      ]
     },
@@ -615,6 +670,11 @@
        "label": "Section 3.2.2, reranker supervision",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "We therefore restrict reranker supervision to settings where it yields reliable improvements"
+      },
+      {
+       "label": "Section 4.4.3, Table 6",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "| Stage-1 checkpoint | 75.7 | 77.7 | 67.5 | 78.9 |"
       }
      ]
     },
@@ -638,6 +698,16 @@
        "label": "Table 6, cumulative Stage-2 analysis",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "| + expanded visual input budget (final) | 77.9 |"
+      },
+      {
+       "label": "Section 3.2.2, training configuration",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "For the 2B and 4B variants, the frozen 9B WeMM-Embedding model serves as the embedding teacher during Stage 2."
+      },
+      {
+       "label": "Section 4.4.3, Table 6",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "| + reranker supervision | 76.7 | 78.8 | 69.4 | 79.1 |"
       }
      ]
     },
@@ -694,6 +764,11 @@
        "label": "Table 4, in-house benchmark",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "| Qwen3-VL-Embedding [ 22 ] | 2B | 60.9 |"
+      },
+      {
+       "label": "Section 4.3, Table 4",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "| WeMM-Embedding | 2B | 72.0 | 72.6 | 65.5 | 73.7 | 86.4 | 68.8 |"
       }
      ]
     },
@@ -750,7 +825,7 @@
     },
     {
      "id": "c4-9",
-     "claim": "Our summary of the book's idea: contrastive training pulls each match together and pushes the other items in the batch away, and the authors' small test found that the way batches are built moved the score most.",
+     "claim": "Our summary of the book's aim, not a result: contrastive training pulls each match together and pushes the other items in the batch away, and the authors' small test found that the way batches are built moved the score most.",
      "caption": 9,
      "status": "inferred",
      "sources": [
@@ -763,6 +838,11 @@
        "label": "Section 4.4.2, Table 5 discussion",
        "url": "https://arxiv.org/abs/2608.24053v1",
        "quote": "Replacing it with mixed sampling results in a 3.4-point decrease in overall performance"
+      },
+      {
+       "label": "Front matter, paper.md line 24",
+       "url": "https://arxiv.org/abs/2608.24053",
+       "quote": "https://github.com/Tencent/WeMM-Embedding"
       }
      ]
     }

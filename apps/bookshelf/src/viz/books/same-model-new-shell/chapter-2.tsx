@@ -71,11 +71,17 @@ const GRID_C = { x: 930, y: 410, p: 40 };
 const HAND: Pt = [662, 176];
 const EVIDENCE: { y: number; label: string; end: 'PASS' | 'FAIL'; beads: number; ly: number }[] = [
   { y: 150, label: 'failed run', end: 'FAIL', beads: 5, ly: 112 },
-  { y: 262, label: 'winning run', end: 'PASS', beads: 4, ly: 224 },
+  { y: 262, label: "a stronger solver's winning run", end: 'PASS', beads: 4, ly: 224 },
   { y: 384, label: 'passes and fails', end: 'PASS', beads: 4, ly: 346 },
   { y: 430, label: '', end: 'FAIL', beads: 4, ly: 0 },
 ];
 const EV_X = 782;
+// the rows of the task list each screening run takes: a different slice every time
+const SLICES = [
+  [0, 1],
+  [2, 3],
+  [1, 2],
+];
 
 type G = { x: number; y: number; p: number };
 const gridXY = (g: G, i: number): Pt => [g.x + ((i % 4) - 1.5) * g.p, g.y + (Math.floor(i / 4) - 1.5) * g.p];
@@ -115,8 +121,13 @@ const ALL = [...NODES, ...LATE];
 const byKey = new Map(ALL.map((n) => [n.key, n]));
 const node = (k: string) => byKey.get(k) as TreeNode;
 const MERGE_AT: Pt = [560, 128];
-const LOUPE: Pt = [436, 262];
+// the magnifier's panel, on the stage (not in the camera), below the lifted tree and left of the root
+const INSET = { x: 52, y: 412, w: 492, h: 172 };
+// while it is open the camera lifts and shrinks the tree so the space below is free
+const CAM_LIFT: CameraState = { x: 640, y: 400, k: 0.85 };
 const NODE_S = 0.42;
+// where "specialist" stands in line 7: below and right of C1's ringed tile, clear of the branch names and of the nodes
+const SPEC_AT: Pt = [1120, 384];
 const MINI = 14;
 const shellOrigin = (n: { x: number; y: number }, s = NODE_S): Pt => [n.x - 112 * s, n.y + 66 * s];
 const miniXY = (n: { x: number; y: number }, i: number, s = NODE_S): Pt => {
@@ -204,7 +215,8 @@ function buildScene() {
   tl.tween(gridOff, 1, { at: voice.at(3) + 0.6, dur: 0.6, ease: ease.linear });
   tl.tween(hand, 1, { at: voice.on(3, 'model'), dur: 0.6, ease: ease.enter });
   tl.tween(ev1, 1, { at: voice.on(3, 'failed'), dur: 0.8, ease: ease.move });
-  tl.tween(ev2, 1, { at: voice.on(3, 'winning'), dur: 0.8, ease: ease.move });
+  // its label names the whole phrase, so it slides in as the phrase starts and is home by "winning run"
+  tl.tween(ev2, 1, { at: voice.on(3, 'stronger') - 0.15, dur: 0.8, ease: ease.move });
   tl.tween(ev3, 1, { at: voice.on(3, 'passes') - 0.1, dur: 0.55, ease: ease.move });
   tl.tween(ev4, 1, { at: voice.on(3, 'fails') - 0.1, dur: 0.5, ease: ease.move });
   tl.tween(gather, 1, { at: voice.on(3, 'task') - 0.05, dur: 0.9, ease: ease.move });
@@ -249,8 +261,9 @@ function buildScene() {
   const keptL = tl.channel('keptL', 0);
   const sketchL = tl.channel('sketchL', 0);
   tl.tween(sketchL, 1, { at: voice.on(5, 'Every'), dur: 0.6, ease: ease.enter });
+  // every node's label: "steers search" or "kept, doesn't steer"; each shows as its node grows
   tl.tween(keptL, 1, { at: voice.on(5, 'losers'), dur: 0.5, ease: ease.enter });
-  tl.tween(keptL, 0, { at: voice.at(6) - 0.4, dur: 0.4, ease: ease.linear });
+  tl.tween(keptL, 0, { at: voice.end(5) + 0.3, dur: 0.5, ease: ease.linear });
   tl.tween(losers, 1, { at: voice.on(5, 'losers'), dur: 0.5, ease: ease.enter });
   tl.tween(losers, 0, { at: voice.on(5, 'losers') + 1.8, dur: 0.8, ease: ease.linear });
   tl.tween(archiveL, 1, { at: voice.on(5, 'archive'), dur: 0.5, ease: ease.enter });
@@ -266,12 +279,14 @@ function buildScene() {
   const only = tl.channel('only', 0);
   // no camera move: a loupe grows over the grey node in place, so the whole tree stays inside the stage
   const loupe = tl.channel('loupe', 0);
-  tl.tween(loupe, 1, { at: voice.at(6) - 0.2, dur: 1.1, ease: ease.move });
+  tl.tween(cam, CAM_LIFT, { at: voice.at(6) - 0.4, dur: 1.0, ease: ease.move });
+  tl.tween(loupe, 1, { at: voice.at(6) - 0.1, dur: 1.0, ease: ease.move });
   tl.tween(worse, 1, { at: voice.on(6, 'worse'), dur: 0.5, ease: ease.enter });
   tl.tween(only, 1, { at: voice.on(6, 'only'), dur: 0.5, ease: ease.enter });
-  tl.tween(worse, 0, { at: voice.end(6) - 0.3, dur: 0.4, ease: ease.linear });
-  tl.tween(only, 0, { at: voice.end(6) - 0.3, dur: 0.4, ease: ease.linear });
-  tl.tween(loupe, 0, { at: voice.end(6) - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(worse, 0, { at: voice.end(6) + 0.05, dur: 0.4, ease: ease.linear });
+  tl.tween(only, 0, { at: voice.end(6) + 0.05, dur: 0.4, ease: ease.linear });
+  tl.tween(loupe, 0, { at: voice.end(6) + 0.05, dur: 0.6, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: voice.end(6) + 0.35, dur: 0.9, ease: ease.move });
 
   // line 7 — three tinted branches; each one's unique solve gets a ring; "specialist"
   const tint = tl.channel('tint', 0);
@@ -296,8 +311,11 @@ function buildScene() {
   tl.tween(merge, 1, { at: voice.on(8, 'merges'), dur: 1.0, ease: ease.move });
   tl.tween(fuse, 1, { at: voice.on(8, 'merges') + 0.8, dur: 0.5, ease: ease.pop });
   tl.tween(mergedL, 1, { at: voice.on(8, 'merges') + 1.0, dur: 0.5, ease: ease.enter });
-  tl.tween(keepL, 1, { at: voice.on(8, 'only'), dur: 0.45, ease: ease.enter });
-  tl.tween(check, 1, { at: voice.on(8, 'solves'), dur: 1.4, ease: ease.linear });
+  const bothL = tl.channel('bothL', 0);
+  tl.tween(check, 1, { at: voice.on(8, 'only if'), dur: 1.2, ease: ease.enter });
+  tl.tween(bothL, 1, { at: voice.on(8, 'keeps the wins'), dur: 0.5, ease: ease.enter });
+  tl.tween(keepL, 1, { at: voice.on(8, 'both parents'), dur: 0.45, ease: ease.enter });
+  tl.tween(bothL, 0, { at: voice.at(9) + 0.2, dur: 0.5, ease: ease.linear });
 
   // line 9 — the tree fills; the merged shell is brightest; it unfolds into a readable diff
   const late = tl.channel('late', 0);
@@ -312,7 +330,7 @@ function buildScene() {
     clickIn, kindL, sweep, marksOut, split, newSolve, kept, keep, pxe,
     unsplit, gridOff, hand, ev1, ev2, ev3, ev4, gather, next, enter, trial, paleness, runs3, runs5, runs3L, runs5L, trusted,
     tree, toNode, losers, archiveL, edit, scores, learned, worse, only, keptL, sketchL, loupe, branchL, keepL,
-    tint, rings, specL, merge, fuse, check, mergedL, late, crown, diff,
+    tint, rings, specL, merge, fuse, check, mergedL, late, crown, diff, bothL,
   };
 }
 const scene = buildScene();
@@ -443,6 +461,10 @@ export function Render({ s }: { s: SceneState }) {
   const diff = s.get(scene.diff);
   const tint = s.get(scene.tint);
   const loupe = s.get(scene.loupe);
+  const loupeU = smooth(loupe);
+  // world point → stage point, through the camera
+  const camS = s.get(scene.cam);
+  const toScreen = (wx: number, wy: number): Pt => [640 + (wx - camS.x) * camS.k, 360 + (wy - camS.y) * camS.k];
 
   // ── the close agent: where it stands ──
   const sp = smooth(split);
@@ -554,11 +576,27 @@ export function Render({ s }: { s: SceneState }) {
             <rect key={`f${seedK}-${k}`} x={g.x - 2.1 * g.p} y={g.y - 2.1 * g.p} width={4.2 * g.p} height={4.2 * g.p} rx={g.p * 0.3} fill="none" stroke={INK} strokeWidth={2.5} opacity={o} />,
           );
         }
+        // a screening run sees only a slice of the tasks, a different slice each time; a confirming run sees them all
+        const slice = heavy > 0.6 ? null : SLICES[k % SLICES.length];
+        if (slice) {
+          ghostEls.push(
+            <rect key={`o${seedK}-${k}`} x={g.x - 2.1 * g.p} y={g.y - 2.1 * g.p} width={4.2 * g.p} height={4.2 * g.p} rx={g.p * 0.3} fill="none" stroke={INK} strokeWidth={1.5} strokeDasharray="5 5" opacity={o * 0.8} />,
+          );
+        }
         for (let i = 0; i < N; i++) {
+          if (slice && !slice.includes(Math.floor(i / 4))) continue;
           const [x, y] = gridXY(g, i);
           const base = A.has(i);
           const noisy = (i * 7 + (k + seedK) * 5) % 9 === 0;
-          ghostEls.push(<Tile key={`${seedK}-${k}-${i}`} id={ID} x={x} y={y} size={g.p * 0.8} lit={base !== noisy ? 1 : 0} o={o} />);
+          ghostEls.push(<Tile key={`${seedK}-${k}-${i}`} id={ID} x={x} y={y} size={g.p * 0.8} lit={base !== noisy ? 1 : 0} o={slice ? Math.min(1, o * 1.6) : o} />);
+        }
+        // on the task list itself, the slice this run takes is outlined as it leaves
+        if (slice) {
+          const top = GRID_A.y + (slice[0] - 2) * GRID_A.p + 2;
+          const h = slice.length * GRID_A.p - 4;
+          ghostEls.push(
+            <rect key={`s${k}`} x={GRID_A.x - 2 * GRID_A.p} y={top} width={4 * GRID_A.p} height={h} rx={12} fill="none" stroke={SHELL_HI} strokeWidth={3} opacity={bump(clamp(u * 1.25))} />,
+          );
         }
       }
     }
@@ -615,7 +653,8 @@ export function Render({ s }: { s: SceneState }) {
   }
 
   const diffU = smooth(diff);
-  const DIFF = { x: 760, y: 52, w: 250, h: 136 };
+  // the diff card: clear of the merged shell's grid on its left and of the C1 to C1a branch under its right corner
+  const DIFF = { x: 704, y: 34, w: 316, h: 150 };
   const closeLabelO = (lift >= 1 ? gridP : 0) * (1 - sp) * (1 - tn) + (unsplit > 0 ? us * (1 - tn) : 0);
 
   return (
@@ -640,10 +679,12 @@ export function Render({ s }: { s: SceneState }) {
         {/* the archive tree */}
         {treeVisible && (
           <g>
-            {links}
-            {sparks}
+            <g opacity={1 - 0.62 * loupeU}>
+              {links}
+              {sparks}
+            </g>
             {ALL.map((n) => {
-              const o = grown(n);
+              const o = grown(n) * (n.key === 'A2' ? 1 : 1 - 0.62 * loupeU);
               if (o <= 0.01) return null;
               const isA2 = n.key === 'A2';
               return (
@@ -687,44 +728,57 @@ export function Render({ s }: { s: SceneState }) {
               <g>
                 <circle cx={MERGE_AT[0] + 20} cy={MERGE_AT[1]} r={120} fill={`url(#${ID}-gglow)`} opacity={0.3 * fuse + 0.45 * crown} />
                 <Node n={mergedNode} o={fuse} cards={9} glow={0.4 + 0.6 * crown} s={MS} />
+                {/* the gate: each parent's wins, in its branch colour, are all still lit in the child */}
                 {check > 0.01 &&
-                  [...MERGED].map((i, k) => {
+                  [...MERGED].map((i) => {
+                    const fromA = A1.has(i);
+                    const fromC = C1.has(i);
                     const [x, y] = miniXY(mergedNode, i, MS);
-                    const u = clamp(check * 18 - k);
-                    return <rect key={i} x={x - 8} y={y - 8} width={16} height={16} rx={3} fill="none" stroke={GOOD} strokeWidth={2} opacity={u * (1 - span(check, 0.85, 1))} />;
+                    const u = fromA && !fromC ? clamp(check * 2) : !fromA && fromC ? clamp(check * 2 - 0.6) : clamp(check * 2 - 0.3);
+                    const c = fromA && !fromC ? TEAL : !fromA && fromC ? ORANGE : INK;
+                    return <rect key={i} x={x - 8} y={y - 8} width={16} height={16} rx={3} fill="none" stroke={c} strokeWidth={2.2} opacity={u} />;
                   })}
                 <Stamp x={MERGE_AT[0] - 150} y={MERGE_AT[1] + 30} kind="KEEP" p={s.get(scene.keepL)} size={22} rot={-8} />
                 <Label x={MERGE_AT[0] - 70} y={MERGE_AT[1] - 16} text="merged" size={30} color={GOLD} anchor="end" o={s.get(scene.mergedL)} />
+                <Label x={MERGE_AT[0] + 150} y={MERGE_AT[1] - 14} text="keeps both" size={24} color={GOOD} anchor="start" o={s.get(scene.bothL)} />
+                <Label x={MERGE_AT[0] + 150} y={MERGE_AT[1] + 18} text="parents' wins" size={24} color={GOOD} anchor="start" o={s.get(scene.bothL)} />
               </g>
             )}
-            <Label x={70} y={500} text="archive" size={40} weight={700} anchor="start" o={s.get(scene.archiveL)} />
-            <Example x={600} y={580} o={s.get(scene.sketchL)} text="a sketch of an archive" />
-            <Label x={c1.x + 32} y={c1.y - 60} text="kept" size={24} color={SHELL_HI} o={s.get(scene.keptL)} halo />
-            <Label x={node('C2').x + 30} y={node('C2').y - 60} text="kept, not promoted" size={24} color={DIM} o={s.get(scene.keptL)} halo />
-            <Label x={238} y={382} text="ML" size={26} color={TEAL} anchor="end" o={s.get(scene.branchL)} halo />
-            <Label x={722} y={376} text="data" size={26} color={VIOLET} anchor="start" o={s.get(scene.branchL)} halo />
-            <Label x={1022} y={382} text="systems" size={26} color={ORANGE} anchor="start" o={s.get(scene.branchL)} halo />
-            <Label x={c1.x + 60} y={c1.y - 66} text="specialist" size={28} color={GOLD} o={s.get(scene.specL)} halo />
-            {/* the loupe: the grey node, enlarged in place */}
-            {loupe > 0.01 &&
+            {/* every node says what it is: trusted and steering, or kept for what it taught */}
+            {s.get(scene.keptL) > 0.01 &&
+              NODES.map((n) => (
+                <Label
+                  key={`l${n.key}`}
+                  x={n.x + 25}
+                  y={n.y + 60}
+                  text={n.grey ? "kept, doesn't steer" : '5-run pass: steers'}
+                  size={20}
+                  color={n.grey ? DIM : SHELL_HI}
+                  weight={600}
+                  o={s.get(scene.keptL) * grown(n)}
+                  halo
+                />
+              ))}
+            {/* the branches, in the paper's own words */}
+            <Label x={285} y={194} text="numerical ML" size={24} color={TEAL} o={s.get(scene.branchL)} halo />
+            <Label x={665} y={194} text="database/data" size={24} color={VIOLET} o={s.get(scene.branchL)} halo />
+            <Label x={1112} y={194} text="low-level systems" size={24} color={ORANGE} o={s.get(scene.branchL)} halo />
+            {/* "specialist" beside one gold ring (C1's corner tile), well below the row of branch names, a short pointer to it */}
+            {s.get(scene.specL) > 0.01 &&
               (() => {
-                const k = lerp(1, 1.7, smooth(loupe));
-                const R = lerp(60, 176, smooth(loupe));
-                const cx = LOUPE[0];
-                const cy = LOUPE[1];
-                const nn = { x: cx - 26 * k, y: cy, solved: a2.solved };
-                const gcx = nn.x + (54 + 1.5 * MINI) * k;
+                const [rx, ry] = miniXY(c1, ringTileOf.C1);
+                const o = s.get(scene.specL);
+                const from: Pt = [SPEC_AT[0] - 58, SPEC_AT[1] - 22];
+                const to: Pt = [rx + 9, ry + 9];
                 return (
-                  <g>
-                    <circle cx={cx} cy={cy} r={R + 6} fill={`url(#${ID}-wglow)`} opacity={0.25 * loupe} />
-                    <circle cx={cx} cy={cy} r={R} fill="#0e0c0b" opacity={0.95 * clamp(loupe * 2)} stroke={INK} strokeOpacity={0.7} strokeWidth={3} />
-                    <path d={`M ${cx - R * 0.72} ${cy - R * 0.5} A ${R * 0.88} ${R * 0.88} 0 0 1 ${cx - R * 0.1} ${cy - R * 0.86}`} stroke="#ffffff" strokeWidth={4} fill="none" opacity={0.18 * loupe} strokeLinecap="round" />
-                    <Node n={nn} o={clamp(loupe * 2)} cards={a2.cards} grey={1} ringTile={11} ring={only} goldTile={11} gold={only} gridGlow={worse} s={NODE_S * k} />
-                    <Label x={cx} y={cy - 104} text="worse on average" size={24} color={DIM} o={worse * clamp(loupe * 2)} />
-                    <Label x={gcx} y={cy + 27 * k + 30} text="only this one" size={24} color={GOLD} o={only * clamp(loupe * 2)} />
+                  <g opacity={o}>
+                    <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke="#0c0a08" strokeWidth={7} strokeLinecap="round" />
+                    <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={GOLD} strokeWidth={2.5} strokeLinecap="round" />
+                    <circle cx={to[0]} cy={to[1]} r={3.5} fill={GOLD} />
                   </g>
                 );
               })()}
+            <Label x={SPEC_AT[0]} y={SPEC_AT[1]} text="specialist" size={28} color={GOLD} o={s.get(scene.specL)} halo />
           </g>
         )}
 
@@ -765,9 +819,9 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         )}
         <Label x={GRID_A.x} y={GRID_A.y - 2.5 * GRID_A.p} text="tasks" size={30} o={closeLabelO * (1 - gridOff)} />
-        <Example x={GRID_A.x} y={GRID_A.y + 2.4 * GRID_A.p} o={closeLabelO * (1 - gridOff)} text="an example task list" />
-        <Label x={90} y={92} text="three runs: screen" size={30} anchor="start" color={SHELL_HI} o={s.get(scene.runs3L)} />
-        <Label x={90} y={136} text="five runs: confirm" size={30} anchor="start" color={INK} o={s.get(scene.runs5L)} />
+        <Example x={GRID_A.x} y={GRID_A.y + 2.4 * GRID_A.p} o={closeLabelO * (1 - gridOff)} text="an illustration: made-up tasks" />
+        <Label x={90} y={92} text="three runs, changing subsets: screen" size={28} anchor="start" color={SHELL_HI} o={s.get(scene.runs3L)} />
+        <Label x={90} y={136} text="five runs, full suite: confirm" size={28} anchor="start" color={INK} o={s.get(scene.runs5L)} />
 
         {/* the model, and the evidence it reads */}
         <Hand x={HAND[0]} y={HAND[1]} o={s.get(scene.hand)} s={1.35} />
@@ -805,28 +859,60 @@ export function Render({ s }: { s: SceneState }) {
           </g>
         )}
 
-        {/* the diff, unfolded from the merged shell */}
+        {/* the diff, unfolded from the merged shell, top first, so its caption is there as it opens */}
         {diffU > 0.01 && (
           <g opacity={diffU}>
             <path d={`M ${MERGE_AT[0] + 120} ${MERGE_AT[1] - 10} L ${DIFF.x} ${DIFF.y + DIFF.h / 2}`} stroke={INK} strokeWidth={2} opacity={0.5} />
-            <rect x={DIFF.x} y={DIFF.y + (DIFF.h / 2) * (1 - diffU)} width={DIFF.w} height={DIFF.h * diffU} rx={16} fill="#17130f" stroke={INK} strokeOpacity={0.6} strokeWidth={2} />
+            <rect x={DIFF.x} y={DIFF.y} width={DIFF.w} height={Math.max(4, DIFF.h * diffU)} rx={16} fill="#17130f" stroke={INK} strokeOpacity={0.6} strokeWidth={2} />
+            {/* its caption is the first thing written on it, as the card opens */}
+            <Label x={DIFF.x + DIFF.w / 2} y={DIFF.y + 27} text="an illustration, not a real diff" size={20} color={DIM} weight={600} italic o={span(diffU, 0.28, 0.5)} />
+            {diffU > 0.6 && <line x1={DIFF.x + 16} y1={DIFF.y + 46} x2={DIFF.x + DIFF.w - 16} y2={DIFF.y + 46} stroke={INK} strokeOpacity={0.25 * span(diffU, 0.6, 0.9)} strokeWidth={1.5} />}
             {diffU > 0.9 && (
               <g opacity={span(diffU, 0.9, 1)}>
-                <text x={DIFF.x + 22} y={DIFF.y + 40} fontSize={26} fontFamily={FONT} fontWeight={700} fill={GOOD}>
+                <text x={DIFF.x + 22} y={DIFF.y + 80} fontSize={26} fontFamily={FONT} fontWeight={700} fill={GOOD}>
                   + skill
                 </text>
-                <text x={DIFF.x + 22} y={DIFF.y + 78} fontSize={26} fontFamily={FONT} fontWeight={700} fill={GOOD}>
+                <text x={DIFF.x + 22} y={DIFF.y + 110} fontSize={26} fontFamily={FONT} fontWeight={700} fill={GOOD}>
                   + skill
                 </text>
-                <text x={DIFF.x + 22} y={DIFF.y + 114} fontSize={22} fontFamily={FONT} fontWeight={500} fill={DIM}>
+                <text x={DIFF.x + 22} y={DIFF.y + 137} fontSize={22} fontFamily={FONT} fontWeight={500} fill={DIM}>
                   nothing removed
                 </text>
               </g>
             )}
-            <Label x={DIFF.x + DIFF.w - 14} y={DIFF.y + 34} text="a diff" size={26} anchor="end" color={INK} o={span(diff, 0.9, 1)} />
+            <Label x={DIFF.x + DIFF.w - 18} y={DIFF.y + 72} text="a diff" size={26} anchor="end" color={INK} o={span(diff, 0.9, 1)} />
           </g>
         )}
       </Camera>
+      <Label x={1210} y={500} text="archive" size={40} weight={700} anchor="end" o={s.get(scene.archiveL) * (1 - 0.62 * loupeU)} />
+      <Example x={1210} y={546} o={s.get(scene.sketchL) * (1 - 0.62 * loupeU)} text="a sketch of an archive" anchor="end" />
+      {/* the magnifier: opened in the empty space below the lifted tree, a thin line back to the grey shell it zooms */}
+      {loupe > 0.01 &&
+        (() => {
+          const lu = smooth(loupe);
+          // it opens from a small panel, and on closing it is gone before it has shrunk empty
+          const o = span(loupe, 0.55, 0.85);
+          const [ax, ay] = toScreen(a2.x + 50, a2.y + 48);
+          const box = { x: INSET.x, y: INSET.y, w: INSET.w * lerp(0.4, 1, lu), h: INSET.h * lerp(0.4, 1, lu) };
+          const k = 1.5;
+          const nn = { x: INSET.x + 120, y: INSET.y + INSET.h / 2 - 2, solved: a2.solved };
+          const gcx = nn.x + (54 + 1.5 * MINI) * k;
+          return (
+            <g opacity={o}>
+              <line x1={ax} y1={ay} x2={ax} y2={INSET.y} stroke={INK} strokeWidth={2} opacity={0.75 * lu} />
+              <circle cx={ax} cy={ay} r={5} fill={INK} opacity={lu} />
+              <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={22} fill="#0e0c0b" opacity={0.96} stroke={INK} strokeOpacity={0.7} strokeWidth={2.5} />
+              {lu > 0.9 && (
+                <g opacity={span(lu, 0.9, 1)}>
+                  <Node n={nn} o={1} cards={a2.cards} grey={1} ringTile={11} ring={only} goldTile={11} gold={only} gridGlow={worse} s={NODE_S * k} />
+                  <Label x={INSET.x + 300} y={INSET.y + 62} text="worse on average" size={22} color={DIM} anchor="start" o={worse} />
+                  <Label x={INSET.x + 300} y={INSET.y + 112} text="only this one" size={24} color={GOLD} anchor="start" o={only} />
+                  {only > 0.01 && <line x1={gcx + 30} y1={INSET.y + 112} x2={INSET.x + 290} y2={INSET.y + 112} stroke={GOLD} strokeWidth={2} opacity={only * 0.8} />}
+                </g>
+              )}
+            </g>
+          );
+        })()}
     </g>
   );
 }

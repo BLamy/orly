@@ -21,9 +21,9 @@
     },
     {
      "id": "c1-1",
-     "claim": "The base browser prompt ends a state-changing task with a UI change and a confirming screenshot, then stop.",
+     "claim": "The base browser prompt ends a state-changing task with a UI change and a confirming screenshot, then stop. That an agent following it could say done on a screenshot alone is our reading, not a reported run.",
      "caption": 1,
-     "status": "verified",
+     "status": "paraphrase",
      "sources": [
       {
        "label": "Appendix D.4, Table 14, base prompt",
@@ -182,7 +182,7 @@
     },
     {
      "id": "c2-1",
-     "claim": "DarwinX proposes additive edits, runs the edited agent on the tasks it is given, and keeps an edit only when the evidence shows a new solve without breaking old ones.",
+     "claim": "DarwinX proposes additive edits, runs the edited agent on the tasks it is given, and keeps an edit only when the evidence shows a new solve without breaking old ones. Section 2 calls these real tasks; in the browser setting the tasks used during evolution are synthetic intents (Section 6.1), so the line says only the tasks it is given.",
      "caption": 1,
      "status": "paraphrase",
      "sources": [
@@ -190,6 +190,11 @@
        "label": "Section 2, DarwinX",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "runs the edited agent on real tasks"
+      },
+      {
+       "label": "Section 6.1, evolution signal (browser lineage)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Evolution uses 300 synthetic intents"
       },
       {
        "label": "Section 2.2, branch evolution",
@@ -213,6 +218,11 @@
        "label": "Section 2.1, fitness and the contract",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "it must measurably improve on at least one task without giving up more than a small tolerance of what its parent solved"
+      },
+      {
+       "label": "Abstract (the paper's own name for the rule)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "a preserve-and-extend contract admits only variants that extend coverage without regressing"
       }
      ]
     },
@@ -262,6 +272,16 @@
        "label": "Section 2.3, population and recombination",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "Every scored variant is retained as a first-class archive node."
+      },
+      {
+       "label": "Section 2.1, fitness and the contract",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "re-tested child may steer later rounds"
+      },
+      {
+       "label": "Section 2.3, population and recombination",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "The rest give one up"
       }
      ]
     },
@@ -288,6 +308,11 @@
        "label": "Section 2.3, population and recombination",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "A specialist is any variant that additionally solves a task no sibling does."
+      },
+      {
+       "label": "Section 2.3, population and recombination (the branch names on screen)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Parallel search branches target different capability clusters (on TB2.1: numerical ML, low-level systems, bio/assembly, parsing/text tools, and database/data tasks)"
       }
      ]
     },
@@ -415,6 +440,21 @@
        "label": "Section 4.1, the gain is the harness, not compute",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "On the six tasks that flip from failing to solved, the evolved harness roughly doubles turns (22 vs. 11)"
+      },
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545",
+       "quote": "it concentrates on exactly the tasks it newly solves"
+      },
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545",
+       "quote": "the verify-and-retry effort that converts a near-miss into a pass"
+      },
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Per-task compute on Terminal-Bench 2.1 (median over clean attempts)."
       }
      ]
     },
@@ -433,6 +473,11 @@
        "label": "Section 4.1, the gain is the harness, not compute",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "it allocates additional test-time compute where reasoning was previously insufficient"
+      },
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Per-task compute on Terminal-Bench 2.1 (median over clean attempts)."
       }
      ]
     },
@@ -446,6 +491,16 @@
        "label": "Section 4, preservation behavior",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "Across the 88 tasks with paired measurements, 36 improve, 43 are unchanged, and 9 regress"
+      },
+      {
+       "label": "Section 4, preservation behavior",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "at a 10-point change threshold, the split is 30 improved versus 6 regressed"
+      },
+      {
+       "label": "Section 4, preservation behavior",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "No cluster regresses beyond noise"
       }
      ]
     },
@@ -474,6 +529,11 @@
        "label": "Section 4, where evolution helps",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "Their difficulty is procedural rather than knowledge-bound"
+      },
+      {
+       "label": "Section 4, where evolution helps (what makes them hard)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "long dependency installs, environment setup, output verification, and multi-step tool use"
       }
      ]
     },
@@ -513,9 +573,29 @@
        "quote": "Monet (base)\nGPT-5.5 / default\n75.5 $\\pm$ 3.5"
       },
       {
+       "label": "Section 4, Table 2",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Monet ( DarwinX )\nGPT-5.5 / high\n83.2 $\\pm$ 1.2"
+      },
+      {
+       "label": "Section 4.2, protocol sensitivity",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the score is roughly 82%, still more than six points above the 75.5% base"
+      },
+      {
        "label": "Section 4, evaluation setup",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "binary pass-rate, avg@ $5$ at the official $k{=}5$ ; GPT-5.5 base"
+      },
+      {
+       "label": "Section 4, the like-for-like gap",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Against a neutral harness on the same GPT-5.5 base (Terminus 2, 78.0%), the pure harness gain is"
+      },
+      {
+       "label": "Section 4.2, Protocol sensitivity",
+       "url": "https://arxiv.org/abs/2608.07545",
+       "quote": "which additionally treats every task-budget timeout as a capability failure rather than as infrastructure, the score is roughly 82%"
       }
      ]
     },
@@ -534,6 +614,11 @@
        "label": "Section 4, in-domain test-time evolution",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "This is the tightest coupling on the ladder of § 3"
+      },
+      {
+       "label": "Section 5, held-out generalization (the run count)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "single-attempt pass@1, with no retries and no best-of- $k$ selection"
       }
      ]
     },
@@ -559,9 +644,24 @@
        "quote": "evaluated on 41 disjoint held-out tasks"
       },
       {
+       "label": "Section 5.1, the population absorbs the proxy (the specialist bars)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Four high-scoring specialist variants solve 24, 25, 26, and 27"
+      },
+      {
+       "label": "Section 5, robustness caveats (what the question mark marks)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "With only 41 tasks, one solve moves pass@1 by 2.4 points"
+      },
+      {
        "label": "Section 5, robustness caveats",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "we treat the one-task margin over the strongest off-the-shelf agent (Claude Code, Opus 4.8) as suggestive rather than statistically decisive"
+      },
+      {
+       "label": "Section 11, conclusion (the original's bar)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "TerminalWorld held-out from 25 to 28 of 41 tasks"
       }
      ]
     },
@@ -595,6 +695,11 @@
        "label": "Section 6.1, evolution signal",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "no real WAI task influences selection"
+      },
+      {
+       "label": "Section 6.2, the frozen model of the browser runs",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "This outperforms the strongest same-model baseline, GPT-5.5 + Browser Use (86.1%)"
       }
      ]
     },
@@ -623,6 +728,21 @@
        "label": "Appendix D.2, rubric",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "evaluation-plane access (hidden task or verifier data, reset and state endpoints)"
+      },
+      {
+       "label": "Section 6.3, mechanism shift (the four blocks and their sizes)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Base Monet has 155 evaluation-plane violations, 97 privileged-host violations, 26 exploit or privilege-escalation violations, and 15 raw-state mutations."
+      },
+      {
+       "label": "Appendix D.2, rubric (privileged host knowledge)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "privileged host knowledge (local source, config, logs, or environment)"
+      },
+      {
+       "label": "Section 6.3, mechanism shift (one app)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the residual 17 are all raw-state mutations concentrated in a single application"
       }
      ]
     },
@@ -651,6 +771,21 @@
        "label": "Section 7, cross-benchmark transfer",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "we run the best Terminal-Bench 2.1 harness unchanged on all 500 SWE-bench Verified"
+      },
+      {
+       "label": "Section 7, cross-benchmark transfer (the model)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "On a frozen Opus 4.8 base, we run the best Terminal-Bench 2.1 harness unchanged on all 500 SWE-bench Verified"
+      },
+      {
+       "label": "Section 3, setup (what the reference is)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "a strong LSP-enabled fix-skill reference harness"
+      },
+      {
+       "label": "Section 7, transfer (the gap)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "$+3.4$ points over the 80.8% fix-skill reference"
       }
      ]
     },
@@ -692,6 +827,21 @@
        "label": "Section 11, conclusion",
        "url": "https://arxiv.org/abs/2608.07545v1",
        "quote": "TerminalWorld held-out from 25 to 28 of 41 tasks"
+      },
+      {
+       "label": "Section 4, gain over base Monet (the board's first row)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "DarwinX lifts base Monet from 75.5% to 83.2%"
+      },
+      {
+       "label": "Section 6.3, mechanism shift (the board's browser row)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the evolved harness improves from 43.5% to 93.0% audit-clean"
+      },
+      {
+       "label": "Section 4, preservation behavior (the note beside the nine)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "at a 10-point change threshold, the split is 30 improved versus 6 regressed"
       },
       {
        "label": "Section 4, preservation behavior",

@@ -20,6 +20,24 @@
      ]
     },
     {
+     "id": "c1-1",
+     "claim": "The chatbot that masters its fixed list is the book's own illustration of the survey's point that fixed tasks and feedback bound a system's improvement; the survey reports no such chatbot and no such result.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "single-entity self-evolution is often bounded by a static learning context, such as fixed tasks and feedback"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "it can remain bounded by fixed external conditions"
+      }
+     ]
+    },
+    {
      "id": "c1-2",
      "claim": "A fixed environment limits the new experiences and pressures that agents can encounter, so self-improvement against fixed external conditions stays bounded.",
      "caption": 2,
@@ -64,7 +82,17 @@
       {
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "This limitation echoes the Red Queen effect"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
        "quote": "sustained progress requires mutual adaptation rather than adaptation on only one side"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.10299",
+       "quote": "This survey focuses on co-evolution in agentic systems"
       }
      ]
     },
@@ -267,6 +295,11 @@
      "status": "paraphrase",
      "sources": [
       {
+       "label": "Section 2.1, what is an agentic system",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "consists of an agent collective $A$ and an environment $E$"
+      },
+      {
        "label": "Section 2.3, stage 2",
        "url": "https://arxiv.org/abs/2608.10299v1",
        "quote": "When the environment remains fixed, it limits the new experiences and pressures that the agents can encounter."
@@ -280,6 +313,11 @@
        "label": "Section 2.3, stage 2",
        "url": "https://arxiv.org/abs/2608.10299v1",
        "quote": "Stage 2 therefore extends the process to the environment itself"
+      },
+      {
+       "label": "Section 2.1, what is an agentic system",
+       "url": "https://arxiv.org/abs/2608.10299",
+       "quote": "everything external to $A$ that agents act upon and receive feedback from"
       }
      ]
     }
@@ -317,6 +355,11 @@
        "label": "Section 4.1.2, adaptive task generation",
        "url": "https://arxiv.org/abs/2608.10299v1",
        "quote": "placing them near the agent’s current competence frontier"
+      },
+      {
+       "label": "Section 4.1.2, adaptive task generation",
+       "url": "https://arxiv.org/abs/2608.10299",
+       "quote": "In tool use, generators calibrate task difficulty to the solver’s success rate"
       }
      ]
     },
@@ -565,6 +608,11 @@
        "label": "Section 5.1, toward open-endedness",
        "url": "https://arxiv.org/abs/2608.10299v1",
        "quote": "The mechanism revision must be induced by the joint trajectory of a lower-level co-evolving ecosystem and must then alter that ecosystem’s subsequent evolutionary conditions."
+      },
+      {
+       "label": "Section 5.1, toward open-endedness",
+       "url": "https://arxiv.org/abs/2608.10299",
+       "quote": "We decompose the evolution mechanism into five adaptive decisions"
       }
      ]
     },
@@ -596,6 +644,11 @@
        "label": "Limitations",
        "url": "https://arxiv.org/abs/2608.10299v1",
        "quote": "Meta co-evolution is still at an early stage."
+      },
+      {
+       "label": "Limitations, Meta co-evolution is still at an early stage.",
+       "url": "https://arxiv.org/abs/2608.10299",
+       "quote": "Much of our discussion therefore draws on single-entity meta-evolution as a precursor"
       }
      ]
     },
@@ -642,6 +695,11 @@
        "label": "Section 1, introduction",
        "url": "https://arxiv.org/abs/2608.10299v1",
        "quote": "expands evolutionary freedom from agents alone, to agents and environments, and ultimately to the rules governing their evolution"
+      },
+      {
+       "label": "Section 4, agent-environment co-evolution",
+       "url": "https://arxiv.org/abs/2608.10299",
+       "quote": "the environment reshapes the tasks they face, the feedback on their outputs, or the worlds they act in"
       }
      ]
     },

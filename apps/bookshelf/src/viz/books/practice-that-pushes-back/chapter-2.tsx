@@ -239,21 +239,21 @@ function buildScene() {
 
   // 4 — a robot shoved from a new direction every time, not by one fixed pattern; no year on stage
   tl.tween(cam, { x: 626, y: 360, k: 1.22 }, { at: voice.on(4, 'Robot') - 0.1, dur: 1.4, ease: ease.move });
-  tl.tween(robot, 1, { at: voice.on(4, 'Robot'), dur: 0.5, ease: ease.enter });
+  tl.tween(robot, 1, { at: voice.on(4, 'Robot'), dur: 0.6, ease: ease.enter });
+  tl.tween(thrownOut, 0, { at: voice.on(4, 'Robot') - 0.1, dur: 0.5, ease: ease.enter });
   tl.tween(cPose, 0, { at: voice.on(4, 'trained'), dur: 0.6, ease: ease.move });
   tl.tween(cPos, xy(C_SIDE), { at: voice.on(4, 'trained'), dur: 0.9, ease: ease.move });
   tl.tween(opponent, 1, { at: voice.on(4, 'opponent'), dur: 0.5, ease: ease.enter });
   const pushed = voice.on(4, 'pushed');
   tl.tween(shoveW, 1, { at: pushed - 0.35, dur: 0.3, ease: ease.move });
-  tl.tween(wave, 1, { at: voice.on(4, 'one fixed') - 0.05, dur: 0.6, ease: ease.draw });
-  tl.tween(strike, 1, { at: voice.on(4, 'shoves') - 0.1, dur: 0.4, ease: ease.draw });
+  tl.tween(wave, 1, { at: voice.on(4, 'one fixed') - 0.05, dur: 0.45, ease: ease.draw });
+  tl.tween(strike, 1, { at: voice.on(4, 'shoves') - 0.1, dur: 0.35, ease: ease.draw });
   tl.tween(shoveW, 0, { at: voice.end(4) + 0.1, dur: 0.5, ease: ease.move });
   for (const ch of [wave, strike, robot, opponent]) tl.tween(ch, 0, { at: voice.at(5) - 0.1, dur: 0.5, ease: ease.enter });
 
   // 5 — co-evolution: both climb, and their trails braid
   const c5 = voice.at(5);
   tl.tween(cam, { x: 580, y: 340, k: 1.04 }, { at: c5 - 0.2, dur: 1.4, ease: ease.move });
-  tl.tween(thrownOut, 0, { at: c5, dur: 0.6, ease: ease.enter });
   tl.tween(climbTrail, 0, { at: c5, dur: 0.6, ease: ease.enter });
   tl.tween(aPos, xy(A_BRAID0), { at: c5, dur: 1.1, ease: ease.move });
   tl.tween(cPos, xy(C_BRAID0), { at: c5, dur: 1.1, ease: ease.move });
@@ -330,9 +330,9 @@ function buildScene() {
   tl.tween(envLbl, 1, { at: envW, dur: 0.5, ease: ease.enter });
   tl.tween(frameGlow, 0.45, { at: envW + 0.8, dur: 0.6, ease: ease.enter });
   tl.tween(tasksGlow, 1, { at: voice.on(9, 'tasks') - 0.05, dur: 1.2, ease: ease.linear });
-  tl.tween(sameTasks, 1, { at: voice.on(9, 'tasks'), dur: 0.5, ease: ease.enter });
+  tl.tween(sameTasks, 1, { at: voice.on(9, 'the tasks') - 0.05, dur: 0.4, ease: ease.enter });
+  tl.tween(sameJudge, 1, { at: voice.on(9, 'the tasks') - 0.05, dur: 0.4, ease: ease.enter });
   tl.tween(judge, 1, { at: voice.on(9, 'judge') - 0.1, dur: 0.6, ease: ease.enter });
-  tl.tween(sameJudge, 1, { at: voice.on(9, 'judge'), dur: 0.5, ease: ease.enter });
   const change = voice.on(9, 'has to change');
   tl.tween(loosen, 1, { at: change - 0.1, dur: 0.9, ease: ease.move });
   tl.tween(shake, 1, { at: change - 0.1, dur: 0.6, ease: ease.enter });
@@ -392,6 +392,89 @@ function Bolt({ x, y, k = 1, opacity = 1 }: { x: number; y: number; k?: number; 
   if (opacity <= 0.01) return null;
   return <path d="M2,-9 L-5,1 L0,1 L-3,9 L5,-2 L0,-2 L3,-9 Z" transform={`translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${k})`} fill="#07202a" opacity={opacity} />;
 }
+
+/** The robot: a small jointed arm on a base plate, standing on the wall where the defender was. */
+const ROBOT_BASE: Pt = [A_STAR[0], holdY(3) + 2];
+const ROBOT_HOLD = { c: 3, r: 3 };
+/** the tiles under and around the robot, which the opponent's bumps rearrange after every shove */
+const PATCH = GRID.map((g, i) => ({ ...g, i })).filter(({ c, r }) => (r === 1 || r === 2 ? c >= 2 && c <= 4 : r === 3 && (c === 2 || c === 4)));
+const PATCH_SHAPES: Shape[] = ['hex', 'tri', 'diamond', 'blob', 'crescent', 'jag', 'star'];
+/** the arm's joints for a lean (degrees, + to the right) */
+function robotJoints(lean: number, t: number): { sh: Pt; el: Pt; wr: Pt; a2: number } {
+  const rad = Math.PI / 180;
+  const sh: Pt = [ROBOT_BASE[0], ROBOT_BASE[1] - 16];
+  const a1 = (-12 + lean + Math.sin(t * 1.3) * 3) * rad;
+  const el: Pt = [sh[0] + Math.sin(a1) * 54, sh[1] - Math.cos(a1) * 54];
+  const a2 = (48 + lean * 1.7 + Math.sin(t * 1.3 + 1) * 4) * rad;
+  const wr: Pt = [el[0] + Math.sin(a2) * 46, el[1] - Math.cos(a2) * 46];
+  return { sh, el, wr, a2 };
+}
+function Robot({ lean, t, opacity }: { lean: number; t: number; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const { sh, el, wr, a2 } = robotJoints(lean, t);
+  const [bx, by] = ROBOT_BASE;
+  const deg = (a2 * 180) / Math.PI;
+  const open = 8 + Math.sin(t * 2.2) * 2;
+  const seg = (a: Pt, b: Pt, w: number) => (
+    <g>
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#07090d" strokeWidth={w + 5} strokeLinecap="round" />
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke={AMBER} strokeWidth={w} strokeLinecap="round" />
+      <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#ffd9ad" strokeWidth={w * 0.28} strokeOpacity={0.55} strokeLinecap="round" />
+    </g>
+  );
+  const joint = (p: Pt, r: number) => (
+    <g>
+      <circle cx={p[0]} cy={p[1]} r={r + 2} fill="#07090d" />
+      <circle cx={p[0]} cy={p[1]} r={r} fill="#2a1c0e" stroke={WHITE} strokeWidth={1.8} />
+      <circle cx={p[0]} cy={p[1]} r={r * 0.35} fill={WHITE} />
+    </g>
+  );
+  return (
+    <g opacity={opacity}>
+      <ellipse cx={bx} cy={by + 4} rx={34} ry={7} fill="#000" opacity={0.45} />
+      <path d={`M${bx - 30},${by} L${bx - 22},${by - 14} L${bx + 22},${by - 14} L${bx + 30},${by} Z`} fill="#2a1c0e" stroke={AMBER} strokeWidth={2.2} strokeLinejoin="round" />
+      {seg(sh, el, 11)}
+      {seg(el, wr, 9)}
+      <g transform={`translate(${wr[0].toFixed(1)},${wr[1].toFixed(1)}) rotate(${deg.toFixed(1)})`}>
+        <path d={`M0,0 L${-open},-6 L${-open + 1},-18`} fill="none" stroke="#07090d" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={`M0,0 L${open},-6 L${open - 1},-18`} fill="none" stroke="#07090d" strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={`M0,0 L${-open},-6 L${-open + 1},-18`} fill="none" stroke={AMBER} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={`M0,0 L${open},-6 L${open - 1},-18`} fill="none" stroke={AMBER} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      {joint(sh, 8)}
+      {joint(el, 7)}
+      {joint(wr, 5.5)}
+    </g>
+  );
+}
+
+/** A thick arrow: one shove. */
+function ShoveArrow({ from, to, opacity }: { from: Pt; to: Pt; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const dx = to[0] - from[0];
+  const dy = to[1] - from[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const head = 22;
+  const bx = to[0] - ux * head;
+  const by = to[1] - uy * head;
+  const px = -uy * 14;
+  const py = ux * 14;
+  return (
+    <g opacity={opacity}>
+      <line x1={from[0]} y1={from[1]} x2={bx} y2={by} stroke="#07090d" strokeWidth={13} strokeLinecap="round" />
+      <line x1={from[0]} y1={from[1]} x2={bx} y2={by} stroke={CYAN} strokeWidth={8} strokeLinecap="round" />
+      <polygon points={`${to[0]},${to[1]} ${bx + px},${by + py} ${bx - px},${by - py}`} fill={CYAN} stroke="#07090d" strokeWidth={1.5} strokeLinejoin="round" />
+    </g>
+  );
+}
+
+const WAVE_D = Array.from({ length: 61 }, (_, i) => {
+  const x = 930 + i * 4.5;
+  const y = 440 + Math.sin((i / 60) * Math.PI * 8) * 22;
+  return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
+}).join('');
 
 const routeD = (u: number) => trailD(ROUTE0.map((p, i) => [lerp(p[0], ROUTE1[i][0], u), lerp(p[1], ROUTE1[i][1], u)] as Pt));
 
@@ -462,6 +545,36 @@ export function Render({ s }: { s: SceneState }) {
     }
   }
 
+  // ---- the robot: each shove knocks it away from the opponent's side, and it wobbles back
+  const robotOp = s.get(scene.robot);
+  let lean = 0;
+  const arrows: { from: Pt; to: Pt; o: number }[] = [];
+  let shovesDone = 0;
+  let changeFlash = 0;
+  if (robotOp > 0.01) {
+    SHOVE_T.forEach((ti, i) => {
+      const tau = t - ti;
+      if (tau > 0) lean += -Math.sign(SHOVE_DIRS[i][0] || 1) * Math.exp(-tau * 3) * Math.sin(tau * 9 + 0.6) * 26;
+      if (t > ti + 0.3) {
+        shovesDone = i + 1;
+        changeFlash = pulse((t - ti - 0.3) * 4);
+      }
+      const o = clamp((tau + 0.15) / 0.12) * clamp(1 - (tau - 0.35) / 0.2);
+      if (o > 0.01) {
+        const d = SHOVE_DIRS[i];
+        const len = Math.hypot(d[0], d[1]);
+        const c: Pt = [ROBOT_BASE[0] + 10, ROBOT_BASE[1] - 62];
+        const push = smooth(clamp((tau + 0.15) / 0.3)) * 10;
+        arrows.push({
+          from: [c[0] + (d[0] / len) * (88 - push), c[1] + (d[1] / len) * (88 - push)],
+          to: [c[0] + (d[0] / len) * (32 - push), c[1] + (d[1] / len) * (32 - push)],
+          o,
+        });
+      }
+    });
+  }
+  const rj = robotJoints(lean, t);
+
   // ---- the attacker
   const cp = s.get(scene.cPos);
   let cx = cp.x;
@@ -530,8 +643,19 @@ export function Render({ s }: { s: SceneState }) {
       lit = Math.max(la, lc) * keepLit * braidIn;
     }
     const wave = pulse((tasksGlow * 9 - r - j) / 1.5);
-    return <Hold key={i} id={ID} x={x} y={y} lit={lit} color={color} flash={wave * 0.5} opacity={1 - occupied(c, r)} line={wave > 0.05 ? mix(WALL_C, WHITE, wave) : undefined} />;
+    const under = c === ROBOT_HOLD.c && r === ROBOT_HOLD.r ? robotOp : 0;
+    const inPatch = shovesDone > 0 && PATCH.some((p) => p.i === i) ? robotOp : 0;
+    return <Hold key={i} id={ID} x={x} y={y} lit={lit} color={color} flash={wave * 0.5} opacity={(1 - occupied(c, r)) * (1 - Math.max(under, inPatch))} line={wave > 0.05 ? mix(WALL_C, WHITE, wave) : undefined} />;
   });
+  const patch =
+    shovesDone > 0 && robotOp > 0.01
+      ? PATCH.map((p, k) => {
+          const shape = PATCH_SHAPES[(k * 3 + shovesDone * 2) % PATCH_SHAPES.length];
+          const jx = Math.sin(k * 7.3 + shovesDone * 2.9) * 7;
+          const jy = Math.cos(k * 5.1 + shovesDone * 1.7) * 6;
+          return <Hold key={`p${k}`} id={ID} x={holdX(p.c) + jx} y={holdY(p.r) + jy} shape={shape} size={26} rot={(k * 37 + shovesDone * 53) % 360} line={mix(WALL_C, WHITE, changeFlash)} flash={changeFlash * 0.5} color={WHITE} opacity={robotOp} />;
+        })
+      : null;
 
   // ---- the forged pictures (2014), drawn large on the stage, each stamped by the spotter
   const pic = s.get(scene.pic);
@@ -562,7 +686,7 @@ export function Render({ s }: { s: SceneState }) {
   const cLblAt = toStage(cam, cx + 30, cy - 40);
   const wallL = toStage(cam, WALL.x, 0)[0];
   const wallR = toStage(cam, WALL.x + WW + 16, 0)[0];
-  const robotBody = toStage(cam, ax - 14, ay - 30);
+  const robotBody = toStage(cam, rj.el[0] - 10, rj.el[1] + 6);
   const robotAt: Pt = [wallL - 30, robotBody[1] + 10];
   const oppBody = toStage(cam, cx + 14, cy - 30);
   const oppAt: Pt = [wallR + 30, toStage(cam, 0, A_STAR[1] - 120)[1]];
@@ -617,6 +741,7 @@ export function Render({ s }: { s: SceneState }) {
         <g transform={`translate(${jig[0].toFixed(2)},${jig[1].toFixed(2)})`}>
           <Wall id={ID} frame={s.get(scene.frame)} frameGlow={s.get(scene.frameGlow)} loosen={s.get(scene.loosen)} shake={shake * 2} t={t} />
           {holds}
+          {patch}
           {strands}
           {bend > 0.01 && (
             <g opacity={bend} fill="none" strokeLinecap="round">
@@ -675,8 +800,12 @@ export function Render({ s }: { s: SceneState }) {
           {/* the outline of stage one, around the two climbers */}
           <Outline x={470} y={170} w={190} h={250} p={outline} lit={outline} />
           <Gauge id={ID} x={GAUGE_X} y0={WALL.y + 50} y1={WALL.y + WH - 30} value={clamp((560 - ay) / 380)} ticks={Array.from({ length: 9 }, (_, i) => ({ u: i / 8 }))} tickLit={judge} glow={judge * (0.5 + 0.3 * s.get(scene.shake))} opacity={judge} />
-          <Climber id={ID} x={ax} y={ay} color={AMBER} pose={0} phase={phA} tilt={tilt} glow={s.get(scene.bothGlow)} />
+          <Climber id={ID} x={ax} y={ay} color={AMBER} pose={0} phase={phA} tilt={tilt} glow={s.get(scene.bothGlow)} opacity={1 - robotOp} />
+          <Robot lean={lean} t={t} opacity={robotOp} />
           <Climber id={ID} x={cx} y={cy} color={cColor} pose={cPose} phase={phC} opacity={s.get(scene.cIn)} glow={s.get(scene.bothGlow)} reach={cReach} reachTo={cReachTo} />
+          {arrows.map((a, i) => (
+            <ShoveArrow key={i} from={a.from} to={a.to} opacity={a.o * robotOp} />
+          ))}
           {chat > 0.01 &&
             [
               [ax + 34, ay - 92],
@@ -737,23 +866,29 @@ export function Render({ s }: { s: SceneState }) {
       <Label x={1090} y={300} text="same tasks," size={34} opacity={s.get(scene.sameTasks)} />
       <Label x={1090} y={344} text="same judge" size={34} opacity={s.get(scene.sameJudge)} />
 
-      {/* one fixed pattern of shoves, crossed out */}
+      {/* one fixed pattern of shoves: a tidy wave flashes, and is crossed out */}
       {wave > 0.01 && (
         <g opacity={clamp(wave * 2)}>
-          <path
-            d={Array.from({ length: 61 }, (_, i) => {
-              const x = 920 + i * 4.5;
-              const y = 440 + Math.sin((i / 60) * Math.PI * 8) * 22;
-              return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`;
-            }).join('')}
-            fill="none"
-            stroke="#c9d0db"
-            strokeWidth={3}
-            pathLength={1}
-            strokeDasharray={`${wave} 2`}
-          />
-          <Label x={1055} y={390} text="fixed pattern" size={28} opacity={1} />
-          <line x1={905} y1={480} x2={1210} y2={398} stroke={ROSE} strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray={`${strike} 2`} />
+          {[0, 1].map((layer) => (
+            <path
+              key={layer}
+              d={WAVE_D}
+              fill="none"
+              stroke={layer ? mix('#c9d0db', WHITE, pulse(wave * 2) ) : WHITE}
+              strokeWidth={layer ? 3.5 : 12}
+              strokeOpacity={layer ? 1 - 0.45 * strike : 0.25 * pulse(wave * 1.6) }
+              strokeLinecap="round"
+              pathLength={1}
+              strokeDasharray={`${wave} 2`}
+            />
+          ))}
+          <Label x={1065} y={392} text="fixed pattern" size={28} opacity={1 - 0.3 * strike} />
+          {[
+            [1025, 410, 1105, 470],
+            [1105, 410, 1025, 470],
+          ].map(([x1, y1, x2, y2], i) => (
+            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={ROSE} strokeWidth={7} strokeLinecap="round" pathLength={1} strokeDasharray={`${clamp(strike * 2 - i)} 2`} />
+          ))}
         </g>
       )}
     </g>

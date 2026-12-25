@@ -163,7 +163,7 @@ export function Arm({
       <g opacity={opacity}>
         <path d={pathD([S, E, W])} {...st} strokeWidth={3} />
         <g transform={`translate(${W[0]},${W[1]}) rotate(${tilt})`}>
-          <rect x={-40} y={0} width={80} height={12} rx={4} {...st} />
+          <rect x={-Math.max(40, g + 11)} y={0} width={2 * Math.max(40, g + 11)} height={12} rx={4} {...st} />
           <rect x={-g - 11 + shake} y={8} width={11} height={60} rx={3} {...st} />
           <rect x={g - shake} y={8} width={11} height={60} rx={3} {...st} />
         </g>
@@ -187,7 +187,8 @@ export function Arm({
       <circle cx={E[0]} cy={E[1]} r={4.5} fill={ARM} />
       <g transform={`translate(${W[0]},${W[1]}) rotate(${tilt})`}>
         <circle cx={0} cy={0} r={10} fill="#2a303a" stroke={ARM} strokeWidth={3.5} />
-        <rect x={-42} y={4} width={84} height={13} rx={4} fill={ARM} stroke={ARM_DARK} strokeWidth={2} />
+        {/* the bar the fingers slide on reaches as far as they open */}
+        <rect x={-Math.max(42, g + 11)} y={4} width={2 * Math.max(42, g + 11)} height={13} rx={4} fill={ARM} stroke={ARM_DARK} strokeWidth={2} />
         <rect x={-g - 11 - shake} y={12} width={11} height={60} rx={3} fill={ARM} stroke={ARM_DARK} strokeWidth={2} />
         <rect x={g + shake} y={12} width={11} height={60} rx={3} fill={ARM} stroke={ARM_DARK} strokeWidth={2} />
       </g>

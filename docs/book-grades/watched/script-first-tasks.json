@@ -2,1259 +2,307 @@
  "slug": "script-first-tasks",
  "title": "Script First",
  "gradedAt": "2026-12-25",
- "fingerprint": "53e03cf19a1bea8e",
- "watchedAt": "2026-12-25T06:26:01.251Z",
+ "fingerprint": "38270f7d51280f53",
+ "watchedAt": "2026-12-25T10:23:05.869Z",
  "model": "claude-haiku-5-5",
- "round": 2,
- "reviewers": [
-  "accuracy",
-  "teacher",
-  "story",
-  "picture",
-  "sound"
- ],
+ "graders": 3,
+ "round": 6,
  "scores": {
-  "accuracy": 7.67,
+  "accuracy": 8.5,
   "depth": 7.5,
-  "clarity": 7.75,
-  "story": 8.33,
+  "clarity": 7.5,
+  "story": 8.5,
   "visual": 7.5,
-  "sync": 8.25,
-  "sound": 8.17,
-  "curiosity": 7.67
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
  },
- "mean": 7.86,
+ "mean": 8,
  "pass": false,
  "notes": {
-  "accuracy": "Nearly every figure now matches its quote: 'about two in five' and 'about two in three' (ch3 0:20 to 0:33), +8.2 and 'about three in four' (ch3 0:42 to 0:53), 67 to 374 and 85 to 122 (ch3 1:39 to 1:44), 90% to 2.5% (ch4 0:02 to 0:17), 41.2 and 47.9 (ch4 0:43 to 0:53), 46.8 against 42.7 (ch4 0:56 to 1:01), and 49.4 against 51.7 (ch4 1:08). Two claims are held under 8 because the sources do not carry them. The 'longer = harder' tick at ch4 0:18 to 0:21 says length made the jobs harder, but the paper attributes the pass-rate drop to 'changes in the task distribution' and never isolates length. 'A standard test of 89 terminal tasks' (ch4 0:39) has no quote behind it.",
-  "depth": "Ch2 1:03 now shows the whole gate: pass becomes a seed, a failure gets repair tries, then the box leaves the stage. The 2x2 has its small-pilot caveat, and ch4 adds 'may not hold forever' and the 'very alike' tail. Still missing: what made the later jobs harder (ch4 0:12 says only 'so the jobs did get harder'), how the verifier's rejection works (ch2 0:33), and the sample size behind the 90% and 2.5%.",
-  "clarity": "Most terms are now defined on screen and in speech: Terminal-Bench 2 (ch4 0:39, a 0-100 test of 89 tasks), yield ('accepted jobs per 1,000 seeds tried', ch4 1:15), fine-tuning (ch4 0:28), and 'seed' (ch2 0:00). The main new confusion is ch3 1:27 to 1:44: '10 lines to 347' for one job sits next to 'about five and a half times' with a 67-to-374 median, and nothing says the two measure different things. 'Round' is first used at ch1 1:19 with no meaning, and JSON and shell are never explained.",
-  "story": "The arc now closes. Ch1 asks 'None broken?' (1:35). Ch3 raises 'longer = harder?' (1:42). Ch4 answers it with 'So the jobs did get harder' (0:12) and a green tick on the same words (0:18). Ch4 1:27 'So that is how' answers the ch1 question, and the ten-line script returns at 347 lines in ch3 and 'grown long' in ch4. The 'no ceiling' thread stays open on purpose.",
-  "visual": "Most frames are clearer than last round. The rates.csv and jq threads replace the '?' box (ch1 1:08 to 1:13), the STOP sign sits on the folder-to-script link (ch1 1:17), the amber '?' turns into ticks and a not-equal bracket (ch3 1:05 to 1:27), and the bars and 0 to 100 meter are filled (ch4 0:39 to 1:02). Held back by: the ch4 0:00 to 0:27 staircase with no key; the single 'an example' card under 'very alike' (ch4 1:19 to 1:23); the tiny gear icons in ch2 steps 2 to 4; and the script strip running into the top edge in the ch1 closing frames.",
-  "sync": "Labels now land on their words. 'a job that already works' arrives at ch2 0:01 with its words (it was 3.4 s late), 'after tuning' sits on 'After' and fills to 47.9 (ch4 0:39 to 0:43), and 'instruction first' and 'script first' appear as ch3 0:00 names them. The bars fill with the spoken numbers. Short labels land on time but are not in the frames around them: 'thrown away' lasts about 1 s (ch2 1:15), 'typed-in answer' about 1 s (ch2 0:41), and 'only in hidden tests' about 2 s (ch3 1:02).",
-  "sound": "Pace is 146 to 165 wpm in all four chapters, loudness is steady at -17.4 LUFS, the longest pause is 1.12 s, and every word was heard as written with no slips. Last round's one lapse is fixed: 'Before tuning, 41.2 percent' (ch4 0:47). Held back by a few hard-to-follow lines: 'the instruction under one and a half' (ch3 1:36) leaves 'times' unspoken while the screen says 'five and a half' is 5.6, the nested subject in ch4 0:00 and the long subject in ch2 0:51 are hard to hold in one breath, and 'pennies' (ch4 0:22) is spoken where the screen says '$0.05'.",
-  "curiosity": "Two threads pull forward. 'No ceiling seen yet' with the band for rounds 2 to 14 (ch4 1:12 to 1:23) and the 'very alike' tail give the viewer a question to take away. The planted question is answered, which gives a payoff rather than a loose end. 'Every job carries proof it can be done' (ch4 1:43) is memorable. The video still gives no next step; the sources panel sits outside the video."
+  "accuracy": "Every number on screen matches its quoted source: 90% to 2.5% (ch4 0:00–0:30), 37,484 jobs at $0.05 (ch4 0:24), 41.8% and 65.9% with +8.2 and 74.1% (ch3 0:29–0:54), 67 to 374 lines and 85 to 122 words (ch3 1:39–1:48), and 47.9 vs 41.2 (ch4 0:46–0:56). Invented cases are labelled 'made-up' (ch1 1:06–1:16, ch4 1:36–1:52), and the paper's limits are shown ('size not given', 'no ceiling seen yet'). Framing is the weak spot: ch3 0:42 shows the +8.2 gain for script first but not the +13.2 for instruction first, and ch4 0:53 calls the matched-budget set 'the paper's data' when it is the RST-only set.",
+  "depth": "The mechanisms are real: solution-first order (ch2 0:10–0:44), the fresh-sandbox test, the two-repair-try bound (ch2 1:06–1:21), and the plan-rejection rule (ch3 0:54–1:07). Numbers carry their denominators where the paper gives them. It is thin on how the checks run and how the rejection happens, which the paper leaves open and the book never says. Terminal-Bench 2 and pass@4 are never explained (ch4 0:00–0:41).",
+  "clarity": "The narration is short and speakable, and seed, verifier, round, pass rate, fine-tuning and sandbox are each defined before use (ch1 0:25, ch2 0:04, ch3 0:20, ch4 0:31). It is held back by Terminal-Bench Two, named at ch4 0:41 and never described, and by the 1-4 badges, which mean step order in ch2 and build order in ch3.",
+  "story": "The arc is clear: the problem (ch1 0:00-1:16), the method (ch2), the evidence and 'does longer mean harder?' (ch3 1:38), then the answer and its limits (ch4). The ch1 question at 1:36 is answered in ch2 from 0:00 and again at ch4 1:29. The closing callback to the ten-line script (ch4 1:41) lands weakly because its frame shows no line counts.",
+  "visual": "The gear metaphor and its colour code (instruction blue, script orange, folder green, verifier purple) hold across all four chapters. The sandbox pass/fail/thrown-away sequence (ch2 1:06–1:21) and the plan-rejection stamps (ch3 0:56–1:07) carry the idea without the caption. Weak spots: the folder's gauge, file and wrench icons are unlabelled (ch2 0:31–0:34); the median-job chart puts lines and words on two scales (ch3 1:39–1:48); the '2 × 2 test' heading is never explained (ch3 0:01–0:20).",
+  "sync": "Labels land on the words, mostly 0.2–0.3 s after the word and never early for a number: '37,484' at ch4 0:24, '47.9%' at 0:46, 'pass' at ch2 1:07, 'verifier' at ch1 0:37, and the 2×2 bars on 'about two in five' and 'about two in three' (ch3 0:29–0:32). The one early label, 'a clean copy of the computer' (ch2 0:56), appears 2.6 s before its words, which the rubric allows. No long dead stretch.",
+  "sound": "Pace is 135-152 words a minute per chapter. Every word was heard as written with no slips, loudness is about -17 LUFS, and peaks stay below -1.5 dB. The respellings (Deep Seek, Chwen) and the spoken 'Terminal-Bench Two' help the ear. Held back by lines clocked up to 187 words a minute that were time-stretched to 168 before measurement (ch1 6 lines, ch2 5, ch3 4, ch4 4), whose effect on voice quality I cannot judge.",
+  "curiosity": "Two questions carry through. 'How can a machine write thousands of ever longer jobs, with none of them broken?' (ch1 1:36) and 'But does longer mean harder?' (ch3 1:38) are answered as 'the jobs did get harder; length alone wasn't tested' (ch4 0:17). The closing 'it carries its own proof' sends a curious viewer to the paper's case study, though the book does not point at the code."
  },
  "issues": [
   {
+   "chapter": 1,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "The chapter's central claim, that the four parts must agree, is drawn as four identical gear icons. The mismatch is one red path at 0:46, and no concrete case appears until the invented rates.csv at 1:06.",
+   "fix": "At 0:38, show one real instruction line and a verifier line that tests something else, with the mismatched word highlighted, before the red path. Keep the invented case but bring it forward.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The picture never shows the job itself. There is no line of the ten-line script, no instruction sentence and no verifier assertion. 'The parts must agree', 'placeholder' and 'inconsistent' are carried by gear icons, dashed red links and tags, so nothing concrete is there to check the claims against.",
+   "fix": "At 0:10 show a three-line excerpt of the seed script, and in ch2 at 0:34 show the matching verifier assertion beside the instruction sentence it must agree with. Keep the gears as the frame.",
+   "grader": 3
+  },
+  {
    "chapter": 3,
-   "at": "1:27",
+   "at": "1:38",
    "severity": "major",
-   "problem": "The book gives two growth figures back to back that a viewer cannot reconcile. The 10-to-347 script is one job. The 5.6 times is a median from 67 to 374 lines. Nothing says the round-1 typical job is already 67 lines, so a viewer computes 35 times and sees 5.6 times.",
-   "fix": "Say the two apart: 'One job grew from 10 lines to 347. The typical job grew from 67 lines in round 1 to 374 in round 15, about five and a half times.' Put the 67 at the start of the chart label.",
-   "reviewer": "teacher"
+   "problem": "Chapter 3 says the chapter 4 difficulty test answers 'does longer mean harder?'. Chapter 4 then says 'Length alone wasn't tested' (ch4 0:11) and 'length alone not isolated' on screen (ch4 0:18). The planted question is left unpaid.",
+   "fix": "In ch4 0:17–0:23 say the paper shows the jobs got harder, not that the extra length caused it, and close the loop in the last beat. Or soften ch3 1:38 to 'longer is not proof of harder' and drop the claim that chapter 4 answers it.",
+   "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:18",
+   "at": "0:41",
    "severity": "major",
-   "problem": "The on-screen 'longer = harder?' tick with a green check says that longer scripts made the jobs harder. The quoted sources show only that pass@4 falls across rounds, where scripts also grow, and the paper attributes the fall to 'changes in the task distribution'. No quote isolates length, so a viewer learns a causal link the book has not shown.",
-   "fix": "Replace the tick with 'harder, same solver' and let the narration say the paper credits the drop to the task distribution. Or caption it 'length not isolated here'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:20",
-   "severity": "major",
-   "problem": "The planted question 'longer = harder?' gets a green tick, which reads as 'yes, length made the jobs harder'. The book has just said 'Longer needn't mean harder' (ch3 1:36), and the source says only that the task distribution changed across rounds. Nothing on screen or in speech says what made the jobs harder.",
-   "fix": "Either remove the tick and keep the question open, or name what the source supports: 'Same solver, same settings. The drop reflects the tasks changing, not the model.' Don't tick the length claim.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:19",
-   "severity": "major",
-   "problem": "The 'very alike' bracket spans one card labelled 'an example' plus a bin. No second job is drawn, so nothing shows what makes two jobs alike, and the claim that a few need weeding out has no picture. Round 1 asked for two near-identical cards; this is still one card under a generic label.",
-   "fix": "Draw two near-identical job cards side by side with the bracket across both, and drop the label 'an example'.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:02",
-   "severity": "major",
-   "problem": "The rising unlabelled bars carry 'jobs get harder' through the arrow alone. Nothing says bar height means difficulty rather than job count or length, and the same staircase sits under the 'accepted jobs per 1,000 seeds' row at 1:15, where it reads as a count. The reason given for skipping an axis (no single difficulty number) is fair, but it does not stop the bars being read as a count.",
-   "fix": "Add one line under the staircase, 'taller bar = harder jobs in that round', with no value, and keep the arrow.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 1,
-   "at": "1:04",
-   "severity": "minor",
-   "problem": "'The verifier wants a file the instruction never mentioned' and 'the script needs a tool the folder doesn't have' are presented as what drift looks like. The source audit records them as the book's invented examples. The stage labels only rates.csv 'made-up names'; the jq wrench is unlabelled and the narration never says the examples are invented.",
-   "fix": "Open with 'For example,' or 'An invented case:', and label the wrench too.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 1,
-   "at": "1:19",
-   "severity": "minor",
-   "problem": "'Round' is used before it is defined. 'By the paper's last round' is the first mention, and the loop is only described at ch2 1:25 ('Jobs that pass become seeds for the next round'). A newcomer has to guess what a round is for the first two chapters.",
-   "fix": "Define the round once in ch1 or the start of ch2, for example 'Each round builds new jobs from the last round's passing jobs.'",
-   "reviewer": "teacher"
+   "problem": "Terminal-Bench Two is named three times and never explained. Qwen is 'another model' until a name appears on screen. Three results (41.2 to 47.9, 46.8 vs 42.7, 49.4 vs 51.7) run together in about 35 s.",
+   "fix": "Add one sentence on what the benchmark scores (89 terminal tasks, scored 0 to 100). Name Qwen as a model family. Give each of the three results its own beat with a pause.",
+   "grader": 2
   },
   {
    "chapter": 1,
    "at": "0:00",
    "severity": "minor",
-   "problem": "JSON and shell are used with no explanation. JSON appears only as {} icons and 'shell' appears only in the narration. A curious fifteen-year-old may not know either word.",
-   "fix": "Add a short clause: 'JSON, a plain-text data format' and 'shell, the command language a terminal reads'.",
-   "reviewer": "teacher"
+   "problem": "'JSON' is spoken with no expansion. Only the on-screen label 'JSON: plain-text data files' explains it, so a listener hears a bare identifier.",
+   "fix": "Add a short spoken expansion once in the narration, such as 'JSON, the plain-text data format'.",
+   "grader": 2
   },
   {
    "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Lines measured at up to 187 wpm were time-stretched to 168 before timing (ch1 six lines, ch2 five, ch3 four, ch4 four). Stretching can smear speech and was not checked by ear here.",
+   "fix": "Re-record the hurried lines at a natural pace instead of stretching them.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Most lines were hurried and then slowed to reach the pace, so the line-level rate sits at 166 to 168 wpm, the top of the 110 to 170 band, through most of the book.",
+   "fix": "Re-record the hurried lines at a slower natural delivery rather than stretching them, then check the voice still sounds natural.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The instruction badge changes from 4 to 1 when the 'instruction first' test starts. Through chapter 2 the numbers mean build steps (1 script, 2 folder, 3 verifier, 4 instruction), so the same number now means something else.",
+   "fix": "Mark the 2x2 arms with their own tags, such as 'instruction first' or 'built first', and keep the step numbers fixed.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The folder's gauge, file and wrench icons appear as the narration says 'new files, new tools, new settings', but the icons carry no words.",
+   "fix": "Caption each icon as it appears (files, tools, settings) during 0:31–0:34.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The narration says 'the job hands over inconsistent settings and data files', but Table 7 only says the job asks the agent to repair inconsistent configuration and fixture data. The on-screen '≠' presents the task description as an observed mismatch.",
+   "fix": "Say 'the job asks the agent to repair inconsistent settings and data files', and show the ≠ only once a state is shown.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The '10 → 347' caption returns during the typical-job line at 1:39, and '347 non-empty lines, near the median' appears at 1:42, about 10 s after the narration's 347 at 1:31. Neither caption matches what is being said at that moment.",
+   "fix": "Show the 347 caption with its bar at 1:31 and remove the repeat at 1:39, or label the bar 'near the round-15 median (374)' where it is shown.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The +8.2 gain for script first is shown, but the paper's recursion gain for instruction first (+13.2) is not. 'Raised the script-first rate further' is true, but it makes recursion look like a script-first effect.",
+   "fix": "Show both gains (+13.2 and +8.2), or say recursion helped both, more for instruction first.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The median-job chart draws lines and words on two separate axes with round 1 aligned, so the bars look comparable across units. The axis scales are not on screen.",
+   "fix": "Show the growth as two labelled ratios on one scale (×5.6 and ×1.4), or use two panels.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'347 non-empty lines, near the median' sits beside the round-15 median of 374 'lines'. The paper does not say its median counts non-empty lines.",
+   "fix": "Compare like with like: say '347 lines, close to the typical 374', or drop 'non-empty' from the comparison.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The '2 × 2 test' heading is never explained. A newcomer cannot tell what the four bars are until their labels appear at 0:03.",
+   "fix": "Add a caption: 'instruction first or script first × original or passed seeds'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "'347 non-empty lines, near the median' sets a non-empty count against the paper's median of 374 lines, which is a different count.",
+   "fix": "Use the same count on both sides, or drop 'near the median' and say the median job is 374 lines.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The instruction-first 'passed' bar rises to about 55% with no label, and the +13.2 points that recursion adds to it is never stated.",
+   "fix": "Label the bar '+13.2', or add the figure to the line-3 narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "Terminal-Bench Two is named as the scoring test but never described. The box says '89 tasks, pass rate 0 to 100' and nothing says it is a set of terminal tasks.",
+   "fix": "Add 'a benchmark of 89 terminal tasks' to the 0:41 line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The narration says 'after tuning on three rounds of examples'. The paper's wording is a three-round stage, and the source note says it names stages rather than specific rounds.",
+   "fix": "Say 'after tuning on examples from the three-round stage'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The closing frame shows a 'grown long' ruler with no line counts. The ten-line comparison script named at 1:41 never reappears as ten lines grown to 347, so the callback loses its numbers.",
+   "fix": "Label the ruler '10 → 347 lines' at 1:46, using the numbers from chapter 3 at 1:31.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'The paper's data' in the matched-budget comparison is the RST-only set (11,531 trajectories), not the full mixture.",
+   "fix": "Say 'the RST-only data' and give the 11,531 trajectories.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The narration says 'three rounds of examples'. The paper says 'three recursive synthesis stages', and the source note records that the paper does not map them to rounds.",
+   "fix": "Say 'three stages of examples' to match the paper.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Got close to DeepSeek on Terminal-Bench Two, not past it' is accurate for that benchmark, but the stage shows the gap widening on the two harder ones (32.0 vs 36.0; 22.1 vs 30.0), and the narration drops that.",
+   "fix": "Add a clause such as 'the gap is wider on the harder two: 22 against 30 on Long-Horizon'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
    "at": "1:24",
    "severity": "minor",
-   "problem": "Visual, outside my field but seen: the tall script strips at the top of the stage are cut off at the top edge of the picture from about 1:24 to the final frame, so the closing picture looks cropped.",
-   "fix": "Lower the strips or scale them so their tops sit inside the stage in the closing frames.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 1,
-   "at": "1:31",
-   "severity": "minor",
-   "problem": "In the closing frames the tall grown-script strip runs into the top edge of the stage (ch1 1:27 to 1:38). The same happens in ch2 from 0:23 onward and in ch3 from 1:05. I read this from the full composites and could not crop to confirm it.",
-   "fix": "Shorten the strip's scale, or lower the stage's gear group, so the grown script stays under the top edge.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'Ours is the ten-line comparison script from before' presents the 10-line seed as the book's own. The source places it in the paper's example lineage (Section 5.8), so 'ours' misattributes it.",
-   "fix": "Say 'The paper's example is the ten-line comparison script.'",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 2,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "Step three says the verifier must reject placeholders and typed-in answers, and the picture shows a blank sticky note with a cross. Nothing says how the check is done. The source lists placeholders, hard-coded outputs and omitted intermediate work, and the book narrows this to 'typed in' without saying so.",
-   "fix": "Say what the paper lists and that it does not spell out the check: 'The paper lists placeholders, hard-coded outputs and skipped steps as things to reject.' Keep the blank-note picture as an example.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'Ours is the ten-line comparison script from before' reads as the book's own example. The source gives it as the paper's example lineage, and 'Ours' blurs who made it.",
-   "fix": "Say 'The paper's example is the ten-line comparison script from before.'",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'Ours is the ten-line comparison script from before' presents the paper's example as the book's own. The rewrite list leaves this line unchanged.",
-   "fix": "Say 'The paper's example is the ten-line comparison script.'",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 2,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "'thrown away' is on stage for about 1 s (1:15 to 1:16). By the last frame of that line the failed box has gone and no bin is visible. The second check, 'typed-in answer' (0:41 to 0:42), is in no sampled frame, so only the 'blank' note is seen.",
-   "fix": "Hold the bin on screen for the whole line, and keep the typed-in note up through 0:44.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "0:23",
-   "severity": "minor",
-   "problem": "The folder's new files, tools and settings are drawn as icons about 15 px tall, and the step badges about 13 px. The viewer has to pause to read them.",
-   "fix": "Enlarge the badges to about 20 px and bring the three icons in one at a time as 'new files', 'new tools' and 'new settings' are spoken.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "1:20",
-   "severity": "minor",
-   "problem": "Thin lavender lines run from the instruction and folder gears to the verifier and cross the gears, with a small red mark at the verifier's base. Nothing names them, so the 'stated or discoverable' rule has no clear picture.",
-   "fix": "Label the lines 'in instruction' and 'in folder', or cut them.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'Ours is the ten-line comparison script from before' credits the book with the paper's example. The source places that script in the paper's example lineage. This note was not followed.",
-   "fix": "Say 'The paper's example is the ten-line comparison script from before.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "0:51",
-   "severity": "minor",
-   "problem": "'A fresh sandbox, a clean copy of the computer an agent would work on, runs the script…' separates subject and verb by about fourteen words.",
-   "fix": "'A fresh sandbox runs the script. It is a clean copy of the computer an agent would work on, and the verifier grades the result.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 2,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "The verifier's rejection of placeholders is drawn as a blank card with a red X, but neither the narration nor the picture says how the check works. This is the thinnest mechanism in the chapter.",
-   "fix": "Name one concrete check in a line, or say the paper does not spell out how placeholders are caught.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "The settings file has a green tick while its caption says 'may be invalid' and the narration says the agent must still fix it. A viewer reads the tick as checked and valid.",
-   "fix": "Withhold the tick until the fix is shown, or caption the tick 'checked, still invalid'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 3,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "The third rejection reason ('only in hidden tests') is on screen for about two seconds, from 1:02 to 1:04. By the time the REJECTED stamp is shown it has gone, so the viewer sees two reasons while the narration gives three.",
-   "fix": "Hold the third reason on screen until the narration finishes the sentence, around 1:08.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "On the round-5 card, 'settings file' gets a green tick while the caption still says 'may be invalid' and the agent has not yet run the checker. The tick reads as 'fixed' too early.",
-   "fix": "Show the tick only once the narration says the agent has fixed the file, and keep the amber state while it is checked.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "The round-5 settings file gets a green tick while its label still says 'may be invalid'. The tick reads as 'validated', which contradicts the line.",
-   "fix": "Put the tick on 'run a checker', or keep the settings file amber until the round-5 fix is shown.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "The third rejection reason, 'only in hidden tests', is on stage for about two seconds (1:02 to 1:04). It does not appear in the sampled frames at 1:01 or 1:05, so the third clause of the rule is easy to miss.",
-   "fix": "Hold the third reason on screen for as long as the narrator takes to say it, with a red cross beside it.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 3,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "A green tick sits beside 'settings file' while 'may be invalid' stays in amber beneath it. The tick reads as 'checked and fine', which contradicts the label.",
-   "fix": "Show the tick only once the agent has fixed the file, and keep 'may be invalid' until then.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:03",
-   "severity": "minor",
-   "problem": "'only in hidden tests' is on stage for about 2 s (1:02 to 1:04), and neither the frame before nor after shows it. The plan card never shows all three rejection reasons together.",
-   "fix": "Keep all three reasons on the card until the REJECTED stamp lands.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "0:44",
-   "severity": "minor",
-   "problem": "The '+8.2 points' marker is drawn as an I-beam glyph beside the passed bar. It reads like a text cursor, not a bracket.",
-   "fix": "Draw a bracket or arrow from the script-first originals top to the passed top.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 3,
-   "at": "1:36",
-   "severity": "minor",
-   "problem": "'the instruction under one and a half' is elliptical, so the listener has to supply 'times'. The spoken 'five and a half' sits beside an on-screen 5.6.",
-   "fix": "Say 'the typical script grew about five and a half times, the instruction about one and a half times', or show 5.6 and 1.4 in the same words.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 3,
-   "at": "1:13",
-   "severity": "minor",
-   "problem": "The round-5 'settings file' gets a green tick while 'may be invalid' stays under it. The picture says the file is fixed while the caption says it may be invalid.",
-   "fix": "Add the tick only after 'fix the file' is spoken, or change the caption to match the state shown.",
-   "reviewer": "sound"
+   "problem": "'Rounds beyond 15: not measured' and 'a made-up pair, for the picture' are small and low-contrast on the stage. They are the notes that say what the book does not know.",
+   "fix": "Raise the size and contrast of both notes.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:39",
+   "at": "0:41",
    "severity": "minor",
-   "problem": "'A standard test of 89 terminal tasks' is on the stage, but no quoted source gives a task count for Terminal-Bench 2.",
-   "fix": "Cite the count from the benchmark's own description, or drop '89'.",
-   "reviewer": "accuracy"
+   "problem": "'Qwen' was respelled as 'Chwen' for the voice. The transcript cannot show whether the spoken name sounds like Qwen.",
+   "fix": "Listen to the take and choose the respelling that sounds like Qwen.",
+   "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:43",
+   "at": "1:41",
    "severity": "minor",
-   "problem": "The narration says one Qwen model 'solved 47.9 percent of Terminal-Bench Two'. The source gives an evaluation mean for the model's runs, and the stage says 'score, 0 to 100'. 'Solved' is the book's reading, not the quote's.",
-   "fix": "Say 'scored 47.9 on Terminal-Bench Two, averaged over its runs', or cite the source for 'solved'.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:11",
-   "severity": "minor",
-   "problem": "The four figures 32.0, 36.0, 22.1 and 30.0 sit under 'the other two tests' with no benchmark names on the stage or in the narration. The source names them Terminal-Bench Hard and Long-Horizon Terminal Bench.",
-   "fix": "Label each pair with its benchmark name, and say the names once in the narration.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The staircase bars have no scale and climb in step with 'jobs get harder', so their height reads as a measured difficulty the paper never gives. The solver figure stands still beside them, but the rising bars carry no value.",
-   "fix": "Mark the bars 'illustrative, not measured', or drop their heights and keep only the arrow.",
-   "reviewer": "accuracy"
-  },
-  {
-   "chapter": 4,
-   "at": "1:21",
-   "severity": "minor",
-   "problem": "The 'very alike' point is a single card labelled 'an example' with a bracket over it. No one is told what makes two jobs alike, so the card does not explain the tail. The artist's report says two cards were drawn; the frame shows one.",
-   "fix": "Draw two near-identical job cards side by side, drop the generic 'an example' label, and add one spoken clause on what a near-duplicate job is.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:11",
-   "severity": "minor",
-   "problem": "'Headroom' appears on screen with no explanation. 'The other two tests' are shown as bars and are never named (Terminal-Bench Hard and Long-Horizon, per the source), so the 32 to 36 and 22 to 30 gaps have no name.",
-   "fix": "Name the two benchmarks once in the narration or caption, and gloss 'headroom' as 'the gap still left'.",
-   "reviewer": "teacher"
-  },
-  {
-   "chapter": 4,
-   "at": "1:20",
-   "severity": "minor",
-   "problem": "The 'very alike' bracket sits over one card labelled 'an example', so the claim that a few jobs are near-duplicates is not pictured. The artist's report says two cards; the frame shows one.",
-   "fix": "Draw two near-identical job cards side by side with the bracket spanning both, and replace 'an example' with a label such as 'near-duplicates'.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "1:15",
-   "severity": "minor",
-   "problem": "A dashed slot marked '?' sits after round 15 on the staircase and on the yield chart. Nothing says what it stands for, so it can read as missing data.",
-   "fix": "Label the slot 'rounds beyond 15, not measured', or remove it and let the narration carry the point.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:39",
-   "severity": "minor",
-   "problem": "'A standard test of 89 terminal tasks' is on stage from 0:39 to 1:12, but none of the cited quotes for chapter 4 mentions 89 tasks.",
-   "fix": "Trace the figure to a source and cite it, or remove it from the meter label.",
-   "reviewer": "story"
-  },
-  {
-   "chapter": 4,
-   "at": "0:40",
-   "severity": "minor",
-   "problem": "While the 'rounds 1-3' band is highlighted, the Qwen figure stands at the height of rounds 14 and 15 on the staircase. The tuned model seems to sit on late-round jobs, which is not what was trained.",
-   "fix": "Park the Qwen figure at the round-3 bar while the band plays, or move it off the staircase.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "1:11",
-   "severity": "minor",
-   "problem": "The two mini meters ('the other two tests', 32.0 and 36.0, 22.1 and 30.0) have no test names and no key for which bar is Qwen and which is DeepSeek.",
-   "fix": "Name each test under its meter and add a colour key for the two models.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:55",
-   "severity": "minor",
-   "problem": "The dataset names are rotated inside the bars at roughly 9 to 10 px, too small to read at normal viewing size.",
-   "fix": "Set the names horizontal below the axis at 12 px or larger.",
-   "reviewer": "picture"
-  },
-  {
-   "chapter": 4,
-   "at": "0:22",
-   "severity": "minor",
-   "problem": "The narration says 'at pennies each' while the screen reads '$0.05 each'. Five cents is not pennies, so the spoken figure is looser than the one shown.",
-   "fix": "Say 'about five cents each' to match the on-screen $0.05.",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "'Given four tries, DeepSeek, which also wrote the jobs, solved 90 percent…' puts about fourteen words between the subject and its verb, which is hard to hold by ear.",
-   "fix": "Split it: 'DeepSeek also wrote the jobs. Given four tries, it solved 90 percent of a sample of first-round jobs.'",
-   "reviewer": "sound"
-  },
-  {
-   "chapter": 4,
-   "at": "1:02",
-   "severity": "minor",
-   "problem": "'It got Qwen close to DeepSeek' follows a reward sentence, so 'it' can be heard as the model that was rewarded. The first sentence is also a garden path on 'checks it satisfies'.",
-   "fix": "'That training got Qwen close to DeepSeek on Terminal-Bench Two, but not past it.'",
-   "reviewer": "sound"
+   "problem": "The closing line 'Like every job in the pile, it carries its own proof' restates the chapter's proof claim and adds nothing to the answer it follows, so the ending is flatter than the questions that came before.",
+   "fix": "End on one line that answers 'does longer mean harder?' directly, or let the 37,484 proof card carry the last beat.",
+   "grader": 3
   }
  ],
- "bestMoment": "Ch4 0:12 to 0:21. The solver is held still, and the same bar staircase carries the 90% and 2.5% gauges, labelled 'same solver, same settings'. Then the green tick lands on 'longer = harder?', the question ch3 left open at 1:42. It is the book's clearest picture of the claim, and it pays off a question the viewer has carried for two chapters.",
- "confidence": "High on the pages and the stage text. I read every frame of the four chapters, but as stills, so motion timing is judged from the stage text and the sync figures. I could not check the paper beyond the quotes supplied, and I did not read the sound beyond the measured numbers, so pronunciation and the spoken pace are the measured figures' view, not mine.",
- "each": {
-  "accuracy": {
-   "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 7.5
-  },
-  "teacher": {
-   "accuracy": 7.5,
-   "depth": 7.5,
-   "clarity": 7.5,
-   "story": 8,
-   "visual": 7.5,
-   "sync": 8,
-   "sound": 8,
-   "curiosity": 7.5
-  },
-  "story": {
+ "bestMoment": "Ch2 at 1:46 (the 1:41 to 1:49 stretch). The instruction gear, numbered 4 all the way through, drops to 1, and its label swaps from 'instruction first / what the paper tests' to 'script first / the paper's method'. The build-order numbers that have counted through every chapter finally say what the argument is about, and a viewer gets it without reading the caption.",
+ "confidence": "High on sync, visual layout and the stated figures, which I checked against the page frames, the small-picture sheets and the measured lists. Medium on accuracy: I checked the claims against the quotes in the evidence, not against the paper itself. Low on sound: I have the measured pace, loudness and pause figures and the transcript, but I cannot hear the voice, the Qwen respelling or the artefacts of the time-stretch. I graded only from the pages and evidence supplied and did not open the other grading files in the watched folder.",
+ "each": [
+  {
    "accuracy": 8,
-   "depth": 7.5,
-   "clarity": 8,
+   "depth": 8,
+   "clarity": 7.5,
    "story": 8.5,
-   "visual": 7.5,
+   "visual": 7,
    "sync": 8,
    "sound": 8,
    "curiosity": 8
   },
-  "picture": {
-   "accuracy": 7.5,
+  {
+   "accuracy": 8.5,
    "depth": 7.5,
-   "clarity": 8,
-   "story": 8.5,
+   "clarity": 7.5,
+   "story": 7.5,
    "visual": 7.5,
    "sync": 8.5,
    "sound": 8,
-   "curiosity": 7.5
+   "curiosity": 8
   },
-  "sound": {
-   "accuracy": 8,
+  {
+   "accuracy": 8.5,
    "depth": 7.5,
    "clarity": 8,
    "story": 8.5,
    "visual": 7.5,
-   "sync": 8.5,
-   "sound": 8.5,
+   "sync": 9,
+   "sound": 8,
    "curiosity": 7.5
   }
- },
- "checked": [
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch1 1:04 to 1:13: a red thread runs to a named file, rates.csv, and a wrench labelled 'jq' sits on the folder link. The '?' box is gone.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch3 1:05 to 1:15: the narration says 'may be invalid' and 'inconsistent', matching Table 7, and the card shows a '?' rather than a broken state.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 3,
-   "now": "partly fixed",
-   "why": "Ch4 0:12 to 0:20 says 'So the jobs did get harder', which answers the question, but the 'longer = harder?' card gets a green tick that the source does not support and that contradicts ch3 1:36.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Ch3 1:05 and 1:15 both use the source's wording ('may be invalid', 'inconsistent'), and 'was broken' is gone.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "Ch4 0:00 to 0:20: the bars still have no value scale. The 'jobs get harder' arrow and the 90% and 2.5% gauges now carry the meaning, and the makers' reason (no single difficulty number in the paper) is sound.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 6,
-   "now": "fixed",
-   "why": "Ch4 0:04 to 0:20: 90% sits by the round-1 bar and 2.5% by the round-15 bar, both labelled 'solved, in 4 tries'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 7,
-   "now": "the note was wrong",
-   "why": "Section 1 of the paper says '37,484 verified terminal tasks', so 'verified' is supported. 'Pennies' for $0.05 is loose but acceptable, and the narration keeps it.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Ch4 0:00 to 0:20: DeepSeek stands still at the foot of the staircase while the bars rise under 'jobs get harder'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Ch4 0:12 to 0:20: 'So the jobs did get harder' follows the pass@4 drop, and 'same solver, same settings' is on screen at 0:14.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 14,
-   "now": "partly fixed",
-   "why": "The row now stays inside the right edge at ch1 1:40, but the tall script strips are cut off at the top edge in the closing frames (ch1 1:24 to 1:38).",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "Ch2 0:00: the narration still says 'Ours is the ten-line comparison script from before'. The makers kept the wording because the voice is fixed, but they rewrote other lines and the claim still reads as the book's own.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "Ch2 1:02 to 1:16: the narration says 'up to 2 repair tries' and the failed box is removed from the stage on 'thrown away'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 18,
-   "now": "partly fixed",
-   "why": "Ch2 0:33 to 0:42: the picture adds a blank note with a cross, but no check is stated or shown, and the paper's list is narrowed.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Ch2 0:00 to 0:04: 'a job that already works' is on screen by 1.5 to 3.8 s, with its words.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Ch2 0:00 to 0:09: the seed definition arrives with 'starts from a job that already works', and 'seed' comes in at 0:04.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Ch2 1:02 to 1:16: the failing box is removed from the stage by 76.4 s, after 'thrown away'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "Ch2 0:00 to 0:09: the label and its words arrive together.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "Ch2 0:39 to 0:42: the blank note sits to the side of the verifier, and the verifier label stays readable.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "Ch3 1:36 to 1:44: 'grew a little' is gone. The bars read script × 5.6 and instruction × 1.4, with the paper's figures.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "Ch3 1:05 to 1:15: the settings file 'may be invalid' and has to be diagnosed, as the source says.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "Ch3 1:15: 'inconsistent settings and data files', then 'reconcile the counts'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "Ch3 0:00 to 0:04: 'instruction first' and 'script first' come up with the narration's words.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "Ch3 0:55 to 1:05: the plan card slides in fully inside the stage.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "Ch3 1:36 to 1:44: the 'grew a little' label and 'not the wording' are gone, and the bars carry the ratios.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 32,
-   "now": "partly fixed",
-   "why": "Ch4 0:20 ties the card back to the question with a tick, but the book never connects 'longer' to the drop. The tick overclaims.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Ch4 0:39 to 0:53: the Terminal-Bench 2 meter runs 0 to 100 with a labelled plaque, and 47.9 and 41.2 read clearly.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "Ch4 1:15 to 1:23: the 'accepted jobs per 1,000 seeds tried' row is drawn, with 552, 530 and a shaded band labelled 498 to 572.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Ch4 0:55 to 1:02: the six comparison bars are filled to scale, with 42.7 and 46.8 labelled.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch4 0:48: the narration says 'Before tuning, 41.2 percent.'",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Ch4 0:38 and 0:50: the narration names Terminal-Bench Two, and 'the paper's data' replaces 'theirs'.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "Ch4 1:20 to 1:23: one card labelled 'an example' with 'very alike', and nothing says what makes jobs alike. The artist's report says two cards, but only one is drawn.",
-   "reviewer": "teacher"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch1 1:04 to 1:13: red threads run from the verifier to a file labelled rates.csv and from the script to a jq wrench, all marked 'made-up names'. The '?' box is gone.",
-   "reviewer": "story"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "Ch3 1:03 to 1:15: the narration and the round-5 card both say 'may be invalid'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch4 0:12 says 'So the jobs did get harder'. Ch4 0:18 to 0:21 shows a green tick beside 'longer = harder?' from ch3 1:42.",
-   "reviewer": "story"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "Same as note 2: the narration and card say 'may be invalid' (ch3 1:03 to 1:15).",
-   "reviewer": "story"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "Ch4 0:02 to 0:27: the staircase now carries the arrow 'jobs get harder', so it reads as difficulty. It still has no value axis or unit, and the 2.5% gauge is a sliver.",
-   "reviewer": "story"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "Ch4 0:00 to 0:12: 90% now stands over round 1 and 2.5% over round 15. There is still no 'job difficulty' axis; the editor declined to add one.",
-   "reviewer": "story"
-  },
-  {
-   "note": 7,
-   "now": "the note was wrong",
-   "why": "The paper's Section 1 says '37,484 verified terminal tasks', so 'verified' is sourced. $0.05 is five cents, which is fairly described as 'pennies'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 8,
-   "now": "fixed",
-   "why": "Ch4 0:00 to 0:27: DeepSeek stands still at the left while the staircase rises under 'jobs get harder'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "Ch4 0:12 'So the jobs did get harder', with 'same solver, same settings' on screen at 0:14 to 0:27.",
-   "reviewer": "story"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "Ch1 1:19: the narration now reads 'Think of each extra step as one more chance for the parts to drift', and an 'our reading' label appears at 1:27.",
-   "reviewer": "story"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "Ch1 1:08: the '?' box is gone and a red thread runs to a named file, rates.csv.",
-   "reviewer": "story"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Ch1 1:17 to 1:19: a red STOP sign sits on the folder-to-script link, readable at this size.",
-   "reviewer": "story"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "Same as note 10: the claim is framed as the book's own reading.",
-   "reviewer": "story"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "Ch1 1:38 to 1:40: the gears and scripts recede up and to the right and fade, so they read as a deliberate trail, not a crop.",
-   "reviewer": "story"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "Same as note 10: the claim is framed as the book's own reading.",
-   "reviewer": "story"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "Ch2 0:00 still reads 'Ours is the ten-line comparison script from before'. The rewrite list does not touch this line.",
-   "reviewer": "story"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "Ch2 1:03: the narration says 'up to two repair tries'. The failing box is gone from the stage by 1:16.",
-   "reviewer": "story"
-  },
-  {
-   "note": 18,
-   "now": "partly fixed",
-   "why": "Ch2 0:39 to 0:40: a blank card with a red cross shows one rejected placeholder. The 'typed-in answer' note appears for about a second, so the second check is hard to see.",
-   "reviewer": "story"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "Ch2 0:39: the 'blank' note sits below the verifier, clear of the '3 verifier' label.",
-   "reviewer": "story"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Ch2 0:01 to 0:03: 'a job that already works' fades in with the words and is lit by 0:04.",
-   "reviewer": "story"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "Same as note 20: the label arrives with its words.",
-   "reviewer": "story"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Ch2 1:12 to 1:16: the failing box leaves the stage by the time 'thrown away' is spoken.",
-   "reviewer": "story"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "Same as note 20: the label arrives with its words.",
-   "reviewer": "story"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "Same as note 19: the note no longer covers the verifier label.",
-   "reviewer": "story"
-  },
-  {
-   "note": 25,
-   "now": "fixed",
-   "why": "Same as note 22: the failing box is gone by 1:16.",
-   "reviewer": "story"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "Ch3 1:39 to 1:44: the 'grew a little' caption is gone. Bars read 'script × 5.6' (67 to 374 lines) and 'instruction × 1.4' (85 to 122 words).",
-   "reviewer": "story"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "Ch3 1:03 and 1:15: the narration and the card now say 'may be invalid' and 'inconsistent'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "Ch3 1:15 to 1:27: the round-15 narration says 'inconsistent', and the settings and data are marked with ≠ before they are ticked.",
-   "reviewer": "story"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "Ch3 0:02 to 0:03: 'instruction first' and 'script first' appear as the narrator names them.",
-   "reviewer": "story"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "Ch3 0:55: the plan card is fully on the stage.",
-   "reviewer": "story"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "Same as note 26: the caption and 'not the wording' are gone, and the bars carry the paper's ratios.",
-   "reviewer": "story"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "The question is answered in ch4 0:12, with the tick at 0:18 to 0:21 showing the link back to ch3's 'longer = harder?'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Ch4 0:38 to 0:50: the 0 to 100 meter fills to 47.9 and 41.2, and the narration says 'Terminal-Bench Two' at 0:38.",
-   "reviewer": "story"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "Ch4 1:15 to 1:23: the chart shows 552 and 530 at the ends, a shaded band for rounds 2 to 14, and a 'half' line, matching 'about half the seeds became accepted jobs'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Ch4 0:40 to 0:50: the outlines are replaced by a filled meter.",
-   "reviewer": "story"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch4 0:48: the narration says 'Before tuning, 41.2 percent.'",
-   "reviewer": "story"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Ch4 0:38 and 0:55: 'Terminal-Bench Two' is named, and 'Theirs' is replaced by 'the paper's data'.",
-   "reviewer": "story"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "Ch4 1:20 to 1:23: one card labelled 'an example' under a 'very alike' bracket, and a bin. The bracket has nothing to pair with, so two alike jobs are not shown.",
-   "reviewer": "story"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "ch1 1:08 to 1:13: the '?' box is gone; rates.csv and jq are drawn as threads, labelled 'made-up names'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 2,
-   "now": "fixed",
-   "why": "ch3 1:05 to 1:15: amber '?' and 'may be invalid' with 'run a checker' replace 'broken'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "ch4 0:17 to 0:20: green tick beside 'longer = harder?' answers the ch3 question.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 4,
-   "now": "fixed",
-   "why": "As note 2: ch3 1:05 to 1:15 shows 'may be invalid', not 'broken'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "ch4 0:02 to 0:27: the 'jobs get harder' arrow and the 90% and 2.5% gauges carry the reading, but the bars still have no key or unit.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "ch4 0:00 to 0:27: gauges now sit over the round-1 and round-15 bars on dashed lines, but there is still no axis or key.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 7,
-   "now": "partly fixed",
-   "why": "ch4 0:19 to 0:24: the picture reads '$0.05 each' beside 37,484; the caption still says 'pennies'. 'Verified' is in the paper's introduction.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "ch4 0:00 to 1:44: DeepSeek stands still, so the solver no longer seems to improve; the staircase itself still has no axis.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "ch4 0:17 to 0:20: 'So the jobs did get harder' with the green tick.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "ch1 1:27 to 1:30: red 'our reading' label on the extra steps.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 11,
-   "now": "fixed",
-   "why": "ch1 1:08 to 1:13: the '?' box is replaced by named threads; the 'an example' label is gone.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "ch1 1:17 to 1:19: a red STOP sign sits on the folder-to-script link while 'looks fine' stays.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 13,
-   "now": "fixed",
-   "why": "ch1 1:27: 'our reading' appears as the claim is spoken.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 14,
-   "now": "fixed",
-   "why": "ch1 1:31 to 1:40: the gear row and ribbons now stay inside the right edge. A new top-edge issue is listed above.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 15,
-   "now": "fixed",
-   "why": "ch1 1:27: 'our reading' label, as note 10.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "ch2 0:00 caption still reads 'Ours is the ten-line comparison script from before'. The '10 lines' label is unchanged.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 17,
-   "now": "partly fixed",
-   "why": "ch2 1:03: caption says 'up to two repair tries'. The failed box reads 'fails, up to 2 repair tries' (1:09 to 1:16) and is gone by the line's end, but 'thrown away' is on stage about 1 s and no bin is seen.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 18,
-   "now": "partly fixed",
-   "why": "ch2 0:39 to 0:40: a 'blank' note with a red X rejects a placeholder. The 'typed-in answer' note is in no sampled frame.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "ch2 0:39 to 0:42: the 'blank' note sits below the verifier, clear of its label.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "ch2 0:01: 'a job that already works' appears with its words.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 21,
-   "now": "fixed",
-   "why": "ch2 0:04 to 0:06: 'seed' appears with 'That's called a seed'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 22,
-   "now": "partly fixed",
-   "why": "As note 17: the failed box leaves the stage, but the bin and the words are on screen only briefly.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 23,
-   "now": "fixed",
-   "why": "As note 20: ch2 0:01.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 24,
-   "now": "fixed",
-   "why": "As note 19: the note no longer covers the verifier label.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 25,
-   "now": "partly fixed",
-   "why": "As note 17: the discard shows the box leaving, not the bin.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "ch3 1:36 to 1:44: 'grew a little' is gone; bars read 'script x 5.6, 67 to 374 lines' and 'instruction x 1.4, 85 to 122 words'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "ch3 1:05: amber '?' with 'may be invalid'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "ch3 1:17 to 1:27: amber '?' on settings and data, a not-equal bracket, and counts still open.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "ch3 0:02 to 0:03: 'instruction first' and 'script first' appear as the narration names them.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "ch3 0:55: the plan card slides in from the left and is not clipped.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 31,
-   "now": "fixed",
-   "why": "As note 26: ch3 1:36 to 1:44.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "ch3 1:42 'longer = harder?' is closed by the ch4 0:18 tick.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "ch4 0:39 to 0:53: a 0 to 100 meter with filled bar; the plaque reads 'Terminal-Bench 2'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "ch4 1:15 to 1:23: a row of fifteen yield bars with 552 and 530 and a shaded band; the caption no longer says 'yield held steady'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "ch4 0:55 to 1:02: the bars are filled to 42.7 and 46.8.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "ch4 0:48: caption reads '41.2 percent' and the picture reads '41.2%'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "ch4 0:38 to 0:50: the plaque and narration name Terminal-Bench 2; 'the paper's data, 46.8' replaces 'Theirs'.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "ch4 1:19 to 1:23: one card labelled 'an example' under a 'very alike' bracket. No second card, and nothing shows what is alike.",
-   "reviewer": "picture"
-  },
-  {
-   "note": 3,
-   "now": "fixed",
-   "why": "Ch4 0:12 now says 'So the jobs did get harder.' The gauges read 90% and 2.5% under 'same solver, same settings' (0:14), and 'longer = harder?' gets a green tick (0:18).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 9,
-   "now": "fixed",
-   "why": "The conclusion is spoken at ch4 0:12, and the 'same solver, same settings' label on screen carries the 'not the model' part.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 32,
-   "now": "fixed",
-   "why": "Same as note 3: ch4 0:12 to 0:20 answers the ch3 question on screen and in the narration.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 36,
-   "now": "fixed",
-   "why": "Ch4 0:47 to 0:48 reads 'Before tuning, 41.2 percent', and the screen shows 41.2% with the spoken unit.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 37,
-   "now": "fixed",
-   "why": "Ch4 0:38 names 'Terminal-Bench Two' and 0:51 says 'the paper's data' in place of 'Theirs'. No antecedent is left dangling.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 33,
-   "now": "fixed",
-   "why": "Ch4 0:39 to 1:12 shows a 0-to-100 meter with fill and labels, and the benchmark is named in the narration at 0:38.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 35,
-   "now": "fixed",
-   "why": "Ch4 0:55 to 1:01 draws filled bars for 42.7 and 46.8 on one scale, with 'about 4 points' between them.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 20,
-   "now": "fixed",
-   "why": "Ch2 0:01 shows 'a job that already works' as the narration says it, and 'seed' appears at 0:04. Notes 21 and 23 concern the same label and are fixed too.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 17,
-   "now": "fixed",
-   "why": "The narration says 'up to two repair tries' (ch2 1:02), and the failed box is gone from the stage by 1:16.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 22,
-   "now": "fixed",
-   "why": "Ch2 1:12 to 1:16: the failing box leaves the stage as 'thrown away' is spoken, so no box is left greyed out. Note 25 is the same fix.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 16,
-   "now": "not fixed",
-   "why": "Ch2 0:00 still reads 'Ours is the ten-line comparison script from before' on screen and in the narration. The source places the script in the paper's example lineage.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 18,
-   "now": "partly fixed",
-   "why": "Ch2 0:39 to 0:40 shows a card marked 'blank' rejected with a red X. The narration still does not say how the verifier catches a placeholder, or that the paper does not spell it out.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 19,
-   "now": "fixed",
-   "why": "The 'blank' card at 0:39 sits beside the verifier gear, clear of its 'verifier' label. The typed-in note no longer covers it. Note 24 is the same fix.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 26,
-   "now": "fixed",
-   "why": "Ch3 1:36 to 1:44 replaces 'grew a little' with bars for script × 5.6 and instruction × 1.4. Note 31 is the same fix.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 27,
-   "now": "fixed",
-   "why": "Ch3 1:05 says 'its settings file may be invalid', and the picture shows 'may be invalid' at 1:09.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 28,
-   "now": "fixed",
-   "why": "Ch3 1:15 says 'inconsistent settings and data files', and the picture shows '≠' at 1:18.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 29,
-   "now": "fixed",
-   "why": "The axis labels 'instruction first' and 'script first' appear at ch3 0:02 to 0:03, as the narration says 'Write the instruction or the script first' at 0:00 to 0:04.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 30,
-   "now": "fixed",
-   "why": "The ch3 0:55 plan card enters inside the stage and is fully on screen by 0:58.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 7,
-   "now": "partly fixed",
-   "why": "'Verified' is now backed by the paper's introduction ('37,484 verified terminal tasks'). The narration still says 'pennies' against the on-screen '$0.05 each' (ch4 0:22).",
-   "reviewer": "sound"
-  },
-  {
-   "note": 10,
-   "now": "fixed",
-   "why": "Ch1 1:19 now reads 'Think of each extra step as one more chance for the parts to drift', and the red ticks are tagged 'our reading' at 1:27. Notes 13 and 15 are the same fix.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 1,
-   "now": "fixed",
-   "why": "Ch1 1:04 to 1:13 draws a red thread to 'rates.csv' tagged 'made-up names' and a wrench labelled 'jq'. The generic '?' box is gone. Note 11 is the same fix.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 12,
-   "now": "fixed",
-   "why": "Ch1 1:17 to 1:19 shows a red STOP sign on a stalled link. The sign is only 17 px, but it reads on the frame.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 34,
-   "now": "fixed",
-   "why": "Ch4 1:12 to 1:23 draws yield bars from 552 to 530 with a half line and the shaded band, and the narration says 'about half the seeds became accepted jobs'.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 5,
-   "now": "partly fixed",
-   "why": "The staircase still climbs with no value axis (ch4 0:02 to 0:27). The arrow now reads 'jobs get harder' and the gauges sit over round 1 and round 15. I accept the reason for no difficulty axis: the paper gives no single difficulty number.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 6,
-   "now": "partly fixed",
-   "why": "The 90% gauge sits over round 1 and the 2.5% gauge over round 15 (ch4 0:14 to 0:27). The bars still have no axis, for the same reason as note 5.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 8,
-   "now": "partly fixed",
-   "why": "DeepSeek is held fixed and labelled 'also wrote the jobs', and 'same solver, same settings' is shown. The rising bars still have no axis.",
-   "reviewer": "sound"
-  },
-  {
-   "note": 38,
-   "now": "partly fixed",
-   "why": "The narration now says 'a few jobs are very alike' and the screen shows a 'very alike' bracket (ch4 1:21). The card is still labelled 'an example', and similarity is still not explained.",
-   "reviewer": "sound"
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every number matches its quote: 'about two in five' and 'two in three' (41.8% and 65.9%, ch3 0:20-0:33), 90% to 2.5% (ch4 0:00-0:17), 47.9 against 41.2 (ch4 0:41), and 46.8 against 42.7 (ch4 0:53). Claims that go beyond the paper are marked 'our reading' or 'made-up' (ch1 1:06, 1:32). Held back by ch3 1:17, where Table 7's task description ('repair inconsistent configuration') becomes 'the job hands over inconsistent files', and by ch4 0:41, where the spoken 'three rounds of examples' goes beyond the paper's 'three-round stage'.",
+   "depth": "The mechanism is covered: solution-first order, fresh-sandbox validation, two repair tries, the no-shortcut check and plan rejection (ch2 0:34-1:21, ch3 0:54-1:07), plus yields, matched-budget and RL numbers in ch4. The limits are stated: small pilot, subset sizes not given, 'length alone wasn't tested' (ch3 0:45, ch4 0:17). It is held just short of 8 because the benchmark and the reward setup get one clause each, so an expert cannot tell what the 47.9 and 49.4 figures measure.",
+   "clarity": "The narration is short and speakable, and seed, verifier, round, pass rate, fine-tuning and sandbox are each defined before use (ch1 0:25, ch2 0:04, ch3 0:20, ch4 0:31). It is held back by Terminal-Bench Two, named at ch4 0:41 and never described, and by the 1-4 badges, which mean step order in ch2 and build order in ch3.",
+   "story": "The arc is clear: the problem (ch1 0:00-1:16), the method (ch2), the evidence and 'does longer mean harder?' (ch3 1:38), then the answer and its limits (ch4). The ch1 question at 1:36 is answered in ch2 from 0:00 and again at ch4 1:29. The closing callback to the ten-line script (ch4 1:41) lands weakly because its frame shows no line counts.",
+   "visual": "The frames are clean and legible at stage size, and several ideas are pictured rather than captioned: the pass, fail and thrown-away box (ch2 1:07-1:21), the plan rejected three ways (ch3 0:56-1:07), and the 2x2 bars and 10-to-347 bar. It is held back by the core claim at ch1 0:38-0:46, four identical gears with a single red path, and by the same gear icon in most frames. Some labels are about 9 px in the frame, such as the ch4 0:18-0:23 pills.",
+   "sync": "The picture never ran more than 35 ms from the sound, and most labels land 0 to 0.3 s after their word (ch1 0:13, ch2 0:44, ch4 0:24). The exceptions are ch3 1:39-1:42, where the 10-to-347 and 347 captions reappear 8 to 11 s after their line, and ch2 0:56, where the 'clean copy of the computer' label shows 2.6 s early.",
+   "sound": "Pace is 135-152 words a minute per chapter. Every word was heard as written with no slips, loudness is about -17 LUFS, and peaks stay below -1.5 dB. The respellings (Deep Seek, Chwen) and the spoken 'Terminal-Bench Two' help the ear. Held back by lines clocked up to 187 words a minute that were time-stretched to 168 before measurement (ch1 6 lines, ch2 5, ch3 4, ch4 4), whose effect on voice quality I cannot judge.",
+   "curiosity": "Two questions carry through. 'How can a machine write thousands of ever longer jobs, with none of them broken?' (ch1 1:36) and 'But does longer mean harder?' (ch3 1:38) are answered as 'the jobs did get harder; length alone wasn't tested' (ch4 0:17). The closing 'it carries its own proof' sends a curious viewer to the paper's case study, though the book does not point at the code."
+  },
+  {
+   "accuracy": "Every number on screen matches its quoted source: 90% to 2.5% (ch4 0:00–0:30), 37,484 jobs at $0.05 (ch4 0:24), 41.8% and 65.9% with +8.2 and 74.1% (ch3 0:29–0:54), 67 to 374 lines and 85 to 122 words (ch3 1:39–1:48), and 47.9 vs 41.2 (ch4 0:46–0:56). Invented cases are labelled 'made-up' (ch1 1:06–1:16, ch4 1:36–1:52), and the paper's limits are shown ('size not given', 'no ceiling seen yet'). Framing is the weak spot: ch3 0:42 shows the +8.2 gain for script first but not the +13.2 for instruction first, and ch4 0:53 calls the matched-budget set 'the paper's data' when it is the RST-only set.",
+   "depth": "The mechanisms are real: solution-first order (ch2 0:10–0:44), the fresh-sandbox test, the two-repair-try bound (ch2 1:06–1:21), and the plan-rejection rule (ch3 0:54–1:07). Numbers carry their denominators where the paper gives them. It is thin on how the checks run and how the rejection happens, which the paper leaves open and the book never says. Terminal-Bench 2 and pass@4 are never explained (ch4 0:00–0:41).",
+   "clarity": "Terms are defined before use in chapters 1–3 (verifier, seed, round, the bundle of four), and the lines are speakable. Chapter 4 is dense: three separate benchmark results (SFT, matched budget, RL) run together in about 35 s (ch4 0:41–1:15). Terminal-Bench 2 is never said to be a benchmark of terminal tasks, and Qwen is 'another model' until a name appears on screen.",
+   "story": "The arc is strong. The chapter 1 question, 'How can a machine write thousands of ever longer jobs, with none of them broken?' (ch1 1:41), is answered by the chapter 2 method, and the ten-line script returns in the close (ch4 1:41–1:52). The loose end is ch3 1:38, where the book says the chapter 4 difficulty test answers 'does longer mean harder?'. Chapter 4 then says 'Length alone wasn't tested' (ch4 0:11, stage 0:18), so the planted question goes unpaid.",
+   "visual": "The gear metaphor and its colour code (instruction blue, script orange, folder green, verifier purple) hold across all four chapters. The sandbox pass/fail/thrown-away sequence (ch2 1:06–1:21) and the plan-rejection stamps (ch3 0:56–1:07) carry the idea without the caption. Weak spots: the folder's gauge, file and wrench icons are unlabelled (ch2 0:31–0:34); the median-job chart puts lines and words on two scales (ch3 1:39–1:48); the '2 × 2 test' heading is never explained (ch3 0:01–0:20).",
+   "sync": "Labels land on the words, mostly 0.2–0.3 s after the word and never early for a number: '37,484' at ch4 0:24, '47.9%' at 0:46, 'pass' at ch2 1:07, 'verifier' at ch1 0:37, and the 2×2 bars on 'about two in five' and 'about two in three' (ch3 0:29–0:32). The one early label, 'a clean copy of the computer' (ch2 0:56), appears 2.6 s before its words, which the rubric allows. No long dead stretch.",
+   "sound": "Overall pace runs 135–152 wpm and every line lands in the 124–168 band after measurement. Loudness is -17 LUFS with peaks around -1.5 dB, there are no slips, and the respellings 'Deep Seek' and 'Chwen' handle the pronunciation risks (ch4 0:00–0:41). Minus points: six lines in ch1, five in ch2, four in ch3 and four in ch4 were time-stretched from up to 187 wpm before timing, which can smear speech. 'JSON' is said with no spoken expansion (ch1 0:00).",
+   "curiosity": "The chapter 3 question about length and difficulty, and the close on the ten-line script that 'carries its own proof' (ch4 1:41–1:52), leave a sharp mental model: a job is a proof you can run. The book never says where the 347-line script can be read, so the viewer cannot go and look at the code."
+  },
+  {
+   "accuracy": "Nearly every claim traces to a quoted line and is labelled as it should be: the invented rates.csv and jq case (ch1 1:06) is marked 'an invented case, not from the paper', inferred lines carry 'our reading', and the pilot is flagged as small with sizes not given (ch3 0:25, ch4 0:09). Two on-stage comparisons are loose: ch3 1:39 sets '347 non-empty lines' beside the paper's 374-line median, which is a different count, and ch4 1:06 says Qwen got 'close to DeepSeek' without saying the gap widens on the two harder benchmarks (32.0 vs 36.0, 22.1 vs 30.0).",
+   "depth": "The book gives real mechanisms and numbers: the acceptance rule, the two-repair cap, the matched 36.4M-token budget, the pilot rates of 41.8% and 65.9%, the +8.2 recursion gain and the 86%-to-1% near-miss share. It stops at the headline figures, though. The no-shortcut check, the similarity tail and the RL reward shaping each get a clause, and the difficulty case rests on one lineage. An expert would respect the caveats but would want one more layer.",
+   "clarity": "Terms are defined as they arrive: seed (ch2 0:00), verifier (ch1 0:25), pass rate (ch3 0:20), round as 'a batch grown from the last one' (ch1 1:26). The lines are short and speakable. Terminal-Bench 2 and reinforcement learning are never explained beyond a clause, and pass@4 is glossed only as 'given four tries'.",
+   "story": "The arc holds across the four chapters. Ch1 asks 'None broken?', ch2 and ch3 answer it, and ch3 asks 'does longer mean harder?', which ch4 answers with the difficulty test and an honest note that length was not isolated. The build-order numbers on the gears run through all four chapters and pay off at ch2 1:46. The closing line restates the proof idea rather than adding to the answer, so it lands flatter than the hook.",
+   "visual": "The frames are clean, dark and consistent, the caption is always legible, and the order numbers and the 2x2 bars do real explanatory work. But the same four-gear cluster is redrawn in almost every frame, and 'inconsistent', 'placeholder' and 'rejected' are shown by red dashed links and small tags, not by anything a viewer can read. Some notes are small and faint (ch4 1:24).",
+   "sync": "Labels and motion land on the spoken word: 'pass', 'fails' and 'thrown away' (ch2 1:07 to 1:17), '+8.2 points' (ch3 0:42), '47.9%' (ch4 0:46), '244' (ch1 1:26). Live playback stayed within 35 ms of the sound, and nothing held still for long. The only early item is 'a clean copy of the computer', 2.6 s before it is said (ch2 0:56), which is acceptable for a name.",
+   "sound": "Pace is comfortable across the chapters (135 to 152 wpm with pauses), there are no slips, loudness is steady near -17 LUFS, and the pauses run 1.6 to 1.8 s. The weak point is that most lines were hurried and then slowed, so the line-level pace sits at 166 to 168 wpm, the top of the band.",
+   "curiosity": "The book closes on sharp questions and an honest open one: no ceiling seen yet, and near-duplicates would need weeding out. But it never shows the ten-line script or any real line of a task, which is what a curious viewer would most want to read. The on-screen sketch of the lineage stays abstract throughout."
   }
  ],
  "rounds": [
@@ -1289,6 +337,70 @@
    },
    "critical": 0,
    "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.95,
+   "scores": {
+    "accuracy": 7.83,
+    "depth": 7.54,
+    "clarity": 8,
+    "story": 8.25,
+    "visual": 7.92,
+    "sync": 8,
+    "sound": 8.08,
+    "curiosity": 7.96
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 4,
+   "mean": 8.01,
+   "scores": {
+    "accuracy": 7.96,
+    "depth": 7.54,
+    "clarity": 8.17,
+    "story": 7.92,
+    "visual": 8.17,
+    "sync": 8.33,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 5,
+   "mean": 7.97,
+   "scores": {
+    "accuracy": 7.75,
+    "depth": 7.5,
+    "clarity": 8.21,
+    "story": 8.08,
+    "visual": 7.83,
+    "sync": 8.13,
+    "sound": 8.21,
+    "curiosity": 8.08
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 6,
+   "mean": 8,
+   "scores": {
+    "accuracy": 8.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }
