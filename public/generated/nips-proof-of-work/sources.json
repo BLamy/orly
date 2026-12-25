@@ -1,0 +1,665 @@
+{
+ "version": 1,
+ "slug": "nips-proof-of-work",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Weight of an Id",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Every signed message, called an event, gets an id: serialize the event, hash it, and two hundred fifty six bits fall out. This chapter is about a strange question — how much does that id weigh?",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "19",
+       "quote": "<32-bytes lowercase hex-encoded sha256 of the serialized event data>"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The scene's digest is real SHA-256 of the NIP-01 serialization (not re-hashed here). A hash is modelled as a random oracle, so its 256 output bits act like 256 independent fair coins.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "32",
+       "quote": "To obtain the `event.id`, we `sha256` the serialized event."
+      },
+      {
+       "label": "Random oracle",
+       "url": "https://en.wikipedia.org/wiki/Random_oracle",
+       "quote": "random response chosen uniformly from its output domain"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Difficulty is the number of leading zero bits of the NIP-01 id, counted from the first byte. The digest's own zero count was not re-hashed here.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "11",
+       "quote": "is defined to be the number of leading zero bits in the `NIP-01` id"
+      },
+      {
+       "label": "Validating",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "68",
+       "quote": "for (i = 0, total = 0; i < 32; i++)"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The spec's example 002f has ten leading zero bits, so hex digits must be unfolded into bits before counting.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "13",
+       "quote": "in binary, which has 10 leading zeroes"
+      },
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "13",
+       "quote": "Do not forget to count leading zeroes for hex digits <= `7`"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The spec's example id 000000000e9d... has 36 leading zero bits, which is nine hex zeros (9 x 4 = 36).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "11",
+       "quote": "has a difficulty of `36` with `36` leading 0 bits"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "2^36 = 68,719,476,736, about 69 billion, so one hash in 2^36 has 36 leading zero bits. Each extra bit doubles the work, and a random oracle gives no shortcut to a chosen output, so the only way to get such an id is to keep hashing.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "doubling the amount of time needed to compute a hash with each additional zero bit"
+      },
+      {
+       "label": "Random oracle",
+       "url": "https://en.wikipedia.org/wiki/Random_oracle",
+       "quote": "responds to every unique query with a (truly) random response"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Checking the proof takes one hash, about two microseconds on a 1 GHz machine (Hashcash's SHA-1 figure), and the spec calls it a bearer proof that any client can validate with a small amount of code.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "9",
+       "quote": "This is a bearer proof that all relays and clients can universally validate with a small amount of code."
+      },
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "since this requires only a single hashing operation"
+      },
+      {
+       "label": "Implementation",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "This takes about two microseconds on a 1 GHz machine"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Mining Montage",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Mining adds one nonce tag: the first entry names it, the second is the counter, and the third is the target difficulty.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "18",
+       "quote": "To generate PoW for a `NIP-01` note, a `nonce` tag is used"
+      },
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "26",
+       "quote": "The third entry to the nonce tag `SHOULD` contain the target difficulty."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Mining updates the nonce entry and recalculates the id, and the spec recommends updating created_at during the process.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "24",
+       "quote": "When mining, the second entry to the nonce tag is updated, and then the id is recalculated"
+      },
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "24",
+       "quote": "It is recommended to update the `created_at` as well during this process."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Nonces 2, 26 and 2020 give 2, 5 and 11 zero bits. This matches the scene's recorded run table (chapter-2.tsx lines 30-33), computed offline and not re-hashed here.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "11",
+       "quote": "is defined to be the number of leading zero bits in the `NIP-01` id"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The wall. From nonce two thousand to fifty two thousand, two more zeros turned up, then the last. Ten thousand hashes, twenty thousand, forty — each extra bit doubles the wait, and the coin owes you nothing.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "doubling the amount of time needed to compute a hash with each additional zero bit"
+      },
+      {
+       "label": "Memorylessness",
+       "url": "https://en.wikipedia.org/wiki/Geometric_distribution",
+       "quote": "the number of previously failed trials does not affect the number of future trials needed for a success"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Nonce 52,665 gives id 0002e0..., whose leading 0002 is 0000 0000 0000 0010, so 12 + 2 = 14 zero bits. The scene recomputes it at load and throws if it differs (chapter-2.tsx lines 35-38).",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "13",
+       "quote": "Do not forget to count leading zeroes for hex digits <= `7`"
+      },
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "11",
+       "quote": "is defined to be the number of leading zero bits in the `NIP-01` id"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A relay that demands fourteen bits checks this in one hash: count the zeros, compare, done. Hashcash estimated a hash like this at about two microseconds on a one gigahertz machine. Only making it was expensive.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "since this requires only a single hashing operation"
+      },
+      {
+       "label": "Implementation",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "This takes about two microseconds on a 1 GHz machine"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "At about two microseconds per hash, 52,665 hashes take about a tenth of a second and 2^36 hashes take about 38 hours.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hashcash",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "This takes about two microseconds on a 1 GHz machine"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Committed Target",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Meet a spam operation. It mines every message, but cheaply — aiming for just six bits of work each, about sixty four hashes a note. Pocket change, at industrial scale.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "doubling the amount of time needed to compute a hash with each additional zero bit"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Of the 120 notes in chapter-3.tsx's table, 59 are six bits, 33 are seven, 16 are eight, 5 are nine, 2 are ten, 2 are eleven and 3 are thirteen. So 92 of 120 land at six or seven.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Random oracle",
+       "url": "https://en.wikipedia.org/wiki/Random_oracle",
+       "quote": "random response chosen uniformly from its output domain"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Three of them got lucky — thirteen zero bits, from a miner that only paid for six. That is 128 times the work it aimed at, for free. Luck like that arrives on schedule when you buy enough tickets.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "11",
+       "quote": "is defined to be the number of leading zero bits in the `NIP-01` id"
+      },
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "doubling the amount of time needed to compute a hash with each additional zero bit"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Now a strict client that wants thirteen bits. If it judged the hash alone, those three lucky notes would stroll right past the door — spam wearing a rented tuxedo.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "26",
+       "quote": "Without a committed target difficulty you could not reject it."
+      },
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "26",
+       "quote": "if you require 40 bits to reply to your thread and see a committed target of 30, you can safely reject it even if the note has 40 bits difficulty"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "NIP-13 lets clients reject a note whose committed target is lower than they require, and clients may reject a note with no commitment.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-13",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "26",
+       "quote": "clients `MAY` reject a note matching a target difficulty if it is missing a difficulty commitment"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A note committing to six, against a thirteen-bit requirement, is rejected: the spec's example rejects a 40-bit note committed at 30. A note with no commitment may be refused.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "26",
+       "quote": "if you require 40 bits to reply to your thread and see a committed target of 30, you can safely reject it even if the note has 40 bits difficulty"
+      },
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "26",
+       "quote": "clients `MAY` reject a note matching a target difficulty if it is missing a difficulty commitment"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The target in the nonce tag is declared by the miner; a miner who declares thirteen bits must still mine an id with thirteen leading zero bits to meet a thirteen-bit requirement.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "26",
+       "quote": "The third entry to the nonce tag `SHOULD` contain the target difficulty."
+      },
+      {
+       "label": "Difficulty",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "11",
+       "quote": "is defined to be the number of leading zero bits in the `NIP-01` id"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Work for Hire",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Work is costly for a phone because it is an energy-constrained device.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Delegated Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "102",
+       "quote": "which is useful for energy-constrained devices like mobile phones"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The NIP-01 id hashes six things (0, pubkey, created_at, kind, tags, content) and not the signature.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "40",
+       "quote": "<tags, as an array of arrays of non-null strings>"
+      },
+      {
+       "label": "Delegated Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "102",
+       "quote": "does not commit to any signature"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "PoW can be outsourced to providers, perhaps for a fee, because the id does not commit to a signature.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Delegated Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "102",
+       "quote": "PoW can be outsourced to PoW providers, perhaps for a fee"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A provider spins the nonce and re-hashes until the id has the target bits. This is the chapter-2 id (same serialization, nonce 52,665, target 14), checked at load (chapter-4.tsx lines 19-22).",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "24",
+       "quote": "When mining, the second entry to the nonce tag is updated, and then the id is recalculated"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Back comes the draft — same author, same words, now wearing a heavy id and its nonce tag. The provider could not have impersonated the phone: it never held the key, though it did read your draft.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "the signature of the sha256 hash of the serialized event data, which is the same as the"
+      },
+      {
+       "label": "Delegated Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "102",
+       "quote": "does not commit to any signature"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The phone signs the mined id. Because the id already commits to the work, signing afterwards keeps it.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "the signature of the sha256 hash of the serialized event data, which is the same as the"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Work can be bought from a provider while authorship stays with the key holder, because the id covers the content but not the signature.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Delegated Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "102",
+       "quote": "does not commit to any signature"
+      },
+      {
+       "label": "Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "the signature of the sha256 hash of the serialized event data, which is the same as the"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Pricing Speech",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Each extra bit of difficulty doubles the work to mine a note, so the price is 2^difficulty hashes.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "doubling the amount of time needed to compute a hash with each additional zero bit"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "A hash check takes about two microseconds on a 1 GHz machine, so a million hashes takes seconds, not minutes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hashcash",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "This takes about two microseconds on a 1 GHz machine"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Each note has to reach its target by its own mining, so a spam farm posting ten thousand notes pays the price ten thousand times.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mining",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "24",
+       "quote": "If the id has the desired number of leading zero bits, the note has been mined."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "At twenty bits, Hashcash reckons about a second a note, so 10,000 notes take about 3 hours.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Hashcash",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "Given reasonable estimates of the time needed to compute the hash, this would take about one second to find."
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A relay's information document has a limitation object with a min_pow_difficulty field.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Server Limitations",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "11.md",
+       "lines": "105",
+       "quote": "\"min_pow_difficulty\": 30"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The gate is arithmetic. Any client can meet it with its own work, and a relay checks it with one hash, with no account needed.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "9",
+       "quote": "This is a bearer proof that all relays and clients can universally validate with a small amount of code."
+      },
+      {
+       "label": "Required effort",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "since this requires only a single hashing operation"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "That is proof of work on nostr: difficulty is a zero count, mining is a loop, the target is a confession, the work can be hired. Spam costs electricity by the note; honest speech pays it too, on fewer notes.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Implementation",
+       "url": "https://en.wikipedia.org/wiki/Hashcash",
+       "quote": "This takes about two microseconds on a 1 GHz machine"
+      },
+      {
+       "label": "Delegated Proof of Work",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "13.md",
+       "lines": "102",
+       "quote": "PoW can be outsourced to PoW providers, perhaps for a fee"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -4,6 +4,53 @@
   "title": "Neural Networks",
   "animal": "animal.webp",
   "accent": "#198a8a",
+  "renewed": {
+    "on": "2026-12-25",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -13,21 +60,21 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        7.001,
-        12.864,
-        19.946,
-        25.379,
-        35.132,
-        40.519,
-        48.275,
-        59.443,
-        68.36,
-        76.383,
-        86.739,
-        94.332,
-        102.168
+        8.141,
+        16.036,
+        25.905,
+        33.533,
+        44.754,
+        52.336,
+        62.109,
+        74.782,
+        84.983,
+        94.236,
+        106.565,
+        116.39,
+        125.458
       ],
-      "duration": 111.363
+      "duration": 138.067
     },
     {
       "number": 2,
@@ -37,21 +84,21 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.221,
-        13.897,
-        19.714,
-        25.949,
-        33.356,
-        43.224,
-        50.097,
-        56.808,
-        67.071,
-        73.712,
-        81.467,
-        89.165,
-        95.179
+        11.309,
+        19.472,
+        27.256,
+        34.47,
+        42.964,
+        54.128,
+        63.364,
+        71.112,
+        82.202,
+        91.238,
+        100.816,
+        110.384,
+        117.436
       ],
-      "duration": 104.908
+      "duration": 129.97
     },
     {
       "number": 3,
@@ -61,20 +108,20 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.847,
-        17.066,
-        25.275,
-        31.393,
-        39.3,
-        48.437,
-        57.887,
-        66.885,
-        75.314,
-        83.174,
-        90.72,
-        97.524
+        11.71,
+        20.974,
+        30.272,
+        38.66,
+        47.484,
+        58.128,
+        70.192,
+        80.612,
+        91.286,
+        100.862,
+        109.684,
+        117.188
       ],
-      "duration": 107.044
+      "duration": 130.084
     },
     {
       "number": 4,
@@ -84,19 +131,19 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.732,
-        16.301,
-        25.02,
-        33.124,
-        39.718,
-        46.847,
-        54.498,
-        64.923,
-        73.132,
-        83.581,
-        91.453
+        9.249,
+        19.137,
+        29.039,
+        38.229,
+        46.351,
+        54.089,
+        62.725,
+        74.555,
+        83.409,
+        94.736,
+        105.018
       ],
-      "duration": 97.2
+      "duration": 114.115
     },
     {
       "number": 5,
@@ -106,20 +153,20 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        7.338,
-        16.544,
-        25.228,
-        34.447,
-        41.517,
-        50.365,
-        60.988,
-        70.775,
-        78.624,
-        87.958,
-        95.853,
-        103.713
+        8.819,
+        19.353,
+        29.234,
+        39.555,
+        48.403,
+        58.291,
+        69.964,
+        82.006,
+        91.843,
+        103.557,
+        112.745,
+        121.95
       ],
-      "duration": 112.664
+      "duration": 133.573
     }
   ]
 }

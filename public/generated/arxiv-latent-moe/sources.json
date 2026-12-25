@@ -1,0 +1,611 @@
+{
+ "version": 1,
+ "slug": "arxiv-latent-moe",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Width You Pay For",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The paper's Qwen3-235B example has 128 experts with a few active per token, and the paper argues that FLOP-only efficiency misses memory and communication costs.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "active experts per token"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Neglecting these factors can lead to architectures that appear efficient in aggregate compute, yet incur substantial inefficiencies in practical deployment."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "At small batch sizes MoE computation is limited by memory bandwidth: experts are limited by loading their weights rather than by compute.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "In highly interactive ( i.e . , low-latency) settings that typically use small batch sizes, MoE computation is primarily bottlenecked by memory bandwidth."
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "where performance is limited by weight loading rather than compute capacity."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "In throughput serving the all-to-all exchange moves tokens twice per layer: an FP4 dispatch of tokens to experts and a BF16 aggregation back.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "once experts become compute-bound, communication emerges as a significant contributor"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "0.5 bytes for FP4 dispatch, 2 bytes for BF16 aggregation"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "For Qwen3-235B-A22B on GB200 NVL72 in throughput serving, all-to-all time is about nine times the expert compute time per MoE layer.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Substituting the parameters for the GB200 NVL72 and Qwen3-235B-A22B yields a ratio of approximately 9."
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "heavily dominated by all-to-all communication overhead"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Both the memory-bandwidth cost and the all-to-all cost depend on the hidden width d, so the paper treats d as the dimension to reduce.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "This leaves $d$ as the most promising dimension to reduce"
+      },
+      {
+       "label": "Design principles",
+       "url": "https://research.nvidia.com/labs/nemotron/LatentMoE",
+       "quote": "Routing volume scales with tokens"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "LatentMoE compresses the expert input width and keeps the intermediate width m, so the effective nonlinear budget is unchanged, and the ablation reports quality preserved.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "while keeping the intermediate dimension $m$ constant, the effective nonlinear budget"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Results in Figure 3 indicate that model quality is preserved for compression ratios"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Experts in a Smaller Room",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The paper's running example uses a hidden width of 4096, and a standard MoE routes that full width.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "a hidden dimension $d=4096$"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://research.nvidia.com/labs/nemotron/LatentMoE",
+       "quote": "Standard MoE: routing payloads and routed expert compute operate in hidden dimension d."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A learned down-projection maps each token to latent width 1024, a quarter of 4096 (alpha = 4), before any expert sees it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "using a learnable down-projection matrix"
+      },
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "$\\ell=1024,\\alpha=4$"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "With alpha = 4, expert weights shrink fourfold and the expert count goes from 128 to 512, because the cost terms that matter do not depend on the expert count.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "| Total Routed Experts ( $N$ ) | 64 | 128 | 128 |"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "neither the memory bandwidth cost (in latency-oriented scenarios) nor the communication cost (in throughput-oriented scenarios) depends on $N$"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "the memory bandwidth cost for weight loading is also reduced by a factor of"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "An up-projection restores full width d after the experts, and the shared experts and router stay at full width.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "using a learnable up-projection matrix"
+      },
+      {
+       "label": "LatentMoE section",
+       "url": "https://research.nvidia.com/labs/nemotron/LatentMoE",
+       "quote": "Shared experts, if present, operate in the original hidden dimension."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Now revisit chapter one. Squeeze alone cuts weights hauled and traffic shipped fourfold. The recommended design spends that saving on four times as many experts per token, so it keeps both at standard levels.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "This reduces the communication volume by a factor of"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "this variant keeps communication cost and memory bandwidth requirements constant relative to a standard MoE"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A quarter of the width could mean a quarter of the brain. Why four times more experts makes up for it is the next chapter.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Scaling the expert count effectively mitigates the accuracy loss caused by compression"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Why the Squeeze Is Safe",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The paper answers the objection in two ways: a classical approximation result and an ablation sweep over compression ratios.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Classical results on Barron functions ( Barron, 1993 ) state that"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Results in Figure 3 indicate that model quality is preserved for compression ratios"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "For a one-hidden-layer network, approximation error scales as 1/u in the number of nonlinear units u, and does not depend on the input dimension d.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "a one-hidden-layer network with $u$ nonlinear units achieves a mean-squared error of"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "independent of the input dimension"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "So protect the active nonlinear budget: active experts times inner width. Compressing alone holds it constant. The recommended design quadruples it.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "this effective nonlinear budget per token is proportional to the total width of the selected experts"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "while keeping the intermediate dimension $m$ constant, the effective nonlinear budget"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Since $K$ is increased by a factor of"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Scaling both the number of experts N and the top-k K by the same factor alpha exponentially expands the space of expert combinations.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "enhances model quality by exponentially expanding the space of expert combinations"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "At toy scale, count it. Two of sixteen experts: about seven bits. Eight of sixty four, same compute: about thirty two bits. Nearly five times the bits, but thirty seven million times the combinations.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "enhances model quality by exponentially expanding the space of expert combinations"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The ablation answer: sweep the squeeze. Quality holds at two fold and four fold, and the paper adopts four. It doesn't say what happens beyond.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Results in Figure 3 indicate that model quality is preserved for compression ratios"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Consequently, we adopt"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "So the squeeze is safe up to four fold: the budget lives in active units, while routing choices add expressiveness. Ablations hold quality up to four fold; theory says only that the limit depends on the task.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "There exists a task-specific feature rank"
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "precipitates a collapse in model quality"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "we pretrain and sweep different compression ratios"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Receipts",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "LatentMoE (acc) beats the baseline on every Table 3 benchmark, with MMLU-Pro rising from 29.26 to 34.91, at approximately iso-FLOP and iso-parameter cost.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "provides higher accuracy across all downstream tasks"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "At iso-FLOP and iso-parameter count, projecting incoming activations into a lower-dimensional latent space enables a proportional increase in both the number of experts and the routing top-k, while maintaining constant inference cost"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The efficiency variant has 5.62B active parameters against 8.47B for the baseline, at comparable accuracy; 5.62 is about two-thirds of 8.47, a third fewer.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "provides comparable to or better accuracy with much fewer FLOPs"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "| 5.62B | 94.8B | 34.75 | 61.06 | 40.68 | 63.61 | 73.72 |"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "| 8.47B | 94.4B | 29.26 | 58.95 | 40.33 | 64.39 | 74.32 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "On a 73B hybrid Mamba-attention MoE trained for 1T tokens with identical hyperparameters, LatentMoE gains 4.57 points on MMLU-Pro and 2.01 on MMLU.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Results after training the above models on 1T tokens are shown in Table 4"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "All models are trained with identical hyperparameters."
+      },
+      {
+       "label": "Table 4",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "| Baseline | 8.09B | 72.6B | 48.30 | 70.10 | 51.95 | 78.32 | 81.73 |"
+      },
+      {
+       "label": "Table 4",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "| 8.02B | 72.8B | 52.87 | 72.11 | 55.14 | 80.19 | 82.10 |"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Hybrid-73BT-8BA"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Projected to trillion scale, a standard mixture would need about three hundred fifty billion more parameters to match the latent design, and would run one point two four to three point four six times slower.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Matching its accuracy under standard MoE scaling requires an additional"
+      },
+      {
+       "label": "Section 4.3.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "projected slowdown across the frontier"
+      },
+      {
+       "label": "Section 4.3.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Kimi-K2-1.35T is approximately"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The LatentMoE architecture is in the released Nemotron 3 Super model.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Nemotron 3 Super page",
+       "url": "https://research.nvidia.com/labs/nemotron/Nemotron-3-Super",
+       "quote": "We are releasing NVIDIA Nemotron 3 Super"
+      },
+      {
+       "label": "Nemotron 3 Super page",
+       "url": "https://research.nvidia.com/labs/nemotron/Nemotron-3-Super",
+       "quote": "Leverages LatentMoE for improved accuracy."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The paper tests Transformer and hybrid Mamba-attention MoEs from 16B to 95B parameters and projects trillion-scale serving, so the gains span architectures and scales.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Across extensive experiments up to 95B parameters, hybrid architectures, and projected trillion-parameter serving scenarios"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Honest Ledger",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Now the costs. On current kernels the latent design loses up to six percent per GPU at high concurrency, and twelve percent at concurrency one.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "at higher concurrencies, per-GPU throughput drops by only up to 6%"
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "| 1 | 181.6 | 206.6 |"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Since LatentMoEs decrease the size of the GEMMs for routed experts"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The win is real but bounded. The latent projections cost about nine percent extra compute, and a standard mixture scaled to match the gain is still projected one point two four to three point four six times slower.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Kimi-K2-1.35T is approximately"
+      },
+      {
+       "label": "Section 4.3.1",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "native Kimi-K2-1T remains close, within up to"
+      },
+      {
+       "label": "Projected serving impact",
+       "url": "https://research.nvidia.com/labs/nemotron/LatentMoE",
+       "quote": "this added compute is modest (~9% relative to native Kimi-K2-1T)"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Two more costs: shared experts and the router stay full width, so compression is partial. And every run reused the baseline's settings; more tuning might help.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "For simplicity, we used the exact same hyperparameters optimized for the baseline Transformer for LatentMoE."
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Further hyperparameter tuning might lead to even better accuracy."
+      },
+      {
+       "label": "Section 5.3",
+       "url": "https://arxiv.org/abs/2610.14644",
+       "quote": "Shape must be optimized before granularity."
+      },
+      {
+       "label": "LatentMoE section",
+       "url": "https://research.nvidia.com/labs/nemotron/LatentMoE",
+       "quote": "Shared experts, if present, operate in the original hidden dimension."
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Looking back: two serving regimes, one culprit, the hidden width. A funnel with four times as many experts in a quarter of the space. The argument that expressiveness lives in units and choices. And the receipts.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "together with supporting theoretical analysis"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2601.18089",
+       "quote": "Classical results on Barron functions ( Barron, 1993 ) state that"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "In real deployments MoE cost is often set by memory movement and communication rather than by FLOPs.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://research.nvidia.com/labs/nemotron/LatentMoE",
+       "quote": "In real deployments, MoE cost is frequently dominated by memory movement & communication"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

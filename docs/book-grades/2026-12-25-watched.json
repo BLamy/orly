@@ -6,9 +6,9 @@
  "read": {
   "date": "2026-10-15",
   "run": "2026-10-15-b-polish2-haiku.json",
-  "books": 133
+  "books": 129
  },
- "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Twenty-one older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
+ "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Twenty-five older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
  "books": [
   {
    "slug": "an-earned-pass",
@@ -242,6 +242,216 @@
      "by": "3 graders who had never seen it"
     }
    ]
+  },
+  {
+   "slug": "arxiv-latent-moe",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "The sourced core holds: the nine-times shipping ratio (ch1 1:06), +5.65 on MMLU-Pro (ch4 0:26), 5.62 vs 8.47B active (ch4 0:40), and the -6%/-12% throughput (ch5 0:05-0:10) match their quotes, and the 7- and 32-bit arithmetic (ch3 0:56-1:12) is right. Several lines run past their evidence: 'total math unchanged' (ch2 0:39) ignores the +9% projection cost, 'identical cost' (ch4 0:16) ignores the throughput loss, and 'works at three scales' (ch4 1:28) counts the projected 1T point as a result. The 1,418-token figure (ch1 0:29) and the degrade-then-recover claim (ch3 1:22) have no citation.",
+    "depth": "The mechanisms are real: bandwidth-bound experts (ch1 0:14), all-to-all dominating the layer (ch1 0:44), the K times m budget (ch3 0:30), and named costs with partial compression and untuned settings (ch5 0:25). It is held back by a counting argument presented as evidence for quality (ch3 0:56), and by never saying why four is the right ratio beyond 'the paper adopts four' (ch3 1:12).",
+    "clarity": "Chapter 1 is the clearest: the regime pictures and the 'width you pay for' hook are easy to follow, and the narration is short and speakable. Terms slip in undefined: 'expert' is never defined, 'router' (ch5 0:28) and 'concurrency' (ch5 0:05) appear without explanation, and K and m in 'K × m' (ch3 0:35) have no key on screen. Most beats carry one idea.",
+    "story": "The arc is tight. 'Is that width earning its keep?' is planted at ch1 1:28, answered as 'a quarter of the brain?' in ch2 1:24, tested in ch3, receipted in ch4, and the 'honest question' from ch4 1:28 is paid off by the ledger in ch5. The closing line is a verdict ('earns its place the way everything on this shelf must') more than an image worth remembering.",
+    "visual": "Several frames carry the idea without the caption: 'a quarter as wide, same height' (ch1 1:31–1:40), the 128→512 funnel (ch2 0:26–0:39), six big versus twenty-four small bars of equal height (ch2 0:50), the bit bars (ch3 1:01–1:12), and the 'squeeze alone' versus 'recommended' bars (ch2 1:09–1:21). The weak frames: ch1 shows 16 slabs for 128 throughout (labelled a stand-in), the dotted token arcs run through 'few tokens' and 'many tokens' (ch1 0:18–0:50), and ch3's quality bars are a sketch that the screen itself labels as one.",
+    "sync": "Labels land a median 0.3–0.5 s after the spoken word, and no number appears early. The toy bit bars and the cost bars arrive on the right words. Points are lost to three holds where the stage goes empty or stale mid-thought: ch4 1:17–1:22 (about 3 s blank before the Nemotron card), ch5 0:55–0:57 (about 3 s blank before 'accuracy at any price'), and ch4 0:46–0:50 (the previous chart stays up under the next question).",
+    "sound": "The recording sits in band: 135 to 152 words a minute per chapter, no slips, no music to fight the voice, about -17.4 LUFS, and no pause over two seconds. Numbers are spoken for the ear ('two hundred thirty five billion', 'four thousand ninety six'). Line rates run wider than the chapter averages (117 to 179 wpm), and three ch2 lines were time-stretched to 168 wpm, so the delivery is even but not uniform.",
+    "curiosity": "'Is that width earning its keep?' and 'the network, not the arithmetic, is the machine' give a viewer a model to carry away, and the 2-of-16 versus 8-of-64 bit count is memorable. Nothing points toward the code or toward the experiment a viewer would most want to see, the squeeze-without-experts control (ch3 1:22), which is only a sketch."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:29: The 1,418 tokens-per-pass figure and 'a few hundred' for typical serving are on screen (0:34-0:43), but line 2 has no entry in the sources list, so neither number is traceable to the paper.",
+     "fix": "Add the paper's section or table for 1,418 and for typical batch sizes, or drop the exact figure and say what the source supports."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:34: 'About fourteen hundred tokens per pass' and 'typical serving gives it a few hundred', with '1,418' on screen, have no source. Line 2 is absent from the sources list.",
+     "fix": "Cite the exact passage and figure that gives the crossover point and the typical batch, or remove the precise number."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:29: 'About fourteen hundred tokens per pass' (1,418 on screen) and 'a few hundred' have no source line; the sources list skips this line. 'Bandwidth bound, always' overclaims.",
+     "fix": "Cite the section that gives 1,418 for GB200/FP4, or hedge the number. Change 'always' to 'in this regime'."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:39: The narration says total math per token is 'unchanged', but the red label at 0:51 reads 'projections: +9% at 1T', and chapter 5 says the latent projections add about 9% compute. The claim is true only for the routed expert math.",
+     "fix": "Say 'routed expert math stays the same', and add 'the projections add about nine percent at 1T, see chapter five'."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:50: The narrator says 'Total math per token — unchanged' while the screen shows 'projections: +9% at 1T' in red at the same moment. The line has no entry in the sources list, and ch5 later says the latent projections add about 9% compute.",
+     "fix": "Say the routed expert math is unchanged and that the latent projections add about 9%. Source the 6-to-24 routing claim and the unchanged-math claim."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:39: The narration says 'Total math per token — unchanged', but the screen shows 'projections: +9% at 1T' in red at 0:51, and chapter 5 gives +9% compute. The line also has no source (six big → twenty-four small).",
+     "fix": "Say routed expert math is unchanged and that the latent projections add about 9% at 1T. Add a source for the six-to-twenty-four routing claim."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:22: Line 6 says shrinking the width without adding experts makes quality 'genuinely degrade', and adding experts back makes it 'recover'. The line has no citation, the chart beside it is labelled 'a sketch, not data', and the book's own source for expert scaling says it 'mitigates' the loss (ch2 Figure 4 caption), not that it recovers.",
+     "fix": "Cite the compression sweep or Figure 4 for this line, change 'recovers' to 'partly offsets', and either show the paper's numbers or drop the sketch bars."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:15: The 'theory answer' is presented as answering the compression objection: 'error falls as 1 / units' and 'wider or narrower input: same curve' (0:27). Independence from dimension is a rate for approximating a fixed target function; it does not show that a four-times-narrower input keeps that function, so the caption overstates it.",
+     "fix": "Say the theory bounds how many units a given target needs, then say the four-times claim rests on the ablation, not on the theorem."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:22: The narrator says quality 'genuinely degrades' and the control 'makes the story causal', but the bars are labelled 'a sketch, not data'. The chapter's sources list has no entry for this line. The only support in the book is the Figure 4 caption quoted under ch2, which is not cited here.",
+     "fix": "Cite Figure 4 for this line and plot its actual values, or label the picture as an illustration and drop 'genuinely' and 'makes the story causal'."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:22: The narration says shrinking the width without adding experts 'genuinely degrades' quality and that adding experts back restores it 'with the original hyperparameters untouched'. This line has no source, and the screen calls the chart 'a sketch, not data'.",
+     "fix": "Cite the figure the book already quotes for this (the Figure 4 caption), show the measured values, or soften 'genuinely' to match the sketch label."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:57: The '2 of 16 → 7 bits' and '8 of 64 → 32 bits, 37 million×' figures are the book's own counting. They sit under a 'verified' quote that only says combinations expand exponentially, and equating bits with expressiveness is a leap the chapter does not flag.",
+     "fix": "Say on screen and in speech that this is an illustrative count, not the paper's figure, and frame it as a count of expert combinations rather than capacity."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:28: The summary card ticks 'works at three scales' for 95B, 73B and 1T. The 1T point is labelled 'a simulator projection, not a measurement' earlier in the same chapter (ch4 1:05), so the card counts a projection as a result.",
+     "fix": "Mark 1T as projected (for example a dashed pill) and write 'measured at two scales, projected at a third'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:16: 'Identical cost' (0:16) and 'more accuracy, same cost' (1:28) are iso-FLOP and iso-parameter claims. Chapter 5 then reports per-GPU throughput down up to 6% at high concurrency and 12% at concurrency one (ch5 0:05-0:10), so 'same cost' misleads a viewer about serving.",
+     "fix": "Say 'same parameters and FLOPs' on the headline and the summary card, and put the serving cost (-6%/-12%) next to it."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:28: The closing 'works at three scales' ticks 95B, 73B and 1T. The 1T result is shown on screen as 'a simulator projection, not a measurement' (ch4 1:05–1:18), and the cited source calls it projected. The same '1T' chip repeats in the ch5 receipts step at 0:53.",
+     "fix": "Tick 95B and 73B as measured, mark 1T as projected, or drop the third tick. Make the narration say 'measured to 95B, projected to 1T'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:14: 'The latent design wins every row' is overstated. On the replotted chart the Math and Commonsense bars are nearly level. The quoted sources give only the efficiency row (5.62B) and the baseline, not the LatentMoE accuracy row that the claim depends on.",
+     "fix": "Say 'wins or ties every row' or name the rows that are close. Quote the accuracy row's values so the claim can be checked."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:28: The card 'works at three scales: 95B 73B 1T' puts a check beside 1T, but the 1T figure is only a simulator projection (shown as such at 1:05). The 73B model was trained on 1T tokens, so the pill also reads as a parameter scale.",
+     "fix": "Mark 1T as 'projected' or drop its checkmark, and label the 73B result as trained on 1T tokens."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:54: Line 4 has no citation and claims accuracy per unit of compute and per parameter held in memory are 'the axes a serving fleet actually bills you on'. The chapter's own finding, per-GPU throughput down 6-12%, is what a fleet bills on, and it points the other way. The checklist at 1:33 then calls the same FLOP and parameter axes 'what you actually pay'.",
+     "fix": "Cite the claim or soften it to 'FLOPs and memory are proxies for cost', and put throughput per GPU on the scoreboard beside accuracy."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:17: The 'time per token' bars are sized by parameter count (LatentMoE 1T vs standard 1.35T), with the '1.24×–3.46× slower' extension stacked on the standard bar. A viewer reads bar length as time, which it is not.",
+     "fix": "Split this into two visuals: a parameter-count bar pair, and a time-per-token scale from 1× to 3.46×."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: The narration says 'keep hundreds of experts in memory', while the stage reads '128 experts held' for Qwen3-235B.",
+     "fix": "Say 'over a hundred experts'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: The narrator says 'keep hundreds of experts in memory' while the screen shows '128 experts held'. The on-screen wake count of 8 is never spoken.",
+     "fix": "Say '128 experts' to match the screen, and speak the 8 (or drop it from the screen)."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:18: The dotted token arcs cross the 'few tokens' and 'many tokens' labels from 0:18 to 0:50, which hurts legibility.",
+     "fix": "Route the arc around the label or move the label."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:06: The '9×' chart draws the shipping bar about 7× the expert-math bar (roughly 205 px against 28 px), so the picture disagrees with its caption.",
+     "fix": "Draw the bars to a 9× ratio, or label the chart as not to scale."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: The narration says the model keeps 'hundreds of experts in memory', but the stage shows 128.",
+     "fix": "Say '128 experts' to match the screen."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:46: The 'starving' label stays on screen into regime two, while the narration has moved on to 'fed'.",
+     "fix": "Clear the label when 'regime two' appears."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:27: The '128' label is on screen from 0:27, but the narrator does not say 'one hundred twenty eight' until about 0:34-0:36. The '512' label appears about a second before 'five hundred twelve'.",
+     "fix": "Bring the 128 label in on the spoken word, or hold it until the narrator reaches it."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:39: The six-big-to-twenty-four-small routing has no source entry. The Table 2 quote cited for the 128 experts shows 128 in the latent column, so the 512 count is an inference that the quote does not show.",
+     "fix": "Quote the row or sentence that gives 512 (or 4 × 128), or label the 512 as derived from alpha = 4."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:59: The right-hand box labelled 'full width' is never explained, and the narration does not name it. A viewer may take it for a second expert set. Chapter 5 makes it a router, but chapter 2 does not.",
+     "fix": "Label the box 'router' in chapter 2 as well, or remove it until it is explained."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:56: The counting argument (2-of-16 vs 8-of-64, 'thirty seven million times the combinations') is arithmetically right, but it is presented as proof that more experts help. The paper makes this a heuristic claim, and more routing combinations do not by themselves mean better quality.",
+     "fix": "Attribute it ('the paper argues') and add a line saying combinations are not the same as quality."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:10: The caption 'a quarter of the intelligence?' runs into the top of the ablation box on screen from about 0:10 to 0:15.",
+     "fix": "Move the caption up or left so it clears the box."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:57: The toy example counts routing choices and presents the count as a quality reason. The arithmetic is right (120 ways, about 4.4 billion ways, about 37 million times), but a count of possibilities does not by itself show better quality.",
+     "fix": "Say the paper's claim is about expressiveness and that the toy shows only how many routings are possible."
+    }
+   ],
+   "bestMoment": "Chapter 2 at 1:09–1:21: 'squeeze alone' shows two gauges both at a quarter, then 'recommended' shows the same gauges back at 'standard' with four times as many experts. It states the whole trade in two pictures and the narration says it as they appear.",
+   "confidence": "High on the visual, sync and recording measures: I read all 26 frame pages and the 11 per-second sheets, and recomputed the arithmetic. Medium on accuracy: I could check the quotes but not the paper itself, and I judged sound only from the measurements, not by listening. I did not open evidence.json or the grader-*.jsonl transcripts in the watched folder, since the brief already contained the evidence.",
+   "fingerprint": "bc557b98ba60fe1b",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
   },
   {
    "slug": "checked-before-written",
@@ -2314,6 +2524,194 @@
       "sync": 8,
       "sound": 7.5,
       "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
+   "slug": "explained-neural-nets",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 8,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "The numbers I could check hold. The eight perceptron updates reproduce exactly from the printed weights (ch1 1:02–1:34), 0.7 × −1.4 = −0.98 and −1.4 × −0.3 + 0.5 = 0.92 (ch2 0:22–0:27), and the dropout 'typical member' 0.326 is the mean of the eight printed errors, so the 0.163 average follows from Jensen's inequality. Four spots overstate: ch3 0:58–1:10 calls a 0.004 dip (0.607 against a flat 0.611) 'a real valley' and a near-flat fit (a = −0.08) 'a wave'; ch4 1:34 presents degree 3 as the bottom of the U when the held-out error is level from 3 to 8; ch1 1:34 says 'that is the whole training run' about one shuffled pass.",
+    "depth": "The book gives real mechanisms: the perceptron update, a ReLU hinge sum, a random-start gradient run, a ridge penalty swept over lambda, and the averaging gain behind dropout. It stops short of what an expert would check: the four-point XOR is never separated with hidden units (ch2), the degree-3 sweet spot is asserted rather than shown (ch4 1:34), and the 'dropout' demo averages separate fits rather than thinned networks.",
+    "clarity": "A newcomer can follow every chapter. Terms arrive as pictures before words: weights and bias (ch1 0:16–0:25), ReLU as a hinge (ch2 0:34–0:54), held-out points (ch4 0:46–0:54). The sentences are short and speakable. The gaps are small: 'loss' is on screen at ch2 1:24 before ch3 defines it, and 'gradient descent' is spoken at ch2 1:22 before its ball-and-hill definition in ch3.",
+    "story": "The arc is clear and connected: the perceptron cannot do XOR (ch1 2:05 hook), the hinges answer it (ch2), the terrain shows how training can go wrong (ch3), the fit can memorise noise (ch4), and a penalty trades that away (ch5). Chapter 5's 'the same trap as last time' ties back cleanly. The joins at ch2→ch3 and ch3→ch4 are abrupt, and the final line ('Accept a worse fit on the data you have, and buy accuracy on the data you have never seen') is worth remembering.",
+    "visual": "Most frames carry their idea: the perceptron line swinging to each stray point (ch1 0:44–1:24), hinges summing into a zigzag with numbered kinks (ch2 1:03–1:11), the ball rolling into the dent (ch3 1:20–1:31), the degree dial and error chart (ch4), and the λ slider with the dropout grid (ch5). The weakest frames are ch3 1:05–1:10: the 'local minimum' is a ring on a flat teal patch, because the dip is smaller than the colour scale can show. Smaller faults are the 'best λ' label sitting on the curve (ch5 1:10–1:23) and a near-blank stage at ch2 1:12–1:14.",
+    "sync": "Motion lands on the words. The saddle arrows appear as 'saddle point' is said (ch3 0:54), the dropout squares switch off as 'randomly silence' is said (ch5 1:28–1:32), the kink markers appear as 'kink at x = −b/w' is shown (ch2 2:00), and the 'data you have' and 'never seen' arrows land with 'pay on the training points' (ch5 1:18). Dead air is limited: the eight-curve grid barely changes from about 1:48 to 2:01, and the random start holds for about eight seconds (ch2 1:24–1:31). Stale numbers appear at about ch4 1:04–1:05, where 'test error 1.80' stays up after the picture has changed to a degree-1 fit.",
+    "sound": "The recording is clean: no slips in any chapter, loudness steady at −17.3 to −17.4 LUFS, longest pause 1.64 s (ch1). The pace sits at the fast edge of the 110–170 band. Lines read at about 168 wpm, and 6, 7, 4 and 9 lines in chapters 1, 2, 3 and 5 were hurried past that and time-stretched back before measurement, while ch4 reaches 183 wpm on at least one line. Identifiers are spoken for the ear: λ is 'lambda', the date is 'nineteen fifty eight', and no formula is read aloud.",
+    "curiosity": "The hooks are good: the XOR picture that closes chapter 1 (2:05–2:17), the 'read the valleys, the saddles, and the basins' close of chapter 3, and 'the real test is the data you will meet' in chapter 4 all leave a sharp question. The book never points at code or at a real network. The dropout is labelled 'not a real network' and the landscape is a two-knob toy, so the viewer gets a mental model but no next place to look."
+   },
+   "issues": [
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:00: Ch1 ends on 'what happens when no straight line can do the job' (2:05), and ch2 reopens the same four XOR points, but the chapter never separates them. It fits a wavy 1-D curve instead, so the planted question goes unpaid.",
+     "fix": "Close ch2 on the XOR case: max(0, x1+x2) minus 2 times max(0, x1+x2-1) gives 0, 1, 1, 0 on (0,0), (1,0), (0,1), (1,1). Show the two hinges and the four outputs on the four-point diagram."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:40: The large plot shows the mirror of ReLU (sloping down on the left, flat on the right) under a max(0, z) label from about 0:40 to 0:44, while the narration names the rectified linear unit. The plot only becomes the true ReLU by 0:44; the hinge icon beside it has the correct shape throughout.",
+     "fix": "Draw the ReLU in its true orientation (flat left, rising right) from the start, or bend a straight wire into that shape. Show the max(0, z) label only once the plot matches it."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:05: The 'local minimum' that the narration calls 'a real valley' (0:58–1:10) is a ring on a flat teal patch. Its loss, 0.607, is only 0.004 below the flat line's 0.611, which the colour scale cannot show. The fit at a = −0.08 is almost flat, yet the narration calls it 'a wave with the wrong speed'.",
+     "fix": "Show a one-dimensional cut of the loss against b at a = −0.08, or a colour scale zoomed to about 0.55–0.65 around the dent. Change 'a wave' to 'an almost flat line'."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:05: The shallow dent is called 'a real valley' (1:05) and 'a wave with the wrong speed' (0:58), but the colour map draws no valley there: the flat patch around a -0.08, b 3.43 has no contour rings, and its loss 0.607 sits beside the flat line's 0.611. The 'wave' is almost flat, as the narration admits at 1:31.",
+     "fix": "Draw the dent with its own contour rings, or stretch the colour scale over about 0.60 to 0.62 so the dip shows. Say 'an almost flat fit' instead of 'a wave'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:34: The narration calls degree 3 'the bottom of the U'. On the error chart the held-out error is level from degree 3 to 8, within a few pixels, so the chart shows a plateau with degree 3 lowest by a hair. A viewer sees a clean U that ten held-out points do not support.",
+     "fix": "Show the held-out error at each degree, or say that degrees 3 to 8 are about equal and that 3 is lowest on this sample. Keep the 'sweet spot' label but present it as a choice, not a sharp minimum."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:34: 'The bottom of the U is the sweet spot, degree three' is the chapter's central claim, but at this scale the held-out curve is flat from degree 3 to 8. No bottom at 3 is visible; only the label 'degree 3, held-out error 0.022' says so.",
+     "fix": "Print the held-out value at each degree from 2 to 8, or add a zoomed inset, so the minimum at degree 3 is visible."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:35: The narration calls degree three the bottom of the U, but on the log chart the held-out points sit at the same height from degree 3 to 8. Nothing on screen shows degree 3 below degrees 4 to 8.",
+     "fix": "Show the held-out errors for degrees 2 to 8 as numbers, or narrate it as the point where the held-out error levels off, e.g. 'degree three is where held-out error stops falling'."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:57: The eight-fit demo carries the label 'one set of weights' (1:57 to 2:02), while the caption beside it says '8 separate fits'. Separately fit curves cannot share weights, so the picture contradicts the demo it sits on.",
+     "fix": "Remove the 'one set of weights' bracket from the demo panel and keep it only on the dropout sketch, where weight sharing is real."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:57: The caption says 'a demo: 8 separate fits, not a real network', yet the diagram beside it says 'one set of weights' and the narration says the crowd shares its weights. The picture implies shared weights for eight independent fits.",
+     "fix": "Remove 'one set of weights' from the independent-fit demo. Have the narration say that dropout shares weights across thinned networks, and that this demo shows separate fits."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:34: 'That is the whole training run, counted honestly' generalises from one shuffled pass over 32 toy points. A different shuffle gives a different update count.",
+     "fix": "Say 'that is this run, counted honestly; another shuffle changes the count'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:11: The small grey words 'derivative' and 'step size' appear beside the update formula at 1:11–1:14 and are never explained, so a viewer may not know what they rule out.",
+     "fix": "Write 'no derivative' and 'no step size' as a short caption beside the formula, or remove the two labels."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: Across all five chapters, many lines are hurried past 170 wpm and time-stretched back to 168 before measuring: 6 lines in chapter 1, 7 in chapter 2, 4 in chapter 3 and 9 in chapter 5. Chapter 4 reaches 183 wpm on one line. Time-stretching can add artifacts, and the voice sits at the top of the band.",
+     "fix": "Set the voice at source to about 150 wpm, or shorten the longest sentences, so no line needs stretching."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:25: The counter reads 'update 3' while the weights are still animating, then jumps to 'update 5'. Update 4 never appears on screen.",
+     "fix": "Label every update in order, or hold the counter until the weights settle."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "whole chapter: Six lines were hurried and then slowed back to 168 wpm before timing, which means the script is denser than the delivery can comfortably carry at a newcomer's pace.",
+     "fix": "Cut words from the densest lines or give them more time, aiming for 140–150 wpm."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:12: The stage is almost blank for about three seconds (1:12–1:14) while the narrator says 'Time for the real thing. Here is a wavy target curve'. The target only starts to draw at about 1:15.",
+     "fix": "Start drawing the target at the first word of the line, or show the empty axes and network diagram during the caption."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:00: The narration says 'the bends sit exactly where the hidden units switch on' with sixteen hinges, but only nine kinks are marked on the curve. The other seven hinges are never accounted for.",
+     "fix": "Say that the other seven hinges sit outside the plotted range or are inactive, or mark them on the curve."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:12: The white dots and dashed drop-lines in the two-layer sketch are never named, so a newcomer cannot tell what is being carried through the layers.",
+     "fix": "Label the dots as sample inputs x on first appearance and show each output as it leaves a layer."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:59: In the 119.6 s frame one hinge tick (x ≈ 312 px) sits on a straight stretch of the curve with no visible bend, though the narration says each bend marks a unit switching on.",
+     "fix": "Drop the hinge that makes no visible bend, or label it as one whose bend is too small to see."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:00: Chapter 3 opens on a new two-knob toy without saying how it connects to the hinge units just built; training only comes in at 0:30. Chapter 4 likewise opens without linking back to the valleys of chapter 3.",
+     "fix": "Open chapter 3 with a line such as 'Now we train it: how does the walk find the fit?', and open chapter 4 by pointing back to the basin the walk ends in."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:47: The saddle is shown as two arrows on a flat line, with no picture of the surface's shape to explain why it is a saddle.",
+     "fix": "Add a small cross-section through the saddle point showing the up direction and the down direction."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:58: The narration names 'a wave with the wrong speed' for the dent, but its amplitude is −0.08, so the curve is almost flat. The inset never draws it; the viewer only sees a 0.607 bar.",
+     "fix": "Say 'an almost flat curve', or draw the dent's curve in the inset beside the flat line."
+    }
+   ],
+   "bestMoment": "Chapter 2, 1:55–2:09. The 'zoomed in' view shows the smooth wave is made of straight pieces, then teal kink markers land on each bend under 'kink at x = −b / w'. It is the book's clearest reveal: a curve the viewer already trusts turns out to be built from the hinge units just introduced, and the picture shows it.",
+   "confidence": "High on the frames and on the numbers I could check against the brief (the update arithmetic and the means reproduce). Medium on the dent: I judged it at page resolution because a crop was blocked by a permission prompt. I could not hear the audio, so the sound score rests on the measurements alone. I could not check the quotes against the papers, only as printed in the brief. I did not open the grader-*.jsonl files in the evidence folder, so nothing here comes from them.",
+   "fingerprint": "6d15571dae1c4b97",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.38,
+     "scores": {
+      "accuracy": 6.5,
+      "depth": 6.5,
+      "clarity": 8,
+      "story": 7.5,
+      "visual": 8,
+      "sync": 7,
+      "sound": 8,
+      "curiosity": 7.5
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.56,
+     "scores": {
+      "accuracy": 7.5,
+      "depth": 7,
+      "clarity": 8,
+      "story": 7.5,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 7.5,
+      "curiosity": 7.5
      },
      "by": "3 graders who had never seen it"
     }
@@ -4438,6 +4836,188 @@
    ]
   },
   {
+   "slug": "nips-proof-of-work",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 8,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "notes": {
+    "accuracy": "Ch 4 at 1:25 shows 'relay: 14 bits' and calls the 14-bit note heavy enough for the strict relay, but ch 4 opens at 0:00 with a relay that wants 20 bits. Ch 5 at 0:46 gives 20 bits as about 1 second a note, while ch 1 at 0:14 and ch 2 at 1:16 put a hash at about 2 µs, which makes 2^20 hashes about 2.1 s and the 10,000-note farm nearer six hours than three. The rest checks out against its quotes: the 36-zero spec id, the 002f trap at ten bits, 2^36 ≈ 69 billion, 2^36 / 2^14 ≈ four million, and the 59+33+16+5+2+2+0+3 = 120 histogram.",
+    "depth": "The mechanism is taught properly: bits rather than hex digits, the spec's 36-zero example, the geometric wait in ch 2 at 0:39, the delegated-PoW split in ch 4, and the committed target in ch 3. It stops short of what an expert would want next. The 2 µs figure is an old SHA-1 estimate on a 1 GHz machine, and later chapters use it for SHA-256 ids without the caveat. Nothing covers replay (a copied id proves work only for the same content) or how the cost shifts with hardware.",
+    "clarity": "Terms are defined before use (event, id, difficulty, nonce tag, aim, committed target), each beat carries one idea, and the large numbers are spoken plainly (ch1 1:14, 'sixty nine billion'). The gaps are relay and commitment, which appear with no sentence of definition (ch3 0:43 to 0:54, ch5 1:04).",
+    "story": "The arc works. The question planted at 0:11 in ch 1 ('how much does that id weigh?') is answered at 1:22, each chapter ends with a 'next' that the following chapter pays off, and ch 5 closes on 'honest speech pays it too, on fewer notes'. The 20-bit relay planted at ch 4 0:00 is dropped rather than paid off, so the outsourcing chapter leaves its own hook open.",
+    "visual": "The pictures carry the ideas: the bit grid with its first-1 marker (ch 1 at 0:27), the lucky coins bouncing off a 13-bit door (ch 3 at 1:08 to 1:21), and the log-scale bars in ch 2 at 1:24. The weak frames are the RECEIPT stamp, which covers the grid in ch 1 at 1:25 to 1:37, and the 'pays for 13' gauge in ch 3 at 1:28 to 1:37, which is an empty outline in every frame.",
+    "sync": "Labels land on their words, a median of 0.1 to 0.6 s after and never early, and the picture changes as each thing is named (ch1 0:13, ch2 0:54 nonce 52,665, ch4 0:14 twenty bits). Motion is rarely still for long, and playback stayed within 30 ms of the sound in every chapter. Nothing is cut off at the end of a chapter.",
+    "sound": "Pace sits in the band for most lines (ch1 149 to 172, ch4 125 to 173, ch5 104 to 172 wpm). Loudness is steady at -17.4 LUFS, there is no music to fight the voice, and the script is written to be heard ('Thirty six zeros in a row before the first one'). It is held back by two lines where speech-to-text returned nothing (ch2 0:54, ch3 1:08), and ch3 runs at about 172 wpm on its usual line pace, above the 170 ceiling.",
+    "curiosity": "Each chapter ends on a question the next one answers (ch 3 at 1:20: 'what if the device that wants to speak is too small to pay?'). The spec's own 36-zero example id is a strong hook, and the citations to the NIP-13 text and its committed-target rule make the viewer want to read the code."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:22: Chapter 1 promises that 'the next chapter earns one of these ids the honest way: by mining it'. Chapter 2 mines a 14-bit id (nonce 52,665) and only states that 36 bits costs about four million times more. The 36-zero id is never mined.",
+     "fix": "Change the promise to a 14-bit id, or show a 36-bit run, even a partial one, with a note that its full cost is about 38 hours."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:54: The speech recognizer returned nothing at all for 'nonce fifty two thousand six hundred sixty five, fourteen zeros'. That is either an audio dropout or a recognizer failure, and this measurement cannot tell them apart.",
+     "fix": "Listen to 0:54-1:00. If the audio is missing or garbled, re-render the line; if the audio is clean, ignore the transcript."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:08: The recognizer returned nothing for 'committed target six, required thirteen', the line that carries the chapter's key rule. Same question as ch2: a dropout or a recognizer failure.",
+     "fix": "Listen to 1:08-1:14. If the audio is missing or garbled, re-render the line; otherwise ignore the transcript."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:25: The chapter opens at 0:00 with 'say a relay wants 20' and '2^20 ≈ 1,048,576 hashes', but the note is mined to 14 bits, the stage shows 'relay: 14 bits', and the narration says it is 'heavy enough for the strict relay'. The viewer is shown a 14-bit note clearing a 20-bit relay.",
+     "fix": "Make the relay's number the same throughout. Either mine the note to 20 bits (about a million hashes, roughly two seconds at the chapter's own 2 µs estimate) or change the opening relay to 14 bits and say so."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:46: '≈ 1 second a note, Hashcash's estimate' for 20 bits conflicts with the 2 µs per hash used in ch 1 (0:14) and ch 2 (1:16). 2^20 × 2 µs ≈ 2.1 s, so the 10,000-note farm at '≈ 3 hours' should be nearer six hours.",
+     "fix": "Either state the per-note time from the 2 µs figure ('about two seconds a note') and recompute the farm to about six hours, or keep Hashcash's one-second figure and drop the 2 µs claim from the earlier chapters. Keep the attribution either way."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:44: 'About one second a note' and 'about three hours' a day for 10,000 notes conflict with the book's own figure of 2 µs per hash (ch1 1:30, ch2 1:16). At 2 µs, 2^20 hashes take about 2.1 s, so 10,000 notes take about 5.8 hours.",
+     "fix": "Derive the 20-bit cost from the 2 µs figure (about 2 s a note, about 6 hours a day), or label the one-second figure as Hashcash's own estimate for different hardware and drop the three-hour claim."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:44: 'At twenty bits, Hashcash reckons a second a note' conflicts with the chapter's own figures. 2^20 hashes at the 2 microseconds per hash used in ch1 and ch5 0:14 is about 2.1 seconds, and 10,000 notes would take about six hours, not three.",
+     "fix": "Use the two-microsecond figure consistently (about two seconds a note, about six hours a day), or say plainly that Hashcash's one-second estimate assumes a faster machine than the 1 GHz benchmark."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:00: The 'ruinous for volume' argument rests on one 1 GHz CPU from an old SHA-1 benchmark. A modern GPU or ASIC does billions of hashes a second, so a relay's price is really a price in the hardware an attacker owns. The chapter never mentions this trade-off.",
+     "fix": "Add one line on hardware: the per-note price is fixed in hashes, but what it costs depends on the hardware, so a relay has to set its difficulty against current machines."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:43: The event's own digest 'e c 9 a' (from ch 1 line 1) morphs into '0 0 9 a' and then '0 0 2 f' under the label 'an example digest, from the spec'. The viewer sees the event's digest rewritten, and '0 0 9 a' is on screen while 'two f' is being said (about 0:46).",
+     "fix": "Cut to a separate card for the spec's example rather than morphing the event's digest, and show that card's label before the digits change."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:22: 'Unfakeable' and 'the only way to hold an id like this is to have hashed' overclaim. A copied event carries its id with it, so the id proves work for that content but not freshness or who spent the work.",
+     "fix": "Say the id is unforgeable for a given event, and add one line that a copy of a mined event carries its work with it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:25: 'This ordinary id starts with almost none.' The digest shown begins 'ec9a', which is 1110 in binary, so it has no leading zero bits, not 'almost none'.",
+     "fix": "Change to 'starts with none'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:46: For about a second the header 'an example digest, from the spec' sits over '0 0 9 a', which is not the spec's digest (it starts 002f). The spec's digest appears only after the morph.",
+     "fix": "Morph straight to 0 0 2 f, or hold the header until the spec's digits are fully shown."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:11: The grid header reads '36 zeros' while the counter climbs through 2, 7, 14 and 26 zeros.",
+     "fix": "Make the header track the counter, or keep it as '36 zeros (goal)' throughout."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:14: The label 'digest, hashed just now' cannot be confirmed here: the source notes say the digest was 'not re-hashed here'. Chapter 2's recomputation is verified, but this one is not.",
+     "fix": "Verify the digest at load, as chapter 2 does, or drop 'hashed just now'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:22: The check time of about two microseconds is Hashcash's SHA-1 figure on a 1 GHz machine, but the id is a SHA-256 hash. The on-screen label admits the SHA-1 source; the narration does not.",
+     "fix": "Say 'about two microseconds in Hashcash's old SHA-1 benchmark; SHA-256 is somewhat slower'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:27: The narration says these are 'the actual nonces where this event's record improved', but the nonce tag sweeps through 7706, 21248, 35873 and 51975, which are not record nonces (the table lists 2, 26, 2020, 11929, 19450, 52665). The time is also held fixed, against the advice the chapter has just given. That is only noted in small type ('time kept fixed').",
+     "fix": "Show only the record nonces in the tag, or label the sweep as 'every nonce tried'. Say aloud that this run keeps the time fixed."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:16: The 2 µs per hash figure is Hashcash's SHA-1 estimate on a 1 GHz machine (ch 1 labels it so on screen). Ch 2 then uses it for SHA-256 nostr ids and for '38 hours' without the caveat.",
+     "fix": "Repeat the caveat once in ch 2 (an old SHA-1 estimate, so current hardware will differ) before the timings are used."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:54: Speech-to-text returned an empty transcript for 'Nonce fifty two thousand six hundred sixty five. Fourteen zeros.', so the 'no slips' claim for this line is unchecked.",
+     "fix": "Listen to the line. If it is clear, the empty transcript is a measurement artifact; if not, re-record it."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:45: The nonce-to-zeros table shows '? → 14' for the 14-bit hit, a question mark where a nonce belongs. A viewer reads it as a glitch until 52,665 appears two seconds later.",
+     "fix": "Show the nonce there, or hide that row until the 52,665 reveal."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:08: The same concept is called 'aim' here, 'aimed', 'committed', and 'declares' in ch3, and 'target' in ch4-5. The spec's term 'target difficulty' is used once.",
+     "fix": "Define the target once in ch2 (the bits the miner promises to reach) and use that word in every chapter."
+    }
+   ],
+   "bestMoment": "Chapter 3 at 1:08 to 1:13: the lucky note's 'committed: 6' sits beside the strict client's 'required: 13', and the three coins bounce off the door under '6 < 13: rejected' in red. In one frame it shows why the miner's declared aim matters more than the luck of the hash.",
+   "confidence": "Medium-high. I read all 25 pages and the contact sheets for all five chapters, and used the stage text and timings. The numbers are medium confidence: the chapter 2 run nonces, the chapter 3 histogram and the chapter 2 14-bit check are 'computed offline' per the source notes, so I could not re-hash them. I could not judge whether the two empty transcripts hide a real dropout, whether the chapter 3 'pays for 13' bar fills (too small to read at this size), or the sound beyond the measured numbers.",
+   "fingerprint": "bbdd568f5a822f1c",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.63,
+     "scores": {
+      "accuracy": 6.5,
+      "depth": 7,
+      "clarity": 7.5,
+      "story": 8,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 8.5,
+      "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.63,
+     "scores": {
+      "accuracy": 7,
+      "depth": 7,
+      "clarity": 8,
+      "story": 7.5,
+      "visual": 7.5,
+      "sync": 8.5,
+      "sound": 7.5,
+      "curiosity": 8
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
    "slug": "nips-the-event",
    "evidence": "watched",
    "scores": {
@@ -4609,6 +5189,138 @@
    "bestMoment": "Ch1 1:17–1:21: the 'R' in 'GM nostR' turns red, and a counter reads 127 of 256 bits flipped. R and r differ by one bit, so the picture makes 'flip one input bit and about half the bits flip' checkable on screen, with no words beyond the labels.",
    "confidence": "High on timing, sync, loudness and what is on the stage, checked against the measurements and every frame of the five chapters including the one-second sheets. Medium on the hash grids: I could not recompute them from the displayed example, so I took the 'computed' claim from the source notes. I did not hear the recording, so sound rests on its measurements. Sources were judged against the quoted text, not the papers. I did not open the grader-1/2/3.jsonl files in the folder, so this grade rests on the evidence alone.",
    "fingerprint": "363428ff52005036",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
+   "slug": "nips-threads-and-reactions",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 8,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Most lines match their quotes: the marker entry in ch1 at 0:28, the deprecated positional scheme in ch1 at 1:27, and the capital and lowercase pointers in ch4 at 0:56 are all supported. Points are lost where ch2 at 0:53 is cited to NIP-10's status line \"draft optional\" and the book never tells a viewer that the marker scheme it teaches is a draft, optional spec. ch5 at 1:36 (\"an entire social network\") overstates a six-tag vocabulary, and ch5 at 0:13 and 1:07 carry no source at all.",
+    "depth": "The mechanisms are real and specific: marker positions, the union of p tags, why position alone was fragile, encrypted mute entries, and replaceable lists. It stays at the level of a tour, though. Ch1 at 1:15 says the audience 'rides along' but never names the cost, which is a tag list that grows with every hop. Ch5 at 1:07 flags the stale-copy erasure without tying it to how clients sync. 'Zero questions asked' (ch2, 0:59) and 'an entire social network' (ch5, 1:36) are rhetoric, not depth.",
+    "clarity": "The narration is speakable, and the stage repeats each term when it is named, so chapter 1 is easy to follow. Some terms are used before anyone explains them: \"kind\" appears from ch1 0:00 (\"same kind\", kind 1) and is never defined in words, \"stringified\" in ch3 at 1:00 has no gloss, and \"replaceable\" in ch5 at 0:13 is explained only by the on-screen \"newest wins\".",
+    "story": "The book moves from one thread to the social layer: threads, small signals, mentions and comments, lists. The ch1 line 'that turns out to be enough' pays off in the ch5 recap ('One tag vocabulary'), and ch2's 'structure lives in the events' ties to ch5's lists being events too. Ch3 and ch4 read more like catalogues than arcs. The closing line is strong, and the 'capitals remember the room; lowercase remembers the chair' line (ch4 1:16) is the most memorable one in the book.",
+    "visual": "The stage is clean, legible and consistent, and the big moments carry their ideas: the orphan tree in ch2 (0:38 to 0:53), the relay-cannot-read diagram in ch5 (0:53), and the fence in ch3 and ch4. Weaker frames: the ch1 audience slider (1:56 to 1:57) appears in the last second of the chapter's key idea, the ch4 recap uses unexplained labels, and the ch5 follow pack (1:29 to 1:36) has no kind number beside the 30003 folders.",
+    "sync": "Labels land 0.2 to 0.5 s after the word they show, and none is early. The p tag appears on \"public key\" (ch1 at 0:47), the k tag arrives on \"the kind it reacted to\" (ch3 at 0:37), and the root marker lights on \"that says exactly what this reference means\" (ch1 at 0:43). The stage is never still for long, and the 9:26 orphan's attachment follows the narration.",
+    "sound": "Each chapter runs at 143 to 149 words a minute, with lines between 123 and 177, which is mostly inside the 110 to 170 band. Loudness is steady at -17.3 LUFS, the longest pause is 1.83 s, and every word was heard with no slips. Identifiers are spoken for the ear ('kind eleven eleven', 'nostr colon', 'capital A, capital K, capital P'). A few ch5 lines run quick at 172 to 177 words a minute.",
+    "curiosity": "Each chapter ends on a reframing: \"no thread is stored\" (ch1 at 1:45), \"Different clients may even count differently\" (ch3 at 0:59), and \"Capitals remember the room; lowercase remembers the chair\" (ch4 at 1:16). That pulls a viewer toward the code, but no code is shown, and the last chapter ends in recap rather than an open question."
+   },
+   "issues": [
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:53: \"Any client that reads the markers rebuilds this same shape\" is labelled verified but cited to NIP-10's status line, \"draft optional\". The book never tells a viewer that the marker scheme it teaches is a draft, optional spec.",
+     "fix": "Say on screen that NIP-10 is a draft, optional spec, and cite the marker text itself (marked e tags) for the rebuild claim."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:53: The claim 'Any client that reads the markers rebuilds this same shape' is marked 'verified' but cites the NIP-10 status line ('draft optional'), which does not support it.",
+     "fix": "Cite the marked-e-tag semantics that make placement deterministic, or mark the line 'inferred' and drop the status citation."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:28: The narration says a reaction carries a k tag naming the kind it reacted to, as if it always does. The cited NIP-25 says a reaction MAY include a k tag.",
+     "fix": "Say a reaction 'can' carry a k tag, or show one reaction without it and explain the filter trade-off."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:36: \"One tag vocabulary, an entire social network\" says a handful of tags is a whole social network. Relays, keys, signatures and clients do the rest, so a viewer would learn a false picture of what the tags do.",
+     "fix": "Say what the tags carry and what they don't: \"A small tag vocabulary carries much of a social network. Relays, keys and clients do the rest.\""
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:36: The narration says the book's threads, reactions, reposts, mentions, comments and lists are built from 'the six NIPs the book cites'. The sources list cites eight: NIP-01, 10, 18, 22, 23, 25, 27 and 51. A viewer learns a false count.",
+     "fix": "Say 'the NIPs the book cites' or give the correct number, eight."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: 'Kind', 'relay', 'client' and 'the protocol' are used before they are defined. 'Event' first appears in ch2 without a definition.",
+     "fix": "Add one sentence at the start: a note is a signed event of kind 1, a relay stores and serves events, and a client is the app a person uses."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:15: The p-tag union is praised but its cost is never named: the tag list grows with every hop in the thread.",
+     "fix": "Add one line on the trade-off, for example that long threads carry a growing audience list."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:59: Carol's reply points at id 2e6a0c, which is Bob's note, but Bob's card never shows an id, so the value has no visible source.",
+     "fix": "Show '2e6a0c' on Bob's note card when the e tag is added, so the reference can be matched."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:54: The 'p = tell this person' label runs into the left edge of the note card.",
+     "fix": "Move the label clear of the card border."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:18: The 'below the top level' label appears over a root-only tag, and the reply tag arrives about 1.5 s after the narration says 'a reply tag'.",
+     "fix": "Show the reply tag at the moment the narration says 'below the top level', or move the label to follow the tag."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:40: \"The social layer is a vocabulary, not a platform\" is labelled verified, but the cited quotes only show that likes, boosts and quotes are kinds and tags. They do not support the framing.",
+     "fix": "Present it as the book's reading, or drop \"not a platform\"."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:00: The opening lines (\"each one of those is a complete signed event\") and \"a plus to like, a minus to dislike\" have no source line, although NIP-25 covers the content values.",
+     "fix": "Attach the NIP-25 content quote to the line that names plus and minus, and cite the signed-event rule for the first line."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:44: 'Nobody stores a like counter' sits beside the on-stage 'or ask a relay: COUNT', which contradicts it.",
+     "fix": "Reword to 'nobody has to store a like counter; a relay can count on request'."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:44: 'Nobody stores a like counter' and 'different clients may even count differently' are unsourced. The on-stage 'or ask a relay: COUNT' also hints that relays can count.",
+     "fix": "Cite the NIP-25 counting guidance or reword as the book's own observation, and mention the relay COUNT option."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:59: 'Stringified' is used without explanation, so a newcomer may not know the note is pasted in as a JSON string.",
+     "fix": "Add 'turned into text' or 'as JSON text' before the word, or show the JSON on screen."
+    },
+    {
+     "chapter": 4,
+     "severity": "minor",
+     "problem": "0:44: The NIP-23 quote stops at \"Replies to kind 30023 MUST use\", so the kind 1111 requirement the line relies on is not in the cited text.",
+     "fix": "Quote the full sentence from NIP-23 so the kind 1111 requirement is visible in the source."
+    },
+    {
+     "chapter": 4,
+     "severity": "minor",
+     "problem": "0:00: The claim names NIP-21 for the nostr: address, but the sources list only NIP-27, so the cited NIP does not cover the claim as written.",
+     "fix": "Add NIP-21 to the sources, or drop the NIP name from the claim."
+    }
+   ],
+   "bestMoment": "Chapter 2 at 0:38: the red 9:26 note waits until its parent 9:20 lands, then snaps onto its branch with nobody asking. The claim lives in the tags and the picture shows it working, without a caption doing the job.",
+   "confidence": "medium. I read every frame and per-second sheet and checked the timings against the narration. I could not hear the recording, so sound rests on the measured report. I judged the source quotes from the matcher's report, not the NIP texts. I did not open the grader-*.jsonl files in the folder, so this grade comes from the evidence alone.",
+   "fingerprint": "1a77e8c31230e2b5",
    "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
   },
   {
@@ -12027,97 +12739,6 @@
    "evidence": "read"
   },
   {
-   "slug": "arxiv-latent-moe",
-   "scores": {
-    "accuracy": 7.5,
-    "depth": 7.5,
-    "clarity": 6,
-    "story": 8,
-    "visual": 5,
-    "sync": 6.5,
-    "sound": 5.5,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "The on-screen numbers match the captions: 29.26 to 34.91 is about six points, 5.62B vs 8.47B active is about a third fewer, and C(16,2)≈6.9 bits vs C(64,8)≈32.0 bits fits 'nearly five times'. Contested or projected points are labelled (the 'reported, replotted' tags, the trillion-scale projection, the limitations ledger). The Nemotron-3 adoption claim in ch4 has no source on screen.",
-    "depth": "The book covers the mechanisms (d→ℓ→d projection, top-6→top-24 routing, shared experts at full width, the compute-bound threshold near 1418 tokens per expert) and gives real trade-offs and limits. The ch3 budget formula is thin, though: ε and u are never explained on screen, so the reader cannot see why U_eff stays constant.",
-    "clarity": "The ch1 and ch2 captions are short and speakable, and the 'bottleneck' vocabulary is built up step by step. Symbols such as ℓ, α, W↓, W↑, ε, u, K and m appear on screen without plain-English glosses, and the ch3 'budget' card is dense for a newcomer.",
-    "story": "The arc is strong. Ch1 asks 'is that width actually earning its keep?', ch3 answers it, ch4 ends on 'what does it give up?', and ch5 pays that off with named costs. Each chapter ends on a closing card with a memorable line, and ch5 returns to the scoreboard idea from ch4.",
-    "visual": "Ch3 has a clear rendering defect: the 'budget that matters' formula lines are drawn twice on top of each other ('ε ~ O(1/u) (dimension-free)ε ~ O(1/u)…' and 'U_eff = K·m held constantUeff…'). The ch3 closing card sits over a leftover ghost of the loss chart. Ch5 uses dim, low-contrast labels ('reported limitations', the 'ch3' stop) and very small type in the four-stops list. Ch1's diagram is pushed against the left edge in mid-chapter frames. The 't=' badges and the faint doubled chapter titles are most likely contact-sheet annotations or crossfades, so I have not counted them against the book.",
-    "sync": "Caption midpoints line up with the visual beats: the ch1 squeeze bar, the ch2 d=4096 bar before the first caption, the ch3 plateau drawing in before 'falls off a cliff', and the ch4 callouts arriving with their captions. I cannot see motion, so this stays in the middle of the range.",
-    "sound": "The caption midpoints are about 6.4 s apart, and each slot holds 30 to 37 words (for example ch1 'A mixture of experts…' and ch3 'The obvious objection…'). If the narration fills those slots, that is roughly 300+ wpm, well above the 110–170 target. The authored dur values were not given, so this is an inference from midpoint spacing. Identifiers like ℓ, ε and W↓ are not spoken in the captions, which is good, but 'Nemotron-3' is a pronunciation risk.",
-    "curiosity": "The hooks are sharp: 'Why four times more experts exactly compensates?', 'is that width actually earning its keep?' and 'what does it give up?' The ch3 'count the ways to choose which experts fire' idea gives a new mental model. The reader comes away wanting to look at the routing and ablation code."
-   },
-   "issues": [
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The 'the budget that matters' card draws its formula lines twice, overlapping ('ε ~ O(1/u) (dimension-free)ε ~ O(1/u)…' and 'U_eff = K·m held constantUeff = K·m held constant'), in frames at about 9–27 s.",
-     "fix": "Remove the duplicate text node or the double-drawn layer so each formula renders once, then re-render the card and check the frames again."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The closing card ('The budget is units and choices, not width') at about 45–49 s sits over a faded leftover of the validation-loss chart, which shows at the bottom-right edge.",
-     "fix": "Fade out or unmount the chart before the closing card mounts, so only the card remains."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The budget formula uses ε, u, K and m with no on-screen definitions, and the narration does not define them either, so a newcomer cannot follow why U_eff stays constant.",
-     "fix": "Add a one-line gloss under the card for each symbol (for example 'u = units the expert activates', 'K = active experts, m = inner width') and keep the caption in sync with it."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "In the middle frames (about 22–28 s) the diagram and labels are pushed to the left edge, so 'experts in memory' and the legend sit at about x=4 and look clipped against the stage.",
-     "fix": "Add a margin to the left-anchored layout, or centre the expert grid so its labels stay inside the stage."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The 'typical: a few hundred' label sits inside the red threshold bar and spills past its end, so it is hard to read.",
-     "fix": "Move the label outside the bar, or make the bar wide enough to hold the text."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The 'reported limitations' heading, the 'ch3' stop and the untuned-card text are dim grey on dark brown with very low contrast, and the four-stops list is tiny.",
-     "fix": "Raise the contrast of the secondary labels and increase the stop list font size so it reads at the default video size."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The opening frame at about 3 s is almost empty: one grey bar labelled 'd = 4096 numbers' on a black stage.",
-     "fix": "Add a short visual cue or start the token bar at a larger size so the first beat carries more of the idea."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The ch4 card says 'adopted in the Nemotron-3 Super and Ultra production models', but no source is shown on screen and the narration has no citation.",
-     "fix": "Add a source line on the card, or soften the claim to what the paper itself says."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The 'W↓ ∈ R^{ℓ×d}' and 'W↑ ∈ R^{d×ℓ}' equations appear small and are not glossed on screen beyond the 'ℓ = 1024 · α = 4' label.",
-     "fix": "Add a plain-English label under each matrix ('down-projection to 1024', 'up-projection back to 4096') and enlarge the equation text."
-    },
-    {
-     "chapter": 0,
-     "severity": "major",
-     "problem": "Narration pace cannot be checked directly because no dur values were given, but midpoint spacing of about 6.4 s holds 30–37 words per caption, which implies roughly 300+ wpm if the narration fills each slot (target 110–170 wpm).",
-     "fix": "Report the recorded durations for each caption, then either lengthen the slots or trim the caption text to hit 110–170 wpm."
-    }
-   ],
-   "bestMoment": "Ch3 at about 27 s: the toy computation puts 'C(16,2) ≈ 6.9 bits' next to 'C(64,8) ≈ 32.0 bits', so 'nearly five times the decision space' shows as a concrete, legible comparison.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 42715,
-   "evidence": "read"
-  },
-  {
    "slug": "arxiv-model-forensics",
    "scores": {
     "accuracy": 7.5,
@@ -16103,139 +16724,6 @@
    "evidence": "read"
   },
   {
-   "slug": "explained-neural-nets",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 7,
-    "clarity": 7,
-    "story": 7,
-    "visual": 5.5,
-    "sync": 6.5,
-    "sound": 7,
-    "curiosity": 7.5
-   },
-   "notes": {
-    "accuracy": "The perceptron update rule and the convergence claim are correct, but the on-screen counts contradict each other: the caption says eighteen of thirty-two points are wrong while the HUD reads 'wrong side: 15 of 32', and the captions say eight updates over four passes while the HUD and summary card say 3. The chapter 3 line that every training run is a walk on a surface like this one overgeneralizes a two-knob toy.",
-    "depth": "Chapters 1 to 5 cover the mechanisms that matter: the mistake-driven update, ReLU hinges summing to a curve, gradient descent with a squared-error loss, the bias-variance U with train and held-out error, ridge with a lambda sweep, and a dropout-style ensemble. Numbers are thin beyond counts and a few error values, and there is no edge case beyond the saddle and the shallow minimum.",
-    "clarity": "Terms are introduced before use and most captions are short and speakable, with one idea per beat. Duplicated equation text over the formulas adds visual noise that makes the math harder to read.",
-    "story": "The arc runs from one line to bends to fit to generalization, and each chapter's closing line sets up the next. Chapter 1 promises 'what happens when no straight line can do the job', but chapter 2 never shows a non-linear separation problem, so that planted question is only partly paid off.",
-    "visual": "The frames are clean in places, but several are cluttered or broken: doubled formula text overprints itself, equations are clipped at the top and right edges, the caption box covers plotted points, and annotations collide. The final frames of chapter 3 fade to near-invisible, and the chapter 5 annotation prints two overlapping labels.",
-    "sync": "I cannot see motion and the materials list no narration cue times, so I judged from the caption text in the sheets. Sync is weakened because the on-screen counts disagree with the spoken counts.",
-    "sound": "I cannot hear the narration. The caption wording is clear and short, so the script looks speakable, but pace and pronunciation are unverified and stay in the 6.5 to 7.5 range.",
-    "curiosity": "The perceptron loop, the ReLU bends and the valley-versus-saddle contour plot each leave a sharp question, and the chapter 4 U-curve with the sweet spot makes the reader want to look at the code."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Caption says 'Eighteen of the thirty two points sit on the wrong side', but the HUD at t=21.1s reads 'wrong side: 15 of 32'.",
-     "fix": "Make the caption and the HUD use the same count computed from the same weights."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Captions say 'Eight mistake driven updates in total, over four passes', while the HUD reads 'mistakes fixed 3 of 3' and the summary card says 'converged after 3 mistake-driven updates'.",
-     "fix": "Reconcile the update count across the narration, HUD and card, and state the per-pass count where it is shown."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Summary card at the end shows the weights line doubled, 'w = (2.05, 1.75), b = 0.20w = (2.05, 1.75) b = 0.20', so the formula renders twice.",
-     "fix": "Remove the duplicate text node so the card shows one formula line."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Caption boxes sit over the lower-left points at t=14.9, 21.1 and 27.7s, hiding some data points, and the top-right equation overlaps the '+1+1' label at t=73.4s.",
-     "fix": "Raise the plot's bottom margin or move captions off the data, and move the equation clear of point labels."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Formulas are drawn twice on top of each other: 'f1(x)=a1x+b1f1(x)=a1x+b1' at t=3.6, 'ReLU(x)=max(0,x)ReLU(x)=max(0,x)' at t=29 and 35.2, and the sum-of-hinges formula at t=41.5 and 48.1.",
-     "fix": "Render each formula once, from a single math layer, and delete the plain-text fallback that sits underneath."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "The composed-function equation at the top of the frame is clipped at the top edge at t=16.5 and t=22.5s, and the orange line runs off the frame.",
-     "fix": "Move the equation inside the frame, or shorten it and place it below the plot."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Loss inset and the 16-hinge network diagram are too small to read: axis ticks and labels are illegible at t=55.4 and t=62.2 to 83.2s.",
-     "fix": "Enlarge the inset and the diagram, or drop the tick labels that cannot be read at that size."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Chapter 1 promises 'what happens when no straight line can do the job', and chapter 2 never shows a non-linear separation case.",
-     "fix": "Add a short beat tying the hinges to a case no line can separate, or change the chapter 1 closing line."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The L(a,b) equation at the top right is cut at the right edge and overprints the contour lines at t=22 to 41s, and the 'a · amplitude' and 'b · frequency' labels are low contrast under the contours.",
-     "fix": "Shorten the equation and move it into a clear band, and add a dark backing behind the axis labels."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "The data panel covers part of the landscape at t=53.8 to 72.2s, and the 'the same model, mirrored' and 'bad start' labels are hidden under the panel and the red trace.",
-     "fix": "Shrink the data panel or move it outside the landscape, and offset the labels from the trajectory."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The final frames at t=79.5 and 84.35s fade the landscape to near-invisible, leaving a dim surface under the closing caption.",
-     "fix": "Hold the landscape at readable contrast under the closing caption, or end on a brighter frame."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "'Every training run, no matter how large the model, is a walk on a surface like this one' overgeneralizes a two-knob toy.",
-     "fix": "Soften to say high-dimensional training is a walk on a larger, harder-to-draw surface of the same kind."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The top-left timestamp badge overlaps the 'degree' readout, which reads 'egree' in several frames (t=10.5, 17.3, 31.2, 38.2).",
-     "fix": "Move the timestamp badge or the degree chip so they do not overlap."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The held-out error inset labels its y-axis with bare log ticks (-1 to -4) and no quantity name.",
-     "fix": "Label the axis as log10 of the error, with units."
-    },
-    {
-     "chapter": 5,
-     "severity": "major",
-     "problem": "The lambda annotation at t=55.5s is garbled: 'λ* ≈ 0.44λ* ≈ 0.44' and 'MSE_val ≈ 0.16MSEtest ≈ 0.16' print on top of each other, and the label uses val and test interchangeably.",
-     "fix": "Render each annotation once, and use one name for the held-out set throughout."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The regularized-loss equation at the top is doubled at t=19.3 to 34.1s and crowds the top of the plot.",
-     "fix": "Remove the duplicate formula layer and give the equation its own band above the plot."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The caption 'a crowd of crippled models that share their weights' describes dropout, but the demo shows separate random-feature fits that share no weights.",
-     "fix": "Say the demo is an ensemble of separate fits that mimics dropout's averaging, not weight sharing."
-    }
-   ],
-   "bestMoment": "Chapter 4 at t=72.6s: the train error line falls while the held-out line bends up, and the 'sweet spot' marker at degree 3 makes the U-shape of generalization visible in one frame.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 51755,
-   "evidence": "read"
-  },
-  {
    "slug": "explained-probabilistic",
    "scores": {
     "accuracy": 7.5,
@@ -19293,79 +19781,6 @@
    "evidence": "read"
   },
   {
-   "slug": "nips-proof-of-work",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 7,
-    "clarity": 7,
-    "story": 8,
-    "visual": 7,
-    "sync": 5.5,
-    "sound": 5,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "The core claims check out against the frames: 0002 and 00000000e9d9 count to 14 and 36 bits, 2^36 is about 69 billion, and 2^20 is about 1.05 million. Chapter 2's narration says nothing improved between nonce 2,000 and 52,000, but the 24.1s frame shows a new record at nonce 31,444 with 13 bits, and the 17.1s frame shows nonce 153 at 7 bits, which the narration never mentions.",
-    "depth": "Mechanisms are right: the zero-bit count, the nonce loop, the commitment slot, the signature left out of the id hash, and the 2^d cost curve. Trade-offs are handled lightly and there is little edge-case discussion beyond the lucky-hash case.",
-    "clarity": "Each chapter has one idea and the terms are introduced before use. The captions are dense for their windows, though, so a newcomer would have to slow the narration to follow them.",
-    "story": "The arc runs id, then mining, then commitment, then delegation, then economics. Chapter 1's question of how much an id weighs is paid off in chapter 5, each chapter's last caption sets up the next, and the end card 'Spam costs electricity, speech stays free' closes the series well.",
-    "visual": "Frames are uncluttered, the end cards land cleanly, and nothing is visibly clipped off the stage. Labels in the JSON panels, nonce tags, the commitment strip and chart axes are very small at full frame. The chart in chapter 5 has no numeric tick labels on either axis, and the dimmed earlier scene shows behind the end cards.",
-    "sync": "Captions and visuals mostly agree (the relay accept in ch2 and the reject in ch3 land on their captions). But the narration word counts imply about 270-360 words per minute against authored windows of about 6 seconds each, far above the 110-170 wpm range, so the recording will either overrun its chapter or be rushed. The chapter 2 milestone mismatch also weakens sync.",
-    "sound": "Identifiers are mostly spoken in full ('two hundred fifty six bits', 'fourteen bits', 'min pow difficulty'), with no raw hex read aloud. Pace is the problem: about 36 words in 6 seconds in chapter 1 and similar density throughout, which is not speakable at a natural rate. 'Nostr' is the only pronunciation risk I noticed, and it is not handled.",
-    "curiosity": "Lines like 'spam wearing a rented tuxedo', 'Work is outsourceable, authorship is not' and 'the target is a confession' are memorable and make the viewer want to try mining. The chapter 4 split between the signature and the id is a sharp mental model."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration density is roughly 340 wpm against 5.8 to 6.4 second caption windows (for example, the 36-word caption 0 in 6.0 seconds), far above the 110-170 wpm target. The narration cannot fit its windows at a natural pace.",
-     "fix": "Lengthen each caption window to about 13-15 seconds, or cut each caption to 15-20 words, then re-time the chapters and re-record."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Caption 3 says nothing improves from nonce 2,000 to 52,000, but the on-screen counter at 31,444 shows a new record of 13 bits. The 153 nonce (7 bits) is also on screen without being narrated, and the 2, 26 and 2,020 milestones are never shown.",
-     "fix": "Rewrite caption 2 and 3 to name the actual on-screen milestones (153 gives 7, 31,444 gives 13, 52,665 gives 14), or regenerate the milestone ladder so the narration and the frames agree."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Narration pace is about 330 wpm across all seven captions (for example, the 33-word caption 2 in 6.4 seconds), so this chapter also overruns its windows.",
-     "fix": "Apply the same caption-length or window-length fix as chapter 1."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 2 says 13 bits is 'twice the difficulty it aimed at', but 13 against 6 is about 2.2 times in bits and 128 times in work. The on-screen label '2^7 x the work' is correct and does not match the narration.",
-     "fix": "Say '128 times the work it paid for' or 'seven extra bits', so the narration matches the on-screen label."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 5 says a note with no commitment at all can be refused on sight, but no frame shows that case, and the strict-relay panel only shows the tagged-target rejection.",
-     "fix": "Add a short frame for the no-commitment note, or drop that sentence."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The 'what the id commits to' strip, the 'not hashed' label and the sig slot are roughly 8-10 px tall at full frame, too small to read on a phone.",
-     "fix": "Enlarge the strip labels to at least 16 px, or cut the strip to the seven slots and move the 'not hashed' note into the caption."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The log2 cost chart has no numeric tick labels on either axis, and its point labels are very small, so the difficulty values are hard to read off the chart.",
-     "fix": "Add labelled ticks at 0, 4, 8, 12, 16, 20 on the difficulty axis and at 0, 4, 8, 12, 16, 20 on the log2 hashes axis."
-    }
-   ],
-   "bestMoment": "Chapter 3, the 'Judged by what you aimed at' bounce frame: the three lucky dots at 13 sit beside the strict-relay panel showing 'tag says target 6, 6 < 13, reject', so the chart, the rule and the caption all land together.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 46768,
-   "evidence": "read"
-  },
-  {
    "slug": "nips-sealed-and-wrapped",
    "scores": {
     "accuracy": 7,
@@ -19696,97 +20111,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 44386,
-   "evidence": "read"
-  },
-  {
-   "slug": "nips-threads-and-reactions",
-   "scores": {
-    "accuracy": 8.5,
-    "depth": 7.5,
-    "clarity": 6.5,
-    "story": 8,
-    "visual": 7,
-    "sync": 5,
-    "sound": 3.5,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "The tag shapes match the cited NIPs: NIP-10 marked e-tags with root and reply, NIP-25 kind 7 with e/p/k, NIP-18 kind 6 and 16 with a k tag and q-tag quotes, NIP-22 uppercase A/E/K/P versus lowercase, and NIP-51 kinds 10000-10003 plus 30000 sets. The only overstatement is ch1 calling the reply button, which is client UI, one of the things that 'none of these exist in the protocol'.",
-    "depth": "Chapters 4 and 5 give real mechanics, such as root-scope versus parent-scope pointers, the forbidden kind-1111-on-kind-1 rule, encrypted private list items, and whole-list replacement. Chapter 2 stays at the level of a tree diagram, with no treatment of missing-parent handling, cycles, or conflicting markers.",
-    "clarity": "Several captions run 30-38 words, which is hard for a newcomer to follow when spoken. Ch2 labels nodes with bare two-digit ids (00, 02, 07) and the narration's 'nine oh seven before nine oh two' is not visible on screen, so the point depends on the viewer inferring timestamps.",
-    "story": "The arc is clear: alone note, then threads, reactions, mentions and comments, then lists, with the ch1 'shuffle the order' claim paid off in ch2 and the orphan planted in ch2. The ch5 recap ('one tag vocabulary, an entire social network') is a strong closer.",
-    "visual": "Frames are uncluttered and consistent, with readable cards and clear colour coding for root, reply and p tags. Text is small at sheet scale, the ghosted remnants of earlier scenes show behind the closing cards in ch3, and some faded panels in ch1 and ch5 are close to unreadable.",
-    "sync": "From the authored windows, the narration cannot fit the cue times. Ch1 caption 0 is 33 words in 6.0 s (about 330 wpm), and ch5 caption 0 is about 38 words in 5.8 s (about 390 wpm), far above the 110-170 wpm target, so the audio will overrun into the next caption or be sped up. I could not hear the audio, so this rests on the text and times alone.",
-    "sound": "The same arithmetic gives roughly 300-390 wpm across the captions I checked, so the pace is well outside the 110-170 range and pronunciation handling cannot be judged on the audio here. Identifiers are spoken sensibly ('kind eleven eleven', 'kind sixteen', 'thirty-thousand range').",
-    "curiosity": "Each chapter ends on a sharp idea, such as the orphan finding its branch, capitals versus lowercase pointers, and a stale list erasing newer entries. The ch4 comparison of 'capitals remember the room, lowercase remembers the chair' makes a viewer want to open the NIP text."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "critical",
-     "problem": "Narration density is far beyond the caption windows: caption 0 is about 33 words in 6.0 s (roughly 330 wpm), and the other captions are similar, so the audio will overrun into the next cue or be sped up.",
-     "fix": "Re-time each caption to about 150 wpm (roughly 13 s for 33 words), or cut each caption to about 12-16 words per 6 s slot, then re-record the narration against the new windows."
-    },
-    {
-     "chapter": 2,
-     "severity": "critical",
-     "problem": "Caption 0 is about 33 words in 5.8 s (roughly 340 wpm), so the narration cannot fit its cue and will collide with captions 1 and 2.",
-     "fix": "Lengthen the caption windows to match the speech, or split the captions and re-record at 110-170 wpm."
-    },
-    {
-     "chapter": 3,
-     "severity": "critical",
-     "problem": "Caption 6 is about 38 words in 6.6 s (roughly 345 wpm), and the other captions run at similar density.",
-     "fix": "Shorten the quote caption or extend its window to about 14-15 s, then re-time the cues."
-    },
-    {
-     "chapter": 4,
-     "severity": "critical",
-     "problem": "Caption 4 is about 33 words in 6.6 s (roughly 300 wpm), and the captions across the chapter are similarly overloaded.",
-     "fix": "Re-time the captions for 150 wpm, or split the nested-pointer explanation into two beats with their own visuals."
-    },
-    {
-     "chapter": 5,
-     "severity": "critical",
-     "problem": "Caption 0 is about 38 words in 5.8 s (roughly 390 wpm), the densest pacing in the book.",
-     "fix": "Split the caption into two shorter beats or extend the window to about 15 s, then re-record."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Nodes are labelled only with bare two-digit ids (00, 02, 07), so the caption's 'nine oh seven before nine oh two' cannot be seen on screen and the labels have no key.",
-     "fix": "Show the created_at value or a short 'ts 0907' label on each node, with a legend."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The flat timeline at t=36.5 has tiny node labels and a small 'without markers' caption, which are hard to read at sheet scale.",
-     "fix": "Enlarge the timeline labels and the caption, or give the flat version its own frame."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The closing card at t=50 and 53.85 is laid over ghosted remnants of the previous scene (bob's followers panel, kind-16 card, red X), so the card looks cluttered.",
-     "fix": "Fully clear the scene before the closing card fades in."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "At t=30.4 the reply label and the last p-tag chip are nearly invisible against the dark background.",
-     "fix": "Raise their opacity or contrast so the tag chips stay legible when Carol's note appears."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "At t=37.2 and 44 the ghosted mute JSON sits behind the bookmark-set boxes at very low contrast, so it reads as noise.",
-     "fix": "Drop the ghost layer entirely or hide it behind the new panel."
-    }
-   ],
-   "bestMoment": "Ch4 t=37.6: the nested comment lands and only the lowercase a/e/k/p pointers swing to the parent while the capital A/K/P root pointers stay put, which shows the root-versus-parent scope rule without any extra text.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 47178,
    "evidence": "read"
   },
   {

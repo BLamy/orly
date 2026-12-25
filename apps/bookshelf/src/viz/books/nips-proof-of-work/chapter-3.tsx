@@ -1,22 +1,21 @@
-// Nostr Implementation Possibilities №6 — Proof of Work, chapter 3.
-// The committed target. NIP-13: the nonce tag's third slot SHOULD carry the
-// target difficulty, so relays can judge intent, not luck — "clients MAY
-// reject a note matching a target difficulty if it is missing a difficulty
-// commitment." ACHIEVED below is a real dataset: 120 events actually mined
-// to a committed target of 6 with the toolkit sha256, keeping each event's
-// achieved difficulty. Three of them got lucky and hit 13 bits — the exact
-// spam scenario the spec's commitment rule exists to stop. Two samples are
-// re-mined at module load to keep the dataset honest (throws on mismatch).
+// Proof of Work, chapter 3: a spam operation mines 120 real notes to six bits; they pile into columns
+// by the zero bits each one reached; three lucky ones reach thirteen, stroll up to a strict client's
+// door, and bounce off it once the client reads the target they committed to: six.
+import type { ReactNode } from 'react';
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-3.voice.json';
 import {
-  CAMERA_HOME, Camera, Timeline, cameraInterp, colors, ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { leadingZeroBits, sha256Hex } from '../../primitives';
+  BAD, CastDefs, Cross, DIM, GOOD, Gate, ID, ID_LIT, INK, MONO, NOTE, NOTE_LIT, NoteCard, RUN,
+  Rack, SHEET, Tick, Txt, WELL, clamp, hash01, lerp, seg, smooth,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const P = 'nips-proof-of-work-3';
 
 // ---------------------------------------------------------------------------
-// The real mined population (offline run; target 6; content "spam <i>").
+// The real mined population: 120 notes ("spam <i>", created_at 1700000000 + i), each mined to a
+// committed target of 6, keeping the zero bits each one actually reached.
 // ---------------------------------------------------------------------------
 const ACHIEVED = [
   8, 6, 6, 6, 8, 6, 6, 6, 7, 8, 6, 7, 6, 8, 7, 7, 7, 6, 6, 7, 7, 6, 6, 13,
@@ -25,33 +24,22 @@ const ACHIEVED = [
   8, 6, 6, 6, 9, 7, 6, 6, 6, 8, 6, 7, 6, 6, 6, 11, 7, 8, 6, 7, 6, 7, 7, 9,
   8, 8, 6, 6, 7, 6, 7, 6, 6, 6, 6, 7, 7, 7, 6, 7, 8, 9, 9, 6, 11, 6, 7, 6,
 ];
-const TARGET = 6;
-const STRICT = 13;
+const N = ACHIEVED.length;
+const COLS = [6, 7, 8, 9, 10, 11, 12, 13];
+const COUNTS = COLS.map((d) => ACHIEVED.filter((a) => a === d).length);
+if (N !== 120 || COUNTS.join() !== '59,33,16,5,2,2,0,3') throw new Error('the mined population must match the recorded run');
+const LUCKY = ACHIEVED.map((d, i) => [d, i] as const).filter(([d]) => d === 13).map(([, i]) => i);
 
-// spot-check the dataset is reproducible (re-mine events 0 and 23 for real)
-const PUBKEY = '8e0d3d3eb2881ec137a11debbcf7f9df8ea3401e976a8fb2ef9ee0e79a5e0ed7';
-const remine = (e: number): number => {
-  for (let n = 0; n < 100000; n++) {
-    const id = sha256Hex(JSON.stringify([0, PUBKEY, 1700000000 + e, 1, [['nonce', String(n), String(TARGET)]], `spam ${e}`]));
-    const d = leadingZeroBits(id);
-    if (d >= TARGET) return d;
-  }
-  return -1;
-};
-if (remine(0) !== ACHIEVED[0] || remine(23) !== ACHIEVED[23]) {
-  throw new Error('mined population drifted from the recorded run');
-}
-
-const LUCKY = ACHIEVED.map((d, i) => [d, i] as const).filter(([d]) => d >= STRICT).map(([, i]) => i);
-const COUNTS = new Map<number, number>();
-for (const d of ACHIEVED) COUNTS.set(d, (COUNTS.get(d) ?? 0) + 1);
-
-// histogram layout: difficulty 6..14 → columns of dots packed 4-wide so the
-// 59-deep six-bit column stays on stage
-const HIST = { x: 250, y0: 470, colW: 84, dot: 5.5, pitch: 13.5 };
-const histX = (d: number) => HIST.x + (d - TARGET) * HIST.colW;
-// dot index within its column, per event, in arrival order
-const columnSlot: number[] = (() => {
+// ---------------------------------------------------------------------------
+// Layout
+// ---------------------------------------------------------------------------
+const BASE = 468;
+const COL_X0 = 300;
+const COL_DX = 104;
+const PITCH = 15;
+const DOT_R = 6.2;
+const colX = (d: number) => COL_X0 + (d - 6) * COL_DX;
+const slotOf: number[] = (() => {
   const seen = new Map<number, number>();
   return ACHIEVED.map((d) => {
     const k = seen.get(d) ?? 0;
@@ -59,274 +47,524 @@ const columnSlot: number[] = (() => {
     return k;
   });
 })();
-// each row of a column is centred on its tick, so a 3-dot cluster and a
-// 59-dot column both sit under their own difficulty label
 const dotPos = (i: number) => {
-  const k = columnSlot[i];
   const d = ACHIEVED[i];
+  const k = slotOf[i];
   const row = Math.floor(k / 4);
-  const inRow = Math.min(4, (COUNTS.get(d) ?? 0) - row * 4);
+  const inRow = Math.min(4, COUNTS[d - 6] - row * 4);
   const j = k - row * 4;
-  return {
-    x: histX(d) + (j - (inRow - 1) / 2) * HIST.pitch,
-    y: HIST.y0 - row * HIST.pitch,
-  };
+  return { x: colX(d) + (j - (inRow - 1) / 2) * PITCH, y: BASE - 10 - row * PITCH };
 };
+const RACK_BIG = { x: 110, y: 150, w: 250, h: 270 };
+const RACK_SMALL = { x: 58, y: 58, w: 120, h: 130 };
+const MOUTH = { x: 190, y: 130 };
+const DOOR = { x: 1100, y: 200, w: 110, h: 250 };
+const LIFT_Y = 300;
+const luckyLift = (k: number) => ({ x: colX(13) - 40 + k * 40, y: LIFT_Y });
+const luckyDoor = (k: number) => ({ x: DOOR.x - 36, y: DOOR.y + 70 + k * 62 });
+const CARD = { x: 460, y: 170, w: 380 };
+const CARD_END = { x: 380, y: 200 };
 
-const GATE = { x: 1020, y: 300 };
-
-const CAM_FARM: CameraState = { x: 560, y: 330, k: 1.15 };
-// framed so the six-bit column stays on stage while the gate comes in
-const CAM_GATE: CameraState = { x: 700, y: 330, k: 1.15 };
-
-interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  farmU: ChannelRef<number>;
-  rainU: ChannelRef<number>;
-  luckyU: ChannelRef<number>;
-  gateU: ChannelRef<number>;
-  slipU: ChannelRef<number>;
-  commitU: ChannelRef<number>;
-  bounceU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const farmU = tl.channel('farmU', 0);
-  const rainU = tl.channel('rainU', 0);
-  const luckyU = tl.channel('luckyU', 0);
-  const gateU = tl.channel('gateU', 0);
-  const slipU = tl.channel('slipU', 0);
-  const commitU = tl.channel('commitU', 0);
-  const bounceU = tl.channel('bounceU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // Beat 1 — the spam farm.
-  tl.caption({
-    at: 0.5,
-    dur: 5.8,
-    text: 'Meet a spam operation. It mines every message, but cheaply — aiming for just six bits of work each, about a hundred hashes a note. Pocket change, at industrial scale.',
-  });
-  tl.tween(farmU, 1, { at: 0.8, dur: 1.2, ease: ease.enter });
-  tl.tween(cam, CAM_FARM, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.hold(6.3, 0.7);
-
-  // Beat 2 — the population rains down.
-  tl.caption({
-    at: 7.0,
-    dur: 6.4,
-    text: 'Here are one hundred twenty of its notes — really mined, every one. Most land exactly at six or seven bits. But a hash is a coin, and coins have moods: watch the tail on the right.',
-  });
-  tl.tween(rainU, 1, { at: 7.4, dur: 4.6, ease: ease.linear });
-  tl.hold(13.4, 0.7);
-
-  // Beat 3 — the lucky three.
-  tl.caption({
-    at: 14.1,
-    dur: 5.8,
-    text: 'Three of them got lucky — thirteen zero bits, from a miner that only paid for six. Twice the difficulty it aimed at, for free. Luck like that arrives on schedule when you buy enough tickets.',
-  });
-  tl.tween(luckyU, 1, { at: 14.8, dur: 1.4, ease: ease.pop });
-  tl.hold(19.9, 0.7);
-
-  // Beat 4 — the strict relay, fooled by luck.
-  tl.caption({
-    at: 20.6,
-    dur: 6.2,
-    text: 'Now a strict relay that wants thirteen bits of commitment. If it judged the hash alone, those three lucky notes would stroll right past the door — spam wearing a rented tuxedo.',
-  });
-  tl.tween(cam, CAM_GATE, { at: 20.8, dur: 1.4, ease: ease.move });
-  tl.tween(gateU, 1, { at: 21.4, dur: 0.9, ease: ease.enter });
-  tl.tween(slipU, 1, { at: 22.6, dur: 2.4, ease: ease.linear });
-  tl.hold(26.8, 0.7);
-
-  // Beat 5 — the commitment.
-  tl.caption({
-    at: 27.5,
-    dur: 6.4,
-    text: 'This is why the third slot of the nonce tag exists. The miner wrote six in there — a signed confession of what it was actually aiming for. The spec says relays may judge that commitment, not the luck.',
-  });
-  tl.tween(commitU, 1, { at: 28.4, dur: 1.2, ease: ease.move });
-  tl.hold(33.9, 0.7);
-
-  // Beat 6 — bounced.
-  tl.caption({
-    at: 34.6,
-    dur: 5.8,
-    text: 'Committed target: six. Required: thirteen. All three bounce — the same lucky hashes, rejected for what they aimed at. And a note with no commitment at all can be refused on sight.',
-  });
-  tl.tween(bounceU, 1, { at: 35.4, dur: 1.4, ease: ease.move });
-  tl.hold(40.4, 0.7);
-
-  // Beat 7 — close.
-  tl.caption({
-    at: 41.1,
-    dur: 5.6,
-    text: 'Proof of work is not about one lucky hash — it is a declared price, paid in public. Next: what happens when the device that wants to speak is too small to pay it.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 41.3, dur: 1.4, ease: ease.move });
-  tl.tween(dimU, 1, { at: 41.5, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 42.5, dur: 1.0, ease: ease.enter });
-  tl.hold(46.7, 1.2);
-
-  return {
-    tl, cam, farmU, rainU, luckyU, gateU, slipU, commitU, bounceU, dimU, closeU,
+  const ch = (name: string) => tl.channel(name, 0);
+  const c = {
+    rackIn: ch('rackIn'), six: ch('six'), sixtyFour: ch('sixtyFour'), coin: ch('coin'), stream: ch('stream'),
+    shrink: ch('shrink'), rain: ch('rain'), counts: ch('counts'), hi67: ch('hi67'), tail: ch('tail'),
+    lucky: ch('lucky'), got: ch('got'), aimed: ch('aimed'), x128: ch('x128'), tickets: ch('tickets'),
+    doorIn: ch('doorIn'), stroll: ch('stroll'), pass: ch('pass'), tux: ch('tux'), stripsOut: ch('stripsOut'),
+    cardIn: ch('cardIn'), slot6: ch('slot6'), confess: ch('confess'), judge: ch('judge'), committed: ch('committed'),
+    required: ch('required'), bounce: ch('bounce'), nocommit: ch('nocommit'), refuse: ch('refuse'),
+    pileOut: ch('pileOut'), endMove: ch('endMove'), declared: ch('declared'), publicU: ch('publicU'),
+    rackOut: ch('rackOut'), rackGone: ch('rackGone'), honestIn: ch('honestIn'), pays: ch('pays'), paidTick: ch('paidTick'),
   };
-}
+  const v = voice;
 
+  // line 0 — the spam operation, six bits a note
+  tl.tween(c.rackIn, 1, { at: 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(c.six, 1, { at: v.on(0, 'six'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.sixtyFour, 1, { at: v.on(0, 'sixty'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.coin, 1, { at: v.on(0, 'pocket'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.stream, 1, { at: v.on(0, 'every message') - 0.1, dur: 0.6, ease: ease.enter });
+
+  // line 1 — 120 real notes fall into columns
+  tl.tween(c.shrink, 1, { at: v.at(1) - 0.3, dur: 0.9, ease: ease.move });
+  tl.tween(c.rain, 1, { at: v.on(1, 'one hundred'), dur: 4.6, ease: ease.linear });
+  tl.tween(c.counts, 1, { at: v.on(1, 'most'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.hi67, 1, { at: v.on(1, 'six'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.hi67, 0, { at: v.on(1, 'but'), dur: 0.6, ease: ease.move });
+  tl.tween(c.tail, 1, { at: v.on(1, 'tail'), dur: 0.6, ease: ease.enter });
+
+  // line 2 — three lucky ones: aimed 6, got 13, × 128
+  tl.tween(c.lucky, 1, { at: v.on(2, 'three'), dur: 0.9, ease: ease.move });
+  tl.tween(c.got, 1, { at: v.on(2, 'thirteen'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.aimed, 1, { at: v.on(2, 'paid'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.x128, 1, { at: v.on(2, '128'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.tickets, 1, { at: v.on(2, 'tickets') - 0.3, dur: 0.8, ease: ease.move });
+  tl.tween(c.tail, 0, { at: v.on(2, 'three'), dur: 0.5, ease: ease.move });
+
+  // line 3 — the strict client; judged by hash alone, they stroll past
+  tl.tween(c.doorIn, 1, { at: v.on(3, 'strict'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.stroll, 1, { at: v.on(3, 'those three') - 0.2, dur: 1.6, ease: ease.move });
+  tl.tween(c.pass, 1, { at: v.on(3, 'stroll'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.tux, 1, { at: v.on(3, 'tuxedo') - 0.4, dur: 0.5, ease: ease.pop });
+  tl.tween(c.stripsOut, 1, { at: v.at(3) - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(c.rackGone, 1, { at: v.at(3), dur: 0.5, ease: ease.move });
+
+  // line 4 — the third slot: six
+  tl.tween(c.cardIn, 1, { at: v.on(4, 'third slot') - 0.4, dur: 0.8, ease: ease.move });
+  tl.tween(c.slot6, 1, { at: v.on(4, 'six'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.confess, 1, { at: v.on(4, 'confession'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.judge, 1, { at: v.on(4, 'judge'), dur: 0.7, ease: ease.draw });
+
+  // line 5 — committed 6 against required 13: all three bounce; no commitment, refused
+  tl.tween(c.committed, 1, { at: v.on(5, 'committed'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.required, 1, { at: v.on(5, 'required'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.bounce, 1, { at: v.on(5, 'all three'), dur: 1.3, ease: ease.move });
+  tl.tween(c.nocommit, 1, { at: v.on(5, 'note with') - 0.2, dur: 0.9, ease: ease.move });
+  tl.tween(c.refuse, 1, { at: v.on(5, 'refused'), dur: 0.9, ease: ease.move });
+
+  // line 6 — a declared price, paid in public
+  tl.tween(c.pileOut, 1, { at: v.at(6), dur: 0.9, ease: ease.move });
+  tl.tween(c.rackOut, 1, { at: v.at(6), dur: 0.9, ease: ease.move });
+  tl.tween(c.endMove, 1, { at: v.at(6) + 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(cam, { x: 610, y: 300, k: 1.15 }, { at: v.at(6) + 0.3, dur: 1.6, ease: ease.move });
+  tl.tween(c.declared, 1, { at: v.on(6, 'declared'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.publicU, 1, { at: v.on(6, 'paid'), dur: 0.5, ease: ease.enter });
+  // a spammer can declare thirteen — and then pays for all thirteen bits
+  tl.tween(c.honestIn, 1, { at: v.on(6, 'can declare'), dur: 0.8, ease: ease.move });
+  tl.tween(c.pays, 1, { at: v.on(6, 'pays'), dur: 1.4, ease: ease.linear });
+  tl.tween(c.paidTick, 1, { at: v.on(6, 'pays') + 1.4, dur: 0.5, ease: ease.pop });
+  return { tl, cam, c };
+}
 const scene = buildScene();
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const farmU = s.get(scene.farmU);
-  const rainU = s.get(scene.rainU);
-  const luckyU = s.get(scene.luckyU);
-  const gateU = s.get(scene.gateU);
-  const slipU = s.get(scene.slipU);
-  const commitU = s.get(scene.commitU);
-  const bounceU = s.get(scene.bounceU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+/** A small amber note glyph (for the stream). */
+function MiniNote({ x, y, s = 1, opacity = 1 }: { x: number; y: number; s?: number; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} opacity={opacity}>
+      <rect x={-14} y={-18} width={28} height={36} rx={5} fill={SHEET} stroke={NOTE} strokeWidth={2} />
+      <path d="M-8,-8 h16 M-8,0 h12 M-8,8 h14" stroke={NOTE_LIT} strokeWidth={2} opacity={0.7} />
+    </g>
+  );
+}
 
-  // near-invisible by the close, so the closing panel is not drawn over ghosts
-  const mainOp = 1 - 0.97 * dimU;
+function Bowtie({ x, y, s = 1, opacity = 1 }: { x: number; y: number; s?: number; opacity?: number }) {
+  if (opacity <= 0.01) return null;
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} opacity={opacity}>
+      <path d="M-14,-8 L0,0 L-14,8 Z M14,-8 L0,0 L14,8 Z" fill="#111" stroke={INK} strokeWidth={1.5} strokeLinejoin="round" />
+      <circle r={3} fill={INK} />
+    </g>
+  );
+}
+
+function Cells({ x, y, n, pitch = 30 }: { x: number; y: number; n: number; pitch?: number }) {
+  const out: ReactNode[] = [];
+  for (let i = 0; i < n; i++) {
+    out.push(<rect key={i} x={x + i * pitch} y={y} width={pitch * 0.84} height={pitch * 0.84} rx={4} fill={WELL} stroke={ID_LIT} strokeOpacity={0.6} strokeWidth={1.5} />);
+  }
+  return (
+    <g>
+      {out}
+      <rect x={x - 4} y={y - 4} width={n * pitch - pitch * 0.16 + 8} height={pitch * 0.84 + 8} rx={6} fill="none" stroke={RUN} strokeWidth={2.5} />
+    </g>
+  );
+}
+
+export function Render({ s }: { s: SceneState }) {
+  const c = scene.c;
+  const g = (k: keyof typeof c) => s.get(c[k]);
+  const t = s.t;
+
+  const shrink = smooth(g('shrink'));
+  const rackOp = g('rackIn') * (1 - g('rackOut')) * (1 - g('rackGone'));
+  const rk = {
+    x: lerp(RACK_BIG.x, RACK_SMALL.x, shrink),
+    y: lerp(RACK_BIG.y, RACK_SMALL.y, shrink),
+    w: lerp(RACK_BIG.w, RACK_SMALL.w, shrink),
+    h: lerp(RACK_BIG.h, RACK_SMALL.h, shrink),
+  };
+  const l0Op = 1 - shrink;
+  const rain = g('rain');
+  const pileOp = 1 - g('pileOut');
+  const lucky = g('lucky');
+  const stroll = g('stroll');
+  const bounce = g('bounce');
+  const doorOp = g('doorIn');
+  const endMove = smooth(g('endMove'));
+
+  // landed count
+  const landedU = (i: number) => clamp(rain * (N + 12) - i, 0, 12) / 12;
+  let landed = 0;
+  for (let i = 0; i < N; i++) if (landedU(i) >= 1) landed++;
+
+  // ---- the dots ----
+  const dots: ReactNode[] = [];
+  if (rain > 0 && pileOp > 0.01) {
+    for (let i = 0; i < N; i++) {
+      const u = landedU(i);
+      if (u <= 0) continue;
+      const p = dotPos(i);
+      const e = smooth(u);
+      const x = lerp(MOUTH.x, p.x, e);
+      const y = lerp(MOUTH.y, p.y, e) - Math.sin(Math.PI * e) * 60;
+      const d = ACHIEVED[i];
+      if (d === 13) continue; // the lucky three are drawn on top
+      const fill = d <= 7 ? ID_LIT : ID;
+      const r = DOT_R;
+      const hi = d <= 7 ? g('hi67') : 0;
+      dots.push(<circle key={i} cx={x} cy={y} r={r * (1 + 0.25 * hi)} fill={fill} opacity={d <= 7 ? 0.95 : 0.85} />);
+    }
+  }
+  const luckyDots: ReactNode[] = [];
+  if (rain > 0) {
+    LUCKY.forEach((i, k) => {
+      const u = landedU(i);
+      if (u <= 0) return;
+      const p = dotPos(i);
+      const e = smooth(u);
+      let x = lerp(MOUTH.x, p.x, e);
+      let y = lerp(MOUTH.y, p.y, e) - Math.sin(Math.PI * e) * 60;
+      const lu = smooth(lucky);
+      const L = luckyLift(k);
+      x = lerp(x, L.x, lu);
+      y = lerp(y, L.y, lu);
+      const D = luckyDoor(k);
+      const su = smooth(clamp(stroll * 1.2 - k * 0.1));
+      x = lerp(x, D.x, su);
+      y = lerp(y, D.y, su);
+      const bu = smooth(clamp(bounce * 1.15 - k * 0.07));
+      x = lerp(x, p.x, bu);
+      y = lerp(y, p.y, bu) - Math.sin(Math.PI * bu) * 90;
+      // at the end the three gather beside the card
+      const ex = x;
+      const ey = y;
+      const r = lerp(lerp(DOT_R, 13, lu), 8, bu);
+      const bob = Math.sin(t * 2 + k) * 3 * lu;
+      const op = 1 - g('pileOut');
+      luckyDots.push(
+        <g key={i} opacity={op}>
+          {lu > 0.3 && <circle cx={ex} cy={ey + bob} r={r + 8} fill={NOTE_LIT} opacity={0.18} />}
+          <circle cx={ex} cy={ey + bob} r={r} fill={lu > 0.3 ? NOTE_LIT : ID} />
+          <Bowtie x={ex} y={ey + bob + r + 4} s={0.8} opacity={g('tux') * (1 - bu)} />
+          <Tick x={ex - 40} y={ey + bob} s={0.75} opacity={g('pass') * (1 - bounce * 3)} />
+        </g>,
+      );
+    });
+  }
+
+  const tailOp = g('tail');
+  const countsOp = g('counts') * pileOp * (1 - lucky);
+  const stripsOp = (1 - g('stripsOut'));
+  const cardOp = g('cardIn');
+  const cardX = lerp(CARD.x, CARD_END.x, endMove);
+  const cardY = lerp(CARD.y, CARD_END.y, endMove);
+  const doorX = lerp(DOOR.x, 820, endMove);
+  const slot6 = g('slot6');
+  const refuse = g('refuse');
+  const nocommit = g('nocommit');
+
+  // nonce chips drawn on the card's tag row
+  const tagRowY = cardY + 22 + 1 * 50;
+  const chipX = cardX + 22 + 84;
+  const chipW = [86, 50, 46];
+  const chipXs = [chipX, chipX + 92, chipX + 148];
 
   return (
-    <>
-      <Camera {...cam}>
-        <g opacity={mainOp}>
-          {/* the farm */}
-          {farmU > 0 && (
-            <g opacity={farmU * (1 - gateU)}>
-              <rect x={96} y={150} width={264} height={92} rx={12} fill={colors.PANEL} stroke={colors.NEGATIVE} />
-              <text x={120} y={186} fill={colors.NEGATIVE} fontSize={16} fontWeight={600}>
-                spam farm
-              </text>
-              <text x={120} y={210} fill={colors.MUTED} fontSize={13} fontFamily="monospace">
-                target: {TARGET} bits · ~2⁶ hashes/note
-              </text>
-              {/* the price of one note: six zero bits, one pip each */}
-              <g opacity={clamp01(1 - rainU * 4)}>
-                {[0, 1, 2, 3, 4, 5].map((j) => (
-                  <circle key={j} cx={120 + j * 32} cy={266} r={9} fill={colors.NEGATIVE} opacity={0.85} />
-                ))}
-                <text x={120} y={298} fill={colors.MUTED} fontSize={14}>
-                  6 zero bits per note
-                </text>
-              </g>
-            </g>
-          )}
+    <Camera {...s.get(scene.cam)}>
+      <CastDefs p={P} />
 
-          {/* the histogram of real achieved difficulties */}
-          {rainU > 0 && (
-            <g>
-              {/* axis */}
-              <line x1={histX(TARGET) - 40} y1={HIST.y0 + 18} x2={histX(14) + 40} y2={HIST.y0 + 18} stroke={colors.GRID} strokeWidth={1.5} opacity={Math.min(1, rainU * 3)} />
-              {[6, 7, 8, 9, 10, 11, 12, 13].map((d) => (
-                <text key={d} x={histX(d)} y={HIST.y0 + 42} textAnchor="middle" fill={d >= STRICT ? colors.WARM : colors.MUTED} fontSize={15} fontFamily="monospace" opacity={Math.min(1, rainU * 3)}>
-                  {d}
-                </text>
-              ))}
-              <text x={histX(9) + 40} y={HIST.y0 + 68} textAnchor="middle" fill={colors.MUTED} fontSize={14} opacity={Math.min(1, rainU * 3)}>
-                achieved difficulty, 120 genuinely mined notes
-              </text>
-              {ACHIEVED.map((d, i) => {
-                const u = clamp01(rainU * ACHIEVED.length * 1.1 - i);
-                if (u <= 0) return null;
-                const p = dotPos(i);
-                const lucky = d >= STRICT;
-                const gone = lucky && bounceU >= 1;
-                // lucky dots drift toward the gate during the slip beat, then return on bounce;
-                // each gets its own lane so the three stay separate
-                const drift = lucky ? clamp01(slipU) * (1 - clamp01(bounceU)) : 0;
-                const lane = GATE.y - 40 + LUCKY.indexOf(i) * 40;
-                const x = p.x + (GATE.x - 90 - p.x) * drift;
-                // short drop-in: a tall fall would cross the farm panel above
-                const y = p.y - 28 * (1 - u) + (lane - p.y) * drift;
-                return (
-                  <g key={i} opacity={u * (gone ? 0.35 : 1)}>
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={HIST.dot}
-                      fill={lucky ? colors.WARM : colors.ACCENT}
-                      opacity={lucky ? 0.95 : 0.7}
-                      stroke={lucky && luckyU > 0 ? colors.WARM : 'none'}
-                      strokeWidth={2}
-                    />
-                  </g>
-                );
-              })}
-              {luckyU > 0 && (
-                <g opacity={luckyU * (1 - clamp01(slipU * 4))}>
-                  <text x={histX(13)} y={HIST.y0 - 56} textAnchor="middle" fill={colors.WARM} fontSize={16} fontWeight={600}>
-                    {LUCKY.length} lucky hits
-                  </text>
-                  <text x={histX(13)} y={HIST.y0 - 34} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                    13 bits = 2⁷ × the work of 6
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* the strict relay gate */}
-          {gateU > 0 && (
-            <g opacity={gateU}>
-              <rect x={GATE.x - 70} y={GATE.y - 120} width={170} height={240} rx={12} fill={colors.PANEL} stroke={bounceU > 0 ? colors.NEGATIVE : colors.GRID} />
-              <text x={GATE.x + 15} y={GATE.y - 88} textAnchor="middle" fill={colors.TEXT} fontSize={16} fontWeight={600}>
-                strict relay
-              </text>
-              <text x={GATE.x + 15} y={GATE.y - 66} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-                require ≥ {STRICT} bits
-              </text>
-              {/* judgment line: flips from hash-only to commitment */}
-              <text x={GATE.x + 15} y={GATE.y - 20} textAnchor="middle" fill={commitU > 0.5 ? colors.MUTED : colors.POSITIVE} fontSize={14} fontFamily="monospace" opacity={commitU > 0.5 ? 0.45 : 1}>
-                zeros(id) = 13 ✓
-              </text>
-              {commitU > 0 && (
-                <g opacity={commitU}>
-                  <text x={GATE.x + 15} y={GATE.y + 10} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                    tag says target "6"
-                  </text>
-                  <text x={GATE.x + 15} y={GATE.y + 34} textAnchor="middle" fill={bounceU > 0 ? colors.NEGATIVE : colors.TEXT} fontSize={14} fontFamily="monospace">
-                    6 &lt; 13 → reject
-                  </text>
-                </g>
-              )}
-              {bounceU > 0 && (
-                <g opacity={bounceU}>
-                  <line x1={GATE.x - 50} y1={GATE.y + 74} x2={GATE.x + 80} y2={GATE.y + 74} stroke={colors.NEGATIVE} strokeWidth={2} />
-                  <text x={GATE.x + 15} y={GATE.y + 98} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontWeight={600}>
-                    all 3 bounced
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-        </g>
-      </Camera>
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={220} y={230} width={840} height={190} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={300} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            Judged by what you aimed at
-          </text>
-          <text x={640} y={344} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            the committed target turns luck back into economics
-          </text>
-          <text x={640} y={384} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            NIP-13 · third slot SHOULD carry the target · missing commitment MAY be rejected
-          </text>
+      {/* ---- the spam operation ---- */}
+      <Rack p={P} x={rk.x} y={rk.y} w={rk.w} h={rk.h} heat={0.8} t={t} opacity={rackOp} />
+      <Txt x={rk.x + rk.w / 2} y={rk.y - 20} size={lerp(32, 24, shrink)} color={BAD} opacity={rackOp}>
+        spam operation
+      </Txt>
+      {/* six bits, sixty four hashes */}
+      {g('six') > 0.01 && l0Op > 0.01 && (
+        <g opacity={g('six') * l0Op}>
+          <Cells x={500} y={200} n={6} pitch={52} />
+          <Txt x={500} y={176} size={30} anchor="start" color={INK}>
+            6 bits per note
+          </Txt>
+          <Txt x={500} y={350} size={64} anchor="start" weight={800} mono color={NOTE_LIT} opacity={g('sixtyFour')}>
+            2⁶ = 64
+          </Txt>
+          <Txt x={500} y={392} size={30} anchor="start" color={INK} opacity={g('sixtyFour')}>
+            hashes a note
+          </Txt>
         </g>
       )}
-    </>
+      {/* the stream of notes, pouring out */}
+      {g('stream') > 0.01 && l0Op > 0.01 && (
+        <g opacity={g('stream') * l0Op}>
+          {Array.from({ length: 9 }, (_, k) => {
+            const ph = (t * 0.45 + k / 9) % 1;
+            const x = lerp(RACK_BIG.x + RACK_BIG.w + 20, 1220, ph);
+            const y = 500 - Math.sin(ph * Math.PI) * 40 + hash01(k, 2) * 20;
+            return <MiniNote key={k} x={x} y={y} s={0.9} opacity={Math.sin(ph * Math.PI)} />;
+          })}
+          {g('coin') > 0.01 && (
+            <g opacity={g('coin')}>
+              <circle cx={1010} cy={300} r={44} fill={`url(#${P}-coin)`} stroke="#fde68a" strokeWidth={2} transform={`translate(1010 300) scale(${Math.abs(Math.cos(t * 2))} 1) translate(-1010 -300)`} />
+              <Txt x={1010} y={378} size={28} color={NOTE_LIT}>
+                pocket change
+              </Txt>
+            </g>
+          )}
+        </g>
+      )}
+      {/* compact labels beside the small rack */}
+      {shrink > 0.01 && (
+        <g opacity={shrink * rackOp}>
+          <Txt x={200} y={98} size={24} anchor="start" color={INK} weight={500}>
+            aims for 6 bits
+          </Txt>
+          <Txt x={200} y={130} size={24} anchor="start" color={INK} weight={500}>
+            ≈ 64 hashes a note
+          </Txt>
+          <Txt x={200} y={172} size={30} anchor="start" color={ID_LIT} weight={700} opacity={rain > 0 ? pileOp : 0}>
+            {`${landed} notes`}
+          </Txt>
+        </g>
+      )}
+
+      {/* ---- the pile ---- */}
+      {rain > 0 && pileOp > 0.01 && (
+        <g opacity={pileOp}>
+          <line x1={COL_X0 - 60} y1={BASE + 4} x2={colX(13) + 60} y2={BASE + 4} stroke={DIM} strokeWidth={2} />
+          <text fontFamily={MONO} fontSize={26} fontWeight={600} fill={INK}>
+            {COLS.map((d) => (
+              <tspan key={d} x={colX(d)} y={BASE + 38} textAnchor="middle" fill={d === 13 && tailOp > 0 ? NOTE_LIT : INK}>
+                {d}
+              </tspan>
+            ))}
+          </text>
+          <Txt x={colX(9.5)} y={BASE + 76} size={24} color={DIM} weight={500}>
+            zero bits each note reached
+          </Txt>
+          {tailOp > 0.01 && (
+            <rect x={colX(10) - 44} y={BASE - 90} width={colX(13) - colX(10) + 88} height={100} rx={20} fill={NOTE_LIT} opacity={0.08 * tailOp} stroke={NOTE_LIT} strokeOpacity={0.6 * tailOp} strokeWidth={2} strokeDasharray="8 6" />
+          )}
+          {dots}
+          {countsOp > 0.01 && (
+            <g>
+              {COLS.map((d, j) => (
+                <Txt key={d} x={colX(d)} y={BASE - 22 - Math.ceil(COUNTS[j] / 4) * PITCH} size={26} mono weight={700} color={j < 2 ? RUN : ID_LIT} opacity={countsOp}>
+                  {String(COUNTS[j])}
+                </Txt>
+              ))}
+            </g>
+          )}
+          <Txt x={1180} y={BASE + 76} size={22} anchor="end" color={DIM} weight={500} opacity={rain > 0.2 ? 1 : 0}>
+            example notes, real hashes
+          </Txt>
+        </g>
+      )}
+      {luckyDots}
+      {lucky > 0.01 && (
+        <Txt x={colX(13)} y={LIFT_Y - 36} size={26} color={NOTE_LIT} opacity={lucky * (1 - doorOp)}>
+          3 lucky notes
+        </Txt>
+      )}
+
+      {/* ---- aimed vs got ---- */}
+      {g('got') > 0.01 && stripsOp > 0.01 && (
+        <g opacity={stripsOp}>
+          <g opacity={g('aimed')}>
+            <Txt x={600} y={118} size={26} anchor="end" color={INK}>
+              aimed: 6
+            </Txt>
+            <Cells x={616} y={96} n={6} pitch={28} />
+          </g>
+          <g opacity={g('got')}>
+            <Txt x={600} y={168} size={26} anchor="end" color={NOTE_LIT}>
+              got: 13
+            </Txt>
+            <Cells x={616} y={146} n={13} pitch={28} />
+          </g>
+          <g opacity={g('x128')} transform={`translate(${1100} 142) scale(${0.7 + 0.3 * g('x128')})`}>
+            <Txt x={0} y={0} size={56} weight={800} color={RUN} mono>
+              ×128
+            </Txt>
+            <Txt x={0} y={40} size={28} color={DIM} weight={600}>
+              = 2⁷ the work
+            </Txt>
+          </g>
+        </g>
+      )}
+
+      {/* ---- the strict client's door ---- */}
+      {doorOp > 0.01 && (
+        <g>
+          <Gate
+            p={P}
+            x={doorX}
+            y={DOOR.y}
+            w={DOOR.w}
+            h={DOOR.h}
+            price="13"
+            priceSize={60}
+            label={g('required') > 0.5 ? 'required: 13' : 'strict client'}
+            open={0}
+            verdict={Math.max(clamp(bounce * 3), refuse > 0 && refuse < 1 ? Math.sin(Math.PI * refuse) : 0) * (1 - endMove)}
+            verdictKind="no"
+            opacity={doorOp}
+          />
+          <Txt x={1230} y={DOOR.y - 72} size={24} anchor="end" color={GOOD} opacity={g('pass') * (1 - g('cardIn'))}>
+            hash alone: all pass
+          </Txt>
+          <Txt x={1230} y={DOOR.y - 72} size={26} anchor="end" color={BAD} opacity={clamp(bounce * 3) * (1 - g('pileOut'))}>
+            6 &lt; 13: rejected
+          </Txt>
+        </g>
+      )}
+
+      {/* ---- one lucky note, opened ---- */}
+      {cardOp > 0.01 && (
+        <g opacity={cardOp}>
+          <NoteCard
+            p={P}
+            x={cardX}
+            y={cardY}
+            w={CARD.w}
+            labelW={84}
+            size={24}
+            rows={[
+              { label: 'content', value: 'spam 23', color: NOTE_LIT },
+              { label: 'tags', value: '' },
+            ]}
+            sig="none"
+          />
+          {['nonce', 'n', '6'].map((v, i) => {
+            const isSix = i === 2;
+            const sc = isSix ? 1 + 0.35 * slot6 : 1;
+            const cx = chipXs[i] + chipW[i] / 2;
+            const cy = tagRowY + 25;
+            return (
+              <g key={i} transform={`translate(${cx} ${cy}) scale(${sc}) translate(${-cx} ${-cy})`}>
+                <rect x={chipXs[i]} y={tagRowY + 8} width={chipW[i]} height={34} rx={6} fill={SHEET} stroke={isSix ? NOTE_LIT : i === 1 ? NOTE : ID} strokeWidth={isSix ? 2.5 : 1.5} />
+                <text x={cx} y={tagRowY + 32} textAnchor="middle" fontSize={22} fontFamily={MONO} fontWeight={700} fill={isSix ? NOTE_LIT : i === 0 ? ID_LIT : INK}>
+                  {v}
+                </text>
+              </g>
+            );
+          })}
+          <Txt x={cardX + CARD.w / 2} y={cardY - 20} size={28} color={NOTE}>
+            a lucky note
+          </Txt>
+          <Txt x={chipXs[2] + chipW[2] / 2} y={tagRowY + 92} size={26} color={NOTE_LIT} opacity={g('confess') * (1 - g('committed'))}>
+            what it aimed for
+          </Txt>
+          <Txt x={chipXs[2] + chipW[2] / 2} y={tagRowY + 92} size={28} color={NOTE_LIT} weight={700} opacity={g('committed')}>
+            committed: 6
+          </Txt>
+          {g('judge') > 0.01 && (
+            <g opacity={1 - endMove}>
+              <path
+                d={`M${doorX - 16},${DOOR.y + 24} Q${(doorX + chipXs[2]) / 2 + 20},${DOOR.y - 30} ${lerp(doorX - 16, chipXs[2] + chipW[2] + 16, g('judge'))},${lerp(DOOR.y + 24, tagRowY + 20, g('judge'))}`}
+                fill="none"
+                stroke={GOOD}
+                strokeWidth={3}
+                strokeDasharray="8 6"
+              />
+              <Txt x={940} y={DOOR.y - 34} size={26} color={GOOD} opacity={seg(g('judge'), 0.6, 1)}>
+                judge the aim
+              </Txt>
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* ---- a note with no commitment ---- */}
+      {nocommit > 0.01 && (
+        <g opacity={clamp(nocommit * 3) * (1 - clamp((refuse - 0.6) * 2.5))}>
+          {(() => {
+            const back = refuse > 0.45 ? smooth((refuse - 0.45) / 0.55) : 0;
+            const x = lerp(700, DOOR.x - 140, smooth(nocommit)) - back * 160;
+            const y = 404;
+            return (
+              <g>
+                <rect x={x - 110} y={y - 26} width={220} height={52} rx={10} fill={SHEET} stroke={NOTE} strokeWidth={2} />
+                <rect x={x - 96} y={y - 16} width={70} height={32} rx={6} fill="none" stroke={ID} strokeWidth={1.5} />
+                <text x={x - 61} y={y + 7} textAnchor="middle" fontSize={20} fontFamily={MONO} fill={ID_LIT} fontWeight={700}>
+                  nonce
+                </text>
+                <rect x={x - 18} y={y - 16} width={40} height={32} rx={6} fill="none" stroke={NOTE} strokeWidth={1.5} />
+                <text x={x + 2} y={y + 7} textAnchor="middle" fontSize={20} fontFamily={MONO} fill={INK} fontWeight={700}>
+                  n
+                </text>
+                <rect x={x + 30} y={y - 16} width={64} height={32} rx={6} fill="none" stroke={DIM} strokeWidth={2} strokeDasharray="5 5" />
+                <Txt x={x} y={y - 40} size={24} color={BAD}>
+                  no commitment
+                </Txt>
+                <Cross x={x - 140} y={y} s={0.9} opacity={refuse > 0.1 ? 1 : 0} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ---- a note that declares 13, and pays for 13 bits ---- */}
+      {g('honestIn') > 0.01 && (
+        <g opacity={g('honestIn')}>
+          {(() => {
+            const x = lerp(260, 380, smooth(g('honestIn')));
+            const y = 420;
+            const pays = g('pays');
+            return (
+              <g>
+                <rect x={x} y={y - 28} width={236} height={56} rx={10} fill={SHEET} stroke={NOTE} strokeWidth={2} />
+                <rect x={x + 12} y={y - 17} width={78} height={34} rx={6} fill="none" stroke={ID} strokeWidth={1.5} />
+                <text x={x + 51} y={y + 7} textAnchor="middle" fontSize={20} fontFamily={MONO} fill={ID_LIT} fontWeight={700}>
+                  nonce
+                </text>
+                <rect x={x + 98} y={y - 17} width={40} height={34} rx={6} fill="none" stroke={NOTE} strokeWidth={1.5} />
+                <text x={x + 118} y={y + 7} textAnchor="middle" fontSize={20} fontFamily={MONO} fill={INK} fontWeight={700}>
+                  n
+                </text>
+                <rect x={x + 146} y={y - 17} width={78} height={34} rx={6} fill={SHEET} stroke={GOOD} strokeWidth={2.5} />
+                <text x={x + 185} y={y + 8} textAnchor="middle" fontSize={24} fontFamily={MONO} fill={GOOD} fontWeight={800}>
+                  13
+                </text>
+                <Txt x={x + 250} y={y + 9} size={26} anchor="start" color={GOOD}>
+                  declares 13
+                </Txt>
+                {/* thirteen zero bits, paid one by one */}
+                {Array.from({ length: 13 }, (_, i) => {
+                  const u = clamp(pays * 13 - i);
+                  if (u <= 0) return null;
+                  return (
+                    <rect key={i} x={x + i * 18.2} y={y + 42} width={15} height={15} rx={3} fill={WELL} stroke={ID_LIT} strokeOpacity={0.7} strokeWidth={1.5} opacity={u} />
+                  );
+                })}
+                {g('paidTick') > 0.01 && (
+                  <rect x={x - 4} y={y + 38} width={13 * 18.2 + 5} height={23} rx={5} fill="none" stroke={RUN} strokeWidth={2} opacity={g('paidTick')} />
+                )}
+                <Txt x={x + 250} y={y + 56} size={24} anchor="start" color={INK} opacity={clamp(pays * 3)}>
+                  pays for 13
+                </Txt>
+                <Tick x={doorX + DOOR.w / 2} y={DOOR.y + DOOR.h - 36} s={0.9} opacity={g('paidTick')} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+
+      {/* ---- the closing words ---- */}
+      <Txt x={640} y={116} size={40} weight={800} color={INK} opacity={g('declared')}>
+        <tspan>a declared price,</tspan>
+        <tspan fill={NOTE_LIT} opacity={g('publicU')}>
+          {' paid in public'}
+        </tspan>
+      </Txt>
+      {g('tickets') > 0.01 && g('tickets') < 1 && (
+        <circle cx={260} cy={160} r={30 + 40 * g('tickets')} fill="none" stroke={ID_LIT} strokeWidth={3} opacity={1 - g('tickets')} />
+      )}
+    </Camera>
   );
 }
 

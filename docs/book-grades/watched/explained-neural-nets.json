@@ -1,0 +1,390 @@
+{
+ "slug": "explained-neural-nets",
+ "title": "Neural Networks",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "6d15571dae1c4b97",
+ "watchedAt": "2026-12-25T19:48:05.982Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 8,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "The numbers I could check hold. The eight perceptron updates reproduce exactly from the printed weights (ch1 1:02–1:34), 0.7 × −1.4 = −0.98 and −1.4 × −0.3 + 0.5 = 0.92 (ch2 0:22–0:27), and the dropout 'typical member' 0.326 is the mean of the eight printed errors, so the 0.163 average follows from Jensen's inequality. Four spots overstate: ch3 0:58–1:10 calls a 0.004 dip (0.607 against a flat 0.611) 'a real valley' and a near-flat fit (a = −0.08) 'a wave'; ch4 1:34 presents degree 3 as the bottom of the U when the held-out error is level from 3 to 8; ch1 1:34 says 'that is the whole training run' about one shuffled pass.",
+  "depth": "The book gives real mechanisms: the perceptron update, a ReLU hinge sum, a random-start gradient run, a ridge penalty swept over lambda, and the averaging gain behind dropout. It stops short of what an expert would check: the four-point XOR is never separated with hidden units (ch2), the degree-3 sweet spot is asserted rather than shown (ch4 1:34), and the 'dropout' demo averages separate fits rather than thinned networks.",
+  "clarity": "A newcomer can follow every chapter. Terms arrive as pictures before words: weights and bias (ch1 0:16–0:25), ReLU as a hinge (ch2 0:34–0:54), held-out points (ch4 0:46–0:54). The sentences are short and speakable. The gaps are small: 'loss' is on screen at ch2 1:24 before ch3 defines it, and 'gradient descent' is spoken at ch2 1:22 before its ball-and-hill definition in ch3.",
+  "story": "The arc is clear and connected: the perceptron cannot do XOR (ch1 2:05 hook), the hinges answer it (ch2), the terrain shows how training can go wrong (ch3), the fit can memorise noise (ch4), and a penalty trades that away (ch5). Chapter 5's 'the same trap as last time' ties back cleanly. The joins at ch2→ch3 and ch3→ch4 are abrupt, and the final line ('Accept a worse fit on the data you have, and buy accuracy on the data you have never seen') is worth remembering.",
+  "visual": "Most frames carry their idea: the perceptron line swinging to each stray point (ch1 0:44–1:24), hinges summing into a zigzag with numbered kinks (ch2 1:03–1:11), the ball rolling into the dent (ch3 1:20–1:31), the degree dial and error chart (ch4), and the λ slider with the dropout grid (ch5). The weakest frames are ch3 1:05–1:10: the 'local minimum' is a ring on a flat teal patch, because the dip is smaller than the colour scale can show. Smaller faults are the 'best λ' label sitting on the curve (ch5 1:10–1:23) and a near-blank stage at ch2 1:12–1:14.",
+  "sync": "Motion lands on the words. The saddle arrows appear as 'saddle point' is said (ch3 0:54), the dropout squares switch off as 'randomly silence' is said (ch5 1:28–1:32), the kink markers appear as 'kink at x = −b/w' is shown (ch2 2:00), and the 'data you have' and 'never seen' arrows land with 'pay on the training points' (ch5 1:18). Dead air is limited: the eight-curve grid barely changes from about 1:48 to 2:01, and the random start holds for about eight seconds (ch2 1:24–1:31). Stale numbers appear at about ch4 1:04–1:05, where 'test error 1.80' stays up after the picture has changed to a degree-1 fit.",
+  "sound": "The recording is clean: no slips in any chapter, loudness steady at −17.3 to −17.4 LUFS, longest pause 1.64 s (ch1). The pace sits at the fast edge of the 110–170 band. Lines read at about 168 wpm, and 6, 7, 4 and 9 lines in chapters 1, 2, 3 and 5 were hurried past that and time-stretched back before measurement, while ch4 reaches 183 wpm on at least one line. Identifiers are spoken for the ear: λ is 'lambda', the date is 'nineteen fifty eight', and no formula is read aloud.",
+  "curiosity": "The hooks are good: the XOR picture that closes chapter 1 (2:05–2:17), the 'read the valleys, the saddles, and the basins' close of chapter 3, and 'the real test is the data you will meet' in chapter 4 all leave a sharp question. The book never points at code or at a real network. The dropout is labelled 'not a real network' and the landscape is a two-knob toy, so the viewer gets a mental model but no next place to look."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Ch1 ends on 'what happens when no straight line can do the job' (2:05), and ch2 reopens the same four XOR points, but the chapter never separates them. It fits a wavy 1-D curve instead, so the planted question goes unpaid.",
+   "fix": "Close ch2 on the XOR case: max(0, x1+x2) minus 2 times max(0, x1+x2-1) gives 0, 1, 1, 0 on (0,0), (1,0), (0,1), (1,1). Show the two hinges and the four outputs on the four-point diagram.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The large plot shows the mirror of ReLU (sloping down on the left, flat on the right) under a max(0, z) label from about 0:40 to 0:44, while the narration names the rectified linear unit. The plot only becomes the true ReLU by 0:44; the hinge icon beside it has the correct shape throughout.",
+   "fix": "Draw the ReLU in its true orientation (flat left, rising right) from the start, or bend a straight wire into that shape. Show the max(0, z) label only once the plot matches it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "The 'local minimum' that the narration calls 'a real valley' (0:58–1:10) is a ring on a flat teal patch. Its loss, 0.607, is only 0.004 below the flat line's 0.611, which the colour scale cannot show. The fit at a = −0.08 is almost flat, yet the narration calls it 'a wave with the wrong speed'.",
+   "fix": "Show a one-dimensional cut of the loss against b at a = −0.08, or a colour scale zoomed to about 0.55–0.65 around the dent. Change 'a wave' to 'an almost flat line'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "The shallow dent is called 'a real valley' (1:05) and 'a wave with the wrong speed' (0:58), but the colour map draws no valley there: the flat patch around a -0.08, b 3.43 has no contour rings, and its loss 0.607 sits beside the flat line's 0.611. The 'wave' is almost flat, as the narration admits at 1:31.",
+   "fix": "Draw the dent with its own contour rings, or stretch the colour scale over about 0.60 to 0.62 so the dip shows. Say 'an almost flat fit' instead of 'a wave'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "The narration calls degree 3 'the bottom of the U'. On the error chart the held-out error is level from degree 3 to 8, within a few pixels, so the chart shows a plateau with degree 3 lowest by a hair. A viewer sees a clean U that ten held-out points do not support.",
+   "fix": "Show the held-out error at each degree, or say that degrees 3 to 8 are about equal and that 3 is lowest on this sample. Keep the 'sweet spot' label but present it as a choice, not a sharp minimum.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "'The bottom of the U is the sweet spot, degree three' is the chapter's central claim, but at this scale the held-out curve is flat from degree 3 to 8. No bottom at 3 is visible; only the label 'degree 3, held-out error 0.022' says so.",
+   "fix": "Print the held-out value at each degree from 2 to 8, or add a zoomed inset, so the minimum at degree 3 is visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "major",
+   "problem": "The narration calls degree three the bottom of the U, but on the log chart the held-out points sit at the same height from degree 3 to 8. Nothing on screen shows degree 3 below degrees 4 to 8.",
+   "fix": "Show the held-out errors for degrees 2 to 8 as numbers, or narrate it as the point where the held-out error levels off, e.g. 'degree three is where held-out error stops falling'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:57",
+   "severity": "major",
+   "problem": "The eight-fit demo carries the label 'one set of weights' (1:57 to 2:02), while the caption beside it says '8 separate fits'. Separately fit curves cannot share weights, so the picture contradicts the demo it sits on.",
+   "fix": "Remove the 'one set of weights' bracket from the demo panel and keep it only on the dropout sketch, where weight sharing is real.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:57",
+   "severity": "major",
+   "problem": "The caption says 'a demo: 8 separate fits, not a real network', yet the diagram beside it says 'one set of weights' and the narration says the crowd shares its weights. The picture implies shared weights for eight independent fits.",
+   "fix": "Remove 'one set of weights' from the independent-fit demo. Have the narration say that dropout shares weights across thinned networks, and that this demo shows separate fits.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'That is the whole training run, counted honestly' generalises from one shuffled pass over 32 toy points. A different shuffle gives a different update count.",
+   "fix": "Say 'that is this run, counted honestly; another shuffle changes the count'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The small grey words 'derivative' and 'step size' appear beside the update formula at 1:11–1:14 and are never explained, so a viewer may not know what they rule out.",
+   "fix": "Write 'no derivative' and 'no step size' as a short caption beside the formula, or remove the two labels.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Across all five chapters, many lines are hurried past 170 wpm and time-stretched back to 168 before measuring: 6 lines in chapter 1, 7 in chapter 2, 4 in chapter 3 and 9 in chapter 5. Chapter 4 reaches 183 wpm on one line. Time-stretching can add artifacts, and the voice sits at the top of the band.",
+   "fix": "Set the voice at source to about 150 wpm, or shorten the longest sentences, so no line needs stretching.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The counter reads 'update 3' while the weights are still animating, then jumps to 'update 5'. Update 4 never appears on screen.",
+   "fix": "Label every update in order, or hold the counter until the weights settle.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Six lines were hurried and then slowed back to 168 wpm before timing, which means the script is denser than the delivery can comfortably carry at a newcomer's pace.",
+   "fix": "Cut words from the densest lines or give them more time, aiming for 140–150 wpm.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The stage is almost blank for about three seconds (1:12–1:14) while the narrator says 'Time for the real thing. Here is a wavy target curve'. The target only starts to draw at about 1:15.",
+   "fix": "Start drawing the target at the first word of the line, or show the empty axes and network diagram during the caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "The narration says 'the bends sit exactly where the hidden units switch on' with sixteen hinges, but only nine kinks are marked on the curve. The other seven hinges are never accounted for.",
+   "fix": "Say that the other seven hinges sit outside the plotted range or are inactive, or mark them on the curve.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The white dots and dashed drop-lines in the two-layer sketch are never named, so a newcomer cannot tell what is being carried through the layers.",
+   "fix": "Label the dots as sample inputs x on first appearance and show each output as it leaves a layer.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:59",
+   "severity": "minor",
+   "problem": "In the 119.6 s frame one hinge tick (x ≈ 312 px) sits on a straight stretch of the curve with no visible bend, though the narration says each bend marks a unit switching on.",
+   "fix": "Drop the hinge that makes no visible bend, or label it as one whose bend is too small to see.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 3 opens on a new two-knob toy without saying how it connects to the hinge units just built; training only comes in at 0:30. Chapter 4 likewise opens without linking back to the valleys of chapter 3.",
+   "fix": "Open chapter 3 with a line such as 'Now we train it: how does the walk find the fit?', and open chapter 4 by pointing back to the basin the walk ends in.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The saddle is shown as two arrows on a flat line, with no picture of the surface's shape to explain why it is a saddle.",
+   "fix": "Add a small cross-section through the saddle point showing the up direction and the down direction.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The narration names 'a wave with the wrong speed' for the dent, but its amplitude is −0.08, so the curve is almost flat. The inset never draws it; the viewer only sees a 0.607 bar.",
+   "fix": "Say 'an almost flat curve', or draw the dent's curve in the inset beside the flat line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "When the picture changes from the degree-11 fit to a degree-1 fit at about 1:04–1:05, 'test error 1.80' and 'train error 0.00003' stay on screen for a few seconds and now describe the wrong model.",
+   "fix": "Clear or fade the error readout when the fit changes, and bring it back when the degree-11 model returns.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The narration says 'look between the points' for wild swings, but the swings shown are mostly off the chart at the two edges. Between the points in the middle the degree-11 curve is nearly straight.",
+   "fix": "Zoom on the left edge to show a between-points swing, or change the narration to say 'at the edges'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The narration says 'look between the points' for wild swings, but the frames show a flat middle with the swings at the two ends (17.7 at x = 1). The picture does not show swings between the points.",
+   "fix": "Say 'at the edges', or add a zoomed inset of the edge swings.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "One line reaches 183 wpm, above the 110–170 band, and the typical line sits at 168, the top of the band.",
+   "fix": "Shorten the longest lines so no line passes 170 wpm, then re-time the chapter.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:50",
+   "severity": "minor",
+   "problem": "The dropout ensemble's average error is 0.163, the same three digits as the ridge model's best held-out error (1.91 → 0.163) shown at 1:18–1:31 and again at 2:06. Unless the two figures are independent computations, a viewer will read them as linked.",
+   "fix": "Confirm the two figures are computed separately. If they are, change the demo seed or note the difference, so the coincidence does not look like reuse.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The 'best λ 0.44' label sits on top of the rising held-out curve from 1:10 to 1:23, so the label and the curve overlap.",
+   "fix": "Move the label above or below the curve, clear of the data points.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The held-out error chart starts from the 1.91 point at lambda = 0, which squashes the y-axis. The valley the narrator announces at 0:58 reads as a near-flat line.",
+   "fix": "Mark the lambda = 0 point with an off-chart arrow and set the y-axis to roughly 0 to 0.4 so the valley fills the chart.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'loss = miss' uses a term that is never defined, so a newcomer cannot read the formula at 0:24 to 0:29.",
+   "fix": "Write 'training error' in full on first appearance, e.g. 'training error + lambda times (size of weights) squared'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The λ slider is labelled 0 and 1000 at its ends but is not linear: λ = 0.44 sits about two-thirds along it. The held-out valley is a flat plateau, so the best λ is hard to see.",
+   "fix": "Use a log λ axis with labelled ticks (e.g. 0.01, 1, 100, 1000) and mark the best λ where it falls.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration calls a tenth-degree polynomial 'the same trap as last time', but the trap in chapter 4 was degree eleven.",
+   "fix": "Say 'a close cousin of last time's eleventh-degree polynomial', or use degree eleven again.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The narration says the coefficients 'shrink in lockstep', but the bars shrink unevenly: at λ = 0.14 the second bar stays the tallest while others change by different amounts.",
+   "fix": "Say 'shrink' rather than 'shrink in lockstep', or show each coefficient's change.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 1:55–2:09. The 'zoomed in' view shows the smooth wave is made of straight pieces, then teal kink markers land on each bend under 'kink at x = −b / w'. It is the book's clearest reveal: a curve the viewer already trusts turns out to be built from the hinge units just introduced, and the picture shows it.",
+ "confidence": "High on the frames and on the numbers I could check against the brief (the update arithmetic and the means reproduce). Medium on the dent: I judged it at page resolution because a crop was blocked by a permission prompt. I could not hear the audio, so the sound score rests on the measurements alone. I could not check the quotes against the papers, only as printed in the brief. I did not open the grader-*.jsonl files in the evidence folder, so nothing here comes from them.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 8,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "The numbers I could check hold. The eight perceptron updates reproduce exactly from the printed weights (ch1 1:02–1:34), 0.7 × −1.4 = −0.98 and −1.4 × −0.3 + 0.5 = 0.92 (ch2 0:22–0:27), and the dropout 'typical member' 0.326 is the mean of the eight printed errors, so the 0.163 average follows from Jensen's inequality. Four spots overstate: ch3 0:58–1:10 calls a 0.004 dip (0.607 against a flat 0.611) 'a real valley' and a near-flat fit (a = −0.08) 'a wave'; ch4 1:34 presents degree 3 as the bottom of the U when the held-out error is level from 3 to 8; ch1 1:34 says 'that is the whole training run' about one shuffled pass.",
+   "depth": "The mechanisms are real and shown with numbers: the perceptron arithmetic, ReLU hinges summed into a fit, a real training-loss run, ridge shrinkage, and the held-out curve. The equations stay off screen, though: gradient descent is asserted (ch2 1:22), the penalised equations are asserted (ch5 0:29), and the convergence guarantee is stated, not explained (ch1 2:05). The dropout section fits eight separate least-squares curves, which the book labels as an analogy, so the actual mechanism of weight sharing across random masks is never shown.",
+   "clarity": "A newcomer can follow every chapter. Terms arrive as pictures before words: weights and bias (ch1 0:16–0:25), ReLU as a hinge (ch2 0:34–0:54), held-out points (ch4 0:46–0:54). The sentences are short and speakable. The gaps are small: 'loss' is on screen at ch2 1:24 before ch3 defines it, and 'gradient descent' is spoken at ch2 1:22 before its ball-and-hill definition in ch3.",
+   "story": "The arc is clear and connected: the perceptron cannot do XOR (ch1 2:05 hook), the hinges answer it (ch2), the terrain shows how training can go wrong (ch3), the fit can memorise noise (ch4), and a penalty trades that away (ch5). Chapter 5's 'the same trap as last time' ties back cleanly. The joins at ch2→ch3 and ch3→ch4 are abrupt, and the final line ('Accept a worse fit on the data you have, and buy accuracy on the data you have never seen') is worth remembering.",
+   "visual": "Most frames carry their idea: the perceptron line swinging to each stray point (ch1 0:44–1:24), hinges summing into a zigzag with numbered kinks (ch2 1:03–1:11), the ball rolling into the dent (ch3 1:20–1:31), the degree dial and error chart (ch4), and the λ slider with the dropout grid (ch5). The weakest frames are ch3 1:05–1:10: the 'local minimum' is a ring on a flat teal patch, because the dip is smaller than the colour scale can show. Smaller faults are the 'best λ' label sitting on the curve (ch5 1:10–1:23) and a near-blank stage at ch2 1:12–1:14.",
+   "sync": "Motion lands on the words. The saddle arrows appear as 'saddle point' is said (ch3 0:54), the dropout squares switch off as 'randomly silence' is said (ch5 1:28–1:32), the kink markers appear as 'kink at x = −b/w' is shown (ch2 2:00), and the 'data you have' and 'never seen' arrows land with 'pay on the training points' (ch5 1:18). Dead air is limited: the eight-curve grid barely changes from about 1:48 to 2:01, and the random start holds for about eight seconds (ch2 1:24–1:31). Stale numbers appear at about ch4 1:04–1:05, where 'test error 1.80' stays up after the picture has changed to a degree-1 fit.",
+   "sound": "The recording is clean: no slips in any chapter, loudness steady at −17.3 to −17.4 LUFS, longest pause 1.64 s (ch1). The pace sits at the fast edge of the 110–170 band. Lines read at about 168 wpm, and 6, 7, 4 and 9 lines in chapters 1, 2, 3 and 5 were hurried past that and time-stretched back before measurement, while ch4 reaches 183 wpm on at least one line. Identifiers are spoken for the ear: λ is 'lambda', the date is 'nineteen fifty eight', and no formula is read aloud.",
+   "curiosity": "The hooks are good: the XOR picture that closes chapter 1 (2:05–2:17), the 'read the valleys, the saddles, and the basins' close of chapter 3, and 'the real test is the data you will meet' in chapter 4 all leave a sharp question. The book never points at code or at a real network. The dropout is labelled 'not a real network' and the landscape is a two-knob toy, so the viewer gets a mental model but no next place to look."
+  },
+  {
+   "accuracy": "The numbers hold: 18 of 32 wrong and 8 updates over 4 passes (ch1 0:33 to 1:46), the composed line −0.98x + 0.92 (ch2 0:25), the losses 0.611 flat, 0.607 dent and 0.072 best (ch3 1:10 to 1:49), and the ensemble's 0.326 typical member vs 0.163 average (ch5 1:48). Held back by the 'one set of weights' label over eight separately fit curves (ch5 1:57) and by calling the flat dent 'a real valley' (ch3 1:05), which the picture does not show.",
+   "depth": "The book gives real mechanisms: the perceptron update, a ReLU hinge sum, a random-start gradient run, a ridge penalty swept over lambda, and the averaging gain behind dropout. It stops short of what an expert would check: the four-point XOR is never separated with hidden units (ch2), the degree-3 sweet spot is asserted rather than shown (ch4 1:34), and the 'dropout' demo averages separate fits rather than thinned networks.",
+   "clarity": "Each chapter makes one move and each term arrives with its picture: weights and bias (ch1 0:16), the hinge (ch2 0:42), the two-knob plane (ch3 0:13), held-out points (ch4 0:48). The narration is speakable. Held back by the undefined 'loss = miss' label (ch5 0:24) and by the unnamed white dots in the two-layer sketch (ch2 0:12 to 0:25).",
+   "story": "The spine is strong: 'Last time' and 'the same trap as last time' callbacks, and closing lines that land ('the terrain decided the outcome'; 'accept a worse fit... buy accuracy on the data you have never seen'). Held back by the planted question: ch1 ends on 'what happens when no straight line can do the job' (2:05), ch2 reopens the four XOR points, then fits a wavy curve and never separates the four points.",
+   "visual": "The perceptron frames are the best in the book: the counts, the swinging line and the ring on each visited point all read at a glance, and so do the hinge sum and the ch5 coefficient bars. Held back where the colour map does not draw what is named: the dent and saddle (ch3 0:47 to 1:10), the held-out curve flat from degree 3 to 8 (ch4 1:34), and the held-out error chart squashed by a 1.91 outlier (ch5 0:58).",
+   "sync": "Sync is measured tight: labels follow their words by about 0.1 to 0.6 s, no number arrives early, and the picture stayed within 34 ms of the sound. The few slow holds (ch2 random start) are set up by the narration rather than left dead.",
+   "sound": "Pace averages 142 to 150 wpm, with lines from 111 to 183, and four to nine lines per chapter were time-stretched to 168. Every word was heard as written, levels are steady at about -17.3 LUFS, and identifiers are spelled out ('lambda', 'rectified linear unit'). The stretched lines may sound unnatural, which I could not judge.",
+   "curiosity": "Each chapter ends on a question or a reframing: the XOR hook, 'one point, one curve', 'mistakes are the only teacher', 'the terrain decided the outcome', and the regularization bargain. The open XOR question is the one thing a curious viewer would chase, and it is never answered."
+  },
+  {
+   "accuracy": "Most claims hold against the quotes and the stage arithmetic: the XOR failure (ch2 0:00), composition of linear layers (ch2 0:19), the ReLU formula (ch2 0:42), the saddle (ch3 0:49–0:58, where the Hessian argument works), sin being odd (ch3 1:07), and ridge and Jensen (ch5). Three claims fall short. In ch2 0:40–0:44 the plot is the mirror of max(0, z) under a max(0, z) label. In ch4 1:35–1:45 'the bottom of the U is degree three' is not visible on a held-out curve that is flat from degree 3 to 8. In ch5 1:57–2:02 the narration says the crowd shares weights, while 'one set of weights' sits under eight separate fits.",
+   "depth": "Real numbers carry the book: ch2 shows 0.7 × −1.4 = −0.98 and −1.4 × −0.3 + 0.5 = 0.92, ch1 traces every weight update to 32 of 32 correct, ch3 separates the saddle, the dent and the two symmetric valleys, and ch5 gives the trade-off (0.021 → 0.134 against 1.91 → 0.163). It is held back by dropout, which is only 'dropout in spirit' (ch5 1:22–2:13) and is demonstrated with eight independent fits, and by the gradient step, which is never written as an update rule (ch2 1:22, ch3 1:20).",
+   "clarity": "Terms are defined before use (w and b at ch1 0:16, hinge at ch2 0:42, held-out at ch4 1:02, λ at ch5 0:19), and each beat carries one idea. It loses ground in ch3's dense label field (0:36–1:10), in the ch5 λ slider whose 0–1000 ends do not match where λ = 0.44 sits (1:10–1:23), and in the 'one set of weights' label under eight separate fits (1:57–2:02).",
+   "story": "A planted question pays off: ch1 ends on 'no line splits these four?' (2:05–2:17), and ch2 opens on it. Each chapter calls back to the last ('Last time', 'the same trap as last time'), and ch5 closes on the book's sharpest line: accept a worse fit on the data you have to buy accuracy on data you have not seen. It is held back by ch3's 'walk on a surface' and ch2's hinges, which are not picked up later, and by ch5 calling degree ten 'the same trap' where ch4 used degree eleven.",
+   "visual": "The frames are clean and legible: the ch1 weight arrow swings with its numbers (0:52–1:02), the ch2 hinges sit as ticks under the fitted curve, and the ch5 dropout squares are easy to follow. The weakest frames are ch2 0:40–0:44 (mirrored plot under the ReLU label), ch4 1:31–1:50 (the log plot cannot show where the minimum is), and ch5 0:57–1:23 (the λ slider with no visible valley). In ch3 0:58–1:10 the dent is called 'a wave', but its curve is never drawn; the viewer only sees a bar.",
+   "sync": "Labels and motion land within about half a second of the words: the ch1 swing at 0:52, the ch3 saddle at 0:54, the ch4 sweet-spot marker at 1:35, and the ch5 valley at 1:02. Two small lags: the ch5 dropout squares appear about 3 s after 'a stranger way' (1:22 → 1:26), and ch1 skips update 4 (the counter goes 3 → 5 at 1:25–1:27 while the weights are still moving).",
+   "sound": "The recording is clean: −17.3 LUFS, peaks at −1.7 dB, no word slips, pauses under 1.7 s, and the picture stays within 34 ms of the voice. The typical line runs at 168 wpm, the top of the 110–170 band; in ch1, ch2, ch3 and ch5 several lines were hurried and then slowed to 168, and ch4 reaches 183 wpm. For a newcomer this is a fast delivery, and the script would sit better with fewer words per beat.",
+   "curiosity": "The ch1 close ('guaranteed to find one', then 'no line splits these four') and the XOR picture leave a sharp question, and 'Mistakes are the only teacher this algorithm has' is worth repeating. The book does not point to the papers' equations or to any code, so it raises the question without showing the way to answer it."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 6.5,
+    "clarity": 8,
+    "story": 7.5,
+    "visual": 8,
+    "sync": 7,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 8,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}
