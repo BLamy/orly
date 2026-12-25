@@ -1,0 +1,627 @@
+{
+ "version": 1,
+ "slug": "turbovla",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Remove the Language Model Bottleneck",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Each LIBERO sample has a primary camera image, a wrist camera image and one task instruction, and the policy predicts actions before the next observation arrives.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix A.2 (LIBERO data)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "Each sample contains a primary-view RGB image, a wrist-view RGB image, a task instruction"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "The predicted actions are executed sequentially before the policy observes the next state"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "LLM-centric VLA models send visual observations and instructions through a pretrained large language model before the action is produced.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "Existing LLM-centric VLA models process visual observations and task instructions through a pretrained large language model"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "In the paper's Table 1, pi-0.5, an LLM-centric policy, has a latency of 238.8 ms.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, pi-0.5 row",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "7.7 | 238.8 | 98.8"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "TurboVLA drops the LLM from the path: it encodes vision and text separately, exchanges information bidirectionally, and predicts action chunks with a compact decoder.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "Instead of using a large language model as the central interface between perception and action"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "predicts continuous action chunks with a compact decoder"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The 31.2 ms latency is policy inference time only. It excludes input preparation and transfer, communication, and environment execution.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2 (latency measurement)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "while excluding input preparation and transfer, communication, and environment execution"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The 0.2B parameter count is for the base (DINOv3 ViT-B) configuration.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "For TurboVLA, the reported parameter count corresponds to the DINOv3 ViT-B configuration."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The code concatenates visual tokens and text tokens, then appends the two state tokens, into one decoder memory.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "TurboVLA.encode_condition",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/turbovla.py",
+       "lines": "200",
+       "quote": "return torch.cat([visual_tokens, text_tokens], dim=1)"
+      },
+      {
+       "label": "TurboVLAActionHead.forward",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/action_head.py",
+       "lines": "65",
+       "quote": "return self.decoder(torch.cat([vision_language_tokens, state_tokens], dim=1))"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "which are concatenated with the fused vision"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The paper's design puts no large language model between perception and action, so a tick runs from observation to action without one.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "without placing a large language model as the central interface between perception and action"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Make the Tokens Look at Each Other",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each camera image gives spatial patch features, plus a learned camera-view embedding that identifies its source; the streams are then concatenated.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 (Eq. 4)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "the image encoder extracts spatial visual features"
+      },
+      {
+       "label": "Section 3.2 (Eq. 4)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "identifies the camera source"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "retains complementary cues from multiple viewpoints"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The instruction is encoded as N_l token features, and the paper says objects, attributes and spatial relations pass through the interaction.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2 (Eq. 3)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "is the number of instruction tokens"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "information including target objects, attributes, and spatial relations"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Instruction-to-visual attention gives the instruction tokens scene context.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "instruction-to-visual attention injects scene context into the instruction stream"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Visual-to-instruction attention conditions the visual features on the task.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "Visual-to-instruction attention conditions visual features on task semantics"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each stream is updated as its input plus a scaled attention output, so neither stream is replaced by the other.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BiAttentionBlock.forward",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/components/fusion.py",
+       "lines": "345",
+       "quote": "v = v + self.drop_path(self.gamma_v * delta_v)"
+      },
+      {
+       "label": "BiAttentionBlock.forward",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/components/fusion.py",
+       "lines": "346",
+       "quote": "l = l + self.drop_path(self.gamma_l * delta_l)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The text stream passes through a transformer encoder layer with self-attention followed by a feed-forward step.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "TransformerEncoderLayer.forward (self-attention)",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/components/transformer.py",
+       "lines": "121",
+       "quote": "src2 = self.self_attn(q, k, value=src, attn_mask=src_mask)[0]"
+      },
+      {
+       "label": "TransformerEncoderLayer.forward (feed-forward)",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/components/transformer.py",
+       "lines": "126",
+       "quote": "src2 = self.linear2(self.dropout(self.activation(self.linear1(src))))"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Table 5 gives 96.8 for the variant where language queries visual features and 97.2 for the variant where visual features query language.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3 (Table 5)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "the two one-way cross-attention variants improve it to 96.8% and 97.2%"
+      },
+      {
+       "label": "Table 5 row labels",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "Language Queries Visual"
+      },
+      {
+       "label": "Table 5 row labels",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "Visual Queries Language"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Bidirectional interaction reaches ninety seven point six percent, leaving vision instruction-conditioned and language scene-aware.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "Bidirectional interaction performs best at 97.6%"
+      },
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "produce vision-aware instruction features and instruction-conditioned visual features"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Ask for Twelve Moves at Once",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The decoder memory is the fused visual and text tokens, concatenated after the final fusion layer.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "After the final layer, the updated streams are concatenated as"
+      },
+      {
+       "label": "TurboVLA.encode_condition",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/turbovla.py",
+       "lines": "200",
+       "quote": "return torch.cat([visual_tokens, text_tokens], dim=1)"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The state tokens are not part of the fusion step. They are fed directly to the action decoder to condition it on the robot's current configuration.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2 (robot state encoding)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "These state features are fed directly to the action decoder"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The model has H = 12 learnable action queries, one for each step of the chunk.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "learnable action queries"
+      },
+      {
+       "label": "Appendix B.1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "The policy predicts 12-step action chunks"
+      },
+      {
+       "label": "ACTDecoder.__init__",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/action_head.py",
+       "lines": "38",
+       "quote": "self.action_queries = nn.Embedding(self.horizon, hidden_dim)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The decoder is called once with all twelve queries as its target and the memory as its source, so the queries are computed together rather than token by token.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ACTDecoder.forward",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/action_head.py",
+       "lines": "52",
+       "quote": "hidden = self.decoder(tgt=queries, memory=memory)"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "avoid the token-by-token decoding overhead"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Each action has six continuous arm coordinates plus one gripper command that keeps its binary encoding.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2 (LIBERO data)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "the six continuous arm-action coordinates are min–max normalized to $[-1,1]$ and clipped to this range, while the gripper command retains its original binary encoding"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "One call to the action head returns all twelve action vectors, and the policy denormalizes them from the normalized range afterwards.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "TurboVLA.forward",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/turbovla.py",
+       "lines": "210",
+       "quote": "return self.action_head(condition.to(dtype=action_dtype), state.to(dtype=action_dtype))"
+      },
+      {
+       "label": "predict_env_action_chunk",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/evaluation/policy.py",
+       "lines": "218",
+       "quote": "arm_action = denormalize_arm_action(action_norm_np)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The code can cut the predicted chunk to its first execute_steps actions; the paper's LIBERO runs execute the whole chunk before replanning.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "predict_env_action_chunk",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/evaluation/policy.py",
+       "lines": "546",
+       "quote": "env_actions = env_actions[: int(execute_steps)]"
+      },
+      {
+       "label": "Appendix B.1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "executes each chunk before replanning"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Average success is 96.8 at H=8, 97.3 at H=10, 97.6 at H=12 and 96.7 at H=15; a longer horizon extends open-loop execution.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.1 (action horizon)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "average success increases from 96.8% at $H=8$ to 97.3% at $H=10$ and 97.6% at $H=12$ , before decreasing to 96.7% at $H=15$"
+      },
+      {
+       "label": "Appendix C.1 (action horizon)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "A longer horizon therefore extends the period of open-loop execution as well as the prediction window."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A single decoder call emits all twelve actions, so no sequential generation happens within a tick.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ACTDecoder.forward",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/models/action_head.py",
+       "lines": "52",
+       "quote": "hidden = self.decoder(tgt=queries, memory=memory)"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "avoid the token-by-token decoding overhead"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Put Speed on the Same Plot as Success",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Success alone hides the deployment problem, so the paper runs every policy it compares on the same graphics card at batch size one.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "We evaluate all models on a single NVIDIA RTX 4090 with batch size one"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "On latency versus average Libero success, Turbo V L A lands at thirty one point two milliseconds and ninety seven point six percent.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "achieves 97.6% average success with only 0.2B parameters"
+      },
+      {
+       "label": "Table 1, TurboVLA row",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "0.9 | 31.2 | 97.0"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "TurboVLA has 0.2B parameters in Table 1, the smallest of the listed policies.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, TurboVLA row",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "| 0.2 | 0.9 | 31.2"
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "the reported parameter count corresponds to the DINOv3 ViT-B configuration"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "TurboVLA's 0.9 GiB inference VRAM is the lowest in Table 1, and the paper counts parameters in the complete inference model.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 1, TurboVLA row",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "| 0.2 | 0.9 | 31.2"
+      },
+      {
+       "label": "Appendix B.2",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "complete inference model"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Its average comes from ninety seven percent spatial, one hundred object, ninety eight point two goal, and ninety five point two long-horizon success.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, TurboVLA row",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "97.0 | 100.0 | 98.2 | 95.2 | 97.6"
+      },
+      {
+       "label": "Appendix C.3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "average success rates of 100.0%, 98.2%, 97.0%,"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Without language, LIBERO-Goal success is 8.6 and the average is 68.5.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 3, w/o Language",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "w/o Language 87.4 99.8 8.6 78.0 68.5"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The working recipe keeps semantic instructions, six bidirectional fusion layers, twelve-step chunks, and masked behavior-cloning loss, which copies demonstrations and skips padded steps.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "but remain 1.0% below semantic instructions"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "six bidirectional interaction layers"
+      },
+      {
+       "label": "Appendix A.2",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "padded entries are excluded from the loss"
+      },
+      {
+       "label": "masked_l1_loss",
+       "repo": "H-EmbodVis/TurboVLA@34b8b94faff3572eecb5bfd225ea84e6cd1a87d3",
+       "path": "turbovla/training/trainer.py",
+       "lines": "250",
+       "quote": "def masked_l1_loss(pred, target, mask):"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The paper scopes TurboVLA to execution-level manipulation and says high-level reasoning and task decomposition are future work.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5 (Limitations)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "is not specifically designed for open-ended commands"
+      },
+      {
+       "label": "Section 5 (Limitations)",
+       "url": "https://arxiv.org/abs/2607.27205",
+       "quote": "rely on high-level reasoning and task decomposition"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

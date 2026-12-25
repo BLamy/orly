@@ -1,0 +1,355 @@
+{
+ "slug": "repo-to-skill",
+ "title": "The Missing Layer",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "9bce02fef683c3a1",
+ "watchedAt": "2026-12-25T18:33:24.120Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 8,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers check out. Every bar length matches its value on its own scale (0–100 or 0–2), and the four relative gains (134.3, 34.4, 9.22, 14.0) recompute from the scores. Held back at ch4 0:47, where the narration calls PassNet a \"compiler pass benchmark\" but no quoted source says so, and at ch4 1:21, where \"18 of 20 tasks improve\" is inferred from \"two lower\" without ruling out ties.",
+  "depth": "The mechanisms are concrete: the three-layer skill, the evidence boundary, the verification gates, the lock-and-restore install, and per-row scales. The one real trade-off, tokens per task rising from 2.46M to 4.47M (ch1 1:01), is stated and never weighed against the gains. The two PaperBench losses (ch4 1:19) get only \"retrieval precision still matters\" with no mechanism behind them.",
+  "clarity": "Lines are speakable, each beat carries one idea, and K is defined well as capability plus policy (ch1 0:34–0:41). Held back by terms a newcomer can't use: \"backbone\" (ch1 1:14), FrontierCS and PassNet (ch4 0:36–0:58) are never explained on screen, \"Record R\" (ch2 1:21) has no gloss, and \"retrieval precision\" (ch4 1:25) is never explained.",
+  "story": "The four chapters run in order: the dead end and the missing layer (ch1), how skills are built (ch2), how they are routed (ch3), and the controlled test (ch4). The 'budget spent' planted in ch1 comes back as 'budget locked' in ch4, and ch4 1:31 retraces the mechanism before the closing line. It is held back by two titles the content doesn't deliver on: 'Four Gates' (ch2) and 'Only One Branch Opens' (ch3, where two branches light at 1:28).",
+  "visual": "The pictures carry the ideas. The evidence boundary crosses out build output, vendor, cache and internals (ch2 0:36), the router's beam narrows to two areas (ch3 0:27), and the lock frame reads \"changed: K only\" (ch1 1:20). Every last frame is clean and nothing clips. Held at 8 because \"rejected\" (ch3 0:48) and the rollback \"restore\" (ch3 1:20) exist only as words, and Record R is a checklist.",
+  "sync": "Strong: labels land about 0.1–0.2 s after their word, no number arrives early, and nothing sits still. Two small exceptions. \"4.47M\" is on screen only from 72.5 s to 74 s, and the stage is empty at 74.4 s as line 7 closes (ch1 1:12–1:14). The ch3 counter at 0:01–0:02 shows 3,102 and 4,859 while the voice already says \"more than five thousand\".",
+  "sound": "The recording is clean: no slips, loudness -17.3 to -17.4 LUFS, peaks -1.4 to -1.8 dB, and chapter pace 114–132 wpm. Held at 8 because ch2 0:18 runs at 85 wpm (15 words in 10.5 s), the slowest line in the book, and ch4 1:00 packs four percentages into one line.",
+  "curiosity": "The 2-of-20 result (ch4 1:19) and the \"spends more, not less\" cost (ch1 1:01) both raise real questions. Neither is pursued: the book doesn't say what the failing tasks share or whether the extra tokens pay off, and it points to no code that would answer either."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The chapter says tokens per task rise from 2.46M to 4.47M, then at 1:14 to 1:24 it locks the 'budget' and says it is held steady. The budget is never defined, so a viewer sees the same budget alongside 82% more spend with nothing to reconcile them.",
+   "fix": "Define the budget on screen (for example a fixed step or time cap) and say that tokens still rise under the same cap.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The stage shows 'budget locked' while line 7 (1:01-1:14) says tokens per task rise from 2.46M to 4.47M, so a viewer will take the budget to be held fixed in tokens, which the numbers contradict.",
+   "fix": "Say what the execution budget measures (the paper's definition) and state that tokens still rose, or drop 'budget' from the on-screen lock and narrate it as the run cap, not tokens.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The narration calls PassNet a \"compiler pass benchmark\". The quoted line-5 sources don't say that, and the stage shows only \"PassNet, scale 0 to 2\", so a viewer can't tell what was measured.",
+   "fix": "Cite the paper's own description of PassNet in the sources and show it on stage (e.g. \"PassNet · compiler passes\"), or drop the descriptor.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The narration says 'compiler pass benchmark' while the screen only says 'PassNet' and never connects them. The quoted lines for this claim give the score change but never describe PassNet as a compiler pass benchmark, so the naming is unsupported.",
+   "fix": "Say 'PassNet' in the narration and describe what it measures, or cite the paper passage that defines it as a compiler pass benchmark.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "'188 tasks' appears on screen and 'one hundred eighty-eight tasks' is spoken. The quoted lines for this claim do not contain the count, so it cannot be traced to the source.",
+   "fix": "Cite the table or appendix row that gives 188 tasks, or drop the count.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "Every row is drawn to the same width although the scales differ. PassNet (1.343 on a 0 to 2 scale) fills about 67% of its track beside FrontierCS at 70.63 of 100, which invites the cross-row comparison the chapter says is not valid.",
+   "fix": "Draw each row at its own scale with its own axis, or show fill as a percent of each row's labelled maximum.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "4.47M is on screen for about 1.5 s. The chart is cleared at about 1:14.4, leaving an empty stage as the line that states the figure closes.",
+   "fix": "Hold the chart until the next line starts (about 1:14.6), or for about 2 s after 4.47M lands.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "\"Backbone\" is never defined, so a newcomer hearing \"hold the backbone\" has nothing to place it against.",
+   "fix": "Gloss it once, e.g. \"the model, the backbone\".",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The chapter says the run reaches a 'verified result'. No quoted line says the result was verified; the quotes support only the higher score and the token counts.",
+   "fix": "Say 'a higher score', or cite the sentence that supports 'verified'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The page frame at 74.4 s is an empty stage between the FrontierCS chart and the K diagram. The per-second sheet shows the chart still drawn at 73-74 s, so this may be a capture glitch, but if it is a real flash it breaks the frame.",
+   "fix": "Check the render at about 1:14 for a flicker or fade gap; if it is real, remove the transition gap.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The three questions raised on stage (Which method? Which package and settings? How would it fail?) are never answered later, so the planted question is not paid off.",
+   "fix": "Return to the three questions in chapter 4 (for example, show which method, package and checks the routed skill supplied) or at the end of chapter 1.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "\"Next, ground those capabilities in admissible evidence...\" runs at 85 wpm (15 words in 10.5 s), the slowest line in the book.",
+   "fix": "Split the five-item list into two beats, or trim it, so the line reads at 110+ wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The title 'Four Gates, One Skill Graph' promises four gates, but no gate is named or counted on screen. The diagram also shows a tree of skills rather than a graph.",
+   "fix": "Number the four gates in the narration and on screen, or retitle the chapter.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 'unresolved gaps' row of Record R is empty, so the viewer never sees what a recorded limitation looks like.",
+   "fix": "Put one concrete unresolved gap in that row.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Creator mode' (ch2) and 'Researcher mode' (ch3 0:17) are named as if known, but neither is explained or contrasted with the other.",
+   "fix": "Add one sentence defining each mode and how they differ.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The letters R and G appear on stage ('Record R', 'accepted graph G') but the narration never names G and does not introduce R beyond 'construction record R', so the viewer has to infer what they stand for.",
+   "fix": "Say 'the accepted graph, G' in the narration, or drop the letters from the stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The slowest chapter 2 line reads at 85 wpm, below the 110-170 band. The evidence does not identify which line it is.",
+   "fix": "Find the slow line in the timing data and tighten it, or add a clause so it is not stretched.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The counter climbs through 3,102 (0:01) and 4,859 (0:02) while the voice already says \"more than five thousand\". Neither intermediate figure is in the sources.",
+   "fix": "Count up only to a value the narration already gives, or land on the sourced 5,353 and hold it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The narration says these routes are \"rejected\", but the stage shows only red labels and dashed lines. The word never appears.",
+   "fix": "Put a cross on each red route with the word \"rejected\" beside it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The rollback (\"if it fails: restore\") is text only. No frame shows the prior tree coming back.",
+   "fix": "Animate the prior tree returning in place when the swap fails.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The title 'Only One Branch Opens' conflicts with the chapter's own content: 'several exact routes' is narrated at 0:46, and two branches light at 1:28 while the narration says 'branches' plural.",
+   "fix": "Retitle, for example 'Only the Routed Branches Open'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Counters show values that are not spoken yet. 3,102 and 4,859 appear while the narrator says 'more than five thousand' (0:00 to 0:02), and 12 and 134 appear before 178 (0:14 to 0:15).",
+   "fix": "Show only the final number, or fade it in without intermediate values.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'Runtime intent' and 'several exact routes' are not in the quoted router text. The screen lists the four criteria as chips but never compares two families against them.",
+   "fix": "Check both claims against the source, and show two candidate families side by side on the criteria.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The on-stage counter ticks up from 3,102 to 4,859 to 4,479 before reaching 5,000+ at about 3 s, while the voice says 'more than five thousand' from 0:00. The screen shows figures below 5,000 during the spoken claim.",
+   "fix": "Start the count at zero and land on 5,000+ at the words 'more than five thousand', or show a fixed figure with no ticking.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "Line 3 says the router compares families by 'runtime intent'. The quoted SKILL.md wording is 'capability, task surface, model/data format', so the cited source does not support the phrase as quoted.",
+   "fix": "Quote the line of the source where runtime intent appears, or drop the phrase from the narration and stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The spoken list 'keyword-only, dependency-only, optional, and example-only' packs four hyphenated terms into one breath, which is hard to follow by ear even though the stage shows them.",
+   "fix": "Split it into two sentences, for example 'Keyword matches and dependency matches are rejected. So are optional-integration and example-only matches.'",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "\"18 of 20 tasks improve\" is inferred from \"two lower\". The quote does not rule out ties, so the 18 is an inference shown as a fact.",
+   "fix": "Show only \"2 of 20 get worse\", or say \"the other 18 do not get worse\".",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "\"Retrieval precision\" is offered as the explanation for the two losses but is never explained.",
+   "fix": "Add one clause: retrieval precision is whether the agent pulls the right skill for the task.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The paper calls the two PaperBench drops a 'possible retrieval-precision failure'. The chapter states them as 'a warning that retrieval precision still matters' and drops the hedge.",
+   "fix": "Say that the paper suggests a possible retrieval-precision failure.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The line 'a warning that retrieval precision still matters' states as fact a point the paper hedges as a possible retrieval-precision failure.",
+   "fix": "Narrate the hedge: 'which the paper reads as a possible retrieval-precision failure'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The raw result pairs (31.11 to 72.89, 29.45 to 39.59, 70.63 to 77.14) leave the stage as each new row arrives. By the 'each row keeps its own metric' frames only the percentages remain, so the viewer cannot recall the absolute results they just heard.",
+   "fix": "Keep each raw pair beside its percentage, or add a recap card with the four raw pairs before the rejection of cross-row comparison.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "FrontierCS, PassNet and PaperBench are named but never described for a newcomer. The stage shows only 'exact, heuristic, interactive, online' and 'scale 0 to 2', which a viewer cannot interpret.",
+   "fix": "Give each benchmark one clause on first use, saying what it tests, for example 'a compiler-pass benchmark, scored from 0 to 2'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 4, 1:19–1:29: twenty upward arrows for the PaperBench tasks, two red arrows pointing down, and the caption \"retrieval precision still matters\". The book shows the result that goes against it, in the same picture and at the same scale as the wins, which is why a viewer would trust the rest.",
+ "confidence": "High on what the frames and measurements show: I read all 24 frame pages and the per-second sheets for every chapter. Medium on the content claims: I checked the numbers against the quotes given (the bars and gains recompute), but I can't verify the paper beyond those quotes, and the evidence doesn't say whether PassNet is a compiler-pass benchmark. I did not listen to the audio, so sound is judged from the measured figures and transcript. I did not open the grader-*.jsonl files in the folder, so these scores are independent of them.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 8.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers check out. Every bar length matches its value on its own scale (0–100 or 0–2), and the four relative gains (134.3, 34.4, 9.22, 14.0) recompute from the scores. Held back at ch4 0:47, where the narration calls PassNet a \"compiler pass benchmark\" but no quoted source says so, and at ch4 1:21, where \"18 of 20 tasks improve\" is inferred from \"two lower\" without ruling out ties.",
+   "depth": "The mechanisms are concrete: the three-layer skill, the evidence boundary, the verification gates, the lock-and-restore install, and per-row scales. The one real trade-off, tokens per task rising from 2.46M to 4.47M (ch1 1:01), is stated and never weighed against the gains. The two PaperBench losses (ch4 1:19) get only \"retrieval precision still matters\" with no mechanism behind them.",
+   "clarity": "Lines are speakable, each beat carries one idea, and K is defined well as capability plus policy (ch1 0:34–0:41). Held back by terms a newcomer can't use: \"backbone\" (ch1 1:14), FrontierCS and PassNet (ch4 0:36–0:58) are never explained on screen, \"Record R\" (ch2 1:21) has no gloss, and \"retrieval precision\" (ch4 1:25) is never explained.",
+   "story": "The arc is clear: an open problem with question marks (ch1), then construction (ch2), routing (ch3), and the controlled test (ch4). It closes with \"better context at the moment of action\", which returns to ch1's \"lights a route\". Ch3's \"one request opens only the routed branches\" follows from ch2's entry skill routing. The opening's dead end and question marks are answered by the mechanism rather than named and resolved.",
+   "visual": "The pictures carry the ideas. The evidence boundary crosses out build output, vendor, cache and internals (ch2 0:36), the router's beam narrows to two areas (ch3 0:27), and the lock frame reads \"changed: K only\" (ch1 1:20). Every last frame is clean and nothing clips. Held at 8 because \"rejected\" (ch3 0:48) and the rollback \"restore\" (ch3 1:20) exist only as words, and Record R is a checklist.",
+   "sync": "Strong: labels land about 0.1–0.2 s after their word, no number arrives early, and nothing sits still. Two small exceptions. \"4.47M\" is on screen only from 72.5 s to 74 s, and the stage is empty at 74.4 s as line 7 closes (ch1 1:12–1:14). The ch3 counter at 0:01–0:02 shows 3,102 and 4,859 while the voice already says \"more than five thousand\".",
+   "sound": "The recording is clean: no slips, loudness -17.3 to -17.4 LUFS, peaks -1.4 to -1.8 dB, and chapter pace 114–132 wpm. Held at 8 because ch2 0:18 runs at 85 wpm (15 words in 10.5 s), the slowest line in the book, and ch4 1:00 packs four percentages into one line.",
+   "curiosity": "The 2-of-20 result (ch4 1:19) and the \"spends more, not less\" cost (ch1 1:01) both raise real questions. Neither is pursued: the book doesn't say what the failing tasks share or whether the extra tokens pay off, and it points to no code that would answer either."
+  },
+  {
+   "accuracy": "Every stage figure matches its quote: 31.11 to 72.89 (ch4 0:17), 29.45 to 39.59 (ch4 0:28), 70.63 to 77.14 (ch4 0:36), 1.343 to 1.5313 and 14 to 5 (ch4 0:47), and the four relative gains recompute from those numbers. Held back by ch4 0:47, where the 'compiler pass benchmark' naming has no support in the quoted lines, and ch4 0:36, where '188 tasks' is not in the quoted text; ch1 1:03 also says 'verified result' with no quote behind the word.",
+   "depth": "The mechanics are concrete: the excluded-evidence boundary (ch2 0:30), the three-layer build, the router's beam and its classification rules (ch3 0:17 to 0:56), the lock-and-rollback install (ch3 1:13 to 1:23), the stated token cost of 2.46M to 4.47M (ch1 1:01), and the two PaperBench drops (ch4 1:18). It stays at overview depth, though: it never says what the 'budget' is, and it doesn't say what the 188 tasks or the PassNet task are.",
+   "clarity": "Most terms are expanded on screen before or as they are used ('Any Medal: share of runs with a medal', K as 'operating context', SKILL.md with its three parts), and the sentences are short and speakable. It is held back by 'Creator mode' (ch2 0:00) and 'Researcher mode' (ch3 0:17), which are named and never explained, and by the 'Four Gates' title, which the chapter never makes countable.",
+   "story": "The four chapters run in order: the dead end and the missing layer (ch1), how skills are built (ch2), how they are routed (ch3), and the controlled test (ch4). The 'budget spent' planted in ch1 comes back as 'budget locked' in ch4, and ch4 1:31 retraces the mechanism before the closing line. It is held back by two titles the content doesn't deliver on: 'Four Gates' (ch2) and 'Only One Branch Opens' (ch3, where two branches light at 1:28).",
+   "visual": "The diagrams carry the ideas: build output, vendored code and caches are struck out of the evidence boundary (ch2 0:32 to 0:40), a failing node turns red and only it is repaired (ch2 1:10 to 1:20), and the beam narrows the library to two areas (ch3 0:21 to 0:27). The frames are legible, uncluttered and end on clean last frames. It is held back by ch4 1:10 to 1:18, where the bars share one drawn width across rows with different scales, so the PassNet bar (1.343 on 0 to 2) looks like a 67% score beside FrontierCS's 70.63.",
+   "sync": "Labels land about 0.1 to 0.2 s after their words, and numbers appear on the word, not before it (K at 0:34, 'gap found' at 1:10, 'accepted graph G' at 1:26). Two count-ups show unspoken values on the way to the spoken figure: 3,102 and 4,859 under 'more than five thousand' (ch3 0:00 to 0:02), and 12 and 134 before 178 (ch3 0:14 to 0:15). Nothing sits still for long; the stage is still for 0% of each chapter.",
+   "sound": "The recording is clean: 114 to 132 words a minute per chapter, lines between 85 and 168 wpm, no slips, no music, loudness steady at -17.3 to -17.4 LUFS, and the picture never more than 33 ms from the sound. Identifiers are spoken in full ('machine-learning engineering benchmark', 'version five point five model'). Held back only slightly by two slow lines, one in ch2 (85 wpm) and one in ch3 (92 wpm), both under the 110 wpm band.",
+   "curiosity": "The PaperBench result, 18 of 20 improve with two worse, is a sharp open question, and the ch3 rollback is a concrete reason to go and read the code. It is held back because the chapter never tells the viewer which file or part of the library to check, and the narration never explains what a skill's references contain."
+  },
+  {
+   "accuracy": "The quoted figures hold up. The gains recompute from the paper's values (ch1 0:58 and ch4 1:04): 72.89/31.11 is +134.3%, 39.59/29.45 is +34.4%, 77.14/70.63 is +9.22%, and 1.5313/1.343 is +14.0%. The main fault is ch1 1:14, where 'budget locked' sits beside tokens rising from 2.46M to 4.47M, so a viewer will read the budget as held fixed when the tokens say otherwise. Ch4 1:18 turns the paper's 'possible retrieval-precision failure' into a flat 'warning', and ch3 0:25 says 'runtime intent', which is not in the quoted SKILL.md wording.",
+   "depth": "Specific on mechanism: the evidence boundary (ch2 0:21-0:40), the three-layer skill, the verification gates and record R (ch2 1:03-1:25), and the rejected-route rules (ch3 0:46-0:56). The cost of the method is named: tokens rise about 82% (ch1 1:01), and the one failure is shown (2 of 20 PaperBench tasks worse, ch4 1:19). It stays at overview on the experiment, though. Nothing says what FrontierCS or PassNet measure, or what the 'execution budget' is, so an expert cannot see the shape of the test.",
+   "clarity": "Most terms are defined before use: operational knowledge (ch1 0:26), K as operating context (ch1 0:33), what a skill contains (ch1 0:42), and the 20 areas and 178 families (ch3 0:08). Lines are short and speakable. The weak spots are the benchmark names in ch4 (0:17-0:58), which are never described, and the four hyphenated route rejections in ch3 0:46-0:56, which are hard to take in by ear.",
+   "story": "The arc is clear: the problem (ch1 0:00-0:26), the missing layer K (ch1 0:33), how a skill is built and verified (ch2), how a library is routed (ch3), and the controlled test (ch4). The closing retrace (ch4 1:28) ties the four chapters together, and 'better context at the moment of action' is a line worth keeping. The three questions planted in ch1 (0:11-0:19) are never answered on screen.",
+   "visual": "Frames are legible and sparse, and the picture carries the idea. Examples: the lit route that avoids the dead end (ch1 0:51-1:01), the evidence boundary with struck-out build output (ch2 0:32-0:40), the 20-area grid with the agent's context shut out (ch3 0:19-0:25), and the lock icons (ch4 0:00-0:08). Covering the caption, each picture still says what its line is about. Points are lost to an empty stage frame at ch1 1:14, an on-screen counter that starts at 3,102 (ch3 0:01), and ch4 raw values that drop off screen as each row arrives.",
+   "sync": "Labels arrive about 0.1-0.2 s after the word they show. The measured set has no early numbers, and the stage is never still for long. The one exception is ch3 0:01-0:03, where the counter shows figures below 5,000 while the voice says 'more than five thousand'. The early K and skill diagrams are the allowed kind: a name beside its object before it is spoken.",
+   "sound": "The recording is even: about -17.4 LUFS on three chapters, pauses under 1.6 s, and no slips in any line. Chapter pace is 114-132 wpm, inside the band. One chapter 2 line reads at 85 wpm, below it. The script is written for the ear ('version five point five model' for GPT-5.5, numbers spelled out). Some dense lists are hard to take in by ear, such as ch2 0:30 ('vendored dependencies, caches, and unrelated internals') and ch3 0:46. There is no music, so nothing to balance.",
+   "curiosity": "The closing question, whether retrieval precision is what loses the two PaperBench tasks (ch4 1:18-1:29), is sharp and leaves the viewer wanting the answer. The line that verification is what separates distillation from summary (ch2 1:27) gives a model worth keeping. The sources under the video point to real repository files, but the video shows no code, so the urge to open the repo rests on the sidebar."
+  }
+ ]
+}

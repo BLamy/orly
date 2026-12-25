@@ -1,0 +1,595 @@
+{
+ "version": 1,
+ "slug": "kt-amx-path",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Precision Menu",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "DeepSeek's own release of R1/V3 is FP8, which is eight bits per weight.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "FP8 kernel",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/fp8_kernel.md",
+       "lines": "4",
+       "quote": "The DeepSeek-AI team provides FP8 safetensors for DeepSeek-R1/V3 models"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "671 billion parameters at 16 bits (2 bytes) each is 1,342 GB, which is over 1,300 GB, as the line says.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract / Introduction",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "a large Mixture-of-Experts (MoE) model with 671B parameters"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Halve the bits to eight, with a shared scale per block of weights, and the same slab fits in half the space. That is FP8, short for eight bit floating point.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Supported Precision Formats",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "28",
+       "quote": "Block-wise scale quantization"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Four-bit integer weights take 4 of 16 bits, a quarter of the 16-bit size, so four times as many fit in the same memory.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "--kt-method AMXINT4",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "535",
+       "quote": "Best performance on AMX CPUs with INT4 quantized weights"
+      },
+      {
+       "label": "Supported Precision Formats",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "30",
+       "quote": "Same INT4 weights for CPU and GPU"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The kt-method flag offers three eight bit methods: FP8, FP8_PERCHANNEL and AMXINT8.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "--kt-method values",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "522",
+       "quote": "`AMXINT4`, `AMXINT8`, `RAWINT4`, `FP8`, `FP8_PERCHANNEL`, `BF16` or `LLAMAFILE`"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "FP8 needs AVX-512 extensions, RAWINT4 needs AVX512F and AVX512BW, and the LLAMAFILE fallback needs only AVX2.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CPU Requirements by Backend: FP8",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "214",
+       "quote": "| **FP8** | AVX512F + AVX512BW + AVX512_BF16 + AVX512_VBMI |"
+      },
+      {
+       "label": "CPU Requirements by Backend: RAWINT4",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "212",
+       "quote": "| **RAWINT4** | AVX512F + AVX512BW |"
+      },
+      {
+       "label": "CPU Requirements by Backend: LLAMAFILE",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "211",
+       "quote": "| **LLAMAFILE** | AVX2 |"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "And the fine print is printed honestly: the documentation warns that the AMX four bit format can cost real accuracy on some models. Cheaper bits are not free bits.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kt-method AMXINT4",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "535",
+       "quote": "May cause huge accuracy drop for some models"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "AMX is the matrix hardware the docs credit for the best int4 and int8 speed, since it accelerates large matrix computations at the hardware level.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "36",
+       "quote": "AMX accelerates large-scale matrix computations at the hardware level"
+      },
+      {
+       "label": "--kt-method AMXINT4",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "535",
+       "quote": "Best performance on AMX CPUs with INT4 quantized weights"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Tiles That Multiply",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each CPU core has eight dedicated tile registers, each holding 2D sub-matrices.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "38",
+       "quote": "Each CPU core contains 8 dedicated registers"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each tile register holds up to 16 rows of 64 bytes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "38",
+       "quote": "capable of holding up to 16 rows"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "One tile instruction multiplies two tiles and accumulates the products into a third tile register.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "58",
+       "quote": "_tile_dpbf16ps(tmm2, tmm0, tmm1);"
+      },
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "46",
+       "quote": "Perform multiply and accumulate operations on int8 sub-matrices within Tiles"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The source says one instruction multiplies two 16x64 sub-matrices in 16 cycles, 32,768 multiply/add operations, which is 16 x 16 outputs each built from 64 products counted as two operations.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "65",
+       "quote": "(32,768 multiply/add operations) with a single instruction in 16 CPU cycles"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The source says a core completes 2,048 multiply/add operations per cycle, 8 times the AVX-512 rate; 32,768 divided by 16 cycles is 2,048.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "65",
+       "quote": "enabling each core to complete 2048 multiply/add operations per cycle — 8 times the performance of AVX-512"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "One core can theoretically provide 4 TOPS; the project's test CPU has 32 cores per socket.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction to AMX Instruction Set",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "65",
+       "quote": "a single core can theoretically provide 4 TOPS of compute power"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The docs say memory access efficiency is critical, since misaligned tiles and chaotic access cause cache misses that cancel the throughput gain.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AMX Tiling-aware Memory Layout",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "80",
+       "quote": "memory access efficiency is critical"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Feeding the Tiles",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "On the example CPU, latency rises from L1 (1 ns) to L2 (3.5 ns) to L3 (11.75 ns) to main memory (82.5 ns). That is steps of about 3.5×, 3.4× and 7×, so each floor is roughly three to seven times faster than the one below.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Memory hierarchy, latency table: L1",
+       "url": "https://en.wikipedia.org/wiki/Memory_hierarchy",
+       "quote": "1 ns (4 cycles)"
+      },
+      {
+       "label": "Memory hierarchy, latency table: L2",
+       "url": "https://en.wikipedia.org/wiki/Memory_hierarchy",
+       "quote": "3.5 ns (14 cycles)"
+      },
+      {
+       "label": "Memory hierarchy, latency table: L3",
+       "url": "https://en.wikipedia.org/wiki/Memory_hierarchy",
+       "quote": "11.75 ns (47 cycles)"
+      },
+      {
+       "label": "Memory hierarchy, latency table: main memory",
+       "url": "https://en.wikipedia.org/wiki/Memory_hierarchy",
+       "quote": "64 GiB | ~60 GB/s | 82.5 ns"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Before v0.3 the kernel memory-mapped GGUF files directly, and chaotic memory access causes severe cache misses that erase the throughput gain.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AMX Tiling-aware Memory Layout",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "82",
+       "quote": "we stopped directly memory-mapping GGUF-format files"
+      },
+      {
+       "label": "AMX Tiling-aware Memory Layout",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "80",
+       "quote": "misaligned Tiles and chaotic access patterns can cause severe cache misses, nullifying throughput gains"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "At load time expert weight matrices are rearranged into tile-friendly sub-matrices, each starting on a 64-byte boundary, in the order the computation reads them.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AMX Tiling-aware Memory Layout",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "82",
+       "quote": "pre-rearranged into Tile-friendly sub-matrices"
+      },
+      {
+       "label": "AMX Tiling-aware Memory Layout",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "82",
+       "quote": "to 64 bytes to avoid cache line splits"
+      },
+      {
+       "label": "AMX Tiling-aware Memory Layout",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "82",
+       "quote": "arrange sub-matrices sequentially according to computation access patterns"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Work is split by column of the expert into tasks, each block of a task stays in the per core L2 cache, and its tiles go up to the registers.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Cache-friendly AMX Kernel",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "99",
+       "quote": "are first column-wise partitioned into multiple tasks"
+      },
+      {
+       "label": "Cache-friendly AMX Kernel",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "100",
+       "quote": "Within each task, expert weights are row-wise partitioned into blocks"
+      },
+      {
+       "label": "Cache-friendly AMX Kernel",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "100",
+       "quote": "stay within L2 cache"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The block is sized to stay in L2 cache, and each weight is read from DRAM only once.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cache-friendly AMX Kernel",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "100",
+       "quote": "stay within L2 cache, avoiding DRAM access"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The scheduler fuses the same-type matrix work of all experts in a layer, including the gate and up projections, into two major tasks. It splits them into sub-tasks, and idle threads steal work from others, which greatly mitigates load imbalance.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MoE Operator Fusion and Dynamic Scheduling: fusion",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "123",
+       "quote": "there are no data dependencies between Gate and Up projections, their computations can also be fused"
+      },
+      {
+       "label": "MoE Operator Fusion and Dynamic Scheduling: stealing",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "125",
+       "quote": "greatly mitigating load imbalance and achieving near-optimal CPU resource utilization"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "One last trick: tiles hate small work. When decoding one token at a time, the kernel switches itself to the vector unit, and back to tiles when a long prompt gives each expert more than four tokens.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AVX-512 Kernel Adaptation",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "117",
+       "quote": "where each expert handles more than 4 tokens on average"
+      },
+      {
+       "label": "AVX-512 Kernel Adaptation",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "117",
+       "quote": "short prompt prefill and decode phases dynamically switch to AVX-512 kernels"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Bill Comes Back",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The project's AMX doc publishes the kernel numbers the chapter uses, measured on its own Xeon 4 setup.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AMX Kernel in KTransformers",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "127",
+       "quote": "our kernel can achieve 21 TFLOPS of BF16 throughput and 35 TOPS of Int8 throughput on Xeon4 CPUs"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The project reports 21 TFLOPS of BF16 and 35 TOPS of Int8 on Xeon 4 CPUs.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MoE Operator Fusion and Dynamic Scheduling",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "127",
+       "quote": "our kernel can achieve 21 TFLOPS of BF16 throughput and 35 TOPS of Int8 throughput on Xeon4 CPUs"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "That is roughly four times what the general purpose matrix kernel in the standard deep learning stack gets from the very same tiles. The software was the bottleneck, not the silicon.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AMX Kernel in KTransformers",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "127",
+       "quote": "about 4× faster than PyTorch"
+      },
+      {
+       "label": "AMX Kernel in KTransformers",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "76",
+       "quote": "had not yet been optimized for the AMX instruction set"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "91 tokens/s is DeepSeek-V3 prefill before AMX; up to 347 tokens/s is Qwen3 prefill on a workstation with AMX.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AMX Kernel in KTransformers",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "76",
+       "quote": "inference speeds for large models like DeepSeek-V3 reached only 91 tokens/s during the prefill phase"
+      },
+      {
+       "label": "Qwen 3 benchmark",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "19",
+       "quote": "we achieve up to 347 tokens/s prefill performance in the workstation scenario"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The project reports 418 tokens/s end-to-end for DeepSeek-V3 with one Xeon 4 CPU and one RTX 4090, close to multi-machine, multi-GPU setups.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MoE Operator Fusion and Dynamic Scheduling",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "127",
+       "quote": "For DeepSeek-V3, pairing a Xeon4 CPU with a single RTX 4090 GPU achieves 418 tokens/s end-to-end throughput, close to the performance of multi-machine, multi-GPU setups"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "These are the project's own benchmarks, run on its Xeon 4 and RTX 4090 setups.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Qwen 3 benchmark",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "4",
+       "quote": "we ran benchmarks in two typical setups"
+      },
+      {
+       "label": "Qwen 3 benchmark",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "6",
+       "quote": "Server CPU (Xeon 4) + RTX 4090"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "One book remains, and it flips the arrow. With two to four such cards and a high-memory CPU, the giant model can be fine tuned. That is next.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "20",
+       "quote": "and a high-memory CPU, you can fine-tune ultra-large MoE models like DeepSeek-671B"
+      },
+      {
+       "label": "Resource estimate, DeepSeek-V3 (671B)",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "277",
+       "quote": "DeepSeek-V3 (671B; 61 layers with 58 MoE)"
+      },
+      {
+       "label": "MoE Operator Fusion and Dynamic Scheduling",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "127",
+       "quote": "pairing a Xeon4 CPU with a single RTX 4090 GPU"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

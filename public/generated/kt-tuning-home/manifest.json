@@ -4,6 +4,35 @@
   "title": "Tuning at Home",
   "animal": "animal.webp",
   "accent": "#1f6fb2",
+  "renewed": {
+    "on": "2026-12-25",
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -13,15 +42,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.59,
-        22.291,
-        34.226,
-        44.779,
-        56.319,
-        66.037,
-        77.356
+        11.004,
+        23.364,
+        36.498,
+        48.52,
+        61.119,
+        72.072,
+        85.069
       ],
-      "duration": 87.956
+      "duration": 98.203
     },
     {
       "number": 2,
@@ -31,15 +60,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        10.658,
-        21.606,
-        31.405,
-        41.935,
-        52.175,
-        62.252,
-        72.585
+        11.911,
+        24.105,
+        35.036,
+        47.453,
+        58.758,
+        67.429,
+        79.112
       ],
-      "duration": 82.895
+      "duration": 91.941
     },
     {
       "number": 3,
@@ -49,15 +78,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        9.416,
-        17.705,
-        28.433,
-        39.741,
-        51.71,
-        63.181,
-        72.411
+        10.683,
+        20.597,
+        31.897,
+        44.323,
+        57.406,
+        69.865,
+        81.206
       ],
-      "duration": 82.245
+      "duration": 93.511
     },
     {
       "number": 4,
@@ -67,15 +96,16 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        9.346,
-        21.699,
-        31.3,
-        42.109,
-        52.976,
-        65.689,
-        77.67
+        10.062,
+        23.893,
+        34.758,
+        46.794,
+        59.229,
+        73.096,
+        86.411
       ],
-      "duration": 89.768
+      "duration": 101.472
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

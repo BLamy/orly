@@ -1,0 +1,470 @@
+{
+ "slug": "turbovla",
+ "title": "Skip the Giant Model",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "3b471a0703db3cca",
+ "watchedAt": "2026-12-25T18:04:11.925Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 7,
+  "sync": 7.5,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most figures match their quotes and the arithmetic holds: ch1 238.8, 31.2, 0.2B and 0.9 GiB; ch2 96.8 and 97.2; ch3 96.8, 97.3, 97.6 and 96.7; ch4 97.0, 100, 98.2 and 95.2 average to 97.6, and the no-language row averages to 68.5. Held back by ch3 0:35 'bounded to the normalized action range by the final head', which the cited lines (normalization and clipping of training data) do not show; by ch2 0:53's 96.3% baseline, which has no quote; and by ch4 0:20 and 0:28 'smallest' and 'lowest' claims drawn from one table row.",
+  "depth": "The mechanisms are real: the residual update (ch2 0:37), one query decoder that reads the memory in a single call (ch3 0:25), the masked loss (ch4 0:59), and the horizon trade-off (ch3 1:07). Held back because ch2 0:53 to 1:08 presents 0.4 to 1.3 point gaps as meaningful with no seed count or spread, and because the book never says what the extra steps before the next look cost in error.",
+  "clarity": "Chapter 1 is easy to follow, and the token pills and stage text carry it. Chapter 2 is dense: 'attention', 'residual paths' and 'self-attention, then feed-forward' are never explained, and the narration says 'concatenation' while the bar reads 'glued together'. ch4 leads every chart with 'success' and never says what it means.",
+  "story": "A clear arc: ch1 poses the bottleneck (238.8 ms against 31.2 ms), ch2 and ch3 open the path, and ch4 tests the premise. The payoff is strong: ch1 says 'Remove the Language Model Bottleneck' and ch4 0:47 says 'This is not a language-free policy'. Chapters link through the token memory (ch1 to ch3) and the 12-step chunk (ch3 to ch4). The question ch4 answers is never planted in ch1, and the closing 'execution specialist' line is precise rather than memorable.",
+  "visual": "The Ch 1 and Ch 2 frames are clean: the language-model box cracks and leaves, the ablation bars rise, and labels sit beside what they name. The weaker frames are Ch 3 at 0:48 to 0:58, where seven unlabeled curves form a tangle, and Ch 4 at 0:21 to 0:37, where most bubbles are unnamed. Ch 2 at 0:56 starts the bar axis at 95%, which makes a 1.3-point gap look like a bar about twice the height.",
+  "sync": "Labels land 0.2 to 0.3 s after their words, none late, and bars and dots appear as they are named (ch4 0:38, Spatial 97.0 as 'seven' is spoken). It loses ground where counters run: ch1 0:46 to 0:50 reads 11.2 ms while the voice says 'thirty one point two', and ch2 0:45 shows 'x 1' at 'six'. Live playback stayed within 27 to 41 ms of the sound.",
+  "sound": "Pace is inside the 110 to 170 band in every chapter (125 to 134 wpm overall), the level is even at -17.4 LUFS, and there are no slips. The line-level range is wide (101 to 173 wpm in ch2, usually 148), so some lines feel rushed or dragged, and peaks at -1.7 to -1.8 dB leave little headroom. Identifiers are spoken well ('pi zero point five', 'V L A'). The ch2 0:56 list 'words to image ... image to words' and the long ch4 0:57 sentence are hard to follow by ear.",
+  "curiosity": "'Remove the language model' and 'not 12 rounds' are sharp hooks. The ch4 reversal leaves a real question: what does language do if the policy still reads the instruction? The cited code lines make you want to open the repository. The scatter's unnamed points pull the reader's attention to the wrong place."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "π0.5's 238.8 ms is set against TurboVLA's 31.2 ms 'policy time alone'. The quoted appendix says TurboVLA's figure excludes input preparation, transfer, communication and environment execution, and nothing shows π0.5's figure is measured the same way, so the speed gap may not be like for like.",
+   "fix": "Quote the latency protocol that covers π0.5's row, or state on screen that the two timings may not share a boundary, and soften 'before the first one finishes'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "The π0.5 latency counter counts up from zero and resets. It reads 9.4 ms at 0:22.9 and about 119 ms at 0:24 while the narrator says 238.8 ms.",
+   "fix": "Count up once and hold 238.8 ms while the line names it, or do not reset the counter.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The bars read 96.3%, 96.8%, 97.2% and 97.6%, but neither the stage nor the narration says what is measured or on which benchmark. The narration says 'concatenation' while the bar reads 'glued together', and the viewer is never told they are the same thing.",
+   "fix": "Put the metric on the y-axis (for example 'LIBERO average success, %') and say once that concatenation is the glued-together baseline.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "The mechanism is given in terms a newcomer cannot use: 'residual paths', 'attention updates', 'self-attention, then feed-forward' and 'text encoder layer' are never explained. The picture shows arrows and blocks but not what is added to what.",
+   "fix": "Add one plain sentence for each: a residual path adds the update to the old value; feed-forward is a small per-token network; self-attention lets each token look at the others.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The concatenation bar and its narration (96.3%) are not supported by any source line; the sources quote only the 96.8 and 97.2 one-way results.",
+   "fix": "Quote the Table 5 concatenation row in the sources, or drop the 96.3% figure.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "Says each query is 'bounded to the normalized action range by the final head'. The cited lines describe preprocessing: the six arm values are min-max normalized and clipped to [-1, 1], and the gripper keeps its binary encoding. No cited line says the head bounds the output.",
+   "fix": "Say the training targets are normalized to [-1, 1] and clipped, or cite the head's output activation if it has one.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "Seven curves are drawn with no labels saying which is the gripper or which joint is which, and the only scale mark is at ±1, so the 'motion ribbon' reads as an unlabeled tangle and the seven-numbers-per-step idea is lost.",
+   "fix": "Label the gripper trace (step-like between ±1) and one arm joint by name, and label the scale.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The ribbon shows twelve curves crossing. A viewer cannot count twelve separate moves or see the gripper, though the chapter's point is twelve moves in one pass.",
+   "fix": "Draw twelve discrete markers in order along the time axis, with a separate on/off strip for the gripper.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "About a dozen grey points are never named or cited, and only π0.5 and CogVLA are labelled. The narration then calls TurboVLA 'the smallest of the listed policies' (0:20) and says its memory is the lowest in Table 1 (0:28), but the cited row is only TurboVLA's own.",
+   "fix": "Name each compared policy or drop the unnamed points, and cite the row for every policy the smallest or lowest claim compares against.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "Most bubbles are unnamed. The largest one, near 200 ms and 76%, is never identified, and the TurboVLA label sits under a large unnamed bubble from 0:29 on, so 'stays smallest' can only be checked against the three named policies.",
+   "fix": "Name every plotted policy or remove the unnamed ones, and move the TurboVLA label clear of the bubbles.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "'Smallest of the listed policies' (line 2) and 'lowest in Table 1' (line 3) are comparisons across all rows, but the quotes show only the TurboVLA row and the π0.5 row. Most dots are unlabelled on screen, so a viewer cannot check the claim.",
+   "fix": "Quote the other rows or label those dots, or narrow the claim to the two policies shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "major",
+   "problem": "The closing 0:59 to 1:21 section is word labels around a circle that repeat the narration, so it does not show what the recipe does.",
+   "fix": "Show the recipe working, for example a padded chunk with the masked steps greyed out and the loss counting only the real steps.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The TurboVLA count-up reads 11.2 ms at 0:46 while the voice is saying 'thirty one point two', so the headline figure reaches 31.2 ms only after those words. The π0.5 counter at 0:22 and the 'x 1' counter in ch2 at 0:45 (narrated as 'six') do the same.",
+   "fix": "Start the count before the line, or show the final value at once and let only the bar move.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The π0.5 figures on stage (3.4B parameters, 7.7 GiB) are never narrated and have no cited source in this chapter. The 96.9% π0.5 average on the ch4 scatter (0:13) is also uncited.",
+   "fix": "Cite the π0.5 row of Table 1 for 3.4B, 7.7 GiB and 96.9% in the chapter that shows them, or narrate them.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'Seven new ticks arrive' implies a control rate of about 30 ticks a second, but no cited source states a tick rate.",
+   "fix": "State the rate and its source, or drop the count.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'7 new ticks arrive' implies an observation rate of about 30 Hz, which no source gives.",
+   "fix": "State the control rate on screen or drop the tick count.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'Base setup' appears on screen and in narration but is never defined; the source says it means the DINOv3 ViT-B configuration.",
+   "fix": "Say 'the smaller DINOv3 ViT-B configuration' at first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The 'state' label crowds the 'action decoder' label under the decoder box while the decoder memory forms.",
+   "fix": "Move the 'state' label clear of the decoder label.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The TurboVLA counter reads 11.2 ms at 0:46 and 28.6 ms at 0:47 while the narrator says 31.2 ms.",
+   "fix": "Hold 31.2 ms once the narrator says it, as with π0.5.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The π0.5 figure of 238.8 ms is set beside TurboVLA's 31.2 ms, which excludes input preparation and transfer. The evidence does not show that the π0.5 figure uses the same scope.",
+   "fix": "Quote the paper's π0.5 latency protocol, or say that the two measurements may not cover the same steps.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 96.3% concatenation baseline has no quote in the sources; only the 96.8% and 97.2% figures are quoted.",
+   "fix": "Quote the paper's 96.3 figure, or the sentence that gives the baseline, alongside the others.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The bars start at 95%, so a 1.3-point gap (96.3 to 97.6) looks like the bar has doubled. The 'axis starts at 95%' note does not offset that visual effect.",
+   "fix": "Use a zero-based axis, or keep the break and label each gap in points ('+1.3').",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The bar axis starts at 95%, so the 1.3-point gap between 96.3% and 97.6% shows as bars about twice the height apart, which overstates it.",
+   "fix": "Start the axis at zero, or print the differences beside the bars.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 96.3% 'concatenation' bar is narrated and drawn, but no quoted source gives 96.3. The bar is labelled 'glued together' on screen while the narration says 'concatenation'.",
+   "fix": "Cite the row that gives 96.3 and use the paper's term on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "Gaps of 0.4 to 1.3 points are drawn on an axis that starts at 95%, with no seed count or spread. The chart reads as a larger difference than the evidence supports.",
+   "fix": "State how many runs there were and give the spread, or say the gaps are small.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The fusion-layer counter starts at x1 while the narration says 'six fusion layers'. It reaches x6 only around 0:47.",
+   "fix": "Start the counter at x6, or count in step with the words.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'The horizon sweep peaks at twelve steps' is said of a sweep, but the paper gives four horizons (8, 10, 12 and 15), so 12 is only the best of those four.",
+   "fix": "Say '12 is the best of the four horizons tested'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The motion ribbon shows seven curves over twelve steps with no key. The viewer cannot tell which curve is which of the six arm values or the gripper, or what the vertical axis measures.",
+   "fix": "Label the axes ('step', 'value') and colour the gripper curve differently, or say which curve is which.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'Bounded to the normalized action range by the final head' is not in the cited source. Appendix A.2 describes min-max normalizing and clipping the training data, not the head's output.",
+   "fix": "Say the targets are normalized to −1 to +1 and clipped; if the head itself bounds outputs, quote the code that does it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'The horizon sweep peaks at twelve steps' compares only the four horizons 8, 10, 12 and 15, so 'peaks' is the best of four tested values, not a sweep.",
+   "fix": "Say it is the highest of the four horizons tested.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The seventh value is drawn as a continuous bar, but line 4 and the cited source say the gripper keeps its binary encoding.",
+   "fix": "Draw the gripper as a two-state strip labelled open or closed.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "'Denormalization' is spoken at 0:48 and defined on screen only at 0:55.",
+   "fix": "Define the term before saying it, or use 'convert back to real units' instead.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Masked behavior-cloning loss' is undefined for a newcomer, and the sentence packs four items and a relative clause into one breath.",
+   "fix": "Split the sentence into a loss that ignores padded steps, then the list, and define behavior cloning in a few words.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The 'success alone' label sits on top of a grey data point at about 87%, so the text and the point overlap.",
+   "fix": "Move the label clear of the points.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Success' leads every chart (the y-axis 'success ↑' and 'average success') but is never defined for the viewer.",
+   "fix": "Say once what success means, for example the share of test episodes in which the task is completed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Smallest of the listed policies' and 'lowest memory in Table 1' rest on rows the sources do not quote. Only TurboVLA's row and part of π0.5's are cited; CogVLA's 8.3B and π0.5's 3.4B are not quoted.",
+   "fix": "Quote the parameter and memory columns for every listed policy.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The no-language chart labels only Goal (8.6) and the average (68.5). The Spatial, Object and Long drops are unlabeled, so a viewer cannot see where the average fell.",
+   "fix": "Label all four no-language bars.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'Libero' is used with no explanation; the book never says it is a benchmark of simulated robot tasks.",
+   "fix": "Add 'LIBERO, a benchmark of simulated robot tasks' at first use.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "A grey dot sits over the 's' of 'success alone' for about a second.",
+   "fix": "Nudge the label or move the dot.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "A grey dot sits on the 's' of the 'success alone' label.",
+   "fix": "Move the label clear of the dots.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "'Libero' is spoken and never explained as a robot benchmark, so a newcomer cannot place the success axis.",
+   "fix": "Add a short clause, for example 'LIBERO, a suite of robot manipulation tasks'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "On-screen numbers without a quoted source: π0.5 at 96.9%, CogVLA at 8.3B, the 924.8 ms point, and π0.5 at 3.4B and 7.7 GiB.",
+   "fix": "Cite each figure in the source list, or remove it from the stage.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 0:31. As the narration says 'Turbo V L A removes that central detour', the giant language-model block cracks and falls away, and the decoder takes its place on the same track. It shows the book's thesis as a picture, in the same frame the voice makes the claim.",
+ "confidence": "Medium. Visual, sync and sound judgments rest on the frames, the per-second sheets and the measured numbers; I did not hear the audio, so sound rests on the measurements. Accuracy is checked only against the quoted lines: I could not read the paper, so the π0.5 measurement protocol, the completeness of Table 1 and Table 5, and the 96.3% concatenation figure are unverified.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most figures match their quotes and the arithmetic holds: ch1 238.8, 31.2, 0.2B and 0.9 GiB; ch2 96.8 and 97.2; ch3 96.8, 97.3, 97.6 and 96.7; ch4 97.0, 100, 98.2 and 95.2 average to 97.6, and the no-language row averages to 68.5. Held back by ch3 0:35 'bounded to the normalized action range by the final head', which the cited lines (normalization and clipping of training data) do not show; by ch2 0:53's 96.3% baseline, which has no quote; and by ch4 0:20 and 0:28 'smallest' and 'lowest' claims drawn from one table row.",
+   "depth": "Real mechanisms and checkable numbers: residual updates (ch2 0:35), one decoder pass for twelve queries (ch3 0:53), the 31.2 ms figure excluding input preparation (ch1 0:40), and the no-language ablation (ch4 0:51). Thinner: 'success' is never defined, the 'compact' decoder is never described, and the horizon trade-off gets one sentence.",
+   "clarity": "Chapter 1 is easy to follow, and the token pills and stage text carry it. Chapter 2 is dense: 'attention', 'residual paths' and 'self-attention, then feed-forward' are never explained, and the narration says 'concatenation' while the bar reads 'glued together'. ch4 leads every chart with 'success' and never says what it means.",
+   "story": "A clear arc: ch1 poses the bottleneck (238.8 ms against 31.2 ms), ch2 and ch3 open the path, and ch4 tests the premise. The payoff is strong: ch1 says 'Remove the Language Model Bottleneck' and ch4 0:47 says 'This is not a language-free policy'. Chapters link through the token memory (ch1 to ch3) and the 12-step chunk (ch3 to ch4). The question ch4 answers is never planted in ch1, and the closing 'execution specialist' line is precise rather than memorable.",
+   "visual": "Frames are clean, captions are legible at 22 px, nothing is clipped, and the closing frames rest well (ch3 1:21 'not 12 rounds'; ch4 1:18). Weakest: ch2 0:41 to 0:53, where the attention lines cross into a dense fan; ch3 0:48, a ribbon of seven curves with no key; ch4 0:09, where about a dozen grey points are unnamed; and ch2 0:56, where bars starting at 95% make a 1.3-point gap look like a doubling.",
+   "sync": "Labels land 0.2 to 0.3 s after their words, none late, and bars and dots appear as they are named (ch4 0:38, Spatial 97.0 as 'seven' is spoken). It loses ground where counters run: ch1 0:46 to 0:50 reads 11.2 ms while the voice says 'thirty one point two', and ch2 0:45 shows 'x 1' at 'six'. Live playback stayed within 27 to 41 ms of the sound.",
+   "sound": "Pace is inside the 110 to 170 band in every chapter (125 to 134 wpm overall), the level is even at -17.4 LUFS, and there are no slips. The line-level range is wide (101 to 173 wpm in ch2, usually 148), so some lines feel rushed or dragged, and peaks at -1.7 to -1.8 dB leave little headroom. Identifiers are spoken well ('pi zero point five', 'V L A'). The ch2 0:56 list 'words to image ... image to words' and the long ch4 0:57 sentence are hard to follow by ear.",
+   "curiosity": "'Remove the language model' and 'not 12 rounds' are sharp hooks. The ch4 reversal leaves a real question: what does language do if the policy still reads the instruction? The cited code lines make you want to open the repository. The scatter's unnamed points pull the reader's attention to the wrong place."
+  },
+  {
+   "accuracy": "Ch 2 at 0:53 shows concatenation at 96.3%, but no source line quotes that number; only the 96.8 and 97.2 one-way results are quoted. Ch 1 at 0:25 sets π0.5's 238.8 ms against TurboVLA's 31.2 ms 'policy time alone', yet the quoted appendix says TurboVLA's figure excludes input preparation, transfer and communication, and nothing shows π0.5's figure has the same boundary. Ch 3 at 0:35 says the final head bounds the actions, but the cited appendix only describes clipping the training data.",
+   "depth": "Ch 2 at 0:53 gives a real ablation (concatenation, one-way in each direction, both ways), and Ch 3 at 1:07 names the open-loop trade-off of longer chunks, which is the right thing to name. The cost side is missing: what the bidirectional layers cost, why twelve steps rather than another value, and what the 0.2B parameters are spent on. The 0.9 GiB at Ch 1 at 1:00 comes with no stated input size, so a viewer cannot place it.",
+   "clarity": "Ch 1 and Ch 3 state each idea in a plain sentence while a picture moves with it, and a newcomer can follow that. The weak spot is terms: 'Libero' appears at Ch 4 at 0:09 with no explanation, and 'tokens', 'residual', 'self-attention' and 'feed-forward' in Ch 2 at 0:35 to 0:53 are never defined. The 'base setup' label in Ch 1 at 0:53 and Ch 4 at 0:25 is never said to mean the smaller image-encoder configuration.",
+   "story": "The arc holds: Ch 1 removes the language model, Ch 2 and Ch 3 build the replacement, and Ch 4 reverses the simple story by showing language still matters (the average falls to 68.5 without it). The closing line, 'an execution specialist ... high-level planning remains outside its claim', lands on a clean last frame. The reversal arrives as a surprise because Ch 1 never raises whether language is still needed, so the question is not planted.",
+   "visual": "The Ch 1 and Ch 2 frames are clean: the language-model box cracks and leaves, the ablation bars rise, and labels sit beside what they name. The weaker frames are Ch 3 at 0:48 to 0:58, where seven unlabeled curves form a tangle, and Ch 4 at 0:21 to 0:37, where most bubbles are unnamed. Ch 2 at 0:56 starts the bar axis at 95%, which makes a 1.3-point gap look like a bar about twice the height.",
+   "sync": "Labels and changes land on the words almost everywhere: the π0.5 bar and its label arrive with the spoken figure at Ch 1 at 0:22 to 0:25, the twelve queries appear on 'twelve' at Ch 3 at 0:19, and 'not 12 rounds' appears with its sentence at Ch 3 at 1:26. The measured lag is 0.2 to 0.5 s, no number comes early, and nothing is cut off. Each chapter is still for 0% of its length.",
+   "sound": "Pace is 118 to 168 words a minute on every line and averages 125 to 134 across chapters, all inside the 110 to 170 band. There are no slips in any chapter. 'Turbo V L A' and 'pi zero point five' are spelled for the ear, and the 0.9 GiB figure is read as 'nine tenths of a gigabyte'. Loudness is steady at -17.4 LUFS, and the longest pause is 1.55 s.",
+   "curiosity": "The Ch 2 ablation ('image knows the task, words know the scene') and the Ch 4 'same scene, different goal' 8.6 are sharp models a viewer will remember. The source links to action_head.py and fusion.py make a viewer want to open the repository. The open question of why twelve steps and what language buys beyond the 8.6 drop is a good one to leave behind."
+  },
+  {
+   "accuracy": "Most numbers match their quotes: 238.8, 31.2, 0.2B, 0.9 GiB, 97.6, 68.5 and 8.6, 96.8/97.2/97.6, and 96.7 at H=15. The four benchmark bars average to 97.6. Held back by ch3 0:40, which says the head bounds the values, though the cited A.2 text describes data normalization and clipping. Also held back by ch4 0:13 and 0:20, which make 'smallest' and 'lowest in Table 1' claims while only two rows are quoted, and by unsourced stage numbers (96.3% in ch2 0:56, 96.9% in ch4 0:13). The π0.5 counter also shows the wrong figure in ch1 0:22.",
+   "depth": "The mechanisms are real: the residual update (ch2 0:37), one query decoder that reads the memory in a single call (ch3 0:25), the masked loss (ch4 0:59), and the horizon trade-off (ch3 1:07). Held back because ch2 0:53 to 1:08 presents 0.4 to 1.3 point gaps as meaningful with no seed count or spread, and because the book never says what the extra steps before the next look cost in error.",
+   "clarity": "The lines are short, speakable, and mostly one idea per beat, and the ch1 and ch4 arcs are easy to follow. Held back by terms that are never defined: 'ablation' (ch2 0:53), 'denormalization' (ch3 0:48), and 'Libero', which is never identified as a robot benchmark (ch4 0:11). Ch2 0:53 and ch4 0:59 also stack three or four numbers or clauses into one sentence.",
+   "story": "Clear arc: the bottleneck (ch1), the two-way interaction (ch2), one pass for twelve moves (ch3), then the measurement and its scope (ch4). The 97.6 figure carries from ch2 to ch3 to ch4. The ch4 turn at 0:47, 'This is not a language-free policy', pays off the ch1 title. Held back because the close is a list of adjectives rather than a line that sticks.",
+   "visual": "The giant-model box, its crack at ch1 0:26, and the twelve slots in ch3 read at a glance. Held back by the ch3 ribbon at 0:50 to 1:06, where twelve curves cross and a viewer cannot count twelve moves or see the gripper. Also held back by the ch4 closing word-diagrams at 0:59 to 1:21, which repeat the narration, and by the counter glitch in ch1.",
+   "sync": "Most highlights and labels land within a fraction of a second of their word, and the bars grow with the narration. Held back by the π0.5 counter that resets while it is narrated as 238.8 ms (ch1 0:22 to 0:26), and by the fusion-layer counter that starts at x1 while the narration says 'six' (ch2 0:45).",
+   "sound": "Measured pace is in band for every chapter (125 to 134 wpm overall, 101 to 173 per line), with no slips, even loudness at -17.4 LUFS, and no pause longer than 1.55 s. Held back slightly by the dense number lists in ch2 0:53 and ch4 0:59.",
+   "curiosity": "The no-language result (goal falls to 8.6, ch4 0:54) and the 'twelve moves, not twelve rounds' picture (ch3 1:26) are sharp, and the sources point to real code a viewer could open. Missing is a question a viewer can carry away about what the ablation gaps actually mean."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.13,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 6.5,
+    "story": 7,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

@@ -1,0 +1,572 @@
+{
+ "version": 1,
+ "slug": "kt-tuning-home",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Fine-Tune You Couldn't Afford",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Training keeps gradients and optimizer states for every parameter, alongside the parameters themselves.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "ZeRO-DP stages",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "partitioning of optimizer states, gradients, and parameters"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Full fine-tuning with mixed-precision Adam needs 16 bytes per parameter, about 10.7 TB for 671B parameters; the documentation's 1400 GB is the weights-only FP16 footprint.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Benchmark table footnote",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "37",
+       "quote": "FP16 full-parameter resident footprint (not runnable)"
+      },
+      {
+       "label": "ZeRO-DP, Figure 1 caption",
+       "url": "https://arxiv.org/abs/1910.02054",
+       "quote": "with $K=12$ based on mixed-precision training with Adam optimizer"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "LoRA freezes the base weights and adds trainable low-rank matrices to each layer, with rank 8 in this setup.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "freezes the pre-trained model weights and injects trainable rank decomposition matrices into each layer of the Transformer architecture"
+      },
+      {
+       "label": "End-to-end performance settings",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "268",
+       "quote": "r=8, alpha=32, dropout=0.1"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "LoRA's forward pass computes with the frozen weights (h = W0x + BAx), so those weights must stay in memory during training.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4 (LoRA forward pass)",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "h=W_{0}x+\\Delta Wx=W_{0}x+BAx"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "is frozen and does not receive gradient updates"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Attention runs on two to four consumer GPUs, and the mixture layers are offloaded to processor memory layer by layer.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_Developer-Technical-Notes.md",
+       "lines": "20",
+       "quote": "2–4 RTX 4090 GPUs"
+      },
+      {
+       "label": "Benchmark table footnote",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "37",
+       "quote": "Attention on GPU + layered MoE offload"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The measured peak GPU memory across all cards was 70 GB for DeepSeek-V3 671B with KTransformers, and the stock HuggingFace path is marked Too Huge to run.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Benchmark table footnote",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "37",
+       "quote": "is the **measured peak** with KT strategy"
+      },
+      {
+       "label": "Benchmark table, HuggingFace column",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "34",
+       "quote": "Too Huge to run"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "On Deepseek V two Lite, a mixture of about sixteen billion parameters, the same backend fine tunes in about six gigabytes of card memory where the standard stack needs thirty two.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B",
+       "url": "https://arxiv.org/abs/2405.04434",
+       "quote": "DeepSeek-V2-Lite comprises 15.7B total parameters"
+      },
+      {
+       "label": "Benchmark table, 14B row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "33",
+       "quote": "[14B-DeepSeekV2-Lite] GPU memory"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Two to four consumer GPUs plus a high-memory CPU hold DeepSeek-671B training: about 70 GB on the cards and 1.2 to 1.3 TB of CPU memory.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "GPU/CPU memory footprint",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "277",
+       "quote": "total GPU VRAM (multi-GPU), ~**1.2–1.3 TB** CPU RAM"
+      },
+      {
+       "label": "Introduction",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "20",
+       "quote": "and a high-memory CPU"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Config, New Engine",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "LLaMA-Factory handles the data, the training schedule, and the configs for the fine-tuning workflow.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "24",
+       "quote": "LLaMA-Factory is the unified orchestration/configuration layer for the whole fine-tuning workflow"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Installing ktransformers with the sft extra brings in the KT kernel and KT builds of transformers and accelerate.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Module docstring",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "setup.py",
+       "lines": "1",
+       "quote": "pip install ktransformers -> installs kt-kernel"
+      },
+      {
+       "label": "sft extra",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "setup.py",
+       "lines": "22",
+       "quote": "transformers-kt==5.6.0.post6"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Setting use_kt to true and pointing kt_optimize_rule at a rule file switches on KTransformers and sets its placement; cpu_infer and chunk_size are tuning settings.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Usage tip",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "127",
+       "quote": "pick a `kt_optimize_rule` file to have KTransformers handle the core compute"
+      },
+      {
+       "label": "Rule naming",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "183",
+       "quote": "controls **placement strategy**"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "At model load, the injection rules match expert modules by name and replace each one with KTransformersExperts.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Injection rule example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "200",
+       "quote": "class: ktransformers.operators.experts.KTransformersExperts"
+      },
+      {
+       "label": "optimize_and_load_gguf",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "archive/kt-sft/ktransformers/optimize/optimize.py",
+       "lines": "128",
+       "quote": "inject(module, optimize_config, model_config, weights_loader)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The rule is plain text you can read. It matches the expert modules, runs their generate mode forward pass on the processor, and sends outputs back to the card.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Expert rule, prefill side",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "archive/kt-sft/ktransformers/optimize/optimize_rules/DeepSeek-V3-Chat-sft-amx-multi-gpu.yaml",
+       "lines": "88",
+       "quote": "prefill_op: \"KExpertsTorch\""
+      },
+      {
+       "label": "Injection rule example, generate side",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "205",
+       "quote": "generate_op: \"KSFTExpertsCPU\""
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The same file has other rules too: attention and the router get swapped for optimized versions, placed on the cards.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention rule",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "archive/kt-sft/ktransformers/optimize/optimize_rules/DeepSeek-V3-Chat-sft-amx-multi-gpu.yaml",
+       "lines": "118",
+       "quote": "class: ktransformers.operators.attention.KDeepseekV2Attention # optimized MLA implementation"
+      },
+      {
+       "label": "Router rule",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "archive/kt-sft/ktransformers/optimize/optimize_rules/DeepSeek-V3-Chat-sft-amx-multi-gpu.yaml",
+       "lines": "77",
+       "quote": "class: ktransformers.operators.gate.KMoEGate"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Training starts with one accelerate launch command that takes a distributed config file and the training recipe.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Core Feature 1",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "131",
+       "quote": "accelerate launch --config_file examples/ktransformers/accelerate/fsdp2_kt_bf16.yaml"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Weights Before Training",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The released DeepSeek-V3 weights are FP8; the project ships only FP8 weights.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Model downloads",
+       "repo": "deepseek-ai/DeepSeek-V3@9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+       "path": "README.md",
+       "lines": "240",
+       "quote": "we only provide FP8 weights"
+      },
+      {
+       "label": "Core Feature 1 note",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "133",
+       "quote": "DeepSeek-V3-671B is released in FP8 by default"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The fine-tuning path requires a BF16 model, so FP8 release weights must be converted first.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Core Feature 1 note",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "133",
+       "quote": "provide a **BF16** model"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "An official conversion script widens every eight bit weight to sixteen bit brain float, scaling each block back up. Bigger on disk, and the same values up to rounding.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "weight_dequant kernel",
+       "repo": "deepseek-ai/DeepSeek-V3@9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+       "path": "inference/kernel.py",
+       "lines": "83",
+       "quote": "x = tl.load(x_ptr + offs, mask=mask).to(tl.float32)"
+      },
+      {
+       "label": "weight_dequant output dtype",
+       "repo": "deepseek-ai/DeepSeek-V3@9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+       "path": "inference/kernel.py",
+       "lines": "107",
+       "quote": "y = torch.empty_like(x, dtype=torch.get_default_dtype())"
+      },
+      {
+       "label": "Model downloads",
+       "repo": "deepseek-ai/DeepSeek-V3@9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+       "path": "README.md",
+       "lines": "240",
+       "quote": "you can use the provided conversion script to perform the transformation"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "AMXInt8 reads a BF16 file and quantizes the weights during model loading, so the integer weights exist only in memory.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Note on AMXInt8",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "173",
+       "quote": "performing online quantization during model loading"
+      },
+      {
+       "label": "Note on AMXInt8",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "173",
+       "quote": "requires reading weights from a BF16 GGUF file"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Which precision you get is set inside the rule file, by its backend line. The filename tells you the model, the purpose, the processor tile backend, and how many cards.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Injection kwargs",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "207",
+       "quote": "backend: \"AMXInt8\" # or \"AMXBF16\" or \"llamafile\" (default)"
+      },
+      {
+       "label": "Naming hints",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "189",
+       "quote": "Use AMX on CPU; otherwise use"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Preparing weights takes one FP8-to-BF16 conversion, a backend choice, and online quantization at load for AMXInt8.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Model downloads",
+       "repo": "deepseek-ai/DeepSeek-V3@9b4e9788e4a3a731f7567338ed15d3ec549ce03b",
+       "path": "README.md",
+       "lines": "240",
+       "quote": "you can use the provided conversion script to perform the transformation"
+      },
+      {
+       "label": "Note on AMXInt8",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "173",
+       "quote": "performing online quantization during model loading"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Loop Closes",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "The measured step time for DeepSeek-V3 671B is 203 seconds per optimizer step of 8192 tokens.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "End-to-end performance",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "272",
+       "quote": "step_time = 203 s"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Training writes a safetensors adapter to the output folder, and a LoRA adapter is far smaller than the base model (35 MB against 350 GB in the LoRA paper's example).",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Core Feature 1 output",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "210",
+       "quote": "Outputs go to `output_dir` in safetensors format"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2106.09685",
+       "quote": "from 350GB to 35MB"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Chat loads the base model plus the adapter with the same backend, and the API serves the adapter to any client.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Core Feature 2",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "224",
+       "quote": "infer_backend: ktransformers"
+      },
+      {
+       "label": "Core Feature 3",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "242",
+       "quote": "Invoke the KT fine-tuned adapter to provide the API"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On Deepseek V two Lite, a mixture of about sixteen billion parameters, this backend fine tunes at five hundred thirty tokens per second, against three hundred for the stock stack.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B",
+       "url": "https://arxiv.org/abs/2405.04434",
+       "quote": "DeepSeek-V2-Lite comprises 15.7B total parameters"
+      },
+      {
+       "label": "Benchmark table, 14B row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "32",
+       "quote": "[14B-DeepSeekV2-Lite] LoRA fine-tuning throughput"
+      },
+      {
+       "label": "Benchmark table, KT column",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "32",
+       "quote": "530.38 token/s"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On AfriMed-QA multiple choice, the DeepSeek-V3 base scored 0.5833 and the KT-LoRA tuned model scored 0.7930; the docs say medical adaptation can be achieved within hours.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "AfriMed-QA multiple choice table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "79",
+       "quote": "V3 base (no LoRA) … 0.5833"
+      },
+      {
+       "label": "AfriMed-QA multiple choice table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "80",
+       "quote": "KT-LoRA fine-tuned V3 … 0.7930"
+      },
+      {
+       "label": "Introduction",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/SFT/KTransformers-Fine-Tuning_User-Guide.md",
+       "lines": "22",
+       "quote": "personalized adaptation can be achieved within hours"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

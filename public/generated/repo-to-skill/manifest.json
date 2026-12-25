@@ -28,6 +28,43 @@
     "officialRepository": "https://github.com/VectorSpaceLab/AREX-Skill",
     "sourceCommit": "ac3fe1afa80fb9a09775ecfb2b6cc3ba850a2db6"
   },
+  "renewed": {
+    "on": "2026-12-25",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -37,16 +74,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        8.986,
-        17.577,
-        22.709,
-        29.152,
-        36.548,
-        44.628,
-        52.72,
-        57.341
+        10.178,
+        19.857,
+        26.188,
+        33.585,
+        42.158,
+        51.192,
+        61.213,
+        74.645
       ],
-      "duration": 64.69
+      "duration": 84.44
     },
     {
       "number": 2,
@@ -56,17 +93,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.452,
-        15.58,
-        25.774,
-        32.566,
-        40.403,
-        50.05,
-        58.166,
-        66.362,
-        71.482
+        9.635,
+        18.718,
+        30.199,
+        40.581,
+        49.513,
+        59.895,
+        69.047,
+        78.281,
+        85.379
       ],
-      "duration": 77.136
+      "duration": 94.563
     },
     {
       "number": 3,
@@ -76,17 +113,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        6.641,
-        13.758,
-        20.816,
-        30.093,
-        37.431,
-        45.963,
-        52.558,
-        60.871,
-        69.102
+        8.643,
+        17.481,
+        25.537,
+        36.159,
+        46.318,
+        55.993,
+        64.347,
+        73.885,
+        83.296
       ],
-      "duration": 75.696
+      "duration": 93.255
     },
     {
       "number": 4,
@@ -96,18 +133,19 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        7.512,
-        15.383,
-        24.601,
-        31.996,
-        41.389,
-        51.176,
-        58.433,
-        66.374,
-        74.919,
-        84.265
+        8.547,
+        17.529,
+        28.404,
+        36.819,
+        47.112,
+        58.786,
+        69.218,
+        78.391,
+        88.754,
+        98.588
       ],
-      "duration": 92.926
+      "duration": 110.712
     }
-  ]
+  ],
+  "sources": "sources.json"
 }
