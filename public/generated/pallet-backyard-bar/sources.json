@@ -1,0 +1,312 @@
+{
+ "version": 1,
+ "slug": "pallet-backyard-bar",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Choose the Pallet, Skip the Cut",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A standard North American pallet is 48 by 40 inches with deckboards about 3 and a quarter inches wide, so a 47-by-40 pallet with six-inch boards is close in size but has boards about twice the usual width.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Pallet: the standard GMA pallet",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "has stringers of 48 inches and deckboards of 40 inches"
+      },
+      {
+       "label": "Pallet: GMA deck boards",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "3 + 1 ⁄ 4 inches (83 mm) wide"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "This one is forty inches end to end and thirty-two inches tall. Build the bar from it and you are leaning down to your drink. Put it back on the pile.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Bar stool dimensions: counter height",
+       "url": "https://www.webstaurantstore.com/article/1045/bar-stool-dimensions.html",
+       "quote": "Counter height is about 34 to 36 inches high"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A pallet's deckboards are narrow; a standard GMA deckboard is about 3 and a quarter inches wide, so 3.5-inch boards are an ordinary pallet, just narrower than the six-inch boards this build wants.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pallet: GMA deck boards",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "3 + 1 ⁄ 4 inches (83 mm) wide"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A bar-height top is 40 to 42 inches high and a bar stool's seat is 28 to 30 inches, so a 40-inch top leaves room for a stool to slide under it.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Bar stool dimensions: bar height",
+       "url": "https://www.webstaurantstore.com/article/1045/bar-stool-dimensions.html",
+       "quote": "Bar height is about 40 to 42 inches high"
+      },
+      {
+       "label": "Bar stool dimensions: seat height",
+       "url": "https://www.webstaurantstore.com/article/1045/bar-stool-dimensions.html",
+       "quote": "The seat height of these stools typically ranges from 28 to 30 inches"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Two Cuts Make a U",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A standard wooden pallet is 48 in by 40 in by 6 in, so seen from above a pallet standing on edge is a strip about 6 inches thick.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pallet: standard wooden pallet dimensions",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "48 in × 40 in × 6 in"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A standard pallet is 48 inches long, so a 47-inch pallet set on edge makes a bar a little under four feet deep.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Pallet: the standard GMA pallet",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "has stringers of 48 inches and deckboards of 40 inches"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Pallet deckboards are about 5/16 inch thick and sit on stringers, which are the thicker timber, so screws through the stringers meet solid wood.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Pallet: how a stringer pallet is built",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "Wooden pallets typically consist of three or four stringers that support several deckboards"
+      },
+      {
+       "label": "Pallet: GMA deckboard thickness",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "5 ⁄ 16 inch (8 mm) thick each"
+      },
+      {
+       "label": "Pallet: heavy-duty IPPC stringers",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "three wood stringers that are a nominal 4 inches (102 mm) high by 3 inches (76 mm) wide timber"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A standard 48 by 40 pallet has stringers 48 inches long and deckboards 40 inches long, so a front pallet of about 47 inches across is a standard pallet face.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pallet: the standard GMA pallet",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "has stringers of 48 inches and deckboards of 40 inches"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A wall resists loads parallel to its own plane, so a lone panel standing on edge has no wall at right angles to it to stop a push that tips it over.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Shear wall",
+       "url": "https://en.wikipedia.org/wiki/Shear_wall",
+       "quote": "A shear wall resists loads parallel to the plane of the wall."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A wall resists loads parallel to its plane, so a wing at right angles to the front resists a push that runs along the wing.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Shear wall",
+       "url": "https://en.wikipedia.org/wiki/Shear_wall",
+       "quote": "A shear wall resists loads parallel to the plane of the wall."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Top That Ties It Together",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "A standard pallet is 48 by 40 by 6 inches, so each side pallet adds about 6 inches across the face and 3 inches of overhang is left on each end of a 65-inch shelf.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pallet: standard wooden pallet dimensions",
+       "url": "https://en.wikipedia.org/wiki/Pallet",
+       "quote": "48 in × 40 in × 6 in"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A horizontal panel fixed across an open box acts as a shear panel that carries sideways load in its own plane.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Diaphragm (structural system)",
+       "url": "https://en.wikipedia.org/wiki/Diaphragm_(structural_system)",
+       "quote": "used as a shear panel to carry in-plane shear"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "In timber construction a diaphragm that ties walls together is usually plywood or oriented strand board; a plain screwed-down top helps tie the pallets but is not a full panel.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Diaphragm (structural system)",
+       "url": "https://en.wikipedia.org/wiki/Diaphragm_(structural_system)",
+       "quote": "Diaphragms are usually constructed of plywood or oriented strand board in timber construction"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Three Coats and a Level Patio",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Stain is formulated to penetrate the fibres of bare wood, so a first coat soaks into it rather than sitting on top.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wood stain",
+       "url": "https://en.wikipedia.org/wiki/Wood_stain",
+       "quote": "stains are typically formulated to penetrate wood fibers or lightly coat the surface"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Stain's job is the colour of the wood; the water and sun protection in exterior stains comes from added repellents and absorbers.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wood stain: additives in exterior stains",
+       "url": "https://en.wikipedia.org/wiki/Wood_stain",
+       "quote": "Many exterior wood stains also include water-repellent additives, ultraviolet absorbers, and mildewcides intended to slow weathering caused by sunlight and moisture exposure"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A varnish is a clear, protective coating designed to form a surface film on the wood, rather than soaking into it.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Varnish",
+       "url": "https://en.wikipedia.org/wiki/Varnish",
+       "quote": "Varnish is a clear transparent hard protective coating or film."
+      },
+      {
+       "label": "Wood stain: varnish compared",
+       "url": "https://en.wikipedia.org/wiki/Wood_stain",
+       "quote": "designed primarily to form a protective surface film"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Pull all the way back out. One problem is left, and it is underneath. A bar set straight on lawn sinks, rocks, and wicks water up into the wood beneath its stain.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Wood stain: additives in exterior stains",
+       "url": "https://en.wikipedia.org/wiki/Wood_stain",
+       "quote": "Many exterior wood stains also include water-repellent additives, ultraviolet absorbers, and mildewcides intended to slow weathering caused by sunlight and moisture exposure"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A paver patio needs a flat, compacted sub-base, so the ground is graded level and compacted before the stones go down.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "LSU AgCenter: Best Practices for Paver Installation",
+       "url": "https://www.lsuagcenter.com/articles/page1667499562702",
+       "quote": "ensuring the grade is correct and making a flat sub-base"
+      },
+      {
+       "label": "LSU AgCenter: compacting the base",
+       "url": "https://www.lsuagcenter.com/articles/page1667499562702",
+       "quote": "Use a vibratory plate compactor to compact the gravel into a smooth surface"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Epoxy is not UV resistant by itself, so outdoors it needs a UV-stable topcoat that is reapplied every one to three years depending on the sun.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "TotalBoat: UV protection for outdoor epoxy",
+       "url": "https://www.totalboat.com/2022/05/26/adding-uv-protection-to-outdoor-epoxy-projects/",
+       "quote": "Most epoxy is not UV resistant on its own."
+      },
+      {
+       "label": "TotalBoat: how often to recoat",
+       "url": "https://www.totalboat.com/2022/05/26/adding-uv-protection-to-outdoor-epoxy-projects/",
+       "quote": "plan to reapply your topcoat every one to three years depending on how much direct sun the surface gets"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

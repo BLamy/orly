@@ -1,0 +1,390 @@
+{
+ "version": 1,
+ "slug": "explained-math",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Fourier Series: circles that draw anything",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Tracing the vertical component of a point going steadily round a circle gives a sine wave, so one spinning arrow unrolls to a single sine wave.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sine wave (Wikipedia), caption",
+       "url": "https://en.wikipedia.org/wiki/Sine_wave",
+       "quote": "Tracing the y component of a circle while going around the circle results in a sine wave"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The added arrows are odd-numbered harmonics, whole-number multiples of the first frequency.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Square wave (waveform), Fourier series",
+       "url": "https://en.wikipedia.org/wiki/Square_wave_(waveform)",
+       "quote": "The ideal square wave contains only components of odd-integer harmonic frequencies"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "As odd harmonics are added to the sum, the partial sums approach the square wave, so the wave's shape squares off.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Fourier series (Wikipedia), square wave",
+       "url": "https://en.wikipedia.org/wiki/Fourier_series",
+       "quote": "As more harmonics are added, the partial sums converge to the square wave."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Each odd harmonic n has a spectrum bar of height 1/n relative to the first: 1, 1/3, 1/5 and so on, as in the square wave series.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Square wave (waveform), Fourier series",
+       "url": "https://en.wikipedia.org/wiki/Square_wave_(waveform)",
+       "quote": "The ideal square wave contains only components of odd-integer harmonic frequencies"
+      },
+      {
+       "label": "Square wave (waveform), Fourier series",
+       "url": "https://en.wikipedia.org/wiki/Square_wave_(waveform)",
+       "quote": "1 3 sin ⁡ ( 3 ω t ) + 1 5 sin ⁡ ( 5 ω t )"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "In the square wave series the odd harmonics n have amplitude 1/n, so the arrow for harmonic 25 is 1/25 as long as the first.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Square wave (waveform), Fourier series",
+       "url": "https://en.wikipedia.org/wiki/Square_wave_(waveform)",
+       "quote": "The ideal square wave contains only components of odd-integer harmonic frequencies"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The Gibbs overshoot stays at about 9% of the full jump and does not disappear.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Gibbs phenomenon (Wikipedia), overview",
+       "url": "https://en.wikipedia.org/wiki/Gibbs_phenomenon",
+       "quote": "approaching ~ 9% of the (full) jump and this oscillation does not disappear"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The discrete Fourier transform turns a finite list of sampled values, such as points along a drawing's outline, into amplitudes and phases for each frequency component.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Discrete Fourier transform (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Discrete_Fourier_transform",
+       "quote": "representing the amplitude and phase of different frequency components"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "For points sampled at equal spacing, the DFT gives the coefficients of a trigonometric sum that passes through every sample, so enough circles at the right sizes and speeds can trace any sampled drawing.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Discrete Fourier transform (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Discrete_Fourier_transform",
+       "quote": "converting between sample values and the coefficients of a trigonometric polynomial that interpolates those values"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Eigenvectors: the directions that survive",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A matrix defines a linear map, a rule that takes every point of the plane to a new point.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Linear map (Wikipedia), matrices",
+       "url": "https://en.wikipedia.org/wiki/Linear_map",
+       "quote": "Matrices yield examples of linear maps"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A linear map is entirely determined by where it sends the basis vectors; for the plane those are the two arrows î and ĵ.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Linear map (Wikipedia), matrices",
+       "url": "https://en.wikipedia.org/wiki/Linear_map",
+       "quote": "the function f is entirely determined by the vectors"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Multiplying A by (1,0) gives its first column, (3,0), and multiplying by (0,1) gives its second column, (1,2), so the basis vectors land on the columns of A.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Linear map (Wikipedia), matrices",
+       "url": "https://en.wikipedia.org/wiki/Linear_map",
+       "quote": "every column j of M is a vector … corresponding to f"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Because det A = 6 is not zero, A is invertible: applying its inverse undoes the morph, and every point returns to where it started.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Determinant (Wikipedia), properties",
+       "url": "https://en.wikipedia.org/wiki/Determinant",
+       "quote": "zero if the transformation is not bijective"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Eigenvectors are the vectors that are only stretched or shrunk, with neither rotation nor shear; all other vectors change direction.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Eigenvalues and eigenvectors (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors",
+       "quote": "A linear transformation's eigenvectors are those vectors that are only stretched or shrunk, with neither rotation nor shear."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A(1,0) = (3,0) = 3(1,0) and A(1,−1) = (2,−2) = 2(1,−1), so the x-axis and the line through (1,−1) are the two directions A only stretches.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Eigenvalues and eigenvectors (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors",
+       "quote": "The corresponding eigenvalue is the factor by which an eigenvector is stretched or shrunk."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The factor by which an eigenvector is stretched is its eigenvalue.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Eigenvalues and eigenvectors (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors",
+       "quote": "The corresponding eigenvalue is the factor by which an eigenvector is stretched or shrunk."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "An eigenvector is a direction the transformation maps onto itself, with only stretching or shrinking and no rotation or shear.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Eigenvalues and eigenvectors (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors",
+       "quote": "A linear transformation's eigenvectors are those vectors that are only stretched or shrunk, with neither rotation nor shear."
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The determinant is the scale factor of areas, and it equals the product of the eigenvalues; here the unit square's area goes from 1 to 6 and 6 = 3 × 2.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Determinant (Wikipedia), properties",
+       "url": "https://en.wikipedia.org/wiki/Determinant",
+       "quote": "the scale factor by which the transformation alters every volume in the space"
+      },
+      {
+       "label": "Eigenvalues and eigenvectors (Wikipedia), properties",
+       "url": "https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors",
+       "quote": "is the product of all its eigenvalues"
+      }
+     ]
+    },
+    {
+     "id": "c2-12",
+     "claim": "A matrix whose eigenvectors form a basis becomes diagonal in that basis.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Diagonalizable matrix (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Diagonalizable_matrix",
+       "quote": "in the case that the eigenvectors form a basis"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Convolution: slide, multiply, sum",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "A box blur gives each output pixel the average of its neighbouring input pixels.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Box blur (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Box_blur",
+       "quote": "each pixel in the resulting image has a value equal to the average value of its neighboring pixels in the input image"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Each output value is the dot product of the kernel's weights with the local region under the window: multiply the overlapping pairs and add the products.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "CS231n, convolutional networks",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "the convolution operation essentially performs dot products between the filters and local regions of the input"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "With an 8-pixel row, a 3-pixel window, no padding and a step of 1, the output is (8 − 3 + 0)/1 + 1 = 6 pixels across, so an 8×8 image gives a 6×6 map.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CS231n, convolutional networks, output size",
+       "url": "https://cs231n.github.io/convolutional-networks/",
+       "quote": "W_2 = (W_1 - F + 2P)/S + 1"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "At the edge the window covers bright columns 2 and 3 and dark column 4, so its average is (6×0.9 + 3×0.1)/9 ≈ 0.63, between the bright 0.9 and the dark 0.1.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Box blur (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Box_blur",
+       "quote": "each pixel in the resulting image has a value equal to the average value of its neighboring pixels in the input image"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In the dark half all nine pixels are near 0.1, so each product is about 0.1/9 ≈ 0.01 and the sum, the average, is about 0.1.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Box blur (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Box_blur",
+       "quote": "each pixel in the resulting image has a value equal to the average value of its neighboring pixels in the input image"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The 6×6 = 36 window positions turn a step edge into a ramp: across the row the output runs about 0.9, 0.9, 0.63, 0.37, 0.1, 0.1, a soft ramp rather than a jump.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Box blur (Wikipedia), introduction",
+       "url": "https://en.wikipedia.org/wiki/Box_blur",
+       "quote": "each pixel in the resulting image has a value equal to the average value of its neighboring pixels in the input image"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "True convolution reflects the kernel, so a slide with no flip is cross-correlation.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Convolution (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Convolution",
+       "quote": "convolution f ∗ g differs from cross-correlation f ⋆ g only in that either f ( x ) or g ( x ) is reflected about the y-axis in convolution"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The mask [1 0 −1; 2 0 −2; 1 0 −1] slid over a region gives the left column's sum minus the right column's; uniform regions give 0, since each row of weights sums to zero, and a vertical edge gives a large value.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Sobel operator (Wikipedia), formulation",
+       "url": "https://en.wikipedia.org/wiki/Sobel_operator",
+       "quote": "He defined the operators as neighborhood masks (i.e. correlation kernels)"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "A network's windows are learned by gradient descent during training, and its features build up in layers, from edges and textures to parts like eyes and noses of dogs.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Zeiler & Fergus 2014, training",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "updating the parameters via stochastic gradient descent"
+      },
+      {
+       "label": "Zeiler & Fergus 2014, feature visualizations",
+       "url": "https://arxiv.org/abs/1311.2901",
+       "quote": "The projections from each layer show the hierarchical nature of the features in the network."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

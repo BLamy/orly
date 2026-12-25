@@ -30,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { otherWords, plain, quoteFound } from './book-plan.mjs';
 import { claudeSession, jsonIn } from './claude-session.mjs';
+import { fingerprint } from './grade-book.mjs';
 import { clipsOf, hearLines } from './listen.mjs';
 import { VOICE_DEFAULT, captionWords } from './narrate-book.mjs';
 import { story, visualPlan } from './paper-book.mjs';
@@ -623,15 +624,22 @@ async function draw(slug) {
   const files = p.chapters.map((_, i) => join(ROOT, book(slug), `chapter-${i + 1}.tsx`));
   const silent = notRecorded(p, (n) => (existsSync(join(ROOT, book(slug), `chapter-${n}.voice.json`)) ? read(join(ROOT, book(slug), `chapter-${n}.voice.json`)) : null));
   if (silent.length) throw new Error(`${slug}: record it first, these lines aren't in the recording: ${silent.join(', ')}`);
-  const drawn = () => files.filter((f) => /voiceTrack/.test(text(f))).length;
+  const have = () => files.flatMap((f, i) => (/voiceTrack/.test(text(f)) ? [i + 1] : []));
+  const drawn = () => have().length;
   if (!drawn()) files.forEach((f) => writeFileSync(f, STUB));
+  // chapters drawn but no notes: the last session was cut off (a restart), and this one goes on from there
+  const halfway = existsSync(join(folder(slug), 'drawing-notes.md')) ? [] : have();
+  const left = p.chapters.map((_, i) => i + 1).filter((n) => !halfway.includes(n));
+  const chapters = (ns) => `${ns.length > 1 ? 'Chapters' : 'Chapter'} ${ns.join(', ').replace(/, (\d+)$/, ' and $1')}`;
   const prompt = `${fill('draw-book.md', { PLAN: join(RENEW, slug, 'plan.json'), BOOK: book(slug), SLUG: slug, TITLE: p.title, COUNT: String(p.chapters.length), DEV })}\n`
-    + fill('draw-again.md', { OLD: join(RENEW, slug, 'old'), SCRATCH: join(RENEW, slug, 'scratch') });
+    + fill('draw-again.md', { OLD: join(RENEW, slug, 'old'), SCRATCH: join(RENEW, slug, 'scratch') })
+    + (halfway.length ? `\n${fill('draw-on.md', { DRAWN: chapters(halfway), LEFT: left.length ? `${chapters(left)} ${left.length > 1 ? 'are' : 'is'} still an empty stub: draw ${left.length > 1 ? 'them' : 'it'}.` : 'No chapter is left to draw.' })}` : '');
   const r = await session({ model: ARTIST, effort: process.env.ORLY_DRAW_EFFORT ?? 'high', prompt, out: join(folder(slug), 'runs/draw.jsonl'), label: `draw ${slug}`, turns: 400, tools: 'Read,Grep,Glob,Write,Edit,Bash' });
+  console.log(`${slug}: ${drawn()} of ${p.chapters.length} chapters drawn (${spent(r)})${r.ok ? '' : ` but the session ended badly: ${r.err || r.text}`.slice(0, 400)}`);
+  // the notes say the drawing is finished, so a book that isn't is taken up again next time
+  if (!r.ok || drawn() < p.chapters.length) throw new Error(`${slug}: ${drawn() < p.chapters.length ? 'not all chapters are drawn' : 'the drawing session was cut off'}`);
   writeFileSync(join(folder(slug), 'drawing-notes.md'), r.text);
   drawnTo(slug, p);
-  console.log(`${slug}: ${drawn()} of ${p.chapters.length} chapters drawn (${spent(r)})${r.ok ? '' : ` but the session ended badly: ${r.err || r.text}`.slice(0, 400)}`);
-  if (drawn() < p.chapters.length) throw new Error(`${slug}: not all chapters are drawn`);
 }
 
 // ---------------------------------------------------------------- back on the shelf
@@ -859,7 +867,13 @@ const done = {
   direct: (s) => age(in_(s, 'plan.json')) > age(in_(s, 'facts.checked.json')),
   audit: (s) => existsSync(in_(s, 'audit.json')),
   draw: (s) => existsSync(in_(s, 'drawing-notes.md')),
+  // played, and graded, as it is now: the same sound, cues, scenes and sources
+  watch: (s) => asItIsNow(s, join(ROOT, '.orly-work/watched', s, 'evidence.json')),
+  grade: (s) => asItIsNow(s, join(ROOT, 'docs/book-grades/watched', `${s}.json`)),
 };
+function asItIsNow(slug, f) {
+  return existsSync(f) && read(f).fingerprint === fingerprint(slug);
+}
 export const steps = { hear, research, facts, direct, check, audit, changes, record, draw, watch, grade, reword, mend, restore };
 const ORDER = ['hear', 'research', 'direct', 'audit', 'record', 'draw', 'watch', 'grade'];
 const PLAN = ['research', 'direct', 'audit', 'draw', 'grade'];

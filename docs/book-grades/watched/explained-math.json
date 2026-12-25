@@ -1,0 +1,406 @@
+{
+ "slug": "explained-math",
+ "title": "The Math",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "4abacf458a61f8a3",
+ "watchedAt": "2026-12-25T20:48:51.365Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 6,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 7.13,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims match their quotes, and the on-stage numbers agree with the narration: Gibbs at about 9% (ch1 0:51), det 6 = 3×2 with eigenvalues ×3 and ×2 (ch2 1:07–1:19), 6 across, 0.63, 0.37, 3.2 and 36 stops (ch3 0:37–1:02). Held back by ch3 1:10–1:20, where 'silent where neighbors agree, loud where they differ' suggests a general edge finder, but this kernel compares only left with right, so horizontal edges give 0. Also ch3 1:21, where 'tuned by gradient descent' sits above 'made-up weights' and the narration never says the pictured weights are illustrative.",
+  "depth": "Ch1 reaches the Gibbs 9% figure and shows the 13-arrow sum and the 1/n spectrum, which an expert would respect. Ch2 earns the determinant as the product of the eigenvalues (1:04–1:19) and diagonalisation (1:19–1:32), and its 'eigenvectors span the plane' qualifier is the only hint of a limit. Ch3 stays at overview: the 8 − 3 + 1 size rule is on screen but not explained, padding and stride are absent, and training is one sentence (1:21).",
+  "clarity": "Eigenvector, eigenvalue, determinant and kernel are each introduced with a picture before the term is leaned on, and the sentences are speakable. Gaps: 'Fourier coefficients' is never defined and '128 circles' follows '13 arrows' with no bridge (ch1 0:53–0:58); the chapter title 'Convolution' is never defined and the operation is named 'correlation' only in passing (ch3 1:02–1:10); and in ch2 the matrix changes from [3 1; 0 2] to [3 0; 0 2] with only 'on this grid' to say it is the same map (1:20–1:32).",
+  "story": "Each chapter has its own arc: a spinning arrow becomes a square wave and then a drawing (ch1), a matrix is reduced to its 3 and 2 (ch2), and a window slides into a blur and then an edge finder (ch3). The payoffs work: 'keep your eye on its height' is paid off at ch1 0:06, the 3 and 2 return as the diagonal, and ch3 closes on 'slide, multiply, add'. But the three chapters never connect, the book has no framing or closing thought, and nothing calls back across chapters.",
+  "visual": "Ch1 is strong throughout: the sine forming, the spectrum bars at 1/n, the Gibbs bracket at 0:53, and the star drawn from 128 circles each carry their idea in one frame. It is held back by the ch3 1:21–1:36 panel of nine-per-stage decorative 3×3 kernels that shows no feature map, so it does not show the claim it illustrates, and by the ch2 1:19–1:32 grid change.",
+  "sync": "Labels land about 0.2–0.5 s after their words in all three chapters, and motion lands on the narration: the spectrum bars (ch1 0:31–0:36), the Gibbs bracket (0:46–0:53), and the Sobel 'flat' then 'edge' readouts (ch3 1:15–1:17). Nothing appears late. The small misses are the ch3 counter, which reaches 36 about 1.5–2 s after 'thirty-six' is spoken (0:54–0:57), and the ch2 'eigenvalues' label, which shows about a second early (0:51), a name arriving before its word, which is allowed. No stretch sits still for long.",
+  "sound": "Pace is steady across the three chapters (131, 129 and 130 wpm, all inside the 110–170 band), with no pause over 1.9 s and loudness near -17.3 LUFS. Ch1 has one slip, '1/n' spoken as 'one over n' (0:14–0:22), which is harmless. Ch3 line 10 runs at about 169 wpm, close to the ceiling, for the densest sentence in the book (1:21–1:36).",
+  "curiosity": "The ch2 close (a matrix whose eigenvectors span the plane is just 3 and 2 on a diagonal) and the ch1 'circles on circles' star both leave a sharp question about when a matrix is diagonal, or how many circles are enough. The book never shows code or invites the viewer to try a sum, so the ch1 and ch3 endings close the topic rather than open it."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "'Fourier coefficients' is never defined, and the star jumps from 13 arrows to '128 circles' with no bridge. The viewer is told the trick works but not what is being set.",
+   "fix": "Add a line before 0:53 saying each arrow's size and speed is one number, a Fourier coefficient, read from the drawing; then say why there are 128 (the number of sample points) and show the count rising.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "During the Gibbs overshoot the epicycle chain and its big circle sit at the left edge of the stage and are mostly cut off from 0:45 to 0:53, so the arrows that produce the overshoot are largely out of frame.",
+   "fix": "Re-centre the chain or move the wave's start right, and scale the arrows so the circle stays fully on stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The matrix on screen changes from [3 1; 0 2] to [3 0; 0 2] while the grid turns to the eigen-lines. 'On this grid' is the only cue that this is the same map in new coordinates.",
+   "fix": "Caption it 'same map A, seen on the eigen-grid: it becomes diagonal', and hold the old matrix beside the new one for a beat.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "Between about 1:22 and 1:28 the grid straightens and the matrix display changes to [[3,0],[0,2]] with no on-screen link. The parallelogram labelled 'nothing shears' still looks sheared, and the viewer is never told that this is the same map measured along its eigenvectors.",
+   "fix": "Morph the parallelogram into the rectangle while it is still on screen, before the matrix changes. Caption the change 'same map, measured along its eigenvectors' and keep the original A visible until the swap is explained.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The kernels under 'tuned by gradient descent' are labelled 'made-up weights' only in small type, and the narration never says they are illustrative. A viewer will take the edge-, texture- and eye-finder grids for learned filters, and 'eye-finders built from them' is shown only by arrows.",
+   "fix": "Say 'illustrative, not trained' aloud and on screen at a legible size, and drop 'tuned by gradient descent' from the same frame, or show a real trained filter with its source.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "'Silent where neighbors agree, loud where they differ' suggests a general edge finder. This kernel compares only left with right, so it responds to vertical edges and a horizontal edge gives 0.",
+   "fix": "Say 'left and right neighbors', then add one line that a second kernel turned on its side finds horizontal edges, and show a horizontal edge going silent under this one.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The chapter is titled 'Convolution', but its only word for the operation is 'correlation', and the flip that separates the two is never shown.",
+   "fix": "Show the 3×3 kernel rotated 180 degrees before saying 'no flip', define convolution in one line, or retitle the chapter 'Correlation'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "Line 10 stacks edge-finders into texture-finders and eye-finders, then says each one 'still just slides, multiplies, adds'. Stacked linear windows with nothing between them collapse into one linear window, so they cannot yield eye-finders. The book never mentions the nonlinearity that sits between layers.",
+   "fix": "Add one beat between layers: each output passes through a simple nonlinearity (keep only the positive part), and that is what lets stacked windows build eyes. Reword 'each one still just slides, multiplies, adds' so it describes one window, not the whole network.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The edge-finders → texture-finders → eye-finders panel is nine tiny 3×3 kernels per stage with made-up weights. None shows what it detects, and no feature map is shown beside any stage, so the picture does not carry the claim that deeper layers see eyes.",
+   "fix": "Show the feature map each stage produces on one image: an edge map, then a texture map, then an eye-like blob map. Keep the kernels small beside them, labelled as illustrative.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The three chapters are three separate tricks. No question raised in ch1 is paid off in ch2 or ch3, and the obvious bridges (the Fourier view of convolution, the sliding window as one operator) are never made, so the book has no overall arc.",
+   "fix": "End ch3 with a beat tying back to the circles of ch1, or open ch2 by pointing at a question left open in ch1, so that the three chapters connect.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The blur output is filled out of order: the window jumps to the dark half, a 0.1 lands in the sixth cell while the fourth (0.37) and fifth cells are still empty, and 0.37 only appears at 0:54.",
+   "fix": "Slide the window one column at a time so the output fills left to right, with 0.37 and the next 0.1 landing before 'deep in the dark half' is spoken.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The kernel grids are captioned 'made-up weights' while the narration says the windows were 'tuned by gradient descent', so the picture contradicts the claim.",
+   "fix": "Caption them as illustrative weights, or show learned weights from a trained network, and drop the contradictory wording.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "'Eye-finders built from them deeper' is not in either cited quote, and the stage draws eye-finders as 3×3 windows over the image, though deeper layers operate on earlier feature maps.",
+   "fix": "Narrate only what the cited source supports, such as deeper layers combining edges into parts, and draw deeper kernels on a feature map rather than the image.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The three chapters do not connect: nothing in ch2 or ch3 refers back to the circles or the Fourier series, and nothing set up in ch1 is paid off.",
+   "fix": "Plant a question at the end of ch1 and answer it later, for example by linking the spectrum to convolution in ch3, and end the book with a line that returns to the circles.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'Any drawing is just circles on circles' is stated as a general truth, but the 128-circle star is one closed outline sampled at 128 points. The claim overreaches.",
+   "fix": "Say 'any closed outline, sampled finely enough' and keep 'enough of them' in the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The spectrum is labelled 'height = 1/n', which is correct relative to the first bar. The square wave's plateau sits at π/4 of a unit square wave, and the 4/π scale is never shown, so an expert could read the bars as absolute.",
+   "fix": "Add 'relative to the first bar' to the spectrum label, or note the 4/π scale in a caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'1/n' is spoken as 'one over n' (a voice slip).",
+   "fix": "Script 'one over n' so the voice reads it exactly as written.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'Fourier coefficients' is used with no gloss for a newcomer.",
+   "fix": "Add a short gloss: the numbers that set each arrow's size and speed.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The six non-eigen vectors vanish between 0:36 and 0:37 instead of being shown off their lines, so 'pushed right off its line' is never seen.",
+   "fix": "Hold the pushed vectors for a beat while the narration says 'but', then fade them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Puts it somewhere new' overstates: the origin stays put, and the eigenvector points stay on their lines.",
+   "fix": "Say 'puts almost every point somewhere new'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The area readout reaches 6 at about 1:07, a second after 'six' is said at about 1:05, while the parallelogram is still growing.",
+   "fix": "Hold the readout until the parallelogram reaches its full shape, or change the narration to 'the area grows to six'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The matrices use a slashed zero ('Ø'), which reads as the empty-set symbol to a newcomer.",
+   "fix": "Use a math font with a plain zero in the matrix panel.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "Identifiers the ear cannot follow: 'î' and 'ĵ' appear in lines 1 and 2, and 'one along [1, −1]' in line 6 reads as bracket notation.",
+   "fix": "Say 'i-hat' and 'j-hat' on first use, and 'the vector one, minus one' for [1, −1].",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The narration says î and ĵ 'land exactly on the columns of A' at 0:11, but the column highlight on the matrix does not appear until 0:17–0:19.",
+   "fix": "Highlight the matrix columns as î and ĵ land, or hold the 'columns of A' phrase until the highlight appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The big counter reaches 36 at about 0:57, 1.5–2 s after 'thirty-six' is spoken.",
+   "fix": "Run the count in about one second, or start it on the word 'thirty-six'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The panel labelled 'kernel' shows products (0.1 in each cell), not weights, so for a moment it looks as if the weights changed.",
+   "fix": "Put the products in a separate strip labelled 'products'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The '3.2 edge' readout appears while the window sits over the flat dark area, which would give 0.",
+   "fix": "Move the window onto the edge when the 3.2 appears, or label the two readouts as examples.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'hard edge' and 'soft ramp' sketches beside the blurred image are small, faint and step-like, so the blur's before and after is harder to read than the blurred grid itself.",
+   "fix": "Draw the two profiles larger and in full contrast, with the 0.63 and 0.37 values beside the ramp.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The stop counter reaches 36 at about 0:57, after 'thirty-six' is spoken near 0:55, so the number arrives late.",
+   "fix": "Finish the count by 0:55, or start it at 0:53.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'No flip: correlation' is said and captioned, but the flip itself is never drawn, so the viewer cannot see what is being left out.",
+   "fix": "Show the kernel reflected as a faded ghost before the 'no flip' line, then drop it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Line 10 is delivered at about 169 wpm, close to the top of the 110–170 band, which is brisk for a newcomer on a dense sentence.",
+   "fix": "Slow the final line to about 140 wpm and add a short pause before 'Each one still just slides'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The 'kernel' label stays over the product grid from 0:24 to 0:54, so the 0.1 and 0.011 values look like kernel weights.",
+   "fix": "Label the product grid 'products' when it first appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "In one sampled frame at 0:35–0:36 the running sum reads 0.4 under the bright-window stop, where it should be 0.9. It looks like a count-up tween caught mid-motion, but it is visible.",
+   "fix": "Confirm it is a tween, and start the tween from the previous value or hold the sum still until it settles.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'hard edge' and 'soft ramp' diagram is dim grey on black, so the 0.63 and 0.37 labels and 'soft ramp' are hard to read from 0:58 to 1:01.",
+   "fix": "Raise its contrast and keep it at full opacity while the narration names it.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 1:04–1:14. The unit square's area ticks from 1 to 6 as the shape stretches, then '6 = 3 × 2' lands on the same parallelogram with the ×3 and ×2 lines behind it. The number, the picture and the eigenvalue claim from 0:44 arrive together, which is the book's clearest 'aha'.",
+ "confidence": "high on visual and sync: I read all 19 frame pages and the per-second sheets, though the sheets are too small to confirm sub-second motion. Medium on sound: I judged it from the measured pace, slips and loudness, not the audio, so I could not judge pronunciation or tone. I could not check the sources beyond the quotes given, and no code was shown. I graded from the evidence given and did not open the grader-*.jsonl files in the folder.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 6,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 6.5,
+   "story": 6,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 6.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims match their quotes, and the on-stage numbers agree with the narration: Gibbs at about 9% (ch1 0:51), det 6 = 3×2 with eigenvalues ×3 and ×2 (ch2 1:07–1:19), 6 across, 0.63, 0.37, 3.2 and 36 stops (ch3 0:37–1:02). Held back by ch3 1:10–1:20, where 'silent where neighbors agree, loud where they differ' suggests a general edge finder, but this kernel compares only left with right, so horizontal edges give 0. Also ch3 1:21, where 'tuned by gradient descent' sits above 'made-up weights' and the narration never says the pictured weights are illustrative.",
+   "depth": "Ch1 reaches the Gibbs 9% figure and shows the 13-arrow sum and the 1/n spectrum, which an expert would respect. Ch2 earns the determinant as the product of the eigenvalues (1:04–1:19) and diagonalisation (1:19–1:32), and its 'eigenvectors span the plane' qualifier is the only hint of a limit. Ch3 stays at overview: the 8 − 3 + 1 size rule is on screen but not explained, padding and stride are absent, and training is one sentence (1:21).",
+   "clarity": "Eigenvector, eigenvalue, determinant and kernel are each introduced with a picture before the term is leaned on, and the sentences are speakable. Gaps: 'Fourier coefficients' is never defined and '128 circles' follows '13 arrows' with no bridge (ch1 0:53–0:58); the chapter title 'Convolution' is never defined and the operation is named 'correlation' only in passing (ch3 1:02–1:10); and in ch2 the matrix changes from [3 1; 0 2] to [3 0; 0 2] with only 'on this grid' to say it is the same map (1:20–1:32).",
+   "story": "Each chapter has its own arc: a spinning arrow becomes a square wave and then a drawing (ch1), a matrix is reduced to its 3 and 2 (ch2), and a window slides into a blur and then an edge finder (ch3). The payoffs work: 'keep your eye on its height' is paid off at ch1 0:06, the 3 and 2 return as the diagonal, and ch3 closes on 'slide, multiply, add'. But the three chapters never connect, the book has no framing or closing thought, and nothing calls back across chapters.",
+   "visual": "The frames are clean and legible at stage size, and the picture carries most ideas: the rewind to home (ch2 0:19–0:24), the stretch along the ×3 and ×2 lines (0:44–0:53), the area ticking 1 to 6 (1:04–1:07), the 0.9 / 0.63 / 0.37 / 0.1 ramp (ch3 0:37–1:02), and the Sobel edge map (1:17–1:20). Held back by the 'made-up weights' diagram (ch3 1:21–1:36), which reads as learned filters, by the ch2 matrix swap, and by the ch1 'Fourier coefficients' scene (0:54–0:57), which is a faint spiral with no labels.",
+   "sync": "Labels land about 0.2–0.5 s after their words in all three chapters, and motion lands on the narration: the spectrum bars (ch1 0:31–0:36), the Gibbs bracket (0:46–0:53), and the Sobel 'flat' then 'edge' readouts (ch3 1:15–1:17). Nothing appears late. The small misses are the ch3 counter, which reaches 36 about 1.5–2 s after 'thirty-six' is spoken (0:54–0:57), and the ch2 'eigenvalues' label, which shows about a second early (0:51), a name arriving before its word, which is allowed. No stretch sits still for long.",
+   "sound": "The voice is steady at 129–131 wpm per chapter, with most lines between 150 and 170 wpm. The one 'slip' (ch1 line 2, '1' heard as 'one over') is a spoken form of 1/n, not an error, and the ch2 and ch3 recordings have no slips. Pauses are sensible (longest 1.9 s in ch3), and the script is written for the ear ('one ninth', 'one over n', '[1, −1]'). Held back slightly by lines running at 170–178 wpm in ch1 and ch3, which leaves the viewer little room.",
+   "curiosity": "The ch2 close (a matrix whose eigenvectors span the plane is just 3 and 2 on a diagonal) and the ch1 'circles on circles' star both leave a sharp question about when a matrix is diagonal, or how many circles are enough. The book never shows code or invites the viewer to try a sum, so the ch1 and ch3 endings close the topic rather than open it."
+  },
+  {
+   "accuracy": "Every number on the stage matches its arithmetic: ch3 0.63, 0.37 and 0.011, the Sobel edge response 3.2, '6 across' and '36 stops'; ch2 det = 6 = 3 × 2 with eigenvalues 3 and 2 for [[3,1],[0,2]]; ch1 Gibbs at about 9% of the jump. The quoted sources support the lines. It is held back at ch3 1:20–1:36, where stacked sliding windows are said to build eye-finders with no nonlinearity between layers, and at ch1 0:55–1:06, where 'any drawing' is claimed for what is one closed outline.",
+   "depth": "Each chapter has real content: the Gibbs bound, the determinant as the product of eigenvalues, the 8 − 3 + 1 size rule, and cross-correlation versus convolution. It is held back by the absence of any formula: ch1 gives no coefficient formula, ch2 never shows how eigenvalues are found (they are simply given), and ch3's gradient descent is a phrase with no loss or update shown. An expert would call it an overview.",
+   "clarity": "Ch1 is easy to follow, with each term (height, harmonics, spectrum) on the stage before it is needed. It is held back at ch2 1:19–1:32, where the matrix changes to a diagonal with no on-screen explanation of the change of basis, and at ch3 1:07, where 'no flip' is said but never drawn. Ch3 also uses kernel, correlation and gradient descent without definitions.",
+   "story": "Each chapter has its own arc: a wave to harmonics to Gibbs to drawings in ch1; a machine to eigenvectors to determinant in ch2; an image to blur to edge to network in ch3. The chapters do not connect. No question raised in ch1 is taken up later, and the obvious bridges (the Fourier view of convolution, the sliding window as a single operator) are never made. Ch3 closes on a memorable line, which helps.",
+   "visual": "Ch1 is strong throughout: the sine forming, the spectrum bars at 1/n, the Gibbs bracket at 0:53, and the star drawn from 128 circles each carry their idea in one frame. It is held back by the ch3 1:21–1:36 panel of nine-per-stage decorative 3×3 kernels that shows no feature map, so it does not show the claim it illustrates, and by the ch2 1:19–1:32 grid change.",
+   "sync": "Labels land 0.2 to 0.5 s after their word, none early, and motion follows the narration in all three chapters, with nothing cut off at the ends. The small lags are the ch2 area readout, which reaches 6 about a second after 'six' (1:04–1:07), and the ch3 stop counter, which reaches 36 about two seconds after 'thirty-six' (0:54–0:57).",
+   "sound": "Pace is 130 wpm over the chapter, inside the band, at an even −17.3 LUFS, with no slips. It is held back by identifiers the ear cannot follow (î, ĵ and [1, −1] in ch2, read as notation) and by ch3's final line at about 169 wpm, close to the top of the band for a newcomer.",
+   "curiosity": "The Gibbs overshoot that refuses to die is a sharp question, and 'the determinant is the product of the eigenvalues' gives a model worth carrying away. It is held back because the book closes without a question left open for the viewer to chase, and the network claim in ch3 ends the story rather than opening it."
+  },
+  {
+   "accuracy": "The stage matches the numbers the narration gives: the blur row 0.9, 0.9, 0.63, 0.37, 0.1, 0.1 (ch3 0:40–0:55), the Sobel response 3.2 at an edge and 0 where flat (ch3 1:15–1:20), the Gibbs overshoot of about 9% (ch1 0:46–0:53), and 6 = 3 × 2 with eigenvalues 3 and 2 on the x-axis and the (1, −1) line (ch2 0:36–1:19). It is held back in ch3 1:21–1:36: the kernel grids are captioned 'made-up weights' while the narration says they were 'tuned by gradient descent', and 'eye-finders built from them deeper' (1:28) is not in either cited quote. Ch1 1:00's 'any drawing is just circles on circles' is exact only for sampled points, which the narration never says.",
+   "depth": "Ch1 gets as far as the square-wave spectrum, the 1/n amplitudes and the 9% Gibbs overshoot (0:28–0:53), and it names the DFT only in passing. Ch2 never writes Av = λv or det(A − λI) = 0, so eigenvalues are read off a triangular matrix (0:44–0:53) and a viewer cannot find them for a general matrix. Ch3 shows one 3×3 window and one Sobel kernel, and treats training as a single phrase at 1:21, so the depth stops where an expert would expect the most.",
+   "clarity": "Ch2 introduces each term after showing it (eigenvectors at 0:53, determinant at 1:07), and ch1 defines harmonics as numbered faster arrows (0:13). Gaps: 'Fourier coefficients' (ch1 0:53) and 'gradient descent' (ch3 1:21) are used without a gloss; the 'kernel' label stays over the product grid from ch3 0:24 to 0:54; and ch2 says 'columns of A' at 0:11, six seconds before the columns are highlighted (0:17–0:19).",
+   "story": "The book is three chapters on three unrelated topics. Ch1 ends on 'circles on circles' (1:00), but ch2 and ch3 never come back to circles, the Fourier series, or the spectrum, and no question planted in ch1 is paid off later. Each closing line works alone ('three and two' at 1:28, 'slides, multiplies, adds' at 1:36), but together they do not build an arc.",
+   "visual": "Ch2 is the strongest: one grid, colour-coded î and ĵ, the eigenlines, and the 6 = 3 × 2 reveal (1:11–1:19), which reads without the caption. Ch1's Gibbs section (0:45–0:53) pushes the arrow chain and its big circle off the left edge, so most of what makes the overshoot is out of frame. In ch3 the 'hard edge / soft ramp' diagram (0:57–1:01) is faint grey on black, and the 1:21–1:36 kernel grids are too small to read.",
+   "sync": "Labels land within about 0.2–0.5 s of their words in all three chapters, with no number early and none late. The weak point is ch3 0:49–0:54: the window jumps to the dark half and a 0.1 lands in the sixth output cell while the fourth (0.37) and fifth cells are still empty, which breaks the 'each stop writes one pixel' rule on screen. The 0.37 appears only at 0:54.",
+   "sound": "Pace is steady across the three chapters (131, 129 and 130 wpm, all inside the 110–170 band), with no pause over 1.9 s and loudness near -17.3 LUFS. Ch1 has one slip, '1/n' spoken as 'one over n' (0:14–0:22), which is harmless. Ch3 line 10 runs at about 169 wpm, close to the ceiling, for the densest sentence in the book (1:21–1:36).",
+   "curiosity": "Ch1's 'any drawing = circles on circles' and ch2's 'a matrix whose eigenvectors span the plane is just numbers on a diagonal' each leave a sharp model in the head. Ch3 ends on 'slides, multiplies, adds', which is tidy but raises no next question, and no chapter points to code or a next step."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 6.88,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.13,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 6,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

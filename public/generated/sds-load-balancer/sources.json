@@ -1,0 +1,513 @@
+{
+ "version": 1,
+ "slug": "sds-load-balancer",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Meet the Traffic Cop",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Load balancing spreads traffic across several application instances to raise throughput and fault tolerance, so a second server needs someone deciding who gets each request.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://nginx.org/en/docs/http/load_balancing.html",
+       "quote": "Load balancing across multiple application instances is a commonly used"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://nginx.org/en/docs/http/load_balancing.html",
+       "quote": "technique for optimizing resource utilization, maximizing throughput,"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Round robin hands requests to each server in turn, weighted only by configured weights, and ignores how busy each server is; it is fairest when servers take equal time per request.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "balance roundrobin",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "This is the smoothest and fairest algorithm when the server's"
+      },
+      {
+       "label": "Load balancing methods",
+       "url": "https://nginx.org/en/docs/http/load_balancing.html",
+       "quote": "round-robin — requests to the application servers are distributed"
+      },
+      {
+       "label": "Least connected load balancing",
+       "url": "https://nginx.org/en/docs/http/load_balancing.html",
+       "quote": "nginx will try not to overload a"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Now the first superpower: health checks. Server two stops answering. After a few failed checks, the balancer drops it. Until then, requests can still fail.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Health checks",
+       "url": "https://www.haproxy.org/download/1.9/doc/intro.txt",
+       "quote": "delivering traffic to faulty ones."
+      },
+      {
+       "label": "Health checks",
+       "url": "https://www.haproxy.org/download/1.9/doc/intro.txt",
+       "quote": "must be small enough to ensure the faulty component is not used for too long"
+      },
+      {
+       "label": "fall <count>",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "<count> consecutive unsuccessful health checks."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Balancing policies include random selection, least connections, and cookie-based persistence, which is the sticky-session option.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "balance random",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "Random load balancing can be"
+      },
+      {
+       "label": "balance leastconn",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "The server with the lowest number of connections receives the"
+      },
+      {
+       "label": "cookie",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "Enable cookie-based persistence in a backend."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Second superpower: encryption ends at the door. The balancer decrypts requests, so backends that get plain traffic skip that work. Certificates can live in one place.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Example: https-in and backend static",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "server srv1 127.0.0.1:8000 ssl crt mycerts/clt.pem ..."
+      },
+      {
+       "label": "Example: https-in and backend static",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "bind *:443 ssl crt mycerts/srv.pem ..."
+      },
+      {
+       "label": "Module ngx_http_ssl_module",
+       "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+       "quote": "necessary support for HTTPS."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "And if the web servers keep sessions in memory, a cookie can pin each client to one instance. The session holds while that instance is up.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "cookie",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "inserted in order to bring persistence. This cookie is sent to"
+      },
+      {
+       "label": "redispatch",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "In HTTP mode, if a server designated by a cookie is down, clients may"
+      },
+      {
+       "label": "VI. Processes",
+       "url": "https://12factor.net/processes",
+       "quote": "Sticky sessions are a violation of twelve-factor and should never be used or relied upon."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The balancer is itself a single point of failure, so it runs as a pair: a standby takes over when the active one fails, or both serve traffic together.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (VRRP purpose)",
+       "url": "https://www.rfc-editor.org/rfc/rfc5798.txt",
+       "quote": "eliminate the single point of failure inherent in the static default-"
+      },
+      {
+       "label": "Section 1 (failover)",
+       "url": "https://www.rfc-editor.org/rfc/rfc5798.txt",
+       "quote": "Using VRRP, a Backup router can take"
+      },
+      {
+       "label": "Section 1 (features)",
+       "url": "https://www.rfc-editor.org/rfc/rfc5798.txt",
+       "quote": "Allow multiple virtual routers on a network for load balancing."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Layer Four, Layer Seven",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each packet carries source and destination addresses and ports, which is the outside of the envelope; the message is the payload inside.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1 Source Port",
+       "url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+       "quote": "The source port number."
+      },
+      {
+       "label": "Section 3.1 Destination Port",
+       "url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+       "quote": "The destination port number."
+      },
+      {
+       "label": "Section 3.1 Internet Header Format",
+       "url": "https://www.rfc-editor.org/rfc/rfc791.txt",
+       "quote": "Source Address:  32 bits"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A layer 7 balancer terminates the client connection, opens a second connection to the server, analyses the whole request, and only then picks a server.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "mode http",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "analyzed in depth before connecting to any server."
+      },
+      {
+       "label": "Proxy-based load balancers",
+       "url": "https://www.haproxy.org/download/1.9/doc/intro.txt",
+       "quote": "This implies that there are two distinct connections on each side, and that"
+      },
+      {
+       "label": "mode",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "In layer 7 mode, HAProxy analyzes the"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Layer 7 balancers can route by request content such as the URL path, so different kinds of request reach different server pools.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Path conditions",
+       "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html",
+       "quote": "route requests to the correct service based on the content of the URL"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Layer four balancing is cheaper and faster; layer seven's extra processing costs more but offers wide possibilities.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HAProxy intro: packet based balancers",
+       "url": "https://docs.haproxy.org/3.0/intro.html",
+       "quote": "This technology can be very cheap and extremely fast."
+      },
+      {
+       "label": "HAProxy intro: proxy-based balancers",
+       "url": "https://docs.haproxy.org/3.0/intro.html",
+       "quote": "The extra processing comes with a cost"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A proxy in front of one server still terminates TLS, caches, compresses and limits clients, because those features act on each request rather than on a pool of servers.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Passing a Request to a Proxied Server",
+       "url": "https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/",
+       "quote": "Sends the request to a specified proxy server"
+      },
+      {
+       "label": "Module ngx_http_ssl_module",
+       "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+       "quote": "necessary support for HTTPS."
+      },
+      {
+       "label": "proxy_cache",
+       "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+       "quote": "Defines a shared memory zone used for caching."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "It hides the backends, blacklists abusive addresses, limits connections per client, ends encryption, caches responses, compresses them, and serves static files itself. Seven small jobs, one calm doorman.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Passing a Request to a Proxied Server",
+       "url": "https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/",
+       "quote": "Sends the response back to the client."
+      },
+      {
+       "label": "deny",
+       "url": "https://nginx.org/en/docs/http/ngx_http_access_module.html",
+       "quote": "Denies access for the specified network or address."
+      },
+      {
+       "label": "limit_conn",
+       "url": "https://nginx.org/en/docs/http/ngx_http_limit_conn_module.html",
+       "quote": "the number of connections from a single IP address."
+      },
+      {
+       "label": "Module ngx_http_ssl_module",
+       "url": "https://nginx.org/en/docs/http/ngx_http_ssl_module.html",
+       "quote": "necessary support for HTTPS."
+      },
+      {
+       "label": "proxy_cache",
+       "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+       "quote": "Defines a shared memory zone used for caching."
+      },
+      {
+       "label": "Module ngx_http_gzip_module",
+       "url": "https://nginx.org/en/docs/http/ngx_http_gzip_module.html",
+       "quote": "compresses responses using the"
+      },
+      {
+       "label": "Serving Static Content",
+       "url": "https://nginx.org/en/docs/beginners_guide.html",
+       "quote": "files (such as images or static HTML pages)."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "nginx and HAProxy each act as a reverse proxy and as a load balancer from the same place in the network.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://nginx.org/en/docs/http/load_balancing.html",
+       "quote": "Reverse proxy implementation in nginx includes load balancing for HTTP,"
+      },
+      {
+       "label": "Reverse proxy mode",
+       "url": "https://docs.haproxy.org/3.0/configuration.html",
+       "quote": "Since HAProxy works in reverse-proxy mode"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Any single balancer or proxy is a single point of failure, so it is doubled.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1 (VRRP purpose)",
+       "url": "https://www.rfc-editor.org/rfc/rfc5798.txt",
+       "quote": "eliminate the single point of failure inherent in the static default-"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Edge of the Earth",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Light in fiber takes 28 ms one way from New York to London and 56 ms round trip, so each request pays the distance out and back (28 × 2 = 56).",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Propagation delay",
+       "url": "https://hpbn.co/primer-on-latency-and-bandwidth/",
+       "quote": "Amount of time required for a message to travel from the sender to receiver, which is a function of distance over speed with which the signal propagates."
+      },
+      {
+       "label": "Table 1-1 distance and time",
+       "url": "https://hpbn.co/primer-on-latency-and-bandwidth/",
+       "quote": "New York to London | 5,585 km | 19 ms | 28 ms | 56 ms"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Names resolve through a hierarchy of name servers, from the root down, until an authoritative server returns the address record.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2 (name space)",
+       "url": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+       "quote": "hierarchy roughly corresponding to organizational structure, and names"
+      },
+      {
+       "label": "Section 5.3.3 (safety belt)",
+       "url": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+       "quote": "The root servers will provide"
+      },
+      {
+       "label": "Section 3.4.1 (type values)",
+       "url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+       "quote": "1 a host address"
+      },
+      {
+       "label": "Section 4.1.1 (header flags)",
+       "url": "https://www.rfc-editor.org/rfc/rfc1035.txt",
+       "quote": "Authoritative Answer - this bit is valid in responses,"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A resolver reuses a cached answer for its time to live, so it does not climb the hierarchy again within that time; Route 53 routes by geography and can stop routing to a resource by setting Inverted.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.6 (TTL)",
+       "url": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+       "quote": "The meaning of the TTL field is a time limit on how long an RR can be"
+      },
+      {
+       "label": "Geolocation routing",
+       "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html",
+       "quote": "Use when you want to route traffic based on the location of your users."
+      },
+      {
+       "label": "Disabling health checks",
+       "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/health-checks-disable.html",
+       "quote": "If you want to stop routing traffic to a resource, change the value of"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Each edge location caches separately; a viewer routed to an edge without the object goes on to the origin.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "How CloudFront delivers content",
+       "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html",
+       "quote": "DNS routes the request to the CloudFront POP (edge location) that can best serve the request"
+      },
+      {
+       "label": "How CloudFront delivers content",
+       "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html",
+       "quote": "CloudFront also adds the object to the cache for the next time someone requests it."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A request that hits a fresh copy at the nearby edge is answered there and never reaches the origin.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How CloudFront delivers content",
+       "url": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HowCloudFrontWorks.html",
+       "quote": "If the object is in the cache, CloudFront returns it to the user."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A fresh cached response is reused without contacting the origin, so the edge serves the old file until its freshness period ends.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2 (freshness)",
+       "url": "https://www.rfc-editor.org/rfc/rfc9111.txt",
+       "quote": "When a response is fresh, it can be used to satisfy subsequent"
+      },
+      {
+       "label": "Section 4.2 (freshness)",
+       "url": "https://www.rfc-editor.org/rfc/rfc9111.txt",
+       "quote": "requests without contacting the origin server, thereby improving"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Push suits large static files that rarely change; pull retrieves content from the origin on demand.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Vultr: push zone vs pull zone",
+       "url": "https://docs.vultr.com/support/products/network/cdn/when-should-i-use-a-vultr-cdn-push-zone-instead-of-a-pull-zone",
+       "quote": "is best suited for delivering large static files, typically over 100 MB, that do not change frequently"
+      },
+      {
+       "label": "Vultr: push zone vs pull zone",
+       "url": "https://docs.vultr.com/support/products/network/cdn/when-should-i-use-a-vultr-cdn-push-zone-instead-of-a-pull-zone",
+       "quote": "which automatically retrieves content from your origin server on demand"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Scaling out needs stateless servers with sessions in a shared store, and that adds simultaneous connections to shared downstream databases, which cap them (PostgreSQL max_connections).",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "VI. Processes",
+       "url": "https://12factor.net/processes",
+       "quote": "Twelve-factor processes are stateless and share-nothing"
+      },
+      {
+       "label": "VI. Processes",
+       "url": "https://12factor.net/processes",
+       "quote": "Session state data is a good candidate for a datastore"
+      },
+      {
+       "label": "max_connections",
+       "url": "https://www.postgresql.org/docs/current/runtime-config-connection.html",
+       "quote": "Determines the maximum number of concurrent connections to the database server."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

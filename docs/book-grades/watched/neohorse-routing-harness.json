@@ -1,0 +1,355 @@
+{
+ "slug": "neohorse-routing-harness",
+ "title": "The Routing Harness",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "e6cc936c564e45e9",
+ "watchedAt": "2026-12-25T20:32:39.765Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7,
+  "clarity": 6.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7,
+  "curiosity": 8
+ },
+ "mean": 7.38,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every line carries a quote from arXiv 2609.08183, and the arithmetic on stage checks out: 0·0.1+1·0.2+2·0.5+3·0.2 = 1.8 (ch3 0:22), and +5.93, +3.44 and 0.73 recompute from 58.94, 64.87, 65.60 and 69.04 (ch4 1:24–1:36). Held back by two numbers the viewer cannot check: '2.3' (ch3 0:26) is never derived, and the 0.25 and 0.31 bars (ch4 0:48) are not marked illustrative, unlike the 'made-up scores' panel in ch3. I judged the paper claims from the matched quotes only, not the paper.",
+  "depth": "The mechanisms are real: tier-weighted ordering, a three-stage curriculum with loss masking, top-K reverse KL with a tail bin, and quarantine versus recovery. The book does not say why the choices are made: why K=5, why the reverse direction, why the teacher is fixed. Ch4 1:20–1:36 gives the +5.93 and +3.44 gains without saying what the ten benchmarks cover.",
+  "clarity": "Mostly speakable, with one idea per line, and the picture usually explains the term. The central step of ch4 is named but not explained in speech: 'response-normalized reverse divergence' (0:46) never says whose distribution is penalised. 'Causal', 'rollout' and 'macro average' go unglossed, and the 2.3 (ch3 0:26) and the 0.25/0.31 (ch4 0:48) appear with no explanation.",
+  "story": "The arc is clear: a record (ch1), what can be trusted (ch2), how to order it (ch3), and the student learning from its own rollouts (ch4). The ch1 claim that serving creates evidence pays off in the ch4 loop, and it closes honestly with 'more laps: not tested yet'. The middle chapters read more as a pipeline tour than as a sequence of dramatic turns.",
+  "visual": "The palette holds across chapters (purple reasoning, orange tool call, green result, blue answer), and frames are clean with almost nothing clipped. The weak point is ch3 0:28–0:35: the bars arrive already sorted and the before/after pair has no unsorted state, so the reorder is never seen. The ch2 structure card (1:24) briefly has its icon over the title.",
+  "sync": "The labels land on their words: the 'served' chip at ch1 0:35, 'reliable' at ch2 0:04, the judge verdicts at ch2 1:06, and the 4B and 9B bars at ch4 1:27-1:35. Nothing sits still for long, and the picture never lags the voice by more than a few tenths of a second. The one drift is the ch3 'saved for later' label at 0:46-0:50, which sits under stage 2 while the reserved cards land in stage 3.",
+  "sound": "No slips, loudness is steady at −17.3 to −17.4 LUFS, and identifiers are spoken in words (4B as four billion). Pace is the weak point: ch2 runs at 105 words a minute with pauses (one line at 82) and ch4 at 104, both under the 110–170 band. Ch1 (122) and ch3 (121) are inside it.",
+  "curiosity": "'More laps: not tested yet' and 'routing changes when the model sees each turn' both leave a sharp question. The sources list points to the NeoHorse repository and its README, so a viewer who wants to check the six judgments or the stage ordering has a place to go."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:00–1:30",
+   "severity": "major",
+   "problem": "Whole-chapter pace is 105 words a minute with pauses, under the 110–170 band. The slowest line runs at 82 wpm, and the longest pause is 1.49 s.",
+   "fix": "Cut the longest pauses to about 1 s and speed up the slowest line so the chapter averages at least 110 wpm.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Over the whole chapter the voice runs at 105 wpm, below the 110 floor, and one line measures 82 wpm. Pauses of up to 1.5 s make the chapter feel slow and drag the sound dimension under 8.",
+   "fix": "Shorten the inter-line pauses or tighten the slow line so the chapter sits at 110 wpm or faster.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The sorted bars appear already in order, and the before/after pair has no unsorted state. The reorder the line describes is never seen.",
+   "fix": "Animate the cards from a shuffled order into the sorted order, keeping each recorded answer attached, and only then show the before/after.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The comparison 'same tier C2: 1.8 vs 2.3' shows a second soft score (2.3) that is never derived or shown. A viewer cannot check it, and the point that two turns with the same tier can differ is lost.",
+   "fix": "Show the second example's four tier scores with the same weighted-sum line used for 1.8, or drop the 2.3 and say the two turns differ only in their score vectors.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The mask row shows 1 on reasoning and reply and 0 on result, but the tool-call box never gets a value, although the narration says assistant spans carry loss. A viewer cannot tell whether tool calls are learned.",
+   "fix": "Give the tool-call box its value (1, with the reason stated), and say in the narration which assistant spans carry loss.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The reordering is a cut: the cards at 0:27 become a sorted bar chart by 0:29 with no motion. The 'before / after' boxes show identical recorded answers, so the reordering the line names is never seen happening.",
+   "fix": "Animate the cards sliding into score order, and show the before and after order rather than two identical document icons.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The closing claim that routing changes the order of turns is shown with cards that never move. The 'order: changes' label and the 'change the order, keep the target' frame are the same static layout, so the idea is asserted rather than pictured.",
+   "fix": "Animate the cards moving from their routed positions into the new order while the target lock stays on the same cells.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00–1:47",
+   "severity": "major",
+   "problem": "Whole-chapter pace is 104 words a minute with pauses, under the band. Individual lines run 107–140 wpm, and the longest pause is 1.54 s.",
+   "fix": "Tighten the pauses between lines and deliver at 115 wpm or more. The lines are dense enough to take it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "'Response-normalized reverse divergence' and gap = KL(student || teacher) appear on screen, but the narration never says whose distribution is penalised or why the direction matters.",
+   "fix": "Add one spoken sentence: the student is penalised for putting probability where the teacher would not, and show the formula as that is said.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The bars show 0.25 and 0.31, numbers the narration never mentions and the picture does not mark as illustrative. The book labels its other sample values 'made-up', so a viewer could take these as measured probabilities.",
+   "fix": "Add an 'illustrative values' tag to the bar chart, as on the 'made-up scores' panel in chapter 3.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "The divergence chart shows bin values 0.25 and 0.31 that come from no source and carry no example tag, while the rest of the book marks invented figures as made-up. A viewer can take them as the paper's numbers.",
+   "fix": "Tag them 'example values' on screen, or remove the numbers and keep only the 'K = 5 is an example' bar shapes.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The served tier (C2) is shown below the adjusted decision (C3) with no reason given, so a viewer may read it as the policy failing.",
+   "fix": "Say in one line why the served tier can differ from the adjusted one, or use an example where the two match.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The narration says serving feeds 'the next training mixture'. The source says the routing system is a source of data feedback 'within harness-mediated RSI'; chapter 4 shows the next mixture is set by the evaluation profile.",
+   "fix": "Say 'a source of data feedback for later training' to match the source.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The mini stack overlaps the 's' in 'structure: complete' for about a second while the card enters.",
+   "fix": "Hold the icon until the card settles, or move it off the title.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'made-up ids' beside call 7 and call 9 reads as if the ids are fake, which is not the point of the example.",
+   "fix": "Say 'call ids' or 'ids must match' instead.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Scene' is never defined, and the quality-record pills at 1:24 are not labelled by dimension, so a viewer cannot tell which PASS belongs to which judgment.",
+   "fix": "Define scene in one line, and label the six pills with their dimension names.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Trajectory' (0:00) and 'trace' (0:45) name the same object with no link between them.",
+   "fix": "Say 'trajectory (trace)' once, then keep one word.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The mini stack crosses the 'structure: complete' title during its slide-in for about a second.",
+   "fix": "Slide the stack in from the side, or delay it until the title has settled.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The 'all whole' label floats over the recoverable and quarantined columns. It reads as if the quarantined traces are whole, which is the opposite of the point.",
+   "fix": "Place it over the complete column, or show it struck through beside the 'pretending' line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The '1.8 vs 2.3' comparison shows a second turn with no score vector, so the 2.3 cannot be checked from the picture.",
+   "fix": "Show the second turn's four scores, or drop the 2.3 and keep the single worked example.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'order: changes' thumbnails barely differ between frames, so the claim that routing changes when each turn is shown is stated but not visible.",
+   "fix": "Show the schedule as a row of turns that visibly moves between stages, or drop the 'order: changes' label.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The 'saved for later' label sits under stage 2, but the low-scored cards it describes land in stage 3.",
+   "fix": "Move the label under stage 3 or point it at the reserved cards.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 0.25 and 0.31 values sit on one bin with no note that they are example values, and the grey blocks over the bars are unexplained.",
+   "fix": "Label the values as example numbers, and either explain the grey blocks in the caption or remove them.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The leader line from the rollout token runs through the gap equation for most of the bin section.",
+   "fix": "Route the leader line below the equation, or place the equation above the connector.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The 65.60 bar sits under the 4B rows with no label, and the 9B pair has no base or trained labels, so a viewer may read 65.60 as a 4B number.",
+   "fix": "Label the 65.60 row 'base' and the 69.04 row 'trained' under a 9B heading.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Prefix' is used with no gloss, and 'rollout' (0:35) is not glossed either. A newcomer has nothing to attach the words to.",
+   "fix": "Gloss prefix as 'the text the model has already written' and rollout as 'one response the student writes', the first time each appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The stage bars show a gap and two high bars at the end of stage 2 with no explanation. They differ from chapter 3's stage 3 'saved for later' bars.",
+   "fix": "Label the gap as the reserved turns, or redraw it to match chapter 3.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Whole-chapter pace is 104 wpm, below the 110 floor, mostly from pauses of up to about 1.5 s. Chapter 2 is at 105 for the same reason.",
+   "fix": "Trim the longest pauses or add a few words so the whole-chapter rate reaches 110.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The 9B base bar (65.60) appears under the 4B group before the '9B' label arrives at about 1:35, so the grouping is ambiguous for a few seconds.",
+   "fix": "Draw the 9B group and its label before the 65.60 bar appears.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The '0.73 apart' callout compares the trained 4B model with the base 9B model. The number is correct, but the narration never makes that comparison.",
+   "fix": "Narrate the comparison or remove the callout.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'KL' appears on screen without a spoken expansion, and 'prefixes' and 'rollout' are used before they are defined. A newcomer has no way to parse the divergence step.",
+   "fix": "Add one spoken clause for each: 'the text it has already written', 'a rollout is one response the student writes', and 'KL is a measure of how far apart two distributions are'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Over the whole chapter the voice runs at 104 wpm, below the 110 floor, though its line-level pace is in band.",
+   "fix": "Reduce the gaps between lines so the chapter-level pace reaches 110 wpm.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch3 1:15–1:24, 'change the order, keep the target'. The turns are reordered by demand while a lock keeps each recorded target fixed. It is the clearest picture in the book of what curriculum reordering changes and what it leaves alone, which is the chapter's whole point.",
+ "confidence": "High on visual, sync and accuracy: I read all 33 pages and contact sheets and checked the arithmetic. Medium on sound: I judged it from the measured pace, loudness and slip counts, not by listening. I could not judge the 617-word article, the links beyond the quoted passages, or the audio itself. I did not open the grader-*.jsonl files in the watched folder, since they are not evidence.",
+ "each": [
+  {
+   "accuracy": 9,
+   "depth": 7,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Every spoken claim traces to a quoted passage, and the paper's numbers recompute: 64.87 − 58.94 = +5.93, 69.04 − 65.60 = +3.44, and 65.60 − 64.87 = 0.73 (ch4 1:27–1:36). The soft-score example is correct (0×0.1 + 1×0.2 + 2×0.5 + 3×0.2 = 1.8, ch3 0:20–0:26), and the 'made-up' labels stop illustrative numbers passing as paper data. The one figure the picture cannot support is the 2.3 (ch3 0:26).",
+   "depth": "The mechanisms are real: tier-weighted ordering, a three-stage curriculum with loss masking, top-K reverse KL with a tail bin, and quarantine versus recovery. The book does not say why the choices are made: why K=5, why the reverse direction, why the teacher is fixed. Ch4 1:20–1:36 gives the +5.93 and +3.44 gains without saying what the ten benchmarks cover.",
+   "clarity": "Mostly speakable, with one idea per line, and the picture usually explains the term. The central step of ch4 is named but not explained in speech: 'response-normalized reverse divergence' (0:46) never says whose distribution is penalised. 'Causal', 'rollout' and 'macro average' go unglossed, and the 2.3 (ch3 0:26) and the 0.25/0.31 (ch4 0:48) appear with no explanation.",
+   "story": "The arc is clear: a record (ch1), what can be trusted (ch2), how to order it (ch3), and the student learning from its own rollouts (ch4). The ch1 claim that serving creates evidence pays off in the ch4 loop, and it closes honestly with 'more laps: not tested yet'. The middle chapters read more as a pipeline tour than as a sequence of dramatic turns.",
+   "visual": "The palette holds across chapters (purple reasoning, orange tool call, green result, blue answer), and frames are clean with almost nothing clipped. The weak point is ch3 0:28–0:35: the bars arrive already sorted and the before/after pair has no unsorted state, so the reorder is never seen. The ch2 structure card (1:24) briefly has its icon over the title.",
+   "sync": "Labels land a median 0.1 s from their words in ch1, no number appears early, and the picture is never more than 34 ms from the sound. Nothing sits still for long. It loses a point for ch3's sort, which the words describe but the picture never moves to show.",
+   "sound": "No slips, loudness is steady at −17.3 to −17.4 LUFS, and identifiers are spoken in words (4B as four billion). Pace is the weak point: ch2 runs at 105 words a minute with pauses (one line at 82) and ch4 at 104, both under the 110–170 band. Ch1 (122) and ch3 (121) are inside it.",
+   "curiosity": "The closing 'more laps: not tested yet' and the open question of whether gains compound leave a sharp question. The fixed-teacher, reverse-KL design and the repository link give a reason to read the code. It stops short of a full 8 because the ch4 bins are shown more than explained, so the new mental model is less vivid than the ch1 and ch3 pictures."
+  },
+  {
+   "accuracy": "Every line carries a quote from arXiv 2609.08183, and the arithmetic on stage checks out: 0·0.1+1·0.2+2·0.5+3·0.2 = 1.8 (ch3 0:22), and +5.93, +3.44 and 0.73 recompute from 58.94, 64.87, 65.60 and 69.04 (ch4 1:24–1:36). Held back by two numbers the viewer cannot check: '2.3' (ch3 0:26) is never derived, and the 0.25 and 0.31 bars (ch4 0:48) are not marked illustrative, unlike the 'made-up scores' panel in ch3. I judged the paper claims from the matched quotes only, not the paper.",
+   "depth": "The mechanisms are real: tier assignment and the three separate values (ch1), the structural gate and six judgments (ch2), the zero-mask on history and the three-stage schedule (ch3), and reverse KL over top-K plus one other bin (ch4). No trade-off is weighed: why K=5, why reverse rather than forward KL, what reserving low-score turns costs. The gains come with no spread and one pass, so an expert gets the pipeline but not the reasoning behind it.",
+   "clarity": "Narration is short and speakable, and ch1 defines subscene and tier before use. Terms are undefined or drift: 'prefix' (ch4 0:00) and 'rollout' (ch4 0:35) are never glossed, 'scene' (ch2 1:13) is never defined, 'trajectory' and 'trace' name one object (ch2 0:00 and 0:45), and 'tier index' (ch3 0:19) is used before the 0–3 numbering appears on stage. The sharpest gap is the unexplained 2.3 in ch3 0:26.",
+   "story": "A clear four-part arc: trace (ch1), quality gate (ch2), curriculum (ch3), student loop (ch4). Ch1's 'the route it takes will matter long after the answer' is paid off by ch3's routing-ordered curriculum and ch4's loop. The closing 'one lap, measured' and 'more laps: not tested yet' ends on an open question. The one soft joint is the ch1 line 8 claim about the 'next training mixture', which the source does not state.",
+   "visual": "Most frames are clean and legible, and the pictures carry the ideas: the predicted C1 / adjusted C3 / served C2 tape (ch1 0:29–0:37), the three-column gate, the stage bar charts, the mask row and the loop. Weak frames: ch3 0:28, where the sort is a cut with no motion; ch3 1:10, where the tool-call box has no mask value; ch3 1:16–1:24, where the 'order: changes' thumbnails barely move; and ch2 1:24, where the stack crosses the card title during its slide-in.",
+   "sync": "Motion lands on its words: PASS/WARN/NOT EVALUATED appears at 1:06–1:07 on 'missing evidence'; the teacher distribution appears at 0:29 on 'a fixed teacher'; 58.94 and 64.87 arrive as they are spoken. Measured label lag is 0.1–0.6 s, none late. Held back by the 0:28 cut in ch3, and by the ch3 0:46 'saved for later' label sitting under stage 2 while the saved bars are in stage 3.",
+   "sound": "Recording is steady at −17.3 to −17.4 LUFS with peaks under −1.7 dB, no slips, and no music. Ch1 (122 wpm) and ch3 (121 wpm) sit in the band. Ch2 (105) and ch4 (104) fall below 110 over the whole chapter, mostly from pauses of up to about 2 s. Identifiers are spoken as words ('bounded … maximum', 'reverse divergence'), so the script is written for the ear.",
+   "curiosity": "'More laps: not tested yet' and 'routing changes when the model sees each turn' both leave a sharp question. The sources list points to the NeoHorse repository and its README, so a viewer who wants to check the six judgments or the stage ordering has a place to go."
+  },
+  {
+   "accuracy": "Every narrated claim I checked traces to a quoted sentence, and the tier names and the macro-average figures recompute: 58.94 + 5.93 = 64.87, 65.60 + 3.44 = 69.04, and 65.60 - 64.87 = 0.73. The weak spot is ch4 at 0:48-0:53, where the per-bin values 0.25 and 0.31 sit on the divergence chart with no example tag, so a viewer can read them as paper numbers. The made-up scores in ch3 and the checkpoint values in ch4 are labelled, which is what these should be.",
+   "depth": "The mechanisms are specific: a four-tier router with policy overrides, the raw / adjusted / served split, current-turn-only reasoning, zero-masked loss, a top-K reverse-KL objective, and a gate that quarantines ambiguous ownership. The numbers are few (two macro-average gains and one worked 1.8 vs 2.3 example), and the trade-offs are named rather than weighed. An expert would want to know why reverse KL was chosen and what the once-per-pass schedule costs.",
+   "clarity": "Most terms are defined on screen: subscene, served, the PASS / WARN / FAIL / NOT EVALUATED pills, and the stage boxes read at a glance. Narration jargon is used before it is glossed: 'prefixes' (ch4 0:00), 'rollout' (ch4 0:37), and 'causally closed' (ch2 0:44). 'KL' appears on stage at ch4 0:45 with no spoken expansion. Otherwise the sentences are short and speakable.",
+   "story": "The arc works: one routing record (ch1), a gate that keeps only what is whole (ch2), a curriculum over those records (ch3), and a student that trains on its own rollouts (ch4). The ending pays off the ch1 'flywheel' promise and is honest that more laps are untested. The hand-off from ch2's quality gate to ch3's 'a turn = one card' is abrupt, and ch1's 'the route it takes will matter' is answered only indirectly.",
+   "visual": "Most frames are legible and carry the idea: the tape in ch1 (0:37-0:58), the six-judge panel with its dashed NOT EVALUATED pill in ch2 (0:59-1:12), and the closing ring in ch4 (1:37-1:47) all show what the caption says. The weakest picture is the close of ch3 (1:16-1:24): 'order: changes' is shown over cards that never move, so 'routing changes the order' is asserted rather than shown.",
+   "sync": "The labels land on their words: the 'served' chip at ch1 0:35, 'reliable' at ch2 0:04, the judge verdicts at ch2 1:06, and the 4B and 9B bars at ch4 1:27-1:35. Nothing sits still for long, and the picture never lags the voice by more than a few tenths of a second. The one drift is the ch3 'saved for later' label at 0:46-0:50, which sits under stage 2 while the reserved cards land in stage 3.",
+   "sound": "The recording is clean: about -17.3 LUFS in every chapter, no slips, and no stray words. Pace is in band for ch1 (122 wpm) and ch3 (121 wpm). Over the whole chapter, ch2 (105 wpm) and ch4 (104 wpm) fall below the 110 floor, and one ch2 line measures 82 wpm. The script is written for the ear, though 'KL' and 'K' are never spoken.",
+   "curiosity": "The book closes on a sharp, honest question ('more laps: not tested yet'). 'The route is kept', 'no evidence ≠ pass' and 'change the order, keep the target' each give a mental model worth checking. What it pulls you toward is the paper more than the code, since the film never shows a concrete implementation detail."
+  }
+ ]
+}

@@ -1,0 +1,691 @@
+{
+ "version": 1,
+ "slug": "hifi-umi",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Six Views, One Instant",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Capture needs no target robot, and the system works without external tracking infrastructure.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "with no external tracking infrastructure"
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "untethered, in-the-wild capture with no instrumented"
+      },
+      {
+       "label": "Section 6.1.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Because UMI collection does not require the target robot"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A single wrist fisheye camera per hand, as in the original UMI, leaves blind spots and weak depth cues; a wrist view is often occluded by the hand or object.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "leaves blind spots and weak"
+      },
+      {
+       "label": "Section 3.1.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "routinely occluded by the hand or"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The device has a stereo head camera pair and two non-parallel fisheye cameras per hand, six cameras in all.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Each hand carries two non-parallel fisheye cameras"
+      },
+      {
+       "label": "Section 3.1.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "the complete device integrates six"
+      },
+      {
+       "label": "Figure 3 caption",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "A head-mounted stereo camera pair with an integrated IMU"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each hand's two fisheye cameras cover about 200 degrees horizontally and vertically, which reduces occlusion around the gripper.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "of horizontal and vertical coverage. This ultra-wide view reduces occlusion and"
+      },
+      {
+       "label": "HiFi-UMI-2K dataset card",
+       "url": "https://huggingface.co/datasets/simple-world-lab/HiFi-UMI-2K",
+       "quote": "covering approximately 200° horizontally and vertically around each gripper"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Prior systems align sensor streams with millisecond-level software timestamps, which can leave action and observation out of step.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "replaces the software or wireless alignment used by prior systems"
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "prior systems, where reported, use millisecond-level"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "One GPIO external trigger drives every camera, IMU and gripper encoder.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Critically, every sensor is driven by a single, unified"
+      },
+      {
+       "label": "HiFi-UMI-2K dataset card",
+       "url": "https://huggingface.co/datasets/simple-world-lab/HiFi-UMI-2K",
+       "quote": "share a GPIO hardware trigger"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Measured cross-sensor timing offsets are below 40 microseconds.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "cross-sensor timing offsets"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "below $40\\,\\mu\\mathrm{s}$"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "During capture the device warns in real time about underexposure, motion blur, fast operator motion, and hands leaving the head cameras' view.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.4",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "underexposure, motion blur, excessively fast operator motion, and hands leaving"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Each exported episode carries synchronized multi-view video, calibrated trajectories, gripper states, language, subtask boundaries, and quality-control metadata.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.6",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "each exported episode carries synchronized"
+      },
+      {
+       "label": "Section 3.3.6",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "subtask boundaries, and quality-control metadata"
+      },
+      {
+       "label": "Section 3.1.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "high-precision encoders on the grippers to"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Reconstruct the Hands",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Raw video does not give robot actions; the head trajectory and hand poses must be reconstructed from it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "We reconstruct the head trajectory with offline stereo-inertial SLAM and recover"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Online SLAM of each wrist drifts over long horizons, and inter-gripper pose reconstructed from cross-camera co-visibility introduces error on coordinated tasks.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "which drifts over long"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "introducing error precisely on the coordinated tasks where it"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Offline stereo-inertial SLAM estimates the head trajectory using future observations as well as past ones.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Operating offline lets the optimizer exploit future as well as past"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A rigidly attached marker cube on each hand is seen by the head cameras, so both hands are localized in one head-camera frame.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "marker cube observed by the same head cameras"
+      },
+      {
+       "label": "Section 3.1.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Because both marker cubes are observed in a single head-camera"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Composing the global head trajectory with the two relative hand-to-head poses yields globally consistent trajectories for both hands.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "trajectory with the two relative hand-to-head poses yields globally consistent"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Because both markers share the head-camera frame, inter-gripper pose is measured natively rather than reconstructed from cross-camera overlap.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "the inter-gripper relative pose is measured natively"
+      },
+      {
+       "label": "HiFi-UMI-2K dataset card",
+       "url": "https://huggingface.co/datasets/simple-world-lab/HiFi-UMI-2K",
+       "quote": "without post-hoc cross-camera reconstruction"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Because manipulation alters the scene, the pipeline skips global loop closure and uses a local-consistency constraint over a dynamic sliding window.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "deliberately forgo global loop closure and instead impose a local-consistency constraint over a dynamic sliding window"
+      },
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "static-world assumption underlying standard loop closure"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The local-consistency constraint keeps millimeter-level local accuracy while global drift stays at the centimeter level over long horizons.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "which bounds global drift to the centimeter level over"
+      },
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "preserving the millimeter-level local accuracy reported above"
+      },
+      {
+       "label": "Section 1, Figure 2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "preserves a handwriting trajectory well enough to render legible"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Over about 2 m of accumulated head-trajectory length, the end effector's mean translational error against base-station tracking is 3 mm.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "the recovered end effector attains a mean translational"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "against base-station tracking ground truth"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Replay Before Training",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Whether a reconstructed trajectory can be replayed on the target robot is a prerequisite for its use in training.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Whether a trajectory can be replayed on the target robot is a prerequisite for"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Trajectories flagged as abnormal are recomputed, and the automatic cleaning pass detects and removes the remaining failures.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "trajectories flagged as abnormal are automatically recomputed"
+      },
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "the remaining failures are automatically"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Trajectory reconstruction passes 98 percent of captures.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "This stage reconstructs $98\\%$ of trajectories"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Every reconstructed trajectory is retargeted to the target embodiment and replayed in simulation.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "validate every reconstructed trajectory by replaying it"
+      },
+      {
+       "label": "HiFi-UMI-2K dataset card",
+       "url": "https://huggingface.co/datasets/simple-world-lab/HiFi-UMI-2K",
+       "quote": "WBC replay validation using whole-body retargeting in simulation"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Replay validation discards trajectories that are kinematically or dynamically infeasible.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "discarding trajectories that are kinematically or dynamically infeasible"
+      },
+      {
+       "label": "HiFi-UMI-2K dataset card",
+       "url": "https://huggingface.co/datasets/simple-world-lab/HiFi-UMI-2K",
+       "quote": "to reject kinematically or dynamically infeasible trajectories"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Replay passes 98 percent of reconstructed trajectories; with reconstruction at 98 percent, 0.98 × 0.98 = 0.9604, about 96 percent of raw captures survive both gates.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "this replay validation succeeds for $98\\%$ of"
+      },
+      {
+       "label": "Section 3.3.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "of raw captures, the figure reported in"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The AI annotation model drafts task and subtask text, segment boundaries, manipulated objects, candidate abnormal events, and a confidence score for each label.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.4",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "temporal segment boundaries, manipulated objects, and candidate"
+      },
+      {
+       "label": "Section 3.3.4",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Each label carries a confidence"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Human reviewers concentrate on samples flagged by automatic checks or low-confidence AI labels instead of reviewing all raw data.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3.5",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "reviewing all raw data from scratch"
+      },
+      {
+       "label": "Section 3.3.5",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "low-confidence AI annotations"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Each exported episode has synchronized multi-view video, calibrated trajectories, gripper states, language, boundaries, and a quality-control history that traces each sample.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3.6",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "multi-view video, calibrated trajectories, gripper states, language annotations"
+      },
+      {
+       "label": "Section 3.3.5",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "every sample can be traced to its annotation source"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Remove the Robot Anchor",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Robot-free UMI data is mostly used for pre-training, and post-training still uses a small real-robot teleoperation anchor.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "robot-free data is largely confined to a pre-training role while"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "shrinking the real-robot fraction to a small but"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The paper asks whether raising the fidelity of robot-free UMI data, rather than shrinking the real-robot fraction, can remove the teleoperation anchor.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "whether raising the fidelity of robot-free UMI data"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Within each backbone, architecture, initialization, optimization, action representation and deployment are held fixed, and only the task data source varies.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "we vary only the task-specific data source while holding the architecture"
+      },
+      {
+       "label": "Section 6.2.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "the model architecture, initialization, optimization recipe, action"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "On StarVLA-QwenPI, UMI post-training scores 82 of 160 (51.3%) against 86 of 160 (53.8%) for teleoperation, so UMI is 2.5 points lower.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "On StarVLA-QwenPI, the UMI-post-trained policy achieves 51.3% success"
+      },
+      {
+       "label": "Section 6.2.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "(82/160), compared with 53.8% (86/160)"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On OpenPI-pi0.5, UMI post-training scores 124 of 160 (77.5%) against 119 of 160 (74.4%) for teleoperation, so UMI is 3.1 points higher.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "UMI post-training achieves 77.5% success"
+      },
+      {
+       "label": "Section 6.2.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "exceeding teleoperation post-training at 74.4% (119/160) by"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On LingBot-VA, UMI post-training scores 91 of 160 (56.9%) against 92 of 160 (57.5%) for teleoperation, so UMI is 0.6 points lower.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "achieves an aggregate success rate of 56.9% (91/160), closely matching the 57.5% (92/160)"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The paper reports approximate aggregate parity, with gap signs that change across the three backbones, and does not treat the backbones as a pooled architecture comparison.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "yields approximate aggregate parity under"
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "with no consistent direction across backbones"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "is convergent evidence about the data, not a pooled architecture comparison"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The 41% reduction in mean action error on ten unseen tasks is for StarVLA-QwenPI, the only backbone pre-trained on the 4,000 hours.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "Figure 14 a shows a 41% reduction in mean OOD"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "We pre-train StarVLA-QwenPI on 4,000 hours"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "On StarVLA-QwenPI, with the post-training recipe fixed, UMI pre-training raises aggregate real-robot success by 18.1 percentage points over starting from Qwen-VL with a randomly initialized action policy.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "starts from Qwen-VL with a randomly initialized action policy"
+      },
+      {
+       "label": "Section 6.3",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "UMI pre-training raises aggregate StarVLA-QwenPI success by 18.1"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The evidence covers four tabletop tasks, 40 rollouts per task-policy pair, unequal sample counts, and no ablation of each fidelity component.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, Limitations",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "covers four tabletop bimanual tasks and"
+      },
+      {
+       "label": "Section 6.1.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "We conduct 40 rollouts for each task"
+      },
+      {
+       "label": "Section 6.2.1",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "The comparison is not sample matched"
+      },
+      {
+       "label": "Section 7, Limitations",
+       "url": "https://arxiv.org/abs/2607.25895",
+       "quote": "isolate these factors through controlled degradation"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
