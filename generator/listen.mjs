@@ -49,6 +49,13 @@ const UNITS = { mm: 'millimeters', cm: 'centimeters', km: 'kilometers', kg: 'kil
 export const soundWords = (s) =>
   s.replace(/%/g, ' percent ').replace(/&/g, ' and ').replace(/(\d)\s?(mm|cm|km|kg|ms|x)\b/g, (_, digit, unit) => `${digit} ${UNITS[unit]}`).split(/[\s\u2010-\u2015/-]+/).map(bare).filter(Boolean);
 
+/** Words that sound exactly alike. The transcriber picks one of them by its own guess, so either is right. */
+const ALIKE = new Map(['write right rite', 'writes rights', 'wait weight', 'waits weights', 'cache cash', 'whole hole', 'cite site sight',
+  'piece peace', 'break brake', 'their there theyre', 'new knew', 'know no', 'scene seen', 'hour our', 'through threw', 'past passed',
+  'principle principal', 'led lead', 'base bass', 'plain plane', 'pair pear', 'role roll', 'steal steel', 'tail tale', 'week weak',
+  'cell sell', 'cells sells'].flatMap((g) => g.split(' ').map((w, _, all) => [w, all[0]])));
+const asHeard = (w) => ALIKE.get(w) ?? w;
+
 function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -66,8 +73,8 @@ function distance(a, b) {
  * nothing like the script's.
  */
 export function misheard(script, heard) {
-  const a = soundWords(script);
-  const b = soundWords(heard);
+  const a = soundWords(script).map(asHeard);
+  const b = soundWords(heard).map(asHeard);
   const best = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i][j] = a[i] === b[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
   const differences = [];

@@ -254,6 +254,12 @@ test('numbers go to the voice in words; years, names and compounds are left alon
   assert.equal(spokenForm({ say: 'It scored 0.59.' }), 'It scored zero point five nine.');
 });
 
+test('words that sound alike are not slips of the voice', () => {
+  const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).length;
+  assert.equal(slips('The write fans out to the cache.', 'The right fans out to the cash.'), 0);
+  assert.equal(slips('The write fans out to the cache.', 'The light fans out to the cache.'), 1);
+});
+
 test('a number is compared by its value, however it is written', () => {
   const value = (s) => numberIn(s.split(' ')).value;
   for (const [a, b] of [['forty eight point seven', '48.7'], ['zero point nine one six', '0.916'], ['two hundred thousand', '200000'], ['500 thousand', '500000'],
