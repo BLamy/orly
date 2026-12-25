@@ -77,7 +77,7 @@ export function readingSpeed(lines) {
 
 export function evidenceText(slug, evidence, sources) {
   const cited = new Map((sources?.chapters ?? []).map((c) => [c.number, c.claims]));
-  const parts = [`## The book\n\n“${evidence.title}”, ${evidence.chapters.length} chapters, ${clock(evidence.chapters.reduce((n, c) => n + c.duration, 0))} long.`];
+  const parts = [`## The book\n\n“${evidence.title}”, ${evidence.chapters.length} chapters, ${clock(evidence.chapters.reduce((n, c) => n + c.duration, 0))} long. The player adds no music and no effects to a book: the voice is all there is to hear.`];
   if (!sources) parts.push('This book has no sources file: nothing it says is traced to a source.');
   const around = evidence.chapters.find((c) => c.around)?.around;
   if (around) {
