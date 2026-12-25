@@ -1,83 +1,111 @@
-# The Routing Harness — visual plan
+# The Routing Harness: what is drawn
 
-Grounding: NeoHorse official repository `README.md` and
-`TechnicalReport_NeoHorse_v1.pdf` (arXiv:2609.08183, especially Sections 3–5).
-Official source revision: `f8a36a87e9afc39fdef90c9e2c92330ea6618129`.
+The plan the scenes were drawn from. Words in [brackets] are the spoken words a change lands on.
 
-Throughline: **the turn**. A user turn is routed, recorded, filtered, scheduled,
-distilled, evaluated, and then used to choose the next training mixture.
+Dark background, a few very large shapes, words at least as big as a slide title. Never more than about six words on screen at once, except for a number and its name. Everything that changes moves slowly and sits still afterward. Anything invented for the example is stamped 'an example' or 'made-up'. Amber means 'the thing being followed'. Nothing sits half-faded behind a card: when a card arrives, what was behind it slides away.
 
-## Chapter 1 — The Harness Leaves a Trace
+- **The turn**: a rounded amber capsule with a bright outline; it is the one thing that travels, grows and is judged (#e07b1a)
+- **Tier dial**: four big rungs side by side labeled C0, C1, C2, C3, from short to tall; the same four colors every time (C0 green #3fb97a, C1 blue #4aa3ff, C2 amber #e07b1a, C3 violet #9a7bff)
+- **The tape**: a row of square cells, one per event, each with a plain word in it: reasoning, tool call, result, retry, answer; reasoning is violet, tool call amber, result green, retry red, answer blue (multi-color cells on a dark strip)
+- **Verdict chip**: a small pill: PASS green, WARN yellow, FAIL red, NOT EVALUATED grey with a dashed outline (green / yellow / red / grey)
+- **Student and teacher bars**: two matching rows of vertical bars: the student's in blue, the frozen teacher's in violet, with a grey bar at the end named other (blue #4aa3ff and violet #9a7bff)
 
-Visual machine: one turn crosses a four-tier routing field while a persistent
-event tape grows behind it. The route is not only serving metadata; it becomes
-the spine of a training record.
+## 1. The Harness Leaves a Trace
 
-Beats:
+One wide record strip fills the middle of the stage. It begins as a single amber capsule, the user turn, sitting at its left end. The turn rides a route through the strip, gets three stamps on it (predicted, adjusted, served), grows a tape to its right, ties itself by two threads to the longer story around it, and finally closes into one row, prediction, action, outcome, with an arrow looping from the end back to the next request.
 
-1. A user turn enters a heterogeneous model pool.
-2. The router estimates capability demand from request, dialogue, prior route,
-   and execution state.
-3. Four service tiers C0–C3 appear; the predicted, adjusted, and served values
-   stay separate.
-4. The chosen model begins a trajectory.
-5. Reasoning, tool call, observation, recovery, and response append to one tape.
-6. The current turn keeps its reasoning; earlier-turn reasoning is omitted.
-7. Each turn remains linked to its parent trajectory and subscene.
-8. The complete prediction–action–outcome record becomes training material.
-9. Close on the tape returning toward the training stack.
+0. “A user turn enters a harness backed by different models, but the route it takes will matter long after the answer.”
+   On a dark stage the amber capsule 'a user turn' slides in from the left [A user turn enters a harness]. Behind it, a big rounded frame named 'harness' holds four blocks of different sizes, the [different models]. As the voice says [the route it takes], a bright line is drawn through one of the four blocks, and a thin tail of that line keeps drawing out to the right past the end of the frame, toward the future, [matter long after the answer].
+1. “The router estimates capability demand from the request, recent dialogue, earlier routes, and available execution state.”
+   The four blocks fold away and one large dial takes the middle, with a needle at rest. Four labeled inputs fly into the dial one by one, each as the voice names it: [the request], [recent dialogue], [earlier routes], [available execution state]. The needle swings and settles, and the word 'capability demand' lights up under it. The dial is a guess about how much capability this turn needs, made before any answer exists.
+2. “Its four tiers run from bounded work to maximum capability, while policy can still react to risk, pressure, failure, or service limits.”
+   The dial opens into four big rungs, [Its four tiers], each with its plain meaning beside it: C0 bounded, low risk; C1 the default; C2 multi-step work; C3 maximum capability. The needle slides up the rungs [from bounded work to maximum capability]. Then four small knobs appear above the rungs, one for each word [risk, pressure, failure, or service limits], and as the voice says [policy can still react], one knob presses the marker up a rung.
+3. “The system keeps the raw prediction, the policy-adjusted decision, and the tier actually served as three separate facts.”
+   The dial shrinks to the top left and three stamps drop one after another onto the capsule, each in its own box: [the raw prediction] lands on C1, [the policy-adjusted decision] lands on C3, [the tier actually served] lands on C2. The three boxes are different on purpose, and they stay side by side in the strip, each with its own name, so a viewer sees [three separate facts] that did not have to agree.
+4. “Once the model acts, the turn grows a tape of reasoning, tool calls, observations, recovery attempts, and the visible response.”
+   Right of the stamps, a dark tape grows out of the capsule one cell at a time, as the voice lists them: [reasoning] (violet), [tool calls] (amber), [observations] (green), [recovery attempts] (red, a retry), then [the visible response] (blue). The tape ends up six or seven cells long and is the longest part of the strip. The cell names are the viewer's words, short.
+5. “Current-turn reasoning stays with its actions, while reasoning from earlier turns is omitted and visible history remains as context.”
+   Another strip slides in above, an earlier turn, with its own tape. As the voice says [reasoning from earlier turns is omitted], the violet reasoning cells in that earlier tape go grey and drop out, while its other cells stay lit, [visible history remains as context]. On the current tape, [Current-turn reasoning stays with its actions], a bracket ties the violet reasoning cells to the amber tool-call cells beside them. Two small labels: 'kept' under the bright cells, 'left out' under the grey ones.
+6. “The turn never loses its provenance: it stays linked to the complete trajectory and to the local subscene that shares its goal.”
+   The camera pulls back. Two threads leave the capsule. One rises [linked to the complete trajectory] to a much longer tape made of many turns, with the current one lit inside it. One drops [the local subscene that shares its goal] to a bracket around three neighbouring turns, labeled with one shared goal. A short gloss appears next to the threads for the word the voice leans on, [provenance]: 'you can always trace it back'.
+7. “Now prediction, action, and outcome line up in one record, ready to be filtered instead of flattened into a prompt and answer.”
+   The long tape and the subscene bracket slide away. What is left is the strip, and the three stamps, the tape and an outcome chip at its end click together [prediction, action, and outcome line up] into one single row with those three words over it. At the right a plain grey card reading 'prompt → answer' is shown, [flattened into a prompt and answer], and it gets pushed off the screen. A filter bar sweeps across the row [ready to be filtered].
+8. “That is the harness flywheel: serving a turn also creates evidence about what capability was requested, what ran, and what happened.”
+   The row sits big in the middle with three labels under its three parts, [what capability was requested], [what ran], [what happened]. Then an arrow leaves the outcome end, loops under the strip and returns to a fresh amber capsule at the left, [serving a turn also creates evidence]. This is the last frame: one closed row, one loop arrow, and the words 'serving writes the next record'.
 
-## Chapter 2 — Quality Has Layers
+## 2. Quality Has Layers
 
-Visual machine: the same event tape passes through a literal sieve. Structural
-checks close tool-call pairs and branch ownership first; then six semantic
-gauges judge execution, while Scene–Goal–Outcome lenses describe the task.
+One tall trace, the tape standing upright in the middle of the stage as a column of cells. It is first checked for copies, then for structure, then cut into complete, recoverable and quarantined versions, then judged by six small judges, and ends as a single card showing a structure state, six verdict chips and a coverage bar.
 
-Beats:
+0. “A recorded trajectory is rich, but rich is not the same as reliable supervision.”
+   The upright tape fills the middle, glowing and long, [A recorded trajectory is rich]. Beside it the words 'recorded' and 'reliable' stand as two big words with an equals sign. As the voice says [is not the same as], a diagonal slash crosses the equals sign and it becomes 'recorded ≠ reliable'.
+1. “Exact and near duplicates fall away first, and matching against evaluation items keeps the training side disjoint.”
+   Three copies of the tape stack up behind the original. One is a perfect copy, labeled 'exact copy'; as the voice says [Exact and near duplicates fall away] it slides off the stage, then a second that differs by one cell, labeled 'near copy', slides off too. On the right a small shelf appears, 'test questions', and a tape that matches a test question is pushed to the shelf and removed from the left-hand pile [matching against evaluation items]. Two piles end up with a gap between them, [disjoint], and the word 'no overlap' sits in the gap.
+2. “Structural validation reconstructs requests, responses, tool calls, observations, terminal events, and their causal order.”
+   The remaining tape snaps to attention. Numbers 1 to 5 run down its edge. Each cell gets its name in turn as the voice goes through the list: [requests], [responses], [tool calls], [observations], [terminal events]. A downward arrow runs the whole length with the words 'in the order it happened' [their causal order]. It reads as one rebuilt timeline.
+3. “Its reproducible rules check that every call closes with a result and every event belongs to an unambiguous branch.”
+   On the tape, each tool-call cell gets a number tag and a curved bracket to the result cell with the same number: 'call 7 ↔ result 7' [every call closes with a result]. One call, number 9, has a bracket that ends in nothing and flashes red. Then the tape forks in two at one point; one event sits on the fork and a red question mark appears above it, [belongs to an unambiguous branch]. A small label under all of it: 'plain rules, no model's opinion' [reproducible rules].
+4. “The gate separates complete traces, recoverable traces, and quarantined traces instead of pretending every record is whole.”
+   Three bins fill the bottom of the stage, [complete traces, recoverable traces, and quarantined traces], in green, yellow and red. Three tapes drop in, one each: a clean tape into 'complete', a tape with a dangling end into 'recoverable', a tape with a tangled fork into 'quarantined'. The voice's [instead of pretending every record is whole] is shown by a crossed-out stamp 'all whole' above the bins.
+5. “A recoverable trace contributes only its causally closed fragment; ambiguous ownership never becomes a supervision target.”
+   Zoom into the recoverable bin. The tape is cut at the point where its last call has no result. The upper part, which closes cleanly, lights up and is bracketed, [contributes only its causally closed fragment]; the loose end below goes grey and falls away. Next to it, in the quarantined bin, the tangled tape has a lock on it and a label 'who owns this event?', [ambiguous ownership never becomes a supervision target], and a no-entry sign blocks the path to training.
+6. “Structurally usable traces then face six separate judgments: goal, instructions, tools, evidence, recovery, and termination.”
+   A clean tape returns to the middle. Six small judges stand around it in a ring, each a round badge with a plain question, appearing as the voice names them: [goal] 'did it get there?', [instructions] 'did it do what was asked?', [tools] 'did it use tools well?', [evidence] 'does its answer match what it saw?', [recovery] 'did it fix its errors?', [termination] 'did it stop properly?'. Each judge draws a beam to the tape, [six separate judgments].
+7. “Missing evidence stays not evaluated. It never quietly turns into a passing verdict.”
+   Each judge hands over one verdict chip. Four chips are PASS or WARN, one is FAIL. The sixth judge, evidence, has nothing to look at: its chip stays grey with a dashed outline and the words NOT EVALUATED [Missing evidence stays not evaluated]. An arrow tries to turn the grey chip green and a barrier stops it, [never quietly turns into a passing verdict], with the words 'no evidence ≠ pass'.
+8. “Scene, goal, and outcome describe the subscene, while their source and confidence keep deterministic facts in charge.”
+   The ring dissolves and three tags attach to the tape for the subscene, [Scene, goal, and outcome describe the subscene]: 'scene: what the user is doing', 'goal: what they wanted', 'outcome: what happened'. Under each tag two tiny fields appear, 'how we know' with the words 'rule' or 'judge', and 'confidence'. One tag marked 'rule' gets a padlock, [deterministic facts in charge], and a small judge icon bumps against the lock and bounces off.
+9. “The result is a structured quality record with coverage preserved, not one convenient score that hides uncertainty.”
+   Everything folds into one card, the last frame of the chapter: 'structure: complete' at the top, the six verdict chips in a row with one still grey, and a coverage bar under them, five of six filled. Beside it a single big box labeled 'one score' is crossed out with a red line, [not one convenient score that hides uncertainty]. The card's last line reads 'what we know, and what we don't'.
 
-1. Raw traces are not automatically trustworthy supervision.
-2. Exact and near duplicates fall away; evaluation overlap is screened out.
-3. Structural validation reconstructs causal order and tool-call/result pairs.
-4. Complete, recoverable, and quarantined lanes separate.
-5. Recoverable traces contribute only causally closed sub-trajectories.
-6. Six independent semantic dimensions light up.
-7. Missing evidence remains NOT_EVALUATED, never a positive verdict.
-8. Scene, Goal, and Outcome label the subscene without overwriting facts.
-9. Close on a structured record, not one magic quality score.
+## 3. Curriculum Keeps the Easy Cases
 
-## Chapter 3 — Curriculum Keeps the Easy Cases
+The whole training set as one long deck of training cards, shown at large size. It starts as a shuffled heap, gets a number on each card, sorts itself into a line, folds into three stages of about a third each, and ends as a lane of ordered cards over one unchanged long sequence whose loss mask lights up only the answers.
 
-Visual machine: twelve turn cards sort by routing score onto a three-stage
-conveyor. The same cards then become token strips; only current-turn assistant
-spans receive supervised loss.
+0. “Agent turns do not ask for equal capability, so the training design gives each complete turn a routing-derived place in the lesson.”
+   A heap of training cards sits in the middle, [Agent turns do not ask for equal capability]: some cards are tall and some short, to show that some turns need far more than others. As the voice says [routing-derived place in the lesson], a number tag stamps itself onto each card, and a label under the heap says 'one place in the lesson per turn'.
+1. “The router provides support across four capability tiers, not just the identity of whichever model happened to serve the turn.”
+   One card flips over and grows large. It shows four bars, C0 to C3, with a note 'made-up scores': C0 0.1, C1 0.2, C2 0.5, C3 0.2. A big arrow from the bars says [support across four capability tiers]. Beside it a grey tag 'which model served it' is crossed out with the words 'not a difficulty label' [not just the identity of whichever model happened to serve the turn].
+2. “Hard ordering uses the assigned tier. Soft ordering uses the score-weighted mean of all four tier indices.”
+   Two panels, side by side with their names. Left, 'hard ordering': the assigned tier C2 gives the number 2. Right, 'soft ordering': the sum is written out, 0×0.1 + 1×0.2 + 2×0.5 + 3×0.2 = 1.8 [the score-weighted mean of all four tier indices]. Then a second card with the same tier C2 but scores 0, 0.1, 0.5, 0.4 slides in beside the first; its soft score is 2.3, so 'same tier C2, soft 1.8 vs 2.3' shows what soft ordering can tell apart.
+3. “Those scores sort the turns by estimated capability demand without changing the recorded assistant targets.”
+   All the cards slide into a single line, [sort the turns], lowest score at the left and highest at the right, a color ramp from green to violet beneath them labeled 'estimated capability demand'. Above the line, one card is shown twice, before and after the sort, and the answer text inside it is the same both times, with a small equals sign and the words 'same recorded answers' [without changing the recorded assistant targets].
+4. “Training unfolds in three roughly equal stages, progressively introducing higher-scored examples.”
+   The line cuts itself into three lanes of the same size, [three roughly equal stages], with the labels 'stage 1', 'stage 2', 'stage 3' and '≈ ⅓ each'. Stage 1 is mostly pale low-score cards; the color deepens and the cards get taller in stage 2 and stage 3, [progressively introducing higher-scored examples]. A small arrow runs along the bottom: 'harder as it goes'.
+5. “Some lower-scored turns are deliberately reserved for later, so the ending is not only the hardest slice.”
+   Three pale, low-score cards are lifted out of stage 1 and carried across to stage 3 [Some lower-scored turns are deliberately reserved for later]. Stage 3 now shows pale cards mixed in with the deep ones, and a text beside it: 'the last stage is not only the hardest'. A red crossed-out bar 'all hardest' sits where the old end of the line would be [so the ending is not only the hardest slice].
+6. “Every example appears once per pass, while the optimizer and learning-rate schedule continue across stage boundaries.”
+   A counter above each card reads '1×' as a pass runs left to right [Every example appears once per pass]. Under the three lanes one smooth curve runs the full width, labeled 'learning rate', and passes through the two stage borders without a break, [continue across stage boundaries]; two small tags sit on it, 'optimizer: not reset' and 'schedule: not restarted'. The curve is drawn as a schematic, and the screen says so.
+7. “Each example keeps historical context and the current user turn in one causal sequence.”
+   One card unrolls into a long horizontal sequence of blocks: on the left 'history' (earlier turns), then 'current user turn' [Each example keeps historical context and the current user turn], a single row. A causal arrow runs under it to the right with the words 'each answer sees only what came before' [in one causal sequence].
+8. “Prediction loss lands only on current-turn assistant spans; prompts, tools, results, history, and padding carry a zero mask.”
+   The sequence is colored by mask. As the voice reaches [Prediction loss lands only on current-turn assistant spans], the current turn's assistant blocks glow amber with a '1' above them. Everything else goes dark with a '0' above, one kind after another as listed: [prompts], [tools], [results], [history], [padding]. The labels 'learns from this' under the amber, 'no loss here' under the dark.
+9. “Routing changes when the model sees each turn, while masked supervision preserves exactly what the turn is meant to teach.”
+   Last frame: the three stage lanes on top, with ordered cards, and under them the masked sequence from the last line. A bracket on top says 'order: changes' with an arrow shuffling the cards, and a bracket on the bottom says 'target: kept' with a lock on the amber blocks [Routing changes when the model sees each turn, while masked supervision preserves exactly what the turn is meant to teach]. A title: 'change the order, keep the target'.
 
-Beats:
+## 4. The Student Closes the Loop
 
-1. Turns require different levels of capability.
-2. The router produces C0–C3 support rather than using the served model as truth.
-3. Hard ordering uses the tier; soft ordering uses the score-weighted mean.
-4. Cards sort into three roughly equal stages.
-5. Higher-scored examples enter progressively.
-6. Some lower-scored examples remain in later stages.
-7. Every example is used once per pass; the optimizer and learning-rate schedule continue.
-8. Historical context remains visible, but loss lands only on current assistant spans.
-9. Close on an ordered curriculum that changes presentation, not targets.
+The student's own response, a long strip of token cells that it writes itself. The strip grows, gets scored by a frozen teacher at every position, is zoomed into one position where two rows of bars are compared, then collapses into one checkpoint that is evaluated into a map of weak spots, a reshaped training mix, the result bars, and a loop that has been run once.
 
-## Chapter 4 — The Student Closes the Loop
-
-Visual machine: a student token distribution walks across its own generated
-prefix while a fixed teacher distribution measures it. The resulting checkpoint
-returns to a capability heatmap, whose deficient cells pull the next data mixture.
-
-Beats:
-
-1. Supervised fine-tuning learns recorded responses; deployment visits the student's own prefixes.
-2. Recorded pre-response contexts are scheduled by the same three-stage routing curriculum.
-3. The student generates one response from each context.
-4. A fixed teacher scores each student-generated prefix.
-5. Shared top-K candidates plus an “other” bin make the distributions comparable.
-6. Reverse KL supplies response-normalized token supervision; only the student updates.
-7. Refreshed checkpoints generate later rollouts.
-8. Evaluation builds a deficiency profile across attributes, quality, outcome, and routing tiers.
-9. The next mixture shifts toward underperforming regions while preserving broad coverage.
-10. Report the measured macro-average gains, then close with the paper's limitation: this is an initial prototype whose successive iterations remain future work.
+0. “Supervised fine-tuning learns recorded responses, but deployment makes the student walk across prefixes it generated itself.”
+   Two strips on the stage. The top one is grey and labeled 'recorded answer' [Supervised fine-tuning learns recorded responses], cells already full and fixed. The bottom one, labeled 'its own words', starts empty and fills cell by cell, blue, one after another [the student walk across prefixes it generated itself]. Each new cell is written after the cells before it, so a small arrow runs along it, with the words 'next word depends on its own last words'.
+1. “The method starts from recorded pre-response contexts and schedules them with the same three-stage routing progression.”
+   The top strip is replaced by a stack of three lanes, [recorded pre-response contexts], with the same three stage names as the last chapter and the cards ramping from pale to deep, [the same three-stage routing progression]. One card is lifted out; it ends with a bright vertical line labeled 'the moment just before the answer'. The lifted card slides down to the left end of the student's strip as its starting point.
+2. “For each context, the student generates one response containing whatever reasoning, tool calls, or visible text it actually chooses.”
+   From that start the strip writes one response, [the student generates one response]. The cells come out in different kinds as the voice lists them, [reasoning] (violet), [tool calls] (amber), [visible text] (blue), in whatever order the student picks, and a label says 'the student's own choice'.
+3. “A fixed teacher then supplies a next-token distribution at every position along that student-generated prefix.”
+   A second row appears under every cell of the strip: the frozen teacher, marked with a snowflake and the word 'fixed' [A fixed teacher]. At each cell a small row of violet bars drops from it [supplies a next-token distribution at every position], one bar chart per position, appearing left to right along the whole strip. A label: 'at each step: how likely is each next word?'.
+4. “Both distributions share the rollout student’s top candidates and collect the remaining probability in one other bin.”
+   The camera zooms into one position. Two rows of bars, the student's in blue over the teacher's in violet, share five numbered bars and a grey bar named 'other' at the right end [Both distributions share the rollout student's top candidates and collect the remaining probability in one other bin]. A dashed bracket over the first five reads 'the student's top 5 words', and a note says 'K = 5 is an example'. Student bars 0.34, 0.25, 0.17, 0.12, 0.07 and other 0.05; teacher bars 0.28, 0.31, 0.16, 0.11, 0.08 and other 0.06. Both rows sum to 1.
+5. “Response-normalized reverse divergence measures the gap across those bins, while prompt tokens and padding receive no loss.”
+   Between each pair of bars a bright gap appears, biggest at bin 2 (0.25 against 0.31), [measures the gap across those bins]. A formula box at the top: 'KL(student ‖ teacher)' and under it 'averaged over the response's length' [Response-normalized reverse divergence]. The prompt cells at the left end of the strip and any padding at the right go grey with the words 'no loss here' [prompt tokens and padding receive no loss].
+6. “Only the student updates. Refreshed checkpoints generate later rollouts, so supervision follows newer student behavior.”
+   The student's blue bars slide toward the teacher's violet bars, while the teacher's stay frozen with a lock [Only the student updates]. The student's strip is then stamped 'new checkpoint' in a green badge, and a second, longer strip is started from it, labeled 'newer student', [Refreshed checkpoints generate later rollouts], with the text 'the teacher scores what the student does now'.
+7. “Evaluation then builds a deficiency profile across attributes, quality dimensions, outcomes, and routing tiers.”
+   The strip shrinks into one block, 'checkpoint', at the left and a big grid opens to its right [Evaluation then builds a deficiency profile]. Four column groups are named as the voice says them: [attributes], [quality dimensions], [outcomes], [routing tiers]. Cells fill with bars; weak cells go red. A note: 'an illustration, not the paper's data'.
+8. “The next training mixture shifts toward underperforming regions while preserving broad coverage and adding new harness trajectories.”
+   At the right a tall bar called 'next training mix' is split into regions. The red cells send arrows to it and the matching regions grow, [shifts toward underperforming regions]. The other regions stay visible and do not vanish, [preserving broad coverage], and a stream of new trajectories pours in from the top labeled [adding new harness trajectories]. The old mix is shown thin beside it for comparison.
+9. “The paper reports macro averages rising from 58.94 to 64.87 at four billion parameters, and from 65.60 to 69.04 at nine billion.”
+   The grid and mix slide away and a clean chart takes the stage. Two pairs of bars, each with a before and an after: 4B 58.94 to 64.87 [four billion parameters] and 9B 65.60 to 69.04 [nine billion]. Gains are written beside each pair, +5.93 and +3.44. A dashed line from the top of the 4B 'after' bar to the 9B 'before' bar shows the two are 0.73 apart. A subtitle: 'average score over ten benchmarks'.
+10. “This closes one evaluation, selection, and update loop. Sustaining the gains across successive iterations remains the next experiment.”
+   Last frame: a ring of four named stops, evaluate, select, update and harness, drawn in a bright line that has been run once all the way round, [closes one evaluation, selection, and update loop]. A second dashed ring outside it is grey with the words 'more laps: not tested yet' [Sustaining the gains across successive iterations remains the next experiment]. The center says 'one lap, measured'.

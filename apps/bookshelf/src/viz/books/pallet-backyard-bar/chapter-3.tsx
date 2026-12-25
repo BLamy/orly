@@ -1,607 +1,745 @@
-// The Top That Ties It Together
-//
-// Backing source: Lee Valley, "Make a Backyard Bar Using Pallets" — the front
-// top is an existing wooden shelf, 65 in long by 17.5 in wide; a purchased
-// board is cut in half to make two side tops of 17.5 in by 9.5 in. The top is
-// attached with screws driven through it, "making sure to secure it to a
-// board", with a 4 in overhang at the sides and 8 in at the front — and the
-// author notes that attaching the top is what reinforces the structure.
-//
-// Centerpiece: the same overhead footprint as chapter two, now receiving a lid.
-// The 65-inch dimension is derived on screen tick by tick, the top turns
-// x-ray so you can see what a screw lands in, and the finale is a racking
-// test — wings splaying without the top, locked solid with it.
+// The Pallet Bar, chapter 3: the 65-inch shelf laid on the U, added up across
+// the face, overhung 8 in, screwed into stringers, and shown to stiffen the U.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  AMBER_TEXT,
+  Cross,
+  KEEP,
+  Motes,
+  Plank,
+  REJECT,
+  Ruler,
+  Solids,
+  Stool,
+  Tick,
+  Txt,
+  WOOD_TOP,
+  WireBox,
+  WoodDefs,
+  boxFaces,
+  frontPallet,
+  lerp,
+  proj,
+  rot,
+  shelfFaces,
+  smooth,
+  span,
+  wingFaces,
+} from './cast';
+import type { Face, V3, View } from './cast';
+import recording from './chapter-3.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const ID = 'pallet-backyard-bar-3';
 
-// ---------------------------------------------------------------------------
-// Same plan scale as chapter two. 1 in = 6.4 px, y grows toward the customer.
-// The U is 57 in outside to outside: a 47 in front pallet sits between two side
-// pallets, each 5 in thick. Add 4 in of overhang on each end and you get 65.
-// ---------------------------------------------------------------------------
-
-const PX = 6.4;
-const FRONT_LEN = 47;
-const THICK = 5;
-const SIDE_CUT = 24;
-const FRONT_Y = SIDE_CUT;
-const BAR_X0 = THICK; // the front pallet starts just inside the left side pallet
-const BAR_X1 = THICK + FRONT_LEN; // and ends just inside the right one
-const BAR_W = BAR_X1 + THICK; // outside to outside of the U
-
-const TOP_LEN = 65; // in — the shelf that becomes the front top
-const TOP_DEEP = 17.5; // in
-const SIDE_TOP_W = 9.5; // in — the purchased board, cut in half
-const OVER_SIDE = 4; // in — overhang past each side
-const OVER_FRONT = 8; // in — overhang past the bar face
-
-const ORIGIN = { x: 640 - (BAR_W * PX) / 2, y: 300 };
-const X = (x: number): number => ORIGIN.x + x * PX;
-const Y = (y: number): number => ORIGIN.y + y * PX;
-
-const WOOD = '#7d5a34';
-const WOOD_LIT = '#a3763f';
-const TOP_WOOD = '#b98346';
-const SEAM = '#2a1f13';
-
-// Where the purchased board waits, off to the right, and where it sits.
-const BOARD_X = BAR_W + 12;
-const BOARD_Y = -14;
-
-// The 65-inch derivation, laid out left to right under the shelf:
-// 4 + 5 + 47 + 5 + 4 = 65, which the caption then says as 47 + 10 + 8.
-const TICKS: { from: number; to: number; label: string; color: string }[] = [
-  { from: -OVER_SIDE, to: 0, label: '4', color: colors.WARM },
-  { from: 0, to: THICK, label: '5', color: colors.SECONDARY },
-  { from: BAR_X0, to: BAR_X1, label: '47', color: colors.ACCENT },
-  { from: BAR_X1, to: BAR_W, label: '5', color: colors.SECONDARY },
-  { from: BAR_W, to: BAR_W + OVER_SIDE, label: '4', color: colors.WARM },
-];
-
-// Where screws can go: through the top into a stringer (solid) or into a gap.
-const SCREW_TARGETS = [
-  { x: BAR_X0 + THICK / 2, good: true },
-  { x: BAR_X0 + FRONT_LEN / 2, good: true },
-  { x: BAR_X1 - THICK / 2, good: true },
-];
-const BAD_SCREW = { x: BAR_X0 + FRONT_LEN * 0.3 };
-
-const CAM_WIDE: CameraState = { x: 640, y: 390, k: 1.2 };
-const CAM_FACE: CameraState = { x: 640, y: 400, k: 1.32 };
-const CAM_XRAY: CameraState = { x: 560, y: 380, k: 1.7 };
-const CAM_RACK: CameraState = { x: 640, y: 360, k: 1.3 };
-
-// The shelf turns see-through in the x-ray beat.
-const XRAY_ALPHA = 0.25;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  carcassU: ChannelRef<number>;
-  topU: ChannelRef<number>;
-  tickU: ChannelRef<number>;
-  sumU: ChannelRef<number>;
-  overFrontU: ChannelRef<number>;
-  kneeU: ChannelRef<number>;
-  boardU: ChannelRef<number>;
-  splitU: ChannelRef<number>;
-  sideTopU: ChannelRef<number>;
-  xrayU: ChannelRef<number>;
-  goodU: ChannelRef<number>;
-  badU: ChannelRef<number>;
-  rackU: ChannelRef<number>;
-  lockU: ChannelRef<number>;
-  dimAll: ChannelRef<number>;
-  closeU: ChannelRef<number>;
+function centerOn(yaw: number, tilt: number, k: number, p: V3, sx: number, sy: number): View {
+  const r = rot({ yaw, tilt, k: 1, cx: 0, cy: 0 }, p);
+  return { yaw, tilt, k, cx: sx - k * r[0], cy: sy + k * r[1] };
 }
+const V0 = centerOn(24, 50, 9.2, [0, 24, -6], 600, 320); // where chapter 2 left it
+const VA = centerOn(22, 44, 8.6, [0, 30, -3], 620, 330);
+const VS = centerOn(5, 16, 12, [0, 30, 6], 640, 380);
+const VB = centerOn(82, 8, 7.2, [0, 32, 14], 760, 330);
+const VC = centerOn(24, 44, 7.8, [-16, 30, -6], 640, 330);
+const VD = centerOn(14, 58, 15, [-6, 41, 3], 600, 320);
+const VF = centerOn(30, 22, 8.6, [0, 22, -3], 600, 330);
 
-export function buildScene(): Scene {
+const CUT_Z = -18;
+const TOP_Y = 41.25;
+const SIDE_TOP = (side: number): V3 => [side * 26.5 - 4.75, 40, -21];
+const BOARD0: V3 = [-74, 26, -14];
+
+// ---------------------------------------------------------------------------
+// Timeline
+// ---------------------------------------------------------------------------
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_WIDE, cameraInterp);
-  const carcassU = tl.channel('carcassU', 0);
-  const topU = tl.channel('topU', 0);
-  const tickU = tl.channel('tickU', 0);
-  const sumU = tl.channel('sumU', 0);
-  const overFrontU = tl.channel('overFrontU', 0);
-  const kneeU = tl.channel('kneeU', 0);
-  const boardU = tl.channel('boardU', 0);
-  const splitU = tl.channel('splitU', 0);
-  const sideTopU = tl.channel('sideTopU', 0);
-  const xrayU = tl.channel('xrayU', 0);
-  const goodU = tl.channel('goodU', 0);
-  const badU = tl.channel('badU', 0);
-  const rackU = tl.channel('rackU', 0);
-  const lockU = tl.channel('lockU', 0);
-  const dimAll = tl.channel('dimAll', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const life = tl.channel('life', 0);
+  tl.tween(life, voice.duration, { at: 0, dur: voice.duration, ease: ease.linear });
+  const view = tl.channel<View>('view', V0);
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const up = (c: ReturnType<typeof ch>, at: number, dur = 0.6, to = 1, e = ease.enter) => tl.tween(c, to, { at, dur, ease: e });
+  const go = (v: View, at: number, dur: number) => tl.tween(view, v, { at, dur, ease: ease.move });
 
-  // — Beat 1 · the U, waiting —
-  tl.caption({
-    at: 0.5,
-    dur: 6.15,
-    text: 'Here is where the last chapter left off: a U of three pallets, screwed together, still open to the sky.',
-  });
-  tl.tween(carcassU, 1, { at: 0.7, dur: 1.2, ease: ease.enter });
-  tl.hold(6.1, 0.6);
+  // line 0: where we left off
+  go(VA, 0.2, 2.2);
+  const recap = ch('recap');
+  up(recap, voice.on(0, 'three'), 0.5);
+  up(recap, voice.end(0) + 0.4, 0.5, 0);
+  const sky = ch('sky');
+  up(sky, voice.on(0, 'open'), 0.7);
+  up(sky, voice.on(1, 'shelf'), 0.6, 0);
 
-  // — Beat 2 · the shelf —
-  tl.caption({
-    at: 6.7,
-    dur: 6.75,
-    text: 'The bar top for the front is not built at all. It is a wooden shelf that already existed, sixty-five inches long and seventeen and a half deep, which is a very convenient size — and not by accident.',
-  });
-  tl.tween(topU, 1, { at: 7.0, dur: 1.5, ease: ease.move });
-  tl.hold(12.9, 0.6);
+  // line 1: the shelf that already existed
+  const shelfIn = ch('shelfIn');
+  up(shelfIn, voice.on(1, 'wooden shelf') - 0.2, 1.1, 1, ease.move);
+  const existing = ch('existing');
+  up(existing, voice.on(1, 'already'), 0.5);
+  up(existing, voice.end(1) + 0.3, 0.5, 0);
+  const r65 = ch('r65');
+  up(r65, voice.on(1, 'sixty-five'), 0.9, 1, ease.draw);
+  up(r65, voice.end(2) + 0.3, 0.5, 0);
+  const r175 = ch('r175');
+  up(r175, voice.on(1, 'seventeen'), 0.8, 1, ease.draw);
+  up(r175, voice.end(2) + 0.3, 0.5, 0);
 
-  // — Beat 3 · derive the 65 —
-  tl.caption({
-    at: 13.5,
-    dur: 7.55,
-    text: 'Add it up across the face. Forty-seven inches of pallet, five more for each side pallet standing behind it, and four inches of overhang past each end. Forty-seven, plus ten, plus eight: sixty-five.',
-  });
-  tl.tween(cam, CAM_FACE, { at: 13.7, dur: 1.5, ease: ease.move });
-  tl.tween(tickU, 1, { at: 14.6, dur: 2.6, ease: ease.draw });
-  tl.tween(sumU, 1, { at: 18.4, dur: 0.7, ease: ease.pop });
-  tl.hold(20.5, 0.6);
+  // line 2: add it up
+  const settle = ch('settle');
+  up(settle, voice.at(2), 1.0, 1, ease.move);
+  go(VS, voice.at(2), 1.4);
+  const s47 = ch('s47');
+  up(s47, voice.on(2, 'forty-seven'), 0.8, 1, ease.draw);
+  const s6 = ch('s6');
+  up(s6, voice.on(2, 'six'), 0.6, 1, ease.draw);
+  const s3 = ch('s3');
+  up(s3, voice.on(2, 'three'), 0.6, 1, ease.draw);
+  const sumA = ch('sumA');
+  up(sumA, voice.on(2, 'forty-seven,'), 0.4);
+  const sumB = ch('sumB');
+  up(sumB, voice.on(2, 'plus twelve'), 0.4);
+  const sumC = ch('sumC');
+  up(sumC, voice.on(2, 'plus six'), 0.4);
+  const sumD = ch('sumD');
+  up(sumD, voice.on(2, 'sixty-five'), 0.5, 1, ease.pop);
+  const segOut = ch('segOut');
+  up(segOut, voice.end(2) + 0.3, 0.5);
+  const sumOut = ch('sumOut');
+  up(sumOut, voice.end(3) + 0.3, 0.5);
 
-  // — Beat 4 · the eight inches out front —
-  tl.caption({
-    at: 21.1,
-    dur: 6.95,
-    text: 'Toward you it hangs over by eight inches, and that is the difference between a shelf and a bar. Eight inches is where your elbows go, and where your knees go when you pull the stool in.',
-  });
-  tl.tween(overFrontU, 1, { at: 21.4, dur: 1.3, ease: ease.draw });
-  tl.tween(kneeU, 1, { at: 23.4, dur: 1.0, ease: ease.enter });
-  tl.hold(27.5, 0.6);
+  // line 3: eight inches toward you
+  go(VB, voice.at(3) - 0.2, 1.7);
+  const sumShift = ch('sumShift');
+  up(sumShift, voice.at(3) - 0.2, 1.2, 1, ease.move);
+  const r8 = ch('r8');
+  up(r8, voice.on(3, 'eight'), 0.7, 1, ease.draw);
+  up(r8, voice.end(4) + 0.3, 0.5, 0);
+  const bar = ch('bar');
+  up(bar, voice.on(3, 'shelf and'), 0.5);
+  up(bar, voice.on(3, 'eight inches#2') - 0.1, 0.4, 0);
+  const elbows = ch('elbows');
+  up(elbows, voice.on(3, 'elbows') - 0.1, 0.8, 1, ease.move);
+  const stool = ch('stool');
+  up(stool, voice.on(3, 'knees') - 0.2, 1.2, 1, ease.move);
+  const l3Out = ch('l3Out');
+  up(l3Out, voice.end(3) + 0.3, 0.5);
 
-  // — Beat 5 · the one purchased board —
-  tl.caption({
-    at: 28.1,
-    dur: 6.75,
-    text: 'The side tops are the only lumber bought for this build. One board, cut straight down the middle, gives two pieces of seventeen and a half by nine and a half — one for each wing.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 28.3, dur: 1.5, ease: ease.move });
-  tl.tween(kneeU, 0, { at: 28.3, dur: 0.6, ease: ease.move });
-  tl.tween(tickU, 0, { at: 28.3, dur: 0.8, ease: ease.move });
-  tl.tween(sumU, 0, { at: 28.3, dur: 0.8, ease: ease.move });
-  tl.tween(overFrontU, 0, { at: 28.3, dur: 0.8, ease: ease.move });
-  tl.tween(boardU, 1, { at: 29.0, dur: 1.0, ease: ease.enter });
-  tl.tween(splitU, 1, { at: 30.6, dur: 1.2, ease: ease.move });
-  tl.tween(sideTopU, 1, { at: 32.2, dur: 1.4, ease: ease.move });
-  tl.hold(34.3, 0.6);
+  // line 4: one bought board, cut down the middle
+  go(VC, voice.end(3) + 0.3, 1.5);
+  const board = ch('board');
+  up(board, voice.on(4, 'only lumber') - 0.3, 0.9, 1, ease.move);
+  const bought = ch('bought');
+  up(bought, voice.on(4, 'bought'), 0.5);
+  up(bought, voice.on(4, 'one for each') + 0.8, 0.5, 0);
+  const cutLn = ch('cutLn');
+  up(cutLn, voice.on(4, 'cut straight'), 0.8, 1, ease.draw);
+  const split = ch('split');
+  up(split, voice.on(4, 'two pieces') - 0.2, 0.8, 1, ease.move);
+  const dims = ch('dims');
+  up(dims, voice.on(4, 'seventeen'), 0.5);
+  up(dims, voice.end(5) + 0.3, 0.5, 0);
+  const fly = ch('fly');
+  up(fly, voice.on(4, 'one for each'), 1.2, 1, ease.move);
 
-  // — Beat 6 · screw into a board, not a gap —
-  tl.caption({
-    at: 34.9,
-    dur: 7.35,
-    text: 'Now the screws, driven down through the top. A pallet is half air, so look through the top before you drill: a screw that lands on a stringer grips hard, and one that lands in a gap grips nothing.',
-  });
-  tl.tween(cam, CAM_XRAY, { at: 35.1, dur: 1.5, ease: ease.move });
-  tl.tween(xrayU, 1, { at: 35.6, dur: 1.0, ease: ease.move });
-  tl.tween(badU, 1, { at: 37.6, dur: 0.8, ease: ease.enter });
-  tl.tween(goodU, 1, { at: 39.4, dur: 1.4, ease: ease.pop });
-  tl.hold(41.7, 0.6);
+  // line 5: look through the top; stringer or gap
+  go(VD, voice.on(5, 'screws'), 1.6);
+  const screwsIn = ch('screwsIn');
+  up(screwsIn, voice.on(5, 'driven'), 0.6);
+  const glass = ch('glass');
+  up(glass, voice.on(5, 'look through') - 0.1, 0.8, 1, ease.move);
+  const strLbl = ch('strLbl');
+  up(strLbl, voice.on(5, 'stringer'), 0.5);
+  const sGood = ch('sGood');
+  up(sGood, voice.on(5, 'lands on') - 0.1, 0.9, 1, ease.move);
+  const sBad = ch('sBad');
+  up(sBad, voice.on(5, 'lands in') - 0.1, 1.6, 1, ease.linear);
+  const l5Out = ch('l5Out');
+  up(l5Out, voice.end(5) + 0.2, 0.5);
+  tl.tween(glass, 0, { at: voice.end(5) + 0.2, dur: 0.6, ease: ease.move });
 
-  // — Beat 7 · the wobble —
-  tl.caption({
-    at: 42.3,
-    dur: 6.95,
-    text: 'And here is the part that surprises people. Screws alone at those two joints let the wings swing. Push on a corner of the unfinished bar and the whole shape leans, like a cardboard box with no lid.',
-  });
-  tl.tween(cam, CAM_RACK, { at: 42.5, dur: 1.5, ease: ease.move });
-  tl.tween(xrayU, 0, { at: 42.5, dur: 0.8, ease: ease.move });
-  tl.tween(topU, 0.0, { at: 43.0, dur: 0.8, ease: ease.move });
-  tl.tween(sideTopU, 0.0, { at: 43.0, dur: 0.8, ease: ease.move });
-  tl.tween(rackU, 1, { at: 44.2, dur: 1.6, ease: ease.move });
-  tl.hold(48.7, 0.6);
+  // line 6: screws alone, the U leans like a lidless box
+  go(VA, voice.at(6), 1.4);
+  const lift = ch('lift');
+  up(lift, voice.at(6) + 0.2, 1.2, 1, ease.move);
+  const joints = ch('joints');
+  up(joints, voice.on(6, 'two joints'), 0.5);
+  const swing = ch('swing');
+  up(swing, voice.on(6, 'wings swing') - 0.1, 0.7);
+  const alone = ch('alone');
+  up(alone, voice.on(6, 'screws alone'), 0.5);
+  const skew = ch('skew');
+  up(skew, voice.on(6, 'push') + 0.2, 2.2, 1, ease.move);
+  const hand = ch('hand');
+  up(hand, voice.on(6, 'push') - 0.2, 0.5, 1, ease.move);
+  const boxIcon = ch('boxIcon');
+  up(boxIcon, voice.on(6, 'cardboard') - 0.1, 0.6);
+  const l6Out = ch('l6Out');
+  up(l6Out, voice.end(6) + 0.2, 0.5);
 
-  // — Beat 8 · the lid locks it —
-  tl.caption({
-    at: 49.3,
-    dur: 7.15,
-    text: 'Put the top back on and it spans all three pallets at once. Every joint is now held at a fixed distance from every other, and the wobble simply has nowhere to go. The top is structure, not decoration.',
-  });
-  tl.tween(rackU, 0, { at: 49.6, dur: 1.5, ease: ease.move });
-  tl.tween(topU, 1, { at: 50.4, dur: 1.0, ease: ease.move });
-  tl.tween(sideTopU, 1, { at: 50.6, dur: 1.0, ease: ease.move });
-  tl.tween(lockU, 1, { at: 52.0, dur: 1.4, ease: ease.draw });
-  tl.hold(55.9, 0.6);
+  // line 7: the top ties all three together
+  tl.tween(lift, 0, { at: voice.at(7), dur: 1.0, ease: ease.move });
+  tl.tween(skew, 0, { at: voice.at(7), dur: 1.0, ease: ease.move });
+  tl.tween(swing, 0, { at: voice.at(7), dur: 0.8, ease: ease.move });
+  const loops = ch('loops');
+  up(loops, voice.on(7, 'ties'), 1.1, 1, ease.draw);
+  const ties = ch('ties');
+  up(ties, voice.on(7, 'ties'), 0.5);
+  const push2 = ch('push2');
+  up(push2, voice.on(7, 'wings') - 0.2, 0.5, 1, ease.move);
+  const shiver = ch('shiver');
+  up(shiver, voice.on(7, 'swing') - 0.1, 0.8, 1, ease.linear);
+  const structure = ch('structure');
+  up(structure, voice.on(7, 'structure'), 0.6, 1, ease.pop);
+  const notDeco = ch('notDeco');
+  up(notDeco, voice.on(7, 'not decoration'), 0.5);
+  const l7Out = ch('l7Out');
+  up(l7Out, voice.end(7) + 0.2, 0.5);
 
-  // — Beat 9 · close —
-  tl.caption({
-    at: 56.5,
-    dur: 5.8,
-    text: 'The bar is now built. What is left is everything that decides whether it survives its first winter outdoors.',
-  });
-  tl.tween(dimAll, 0.14, { at: 56.9, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 58.0, dur: 0.9, ease: ease.enter });
-  tl.hold(62.3, 1.6);
+  // line 8: built; next, the weather
+  go(VF, voice.at(8) - 0.3, 1.8);
+  const built = ch('built');
+  up(built, voice.on(8, 'built'), 0.5);
+  const finalR = ch('finalR');
+  up(finalR, voice.on(8, 'built') + 0.3, 1.2, 1, ease.draw);
+  const weather = ch('weather');
+  up(weather, voice.on(8, 'first winter'), 0.7);
 
   return {
-    tl,
-    cam,
-    carcassU,
-    topU,
-    tickU,
-    sumU,
-    overFrontU,
-    kneeU,
-    boardU,
-    splitU,
-    sideTopU,
-    xrayU,
-    goodU,
-    badU,
-    rackU,
-    lockU,
-    dimAll,
-    closeU,
+    tl, life, view, recap, sky, shelfIn, existing, r65, r175, settle, s47, s6, s3, sumA, sumB, sumC, sumD, segOut,
+    sumOut, sumShift, r8, bar, elbows, stool, l3Out, board, bought, cutLn, split, dims, fly, screwsIn, glass, strLbl, sGood, sBad,
+    l5Out, lift, joints, swing, alone, skew, hand, boxIcon, l6Out, loops, ties, push2, shiver, structure, notDeco, l7Out,
+    built, finalR, weather,
   };
 }
-
 const scene = buildScene();
 
 // ---------------------------------------------------------------------------
-// Render
+// Pieces
 // ---------------------------------------------------------------------------
+function plankBox(key: string, o: V3, size: V3, opacity = 1, glass = 0, tone = WOOD_TOP): Face[] {
+  const top = (w: number, h: number) => <Plank w={w} h={h} glass={glass} tone={tone} seed={key.length * 7} />;
+  const edge = (w: number, h: number) => <rect width={w} height={h} fill="#c9a46a" opacity={1 - glass * 0.75} />;
+  return boxFaces({ key, o, size, opacity, draw: { top, bottom: top, front: edge, back: edge, left: edge, right: edge } });
+}
 
-// A small label on a solid chip, so it stays readable over the see-through shelf.
-function Pill({
-  x,
-  y,
-  text,
-  color,
-  opacity,
-  align = 'middle',
-}: {
-  x: number;
-  y: number;
-  text: string;
-  color: string;
-  opacity: number;
-  align?: 'middle' | 'end';
-}) {
-  if (opacity <= 0) return null;
-  const w = text.length * 8 + 16;
-  const left = align === 'end' ? x - w : x - w / 2;
+/** wing turned with its raw end forward, swung about its front end by theta degrees */
+function wing(side: number, theta: number, opacity = 1): Face[] {
+  const t = (theta * Math.PI) / 180;
+  const dx = -12 * Math.sin(t);
+  const dz = 12 - 12 * Math.cos(t);
+  return wingFaces(ID, {
+    key: `w${side}`,
+    side,
+    a: 0,
+    b: 24,
+    rawB: true,
+    psi: 180 * side + theta,
+    gap: side < 0 ? -dx : dx,
+    back: -dz,
+    opacity,
+  });
+}
+
+function Screw({ x, y, s, o = 1, color = '#d6dbe2' }: { x: number; y: number; s: number; o?: number; color?: string }) {
+  if (o <= 0.002) return null;
+  // y is the point; the screw stands 3 in tall above it
+  const h = 3 * s;
+  const w = 0.32 * s;
+  const threads: string[] = [];
+  for (let i = 1; i < 7; i++) threads.push(`M${x - w * 1.3},${y - h + i * (h / 7.5) + 3} l${w * 2.6},${-4}`);
   return (
-    <g opacity={opacity}>
-      <rect x={left} y={y - 15} width={w} height={21} rx={4} fill={colors.BG} fillOpacity={0.88} />
-      <text x={left + w / 2} y={y} textAnchor="middle" fill={color} fontSize={14} fontWeight={600}>
-        {text}
-      </text>
+    <g opacity={o}>
+      <polygon points={`${x - w},${y - h + 4} ${x + w},${y - h + 4} ${x + w * 0.6},${y - 6} ${x},${y} ${x - w * 0.6},${y - 6}`} fill={color} />
+      <path d={threads.join(' ')} stroke="#6a7280" strokeWidth={2} />
+      <rect x={x - w * 2.6} y={y - h - 4} width={w * 5.2} height={10} rx={4} fill={color} />
     </g>
   );
 }
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const carcassU = s.get(scene.carcassU);
-  const topU = s.get(scene.topU);
-  const tickU = s.get(scene.tickU);
-  const sumU = s.get(scene.sumU);
-  const overFrontU = s.get(scene.overFrontU);
-  const kneeU = s.get(scene.kneeU);
-  const boardU = s.get(scene.boardU);
-  const splitU = s.get(scene.splitU);
-  const sideTopU = s.get(scene.sideTopU);
-  const xrayU = s.get(scene.xrayU);
-  const goodU = s.get(scene.goodU);
-  const badU = s.get(scene.badU);
-  const rackU = s.get(scene.rackU);
-  const lockU = s.get(scene.lockU);
-  const dimAll = s.get(scene.dimAll);
-  const closeU = s.get(scene.closeU);
-
-  const rackDeg = rackU * 7;
-  // the top floats down from above as topU goes 0 -> 1
-  const drop = (1 - topU) * 74;
-  const topY = Y(FRONT_Y + THICK - TOP_DEEP + OVER_FRONT);
-  const topOpacity = topU * lerp(1, XRAY_ALPHA, xrayU);
-  // side tops lie on the wings, above the front top
-  const sideTopY = Y(FRONT_Y - SIDE_CUT);
-  // the derivation ruler sits under the finished shelf, clear of it
-  const rulerY = Y(FRONT_Y + THICK + OVER_FRONT) + 28;
-
-  const wings = [
-    { x: 0, sign: -1 },
-    { x: BAR_X1, sign: 1 },
-  ];
-
+function Arm({ x, y, ang, o, len = 170 }: { x: number; y: number; ang: number; o: number; len?: number }) {
+  if (o <= 0.002) return null;
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={dimAll}>
-          {/* ---- the U, with wings free to swing at their joints ---- */}
-          <g opacity={carcassU}>
-            {wings.map((w, i) => {
-              const px = X(w.x + THICK / 2);
-              const py = Y(FRONT_Y);
-              return (
-                <g key={i} transform={`rotate(${w.sign * rackDeg}, ${px}, ${py})`}>
-                  <rect
-                    x={X(w.x)}
-                    y={Y(FRONT_Y - SIDE_CUT)}
-                    width={THICK * PX}
-                    height={SIDE_CUT * PX}
-                    rx={2}
-                    fill={WOOD}
-                    stroke={SEAM}
-                    strokeWidth={1.2}
-                  />
-                  {Array.from({ length: 3 }, (_, k) => (
-                    <line
-                      key={k}
-                      x1={X(w.x)}
-                      y1={Y(FRONT_Y - SIDE_CUT + ((k + 1) * SIDE_CUT) / 4)}
-                      x2={X(w.x + THICK)}
-                      y2={Y(FRONT_Y - SIDE_CUT + ((k + 1) * SIDE_CUT) / 4)}
-                      stroke={SEAM}
-                      strokeWidth={0.9}
-                      opacity={0.6}
-                    />
-                  ))}
-                </g>
-              );
-            })}
-
-            {/* the front pallet, with its gaps showing for the x-ray beat */}
-            <rect x={X(BAR_X0)} y={Y(FRONT_Y)} width={FRONT_LEN * PX} height={THICK * PX} rx={2} fill={WOOD_LIT} stroke={SEAM} strokeWidth={1.2} />
-            {Array.from({ length: 7 }, (_, i) => {
-              const f = BAR_X0 + ((i + 1) / 8) * FRONT_LEN;
-              return (
-                <line key={i} x1={X(f)} y1={Y(FRONT_Y)} x2={X(f)} y2={Y(FRONT_Y + THICK)} stroke={SEAM} strokeWidth={0.9} opacity={0.6} />
-              );
-            })}
-            {/* stringers — the solid wood a screw wants to find */}
-            {xrayU > 0 &&
-              SCREW_TARGETS.map((t, i) => (
-                <rect
-                  key={i}
-                  x={X(t.x) - 7}
-                  y={Y(FRONT_Y)}
-                  width={14}
-                  height={THICK * PX}
-                  fill={colors.POSITIVE}
-                  opacity={0.35 * xrayU}
-                />
-              ))}
-          </g>
-
-          {/* ---- the purchased board, cut down the middle ---- */}
-          {boardU > 0 && splitU < 1 && (
-            <g opacity={boardU * (1 - splitU * 0.85)}>
-              {[0, 1].map((i) => {
-                const dx = i === 0 ? -splitU * 10 : splitU * 10;
-                return (
-                  <rect
-                    key={i}
-                    x={X(BOARD_X) + i * SIDE_TOP_W * PX + dx}
-                    y={Y(BOARD_Y)}
-                    width={SIDE_TOP_W * PX}
-                    height={TOP_DEEP * PX}
-                    rx={2}
-                    fill={TOP_WOOD}
-                    stroke={SEAM}
-                  />
-                );
-              })}
-              <line
-                x1={X(BOARD_X) + SIDE_TOP_W * PX}
-                y1={Y(BOARD_Y) - 4}
-                x2={X(BOARD_X) + SIDE_TOP_W * PX}
-                y2={Y(BOARD_Y) + TOP_DEEP * PX + 4}
-                stroke={colors.WARM}
-                strokeWidth={2}
-                strokeDasharray="6 5"
-              />
-              <text x={X(BOARD_X)} y={Y(BOARD_Y) - 14} fill={colors.TEXT} fontSize={14}>
-                the one board · cut down the middle
-              </text>
-              <text x={X(BOARD_X) + SIDE_TOP_W * PX} y={Y(BOARD_Y) + TOP_DEEP * PX + 22} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                two pieces, 9.5 × 17.5 in
-              </text>
-            </g>
-          )}
-
-          {/* ---- side tops on the wings ---- */}
-          {wings.map((w, i) => {
-            const u = clamp01(sideTopU * 2 - i * 0.3);
-            if (u <= 0) return null;
-            const x0 = w.sign < 0 ? X(-OVER_SIDE) : X(BAR_W + OVER_SIDE - SIDE_TOP_W);
-            return (
-              <rect
-                key={i}
-                x={x0}
-                y={sideTopY}
-                width={SIDE_TOP_W * PX}
-                height={TOP_DEEP * PX}
-                rx={2}
-                fill={TOP_WOOD}
-                stroke={SEAM}
-                strokeWidth={1.2}
-                opacity={u * lerp(1, XRAY_ALPHA, xrayU)}
-              />
-            );
-          })}
-
-          {/* ---- the front top ---- */}
-          {topU > 0 && (
-            <g opacity={topOpacity}>
-              <rect
-                x={X(-OVER_SIDE)}
-                y={topY - drop}
-                width={TOP_LEN * PX}
-                height={TOP_DEEP * PX}
-                rx={3}
-                fill={TOP_WOOD}
-                stroke={SEAM}
-                strokeWidth={1.4}
-              />
-              <text x={X(BAR_W / 2)} y={topY - drop + TOP_DEEP * PX * 0.2} textAnchor="middle" fill={SEAM} fontSize={14} fontWeight={700} opacity={0.9 * (1 - xrayU)}>
-                65 × 17.5 in shelf
-              </text>
-            </g>
-          )}
-
-          {/* the stringer label sits above the see-through top */}
-          <Pill
-            x={X(BAR_X0 + FRONT_LEN / 2)}
-            y={Y(FRONT_Y + THICK) + 20}
-            text="stringer: solid wood"
-            color={colors.POSITIVE}
-            opacity={xrayU * (1 - lockU)}
-          />
-
-          {/* ---- the 65-inch derivation, under the shelf ---- */}
-          {tickU > 0 && (
-            <g opacity={tickU * (1 - kneeU)}>
-              {TICKS.map((t, i) => {
-                const u = clamp01(tickU * 5 - i * 0.8);
-                if (u <= 0) return null;
-                return (
-                  <g key={i} opacity={u}>
-                    <line x1={X(t.from)} y1={rulerY} x2={X(lerp(t.from, t.to, u))} y2={rulerY} stroke={t.color} strokeWidth={2.4} />
-                    <line x1={X(t.from)} y1={rulerY - 6} x2={X(t.from)} y2={rulerY + 6} stroke={t.color} strokeWidth={2} />
-                    <line x1={X(t.to)} y1={rulerY - 6} x2={X(t.to)} y2={rulerY + 6} stroke={t.color} strokeWidth={2} opacity={u} />
-                    <text x={X((t.from + t.to) / 2)} y={rulerY + 24} textAnchor="middle" fill={t.color} fontSize={14} fontWeight={700}>
-                      {t.label}
-                    </text>
-                  </g>
-                );
-              })}
-              {sumU > 0 && (
-                <text x={X(BAR_W / 2)} y={rulerY + 58} textAnchor="middle" fill={colors.POSITIVE} fontSize={22} fontWeight={700} opacity={sumU}>
-                  47 + 10 + 8 = 65 in
-                </text>
-              )}
-            </g>
-          )}
-
-          {/* ---- the 8-inch front overhang, measured beside the shelf edge ---- */}
-          {overFrontU > 0 && (
-            <g opacity={overFrontU}>
-              <line x1={X(BAR_W + 6)} y1={Y(FRONT_Y + THICK)} x2={X(BAR_W + 6)} y2={Y(FRONT_Y + THICK) + OVER_FRONT * PX * overFrontU} stroke={colors.WARM} strokeWidth={2.4} />
-              <line x1={X(BAR_W + 4.5)} y1={Y(FRONT_Y + THICK)} x2={X(BAR_W + 7.5)} y2={Y(FRONT_Y + THICK)} stroke={colors.WARM} strokeWidth={2} />
-              <line x1={X(BAR_W + 4.5)} y1={Y(FRONT_Y + THICK + OVER_FRONT)} x2={X(BAR_W + 7.5)} y2={Y(FRONT_Y + THICK + OVER_FRONT)} stroke={colors.WARM} strokeWidth={2} />
-              <text x={X(BAR_W + 9)} y={Y(FRONT_Y + THICK + OVER_FRONT / 2) + 5} fill={colors.WARM} fontSize={15} fontWeight={700}>
-                8 in
-              </text>
-            </g>
-          )}
-          {kneeU > 0 && (
-            <g opacity={kneeU}>
-              {[BAR_X0 + FRONT_LEN * 0.3, BAR_X0 + FRONT_LEN * 0.7].map((x, i) => (
-                <g key={i}>
-                  <circle cx={X(x)} cy={Y(FRONT_Y + THICK + OVER_FRONT + 7)} r={13} fill="none" stroke={colors.SECONDARY} strokeWidth={2.2} />
-                  <line x1={X(x)} y1={Y(FRONT_Y + THICK + OVER_FRONT + 7) - 13} x2={X(x)} y2={Y(FRONT_Y + THICK) + 4} stroke={colors.SECONDARY} strokeWidth={2.2} strokeDasharray="4 4" />
-                </g>
-              ))}
-              <text x={X(BAR_X0 + FRONT_LEN * 0.7) + 24} y={Y(FRONT_Y + THICK + OVER_FRONT + 7) + 5} fill={colors.SECONDARY} fontSize={14}>
-                stools pull in under the overhang
-              </text>
-            </g>
-          )}
-
-          {/* ---- screw placement ---- */}
-          {badU > 0 && (
-            <g opacity={badU * Math.max(0, 1 - lockU * 3)}>
-              <circle cx={X(BAD_SCREW.x)} cy={Y(FRONT_Y + THICK / 2)} r={5.5} fill="none" stroke={colors.NEGATIVE} strokeWidth={2.4} />
-              <line x1={X(BAD_SCREW.x) - 7} y1={Y(FRONT_Y + THICK / 2) - 7} x2={X(BAD_SCREW.x) + 7} y2={Y(FRONT_Y + THICK / 2) + 7} stroke={colors.NEGATIVE} strokeWidth={2.4} />
-            </g>
-          )}
-          <Pill
-            x={X(BAD_SCREW.x)}
-            y={Y(FRONT_Y) - 14}
-            text="into a gap"
-            color={colors.NEGATIVE}
-            opacity={badU * Math.max(0, 1 - lockU * 3)}
-          />
-          {goodU > 0 &&
-            SCREW_TARGETS.map((t, i) => {
-              const u = clamp01(goodU * 3 - i * 0.5);
-              if (u <= 0) return null;
-              return (
-                <g key={i} opacity={u}>
-                  <circle cx={X(t.x)} cy={Y(FRONT_Y + THICK / 2)} r={5 * u} fill={colors.POSITIVE} stroke={colors.BG} strokeWidth={1} />
-                </g>
-              );
-            })}
-          <Pill
-            x={X(BAR_X1 - 2)}
-            y={Y(FRONT_Y) - 14}
-            text="into solid wood"
-            color={colors.POSITIVE}
-            opacity={clamp01(goodU * 3 - 2.1) * Math.max(0, 1 - lockU * 3)}
-            align="end"
-          />
-
-          {/* ---- rack / lock readout ---- */}
-          {(rackU > 0.05 || lockU > 0) && (
-            <g>
-              {lockU > 0 && (
-                <>
-                  <line
-                    x1={X(THICK / 2)}
-                    y1={Y(-4)}
-                    x2={X(lerp(THICK / 2, BAR_W - THICK / 2, lockU))}
-                    y2={Y(-4)}
-                    stroke={colors.POSITIVE}
-                    strokeWidth={2}
-                    strokeDasharray="8 6"
-                  />
-                  <text x={X(BAR_W / 2)} y={Y(-4) - 12} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={700} opacity={lockU}>
-                    every joint held at a fixed distance
-                  </text>
-                </>
-              )}
-              {rackU > 0.05 && (
-                <text x={X(BAR_W / 2)} y={Y(-4) - 12} textAnchor="middle" fill={colors.NEGATIVE} fontSize={15} fontWeight={700} opacity={rackU}>
-                  the wings swing
-                </text>
-              )}
-            </g>
-          )}
-
-          {/* ---- the push that leans the unfinished bar ---- */}
-          {rackU > 0.05 && lockU === 0 && (
-            <g opacity={rackU}>
-              <line x1={X(BAR_W + 12)} y1={Y(6)} x2={X(BAR_W + 5)} y2={Y(6)} stroke={colors.NEGATIVE} strokeWidth={2.4} />
-              <polygon points={`${X(BAR_W + 2.5)},${Y(6)} ${X(BAR_W + 4.7)},${Y(6) - 5} ${X(BAR_W + 4.7)},${Y(6) + 5}`} fill={colors.NEGATIVE} />
-              <text x={X(BAR_W + 12)} y={Y(6) - 10} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontWeight={600}>
-                push
-              </text>
-            </g>
-          )}
-        </g>
-
-        {/* ---- closing panel ---- */}
-        {closeU > 0 && (
-          <g opacity={closeU}>
-            <rect x={310} y={250} width={660} height={140} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={304} textAnchor="middle" fill={colors.TEXT} fontSize={21}>
-              65 by 17.5 · 8 in of elbow room · screwed into solid wood
-            </text>
-            <text x={640} y={346} textAnchor="middle" fill={colors.ACCENT} fontSize={22} fontWeight={700}>
-              the top is what makes it stiff
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+    <g transform={`translate(${x} ${y}) rotate(${ang})`} opacity={o}>
+      <rect x={0} y={-17} width={len} height={34} rx={17} fill="#c4ae9c" />
+      <rect x={0} y={-17} width={len} height={10} rx={5} fill="#fff" opacity={0.2} />
+      <rect x={-12} y={-26} width={36} height={52} rx={14} fill="#d2bba8" />
+    </g>
   );
 }
+
+const pts = (vs: V3[], v: View) => vs.map((p) => proj(v, p)).map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+export function Render({ s }: { s: SceneState }) {
+  const S = scene;
+  const life = s.get(S.life);
+  const v0 = s.get(S.view);
+  const shiver = s.get(S.shiver);
+  const view: View = { ...v0, yaw: v0.yaw + Math.sin(life * 0.16) * 2, cx: v0.cx + Math.sin(shiver * Math.PI * 8) * 3 * (1 - shiver) };
+  const P = (x: number, y: number, z: number) => proj(view, [x, y, z]);
+
+  const shelfIn = s.get(S.shelfIn);
+  const settle = s.get(S.settle);
+  const glass = s.get(S.glass);
+  const lift = s.get(S.lift);
+  const skew = s.get(S.skew);
+  const swing = s.get(S.swing);
+  const fly = s.get(S.fly);
+  const split = s.get(S.split);
+  const board = s.get(S.board);
+
+  // ---------------- the bar ----------------
+  const theta = skew * 16 + swing * (1 - skew) * Math.sin(life * 5) * 4;
+  const faces: Face[] = [...frontPallet(ID), ...wing(-1, theta), ...wing(1, theta)];
+  const shelfDy = (1 - settle) * (12 + Math.sin(life * 1.3) * 1.2) + (1 - shelfIn) * 30 + lift * 34;
+  const shelfO = smooth(shelfIn * 1.5) * (1 - smooth(span(lift, 0.3, 1)));
+  if (shelfO > 0.002) faces.push(...shelfFaces(shelfDy, shelfO, glass));
+  // the bought board and its halves
+  if (board > 0.002) {
+    [-1, 1].forEach((side) => {
+      const half: V3 = [BOARD0[0] + (side < 0 ? 0 : 9.5) + side * split * 4, BOARD0[1] + (1 - board) * 20, BOARD0[2]];
+      const dest = SIDE_TOP(side);
+      const e = fly;
+      const at: V3 = [lerp(half[0], dest[0], e), lerp(half[1], dest[1] + (1 - settle) * 0, e) + Math.sin(e * Math.PI) * 18 + lift * 34, lerp(half[2], dest[2], e)];
+      const o = smooth(board * 1.5) * (1 - smooth(span(lift, 0.3, 1)));
+      faces.push(...plankBox(`st${side}`, at, [9.5, 1.25, 17.5], o, glass, '#e6c993'));
+    });
+  }
+
+  // floor
+  const floor = pts(
+    [
+      [-260, 0, -260],
+      [260, 0, -260],
+      [260, 0, 140],
+      [-260, 0, 140],
+    ],
+    view,
+  );
+  const tiles: [V3, V3][] = [];
+  const PT = { x0: -50, x1: 50, z0: -27, z1: 16 };
+  for (let x = PT.x0 + 12.5; x < PT.x1; x += 12.5) tiles.push([[x, 0, PT.z0], [x, 0, PT.z1]]);
+  for (let z = PT.z0 + 10.75; z < PT.z1; z += 10.75) tiles.push([[PT.x0, 0, z], [PT.x1, 0, z]]);
+  const patioPoly = pts(
+    [
+      [PT.x0, 0, PT.z0],
+      [PT.x1, 0, PT.z0],
+      [PT.x1, 0, PT.z1],
+      [PT.x0, 0, PT.z1],
+    ],
+    view,
+  );
+
+  // ---------------- side view people (line 3) ----------------
+  const l3Out = s.get(S.l3Out);
+  const elbows = s.get(S.elbows);
+  const stoolP = s.get(S.stool);
+
+  return (
+    <g>
+      <WoodDefs id={ID} />
+      <defs>
+        <radialGradient id={`${ID}-floor`} cx="0.5" cy="0.45" r="0.6">
+          <stop offset="0" stopColor="#3b2a19" stopOpacity={0.55} />
+          <stop offset="1" stopColor="#3b2a19" stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id={`${ID}-sky`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#bfe0ff" stopOpacity={0.4} />
+          <stop offset="1" stopColor="#bfe0ff" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={640} cy={330} rx={620} ry={340} fill={`url(#${ID}-pool)`} />
+      <polygon points={floor} fill={`url(#${ID}-floor)`} />
+      <g>
+        <polygon points={patioPoly} fill="#6d6a66" opacity={0.28} stroke="#a9a49c" strokeWidth={3} />
+        {tiles.map(([a, b], i) => {
+          const A = proj(view, a);
+          const B = proj(view, b);
+          return <line key={i} x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} stroke="#a9a49c" strokeWidth={1.5} opacity={0.4} />;
+        })}
+      </g>
+      <Motes t={life} o={0.7} />
+
+      {/* stool and seated customer behind the solids in side view */}
+      {elbows > 0.002 && l3Out < 0.999 && (
+        <g opacity={(1 - l3Out) * smooth(elbows * 2)}>
+          {(() => {
+            const sz = lerp(31, 24, stoolP);
+            const base = P(0, 0, sz);
+            return <Stool x={base[0]} y={base[1]} k={view.k} seat={29} />;
+          })()}
+        </g>
+      )}
+
+      {/* the sky over the open U */}
+      {s.get(S.sky) > 0.002 && (
+        <g opacity={s.get(S.sky)}>
+          <polygon
+            points={pts(
+              [
+                [-29.5, 40.5, CUT_Z],
+                [29.5, 40.5, CUT_Z],
+                [29.5, 40.5, 6],
+                [-29.5, 40.5, 6],
+              ],
+              view,
+            )}
+            fill="#bfe0ff"
+            opacity={0.16}
+            stroke="#d8ecff"
+            strokeWidth={3}
+            strokeDasharray="10 8"
+          />
+          {(() => {
+            const q = P(0, 40, -6);
+            return <ellipse cx={q[0]} cy={q[1] - 60} rx={300} ry={120} fill={`url(#${ID}-sky)`} />;
+          })()}
+        </g>
+      )}
+
+      <Solids view={view} faces={faces} />
+
+      {/* ---------------- line 0 ---------------- */}
+      {(() => {
+        const o = s.get(S.recap);
+        const so = s.get(S.sky);
+        return (
+          <g>
+            <Txt x={1080} y={150} size={40} weight={800} o={o}>3 pallets,</Txt>
+            <Txt x={1080} y={198} size={34} o={o}>screwed together</Txt>
+            <Txt x={P(0, 40, -6)[0]} y={P(0, 40, -6)[1] - 150} size={34} color="#cfe6ff" o={so}>open to the sky</Txt>
+          </g>
+        );
+      })()}
+
+      {/* ---------------- line 1: the shelf ---------------- */}
+      {(() => {
+        const dy = shelfDy;
+        const a = P(-32.5, 40 + dy + 1.25, -3.5);
+        const b = P(32.5, 40 + dy + 1.25, -3.5);
+        const c1 = P(32.5, 40 + dy + 1.25, -3.5);
+        const c2 = P(32.5, 40 + dy + 1.25, 14);
+        return (
+          <g>
+            <Ruler x1={a[0]} y1={a[1] - 16} x2={b[0]} y2={b[1] - 16} p={s.get(S.r65)} label="65 in" off={-30} size={38} />
+            <Ruler x1={c1[0] + 16} y1={c1[1]} x2={c2[0] + 16} y2={c2[1]} p={s.get(S.r175)} label="17.5 in" off={-62} size={36} />
+            <Txt x={1080} y={430} size={34} color="#efe3c8" o={s.get(S.existing)}>an existing shelf</Txt>
+          </g>
+        );
+      })()}
+
+      {/* ---------------- line 2: add it up ---------------- */}
+      {(() => {
+        const o = 1 - s.get(S.segOut);
+        if (o <= 0.002 || s.get(S.s47) <= 0.002) return null;
+        const y = TOP_Y;
+        const z = 14.4;
+        const seg = (x0: number, x1: number, p: number, color: string, label: string, lift2 = 0) => {
+          if (p <= 0.002) return null;
+          const A = P(x0, y, z);
+          const B = P(x1, y, z);
+          const mx = lerp(A[0], B[0], 0.5);
+          const my = lerp(A[1], B[1], 0.5);
+          return (
+            <g>
+              <line x1={A[0]} y1={A[1] + 14} x2={lerp(A[0], B[0], p)} y2={lerp(A[1], B[1], p) + 14} stroke={color} strokeWidth={10} strokeLinecap="butt" />
+              <line x1={A[0]} y1={A[1] + 4} x2={A[0]} y2={A[1] + 24} stroke="#120c07" strokeWidth={3} />
+              <Txt x={mx} y={my + 48 + lift2} size={34} weight={800} color={color} o={smooth(span(p, 0.5, 1))}>
+                {label}
+              </Txt>
+            </g>
+          );
+        };
+        return (
+          <g opacity={o}>
+            {seg(-23.5, 23.5, s.get(S.s47), '#e0b277', '47')}
+            {seg(-29.5, -23.5, s.get(S.s6), '#c58b4a', '6')}
+            {seg(23.5, 29.5, s.get(S.s6), '#c58b4a', '6')}
+            {seg(-32.5, -29.5, s.get(S.s3), AMBER_TEXT, '3', 34)}
+            {seg(29.5, 32.5, s.get(S.s3), AMBER_TEXT, '3', 34)}
+          </g>
+        );
+      })()}
+      {(() => {
+        const o = 1 - s.get(S.sumOut);
+        if (o <= 0.002 || s.get(S.sumA) <= 0.002) return null;
+        const sh = s.get(S.sumShift);
+        return (
+          <g opacity={o} transform={`translate(${-330 * sh} ${-10 * sh}) translate(640 92) scale(${1 - 0.3 * sh}) translate(-640 -92)`}>
+            <Txt x={420} y={70} size={58} weight={800} color="#e0b277" o={s.get(S.sumA)}>47</Txt>
+            <Txt x={545} y={70} size={58} weight={800} color="#c58b4a" o={s.get(S.sumB)}>+ 12</Txt>
+            <Txt x={680} y={70} size={58} weight={800} color={AMBER_TEXT} o={s.get(S.sumC)}>+ 6</Txt>
+            <Txt x={880} y={70} size={64} weight={800} color={KEEP} o={s.get(S.sumD)}>= 65 in</Txt>
+          </g>
+        );
+      })()}
+
+      {/* ---------------- line 3: the overhang, from the side ---------------- */}
+      <Txt x={P(0, 50, 10)[0]} y={P(0, 50, 10)[1] - 40} size={36} weight={700} color={AMBER_TEXT} o={s.get(S.bar)}>
+        shelf → bar
+      </Txt>
+      {(elbows > 0.002 || stoolP > 0.002) && l3Out < 0.999 && (
+        <g opacity={1 - l3Out} strokeLinecap="round" strokeLinejoin="round" fill="none">
+          {(() => {
+            // a customer seated on the stool, side view; z grows to the right
+            const k = view.k;
+            const sz = lerp(31, 24, stoolP);
+            const hip = P(0, 31, sz - 1);
+            const knee = P(0, 32.5, sz - 13);
+            const foot = P(0, 2, sz - 11);
+            const sh = P(0, 52, sz - 4);
+            const head = P(0, 60.5, sz - 5);
+            const elb = P(0, 42.6, lerp(14, 11.5, stoolP));
+            const handP = P(0, 42.6, lerp(5, 2.5, stoolP));
+            const col = '#aab0b9';
+            return (
+              <g opacity={smooth(elbows * 2)}>
+                <path d={`M${hip[0]},${hip[1]} L${knee[0]},${knee[1]} L${foot[0]},${foot[1]}`} stroke={col} strokeWidth={k * 4.6} />
+                <path d={`M${hip[0]},${hip[1]} L${sh[0]},${sh[1]}`} stroke={col} strokeWidth={k * 7} />
+                <circle cx={head[0]} cy={head[1]} r={k * 4.2} fill={col} />
+                <path d={`M${sh[0]},${sh[1]} L${elb[0]},${elb[1]} L${handP[0]},${handP[1]}`} stroke="#c3c8cf" strokeWidth={k * 3.2} />
+                <Txt x={head[0] + 60} y={head[1] + 10} size={34} color={AMBER_TEXT} anchor="start" o={elbows}>elbows above</Txt>
+                <Txt x={knee[0] - 70} y={knee[1] + 50} size={34} color={AMBER_TEXT} anchor="end" o={stoolP}>knees below</Txt>
+                <circle cx={knee[0]} cy={knee[1]} r={k * 3.4} fill="none" stroke={AMBER_TEXT} strokeWidth={4} opacity={stoolP} />
+                <circle cx={elb[0]} cy={elb[1]} r={k * 3} fill="none" stroke={AMBER_TEXT} strokeWidth={4} opacity={elbows} />
+              </g>
+            );
+          })()}
+        </g>
+      )}
+      {/* the 8 in ruler sits over the customer's arm */}
+      {(() => {
+        const p8 = s.get(S.r8);
+        const A = P(0, 42, 6);
+        const B = P(0, 42, 14);
+        return <Ruler x1={A[0]} y1={A[1] - 12} x2={B[0]} y2={B[1] - 12} p={p8} label="8 in" off={-30} size={40} tick={8} />;
+      })()}
+
+      {/* ---------------- line 4: one bought board ---------------- */}
+      {(() => {
+        const o = s.get(S.bought);
+        if (o <= 0.002 || board <= 0.002) return null;
+        const q = P(BOARD0[0] + 9.5, BOARD0[1] + 1.25, BOARD0[2] - 2);
+        const cl = s.get(S.cutLn) * (1 - smooth(span(split, 0, 0.4)));
+        const A = P(BOARD0[0] + 9.5, BOARD0[1] + 1.3, BOARD0[2]);
+        const B = P(BOARD0[0] + 9.5, BOARD0[1] + 1.3, BOARD0[2] + 17.5);
+        return (
+          <g opacity={o}>
+            <g transform={`translate(${q[0] - 150} ${q[1] - 150})`}>
+              <path d="M0,0 h70 l26,26 l-26,26 h-70 z" fill="#f1e6cf" />
+              <circle cx={74} cy={26} r={6} fill="#120c07" />
+            </g>
+            <Txt x={q[0] - 36} y={q[1] - 124} size={34} anchor="start">one bought board</Txt>
+            {cl > 0.002 && <line x1={A[0]} y1={A[1]} x2={lerp(A[0], B[0], cl)} y2={lerp(A[1], B[1], cl)} stroke="#ffd27a" strokeWidth={5} strokeDasharray="12 8" />}
+          </g>
+        );
+      })()}
+      {(() => {
+        const o = s.get(S.dims) * (1 - s.get(S.l5Out) * 0);
+        if (o <= 0.002) return null;
+        return (
+          <g opacity={o}>
+            <Txt x={1090} y={440} size={34} weight={700}>2 pieces:</Txt>
+            <Txt x={1090} y={484} size={38} weight={800} color={AMBER_TEXT}>17.5 × 9.5 in</Txt>
+          </g>
+        );
+      })()}
+
+      {/* ---------------- line 5: look through the top ---------------- */}
+      {(() => {
+        const o = 1 - s.get(S.l5Out);
+        const si = s.get(S.screwsIn);
+        if (si <= 0.002 || o <= 0.002) return null;
+        const gd = s.get(S.sGood);
+        const bd = s.get(S.sBad);
+        const k = view.k;
+        const goodAt = P(0, TOP_Y + lerp(6, 0, gd), 3);
+        const fall = smooth(span(bd, 0.45, 1));
+        const badAt = P(-12, TOP_Y + lerp(6, 0, smooth(span(bd, 0, 0.4))) - fall * 30, 3);
+        const badRing = P(-12, TOP_Y, 3);
+        const stq = P(0, 40, 3);
+        return (
+          <g opacity={o}>
+            <Screw x={goodAt[0]} y={goodAt[1]} s={k} o={si} color={gd > 0.95 ? KEEP : '#d6dbe2'} />
+            <Screw x={badAt[0]} y={badAt[1]} s={k} o={si * (1 - fall)} />
+            {gd > 0.95 && <circle cx={stq[0]} cy={stq[1]} r={k * 2.4} fill={KEEP} opacity={0.35} />}
+            <Txt x={stq[0] + 70} y={stq[1] + 60} size={34} color={KEEP} anchor="start" o={smooth(span(gd, 0.9, 1))}>grips</Txt>
+            <Tick x={stq[0] + 40} y={stq[1] + 62} s={1.1} p={smooth(span(gd, 0.9, 1))} />
+            <Cross x={badRing[0]} y={badRing[1]} r={20} p={smooth(span(bd, 0.55, 0.85))} />
+            <Txt x={badRing[0]} y={badRing[1] + 74} size={34} color={REJECT} o={smooth(span(bd, 0.55, 0.85))}>gap: nothing</Txt>
+            <g opacity={s.get(S.strLbl)}>
+              <Txt x={stq[0] + 200} y={stq[1] - 150} size={32} color={AMBER_TEXT} anchor="start">stringer: the thick post</Txt>
+              <line x1={stq[0] + 210} y1={stq[1] - 130} x2={stq[0] + 30} y2={stq[1] - 16} stroke={AMBER_TEXT} strokeWidth={3} />
+              <polygon
+                points={pts(
+                  [
+                    [-2.1, 40.2, 0.5],
+                    [2.1, 40.2, 0.5],
+                    [2.1, 40.2, 5.5],
+                    [-2.1, 40.2, 5.5],
+                  ],
+                  view,
+                )}
+                fill="none"
+                stroke={AMBER_TEXT}
+                strokeWidth={4}
+              />
+            </g>
+          </g>
+        );
+      })()}
+
+      {/* ---------------- line 6: screws alone ---------------- */}
+      {(() => {
+        const o = 1 - s.get(S.l6Out);
+        if (o <= 0.002) return null;
+        const j = s.get(S.joints);
+        const h = s.get(S.hand);
+        const bx = s.get(S.boxIcon);
+        const tr = (theta * Math.PI) / 180;
+        const corner = P(29.5 - 24 * Math.sin(tr), 40, 6 - 24 * Math.cos(tr));
+        const sk = skew;
+        return (
+          <g opacity={o}>
+            {skew > 0.01 && (
+              <g opacity={smooth(skew * 3)}>
+                <WireBox view={view} o={[-29.5, 0, CUT_Z]} size={[6, 40, 24]} color="#e9dfcf" width={2.5} />
+                <WireBox view={view} o={[23.5, 0, CUT_Z]} size={[6, 40, 24]} color="#e9dfcf" width={2.5} />
+              </g>
+            )}
+            {[-1, 1].map((side) => {
+              const q = P(side * 23.5, 40.5, 3);
+              return (
+                <g key={side} opacity={j}>
+                  <circle cx={q[0]} cy={q[1]} r={13} fill={KEEP} />
+                  <path d={`M${q[0] - 7},${q[1]} h14 M${q[0]},${q[1] - 7} v14`} stroke="#123" strokeWidth={3} />
+                </g>
+              );
+            })}
+            <Arm x={corner[0] + 10} y={corner[1]} ang={-8} o={h} />
+            <Txt x={1060} y={150} size={34} weight={700} o={s.get(S.alone)}>screws alone:</Txt>
+            <Txt x={1060} y={194} size={34} weight={700} color={REJECT} o={s.get(S.swing)}>the wings swing</Txt>
+            {bx > 0.002 && (
+              <g opacity={bx} transform={`translate(1060 400)`}>
+                {/* a lidless box, leaning the same way */}
+                {(() => {
+                  const d = 50 * sk;
+                  const W = 120;
+                  const H = 80;
+                  const D = 50;
+                  const f = `${-W / 2 + d},${-H} ${W / 2 + d},${-H} ${W / 2},0 ${-W / 2},0`;
+                  const back = `${-W / 2 + D + d},${-H - D * 0.6} ${W / 2 + D + d},${-H - D * 0.6} ${W / 2 + D},${-D * 0.6} ${-W / 2 + D},${-D * 0.6}`;
+                  return (
+                    <g strokeLinejoin="round">
+                      <polygon points={back} fill="#8a6a45" stroke="#c9a46a" strokeWidth={3} />
+                      <polygon points={`${W / 2 + d},${-H} ${W / 2 + D + d},${-H - D * 0.6} ${W / 2 + D},${-D * 0.6} ${W / 2},0`} fill="#a07c50" stroke="#c9a46a" strokeWidth={3} />
+                      <polygon points={f} fill="#b88f5c" stroke="#e0bf86" strokeWidth={3} />
+                    </g>
+                  );
+                })()}
+                <Txt x={20} y={48} size={30}>a box with no lid</Txt>
+              </g>
+            )}
+          </g>
+        );
+      })()}
+
+      {/* ---------------- line 7: the top ties it together ---------------- */}
+      {(() => {
+        const o = 1 - s.get(S.l7Out);
+        if (o <= 0.002) return null;
+        const lp = s.get(S.loops);
+        const src = P(0, TOP_Y + 0.5, 5);
+        const dests: V3[] = [
+          [0, 20, 6],
+          [-26.5, 26, -10],
+          [26.5, 26, -10],
+        ];
+        const ps = s.get(S.push2);
+        const corner = P(29.5, 40, CUT_Z);
+        return (
+          <g opacity={o}>
+            {lp > 0.002 &&
+              dests.map((d, i) => {
+                const q = proj(view, d);
+                const mx = (src[0] + q[0]) / 2 + (i === 0 ? 70 : 0);
+                const my = Math.min(src[1], q[1]) - 120;
+                const L = 900;
+                return (
+                  <path
+                    key={i}
+                    d={`M${src[0]},${src[1]} Q${mx},${my} ${q[0]},${q[1]}`}
+                    fill="none"
+                    stroke={AMBER_TEXT}
+                    strokeWidth={6}
+                    strokeLinecap="round"
+                    strokeDasharray={L}
+                    strokeDashoffset={L * (1 - lp)}
+                  />
+                );
+              })}
+            {lp > 0.002 &&
+              dests.map((d, i) => {
+                const q = proj(view, d);
+                return <circle key={`c${i}`} cx={q[0]} cy={q[1]} r={9} fill={AMBER_TEXT} opacity={smooth(span(lp, 0.8, 1))} />;
+              })}
+            <Arm x={corner[0] + 10} y={corner[1]} ang={-8} o={ps * (1 - s.get(S.structure))} />
+            <Txt x={1070} y={150} size={34} o={s.get(S.ties)}>the top ties</Txt>
+            <Txt x={1070} y={192} size={34} o={s.get(S.ties)}>all three together</Txt>
+            <Txt x={P(0, TOP_Y, -3.5)[0] - 40} y={P(0, TOP_Y, -3.5)[1] - 120} size={84} weight={800} color={AMBER_TEXT} o={s.get(S.structure)}>
+              structure
+            </Txt>
+            <Txt x={1070} y={260} size={34} color="#cfc4b6" o={s.get(S.notDeco)}>not decoration</Txt>
+          </g>
+        );
+      })()}
+
+      {/* ---------------- line 8: built ---------------- */}
+      {(() => {
+        const b = s.get(S.built);
+        if (b <= 0.002) return null;
+        const fr = s.get(S.finalR);
+        const a65 = P(-32.5, TOP_Y + 0.4, -3.5);
+        const b65 = P(32.5, TOP_Y + 0.4, -3.5);
+        const o8 = P(-32.5, TOP_Y, 6);
+        const e8 = P(-32.5, TOP_Y, 14);
+        const a47 = P(-23.5, 8, 6.2);
+        const b47 = P(23.5, 8, 6.2);
+        const w = s.get(S.weather);
+        return (
+          <g>
+            <Ruler x1={a65[0]} y1={a65[1] - 18} x2={b65[0]} y2={b65[1] - 18} p={fr} label="65 in" off={-30} size={36} />
+            <Ruler x1={o8[0] - 16} y1={o8[1]} x2={e8[0] - 16} y2={e8[1]} p={fr} label="8 in" off={44} size={34} />
+            <Ruler x1={a47[0]} y1={a47[1]} x2={b47[0]} y2={b47[1]} p={fr} label="47 in" off={-28} size={34} />
+            <Txt x={1090} y={150} size={64} weight={800} color={KEEP} o={b}>Built</Txt>
+            {w > 0.002 && (
+              <g opacity={w}>
+                {Array.from({ length: 16 }, (_, i) => {
+                  const x = 120 + ((i * 197) % 1040);
+                  const y = 60 + ((i * 113 + life * (i % 2 ? 26 : 40)) % 440);
+                  if (i % 2) {
+                    return (
+                      <g key={i} stroke="#e6f2ff" strokeWidth={3} strokeLinecap="round" opacity={0.75}>
+                        <line x1={x - 9} y1={y} x2={x + 9} y2={y} />
+                        <line x1={x - 4.5} y1={y - 8} x2={x + 4.5} y2={y + 8} />
+                        <line x1={x - 4.5} y1={y + 8} x2={x + 4.5} y2={y - 8} />
+                      </g>
+                    );
+                  }
+                  return <line key={i} x1={x} y1={y} x2={x - 6} y2={y + 22} stroke="#9fcbff" strokeWidth={3} strokeLinecap="round" opacity={0.6} />;
+                })}
+                <Txt x={1090} y={232} size={34} color="#cfe6ff">next: weather</Txt>
+              </g>
+            )}
+          </g>
+        );
+      })()}
+    </g>
+  );
+}
+
 
 export const vizScene = () => scene;

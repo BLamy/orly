@@ -1,0 +1,677 @@
+{
+ "version": 1,
+ "slug": "neohorse-routing-harness",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Harness Leaves a Trace",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The system couples a heterogeneous model pool with routing, and each routing record keeps the estimated demand, the model actually used, and the later interaction for training.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Our system couples a heterogeneous model pool with intelligent routing"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Routing records link estimated capability demand, the model actually used, and the subsequent interaction, making them useful for organizing training experience"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The router estimates capability demand from the current request, recent dialogue, previous routing decisions, and available execution state.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "estimates capability demand from the current request, recent dialogue, previous routing decisions, and available execution state"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "There are four tiers from bounded C0 to maximum-capability C3, and policy may adjust the assignment for risk, context pressure, prior failure, or service constraints.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "C0 handles bounded low-risk requests, C1 is the general-purpose default, C2 supports multi-step reasoning and execution, and C3 provides maximum capability or reliability"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Policy controls may adjust this assignment in response to risk, context pressure, prior failure, or service constraints"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "For each turn the corpus keeps three separate values: the raw prediction, the policy-adjusted decision, and the tier actually served.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "For each turn, the corpus retains the router’s raw prediction, the policy-adjusted decision, and the tier actually served"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A trajectory preserves user requests, tool calls, observations, recovery attempts and the response, and each user-turn record retains its reasoning, tool calls and observations.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "A trajectory is a complete interaction executed by the deployment harness, preserving user requests, model responses, tool calls, environment observations, recovery attempts, and terminal outcomes"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Within each user-turn record, the current request and its interleaved reasoning, tool calls, and observations are retained"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Reasoning is kept for the current turn and omitted for earlier turns, while earlier visible requests, responses, tool calls and results remain as context.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "we retain reasoning within the current turn when present and omit reasoning from earlier turns"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Earlier user requests, visible assistant responses, tool calls, and tool results remain available as context"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Each user-turn record stays linked to its parent trajectory and to its subscene, which groups adjacent turns that share a local goal.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Each record remains linked to its parent trajectory and subscene"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "A subscene groups adjacent user turns that share a local goal"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Aligning the fields yields one prediction–action–outcome record, where a flat prompt and answer pair does not adequately represent agentic data.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Aligning these fields yields a prediction–action–outcome record"
+      },
+      {
+       "label": "Section 3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "not adequately represented by static instruction–response pairs"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Serving produces data: the routing system is both a serving-time decision mechanism and a source of data feedback for the next training mixture.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "the routing system functions both as a serving-time decision mechanism and as a source of data feedback within harness-mediated RSI"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Quality Has Layers",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Structural validity of a recorded trajectory does not by itself make it correct supervision, since it does not imply correct tool selection or task success.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Structural validity establishes reliable serialization and replay, but does not imply correct tool selection or task success"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Exact and near-duplicate records are removed, and records overlapping an evaluation item are removed from the training side to keep the two disjoint.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "The corpus is deduplicated at exact and near-duplicate granularity"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "records that overlap an evaluation item are removed from the training side, keeping the training corpus and the evaluation data disjoint"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Structural validation reconstructs requests, responses, tool calls, observations and terminal events, and checks their causal event order.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "At the turn level, the pipeline reconstructs requests, model responses, tool calls, tool observations, and terminal events"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "causal event order, and closure of tool-call/result pairs through identifiers and execution branches"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Reproducible rules check that each tool call closes with a result and that event ownership is unambiguous, rather than relying on model-based scores.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "closure of tool-call/result pairs through identifiers and execution branches"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "they are evaluated using reproducible rules rather than model-based scores"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "trajectories with ambiguous event ownership or no recoverable supervision target are quarantined"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The structural gate produces three outcomes: internally complete, partially recoverable, and quarantined trajectories.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "The structural gate produces three operational outcomes: internally complete, partially recoverable, and quarantined"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Recoverable traces contribute only causally closed sub-trajectories, and quarantine excludes the trajectories with ambiguous event ownership, so ambiguous ownership never becomes a supervision target.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "recoverable trajectories contribute only causally closed sub-trajectories; trajectories with ambiguous event ownership or no recoverable supervision target are quarantined"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Structurally usable trajectories receive six independent quality judgments: goal attainment, instruction adherence, tool use, evidence consistency, error recovery and termination.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "evaluate six independent quality dimensions: goal attainment, instruction adherence, tool use, evidence consistency, error recovery, and termination"
+      },
+      {
+       "label": "README, Highlights",
+       "repo": "TokenRhythm/NeoHorse@c494069accfc2d08839675961c1fdfcc54ba0b92",
+       "path": "README.md",
+       "lines": "93",
+       "quote": "six-dimensional semantic evaluation, and subscene-level Scene/Goal/Outcome labeling"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Missing evidence or an interrupted judge call is never converted into a positive verdict, so the dimension stays not evaluated.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Missing evidence or an interrupted judge call is never converted into a positive verdict"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Scene, goal and outcome describe each subscene, and each attribute keeps its derivation method and confidence, so a semantic judge cannot overwrite deterministic facts.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "each attribute retains its derivation method and confidence"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Structural facts established by the source or deterministic rules cannot be overwritten by a semantic judge"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The quality record keeps the structural state, the six dimensions and the evidence coverage, rather than compressing them into a single heuristic score.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "The quality representation therefore retains the structural state, the six quality dimensions, and evidence coverage rather than compressing them into a single heuristic score"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Curriculum Keeps the Easy Cases",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Because agentic interactions differ in capability demand, routing-derived scores place each complete example in the curriculum.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Because agentic interactions vary substantially in capability demand, we use routing-derived scores to organize this experience as a curriculum"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "We assign this estimate to the complete example"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "For each example the router gives a tier assignment and a score vector across the four tiers, and the curriculum uses the routed demand rather than the identity of the served model.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "For each example, the router provides a tier assignment and a normalized vector of scores expressing relative support for C0–C3"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "rather than treating the identity of the model ultimately served as a difficulty label"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Hard ordering uses the assigned tier index, and soft ordering uses the score-weighted mean of the four tier indices.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "We use the assigned tier index for hard ordering and the score-weighted mean tier index for soft ordering"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The scores order the examples for the curriculum, and this changes when each example is presented without changing its recorded assistant targets.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "This changes when the example is presented, without changing its recorded assistant targets"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Training runs in three stages of roughly equal size, and each stage gradually introduces examples with higher routing scores.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "We train over three stages, gradually introducing examples with higher routing scores. Each stage contains roughly one third of the examples"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Some lower-scored examples are reserved for later stages, so training does not end only on high-demand interactions.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Reserving lower-scored examples for later stages prevents the end of training from being dominated exclusively by high-demand interactions"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Each example is used once per pass, and the optimizer and learning-rate schedule are not reset between stages.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Every example is used once per pass"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "without resetting the optimizer or restarting the learning-rate schedule between stages"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Each training example contains one user turn and its historical context, and with causal attention the assistant response uses earlier actions and results in that one sequence.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Each training example contains one such turn and its historical context"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "With causal attention, each assistant response can use earlier actions and tool results in the sequence"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Only the retained assistant target spans of the current turn carry loss; system instructions, tool specifications, history, user messages, tool results and padding get none.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "set to one for tokens in the retained assistant target spans of the current turn"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Historical messages and all non-assistant spans—system instructions, tool specifications, retained harness-provided context, user messages, and tool results—receive no prediction loss"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "All other tokens, including padding"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Routing changes when the model sees each turn, and the masked targets stay paired with the conditions under which they were produced.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "so that assistant targets remain paired with the conditions under which they were produced"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Student Closes the Loop",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "SFT learns from recorded assistant responses, whereas a deployed student conditions on prefixes it generated itself.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "The SFT objective in Section 4.1 learns from recorded assistant responses, whereas a deployed student conditions on its own generated prefixes"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The method starts from recorded contexts immediately before assistant responses and applies the same three-stage allocation as in SFT.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "We use recorded contexts immediately before assistant responses as generation starting points"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "We apply the same three-stage allocation as in SFT"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The student generates one response for each context, and that response may contain reasoning, tool calls, or visible text.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "generates one assistant response for each context … may contain reasoning, tool calls, or visible text"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A fixed teacher gives a next-token distribution at every position, conditioned on the student's own preceding response tokens.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "A fixed teacher supplies a next-token distribution at each position, conditioned on the corresponding context and the student’s preceding response tokens"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Student and teacher use the same top-K candidate set, and all remaining probability mass is collected into one additional bin.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "aggregate all remaining probability mass into one additional bin"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Both models use the same candidate set"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The loss is the response-normalized reverse KL over the K+1 bins, and prompt tokens and padding receive no loss.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "we minimize the response-normalized reverse KL"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "prompt tokens and padding receive no loss"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Only the student is updated, and refreshed student checkpoints generate later rollouts, so supervision follows newer student behavior.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Only the student is updated; refreshed student checkpoints generate subsequent responses"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "We refresh the rollout checkpoint as training proceeds, so later contexts receive teacher supervision on more recent student behavior"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Evaluation results are aggregated across attributes, quality dimensions, outcome states and routing tiers into a model-deficiency profile.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "Results are aggregated across attributes, quality dimensions, outcome states, and routing tiers to form a model-deficiency profile"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The next mixture shifts toward underperforming regions while keeping broad coverage, and the harness keeps adding new trajectories between iterations.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "This profile shifts the next training mixture toward underperforming regions while preserving broad coverage"
+      },
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "the harness continuously adds trajectories processed by the same quality, characterization, and routing pipeline"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The paper reports macro-average scores rising from 58.94 to 64.87 at 4B and from 65.60 to 69.04 at 9B; the ten-benchmark means in Tables 1 and 2 recompute to these values.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "raises the macro-average score from 58.94 to 64.87 at the 4B scale and from 65.60 to 69.04 at the 9B scale"
+      },
+      {
+       "label": "Section 7",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "lifting the macro-average score of the 4B model from 58.94 to 64.87 and of the 9B model from 65.60 to 69.04"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The loop has been closed once in a single pass, and whether the gains keep accumulating over successive iterations has not been tested.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "The results also reflect a single pass of the evaluation–selection–update loop … accumulate across successive iterations remains to be tested"
+      },
+      {
+       "label": "Section 3.5",
+       "url": "https://arxiv.org/abs/2609.08183",
+       "quote": "closing the evaluation–selection–update loop of harness-mediated RSI"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

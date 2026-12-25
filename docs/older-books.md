@@ -13,8 +13,9 @@ npm run renew -- polish <slug> …             # a graded book that doesn't pass
 npm run renew -- restore <slug>              # the old book again, if the new one isn't better
 ```
 
-A finished step is skipped; `--again` repeats it. `--until 0.85` stops starting new work when that share of the week's Claude
-plan is used, and the same command goes on later.
+A finished step is skipped; `--again` repeats it. Playing and grading are finished when they are of the book as it is now. A
+drawing that was cut off, by a restart or a plan limit, goes on from the chapters it has. `--until 0.85` stops starting new work
+when that share of the week's Claude plan is used, and the same command goes on later.
 
 | step | who | what it does |
 |---|---|---|

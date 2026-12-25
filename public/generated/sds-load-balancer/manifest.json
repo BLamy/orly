@@ -4,6 +4,18 @@
   "title": "The Load Balancer",
   "animal": "animal.webp",
   "accent": "#d6202b",
+  "renewed": {
+    "on": "2026-12-25",
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -13,15 +25,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.81,
-        21.049,
-        31.139,
-        41.599,
-        53.058,
-        61.847,
-        75.894
+        10.971,
+        23.545,
+        35.917,
+        47.589,
+        59.041,
+        69.275,
+        85.05
       ],
-      "duration": 88.7
+      "duration": 100.779
     },
     {
       "number": 2,
@@ -31,16 +43,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.601,
-        25.531,
-        34.935,
-        46.359,
-        58.735,
-        69.37,
-        85.427,
-        96.143
+        10.815,
+        28.542,
+        39.343,
+        51.924,
+        59.996,
+        71.846,
+        89.793,
+        101.824
       ],
-      "duration": 107.462
+      "duration": 115.591
     },
     {
       "number": 3,
@@ -50,16 +62,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        9.358,
-        21.223,
-        32.194,
-        44.292,
-        55.009,
-        66.05,
-        78.507,
-        94.97
+        11.331,
+        24.928,
+        38.293,
+        50.654,
+        62.972,
+        75.61,
+        86.541,
+        103.977
       ],
-      "duration": 108.392
+      "duration": 120.366
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

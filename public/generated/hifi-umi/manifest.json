@@ -18,6 +18,43 @@
     "repositoryKind": "official dataset release",
     "sourceNote": "The official project exposes the paper and HiFi-UMI-2K dataset, but no implementation repository."
   },
+  "renewed": {
+    "on": "2026-12-25",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -27,16 +64,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.799,
-        18.925,
-        27.888,
-        35.074,
-        45.024,
-        52.628,
-        60.673,
-        69.776
+        11.168,
+        21.597,
+        31.924,
+        40.746,
+        52.005,
+        60.818,
+        70.002,
+        80.405
       ],
-      "duration": 78.762
+      "duration": 90.938
     },
     {
       "number": 2,
@@ -46,16 +83,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        5.561,
-        12.446,
-        22.163,
-        28.665,
-        35.666,
-        43.712,
-        51.421,
-        59.827
+        6.511,
+        14.477,
+        25.616,
+        34.465,
+        42.58,
+        52.412,
+        62.05,
+        72.234
       ],
-      "duration": 67.803
+      "duration": 81.902
     },
     {
       "number": 3,
@@ -65,16 +102,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        4.969,
-        13.224,
-        17.949,
-        23.998,
-        30.023,
-        38.638,
-        48.216,
-        55.263
+        6.907,
+        16.502,
+        22.717,
+        30.757,
+        39.143,
+        49.264,
+        60.21,
+        68.789
       ],
-      "duration": 64.319
+      "duration": 79.461
     },
     {
       "number": 4,
@@ -84,17 +121,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        8.231,
-        17.322,
-        27.759,
-        35.92,
-        40.286,
-        45.15,
-        54.427,
-        62.879,
-        70.843
+        9.618,
+        20.339,
+        32.021,
+        41.34,
+        47.01,
+        53.012,
+        64.219,
+        76.463,
+        91.795
       ],
-      "duration": 80.34
+      "duration": 104.338
     }
-  ]
+  ],
+  "sources": "sources.json"
 }
