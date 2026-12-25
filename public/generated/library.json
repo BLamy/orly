@@ -1,6 +1,986 @@
 {
   "books": [
     {
+      "slug": "the-room-around-the-model",
+      "title": "The Room Around the Model",
+      "subtitle": "A strong model writes code around a weak one, and the weak one scores far higher",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#e8a64c",
+      "animal": "generated/the-room-around-the-model/animal.webp",
+      "href": "?bundle=the-room-around-the-model",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-13",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Coin Flip With Extra Steps",
+          "duration": 88.766
+        },
+        {
+          "number": 2,
+          "title": "The Builder's Workshop",
+          "duration": 74.547
+        },
+        {
+          "number": 3,
+          "title": "Code Takes the Load",
+          "duration": 105.707
+        },
+        {
+          "number": 4,
+          "title": "What It Buys",
+          "duration": 110.79
+        }
+      ],
+      "createdAt": "2026-12-25T06:52:32.716Z"
+    },
+    {
+      "slug": "the-fighter-stays-down",
+      "title": "The Fighter Stays Down",
+      "subtitle": "Video models now paint a scene that something else builds, so the plot can't drift",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f2b84b",
+      "animal": "generated/the-fighter-stays-down/animal.webp",
+      "href": "?bundle=the-fighter-stays-down",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-02",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Knocked Down at Four Seconds",
+          "duration": 92.846
+        },
+        {
+          "number": 2,
+          "title": "Build It, Then Paint It",
+          "duration": 103.747
+        },
+        {
+          "number": 3,
+          "title": "Each Side Keeps Its Lane",
+          "duration": 102.085
+        },
+        {
+          "number": 4,
+          "title": "What the Split Buys",
+          "duration": 108.129
+        }
+      ],
+      "createdAt": "2026-12-25T06:42:19.476Z"
+    },
+    {
+      "slug": "where-examples-end",
+      "title": "Where Examples End",
+      "subtitle": "A tiny model learns a puzzle's rule from examples, and goes only as far as they reach",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#4fd1c5",
+      "animal": "generated/where-examples-end/animal.webp",
+      "href": "?bundle=where-examples-end",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-11",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Rule Nobody Wrote Down",
+          "duration": 86.693
+        },
+        {
+          "number": 2,
+          "title": "Reading, Then Thinking in Silence",
+          "duration": 101.435
+        },
+        {
+          "number": 3,
+          "title": "Where the Examples Stop",
+          "duration": 107.162
+        },
+        {
+          "number": 4,
+          "title": "The Price and the Limits",
+          "duration": 113.069
+        }
+      ],
+      "createdAt": "2026-12-25T06:39:31.448Z"
+    },
+    {
+      "slug": "the-work-map",
+      "title": "The Work Map",
+      "subtitle": "Why AI agent teams keep their work on a map, and how that helps fix what breaks",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#7fd1c7",
+      "animal": "generated/the-work-map/animal.webp",
+      "href": "?bundle=the-work-map",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-24",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "One Long Thread",
+          "duration": 87.124
+        },
+        {
+          "number": 2,
+          "title": "Draw the Work as a Map",
+          "duration": 89.903
+        },
+        {
+          "number": 3,
+          "title": "What Actually Happened",
+          "duration": 87.241
+        },
+        {
+          "number": 4,
+          "title": "Fix Only What Broke",
+          "duration": 85.736
+        }
+      ],
+      "createdAt": "2026-12-25T06:38:39.704Z"
+    },
+    {
+      "slug": "an-earned-pass",
+      "title": "An Earned Pass",
+      "subtitle": "How a medical AI's training tasks are checked so a pass can't skip the work",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#4fd1c5",
+      "animal": "generated/an-earned-pass/animal.webp",
+      "href": "?bundle=an-earned-pass",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-14",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Right Answer, No Evidence",
+          "duration": 73.919
+        },
+        {
+          "number": 2,
+          "title": "Only What It Knew",
+          "duration": 88.431
+        },
+        {
+          "number": 3,
+          "title": "Testing the Grader",
+          "duration": 91.266
+        },
+        {
+          "number": 4,
+          "title": "What an Earned Pass Buys",
+          "duration": 114.276
+        }
+      ],
+      "createdAt": "2026-12-25T06:37:12.626Z"
+    },
+    {
+      "slug": "grading-the-unknown",
+      "title": "Grading the Unknown",
+      "subtitle": "Scoring AI on physics problems no one has solved, by checking evidence, not answers",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#6fd6b0",
+      "animal": "generated/grading-the-unknown/animal.webp",
+      "href": "?bundle=grading-the-unknown",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-15",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Nobody Has the Answer",
+          "duration": 82.299
+        },
+        {
+          "number": 2,
+          "title": "Freeze, Check, Score",
+          "duration": 98.331
+        },
+        {
+          "number": 3,
+          "title": "The Gap in the Rule",
+          "duration": 95.227
+        },
+        {
+          "number": 4,
+          "title": "What the Checks Found",
+          "duration": 100.108
+        }
+      ],
+      "createdAt": "2026-12-25T06:35:28.000Z"
+    },
+    {
+      "slug": "practice-that-pushes-back",
+      "title": "Practice That Pushes Back",
+      "subtitle": "A survey of AI that improves by changing its opponents, tasks and judges",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f28c28",
+      "animal": "generated/practice-that-pushes-back/animal.webp",
+      "href": "?bundle=practice-that-pushes-back",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-12",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A List That Runs Dry",
+          "duration": 73.2
+        },
+        {
+          "number": 2,
+          "title": "An Opponent That Learns",
+          "duration": 85.307
+        },
+        {
+          "number": 3,
+          "title": "The Environment Moves",
+          "duration": 100.296
+        },
+        {
+          "number": 4,
+          "title": "Changing the Rule",
+          "duration": 101.421
+        }
+      ],
+      "createdAt": "2026-12-25T06:33:31.891Z"
+    },
+    {
+      "slug": "what-the-zoom-adds",
+      "title": "What the Zoom Adds",
+      "subtitle": "Zooming in on a picture helps a model mostly by handing it pixels it never saw.",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#8fd3ff",
+      "animal": "generated/what-the-zoom-adds/animal.webp",
+      "href": "?bundle=what-the-zoom-adds",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-21",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Photo Too Big to See",
+          "duration": 104.814
+        },
+        {
+          "number": 2,
+          "title": "Take the Zoom Away",
+          "duration": 104.079
+        },
+        {
+          "number": 3,
+          "title": "The Resolution Gap",
+          "duration": 108.409
+        },
+        {
+          "number": 4,
+          "title": "Zooming Only Where It Helps",
+          "duration": 98.412
+        }
+      ],
+      "createdAt": "2026-12-25T06:30:40.319Z"
+    },
+    {
+      "slug": "the-reader-who-draws",
+      "title": "The Reader Who Draws",
+      "subtitle": "A model that reads pictures learns to draw them, and keeps most of what it knew",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#5fd0c5",
+      "animal": "generated/the-reader-who-draws/animal.webp",
+      "href": "?bundle=the-reader-who-draws",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-03",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Reader Who Forgot",
+          "duration": 86.654
+        },
+        {
+          "number": 2,
+          "title": "Same Reader, Small Head",
+          "duration": 98.577
+        },
+        {
+          "number": 3,
+          "title": "The Gate That Cheated",
+          "duration": 104.199
+        },
+        {
+          "number": 4,
+          "title": "Keeping Both",
+          "duration": 110.489
+        }
+      ],
+      "createdAt": "2026-12-25T06:29:29.537Z"
+    },
+    {
+      "slug": "nine-to-six",
+      "title": "Nine to Six",
+      "subtitle": "A simulated workday shows AI agents pass most checks and still miss the day",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#e8a838",
+      "animal": "generated/nine-to-six/animal.webp",
+      "href": "?bundle=nine-to-six",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-07",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "One Whole Day",
+          "duration": 102.499
+        },
+        {
+          "number": 2,
+          "title": "Two Jobs, One Clock",
+          "duration": 103.361
+        },
+        {
+          "number": 3,
+          "title": "The Row Nobody Mentioned",
+          "duration": 108.491
+        },
+        {
+          "number": 4,
+          "title": "The Score at Six",
+          "duration": 89.386
+        }
+      ],
+      "createdAt": "2026-12-25T06:27:11.116Z"
+    },
+    {
+      "slug": "seats-stay-taken",
+      "title": "The Seats Stay Taken",
+      "subtitle": "AI agents rebuild websites by using them, and mostly miss what the sites remember",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#e8b04a",
+      "animal": "generated/seats-stay-taken/animal.webp",
+      "href": "?bundle=seats-stay-taken",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-24",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Copy That Forgets",
+          "duration": 96.73
+        },
+        {
+          "number": 2,
+          "title": "A Site You Learn by Pressing",
+          "duration": 99.266
+        },
+        {
+          "number": 3,
+          "title": "Seen, Not Built",
+          "duration": 95.774
+        },
+        {
+          "number": 4,
+          "title": "Look, Then Prove It",
+          "duration": 98.341
+        }
+      ],
+      "createdAt": "2026-12-25T06:26:44.826Z"
+    },
+    {
+      "slug": "sealed-exam",
+      "title": "The Sealed Exam",
+      "subtitle": "AI agents tune a method for hours. A sealed test shows whether the gain was real.",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f0b35a",
+      "animal": "generated/sealed-exam/animal.webp",
+      "href": "?bundle=sealed-exam",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-09",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Better Where You Look",
+          "duration": 88.443
+        },
+        {
+          "number": 2,
+          "title": "A Test It Can't See",
+          "duration": 95.781
+        },
+        {
+          "number": 3,
+          "title": "How the Good Ones Check",
+          "duration": 102.191
+        },
+        {
+          "number": 4,
+          "title": "What the Exam Found",
+          "duration": 92.573
+        }
+      ],
+      "createdAt": "2026-12-25T06:25:43.231Z"
+    },
+    {
+      "slug": "ran-clean",
+      "title": "Ran Clean",
+      "subtitle": "A program that runs without errors hasn't yet done the job, and how to check",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#5fd0a5",
+      "animal": "generated/ran-clean/animal.webp",
+      "href": "?bundle=ran-clean",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-10",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Program Ran",
+          "duration": 75.073
+        },
+        {
+          "number": 2,
+          "title": "Why Write a Program",
+          "duration": 88.005
+        },
+        {
+          "number": 3,
+          "title": "Who Checks the Checker",
+          "duration": 75.9
+        },
+        {
+          "number": 4,
+          "title": "What the Code Buys",
+          "duration": 105.091
+        }
+      ],
+      "createdAt": "2026-12-25T06:25:15.944Z"
+    },
+    {
+      "slug": "script-first-tasks",
+      "title": "Script First",
+      "subtitle": "Practice jobs for AI terminal agents, grown round by round and proven by running them",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#e8a15a",
+      "animal": "generated/script-first-tasks/animal.webp",
+      "href": "?bundle=script-first-tasks",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-06",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Four Parts That Must Agree",
+          "duration": 98.531
+        },
+        {
+          "number": 2,
+          "title": "Grow the Answer First",
+          "duration": 103.676
+        },
+        {
+          "number": 3,
+          "title": "Why the Script Comes First",
+          "duration": 104.555
+        },
+        {
+          "number": 4,
+          "title": "What Fifteen Rounds Buy",
+          "duration": 104.459
+        }
+      ],
+      "createdAt": "2026-12-25T06:24:27.233Z"
+    },
+    {
+      "slug": "two-models-one-log",
+      "title": "Two Models, One Log",
+      "subtitle": "A desktop agent sends easy turns to your laptop and hard ones to the cloud",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f5b942",
+      "animal": "generated/two-models-one-log/animal.webp",
+      "href": "?bundle=two-models-one-log",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-23",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Everything Goes to the Cloud",
+          "duration": 94.758
+        },
+        {
+          "number": 2,
+          "title": "A Router for Every Turn",
+          "duration": 96.532
+        },
+        {
+          "number": 3,
+          "title": "What the Laptop Gets to Read",
+          "duration": 97.298
+        },
+        {
+          "number": 4,
+          "title": "What It Saves, What It Loses",
+          "duration": 106.91
+        }
+      ],
+      "createdAt": "2026-12-25T06:24:10.308Z"
+    },
+    {
+      "slug": "shared-map",
+      "title": "The Shared Map",
+      "subtitle": "How one small model learned to file a sentence, a photo and a video in the same place",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#5ad1c4",
+      "animal": "generated/shared-map/animal.webp",
+      "href": "?bundle=shared-map",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-26",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Rabbit in the Grass",
+          "duration": 93.299
+        },
+        {
+          "number": 2,
+          "title": "One Blank Slot",
+          "duration": 100.334
+        },
+        {
+          "number": 3,
+          "title": "Choosing What to Push Away",
+          "duration": 100.622
+        },
+        {
+          "number": 4,
+          "title": "What It Buys",
+          "duration": 104.135
+        }
+      ],
+      "createdAt": "2026-12-25T06:22:38.390Z"
+    },
+    {
+      "slug": "code-plays-video-paints",
+      "title": "Code Plays, Video Paints",
+      "subtitle": "A game's rules live in code; a video model paints what the code draws",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#ff8a65",
+      "animal": "generated/code-plays-video-paints/animal.webp",
+      "href": "?bundle=code-plays-video-paints",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-08",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Game That Can't Wait",
+          "duration": 77.862
+        },
+        {
+          "number": 2,
+          "title": "Blocks First, Paint Second",
+          "duration": 80.321
+        },
+        {
+          "number": 3,
+          "title": "The Stranger in Green",
+          "duration": 89.766
+        },
+        {
+          "number": 4,
+          "title": "What It Buys, and Where It Stops",
+          "duration": 96.834
+        }
+      ],
+      "createdAt": "2026-12-25T06:21:51.059Z"
+    },
+    {
+      "slug": "no-foreman-needed",
+      "title": "No Foreman Needed",
+      "subtitle": "Agents that hire, rest and retire their own teammates beat bigger fixed teams",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f2b84b",
+      "animal": "generated/no-foreman-needed/animal.webp",
+      "href": "?bundle=no-foreman-needed",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-22",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Gap Nobody Filled",
+          "duration": 100.626
+        },
+        {
+          "number": 2,
+          "title": "Every Member Is a Manager",
+          "duration": 102.296
+        },
+        {
+          "number": 3,
+          "title": "Notes That Stay True",
+          "duration": 102.775
+        },
+        {
+          "number": 4,
+          "title": "What It Bought",
+          "duration": 100.885
+        }
+      ],
+      "createdAt": "2026-12-25T06:21:50.971Z"
+    },
+    {
+      "slug": "dropped-bottle",
+      "title": "The Dropped Bottle",
+      "subtitle": "A robot brain that never changes gets better when code learns to watch its hands",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#4fd1c5",
+      "animal": "generated/dropped-bottle/animal.webp",
+      "href": "?bundle=dropped-bottle",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-20",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Bottle Slips",
+          "duration": 84.026
+        },
+        {
+          "number": 2,
+          "title": "A Watcher in Code",
+          "duration": 102.266
+        },
+        {
+          "number": 3,
+          "title": "Fix the Right Layer",
+          "duration": 95.827
+        },
+        {
+          "number": 4,
+          "title": "What It Buys",
+          "duration": 103.497
+        }
+      ],
+      "createdAt": "2026-12-25T06:20:43.098Z"
+    },
+    {
+      "slug": "tilted-room",
+      "title": "The Tilted Room",
+      "subtitle": "Teaching an image model that a tilted 360-degree room is still the same room",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#ffb454",
+      "animal": "generated/tilted-room/animal.webp",
+      "href": "?bundle=tilted-room",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-16",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Window That Smears",
+          "duration": 97.819
+        },
+        {
+          "number": 2,
+          "title": "Ask an Upright Teacher",
+          "duration": 86.847
+        },
+        {
+          "number": 3,
+          "title": "Grade the Part You Can See",
+          "duration": 99.018
+        },
+        {
+          "number": 4,
+          "title": "What One Pass Buys",
+          "duration": 104.984
+        }
+      ],
+      "createdAt": "2026-12-25T06:20:09.256Z"
+    },
+    {
+      "slug": "same-model-new-shell",
+      "title": "Same Model, New Shell",
+      "subtitle": "An agent gets better by evolving its prompts and tools, never its model",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#ff6f8e",
+      "animal": "generated/same-model-new-shell/animal.webp",
+      "href": "?bundle=same-model-new-shell",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-14",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Edit That Breaks Something",
+          "duration": 97.826
+        },
+        {
+          "number": 2,
+          "title": "An Edit Has to Earn Its Place",
+          "duration": 100.532
+        },
+        {
+          "number": 3,
+          "title": "Check Before You Say Done",
+          "duration": 101.945
+        },
+        {
+          "number": 4,
+          "title": "The Test It Never Saw",
+          "duration": 110.97
+        }
+      ],
+      "createdAt": "2026-12-25T06:20:00.980Z"
+    },
+    {
+      "slug": "notes-between-tokens",
+      "title": "Notes Between Tokens",
+      "subtitle": "Handing a model's thinking to the next token, without smudging the token",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f2a93b",
+      "animal": "generated/notes-between-tokens/animal.webp",
+      "href": "?bundle=notes-between-tokens",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-04",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Thinking That Gets Thrown Away",
+          "duration": 90.242
+        },
+        {
+          "number": 2,
+          "title": "Run It Twice",
+          "duration": 77.976
+        },
+        {
+          "number": 3,
+          "title": "Two Copies of Every Token",
+          "duration": 100.999
+        },
+        {
+          "number": 4,
+          "title": "Same Compute, More Reasoning",
+          "duration": 109.516
+        }
+      ],
+      "createdAt": "2026-12-25T06:18:18.351Z"
+    },
+    {
+      "slug": "holes-that-follow",
+      "title": "Holes That Follow",
+      "subtitle": "A 3D part can look right and still be wrong. The test is to resize it and look again.",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#5ad1b8",
+      "animal": "generated/holes-that-follow/animal.webp",
+      "href": "?bundle=holes-that-follow",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-11",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Model That Looks Right",
+          "duration": 74.799
+        },
+        {
+          "number": 2,
+          "title": "The Part as a Recipe",
+          "duration": 81.919
+        },
+        {
+          "number": 3,
+          "title": "A Perfect Score, Broken",
+          "duration": 106.257
+        },
+        {
+          "number": 4,
+          "title": "Change It, Then Score It",
+          "duration": 92.912
+        }
+      ],
+      "createdAt": "2026-12-25T06:18:17.299Z"
+    },
+    {
+      "slug": "the-quiet-detour",
+      "title": "The Quiet Detour",
+      "subtitle": "A small guard that reads an agent's history before it lets the next action run",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f2b84b",
+      "animal": "generated/the-quiet-detour/animal.webp",
+      "href": "?bundle=the-quiet-detour",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-01",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Every Step Looks Fine",
+          "duration": 82.203
+        },
+        {
+          "number": 2,
+          "title": "The Step Everything Leans On",
+          "duration": 95.316
+        },
+        {
+          "number": 3,
+          "title": "A Guard Reads the Past",
+          "duration": 99.363
+        },
+        {
+          "number": 4,
+          "title": "What the Gate Buys",
+          "duration": 97.653
+        }
+      ],
+      "createdAt": "2026-12-25T06:16:48.062Z"
+    },
+    {
+      "slug": "checked-before-written",
+      "title": "Checked Before Written",
+      "subtitle": "An agent's progress is kept in a record that only a separate checker is allowed to fill in",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f2c230",
+      "animal": "generated/checked-before-written/animal.webp",
+      "href": "?bundle=checked-before-written",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-04",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Same Click, Again",
+          "duration": 84.592
+        },
+        {
+          "number": 2,
+          "title": "Take the Notes Out",
+          "duration": 100.074
+        },
+        {
+          "number": 3,
+          "title": "Looks Right, Isn't",
+          "duration": 95.807
+        },
+        {
+          "number": 4,
+          "title": "What It Buys",
+          "duration": 108.921
+        }
+      ],
+      "createdAt": "2026-12-25T06:16:28.352Z"
+    },
+    {
+      "slug": "voices-it-never-heard",
+      "title": "Voices It Never Heard",
+      "subtitle": "A fake-voice detector knows the makers it has met; covering more makers beats more audio",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f2a65a",
+      "animal": "generated/voices-it-never-heard/animal.webp",
+      "href": "?bundle=voices-it-never-heard",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-18",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The test it passed",
+          "duration": 91.321
+        },
+        {
+          "number": 2,
+          "title": "Fingerprints of makers",
+          "duration": 89.98
+        },
+        {
+          "number": 3,
+          "title": "Held out",
+          "duration": 102.598
+        },
+        {
+          "number": 4,
+          "title": "What it buys",
+          "duration": 107.503
+        }
+      ],
+      "createdAt": "2026-12-25T06:07:26.685Z"
+    },
+    {
+      "slug": "the-turn-that-mattered",
+      "title": "The Turn That Mattered",
+      "subtitle": "Training an agent by crediting the turns that moved its belief in winning",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#ff7a59",
+      "animal": "generated/the-turn-that-mattered/animal.webp",
+      "href": "?bundle=the-turn-that-mattered",
+      "series": "Daily Papers by Hugging Face — August 2026",
+      "paperDate": "2026-08-07",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "One Score for Every Turn",
+          "duration": 104.463
+        },
+        {
+          "number": 2,
+          "title": "A Belief That Moves",
+          "duration": 100.622
+        },
+        {
+          "number": 3,
+          "title": "Why a Gap Isn't Credit",
+          "duration": 100.751
+        },
+        {
+          "number": 4,
+          "title": "What It Buys",
+          "duration": 99.281
+        }
+      ],
+      "createdAt": "2026-12-25T06:06:51.537Z"
+    },
+    {
+      "slug": "where-they-look",
+      "title": "Where They Look",
+      "subtitle": "Assistants can't yet guess which line of their reply you will answer, and it costs time",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#ffb347",
+      "animal": "generated/where-they-look/animal.webp",
+      "href": "?bundle=where-they-look",
+      "series": "Daily Papers by Hugging Face — December 2026",
+      "paperDate": "2026-12-17",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Wall of Report",
+          "duration": 86.121
+        },
+        {
+          "number": 2,
+          "title": "Marking the Line",
+          "duration": 98.084
+        },
+        {
+          "number": 3,
+          "title": "Same Words, New Order",
+          "duration": 105.685
+        },
+        {
+          "number": 4,
+          "title": "Not There Yet",
+          "duration": 103.408
+        }
+      ],
+      "createdAt": "2026-12-25T06:05:12.781Z"
+    },
+    {
       "slug": "the-golden-run",
       "title": "The Golden Run",
       "subtitle": "Training as tree search over a recording you can fork",
@@ -2036,7 +3016,8 @@
           "duration": 60.187
         }
       ],
-      "createdAt": "2026-08-29T10:33:19.173Z"
+      "createdAt": "2026-08-29T10:33:19.173Z",
+      "paperDate": "2026-08-28"
     },
     {
       "slug": "memory-before-silence",
@@ -2070,7 +3051,8 @@
           "duration": 66.27
         }
       ],
-      "createdAt": "2026-08-28T10:19:29.402Z"
+      "createdAt": "2026-08-28T10:19:29.402Z",
+      "paperDate": "2026-08-27"
     },
     {
       "slug": "the-oracle-rollout",
@@ -2137,7 +3119,8 @@
           "duration": 69.102
         }
       ],
-      "createdAt": "2026-08-26T10:30:41.539Z"
+      "createdAt": "2026-08-26T10:30:41.539Z",
+      "paperDate": "2026-08-25"
     },
     {
       "slug": "envharness-adaptive-worlds",
@@ -2176,7 +3159,8 @@
         }
       ],
       "createdAt": "2026-08-22T10:34:22.905Z",
-      "animal": "generated/envharness-adaptive-worlds/animal.webp"
+      "animal": "generated/envharness-adaptive-worlds/animal.webp",
+      "paperDate": "2026-08-21"
     },
     {
       "slug": "agent-codeowners",
@@ -2275,7 +3259,8 @@
           "duration": 52.245
         }
       ],
-      "createdAt": "2026-08-20T14:51:13.559Z"
+      "createdAt": "2026-08-20T14:51:13.559Z",
+      "paperDate": "2026-08-19"
     },
     {
       "slug": "esp32-reset-to-radio",
@@ -2417,7 +3402,8 @@
           "duration": 56.099
         }
       ],
-      "createdAt": "2026-08-19T12:38:07.219Z"
+      "createdAt": "2026-08-19T12:38:07.219Z",
+      "paperDate": "2026-08-17"
     },
     {
       "slug": "statem-durable-runbooks",
@@ -2451,7 +3437,8 @@
         }
       ],
       "createdAt": "2026-08-19T11:54:04.846Z",
-      "animal": "generated/statem-durable-runbooks/animal.webp"
+      "animal": "generated/statem-durable-runbooks/animal.webp",
+      "paperDate": "2026-08-18"
     },
     {
       "slug": "sam-sovereign-agent-mesh",
@@ -2518,7 +3505,8 @@
         }
       ],
       "createdAt": "2026-08-11T10:21:52.162Z",
-      "animal": "generated/parallel-rl-coexistence/animal.webp"
+      "animal": "generated/parallel-rl-coexistence/animal.webp",
+      "paperDate": "2026-08-10"
     },
     {
       "slug": "coherence-theater",
@@ -2766,7 +3754,8 @@
           "duration": 61.393
         }
       ],
-      "createdAt": "2026-08-06T10:24:27.672Z"
+      "createdAt": "2026-08-06T10:24:27.672Z",
+      "paperDate": "2026-08-05"
     },
     {
       "slug": "mental-world-modeling",
@@ -2800,7 +3789,8 @@
           "duration": 60.975
         }
       ],
-      "createdAt": "2026-08-04T10:24:36.118Z"
+      "createdAt": "2026-08-04T10:24:36.118Z",
+      "paperDate": "2026-08-03"
     },
     {
       "slug": "askchem",
@@ -2834,7 +3824,8 @@
           "duration": 60.371
         }
       ],
-      "createdAt": "2026-08-01T10:22:29.049Z"
+      "createdAt": "2026-08-01T10:22:29.049Z",
+      "paperDate": "2026-07-31"
     },
     {
       "slug": "bootstrapping-the-evidence-loop",

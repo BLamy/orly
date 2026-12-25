@@ -1,0 +1,730 @@
+{
+ "version": 1,
+ "slug": "what-the-zoom-adds",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Photo Too Big to See",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A vision-language model encodes the whole image once, under a fixed budget of visual tokens.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, related work",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "They encode the image once under a fixed budget of visual tokens"
+      },
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "resize an image to the pixel budget of the model"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Detail lost when the image is encoded cannot be recovered during the model's later reasoning, so a model reading only the squeezed view cannot get it back.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, related work",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "detail lost in encoding cannot be recovered during reasoning"
+      },
+      {
+       "label": "Section 3.1, thinking with images",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "so that when $I$ exceeds the pixel budget the crop retains detail that the input image has lost"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Human acuity is highest at the fovea and falls with distance from it, so a location is picked from the coarse periphery and then fixated.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "acuity is highest at the fovea and falls steeply with eccentricity"
+      },
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "A location is first selected from the coarse peripheral view and then fixated"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "In thinking with images the model first identifies a relevant region, which the paper calls grounding.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "the model identifies a relevant region (grounding), retrieves a cropped view (focus), and conditions subsequent reasoning on that view (referring)"
+      },
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "grounding similarly selects a region from the input image before focus and referring supply its detail"
+      },
+      {
+       "label": "Section 3.1, equation (1)",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We can vary the resolution of the input image used to select the region"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The crop is cut from the full-resolution original, not from the input image, and resized to the model's pixel budget, so when the original exceeds that budget the crop keeps detail the input image lost.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, resolution of the input",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "when I exceeds the pixel budget the crop retains detail that the input image has lost"
+      },
+      {
+       "label": "Section 3.1, thinking with images",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Focus cuts the region b from an image and resizes it into the crop C"
+      },
+      {
+       "label": "Section 7, levels of control",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "In every run focus cuts the region from the full-resolution original $I$"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The crop is returned to the model, which reasons over it and then answers or begins another step.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "the model receives the crop, reasons over it and then answers or begins another step"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The paper calls thinking with images a standard component of multimodal models and says training it consistently improves performance across many benchmarks.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "is now a standard component of multimodal intelligence"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "TWI consistently improves performance across a wide range of benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The paper says why TWI helps is poorly understood, and that extra rounds of interaction are one possible factor (more test-time computation).",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "the mechanism behind these improvements is poorly understood"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "multi-round interaction enables additional test-time computation"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "The paper \"Demystifying Thinking With Images\" ablates each component of TWI across three frameworks, Thyme SFT, DeepEyes and Chain-of-Focus, all Qwen2.5-VL-7B versions: Thyme crops through executable code, DeepEyes learns grounding through RL alone, and Chain-of-Focus uses grounding adaptively.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, related work",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "DeepEyes [ 47 ] learns grounding through RL alone"
+      },
+      {
+       "label": "Section 2, related work",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Chain-of-Focus [ 44 ] uses grounding adaptively"
+      },
+      {
+       "label": "Section 2, related work",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Thyme [ 46 ] crops and processes images through executable code"
+      },
+      {
+       "label": "Title",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Demystifying Thinking With Images"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "systematically ablating each of its components at test time, during SFT and during RL across three representative frameworks"
+      },
+      {
+       "label": "Section 3.4, frameworks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We study the Qwen2.5-VL-7B [ 2 ] versions of Thyme [ 46 ] , DeepEyes [ 47 ] and Chain-of-Focus"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Take the Zoom Away",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The ablations at test time are run on already-trained models without further training.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, setup",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We evaluate the trained models of Section 3.4 under the conditions of Fig. 2 without further training."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Among the conditions, the crop is replaced either by the whole input image or by a black image the size of the crop.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, ablation conditions",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "They return the whole input image ... or a black image of the same size as the crop"
+      },
+      {
+       "label": "Section 3.2, ablation conditions",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "image with everything outside the box blacked out"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The authors' test: a general reasoning aid should hurt on all benchmarks when removed; a source of extra pixels should hurt only where the input lacks detail.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, inference-time analysis",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "If a component helps as a general reasoning procedure, removing it should reduce accuracy on all benchmarks. If it helps by supplying additional pixels, removing it should reduce accuracy only where the input image lacks the required detail."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "On the nine general benchmarks, replacing the crop changes accuracy by 0.04 percentage points on average.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, a trained model does not need the content of focus",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "On the general benchmarks, accuracy is 0.90% higher on average when no image is returned and changes by 0.04% when the crop is replaced."
+      },
+      {
+       "label": "Section 4.1, figure 4 caption",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Replacing focus returns the whole image for Thyme SFT and DeepEyes, or a black image for CoF"
+      },
+      {
+       "label": "Section 3.4, benchmarks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "form the high-resolution benchmarks and the other nine the general benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A trained model reaches nearly the same accuracy under all three replacements, on the huge-photo tests too (no replacement changes accuracy by more than 0.95 points on average); the authors hypothesize its stated grounding region is largely sufficient.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, a trained model does not need the content of focus",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "no replacement changes accuracy by more than $0.95\\%$ on either group of benchmarks"
+      },
+      {
+       "label": "Section 5, training-time analysis",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We hypothesize that the two conditions determine when TWI is beneficial"
+      },
+      {
+       "label": "Section 4.1, a trained model does not need the content of focus",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "A trained model reaches nearly the same accuracy with all three replacements"
+      },
+      {
+       "label": "Section 5, training-time analysis",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "the grounded region stated in the conversation is largely sufficient"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "On the four high-resolution benchmarks, letting DeepEyes and CoF reason over further rounds without TWI raised accuracy over direct answering by less than 1.00%.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, ablation conditions",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "removes all three components but lets the model reason over further rounds"
+      },
+      {
+       "label": "Section 4.1, removing components at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "The full pipeline is better only on the four high-resolution benchmarks"
+      },
+      {
+       "label": "Section 4.1, removing components at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "raise accuracy over direct VQA by less than 1.00% for DeepEyes and CoF, so the advantage on large images does not come from additional rounds of reasoning"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "On the nine general benchmarks, direct answering is 1.38 points more accurate than the full TWI pipeline, averaged over three frameworks.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, general benchmarks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "direct VQA is 1.38% more accurate than the full pipeline when averaged over the three frameworks"
+      },
+      {
+       "label": "Section 4.1, general benchmarks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "On the nine general benchmarks, direct VQA is $1.38\\%$ more accurate than the full pipeline when averaged over the three frameworks"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "On the four high-resolution benchmarks the full pipeline exceeds direct answering by 6.45 points on average.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, general benchmarks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "where it exceeds direct VQA by 6.45% on average"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The full pipeline is better than direct answering only on the high-resolution benchmarks.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "The pipeline is better only on high-resolution benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Our reading, from the paper's finding that the gain depends on the resolution gap: if zooming pays only when the photo is bigger than the model's view, how much bigger it is should decide how much it pays.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 8, conclusion",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "The gain appears on high-resolution images and depends on the resolution gap between the input image and the crop"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Resolution Gap",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The authors evaluate each model at five input sizes with and without TWI on the same images and questions.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, setup",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "we evaluate Thyme SFT, DeepEyes and CoF at each of the five input sizes with and without TWI"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "In the first resolution-gap test, 151 high-resolution questions are used and the crop source is held at the 7,680-pixel original, so the crop can hold detail the input lacks.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, setup",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We report results on the $151$ single-scene target-search questions from HRBench8K"
+      },
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Keeping the crop source at 7,680 px"
+      },
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We vary this gap in two ways on the high resolution questions of Section 4.2"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The resolution gap is the long side of the crop source divided by that of the input.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "the long side of the crop source divided by that of the input the resolution gap"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Reducing the input from 3,840 to 512 px widens the gap from 2 times to 15 times and raises the gain from TWI.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "widening the gap from $2\\times$ to $15\\times$"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "For CoF the gain over the same model without TWI rises from 1.99 to 13.25 points as the input shrinks from 3,840 to 512 px.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "raises the gain over the same model without TWI from 1.99% to 13.25% for CoF"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "At a 256 px input the gain falls back to 7.28 points for CoF; the authors think the input is too small to locate the target.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "At 256 px ... the gain falls back to 7.28% and 8.83%"
+      },
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "An input this small is likely lacking visual information for the model to locate the target"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The authors hypothesize that TWI helps only when the input retains enough detail to locate the evidence and the crop provides detail the input lacks.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5, training-time analysis",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "retain enough detail for the model to locate the evidence ... provide detail that the input image does not contain"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "With the input held at 512 px, a 256 px crop source (a downscaled copy of the image) gives CoF a gain of 0.66 points, against 13.25 for a 7,680 px source.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Keeping the input at 512 px, enlarging the crop source from 256 to 7,680 px ... raises the gain of CoF from 0.66% to 13.25%"
+      },
+      {
+       "label": "Section 4.2, figure 6 caption",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Accuracy at a $512$ -px input with focus cutting every region from a copy of the image at a varying resolution"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "On V*Bench, with photos shrunk and then upscaled 4 times (averaged over three input sizes), upscaling the input helps DeepEyes (by 12.04 points) but does not recover full-resolution accuracy: 69.28 percent on the upscaled input against 82.72 percent at full resolution.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, super-resolution at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Upscaling the input image improves DeepEyes by"
+      },
+      {
+       "label": "Section 6.1, super-resolution at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Upscaling does not recover the accuracy achieved with full-resolution input."
+      },
+      {
+       "label": "Section 6.1, super-resolution at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "DeepEyes reaches 69.28% on the upscaled input, compared with 82.72% at full resolution"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Our reading of the result: where the crop source is no bigger than the input, the gap is closed or absent, and the gain is small (0.66 points for CoF at a gap of 0.5 times).",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Keeping the input at 512 px, enlarging the crop source from 256 to 7,680 px ... raises the gain of CoF from 0.66% to 13.25%"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Zooming Only Where It Helps",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The authors examine when trained models use grounding.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, unnecessary grounding at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We now examine when a trained model uses grounding."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "DeepEyes uses grounding on nearly every question at every input size.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, unnecessary grounding at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "DeepEyes uses it on nearly every question at every input size"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Without TWI, DeepEyes answers 73.97 percent of the questions it grounded on correctly.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, table 1",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Without TWI, Thyme SFT answers 61.45% of its grounded questions correctly, DeepEyes 73.97% and CoF 74.33%"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Most grounding steps are made on questions that do not need them, and each step adds a round and an image to the context.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, unnecessary grounding at test time",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Most grounding steps are made on questions that do not need them."
+      },
+      {
+       "label": "Section 7, efficiency of TWI",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Each grounding step adds a round and an image to the context"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "In one Thyme SFT run, the input is reduced (to a quarter of its width and height) only for the 80,395 training records that use grounding, which are the questions the model cannot answer directly.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, levels of control",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "a reduced input only for the 80,395 records that use grounding (the questions that cannot be answered as VQA by the model)"
+      },
+      {
+       "label": "Section 7, levels of control",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "The reduction ratio is one quarter of its width and height."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Reducing the input makes focus the only way to obtain the evidence, giving the model a reason to learn grounding; the other records keep their full-resolution input and direct answers.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6, direct manipulation of the resolution",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "so that focus is the only way to obtain the evidence and the model has a reason to learn to use grounding"
+      },
+      {
+       "label": "Section 7, levels of control",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "the other 100,237 records keeping their full-resolution input and direct answer"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Reducing the input only for grounded questions cuts Thyme SFT from 0.88 to 0.62 grounding steps per question.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, Thyme SFT",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "Thyme SFT makes 0.62 grounding steps per question instead of 0.88"
+      },
+      {
+       "label": "Section 3.4, frameworks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We study the Qwen2.5-VL-7B [ 2 ] versions of Thyme [ 46 ] , DeepEyes [ 47 ] and Chain-of-Focus"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Accuracy was 70.93 versus 71.50 pooled over eight benchmarks, with a sign test p-value of 0.422.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, Thyme SFT",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "at an accuracy of 70.93% compared with 71.50% pooled over eight benchmarks ( 105 questions gained and 118 lost, sign-test p=0.422 )"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The study uses the Qwen2.5-VL-7B versions of Thyme, DeepEyes and Chain-of-Focus, and HART trains the same base model.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, frameworks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "We study the Qwen2.5-VL-7B"
+      },
+      {
+       "label": "Section 3.4, frameworks",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "which trains the same base model with RL on a reduced-resolution input"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The authors recast thinking with images as a learned resolution gap-filling strategy rather than a general reasoning scaffold.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "these findings recast TWI as a learned resolution gap-filling strategy rather than a general reasoning scaffold"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Our picture of the paper's finding, using the book's street photo as an example: the gain from TWI appears on high-resolution images and depends on the resolution gap between the input image and the crop; with no extra detail in the crop source it is small but not zero.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 8, conclusion",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "The gain appears on high-resolution images and depends on the resolution gap between the input image and the crop"
+      },
+      {
+       "label": "Section 4.2, the gain depends on the input size",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "TWI gives a positive gain on single-scene"
+      },
+      {
+       "label": "Section 4.3, resolution gap",
+       "url": "https://arxiv.org/abs/2612.12272v1",
+       "quote": "raises the gain of CoF from 0.66% to 13.25%"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

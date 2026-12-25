@@ -1,0 +1,1576 @@
+{
+ "slug": "the-room-around-the-model",
+ "title": "The Room Around the Model",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "eb1a2f6f5778fa44",
+ "watchedAt": "2026-12-25T06:53:07.745Z",
+ "model": "claude-haiku-5-5",
+ "round": 2,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.42,
+  "depth": 7.58,
+  "clarity": 8,
+  "story": 8.5,
+  "visual": 7.92,
+  "sync": 8.33,
+  "sound": 8.42,
+  "curiosity": 8
+ },
+ "mean": 8.02,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every spoken number matches its quote: 50 and 41 (ch1 0:36-0:47), 49 and 62 (ch1 0:48-0:58), 94 and 36 (ch3 0:37-0:50), 0.72, 0.22 and 0.17 (ch3 1:00-1:18), 71 to 86 (ch3 1:21-1:28), 98 to 96 (ch4 1:18-1:32), and the Hi-ToM 100 and 70 now named as Hi-ToM (ch4 0:52-1:08). It stays at 7.5 for three reasons. The 51% and 44% bars (ch3 0:50-0:59) have no cited line. The 'best machine-built' bars (ch4 0:28-0:32) average 0.88, beside a '91 best' they are not. The r = 0.22 chart is labelled 'real points' while the makers' own recomputation gives about 0.06.",
+  "depth": "Mechanisms are now shown: the sort lanes, the tidy step, the share answered by code, and the nested-belief decay (ch3 0:00-0:31; ch4 0:54-1:08). Held at 7.5 because the BigToM route is named but not drawn (ch3 0:52-0:58), MuMA-ToM's 36% is never explained (ch3 0:50), and the four tests are named and counted but never described (ch1 0:28-0:47).",
+  "clarity": "Terms are defined before use: theory of mind (ch1 0:10), benchmark (ch1 0:20), distillation (ch1 1:00), target (ch2 0:08), harness (ch2 0:33). The unnamed-test and bare 'link' problems are gone. Held at 8 by a colour code that changes between chapters (green = right in ch1 0:49, blue and orange in ch4 0:00), by units that switch between 0-1 and out of 100 in ch4 (0:28 vs 0:17), and by 'setup', 'effort' and 'r' used without definition (ch2 1:05, ch3 1:00, ch3 1:18).",
+  "story": "The arc holds. The puzzle at ch1 0:00 is answered by the viewer, and Sam returns as the running example at ch2 0:35 and ch3 0:52. 'drawer ✓' at ch4 1:46 closes it. The planted question (ch1 1:16) is paid off as 'Yes, with limits' at ch4 1:34, and ch4 ends on ch1's line 'the model stays. the room changes.' It is held at 8.5 because the Sam payoff has no before: the book never shows the bare small model answering Sam wrong.",
+  "visual": "Most of last round's picture faults are gone: the four tests are named, the dot grids have a legend, the drawer label clears the hidden-test box, the Gemini bar is on a 90-100 scale, and all four last frames are clean. What is left is mostly in ch3. The 0.17 scatter still draws a fitted line over sketch dots, with an 8-px disclaimer. The effort chart (ch3 1:24-1:30) carries about two dozen labels at once. The 'alone' tick in ch4 0:31 sits on one row only. The frames are legible and the picture carries the idea, but the ch3 charts still look like data they are not.",
+  "sync": "Labels land on their words: the lock and room on 'stays' (ch1 1:21-1:28), the ask and read ports on 'asked' and 'read' (ch2 0:45-0:52), the 94 and 36 bars (ch3 0:42-0:50), and 71 and 86 on 'lowest' and 'highest' (ch3 1:28-1:36). The small lags are the 'drawer ✓' stamp, about 1-2 s after the word (ch4 1:43-1:45), and the scatters, about 1-2 s after 'Across runs' (ch3 0:58-1:00). Nothing is cut off before the chapter ends.",
+  "sound": "Measured sound is strong and even: chapter pace 141 to 146 words a minute, loudness -17.3 to -17.4 LUFS in all four chapters, no slips, and no pause over 1.25 s. Held at 8.5 because the voice runs quick while speaking (usually 182 wpm in ch1), and the planted question at ch1 1:16 is the fastest measured line at 204 wpm, so the book's hook is rushed. 'a fifth of the scale' (ch4 0:42) asks the ear to convert a fraction that the stage shows as '20 points'.",
+  "curiosity": "Three sharp open questions remain: which tests a harness can crack ('other kinds of tasks', ch4 1:09 to 1:16), whether a harness can break answers that were already right (ch4 1:19 to 1:32), and what the builder's extra effort buys (ch3 1:20 to 1:36). 'think once. run on every question.' (ch3 1:46) is a line worth remembering. No code appears on screen, so nothing yet pulls the viewer toward the repository. It stays at 8."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The 51% (Hi-ToM) and 44% (MMToM-QA) bars under 'share the code answers on its own' have no cited line. The narration only sources BigToM's 94 and MuMA-ToM's 36.",
+   "fix": "Cite the sentence that gives 51 and 44 and add it to the sources, or remove the two bars.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The 51% (Hi-ToM) and 44% (MMToM-QA) bars have no quote in the brief. Only 0.94 (BigToM) and 0.36 (MuMA-ToM) are sourced, so two of the four bars cannot be checked.",
+   "fix": "Cite the table or section that gives 51 and 44, or drop those two bars and keep the two sourced figures.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The BigToM mechanism is named but not drawn. The 'Sam did not see the move' card sits in the tower, but nothing shows code reading it and answering 'drawer' through the answered-by-code path.",
+   "fix": "Animate the card into the code layer and out through the green 'answered by code' door as the answer 'drawer', with the small model's lane skipped.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "MuMA-ToM's 36% is never explained, and the four tests are never described beyond name and question count. A viewer cannot see why BigToM's questions give the answer away and MuMA-ToM's do not.",
+   "fix": "Take each test's description from the paper's Section 4 and say in one line what MuMA-ToM's questions contain that resists a rule.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The 'lines of code' scatter, captioned 'correlation r = 0.22 · the same 18 runs', draws a steep trend line at 1:08 (rising roughly 15 points from 700 to 1,700 lines) and a nearly flat one at 1:11 under the same caption. One fit cannot match one r in both frames. The artist's report also puts the 18 plotted runs nearer 0.06 than 0.22.",
+   "fix": "Recompute r from the 18 plotted points. If it is not 0.22, caption the chart as the paper's figure with no fitted line, or draw one fit that matches the stated r and keep it on screen for the whole line.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The 0.22 scatter is captioned 'the same 18 runs' and shows dots with a fitted line, but the editor's own check of those points gives about r = 0.06. The picture shows a correlation its data does not have.",
+   "fix": "Re-plot from the paper's Table 4 values and check the r, or drop the dot cloud and keep only the stated r = 0.22 with its source.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "The 0.17 scatter plots invented dots with a fitted trend line, at the same size and style as the real charts. The only disclosure is 'dots: a sketch' in about 8-px type.",
+   "fix": "Remove the dots and the trend line, keep the stated r, and add a readable caption such as 'illustrative, not the paper's data'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The 0.22 scatter shows points that look like real data beside 'correlation r = 0.22'. The maker's own check of those points gives about 0.06 with a nearly flat line, so the viewer sees a number the points do not match.",
+   "fix": "Re-check r against Table 4 before release. If the points cannot be reproduced, mark the chart 'dots: a sketch' as the 0.17 chart does, or keep only the cited r with no dots.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The four 'best machine-built' bars (BigToM 1.00, Hi-ToM 0.80, MMToM-QA 0.84, MuMA-ToM 0.88) average 0.88, but the '91 best, by GPT-5.5' line sits on the same stage above them. A viewer will read them as one scaffold, and they are not: the best run is 0.912.",
+   "fix": "Name the scaffold on the bars, or label them 'best on each test' and drop the word 'best' from the 91 line, so that the two cannot be taken as the same thing.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "'76 average of 57 builds' says the mean is over 57 builds, but the quoted Table 1 row reads 'Mean over all scaffolded runs 0.763 (+0.275)', and the source says 15 of the 72 runs used Gemini. The 57-run basis is not in the evidence I was given.",
+   "fix": "Either cite where the paper states the 57-run basis and keep the label, or change the label to match the table row ('mean over all scaffolded runs') and give its count.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "Colours change meaning between chapters. Ch1 uses green for right and red for wrong. Ch4 uses blue for right on its own, orange for right with a harness, and grey for still wrong. Ch3 uses green for answered by code.",
+   "fix": "Use one colour meaning across the book, or state what the colours mean at the start of each chapter that uses them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The planted question, 'Can a strong model make a weak one better without changing the weak one at all?', is the fastest measured line at 204 words a minute, and the voice runs at about 182 while speaking in this chapter. The book's hook is rushed.",
+   "fix": "Slow line 8 to about 160 to 170 words a minute and leave a short beat before 'Can' and after 'at all'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "Line 2 packs the test count, the question total and the model name into one run-on: 'This paper uses four, 3,900 questions in all, on a small model, GPT-5.4-mini.' The count is easy to lose by ear.",
+   "fix": "Split it: 'This paper uses four tests, 3,900 questions in all. The model is a small one, GPT-5.4-mini.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The whole book is mixed at about -17.3 LUFS, 2 to 3 dB below the usual -14 to -16 LUFS for web video. It is even across chapters, but a listener on a laptop may need to turn it up.",
+   "fix": "Raise the master to about -15 LUFS, keeping the same evenness.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The 'hidden test · 3,900 questions' box sits beside '195 practice questions' as if they were separate sets. Since 195 is 5% of 3,900, the practice items most likely come out of the same pool, and 'the rest of the questions are hidden' (ch2 0:18) is then loose.",
+   "fix": "Say that the 195 are drawn from the 3,900, or show the hidden box as the remaining 3,705.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 15-build bar is labelled 'Gemini-3.5-flash', but the narration says only '57 of them for this small model'. Ch4 at 1:16 then says 'Gemini-3.5-flash already did nearly perfectly' without saying it is a second target model.",
+   "fix": "Add one narrated clause in ch2 line 7: 'the other 15 used a second target, Gemini-3.5-flash'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "Terms used without definition: 'setup' (ch2 1:05, ch4 0:45), 'effort' (ch3 1:18), and 'r' (ch3 1:00, shown as a number with no word for what it measures).",
+   "fix": "Define each once in the narration: what a setup is, that effort is how long the builder thinks, and that r is a correlation from -1 to 1.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The stage shows 'hidden test · 3,900 questions' beside the 195 practice questions, while the narration says 'the rest of the questions are hidden'. The source describes the 195 as a 5% sample, so they may sit inside the 3,900 the stage calls hidden.",
+   "fix": "Say on screen that the 195 are drawn from the 3,900, or change the hidden box to match the narration.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "Line 7 says '57 of them for this small model', but the stage also draws 15 Gemini-3.5-flash builds that the narration never mentions.",
+   "fix": "Say 'and 15 for Gemini-3.5-flash', and name the small model as GPT-5.4-mini.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The r = 0.22 chart is labelled 'real points' from the same 18 runs. The makers' own recomputation from Table 4 gives about 0.06, so the on-screen r may not match the plotted points. I could not check this against the paper.",
+   "fix": "Recompute the correlation from the paper's 18 pairs before release. If it is not about 0.22, relabel the chart or drop it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The r = 0.17 chart is a sketch with a fitted upward line, and the slogan 'more checks ≠ better' is stronger than a weak positive r of 0.17 supports.",
+   "fix": "Drop the fitted line from the sketch, and change the slogan to something like 'checks barely helped'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The narration states the r = 0.72 link as 'the more answers code handled, the higher the final score' without the source's caveat that it is an association, not a controlled test. The 18-run scope is on screen only.",
+   "fix": "Add 'across 18 runs, a link, not a test of cause' to the line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'What did help was the builder thinking longer' rests on one builder, and the gain (71 to 86, about 15 points) sits inside the 20-point repeat spread the book reports later (ch4 0:42-0:52). The two are never connected.",
+   "fix": "State the 15-point gain with the one-builder and six-build basis, and either show the repeat spread on the effort chart or say what the pooled six builds per step can and cannot rule out.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The on-screen headline 'think once. run on every question.' is the authors' reading, but it carries no attribution. The narration attributes it; the stage does not.",
+   "fix": "Add 'authors' reading' to the headline or its caption.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The lines-of-code chart gives r = 0.22 with dots labelled only 'the same 18 runs'. The 0.72 chart says 'real points' and the 0.17 chart says 'a sketch', but this one has no basis tag, and the makers' own check of the plotted points gives about 0.06.",
+   "fix": "Check the plotted points against the paper's Table 4. Label the basis of the dots, or drop them and keep the stated r with its source.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The effort bars read as firm: a 15-point gain (71 to 86) from six builds per step, while the book later says repeat builds of one setup can differ by 20 points (ch4 0:48-0:52). The chart shows no range.",
+   "fix": "Add one narrated clause: 'repeat builds of one setup can differ by up to 20 points', or show the spread on the effort chart.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 'I'd say B, because Sam...' bubble is clipped, and its bracket runs over the 'B' (frames 0:26-0:30).",
+   "fix": "Widen the bubble or cut the example at a clean word.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The green 'answered by code' label runs into the scatter's 'score' axis title for about a second, so the two read as one word.",
+   "fix": "Hold the green label until the scatter has faded in, or move the axis title.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The fading '94%' label sits against the end of 'small model', so the two read as one phrase.",
+   "fix": "Place the 94% label above its bar from the start, or delay it until 'small model' has cleared.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The 51% (Hi-ToM) and 44% (MMToM-QA) bars appear with no narration and no cited quote in the evidence, so the viewer cannot check them against anything in the book.",
+   "fix": "Add their source quote to the chapter's sources, or drop both bars and keep the BigToM and MuMA-ToM pair the narration names.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The narration still opens 'What did help was the builder thinking longer' as a general finding. The 15-point effort gain (71 to 86) is never set against the 20-point repeat spread that ch4 shows at 0:49 to 0:52, so the effort result reads firmer than the book's own noise allows.",
+   "fix": "Open with 'For one builder, Opus-4.7, thinking longer helped', and say in ch3 that repeat builds of one setup can differ by up to 20 points, as ch4 later shows.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'answered by code' rail label runs into the 'score' axis label of the 0.72 chart (frame 60.3), so it reads 'answered by c...ode'.",
+   "fix": "Move the rail label clear of the chart, or move the axis label below the plot.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The effort chart shows a point value per setting, with two small platform ticks and no range. Chapter 4 at 0:48 says repeat builds of one setup can differ by 20 points, and the two are never linked, so the 15-point gain looks firmer than its own noise.",
+   "fix": "Add a line on the chart such as 'one builder, 6 builds per step, repeat builds can differ by up to 20 points (ch4)'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "About two dozen labels are on screen at once in the effort frames: the effort dial, tower labels, 'small model alone: 49', platform ticks, '6 builds' tags and the title.",
+   "fix": "Hide the tower's test labels during the effort chart, or move the '6 builds' tags into the caption.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "In the 'I'd say B, because Sam...' pill, the bracket glyphs sit over 'say' and 'B' (frame 28.3), and the sentence is cut to '...'.",
+   "fix": "Put the brackets around the letter only, and show the pill's text without overlap.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'Code reads out the answer option' can be heard as 'says aloud', and the stage shows only a single letter.",
+   "fix": "Say 'code pulls out the answer letter and drops the rest'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'What did help was the builder thinking longer' still states the effort finding as general before the next sentence limits it to one builder. The 15-point gain rests on one builder's six builds per tier.",
+   "fix": "Open with 'For one builder, Opus-4.7, ...' and drop 'What did help was'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 51% and 44% bars for Hi-ToM and MMToM-QA are drawn but neither spoken nor in this chapter's sources. The sources give only 94% and 36%.",
+   "fix": "Cite the two figures in the sources, or drop the bars and keep the 94 and 36 contrast.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The 'small model alone: 49' baseline appears about 8 to 10 s before the voice says 'small model', and the 49 is never spoken in the chapter.",
+   "fix": "Say 'the small model alone scores 49' in line 10, or bring the baseline in with line 11.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 'answered by code' label is printed over the scatter's 'score' axis label, so the two words run together.",
+   "fix": "Move the green label clear of the chart's axis label.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "About 24 labels and the effort bars are on screen together at 1:34-1:38, the densest moment of the book.",
+   "fix": "Remove the tags that repeat the legend during line 10, so the bars and their labels carry the moment.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'76 average of 57 builds' has no quoted denominator. The quoted Table 1 row reads 'Mean over all scaffolded runs 0.763', and no quoted line says the mean is over the 57 small-model runs.",
+   "fix": "Cite the sentence that gives the 57-run population, or label the figure 'mean over all scaffolded runs'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "'Its code carries that to every question' leaves out the source's point that the small model still handles the residual cases (ch3 0:31 says so, but this closing line does not).",
+   "fix": "Add 'with the small model still answering what the code cannot'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The 'drawer ✓' stamp on the closing frame implies that the small model answered Sam's question correctly. No source reports that result, and Sam's question is an illustration.",
+   "fix": "Tag the card 'an example', or remove the tick.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The stage gloss 'GPT Codex = a coding tool builders use' is not in any quoted line.",
+   "fix": "Cite the paper's description of the platform, or gloss it as 'the coding platform in the paper'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "One chapter uses two scales for accuracy. The machine-vs-designed chart shows 1.00, 0.95 and 0.80 (0 to 1), while the same chapter shows 91 and 76 out of 100 at 0:17.",
+   "fix": "Use one scale across ch4: percent out of 100 on every chart, or say '0 to 1' on each chart that uses it.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The 'alone' tick at 0.41 sits between the Hi-ToM and MMToM-QA rows with no value printed, so it reads as Hi-ToM's baseline.",
+   "fix": "Put the tick on the MMToM-QA row only and print 'alone 0.41'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The four test cards are blank coloured strips. The chapter says 'all four tests', but a viewer cannot name them at that point, although the names appeared in ch1 and ch3.",
+   "fix": "Print the four names (BigToM, Hi-ToM, MMToM-QA, MuMA-ToM) on the cards.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The dimmed small-model room is still on screen beside the Gemini cube, so the grey wireframe can be read as a second model.",
+   "fix": "Remove the room, or label it 'unscaffolded' if it stands for the baseline.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The 'drawer ✓' payoff appears about 3 seconds after the narrator says 'drawer' (at about 1:41), so the answer lands after the sentence that names it.",
+   "fix": "Time the check mark to the word 'drawer'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "Four cards in the test-tab colours sit blank and unnamed from about 1:10 to 1:16 while the narration says 'All four tests', so they cannot be matched to the names given in ch1. The twelve dashed boxes read as empty slots.",
+   "fix": "Print the four names on the cards as ch1 does, and label the dashed boxes 'other kinds of tasks' when they first appear.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:23",
+   "severity": "minor",
+   "problem": "A dimmed wireframe room with a dark cube stays beside the Gemini cube through the backfire section, unlabelled, so the frame shows two cubes and the viewer cannot tell what the dim one is.",
+   "fix": "Remove the dim room from the MuMA-ToM frames, or label it (for example 'small model, not in this test').",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "The dot grids mean different things in each chapter. Ch1 uses green for right and red for wrong. Ch4 uses blue for 'right on its own', orange for 'right with a harness' and grey for 'still wrong', so the green 49 of ch1 is blue in ch4.",
+   "fix": "Keep green for right and red for wrong in ch4, and mark the harness-only answers with a third colour.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'GPT Codex = a coding tool builders use' is a gloss the evidence does not contain. The source names GPT Codex only as a platform.",
+   "fix": "Use the source's word, 'platform', or cite what GPT Codex is.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The 'drawer ✓' payoff never shows the bare small model answering Sam wrong, so the check mark resolves a question with no before. The viewer has only heard the failure described (ch1 1:10).",
+   "fix": "Show the unharnessed small model answering 'shelf' beside Sam before the harness returns 'drawer ✓', in ch1 or at the start of ch4.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "Chapter 1 uses green for right and red for wrong. Chapter 4 uses blue for right on its own, orange for right with a harness and grey for still wrong. A viewer who learned 'green = right' in ch1 meets 'blue = right' in ch4. Note 3 asked for the same colour meaning in ch4.",
+   "fix": "Use green for right and grey for wrong in ch4 as well, and label the orange and blue groups 'with harness' and 'alone' in the legend.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 'alone' tick appears only on the MMToM-QA pair (0.41), so it reads as a reference for the whole chart. The other three baselines from Table 2 (BigToM 0.503, Hi-ToM 0.569, MuMA-ToM 0.469) are not shown.",
+   "fix": "Draw a baseline tick on each pair from the baseline row, or label this one 'MMToM-QA alone 0.41'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The marker reads '94 · designed by people'. The paper's table label is 'GPT-5.4-mini human-inspired' (0.939). The harness is not named on stage, though the narration says 'earlier work' (UserHarness).",
+   "fix": "Name the harness on stage, for example 'UserHarness 94', and keep the paper's 'human-inspired' wording if the marker stays.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The 'drawer ✓' stamp appears about 1-2 s after the narrator says 'drawer' ('Back at Sam's drawer' at 1:43; stamp at 1:45).",
+   "fix": "Stamp the answer on the word 'drawer'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "In the nested-belief figure, 'Bob thinks' sits on the inner cloud's outline and '+1 level' is crowded into the smallest bubble (frames 59.0 and 63.4).",
+   "fix": "Enlarge the inner bubble, or move the labels off the cloud outline onto the thought line.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "A dimmed small-model room still sits beside the Gemini cube while the Gemini bar is shown, with no label. A viewer may read it as a second result.",
+   "fix": "Remove the dimmed room, or label it 'small model, not shown'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'landed a fifth of the scale apart' asks the ear to convert a fraction, while the stage shows '20 points'.",
+   "fix": "Say 'twenty points apart on a scale of one hundred'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Ann thinks Bob thinks' is elliptical by ear, and the nesting becomes clear only from the next clause.",
+   "fix": "Say 'Ann thinks that Bob thinks that...'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The '76 average of 57 builds' label says the mean is over 57 builds, but the cited table row reads 'Mean over all scaffolded runs'. The 57-build population is not shown in the cited text.",
+   "fix": "Quote the table note that defines the 76 population, or label it 'average of scaffolded runs' with the count in the sources.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch4 1:43 to 1:50. The 'Where will Sam look?' card from ch1 turns into a green 'drawer ✓' and stays on screen while 'the model stays. the room changes.' comes in beside the same wireframe room that ch1 used. It answers the question the viewer has carried since 0:00 without a lecture, and the closing line sums up the book's point in six words.",
+ "confidence": "High on the layout, labels and story: I read all 26 pages in order and used the frame times as printed. Medium on sync and pace, where I took the measured figures as given and did not hear the audio. Low on accuracy against the paper itself: the evidence gives only the quotes, so I could not check the 51% and 44% figures, the 18-run correlations, or the GPT Codex gloss.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Nearly every spoken number matches its quote: 50 and 41 (ch1 0:36-0:47), 49 and 62 (ch1 0:48-0:58), 94 and 36 (ch3 0:37-0:50), 0.72, 0.22 and 0.17 (ch3 1:00-1:18), 71 to 86 (ch3 1:21-1:28), 98 to 96 (ch4 1:18-1:32), and the Hi-ToM 100 and 70 now named as Hi-ToM (ch4 0:52-1:08). It stays at 7.5 for three reasons. The 51% and 44% bars (ch3 0:50-0:59) have no cited line. The 'best machine-built' bars (ch4 0:28-0:32) average 0.88, beside a '91 best' they are not. The r = 0.22 chart is labelled 'real points' while the makers' own recomputation gives about 0.06.",
+   "depth": "The mechanisms are real: benchmark routing (ch3 0:14), format enforcement (ch3 0:23), the 94% vs 36% split (ch3 0:37-0:59), the effort series (ch3 1:18-1:28) and nested-belief decay (ch4 0:52-1:08). It stays at 7.5 because the source's 'association, not a controlled test' limit for r = 0.72 is not said in the narration (ch3 0:59). The 15-point effort gain is not set against the 20-point repeat spread (ch3 1:18 against ch4 0:42-0:52), and the four tests are named but not described.",
+   "clarity": "Test names now sit beside every number (ch1 0:28-0:47, ch3 0:15, ch4 0:28). Terms are defined before use (theory of mind at ch1 0:10, benchmark at ch1 0:20, harness at ch2 0:33), and the lines are short and speakable. It is held at 8 because 'correlation r' appears on screen (ch3 1:02-1:18) and is never explained in the narration, and 'Ann thinks Bob thinks' is still compressed for a listener (ch4 0:52).",
+   "story": "The arc from the puzzle (ch1 0:00) to the planted question (ch1 1:16) and the payoff 'Yes, with limits' (ch4 1:33) is intact. Sam returns as the closing 'drawer' stamp (ch4 1:43), and each chapter hands off to the next. The limits are placed where they belong, so 8.5 holds.",
+   "visual": "The frames now carry their labels: test names on the gauges and cards (ch1 0:28-0:47), bars to scale for 57 against 15 (ch2 1:02-1:07), a zoomed 90 to 100 axis with 'was right, now wrong' (ch4 1:18-1:32), and clean final frames (ch3 1:40, ch4 1:50). It is held at 8 because ch3 1:00-1:18 carries about 24 labels at once, and the dimmed small-model room stays beside the Gemini cube (ch4 1:18-1:32).",
+   "sync": "Labels land on their words, with a median lag of 0.2 s in ch3 and 0.3 s in ch1 and ch4. No result shows early. The exception is the axis '100' and 'score out of 100', shown 9.4 s before it is spoken (ch3 1:22), and 'small model' stands 10.9 s before its line (ch3 1:31). It is held at 8 for those.",
+   "sound": "The pace is 141 to 146 wpm at -17.3 LUFS, with no slips and a longest pause of 1.25 s (ch2). The recorder heard 'Hi-ToM' as 'high' (ch4 0:52) and 'Ann' as 'anne'. The book leans on Hi-ToM for its strongest number, so that is worth a respelling or a pause. Held at 8.",
+   "curiosity": "It still leaves sharp questions: which tests a harness can crack (ch4 1:08, 'other kinds of tasks'), whether a harness can break answers that were already right (ch4 1:15-1:32), and what the builder's extra thinking buys (ch3 1:18). It is held at 8 because the 'think once. run on every question.' headline on stage (ch3 1:40-1:45) carries the authors' reading without the attribution the narration gives it."
+  },
+  "teacher": {
+   "accuracy": "Nearly every stage number now matches its quote, and the causal claim is attributed to the authors (ch3 1:36). Two stage numbers have no quote in the brief: the 51% and 44% bars (ch3 0:49-0:59), so I can't check them. The 0.22 lines-of-code chart (ch3 1:06-1:11) has no basis tag, while the 0.72 chart is tagged 'real points'; the makers' own check of those dots gives about 0.06.",
+   "depth": "Mechanisms are now shown: the sort lanes, the tidy step, the share answered by code, and the nested-belief decay (ch3 0:00-0:31; ch4 0:54-1:08). Held at 7.5 because the BigToM route is named but not drawn (ch3 0:52-0:58), MuMA-ToM's 36% is never explained (ch3 0:50), and the four tests are named and counted but never described (ch1 0:28-0:47).",
+   "clarity": "Terms are defined before use: theory of mind (ch1 0:10), benchmark (ch1 0:20), distillation (ch1 1:00), target (ch2 0:08), harness (ch2 0:33). The unnamed-test and bare 'link' problems are gone. Held at 8 by a colour code that changes between chapters (green = right in ch1 0:49, blue and orange in ch4 0:00), by units that switch between 0-1 and out of 100 in ch4 (0:28 vs 0:17), and by 'setup', 'effort' and 'r' used without definition (ch2 1:05, ch3 1:00, ch3 1:18).",
+   "story": "The arc holds and its payoffs are visible. Sam's puzzle (ch1 0:00) returns as 'drawer ✓' (ch4 1:45). The question 'Better without changing it?' (ch1 1:16) is answered 'Yes, with limits' (ch4 1:32). The builder's one-time thinking runs from ch2 to the closing title 'think once. run on every question.' (ch3 1:40). Unchanged from the last round.",
+   "visual": "The stage is cleaner: named test cards, a dot legend, a zoomed scale, and clean final frames in ch3 (1:45) and ch4 (1:50). Held at 8 by a clipped 'I'd say B' bubble (ch3 0:26-0:30), a dimmed small-model room left beside the Gemini cube (ch4 1:16-1:32), and blank test cards (ch4 1:09-1:15).",
+   "sync": "Labels land on their words: the 94% bar at ch3 0:43, 'Hi-ToM' at ch4 0:54, and '98 → 96' at ch4 1:23. The one clear slip is the 'drawer ✓' payoff, which appears about 3 seconds after the narrator says 'drawer' (ch4 1:41-1:45). Nothing is cut off at a chapter's end.",
+   "sound": "Pace is 141-146 wpm across the four chapters at about -17 LUFS, with no slips and pauses up to 1.25 s (ch2). The lines are written for the ear ('a small model', 'a bigger model from the same family'). Nothing in the measured figures counts against it.",
+   "curiosity": "The open questions are real: which tests a harness can crack (ch4 0:54-1:15), whether a harness can break answers already right (ch4 1:16-1:32, now shown as a case), and what more builder effort buys (ch3 1:18). It still makes you want to look at the code, but no code is shown anywhere in the book. Held at 8 for that."
+  },
+  "story": {
+   "accuracy": "The causal wording is fixed. Ch3 1:00 says 'moved closely together' beside 'correlation r = 0.72, 18 runs', and 'The authors' reading' at 1:40 attributes the 'pays once' idea. Ch4 0:52 names Hi-ToM for the nesting figures, and 'designed by people' at ch4 0:30 matches the paper's 'human-designed' UserHarness. It stays at 7.5 because the ch3 'lines of code' chart draws a steep fit at 1:08 and a flat one at 1:11 under one 'r = 0.22', and the 51% and 44% bars at ch3 0:50 are supported by neither the narration nor the cited quotes.",
+   "depth": "Ch3 0:14 to 0:50 gives the mechanism behind the 94 and 36 figures: routing (54 of 57), format enforcement (57 of 57), and code-answered share by test, with 'Sam did not see the move' as the reason BigToM is easy. Ch3 1:20 to 1:36 sizes the effort gain (71 to 86, six builds per tier, against the 49 baseline). Ch4 0:52 to 1:10 gives the nesting decay on Hi-ToM (about 100 to 70), and ch4 1:19 to 1:32 gives the Gemini backfire. It is not a 9 because the 15-point effort gain is never set against the 20-point repeat spread the book shows at ch4 0:49 to 0:52.",
+   "clarity": "Each test is named from ch1 0:27 and keeps its colour in every later chart. Terms are defined in order: theory of mind at 0:17, benchmark at 0:27, harness at 0:35, distillation at 1:04. It is held at 8 by the dot colours changing between ch1 (green right, red wrong) and ch4 (blue, orange, grey), and by the four blank, unnamed test cards at ch4 1:10 to 1:16.",
+   "story": "The arc holds. The puzzle at ch1 0:00 is answered by the viewer, and Sam returns as the running example at ch2 0:35 and ch3 0:52. 'drawer ✓' at ch4 1:46 closes it. The planted question (ch1 1:16) is paid off as 'Yes, with limits' at ch4 1:34, and ch4 ends on ch1's line 'the model stays. the room changes.' It is held at 8.5 because the Sam payoff has no before: the book never shows the bare small model answering Sam wrong.",
+   "visual": "Last round's faults are gone. The drawer label clears the hidden-test box (ch2 0:48), the grey card no longer crosses 'think once.' (ch3 1:43), the Gemini drop is zoomed to 90 to 100 (ch4 1:18), and the final frames are clean (ch1 1:29, ch4 1:50). It is held at 8 by three new faults: 'answered by code' runs into the scatter's 'score' title (ch3 1:00), the 94% label crowds 'small model' (ch3 0:43), and an unlabelled dim room sits beside the Gemini cube (ch4 1:23 to 1:32).",
+   "sync": "Labels land on their words. The lock appears on 'changing' (ch1 1:19), the 'drawer' label on 'drawer' (ch2 0:48), and the 71 and 86 bars arrive within about two seconds of their words (ch3 1:33, 1:36). The picture stayed within about 31 ms of the sound while playing. It is held at 8.5 by the 'score out of 100' axis, which shows about 9 seconds before '100' is said (ch3 1:22).",
+   "sound": "The measured pace is 141 to 146 words a minute across the four chapters, loudness about -17 LUFS, no slips in any chapter, and the longest pause is 1.25 s. 'A small model' and 'a bigger model from the same family' are written for the ear. Nothing on the pages changes this.",
+   "curiosity": "Three sharp open questions remain: which tests a harness can crack ('other kinds of tasks', ch4 1:09 to 1:16), whether a harness can break answers that were already right (ch4 1:19 to 1:32), and what the builder's extra effort buys (ch3 1:20 to 1:36). 'think once. run on every question.' (ch3 1:46) is a line worth remembering. No code appears on screen, so nothing yet pulls the viewer toward the repository. It stays at 8."
+  },
+  "picture": {
+   "accuracy": "Most figures match their quotes, and the attribution fixes hold: 'Across runs' at ch3 1:00, 'The authors' reading' at ch3 1:36, and 'On Hi-ToM' at ch4 0:54. Three charts pull this down. The 0.22 scatter (ch3 1:06) is captioned as the same 18 runs with real points, but the editor's own check of those points gives about 0.06. The 0.17 scatter (ch3 1:11) is invented. And '76 average of 57 builds' (ch4 0:16) sits on a Table 1 row that the quote calls 'Mean over all scaffolded runs'.",
+   "depth": "The mechanisms and limits are there: routing (ch3 0:14), format enforcement, the 94/36 split (ch3 0:42-0:50), Hi-ToM nesting decay (ch4 0:54-1:08), and the Gemini backfire (ch4 1:16-1:32). It stays at 7.5 because the effort result (ch3 1:18-1:30) shows point bars with no spread, and the 20-point repeat spread (ch4 0:48-0:52) is never tied to it.",
+   "clarity": "The four tests are named on stage before any score (ch1 0:31-0:37), and the colour code for each test carries through the book, so a newcomer can follow who is who. It loses a little to the dot colours changing meaning between ch1 (green right, red wrong) and ch4 (blue, orange, grey), and to 'designed by people' with no name for the harness (ch4 0:26).",
+   "story": "The arc closes. The puzzle at ch1 0:00 returns as 'drawer ✓' at ch4 1:43-1:50, in the same room, under the 'the model stays. the room changes.' line first shown at ch1 1:23. The limits come before the verdict ('Yes, with limits', ch4 1:32), so the ending is earned.",
+   "visual": "Most of last round's picture faults are gone: the four tests are named, the dot grids have a legend, the drawer label clears the hidden-test box, the Gemini bar is on a 90-100 scale, and all four last frames are clean. What is left is mostly in ch3. The 0.17 scatter still draws a fitted line over sketch dots, with an 8-px disclaimer. The effort chart (ch3 1:24-1:30) carries about two dozen labels at once. The 'alone' tick in ch4 0:31 sits on one row only. The frames are legible and the picture carries the idea, but the ch3 charts still look like data they are not.",
+   "sync": "Labels land on their words: the lock and room on 'stays' (ch1 1:21-1:28), the ask and read ports on 'asked' and 'read' (ch2 0:45-0:52), the 94 and 36 bars (ch3 0:42-0:50), and 71 and 86 on 'lowest' and 'highest' (ch3 1:28-1:36). The small lags are the 'drawer ✓' stamp, about 1-2 s after the word (ch4 1:43-1:45), and the scatters, about 1-2 s after 'Across runs' (ch3 0:58-1:00). Nothing is cut off before the chapter ends.",
+   "sound": "The measured recording is unchanged: 141-146 wpm, about -17 LUFS, no slips, and pauses under 1.3 s. The rewritten lines read well by ear, and 'cheap' is gone. Held at 8.5 because I did not hear the audio and judge only the measured figures.",
+   "curiosity": "The open questions are still sharp: which tests a harness can crack and which it can't (ch4 0:54-1:15), whether a harness can break answers that were already right (ch4 1:16-1:32), and what extra builder effort buys (ch3 1:18-1:30). It stays at 8 because the one-time-thinking idea (ch3 1:36, ch4 1:41) is now answered inside the book."
+  },
+  "sound": {
+   "accuracy": "Most round-1 accuracy faults are fixed. The 'pays once' causality is now 'the two moved closely together' (ch3 1:00), Hi-ToM is named before its nesting figures (ch4 0:52), and the 94 bar reads 'designed by people' (ch4 0:26). Held at 7.5 by the 0.22 scatter (ch3 1:06-1:11), whose caption gives r = 0.22 while the maker's own check of those points gives about 0.06, and by the 51% and 44% bars (ch3 0:49-0:59), which neither the narration nor the cited sources support. The opener 'What did help was the builder thinking longer' (ch3 1:18) still reads as general before the one-builder qualifier.",
+   "depth": "The chapter 3 mechanism is now explained: BigToM questions expose whether the agent saw the change, so code can answer them (ch3 0:50), and the effort series now has its 49 baseline (ch3 1:31). Held at 7.5 because the four tests are named only on the stage (ch1 0:28-0:47), the narration never says what the 51% and 44% bars measure, and the 20-point repeat spread (ch4 0:48-0:52) is never weighed against the 15-point effort gain (ch3 1:18-1:36).",
+   "clarity": "Terms are defined before use (benchmark ch1 0:20, harness ch2 0:33, distillation ch1 0:59) and 'cheap' is gone. Held at 8 by three snags a listener hears: the stacked clause in ch1 0:20 ('four, 3,900 questions in all, on a small model, GPT-5.4-mini'), 'reads out the answer option' (ch3 0:20), which can be heard as 'says aloud', and 'correlation', which is shown on stage (ch3 1:00) but never defined in the voice.",
+   "story": "The arc holds. The Sam puzzle at ch1 0:00 pays off at ch4 1:41, with the 'Where will Sam look?' card at 1:43 and 'drawer ✓' held from about 1:46 to the last line. The planted question (ch1 1:16) is answered by 'Yes, with limits' (ch4 1:33), and the closing line 'the model stays. the room changes.' (ch4 1:48) closes it. None of the edits weakens a link between chapters.",
+   "visual": "Most round-1 faults are fixed: the 98-to-96 bar is zoomed to 90-100 with 'was right, / now wrong' (ch4 1:22-1:32), the machine-versus-human pairs carry names and values (ch4 0:28-0:32), and the ch3 closing headline is clean with no card (ch3 1:40-1:46). Held at 7.5 by the 'answered by code' label printed over the scatter's 'score' axis label (ch3 1:00-1:05), by about 24 labels on screen at ch3 1:34-1:38, and by the dimmed small-model room left beside the Gemini cube (ch4 1:22-1:32).",
+   "sync": "Labels land on their words: 'Opus-4.7' appears with 'Take one builder' (ch3 1:20), 'GPT-5.4' appears as it is said (ch1 0:54), and the question card appears as the question is asked (ch4 1:43). The picture stayed within about 30 ms of the sound while playing. The one real early label is the 'small model alone: 49' baseline, which shows at ch3 1:31, about 8 to 10 s before the voice says 'small model', and the 49 is never spoken in that chapter. The tool's 9.4 s flag for 'bigger model' (ch1 1:01) and its 10.2 s flag for 'small model' (ch4 1:33) do not match the pages, where the labels appear within about 1 to 2 s of the word, so I discount them.",
+   "sound": "Measured sound is strong and even: chapter pace 141 to 146 words a minute, loudness -17.3 to -17.4 LUFS in all four chapters, no slips, and no pause over 1.25 s. Held at 8.5 because the voice runs quick while speaking (usually 182 wpm in ch1), and the planted question at ch1 1:16 is the fastest measured line at 204 wpm, so the book's hook is rushed. 'a fifth of the scale' (ch4 0:42) asks the ear to convert a fraction that the stage shows as '20 points'.",
+   "curiosity": "Open questions still lead: which tests a harness can crack and which it cannot (ch4 0:52-1:15), whether a harness can break answers that were already right (ch4 1:15-1:32), and whether the 20-point repeat spread leaves the effort result standing (ch3 1:18, ch4 0:42). The lines-of-code and practice-check scatters (ch3 1:06-1:18) make you want to look at the code, though no code is shown. Held at 8."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:28-0:47: all four tests are named on cards with question counts, and BigToM and MMToM-QA are named on their gauges at 0:41-0:47.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch1 0:41-0:47: the gauges show 50 (BigToM) and 41 (MMToM-QA) under their names; the cards are named at 0:28.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "ch1 0:49 has the key 'green right · red wrong · a sketch', but ch4 0:00 uses blue, orange and grey, so the colour meaning is not kept in ch4.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 1:18-1:28: the narration names Opus-4.7 and the chart reads 'Opus-4.7 · score by builder effort, score out of 100'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 1:00-1:05 says the two 'moved closely together'; ch3 1:36-1:45 presents the one-time-thinking reading as 'The authors' reading'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch3 1:21-1:28 shows '6 builds' and two platform ticks, but no range. The 20-point repeat spread (ch4 0:48-0:52) is never set against the 15-point gain.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:41: 'The builder thought once, and its code carries that to every question.' The code is no longer said to think.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch1 0:49: the legend 'green right · red wrong · a sketch' sits under the first dot grid.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "'cheap' is gone from ch1 0:29; ch1 1:21 reads 'build the code around it'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:31-0:37 frames show no card past the stage edge.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch1 0:29 reads 'a small model, GPT-5.4-mini' with no 'cheap'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "The four tests are named on cards at ch1 0:28, as in note 1.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch2 1:02-1:07: the 57 and 15 builds are drawn to scale as bars and slabs, labelled.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch2 0:48: the 'drawer' label sits clear of the hidden-test box.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:46-0:53: 'drawer' and the hidden-test box are separate, with no overlap.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "The 0.17 chart is tagged 'dots: a sketch' (ch3 1:11-1:18) and the 0.72 chart says 'real points' (ch3 1:00). The 0.22 chart (ch3 1:06) has no basis tag.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch3 final frames (1:45) show no card over 'think once. run on every question.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch3 1:00 reads 'scale −1 to 1 · 18 runs, real points'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch3 1:21: the chart title names Opus-4.7, the axis reads 'score out of 100', and the bars show 71 and 86.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 1:36 frames show no card falling across the headline.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same as note 18: the scale reads '−1 to 1', and 0 is no longer called 'none'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:15-0:22: the lanes are named BigToM, Hi-ToM, MMToM-QA and MuMA-ToM; ch3 0:26 shows the 'I'd say B' example.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch3 final frames (1:45): no grey card over the headline.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch4 0:26: the bar reads '94 · designed by people', and the narration says 'designed in earlier work'. Section 4 of the paper calls UserHarness 'human-designed'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch4 0:16 reads '76 average of 57 builds'. The paper's +0.275 is 0.763 minus the 0.488 small-model baseline, so the mean is over small-model builds.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch4 0:54 labels the chart 'Hi-ToM · 8 strongest harnesses', and the narration says 'On Hi-ToM'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch4 1:18-1:32: the scale is zoomed to 90-100, with '98 → 96' and 'was right / now wrong' labels.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch4 0:28-0:32: each pair is named (BigToM, Hi-ToM, MMToM-QA, MuMA-ToM) with its values.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Same as note 24: 'designed by people' on the stage, 'designed in earlier work' in the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:28-0:32: the BigToM pair is labelled and the narration says it 'edged it on BigToM'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch4 0:54: the stage label reads 'Hi-ToM' and the narration says 'On Hi-ToM'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch4 0:59-1:08: stacked thought bubbles read 'Ann thinks', 'Bob thinks', '+1 level'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch4 1:16-1:20: 'Gemini-3.5-flash on MuMA-ToM' labels the bar.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Duplicate of notes 28 and 30: the pairs carry names and values.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch4 0:54-1:08: the narration says 'On Hi-ToM' and the chart is labelled Hi-ToM.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch4 1:43: 'Where will Sam look?' is followed by a 'drawer ✓' card that holds to the final frame (1:45-1:50). The late landing is listed as a new issue.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:28-1:32: the card is labelled 'was right,' and 'now wrong'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 0:32 to 0:47: four named cards show 1,200, 1,200, 600 and 900 questions under '4 tests · 3,900 questions'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch1 0:38 to 0:47: the cards carry names, and the 50 and 41 gauges are labelled BigToM and MMToM-QA. The blank body at 0:38 fills within a second.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "Ch1 0:50 has its key, but ch4 0:03 uses blue, orange and grey for the same kind of grid, so the colours change meaning across chapters.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "Ch3 1:20 now says 'Take one builder, Opus-4.7' and the bars read '6 builds', but the lead-in still reads as a general finding.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch3 1:00 says 'moved closely together' beside 'correlation r = 0.72, 18 runs'. 'The authors' reading' at 1:40 attributes the 'pays once' idea.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "The effort chart carries '6 builds' (1:33 to 1:36), but the 20-point repeat spread appears only at ch4 0:49 to 0:52, after the effort claim, and the two are never linked.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Ch4 1:43: 'The builder thought once, and its code carries that to every question.'",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch1 0:50: '1 dot = 1 of 100 questions · green right · red wrong · a sketch'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "No 'cheap' on any stage label, and ch1 narration line 9 reads 'build the code around it'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch1 0:23 to 0:36: the cards sit inside the stage, and none crosses the right edge.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Same as note 9: no 'cheap' on the stage or in ch1 line 3.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Ch1 0:32 to 0:47 names all four tests on stage, with their question counts.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Ch2 1:06 to 1:07: 57 and 15 are drawn as large slabs and bars, with labels.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Ch2 0:48: 'drawer' sits well below the hidden-test box, which ends higher on the screen.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Ch2 0:46 to 0:53: the 'drawer' label no longer touches the hidden-test box.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "The 0.17 chart says 'dots: a sketch' (1:12). The 0.72 and 0.22 charts claim real points, and the 0.22 trend line changes from steep (1:08) to flat (1:11).",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Ch3 1:43 to 1:46: the grey card is gone before the headline, and the final frame is clean.",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch3 1:00 to 1:11: all three scatters say 'scale −1 to 1'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "Ch3 1:23: 'Opus-4.7 · score by builder effort · score out of 100', and the narration names the builder.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch3 1:36 to 1:40: no card crosses the 'think once.' headline.",
+   "reviewer": "story"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same as note 18: 'scale −1 to 1' on each scatter.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Ch3 0:14 to 0:32: the lanes carry the four test names, and the tidy example shrinks to 'B', tagged 'an example'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Same as note 17: the final headline is clear of any card.",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Ch4 0:30 says 'designed by people', which matches the paper's 'human-designed' UserHarness.",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "Ch4 0:16: '76 average of 57 builds'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "Ch4 0:54 to 1:15: 'Hi-ToM · 8 strongest harnesses' on the chart and in the narration.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch4 1:18 to 1:32: the axis runs 90 to 100, and the drop reads '98 → 96' with a 'was right, / now wrong' card.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch4 0:28 to 0:33: each pair carries its test name and values, and '1 ahead, 3 behind' is on screen.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Same as note 24.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "Ch4 0:28 to 0:33: each pair is labelled, and the BigToM pair is the first one shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "Same as note 26: the nesting figures are attributed to Hi-ToM on stage and in the narration.",
+   "reviewer": "story"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "Ch4 0:57 to 1:08: thought bubbles, 'Ann thinks' with 'Bob thinks' inside and '+1 level', replace the ellipses.",
+   "reviewer": "story"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Ch4 1:20: 'Gemini-3.5-flash on MuMA-ToM'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 30.",
+   "reviewer": "story"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Same as note 26.",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Ch4 1:43 to 1:50: the Sam card appears at 1:43, becomes 'drawer ✓' at 1:46, and stays to the end.",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Ch4 1:28 to 1:32: the card is labelled 'was right, / now wrong'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:31-0:37: four named cards with question counts and a '4 tests · 3,900 questions' heading (frames 31.7, 36.4).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch1 0:41-0:47: the BigToM and MMToM-QA gauges carry their names, and 50 and 41 are read off them (frames 41.1-47.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "A legend was added (ch1 0:49, ch4 0:03), but the colours differ between chapters: green/red in ch1, blue/orange/grey in ch4.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 1:18: the narration says 'one builder, Opus-4.7', and the chart is titled 'Opus-4.7 · score by builder effort, score out of 100' (frames 82.6-93.0).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 1:00 says 'Across runs ... moved closely together' over 'correlation r = 0.72'. The 'authors' reading' is attributed on screen at 1:36.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "The builder is named and each bar says '6 builds' with platform ticks. There is still no range on the chart, and the ch4 20-point spread is not linked to it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:41 narration now reads 'The builder thought once, and its code carries that to every question'. The 'code thinks' wording is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The dot grids carry a legend ('1 dot = 1 of 100 questions · green right · red wrong · a sketch', ch1 0:49 onward).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "'Cheap' is gone from the narration and captions. Line 9 now says 'build the code around it'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The ch1 test cards sit inside the stage at 0:31-0:37 (frames 31.7, 36.4), with no edge clipping.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "'Cheap' is removed from the narration and the stage (same check as note 9).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:28 names all four tests on stage. The two yes-or-no tests are named at 0:36.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch2 1:00-1:07: 57 and 15 are drawn as stacked slabs to scale, labelled, with '72 builds' above (frames 66.7, 71.1).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch2 0:40-0:52: the 'drawer' label sits below the hidden-test box with clear space (frame 40.9).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Same frames as note 14: the 'drawer' label no longer touches the hidden-test box.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "ch3 1:11: 'dots: a sketch' is on the chart, but in small type, and the sketch dots still carry a fitted trend line (frames 74.9, 77.9).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch3 closing headline is now 'think once. run on every question.' Frames 105.5-105.6 show no card over it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch3 1:00 scale reads 'correlation r = 0.72 · scale −1 to 1', which is a correct description of r.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch3 1:21: Opus-4.7 is named on screen, and the axis reads 'score out of 100' (frame 82.6 onward).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Same check as note 17: the closing frames are clear of cards.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch3 1:11 reads 'correlation r = 0.17 · scale −1 to 1 · dots: a sketch'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:14-0:32: four named lanes (BigToM, Hi-ToM, MMToM-QA, MuMA-ToM) and a single 'B' tagged 'an example' (frames 16.8, 31.5).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "The closing frames (105.5-105.6) are clean, with no card near the headline.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch4 0:26 reads '94 · designed by people' rather than 'human-made'. The paper's 'human-inspired' label and the harness name are not on stage.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "The label now says 'average of 57 builds' (ch4 0:16). The quoted Table 1 row says 'all scaffolded runs', so the population is still not shown to match.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch4 0:54-1:08: 'Hi-ToM · 8 strongest harnesses', 'no nesting: ~100' and '4 levels: 70' are on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch4 1:18-1:32: the Gemini bar sits on a 90-100 scale, labelled '98 → 96'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch4 0:28-0:32: each pair is labelled with its test name and value.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "Same as note 24: the stage says 'designed by people', not the paper's 'human-inspired', and the earlier work is not named.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:28-0:32: the pairs are named, and the BigToM pair is lit on 'edged it'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch4 0:54: the narration says 'On Hi-ToM', and the stage labels the chart 'Hi-ToM'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch4 0:57-1:08: nested thought bubbles replace the ellipses. The label crowding that remains is issue 11.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch4 1:16-1:20: 'Gemini-3.5-flash on MuMA-ToM' is labelled where the bar appears.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 28: each pair is labelled with its test and value.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch4 0:54 narration says 'On Hi-ToM' before the nesting figures.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch4 1:43-1:50: the 'Where will Sam look?' card stays and is stamped 'drawer ✓'. The stamp lands about 1-2 s after the word (issue 10).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:28-1:32: the card reads 'was right,' then 'now wrong', so the colour change is explained.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:28-0:47: the four cards are named with question counts (1,200, 1,200, 600, 900); line 3 at 0:36 names BigToM and MMToM-QA as the yes-or-no pair.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch1 0:38-0:47: the BigToM and MMToM-QA dials sit under their names; the Hi-ToM and MuMA-ToM cards are dimmed but labelled.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "ch1 0:49 legend reads 'green right, red wrong'; ch4 0:03 uses blue for 'right on its own' and orange for 'right with a harness'. Both carry a legend, but the same meaning still has different colours across chapters.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch3 1:18-1:36 now says 'Take one builder, Opus-4.7' and the chart is titled 'Opus-4.7 · score by builder effort'. The opening sentence 'What did help was the builder thinking longer' still reads as general.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 1:00: 'the two moved closely together'; the 'pays once' reading is attributed to the authors at ch3 1:36.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch3 1:24-1:36: bars show '6 builds' and two platform ticks; the 20-point repeat spread (ch4 0:48-0:52) is still not set against the 15-point effort gain.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:41: 'The builder thought once, and its code carries that to every question.' Code no longer does the thinking.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "A legend sits under the first grid (ch1 0:49) and under the ch4 grid (ch4 0:03).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "'cheap' is gone from ch1 line 2; ch1 1:21 says 'build the code around it'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:31-0:36: the four test cards sit still on the stage; none slides past the edge.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "'cheap' is absent from ch1 0:20 line 2 and from the stage.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:28-0:47 names all four tests on stage, with the two yes-or-no ones named in the voice at 0:36.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch2 1:02-1:07: 57 and 15 are drawn as stacks to scale with their labels.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch2 0:48: the 'drawer' label sits clear of the hidden-test box.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:46-0:53: 'drawer' is below the hidden-test box and does not read as one label with it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch3 1:00 is captioned 'real points'; ch3 1:11-1:18 is captioned 'dots: a sketch'. The 0.22 figure is a separate question (see issues).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch3 1:40-1:46: the 'think once. run on every question.' headline is clean and no card crosses it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch3 1:00: 'correlation r = 0.72 · scale −1 to 1 · 18 runs'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch3 1:22: 'Opus-4.7 · score out of 100' names the builder and the unit.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 1:40-1:46: no card falls across the headline.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch3 1:00-1:18: the scale reads '−1 to 1' with no 'none' label.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:20-0:31: the four test lanes are named and the example shrinks to 'B', tagged 'an example'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch3 1:40-1:46: the final frames are clean, with no card over the headline.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch4 0:26: the label is '94 · designed by people'; the narration says 'designed in earlier work', which the Section 4 baseline text ('a human-designed harness framework') supports.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "ch4 0:16: the stage reads '76 average of 57 builds', but the quoted table row says 'Mean over all scaffolded runs'. The 57-build population is not shown in the cited text.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch4 0:52 names Hi-ToM in the voice; ch4 0:54 labels the chart 'Hi-ToM · 8 strongest harnesses'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch4 1:22-1:32: the bar is zoomed to 90-100 and the card is labelled 'was right, / now wrong'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch4 0:28-0:32: the four pairs are labelled BigToM, Hi-ToM, MMToM-QA and MuMA-ToM, with values and '1 ahead, 3 behind'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:28-0:32: each pair is labelled by test; the BigToM pair is the one the voice names.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch4 0:52 and 0:54: the nesting figures are attributed to Hi-ToM and its eight harnesses.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "partly fixed",
+   "why": "ch4 0:52 adds 'each thinks adds a level', and the bubbles stack with '+1 level' (ch4 0:57-1:08). The spoken example is still 'Ann thinks Bob thinks' without 'that'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch4 1:18: the label reads 'Gemini-3.5-flash on MuMA-ToM'; the voice names MuMA-ToM at 1:15.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch4 0:28-0:32: every pair carries its test name and value.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch4 0:52: the narration says 'On Hi-ToM', so the figures are no longer read as covering all four tests.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch4 1:43 shows the question card; 'drawer ✓' appears at about 1:46 and stays to the last line at 1:50.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:22-1:32: the card is labelled 'was right, / now wrong', so the colour change is explained.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.94,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 8.02,
+   "scores": {
+    "accuracy": 7.42,
+    "depth": 7.58,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.92,
+    "sync": 8.33,
+    "sound": 8.42,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

@@ -9,24 +9,35 @@ import { useMusicBed } from './music-bed';
 import { speechSupported, useSpokenCaption } from './speech';
 import { narrationUrl, useChapter, usePreload } from './useChapter';
 
-/** Closed-caption pill for the sampled caption envelope (crossfades on cue). */
+/** Closed-caption pill for the sampled caption envelope (crossfades on cue).
+ *  A long caption is written in pieces: a narrow stage shows only the one that
+ *  is being said (index.css), a wide one all of them. */
 function CaptionPill({ c }: { c: CaptionItem }) {
+  const { parts = [], part } = c;
   return (
     <div
       className="captions-pill"
       style={{ opacity: c.u, transform: `translateY(${(1 - c.u) * 8}px)` }}
     >
-      <CaptionText c={c} />
+      {parts.length > 1 && !c.tex
+        ? parts.map((text, i) => (
+            <span key={i} className={i === part ? 'captions-part now' : 'captions-part'}>
+              {text}{' '}
+            </span>
+          ))
+        : <CaptionText c={c} />}
     </div>
   );
 }
 
-/** Seconds between the end of a chapter and the start of the next. */
+/** Seconds the finished picture stands alone before the end card comes in. */
+const LAST_PICTURE_S = 1.6;
+/** Seconds the end card counts down before the next chapter starts. */
 const UP_NEXT_S = 5;
 /** How far an arrow key moves the slider. */
 const SEEK_STEP_S = 5;
 
-/** Shown once a chapter is over. Moves on by itself after a countdown. */
+/** Comes in over the bottom of the last picture once a chapter is over. Moves on by itself after a countdown. */
 function EndCard({
   slug,
   chapter,
@@ -43,26 +54,29 @@ function EndCard({
   onExit: () => void;
 }) {
   const [countdown, setCountdown] = useState(UP_NEXT_S);
-  const hasNext = !!onNext;
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    if (!hasNext) return;
+    const id = setTimeout(() => setShown(true), LAST_PICTURE_S * 1000);
+    return () => clearTimeout(id);
+  }, []);
+  const counting = shown && !!onNext;
+  useEffect(() => {
+    if (!counting) return;
     const iv = setInterval(() => setCountdown((c) => c - 1), 1000);
     return () => clearInterval(iv);
-  }, [hasNext]);
+  }, [counting]);
   useEffect(() => {
     if (countdown <= 0) onNext?.();
   }, [countdown, onNext]);
   usePreload({ scene: next?.scene, audio: narrationUrl(slug, next) });
 
+  if (!shown) return null;
   return (
     <div className="bp-endcard" onClick={(e) => e.stopPropagation()}>
-      <div className="bp-end-eyebrow">{onNext ? 'Up next' : 'End of the book'}</div>
-      <div className="bp-end-title">{next ? next.title : chapter.title}</div>
-      {onNext && (
-        <div className="bp-end-countbar">
-          <span style={{ width: `${(1 - countdown / UP_NEXT_S) * 100}%` }} />
-        </div>
-      )}
+      <div>
+        <div className="bp-end-eyebrow">{onNext ? 'Up next' : 'End of the book'}</div>
+        <div className="bp-end-title">{next ? next.title : chapter.title}</div>
+      </div>
       <div className="bp-end-actions">
         {onNext && (
           <button className="bp-end-go" onClick={onNext}>
@@ -76,6 +90,11 @@ function EndCard({
           Home
         </button>
       </div>
+      {onNext && (
+        <div className="bp-end-countbar">
+          <span style={{ width: `${(1 - countdown / UP_NEXT_S) * 100}%` }} />
+        </div>
+      )}
     </div>
   );
 }

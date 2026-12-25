@@ -1,0 +1,547 @@
+{
+ "slug": "explained-inference",
+ "title": "Inference",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "2c11d93753993d07",
+ "watchedAt": "2026-12-25T05:45:22.107Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 5.5,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 6.5,
+  "sync": 6.5,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 6.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "The arithmetic holds up when I recheck it: 2,048-token prefill at about 312 TFLOPS is 0.09 s (ch1 0:47), 14 GB at 2 TB/s is 7 ms, 512 KiB per token gives 2 GB per 4k stream and 64 GB at batch 32 (ch2 1:01), the 2.773 closed form matches the 2,000-round histogram (ch4 1:06), and 1.96x is 2.74 / 1.4. But the book has no sources file, so no claim is traced, and several are stated too broadly: ch4 0:35 says speculation never does worse than plain decoding, which its own 0.1-per-guess cost (ch4 1:14) refutes; ch4 0:45 says the output is exactly what the big model would say, which holds only for greedy decoding; ch3 0:00 says 32 streams cost one 14 GB sweep, leaving out the 64 GB of cache that ch2 1:01 says 32 streams carry; ch5 0:09 calls the curve a real slice of weights.",
+  "depth": "The mechanisms are real: the prefill / decode split with its 150× gap (ch1 0:44–0:55), cache sizing (ch2 0:58–1:11), the latency-versus-throughput trade (ch3 1:32), drafter cost against the 1.96× result (ch4 1:14–1:29), and the quantization versus distillation trade (ch5 1:25). It is held back by the throughput figures in ch3, which equal 1,944 tokens ÷ 441 steps ÷ a fixed 7 ms per step at any batch size (ch3 1:17). Chapter 2 has just said the cache reads grow with every stream, so the book contradicts itself there. An expert would also miss how the cache is paged or shared, and any sampling-based acceptance rule.",
+  "clarity": "Sentences are short and speakable, and each chapter opens by pointing back to the one before. Memory wall (ch1 0:33), prefill (ch1 0:44), quantization (ch5 0:09) and speculative decoding (ch4 0:00) are all introduced before use. 'Decode' appears on the stage from ch1 onward, but the narration never ties it to 'generating'. Ch3 says 'batch thirty two' at 0:00 and then runs eight slots without saying so. The ch4 line 'that story is in the serving the mixture book' (1:29) is garbled.",
+  "story": "The arc is strong. The seven-millisecond figure set up at ch1 0:18 is paid off in ch5 1:46. Each chapter ends on a hook into the next (ch2 1:47, ch3 1:47, ch4 1:43), and each closes on a line worth keeping ('Never let a slot go quiet', 'Spend memory to never redo the past'). The weak point is ch1 1:21, which promises that 'every chapter ahead is an attack on those seven milliseconds'. The chapter-2 cache removes recomputation and sets memory capacity; it does not shorten the weight sweep.",
+  "visual": "The best frames carry the idea without help from the caption: the 14 GB and 64 GB bars (ch2 1:21-1:24), the quantisation staircase (ch5 0:19-0:35), the speed bars (ch5 1:04-1:17), and the one-pass-versus-four-passes opener (ch4 0:01). It is held back by 13-17px labels that are hard to read at video size (ch2 0:46-1:49, ch5 0:50-1:44); by the ch3 opener, which draws eight streams under a '32 streams' label; by colours that repeat across the eight slots, so the 21- and 157-token requests cannot be tracked (ch3 0:35); by ch4's round boxes, which show 'kept' and 'cut' rather than tokens; and by overlaps at ch5 0:55 and 1:43.",
+  "sync": "Motion mostly lands on the words: bars grow on 'Generating' (ch1 1:04), the static lanes fill as they are read (ch3 0:29–0:47), and the round tiles follow the narration (ch4 0:15–0:58). Numbers often arrive early. The 667 tok/s bar is on the stage at 1:17, about 13 seconds before the narrator says it (ch5 1:30). The 143 tok/s label shows at 0:51, before 'one hundred forty three' (about 0:57). The ~1025× label shows at 0:46, before 'about a thousand times' (about 0:50). 'Without the cache' lands 2.3 s late (ch2 0:46). The 'Four attacks' card appears 7.5 s before its line (ch5 1:46). Measured stillness runs from 49% to 71% of each chapter.",
+  "sound": "Pace is 164-172 wpm: ch2 (172) and ch4 (171) sit just above the 170 ceiling. Loudness is steady at -22.6 to -23.0 LUFS, peaks are under -2 dB, pauses are under 1.1 s, and speech fills 75-78% of each chapter. The only real slip is 'sweep' heard as 'suite' (ch3 0:00), on a key term. The script is written for the ear, with numbers spoken and identifiers expanded, apart from the garbled sentence at ch4 1:29.",
+  "curiosity": "The book ends on sharp takeaways: the cache, not the model, decides how many users fit (ch2 1:51); a drafter's agreement decides whether speculation pays (ch4 1:29); and you choose which loss you can afford (ch5 1:25). The mixture-model and fine-tuning pointers are good hooks, but they dangle because neither book is in this set. Nothing points toward the code, or toward a way to check the 22,286 tok/s or 10.7% figures."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "The 2 TB/s bandwidth (0:18) and the 22,286 tok/s compute roof (0:35) underpin every number in the chapter, but neither has a source and the chip is never named. The book has no sources file.",
+   "fix": "Name the chip and cite its spec sheet for both figures, or label them as assumed round numbers.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The decode bar counts up during the prefill line (0:47–1:00) and is full at 14.3 s by 1:00, while the narrator says 'fourteen seconds' at about 1:13. The 150× comparison lands about 13 s before it is spoken.",
+   "fix": "Hold the decode bar at zero until line 6 begins, fill it in step with 'one token at a time', and finish it on 'fourteen seconds'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The book has no sources file and every chapter says 'none', so no figure can be traced. 22,286 tok/s is 312 TFLOPS ÷ (2 × 7B), which implies an accelerator the book never names.",
+   "fix": "Add a sources file that names the accelerator with its bandwidth and FLOP spec, and cite the source for each technique (for example Orca for continuous batching, Leviathan et al. 2023 for speculative decoding, Ainslie et al. 2023 for GQA, and the 4-bit block-quantization work).",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "From 0:46 to 1:49 the stage holds about 18 labels at 13-17px, the KV grid dims to near-invisible, and the bill card sits over the diagram. The frames are crowded and the small text is hard to read.",
+   "fix": "Split the cost bill onto its own beat, set labels at 18px or larger, and keep the grid at full brightness.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The opener is labelled '32 streams share one pass over the weights' but draws eight stream rows, so the picture contradicts its own label and the spoken 'thirty two'.",
+   "fix": "Draw all 32 streams, or label the picture as eight of 32 streams shown.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The claim that 'the same fourteen gigabyte sweep produces thirty two tokens' and the 630 to 862 tok/s simulation (which holds step time at 7 ms) leave out per-stream cache reads. Ch2 says 32 streams at 4k context carry 64 GB of cache, so a 32-stream step reads about 78 GB, around 39 ms, not 7 ms. The viewer ends up believing batching costs no extra bandwidth.",
+   "fix": "Say the weights are shared but each stream still reads its own cache, state the context length the simulation assumes, and show step time rising with batch size.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "Colours repeat across the eight slots (slots 0 and 4 grey, 1 and 5 purple, 2 and 6 green, 3 and 7 yellow), and neither the 21-token request nor the 157-token neighbour is marked, so the central example cannot be followed on screen.",
+   "fix": "Label the two requests, and give each slot or request a distinct colour or ID.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The narration says 'batch thirty two conversations', and the picture shows eight streams under a '32 streams share one pass' caption. The simulation that follows runs eight slots and never connects to 32.",
+   "fix": "Draw 32 streams, or label the picture 'eight of 32 shown'. Say that the simulation uses eight slots and the same logic holds at 32.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The narration says one 14 GB sweep produces 32 tokens. Each stream also reads its own cache, which ch2 sized at 64 GB for batch 32. At 4k context a step moves about 78 GB, so batch 32 gives about 820 tok/s against 143 for one stream (5.7×), not 32×.",
+   "fix": "Say the weights are shared, count the cache reads, or state the context length the claim assumes.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "'You never do worse than plain decoding' is false in time. The book's own cost model (ch4 1:14: 0.1 per guess plus one verify) gives 1.4 passes for one banked token when agreement is zero, about 0.71x plain speed. Ch4 1:29 also says a rambling drafter pays for guesses the verifier shreds. A viewer learns a guarantee that does not hold.",
+   "fix": "Say a miss banks one token per big-model pass, and that a costly or poorly matched drafter can make decoding slower overall.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'The output is exactly what it would have said on its own' holds only for greedy decoding. With sampling, speculative decoding preserves the output distribution, not the exact token sequence.",
+   "fix": "Qualify it: 'with greedy decoding the output is identical; with sampling it has the same distribution'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "The narration says the output is 'exactly what it would have said on its own'. That holds for greedy decoding. With sampling, speculative decoding preserves the distribution, not the same words.",
+   "fix": "Say that greedy decoding gives identical words and sampling gives the same distribution.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The formula and the seeded run agree to 1.3% (2.773 against 2.737), not 'to a percent'. Both assume each guess is accepted independently with probability 0.7. The match therefore checks the code against the formula, not the formula against real drafters, whose acceptance is correlated.",
+   "fix": "Put the independence assumption on screen, say the match checks the implementation, and state that real acceptance is correlated.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "The curve is called 'a real slice of a weight profile', and the measurement is on 'four thousand real gaussian weights'. The curve is a smooth illustration, and nothing in the book traces it to a real model, so the word 'real' is untraced and misleading.",
+   "fix": "Call the curve illustrative, or cite the tensor it came from; say 'random gaussian weights' for the 10.7% measurement.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The 1.5B student bar and its '667 tok/s' label appear on the stage about 13 seconds before the narrator says 'six hundred sixty seven tokens per second' (around 1:30).",
+   "fix": "Reveal the bar and its figure on the words that name them, not earlier in the line.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "The narration calls the curve 'a real slice of a weight profile' and the quantizer test runs on 'four thousand real gaussian weights' (0:31). A smooth generated wave is not a real weight profile, and 'real gaussian' contradicts itself. 'Accuracy typically drops far less than the error suggests' (0:47) has no source. If the curve is generated, a viewer learns something false, which would make this critical.",
+   "fix": "Say the curve is synthetic, or name the model and layer it came from. Cite the accuracy claim or soften it to a stated assumption.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "The narration calls the curve 'a real slice of a weight profile', and the 10.7% error is measured on 'four thousand real gaussian weights' (0:31). The curve looks like a generated smooth wave, and Gaussian samples are not real weights, so a viewer would take an illustration and a synthetic test for real model data.",
+   "fix": "Say 'illustrative curve' and '4,096 synthetic Gaussian weights', or show a real tensor if one was used.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The student bar (fp16 · 1.5B student · 3 GB, 667 tok/s) appears at 1:17, while the narrator is still on the distillation sentence (1:12). 'Six hundred sixty seven' is spoken near 1:30.",
+   "fix": "Hold the student bar until line 7 starts at 1:25, then grow it as the numbers are said.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The 'tokens out: 3' counter on the weights box stays on screen from 0:17 to 1:20, after the sweep has stopped, so it reads as a stale value sitting over the decode budget.",
+   "fix": "Hide the counter once the sweep stops, or have it count the real tokens.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'Decode' appears as a stage label from 0:22 but is never defined in the narration.",
+   "fix": "Add one line such as 'generating, one token at a time, is called decode' before the label appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The line 'every chapter ahead is an attack on those seven milliseconds' does not hold for the cache in ch2, which cuts recomputation rather than the weight sweep.",
+   "fix": "Say the chapters attack the cost of serving, or name what the cache changes instead of the 7 ms.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The closing 'Serving is a bandwidth bill' card holds still for about 12 s, and the same closing-card pattern repeats at the end of each chapter.",
+   "fix": "Give the closing card a short visual beat or cut it to a few seconds.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'Every chapter ahead is an attack on those seven milliseconds' is not true of the cache in chapter 2. The cache removes recomputation and sets memory capacity, not the weight sweep.",
+   "fix": "Reword to 'every chapter ahead attacks the cost of a token' or say how each chapter reduces the 7 ms.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The label 'one full sweep = one token · tokens out: 3' stays on the weights box through the 2,048-token prefill and decode example, where it contradicts the bars.",
+   "fix": "Remove the tokens-out label once the sweep demonstration is over.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The stage says 'decode' from 0:22 onward, but the narration never defines it. Line 6 says 'Generating', and the link between the two is never made.",
+   "fix": "Say 'decoding, which is generating one token at a time' at line 6.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The sweep counter reads 'tokens out: 3' from 0:17 to the end of the chapter, while the narration talks about 2,048 tokens.",
+   "fix": "Run the counter up toward 2,048 alongside the decode bar, or drop it after the third sweep.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Narration runs at 172 wpm, just above the 170 ceiling.",
+   "fix": "Trim a few words from the chapter so it runs at 170 wpm or below.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Projection' is used without definition.",
+   "fix": "Add a short gloss, such as 'a multiplication by a learned matrix'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The '~1025x the work' label appears about 2.3 s after the narrator says 'without', so it lands late.",
+   "fix": "Show the label on the word 'without'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The '~1025× the work' label appears about 4 seconds before the narrator says 'about a thousand times' (around 0:50). It then stays on screen until the chapter ends at 1:52, long after the point.",
+   "fix": "Reveal the label with the words 'a thousand times', and remove it once the cache bill begins.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Narration pace is 172 wpm, just over the 170 ceiling. Chapter 4 is at 171 wpm.",
+   "fix": "Trim a few words from the densest lines so the chapter fits the 110–170 band.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The '512 KB / token' and '2 GB per stream' labels appear at 1:01, about 8 to 13 s before the narrator says 'five hundred twelve kilobytes' and 'two gigabyte cache' (about 1:10 and 1:14). The '~1025×' label shows about 4 s before 'a thousand times' (0:46 against 0:50).",
+   "fix": "Reveal each figure when its sentence starts, and build the formula as it is spoken.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Pace is 172 wpm, above the 110–170 band. Ch4 is 171 wpm.",
+   "fix": "Cut a few filler words from ch2 lines 2 and 4, and a few from ch4.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The word 'sweep' is heard as 'suite' on a key term.",
+   "fix": "Re-render line 0 or fix the pronunciation before the next take.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The tag 'throughput is bought in bulk · latency is paid alone' appears on screen about 8 s before it is spoken.",
+   "fix": "Time the tag to the sentence, or drop it since the narration already says the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The 630 to 862 tok/s figures equal 1,944 tokens ÷ steps ÷ a fixed 7 ms per step at any batch size. Chapter 2 has just said cache reads grow with every stream, so step time should rise with batch, and the throughput gain is overstated.",
+   "fix": "State the constant-step-time assumption on the stage, or note that step time grows with batch size.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The speech-to-text output heard 'sweep' as 'suite' in the first line.",
+   "fix": "Check that take, and re-record that word if the voice itself was unclear.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Ch2 promises that cache size 'decides how many streams share the chip', but ch3 assumes 32 streams without checking any memory budget.",
+   "fix": "Add the check: an 80 GB card leaves 66 GB after 14 GB of weights, enough for 32 streams at 2 GB each with almost no room to spare.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "On the key term of the chapter's first line, the voice comes out as 'suite' in speech-to-text where the script says 'sweep'.",
+   "fix": "Re-render or respell line 0 so 'sweep' is clearly pronounced.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The round boxes show only 'kept', 'cut' and '+1 verified', so the draft tokens are never shown. The picture repeats the narration's words rather than showing the tokens being checked.",
+   "fix": "Show the four drafted tokens as words, with the verifier's accept or reject marks on each.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'Three real rounds' are two full sweeps and one total miss, the extremes of the distribution, and the narration does not say they were chosen.",
+   "fix": "Say the rounds were picked to show each case, or show a typical mix of rounds.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'That story is in the serving the mixture book' is garbled and points to a book the viewer cannot find.",
+   "fix": "Name the book or cut the pointer.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'The output is exactly what it would have said on its own' is true only for greedy decoding. With sampling, the output matches the same distribution, not the same words.",
+   "fix": "Say 'with greedy decoding', or 'in distribution' if sampling is meant.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The narration says theory and the seeded run 'agree to a percent'. The stage shows 2.773 against 2.737, a 1.3% gap.",
+   "fix": "Say 'to about one percent', or state the 1.3% gap.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'That story is in the serving the mixture book' is garbled, and it points to a book that is not part of this set. The viewer cannot follow it.",
+   "fix": "Rewrite as a plain sentence, such as 'mixture-of-experts models change this accounting', and drop the dangling pointer.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The guess, kept and cut tiles are labels only. The drafted tokens and the big model's agree or disagree decision for each one are never shown, so the verification idea is not pictured.",
+   "fix": "Put the drafted token text in each tile, and show the verifier marking each one as agreed or not.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The sentence 'that story is in the serving the mixture book' is ungrammatical, and it points to a book the viewer cannot locate.",
+   "fix": "Rewrite the sentence and name the book, or cut the pointer.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "When the histogram starts at 0:56, the round-3 block jumps left and up, and its heading 'round 3 of the simulation' runs into the title 'Guess four, check once'.",
+   "fix": "Keep the round block in place and fade the histogram in beside it.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "From 0:55 to 1:12 the staircase curve runs up through the 'Shrink the sweep itself' title.",
+   "fix": "Move the chart down or narrow it so it clears the title.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The int8 (7 GB) and int4 (3.5 GB) sizes ignore the block scales. At 4 bits plus a 16-bit scale per 64 weights, the effective size is about 4.25 bits, roughly 3.7 GB.",
+   "fix": "Say 'about' and note the scale overhead, or use the effective size.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'The fine-tuning book covers the training side' points to a book the viewer cannot find.",
+   "fix": "Name the book, or cut the pointer.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The 1.5B-student bar and its '667 tok/s' label appear about 8 s before the narrator says 'six hundred sixty seven'.",
+   "fix": "Hold the bar and label until the sentence that names the student and its number.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The bottom bar of the speed chart is partly hidden behind the caption 'Step back across the book' for a few seconds.",
+   "fix": "Move the caption or shorten the chart so the bar clears the text.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The summary's '143 to 667 tokens per second' puts the 1.5B distilled student, which is a different model, beside the other three attacks. 'You have now seen each one run' overclaims, because distillation only appears as a bar.",
+   "fix": "Mark 667 as a different, smaller model, or drop it from the summary line.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'The fine-tuning book covers the training side' points to a book the viewer cannot see here.",
+   "fix": "Remove the pointer, or say what the training side involves in one sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The staircase chart shifts and shrinks, and its peak runs through the 'Shrink the sweep itself' title (about 0:54–1:12).",
+   "fix": "Keep the chart clear of the title area, or keep its layout fixed.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The caption sits on the 1.5B student bar and clips its label.",
+   "fix": "Move the caption, or shorten the bar stack so it clears the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 4-bit case is 3.5 GB and 571 tok/s, which assumes exactly 4 bits per weight. With the 16-bit scale per block of 64 that the book itself describes, the cost is 4.25 bits: about 3.7 GB and about 537 tok/s.",
+   "fix": "Show 4.25 bits per weight, or say that the scales are excluded.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The closing card says all four attacks are on 'seven milliseconds', but the cache in ch2 does not shorten the weight sweep. It avoids recomputation and costs memory.",
+   "fix": "Reword the card so caching is described as avoiding recomputation, or drop the claim that all four act on the 7 ms.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "Nothing moves from 1:18 to 1:41 while two sentences are narrated. The recap at 1:40 is a text card that repeats the narration over a faded chart.",
+   "fix": "Animate the four recap items in turn (cache, batch, speculation, quantization) on the same chart instead of using one card.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2 at 1:21–1:24: the 64 GB KV-cache bar sits next to a tiny 14 GB weights block, under 'Read that bar again: the model is the small block'. It makes the chapter's claim that the cache, not the model, decides how many users fit something a viewer can see at once.",
+ "confidence": "Medium-high. I read all 34 pages and checked the arithmetic against the numbers on the stage; most of it holds. I could not judge the audio itself, only the measured recording, nor whether the weight curve is generated or taken from a real model. The unsourced figures (22,286 tok/s, 10.7% error, 'accuracy drops far less') are unverified. Sync judgments rest on the frame times and marked words, so they are good to about one second.",
+ "each": [
+  {
+   "accuracy": 5.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 6.5,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 6.5,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 6,
+   "sound": 7.5,
+   "curiosity": 7
+  }
+ ]
+}

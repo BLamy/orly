@@ -212,11 +212,13 @@ function BlogViz({
   block: BlogVizBlock;
   timingByScene: Record<string, BlogTiming>;
 }) {
-  // A post can hold twenty of these, and each would animate whether or not it
-  // can be seen. Only the ones around the viewport exist; the others are an
-  // empty box of the same size.
+  // A post can hold twenty of these, and each animates for as long as it
+  // exists. So one is fetched when it comes near, and exists only while some of
+  // it can be seen: the rest are an empty box of the same size. Watching the
+  // video above the article then costs nothing here.
   const rootRef = useRef<HTMLDivElement>(null);
   const near = useOnScreen(rootRef, { margin: '50% 0px' });
+  const seen = useOnScreen(rootRef);
   const entry = useScene(near ? block.scene : undefined);
 
   const scene = useMemo<DocstreamScene | null>(() => {
@@ -248,7 +250,7 @@ function BlogViz({
       data-viz-from={block.from}
       data-viz-to={block.to}
     >
-      {scene ? (
+      {scene && seen ? (
         <VizEmbed
           scene={scene}
           autoplay

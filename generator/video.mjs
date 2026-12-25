@@ -7,7 +7,8 @@
 // tl.caption({at, dur, text}) is one spoken line. This script:
 //   1. discovers the chapters and extracts each scene's ordered captions,
 //   2. narrates each chapter with ElevenLabs (one MP3 per chapter, word-exact
-//      cues = the second in the MP3 where each caption's first word starts),
+//      cues = the second in the MP3 where each caption's first word starts), or
+//      uses the recording it was drawn to (generator/narrate-book.mjs),
 //   3. generates the O'RLY animal cover (seeded gpt-image + vision QA),
 //   4. writes public/generated/<slug>/manifest.json (format 3) and upserts the
 //      shelf registry public/generated/library.json.
@@ -23,7 +24,9 @@ import { mkdirSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { synthesizeChapter, sanitizeSpoken, validateSpeed } from './tts.mjs';
+import { synthesizeChapter, validateSpeed } from './tts.mjs';
+import { speakabilityProblems, spokenForm } from './speakable.mjs';
+import { recordedChapter } from './narrate-book.mjs';
 import { extractScene } from './scene-captions.mjs';
 import { generateAnimal, thumbnailAnimal } from './cover.mjs';
 import { upsertBook, colorForSlug } from './library.mjs';
@@ -76,23 +79,6 @@ function discoverChapters(slug) {
   return files;
 }
 
-// Things TTS mangles. Captions ARE the spoken script — keep code on screen.
-const SPEAK_ALLOW = new Set(['QA', 'AI', 'OK', 'URL', 'A', 'I', 'TV', 'CEO', 'PR', 'CI', 'GPS', 'CPU', 'GPU', 'OS', 'ID', 'UI', 'AND']);
-function speakabilityProblems(text) {
-  const problems = [];
-  if (/https?:\/\/|www\.|\.(com|io|dev|md|ts|tsx|js|json)\b/.test(text)) problems.push('URL/domain/file extension');
-  if (/[{}<>#\\`_|~^]|\/[a-z0-9-]+\/|=>/.test(text)) problems.push('code punctuation');
-  if (/\b[0-9a-f]{6,}\b/i.test(text)) problems.push('hash/hex id');
-  if (/\b\w+-\d+\b|\b\d+[a-z]\d+\b/.test(text)) problems.push('machine id (e.g. run-001)');
-  if (/[a-z][A-Z]/.test(text)) problems.push('camelCase identifier');
-  if (/\w\(\)/.test(text)) problems.push('function call');
-  if (/\brrweb\b|\bmjs\b|\btsx?\b|\bjsonl?\b/i.test(text)) problems.push('tech token TTS mangles');
-  for (const m of text.match(/\b[A-Z]{2,}\b/g) ?? []) {
-    if (!SPEAK_ALLOW.has(m)) { problems.push(`unspoken acronym "${m}"`); break; }
-  }
-  return problems;
-}
-
 /** Chapter title fallback: leading comment, else a trimmed first caption. */
 function deriveTitle(extracted, n) {
   const c = extracted.leadingComment
@@ -134,11 +120,13 @@ Env: ELEVENLABS_API_KEY (narration), OPENAI_API_KEY (cover).`);
   for (const { n, file } of files) {
     const ex = await extractScene(file);
     if (!ex.captions.length) throw new Error(`chapter ${n}: scene has no captions — captions are the narration script`);
-    for (const c of ex.captions) {
-      for (const reason of speakabilityProblems(sanitizeSpoken(c.text))) unspeakable.push(`chapter ${n} @${c.at}s: ${reason} — “${c.text.slice(0, 80)}”`);
+    // A chapter that was recorded before it was drawn (narrate-book.mjs) already has its voice.
+    const recorded = args.tts ? recordedChapter(slug, n, ex) : null;
+    for (const c of recorded ? [] : ex.captions) {
+      for (const reason of speakabilityProblems(spokenForm(c.text))) unspeakable.push(`chapter ${n} @${c.at}s: ${reason} — “${c.text.slice(0, 80)}”`);
     }
     log(`  chapter ${n}: ${ex.captions.length} captions, ${ex.duration.toFixed(1)}s timeline`);
-    extracted.push({ n, file, ...ex });
+    extracted.push({ n, file, recorded, ...ex });
   }
   if (unspeakable.length) {
     console.error('\x1b[31m✗ captions remain unspeakable after voice-only pronunciation normalization:\x1b[0m');
@@ -158,7 +146,10 @@ Env: ELEVENLABS_API_KEY (narration), OPENAI_API_KEY (cover).`);
     const title = args.chapterTitles?.[n - 1] || deriveTitle(ex, n);
     const blurb = args.blurbs?.[n - 1] || ex.captions[0].text;
     let cues, duration;
-    if (args.tts) {
+    if (ex.recorded) {
+      ({ cues, duration } = ex.recorded);
+      log(`chapter ${n} "${title}": using its recording, ${duration.toFixed(1)}s`);
+    } else if (args.tts) {
       log(`tts chapter ${n} "${title}" (${ex.captions.length} lines) …`);
       const r = await synthesizeChapter({
         spokenSegments: ex.captions.map((c) => c.text),
@@ -288,6 +279,8 @@ Env: ELEVENLABS_API_KEY (narration), OPENAI_API_KEY (cover).`);
     animal: animalRel,
     href: `?bundle=${slug}`,
     ...seriesMeta,
+    // the shelf orders a daily paper by the day it ranked, not by when its book was made
+    ...(series && isDailyPapersSeries(series) && args.paperDate ? { paperDate: args.paperDate } : {}),
     chapters: chapters.map((c) => ({ number: c.number, title: c.title, duration: c.duration })),
     createdAt: new Date().toISOString(),
   });

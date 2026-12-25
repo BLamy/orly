@@ -32,7 +32,7 @@ const live = (() => {
   ];
 })();
 /** From the narrowest window that gets a bookcase to the widest a bookcase grows. */
-const WIDTHS = [639, 700, 777, 860, 931, 1000, 1077, 1146, 1197, 1212, 1254, 1333, 1400, 1460];
+const WIDTHS = [...Array.from({ length: 118 }, (_, i) => 639 + 7 * i), 1212, 1460];
 const cases = new Map(WIDTHS.map((width) => [width, layOutShelf(live, width, SHAPES)]));
 const everyBoard = function* () {
   for (const [width, boards] of cases) for (const [i, board] of boards.entries()) yield { width, i, board, at: `board ${i} at ${width}px` };

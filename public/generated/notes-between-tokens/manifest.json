@@ -1,0 +1,210 @@
+{
+  "format": 3,
+  "slug": "notes-between-tokens",
+  "title": "Notes Between Tokens",
+  "subtitle": "Handing a model's thinking to the next token, without smudging the token",
+  "animal": "animal.webp",
+  "accent": "#f2a93b",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Recurloop Transformer: Superposition Across Depth and Tokens",
+    "authors": [
+      "Wenjun Feng",
+      "Yifei Shen",
+      "Hao Liu",
+      "Jinbo Sun",
+      "Haoxiang Guan",
+      "Guang Liang",
+      "Xiaoqian Cheng",
+      "Zhouchen Lin",
+      "Bin Shao",
+      "Jiyan He"
+    ],
+    "publishedDate": "2026-12-02",
+    "selectedForDate": "2026-12-04",
+    "stableId": "arXiv:2612.03907",
+    "arxivBaseId": "2612.03907",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.03907",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.03907",
+    "canonicalUrl": "https://arxiv.org/abs/2612.03907",
+    "pdfUrl": "https://arxiv.org/pdf/2612.03907",
+    "officialCodeUrl": "https://github.com/zgcagi/Recurloop",
+    "officialCodeCommit": "7eeb4d84aa5f359cdac17a3511446d0c3871f0d0",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 148 visible upvotes on the Hugging Face page for 2026-12-04; the next two papers showed 127 and 108 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Thinking That Gets Thrown Away",
+      "blurb": "A looped model thinks hard about each token, then forgets all of it. The obvious fix makes things worse.",
+      "scene": "books/notes-between-tokens/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        9.153,
+        19.735,
+        26.987,
+        34.176,
+        43.379,
+        53.591,
+        63.905,
+        71.246,
+        80.964
+      ],
+      "duration": 90.242
+    },
+    {
+      "number": 2,
+      "title": "Run It Twice",
+      "blurb": "How to carry each token's thinking forward without making training slow.",
+      "scene": "books/notes-between-tokens/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        11.195,
+        21.484,
+        28.849,
+        40.452,
+        49.107,
+        56.219,
+        62.849,
+        70.649
+      ],
+      "duration": 77.976
+    },
+    {
+      "number": 3,
+      "title": "Two Copies of Every Token",
+      "blurb": "Why one untouched copy of the token matters, and how the authors measured it.",
+      "scene": "books/notes-between-tokens/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        10.837,
+        22.123,
+        34.543,
+        45.01,
+        55.388,
+        65.936,
+        74.004,
+        85.904,
+        93.36
+      ],
+      "duration": 100.999
+    },
+    {
+      "number": 4,
+      "title": "Same Compute, More Reasoning",
+      "blurb": "What the clean copy buys at 1.3 billion parameters, what it costs, and the answer to the question.",
+      "scene": "books/notes-between-tokens/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.855,
+        24.253,
+        36.385,
+        49.764,
+        60.158,
+        77.962,
+        90.853,
+        102.28
+      ],
+      "duration": 109.516
+    }
+  ]
+}

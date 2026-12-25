@@ -1,0 +1,435 @@
+{
+ "slug": "deepseek-v41-kv-cache",
+ "title": "A Token to Remember",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "536c5420c6e23a11",
+ "watchedAt": "2026-12-25T05:48:19.963Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 4.5,
+  "depth": 7.5,
+  "clarity": 6.5,
+  "story": 8,
+  "visual": 6,
+  "sync": 7,
+  "sound": 8,
+  "curiosity": 7.5
+ },
+ "mean": 6.88,
+ "pass": false,
+ "notes": {
+  "accuracy": "No sources file exists, so no claim can be traced. The tags 'paper §2.2 Eq. 1' (ch2 0:44) and 'Paper §3.2.2' (ch4 0:00) point to nothing a viewer can open. The arithmetic shown holds (288 + 68 bytes × 2.5 = 890 at ch2 0:52; 2048 × 8 = 16384 at ch3 0:42; 40 × 128 = 5120 at ch4 0:10). But the 2.5 factor is never explained, ch3 0:10 and ch3 0:35 show different layer-20 selections for the same query, and the ≈1/8 claim (ch4 1:02) has no source.",
+  "depth": "Past the overview. Ch1 0:19–0:24 shows the ring overwriting slot 143 % 128 = 15. Ch2 0:14–0:27 covers pair pooling and taking the indexer key before rotation. Ch4 0:25–0:30 gives the causal bound max(s, i−W+1) ≤ j ≤ i. Ch3 0:35–0:40 shows the newest-block rule. Held back by the absence of any quantified cost of the approximation: ch4 0:53–1:00 says 'approximate ≠ exact' but gives no size of the error.",
+  "clarity": "Ch 1 is easy to follow because each object appears before it is named. Ch 2 at 0:51 gives '3/2 + 1 = 2.5 entries per token' with no explanation, and 'rotated' and 'quantized' are never defined for a newcomer. Ch 3 fits candidate pool, block, reindex and reuse into 74 seconds, and 'reachable' is never explained. Ch 4 defines 'replay' only in 14 px text at the bottom-left of the frame.",
+  "story": "Each chapter ends on a question the next one pays off: 'Next, we'll shrink…', 'Next, which entries should a query actually read?', 'What happens when a returning conversation has lost its local window?' Our token is followed through all four chapters. The closing line, 'Preserve global memory. Rebuild recent local state approximately.', is worth remembering.",
+  "visual": "Strong where it counts. Ch3 0:27–0:40 shows the newest-block rule with bar heights, brackets and a +∞ marker, and ch1 0:31–0:37 shows sparse reads as lines into global memory. Weak on legibility: most labels are 11–15 px (ch3 0:00 at 11 px; ch1 0:14–0:24). Some labels collide (ch2 0:16). Several frames are mostly empty at chapter ends (ch2 0:69–0:76, ch4 1:18–1:22).",
+  "sync": "Labels land close to their words (medians −0.2 s in ch 1, −1.2 s in ch 2, +0.9 s in ch 3), and the picture stays within 47 ms of the sound. The drag is stillness: 35% of ch 4 is still, including a 7 s hold from 1:02, and the recap cards in ch 4 at 1:11–1:18 light 3–4 s before their names are spoken.",
+  "sound": "Pace is 141–158 wpm in all four chapters, loudness is steady at about −22 LUFS, voice runs 75–80% of each chapter, the longest pause is 1.92 s (ch4), and every word was heard as written with no slips. Numbers are spelled for the ear ('one hundred twenty-eight', 'eight hundred ninety'). Not a 9 because nothing in the track is distinctive, and the measurements don't test pronunciation of the code-heavy stage terms.",
+  "curiosity": "Each chapter ends on a hook: 'Next, we'll shrink…' (ch1 0:53), 'which entries should a query actually read?' (ch2 1:08), and the planted question in ch3. The stage names real code a viewer would search for (fp4_act_quant, select_candidate_blocks, Indexer.forward). The closing line 'Preserve global memory. Rebuild recent local state approximately.' is memorable. Held back because the approximation's cost is never quantified, so there is nothing sharp to chase."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The book has no sources file, so no number or mechanism can be traced: the 128-slot window, 40 layers, sources at layers 2/8/14/20, 16,384 candidates and the ≈1/8 figure all rest on nothing a viewer can open. The on-stage tags ('paper §2.2 Eq. 1', 'Paper §3.2.2', 'paper-reported') point to no document.",
+   "fix": "Add a sources file that maps each claim and number to a paper section or code line, and show it under the video next to the article.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The book has no sources file and no spoken citation. Chapter 2 at 0:44 cites 'paper §2.2, Eq. 1' and chapter 4 cites '§3.2.2' only as small on-screen tags. The specific claims (128-position window, window-only first two layers, 512 selected entries, 16,384-position pool) cannot be traced from the video.",
+   "fix": "Add a sources file, speak the section for each factual beat, and keep the on-screen tags.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The book has no sources file, so nothing is traced to a paper. The numbers (128-slot window, 16,384 candidates, top-512, 890 bytes, one eighth) and the on-screen citations (Paper §2.2 Eq. 1, §3.2.2) cannot be verified from what was supplied. Accuracy is capped by this alone.",
+   "fix": "Add a sources file that maps each number and each cited section to a quoted line of the paper, and mark on screen which figures are illustrative and which are published.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "Most labels are 12-15 px (for example 'wq_a', 'query q', 'window_size = 128' at 15 px, and 'replay boundary' at 13 px in ch4). At phone or normal video size they are hard to read, so the picture depends on the caption.",
+   "fix": "Set a minimum label size of about 18 px at the output resolution, or cut labels that repeat the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The 890 bytes/token total depends on '3/2 + 1 = 2.5 entries per token', which neither the narration nor the stage explains. The arithmetic is consistent, but the 2.5 factor cannot be reconstructed from the book.",
+   "fix": "Say in the narration what the 3/2 and the +1 count (which layers pool pairs and which keep one entry per token), or remove the 890 line until it can be derived on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "The '4-bit values' row shows 0.4, 0.9, 1.4, 2.8 and 4.2 at 0:28, which are not representable in 4-bit E2M1. At 0:31 the same cells read 0.5, 1, 1.5, 3 and 4 under '≡ E2M1', with no cue that the first set is before rounding.",
+   "fix": "Label the first row 'before rounding' and animate the snap to the grid, or show only grid values from the start.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:51",
+   "severity": "major",
+   "problem": "'3/2 + 1 = 2.5 entries per token' appears at 0:55 with no explanation of what the 3/2 and the +1 count. The 890 bytes/token headline is 2.5 × (288 + 68), so the viewer cannot reproduce the 2.5.",
+   "fix": "Show which layers contribute each term, or state where the factor comes from and cite the paper's formula.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "major",
+   "problem": "For about 2 s the 4-bit value labels read 0.4, 0.9, 1.4, 2.1, 2.8, 4.2, which are not E2M1 levels. The next labels show the correct grid (0, 0.5, 1, 1.5, 2, 3, 4, 6), so the stage gives two different FP4 grids on the line 'four-bit values'.",
+   "fix": "Show only the E2M1 grid from the start, or show the scaled values with the block scale stated on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The 890 bytes/token figure rests on '3/2 + 1 = 2.5 entries per token', which is never explained. It appears to be three encoder sources at one half entry each plus one decoder source at one entry, but the viewer sees only the formula. The per-token unit is also not defined.",
+   "fix": "Show each source's contribution on screen (three ratio-2 sources at 1/2, one ratio-1 source at 1), then the per-token total, and say aloud what the per-token figure covers.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "The token strip runs off the left and right edges of the frame at 0:07-0:13 and again at 0:28-0:35, so part of the picture is clipped off the stage.",
+   "fix": "Scale or centre the strip so it sits inside the frame for the whole chapter.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "For query @159, layer 20, the selection shown is [134, 135, 142, 143], which excludes block 152–159. At 0:35–0:40 the same query and layer keep the newest block 152–159 and drop block 134–135. The topk label never updates, so the viewer sees two different layer-20 selections with no explanation.",
+   "fix": "Label the 0:10 selection as 'before the newest-block rule', or redraw the 0:10 frames with the rule applied so the layer-20 selection is the same in both places.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "Layer 20 is shown selecting [134, 135, 142, 143] at 0:09–0:14, which is top-2 blocks by score without any forced block. At 0:35–0:40 the same layer forces the newest block (152–159) to +∞, and the pool at 0:53 holds blocks 136–143 and 152–159. The first selection is never revisited, so the picture contradicts the rule just stated.",
+   "fix": "Show layer 20's selection after the newest-block rule, or introduce the rule before the first top-k appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "major",
+   "problem": "Layer 20 (Full) is labelled topk_idxs = [134, 135, 142, 143], which is blocks 128-135 and 136-143. At 0:37-0:40 the same layer's pool is blocks 136-143 and 152-159 under the newest-block-kept rule, and layer 24 then picks from 152-159. The on-stage selection and the algorithm shown contradict each other.",
+   "fix": "Compute the block-level pool first and derive the Top-4 positions from it. Use the same layer-20 numbers at 0:09, 0:33 and 0:53, and state the toy budget where it applies.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "Ch3 calls layer 20 'the decoder's first full layer' in a strip of layers 0-39. Ch2 describes 40 backbone layers. Ch4 uses L = 40 for the encoder (L x W = 40 x 128 = 5120) and 20 decoder layers ((L/2) x W = 2560). A viewer cannot tell which stack layer 20 belongs to or what L means in each stack.",
+   "fix": "Pick one layout, for example encoder layers 0-19 and decoder layers 20-39, and use it in every chapter. Recompute the ch4 L x W figures for the stack they describe.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The comparison bar is labelled 'DeepSeek-V4-Flash' and the narration only says 'the earlier model's'. The book's own links point to DeepSeek-V4.1-Flash, and 'this model' is never named in speech. The ≈1/8 ratio has no source.",
+   "fix": "Name both models in the narration, match the stage label to the linked model, and cite the paper section for the 1/8 figure.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The encoder is given as 40 layers ('L × W = 40 × 128 = 5120') and the decoder as 20 more ('20 decoder layers' at 0:47). Chapter 2 at 0:36 says the model has '40 backbone layers, zero-based' with the decoder starting at layer 20. A viewer gets two incompatible layer counts.",
+   "fix": "Set one layer split (for example encoder 0–19, decoder 20–39), make the 5120 and 2560 figures follow from it, and make the chapter 2 count agree.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The 'one eighth' comparison is the chapter's headline number, yet the narration says only 'the earlier model's'. The baseline is named only on screen (DeepSeek-V4-Flash), and the video's links point to DeepSeek-V4.1-Flash. Nothing sources the 'paper-reported' figure.",
+   "fix": "Name both models in the narration, cite the paper table or section for the 1/8 figure, and make the links match the model named on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The one-eighth comparison bar sits still from about 1:02 to 1:09 while the narrator speaks. It is still for 35% of the chapter overall, so the sync score is held back by stretches with nothing moving.",
+   "fix": "Animate the 'this model' bar filling to one eighth as the narration says 'one eighth'. Add motion or a build-up in the 0:55-0:62 and 0:62-0:69 still stretches.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Most labels are 11–15 px on a stage about 1560 px wide, including 'query q', 'input_ids', 'window_size = 128' and 'built from this layer's hidden state', so many are hard to read.",
+   "fix": "Raise the key labels to at least 18 px, or cut them to the few the narration depends on.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The token's contribution to global memory, which carries the 'longer-lived memory' half of the chapter's payoff, is a small yellow arc on the last cell of the global row. It is barely visible at 0:49, and its label appears only at 0:51.",
+   "fix": "Draw the token's entry as a full cell that lights and stays, with its label beside it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The ring-buffer arithmetic that proves the point ('143 % 128 = 15' and the slot labels 136…23) is 11–13 px, the smallest text in the chapter's key frames, so it reads as decoration.",
+   "fix": "Enlarge the slot labels and the modulo line, or move them into the caption.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The 'contribution to longer-lived memory' mark is a tiny yellow arc on one global cell, so the second of the two roles is barely visible.",
+   "fix": "Draw a visible line from the token to its global entry.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The recording is at -22.3 LUFS, well below the usual -16 LUFS target, so the narration is quiet against the rest of a video.",
+   "fix": "Normalise the mix to about -16 LUFS, keeping the -4 dB peak headroom.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The 4-bit value row shows raw 0.4, 0.9, 1.4, 2.1, 2.8, 4.2 for about 2 s, then snaps to the E2M1 grid (0.5, 1, 1.5, 2, 3, 4) at about 0:31. No caption says the values are rounded.",
+   "fix": "Caption the snap, for example 'rounded to the nearest 4-bit value', or show only grid values from the start.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "Entry values fall from 3.25/2.25 to 1.16/0.8 at about 0:11, when 'RMSNorm' appears on screen. The narration never mentions normalising, so the drop looks unexplained.",
+   "fix": "Add 'then normalized' to the narration at about 0:10.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Indexer' and 'the indexer's key' are introduced without a definition, and the term is never explained anywhere in the book.",
+   "fix": "Add one line defining the indexer as the module that scores past entries to decide which to read.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The narration says 'the decoder's global memory' while the screen shows only encoder pair-pooling. The decoder panel appears about 3 s later, at 0:47.",
+   "fix": "Switch to the decoder panel at the word 'decoder's'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The narration says 'count the packed values' at 0:52, but the arithmetic appears at 0:55. The indexer's scale is shown as 128/32 (32-channel blocks) while the narration only mentions 'one scale for each sixteen channels'.",
+   "fix": "Bring the arithmetic on at the word 'count', and label the indexer's 32-channel block in the narration or on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The labels 'kv_state', 'score_state' and 'compress_ratio = 2' sit on top of the token-143 bars, and the dashed box at 0:07 cuts through the 'wkv → values' line.",
+   "fix": "Move the labels to the left of the columns and keep the dashed frame clear of the caption line.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The frame holds still for 7 s (61–68 s) on a single explanatory line, and the only change is the box label.",
+   "fix": "Animate the packed-byte count as it is named, or shorten the line so the still stretch is not the explanation.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The token strip is cut off at the right edge of the stage in frames at 0:07–0:16 and at the left edge at 0:21–0:23. It reads as clipping rather than a deliberate pan.",
+   "fix": "Check whether the strip is meant to scroll; if not, fit it inside the stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The 'kv_state', 'score_state' and 'compress_ratio = 2' labels sit over the 143 column's bars and the '3' box. 'Compressor.forward' overlaps the dashed bracket at 0:07.",
+   "fix": "Move the state labels to the left margin and clear the bracket from the title line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The label 'visible history: every token so far' sits over positions 128–159 only. Positions 0–127 are not shown, so the label overstates what is visible.",
+   "fix": "Relabel it as a toy excerpt, for example 'positions 128–159 of the history', or show the earlier positions faded.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "Under each block bracket two bars rise, but only the bracket value is labelled (9.5, 9.7, 8.9, 0.31), so a viewer cannot match a block score to a bar.",
+   "fix": "Mark which bar is the block maximum, or label each bar.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The 'first search' and 'later searches' bars have no axis or numbers, so 'plateaus at the candidate-pool bound' is shown only as a bar length.",
+   "fix": "Add ticks with the 16,384 figure, or drop the bar chart and state the bound in words.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The two-bar chart ('first search' and 'later searches') has no axis ticks or values, so 'plateaus at the candidate-pool bound' cannot be read off the picture.",
+   "fix": "Add an axis with a labelled value such as 16,384 at the plateau.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The strip is labelled 'visible history: every token so far' but starts at position 128. A viewer may think history begins at 128.",
+   "fix": "Label the strip as 'positions 128-159 of the visible history' or show the earlier positions faded.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The rising shaded wedge in the layer diagram is unlabelled until the small footnote at 0:10, so its meaning (dependency spreading backward across layers) is not stated when it appears.",
+   "fix": "Label the vertical and horizontal axes of the wedge when it first appears.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The narration says the replayed tokens 'rebuild only local memory' at 0:32, but the local ring still reads 'empty' until about 0:35.",
+   "fix": "Switch the ring to 'rebuilding' at the word 'rebuild'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The frame holds still for 7 s (62–69 s) on one line about persistent storage.",
+   "fix": "Animate the drop of the local cache from persistent storage as it is named, or shorten the line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The four recap cards light 3–4 s before their names are spoken ('build its cache' lights at 1:11 and is spoken around 1:14; 'reuse the search' lights at 1:15 and is spoken at 1:18). The glyphs (a circle, a funnel, a bar set, a box) don't show what each step does, and their labels are dim 12 px text.",
+   "fix": "Light each card on its word and use glyphs that show the step, such as a compressed cell or a shared arrow.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The bar comparison holds still for 7 s (nothing moves from 1:02.5 for 7.0 s) while the narration runs over it.",
+   "fix": "Animate the bars once at the start of the line, or add a caption that gives new information during the hold.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The one-eighth card appears about 2-4 s before 'one eighth' is spoken. The ch2 0:55 890-byte total also appears before it is spoken at about 0:59.",
+   "fix": "Hold each result card until its word, or bring the spoken number forward to match the card.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The card compares against 'DeepSeek-V4-Flash' while the narration only says 'the earlier model's' and never names 'this model'. The article links point to DeepSeek-V4.1-Flash for this book, so a viewer cannot tell which model the one-eighth claim is about.",
+   "fix": "Say both model names aloud in the chapter and label 'this model' explicitly on screen.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The 'Encoder SWA Bounded Replay' label appears at 0:02, but SWA is only defined at 0:10. CED in ch2 0:44 is never expanded on screen.",
+   "fix": "Define each acronym on its first appearance, on screen or in the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The 5120-position wedge is drawn across the whole 0-160 cached prefix with an axis break, so it reads as spanning the prefix rather than 5120 positions.",
+   "fix": "Show the reach on a separate scale bar that is labelled in positions.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 0:14-0:20: the pair waits. The 142 column alone reads 'no entry yet'. When 143 arrives, the dashed slot fills with one entry whose values (1.16, 0.8, 0.8, 1.16) are the RMSNorm of the pooled 3.25 and 2.25 values, so the picture, the sentence 'only then can its compressed entry appear', and the arithmetic all land together.",
+ "confidence": "medium. I read all 24 frame pages, and the frames and the measured timings agree, so the visual, sync and sound grades are firm. Accuracy is low-confidence because nothing is traced to a source, and I could not check the paper's numbers (16,384 candidates, top-512, 890 bytes, one eighth) or hear the audio itself.",
+ "each": [
+  {
+   "accuracy": 4.5,
+   "depth": 7.5,
+   "clarity": 6,
+   "story": 7.5,
+   "visual": 6,
+   "sync": 6.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 7.5,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 7,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 4,
+   "depth": 7.5,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 6,
+   "sync": 7,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ ]
+}

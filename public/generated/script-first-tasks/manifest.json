@@ -1,0 +1,205 @@
+{
+  "format": 3,
+  "slug": "script-first-tasks",
+  "title": "Script First",
+  "subtitle": "Practice jobs for AI terminal agents, grown round by round and proven by running them",
+  "animal": "animal.webp",
+  "accent": "#e8a15a",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Recursive Synthesis for Long-Horizon Terminal Tasks",
+    "authors": [
+      "Zhongzhi Li",
+      "Yucheng Shi",
+      "Zongxia Li",
+      "Ruhan Wang",
+      "Anhao Li",
+      "Jiaxi Li",
+      "Junyao Yang",
+      "Lei Ke",
+      "Zixun Huang",
+      "Yu Wang",
+      "Jingyuan Huang",
+      "Ninghao Liu",
+      "Haitao Mi",
+      "Leowei Liang"
+    ],
+    "publishedDate": "2026-08-07",
+    "selectedForDate": "2026-08-06",
+    "stableId": "arXiv:2608.05466",
+    "arxivBaseId": "2608.05466",
+    "version": "v4",
+    "doi": "10.48550/arXiv.2608.05466",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.05466",
+    "canonicalUrl": "https://arxiv.org/abs/2608.05466",
+    "pdfUrl": "https://arxiv.org/pdf/2608.05466",
+    "projectUrl": "https://zhongzhi660.github.io/recursive-verified-synthesis-site/?case=jobs-diff-01-3341b098",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 77 visible upvotes on the Hugging Face page for 2026-08-06; the next two papers showed 58 and 57 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Four Parts That Must Agree",
+      "blurb": "A practice job for an AI has four parts, and one wrong tooth jams the whole thing.",
+      "scene": "books/script-first-tasks/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        11.947,
+        23.681,
+        36.942,
+        44.882,
+        54.967,
+        64.073,
+        73.724,
+        79.14,
+        90.797
+      ],
+      "duration": 98.531
+    },
+    {
+      "number": 2,
+      "title": "Grow the Answer First",
+      "blurb": "Start from a job that works, lengthen the script, make everything else agree, and run it.",
+      "scene": "books/script-first-tasks/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.064,
+        23.358,
+        33.238,
+        42.94,
+        51.467,
+        62.457,
+        76.577,
+        85.973,
+        94.795
+      ],
+      "duration": 103.676
+    },
+    {
+      "number": 3,
+      "title": "Why the Script Comes First",
+      "blurb": "A small experiment on build order, and what one job looks like by round fifteen.",
+      "scene": "books/script-first-tasks/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        9.689,
+        20.079,
+        33.497,
+        44.844,
+        53.767,
+        65.271,
+        75.296,
+        87.642,
+        96.03
+      ],
+      "duration": 104.555
+    },
+    {
+      "number": 4,
+      "title": "What Fifteen Rounds Buy",
+      "blurb": "The jobs really get harder, training on them helps, and the paper says where it stops.",
+      "scene": "books/script-first-tasks/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        12.904,
+        20.415,
+        27.76,
+        38.712,
+        50.535,
+        62.179,
+        72.497,
+        83.72,
+        95.615
+      ],
+      "duration": 104.459
+    }
+  ]
+}

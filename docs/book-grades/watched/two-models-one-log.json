@@ -1,0 +1,1384 @@
+{
+ "slug": "two-models-one-log",
+ "title": "Two Models, One Log",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "1fdc666418c71ee7",
+ "watchedAt": "2026-12-25T06:25:08.223Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.67,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.83,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims now match their quotes with correct rounding: 95.53 to 96, 86.44 to 86, 42.61 to 43, 38.05 to 38, and 96.12 and 77.60 at matching turn positions (ch4 3, 33.1 s). The round-2 overreaches are gone: 'all the thinking' (ch1 2, 20.5 s), 'can't isolate it' (ch3 9, 88.6 s) and the unsourced 'GPT-6 Sol' (ch4 1, 2.3 s). It is held at 7.5 by spoken paraphrase drift: 'the last few exchanges' (ch1 6, 86.6 s) against the source's up to two, 'nine of ten' with the paper's 'first' dropped (ch4 1, 0:00), 'two problems for later' (ch4 5, 74.9 s) framing an experimental finding as untested, and '49 points apart' (ch4 4, 0:51) without 'percentage'.",
+  "depth": "The mechanism now runs in order: the level rule and max (ch2 0:25 to 0:37), the cutoff, the retry, the bookmark and cursor, and compaction. The score weights now appear at ch4 0:26 to 0:28 (40, 40, 20, with continuity smallest), but they are unspoken and on screen for about two seconds, so only half of the point lands. The thread failure rests on one settings handoff (ch4 1:06) whose settings are never explained, and the undo at ch2 1:11 is named but not shown.",
+  "clarity": "Ch1 to 3 define their terms before use. 'The decider' is labelled in ch1 and named a router at ch2 0:00, and the spoken 'by default' and 'in our reading' now match the stage. Ch4 is weaker: the spoken line at 1:02 drops the setting names, so 'set both to one' has no visible meaning; 'average grade' and 'score out of 100' name one number two ways; and 'matching turn positions' is jargon. 'Level' (ch2 0:25) and 'conflicting edits' (ch2 1:11) are also undefined for a newcomer.",
+  "story": "The arc holds across four chapters. The question is planted at ch1 1:16 with 'Can it keep the thread?' on screen from 1:21. 'The decider' at ch1 1:26 is named 'router' in ch2 0:00, ch2 1:24 ('the hard part starts') sets up ch3's 'sees less', and ch4 1:25 answers the planted question in its own terms and closes on 'still unsolved'. It holds at 8 rather than higher because the callback at ch4 1:40 to 1:46 shows the laptop explaining the missing order successfully, so the sales report never shows what losing the thread costs. Ch3 is still the flattest stretch: one log diagram runs from 0:00 to 1:37, and the cloud model's stake only arrives with 'sees less' at 1:26.",
+  "visual": "Most round-2 faults are fixed. The ch3 bookmarks stand on log entries 6 and 7 (0:47 to 0:52), the format cards are about twice as large and show the tab and slot mismatch at 0:37, both ch4 handoff dials are fed from the laptop pill at 1:11 to 1:13, the savings read -43% and -38% with the exact values beneath, and the grade split bar stands at 0:26 to 0:28. Held at 8 by ch2 0:54, where the cutoff dots have gone grey and no turn is seen crossing the line, and by ch1 1:17 to 1:24, where the cloud stack is cropped at the right edge during the planted question.",
+  "sync": "Labels land within about half a second of their words. Examples: 'WorkX' at ch1 1:01, 'the decider' on 'decide' at ch1 1:26, 'by default' on 'By' at ch3 1:19, '-43%' on '43' at ch4 0:15, and 'two thirds at home' at ch4 0:46. The misses are small: the ch3 log outline arrives on 'untouched' around 1:19 rather than 'log' at 1:16, and the grade bar appears after the pin has already dropped at ch4 0:26.",
+  "sound": "Measured: 170, 163, 162 and 145 wpm; loudness -17.3 to -17.4 LUFS; no slips; longest pause 1.1 s. The two sound gaps from round 2 are closed: 'By default' is now spoken at ch3 1:13, and 'At matching turn positions' at ch4 0:30. It stays at 8 because ch1 runs at 170 wpm, the top of the range, for the chapter with the densest new terms; ch4 0:00 packs '79 turns', 'nine of ten' and 'an AI judge' into one breath; and ch4 0:50 says '49 points apart' while the stage says 'percentage points'.",
+  "curiosity": "The strongest pull is ch4 0:44 to 0:54. Two conversations kept the same two-thirds share at home and ended 49 percentage points apart on cloud use (51% and 2% of their own cloud-only runs), which undoes the easy assumption that the share kept home sets the savings. The closing line 'Keeping the cloud model's thread is still unsolved' (ch4 1:45) is a sharp question. It stays at 8 because the book never points the viewer to the session-log code or the handoff experiments, and the WorkX link appears only in the article beside the video."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "As the cutoff line sweeps down, the dots turn grey and the 'earlier requests' label fades. In the frame at 0:54 no turn is shown crossing the line, so 'lower it and more turns go to the cloud' is asserted, not shown.",
+   "fix": "Keep each dot's colour through the sweep, and recolour a dot as the line passes it, so one visibly moves to the cloud side.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The cutoff dots lose their colour as the dial moves. At 0:51 blue dots sit above the line and gold dots below, but by 0:54 the whole cluster is grey and no dot is shown changing sides, so 'raise it and more stay on the laptop' is said but not drawn.",
+   "fix": "Keep each dot's blue or gold while the line moves, recolour a dot only when the line passes it, and hold the colours once the dial stops.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The cutoff dots that were blue and gold while the line moved (0:49 to 0:52) have dimmed to grey by 0:54, when the narration says 'Raise it and more stay on the laptop'. The viewer can't see which dots lie on which side of the line.",
+   "fix": "Hold each dot's colour once the cutoff settles, and show the dots above the line changing colour as it crosses them.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "'Candidate count' and 'loss decay factor' stay on the card with no meaning, and the narration says only that 'two settings are different'. The viewer cannot see what the laptop model got wrong.",
+   "fix": "Either cite the paper's definition of each setting or drop the names and show only 'two settings'. The quoted source defines neither.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "'Candidate count' and 'loss decay factor' appear only as small labels. The spoken line no longer names them, so a viewer cannot tell what the two settings control or why setting both to one is wrong. The failure has to be taken on trust.",
+   "fix": "Say both setting names aloud and give one plain clause for each from the paper. If the paper does not define them, say that on screen so the viewer knows the example turns on the two settings differing.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "The 40/40/20 legend is on screen for about two seconds (0:26 to 0:28) and is never spoken. 'Average grade' in the narration and 'score out of 100' on the stage name the same number two ways, and the narration never says that continuity and revision is the smallest share.",
+   "fix": "After 'average grade', say the three weights: task completion 40 percent, correctness and grounding 40, continuity and revision 20, the smallest share. Keep the legend up until 86 is on screen, and use one name, 'score', throughout.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "'Candidate count' and 'loss decay factor' are named and never explained, yet the book's one lost-thread example depends on them. A viewer cannot tell what either setting controls or why the failure matters.",
+   "fix": "Give each setting one plain clause, or say on screen and in narration that the paper does not define them, so the viewer knows the failure rests on the paper's word.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "'The authors leave two problems for later' presents the first problem as open future work. The paper reports it as an experimental finding ('Our experiments also show that a model taking over a task may fail to follow earlier decisions'), so the viewer is told the authors did not test it.",
+   "fix": "Say 'The authors report one problem they observed, and list another as open work', and quote the observed sentence.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "Line 9 says the router decides from 'the last few exchanges'. Chapter 2 and the source say up to two preceding exchanges, so the viewer hears two different windows.",
+   "fix": "Say 'your request and up to two exchanges before it', as chapter 2 does.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "During the planted question (1:16 to 1:24) the camera pans and the cloud stack is out of frame at the right edge.",
+   "fix": "Hold the full stage in frame for the question.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 1 runs at 170 words a minute, the top of the 110 to 170 range, for the chapter that introduces the most new terms.",
+   "fix": "Trim about 10 words, or add half a second after the lines at 0:37 and 1:15, to bring it near 160.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The narration and stage say the router decides from 'the last few exchanges', but ch2 0:09 says up to two exchanges. A listener hears a longer window than the paper uses.",
+   "fix": "Say 'your request and up to two exchanges before it', matching ch2.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "During the planted question (1:15 to 1:24) the camera pans and the cloud stack is cut off at the right edge, so the cloud model that 'started' the thread is not fully on screen when the question is asked.",
+   "fix": "Hold the full cloud stack in frame while the question is on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "While the planted question is posed (1:17 to 1:24), the camera has moved so the cloud stack is cut off at the right edge. The question is about the cloud model, and it is off screen.",
+   "fix": "Hold the cloud stack in frame for the question, or pan so it stays visible.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The router is said to decide from 'the last few exchanges'. Chapter 2 (0:09) says up to two.",
+   "fix": "Say 'your request and up to two exchanges before it', matching chapter 2.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "During the planted question the camera pans so the cloud stack is cut off at the right edge at 1:17, 1:20 and 1:24. It is back in full view from 1:26.",
+   "fix": "Hold the full stage through the question, or pan so the stack stays in frame.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'It decides from your request and the last few exchanges' gives a longer window than the paper's up to two exchanges, which ch2 0:09 states.",
+   "fix": "Say 'your request and up to two exchanges before it'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter runs at 170 wpm, the top of the 110 to 170 range, for the chapter that introduces the most new terms (tool call, turn, cloud model, laptop model).",
+   "fix": "Bring it to about 155 to 160 wpm by adding a 0.3 to 0.5 s pause after 0:37 and 1:15 or trimming words from those lines.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "During the planted question the camera pans and the cloud stack is cut off at the right edge.",
+   "fix": "Hold the full stage, or pan so the cloud stack stays in frame.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The undo is shown only as the labels 'restored' and 'left alone'. No rollback is drawn, so the viewer never sees the failed try leave file A.",
+   "fix": "Animate file A's failed-try mark lifting out as it is restored.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Moves the tool-call guess up one level' uses 'level' without saying what a level is, so the viewer cannot see why a job with many calls scores high.",
+   "fix": "Name the steps: 'up one step, where the tool-call steps are 0, 1 to 3, 4 to 10, and 11 or more calls'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "On the settled last frame of line 5 (0:54.2) every dot is grey, and the 'earlier requests' label is fading too. The colours hold during the sweep, but the scene drops them as it leaves, so the blue-above, gold-below sorting is lost at the moment the line says 'raise it and more stay on the laptop'.",
+   "fix": "Keep each dot's colour until the whole cluster leaves the stage, not only while the dial moves.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Skipping any with conflicting edits' never says what a conflict is. File B is 'left alone' with no reason shown, and the undo itself is shown only as labels and a red mark that disappears.",
+   "fix": "Add one clause, such as 'a file that changed again after the failed try', and animate file A's failed-try mark lifting off as it is restored.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 'tool calls: up one level' label appears about three seconds after the words, by measurement, and on the frame it arrives after 'level' is said.",
+   "fix": "Bring the label in on 'tool-call'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "By 0:54 the cutoff dots have faded to grey with the 'earlier requests' label, so the sorted result the line has just made is lost as the next beat begins.",
+   "fix": "Hold the dots' colours until the next beat has started.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'The scores ahead' does not say which scores, and 'that cost' does not clearly refer back to 'sees less', so the closing caveat is vague when heard.",
+   "fix": "Say 'the chapter 4 scores', and 'they cannot show the cost of seeing less by themselves'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "In one frame a dark navy block floats above the first card of the laptop's log, outside the log.",
+   "fix": "Check the compaction animation at that moment so no block sits outside the log.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "For one page frame (68.4) a navy block sits above the first card of the shared log, outside any card, as the compaction begins.",
+   "fix": "Check the compaction animation so no block sits outside a card or the log.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The log outline appears around 1:19, on 'untouched', not on 'log' at 1:16, so the highlight does not mark the word it is spoken with.",
+   "fix": "Start the outline on 'log', or move the highlight onto 'the other model's notes untouched' so it is marked as the words are said.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "For one frame a dark navy block sits above the first card of the log, which looks like a stray object.",
+   "fix": "Check the compaction animation at that moment so no block sits outside the log.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Nine of ten simulated conversations' drops the paper's 'first nine of ten' selection, and the cloud-only runs were archived, not run alongside. A viewer hears a sample chosen at random.",
+   "fix": "Say 'archived cloud-only runs over the first nine of ten simulated scenarios'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Average grade' is not the paper's term; the paper's composite score is weighted 40, 40 and 20. The weights show on stage at 0:26 but are never spoken, so 96 and 86 read as a plain average.",
+   "fix": "After 'average grade', say that the composite is 40 percent task completion, 40 percent correctness and grounding, and 20 percent continuity and revision.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The stage says '49 percentage points', but the voice says '49 points apart', which can be heard as score points.",
+   "fix": "Say '49 percentage points apart'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'So the share kept home doesn't set savings' turns the paper's point that savings vary among conversations with the same share into a rule that the share never matters.",
+   "fix": "Say 'doesn't by itself set savings'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'The authors leave two problems for later' presents the first problem as untested. The paper reports it from its own experiments ('Our experiments also show...'); only the fix is deferred.",
+   "fix": "Say 'The authors report one problem from their experiments and list another as open work.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The callback shows the laptop explaining the order successfully, so the cost of a lost thread never appears in the report the question was planted in.",
+   "fix": "Show the paper's own case, where a later cloud edit kept a bug, or a dropped setting in the sales report.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 'calls' and 'outputs' bars have no scale or unit. Conversation 04's bars are nearly flat, and nothing says what flat means, so the picture behind the 'judge savings over the whole task' point is not readable.",
+   "fix": "Label each bar with its quantity and show one tick per turn, and say that each tick is a turn.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'At matching turn positions' is jargon. A viewer cannot tell what is being matched, so the 96 and 78 comparison is hard to read.",
+   "fix": "Say 'comparing the same turn numbers in both runs' and keep the router caveat.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The stage tags the first problem as 'future work', but the paper reports it as an experimental finding ('Our experiments also show...'). Only the second problem is future work.",
+   "fix": "Say 'the authors report one problem and list another as open work', and tag each accordingly.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Nine of ten simulated conversations' reads as a random nine of ten. The paper used the first nine of ten scenarios, and the spoken line omits 'first'.",
+   "fix": "Say 'the first nine of ten simulated scenarios'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The sales-report callback shows the laptop succeeding. The only failure on stage is a settings handoff from another task, so the cost of losing the thread in the report, which is the question planted at ch1 1:15, is never shown.",
+   "fix": "Show the failure in the report itself, for example the paper's Section 4.2 case where later cloud edits preserved a bug, or show what a dropped thread would cost in the sales report.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The callback shows only the laptop succeeding in the sales report. What a dropped thread would cost in that report is never shown, so the stake of the planted question does not return.",
+   "fix": "Add one beat showing the cost of a dropped thread in the report, or use the paper's own example of a later cloud edit that kept a bug.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'The authors leave two problems for later' presents the first problem as future work. The paper reports it as an experimental finding.",
+   "fix": "Say 'The authors report one problem and leave another open', and quote the paper's sentence.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The narration says '49 points apart', which is heard as a score. The stage prints 'percentage points' only from 0:51.",
+   "fix": "Say '49 percentage points apart' in the narration as well as on screen.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 40/40/20 grade legend shows for about two seconds and the narration never says that continuity and revision is the smallest share, the part that measures keeping the thread.",
+   "fix": "Narrate the weights while the legend is up, and say that continuity is the smallest share.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The 'explained' arc runs from the laptop pill to the cloud pill, so the direction of the explanation is ambiguous on screen.",
+   "fix": "Draw the arc from the cloud pill to the laptop pill.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The arc from the laptop pill to the cloud pill, labelled 'explained', has no arrowhead. It can be read as the laptop explaining to the cloud, the reverse of the narration.",
+   "fix": "Draw the arc from the cloud pill to the laptop pill, or add a small arrowhead at the laptop end.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The 'future work' label sits over the whole arc, including the first problem, which the paper reports as an observed failure rather than open work.",
+   "fix": "Label the thread arc 'observed in experiments' and reserve 'future work' for the cross-model context point, or drop the label from the arc.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "'laptop only' is still a dim brown on the dark stage at 1:39, unlike the bright amber it has at 0:36.",
+   "fix": "Use the same bright amber as the 0:36 label for the whole of the 1:36 onward section.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The callback shows the laptop explaining the missing order and nothing else. The failure the question is about never appears in the sales report.",
+   "fix": "Show what a dropped thread would cost in the report, or use the paper's own example of a preserved bug.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The three-part grade bar appears at 0:26 to 0:28, after the hybrid pin has already dropped to about 86, so the split is drawn beside a settled pin.",
+   "fix": "Hold the pin's slide until the bar is in place, or start the bar on 'Quality fell too'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Nine of ten simulated conversations' drops the paper's 'first nine of ten simulated scenarios', so a listener would take it as a random nine of ten.",
+   "fix": "Say 'the first nine of ten simulated scenarios'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "One sentence of about 30 words carries '79 turns', 'nine of ten', 'graded blind' and 'an AI judge', which is hard to follow by ear.",
+   "fix": "Split after '79 turns': 'They come from nine of ten simulated conversations, graded blind by an AI judge.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Their cloud use ended 49 points apart' is spoken as a score, while the stage says 'percentage points'.",
+   "fix": "Say '49 percentage points apart' in the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'Both depend on the router's choices' is ambiguous when heard: 'both' could mean the two numbers or the two comparisons.",
+   "fix": "Say 'Both comparisons depend on the router's choices.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "'Laptop only' is muted brown on the dark ground and the dimmed dial box is faint, so the label is hard to read at 1:33 to 1:39.",
+   "fix": "Raise the label's contrast and give the dial box a backing plate.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The dials are labelled 'candidate count' and 'loss decay factor' with no clause saying what either controls, so the 'two settings' example is taken on trust.",
+   "fix": "Add one plain clause for each setting from the paper, or drop the names from the card and keep 'two settings'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The callback to the sales report shows the laptop succeeding. The only failure on stage is the settings handoff, so the cost of losing the thread in the report is not shown.",
+   "fix": "Show a concrete dropped-thread failure in the report, or use the paper's own example of later cloud edits preserving a bug.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch4 0:44 to 0:54. Two stacks labelled 'conversation 03' and 'conversation 04' each keep two thirds of their turns at home. A bracket reads 'two thirds at home', then the bars show 51% and 2% of each conversation's own cloud-only use, with '49 percentage points' between them. It is the one picture that undoes the easy assumption that the share kept home sets the savings, and the numbers are visible and labelled, so it stays with the viewer.",
+ "confidence": "High for story and curiosity, from all 26 pages and the narration. Medium for sound, which I judged from the measurements alone, since I could not hear the recording. I could not confirm how the cutoff dots behave between the sampled frames in ch2, so that issue rests on single frames.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 2 (20.5 s): 'In a cloud-only assistant, a big model in a data center does the thinking.' 'All' is gone, and the privacy and cost sentence is cited.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same line, ch1 2 (20.5 s).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "not fixed",
+   "why": "ch2 4 (48.6 to 54.2 s): the dots keep their colour while the line is high, but at 54.2 s they are grey and 'earlier requests' has faded. No turn is shown crossing.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 9 (88.6 to 97.1 s): 'so, in our reading, they can't show that cost by itself'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same line as note 4.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 1 (2.3 to 23 s): 'GPT-6 Sol' stays on stage, and the line 0 sources now quote 'Both configurations used GPT-6 Sol with medium reasoning effort in the cloud.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "ch4 5 (69.0 to 72.5 s): 'candidate count' and 'loss decay factor' are still named with no explanation; the narration says only 'two settings are different'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 2 (27.7 s): the legend shows task completion 40%, correctness and grounding 40%, continuity and revision 20%, with the 20% part in cream. The weights are not spoken, and 'average grade' is still undefined in the narration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch4 5 (72.5 s): both lines fan from the gold laptop pill to both dials, with 'both set to one'. No blue line reaches a dial.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Same as note 1.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 6 (86.6 to 94.6 s): still 'the last few exchanges'. ch2 1 says up to two.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Same as note 1.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 5 (77.8 to 84.7 s): the cloud stack is out of frame during the planted question.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch1 measured at 170 words a minute, unchanged from the last round.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch3 6 (79.4 s): spoken 'By default, each model still gets the other's turns...', and the tag arrives on 'By' at 1:19.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 9 (88.6 s): reworded line; the 'can't show' point is marked as our reading.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 23,
+   "now": "the note was wrong",
+   "why": "The line 1 sources in ch3 already quote the projection sentence ('applies a model-specific projection ... to select the messages to include'), so the on-screen claim is supported.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch3 6 (79.4 s): 'By default' is spoken, not only shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch3 9 (88.6 to 97.1 s): 'in our reading' is stated.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 21.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch4 3 (33.1 s): 'At matching turn positions: about 96 for cloud-only, about 78 for hybrid. Both depend on the router's choices.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "ch4 1 (0:00): the narration says 'nine of ten simulated conversations' with no 'first'; the stage says 'nine of ten conversations'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "ch4 5 (74.9 to 85.7 s): 'The authors leave two problems for later' is unchanged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 3 (45.8 s): the columns are labelled 'conversation 03' and '04'; ch4 4 (48.1 s): 'its own cloud-only use' labels both outlines.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 1 (15.5 s) and ch4 2 (23.8 s): '-43%' with 42.61% small beneath; '-38%' with 38.05% small beneath.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 4 (50.5 s): '51% of its own cloud-only use' and '2% of its own cloud-only use' sit on the bars.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 50,
+   "now": "partly fixed",
+   "why": "ch4 4 (53.1 s): the stage now says 'percentage points'; the narration at 0:44 still says '49 points apart'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:18 now reads 'In a cloud-only assistant, a big model in a data center does the thinking'. The word 'all' is gone and the line matches the cloud-only definition in the source.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same line as note 1 (ch1 0:18), now 'does the thinking', with no 'all'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "ch2 0:49 to 0:52: blue dots sit above the line and gold below, and colours hold. At 0:54.2, the settled last frame of line 5, every dot is grey. The editor's check stopped at 52.5.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 1:26: 'so, in our reading, they can't show that cost by itself'. The inference is marked as ours.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same line as note 4 (ch3 1:26). The narration no longer states the inference as the study's finding.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The ch4 0:02 name 'GPT-6 Sol' is still on stage, but the sources now include 'Both configurations used GPT-6 Sol with medium reasoning effort in the cloud.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "ch4 1:02 to 1:13: the spoken line now says only 'two settings are different' and no longer names them. The names remain as small labels on the dials, and nothing says what the settings do.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 0:26 to 0:28: the 40/40/20 legend appears, with continuity and revision in cream. It is unspoken, lasts about two seconds, and 'average grade' is still not called 'score'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch4 1:10 to 1:12: the amber lines fan only from the laptop block to both dials. No line runs from the cloud pill to a setting.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Same line as note 1 (ch1 0:18): 'does the thinking', with no unsourced 'all'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 1:24 still says 'from your request and the last few exchanges', while ch2 0:09 says up to two exchanges.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Same line as note 1 (ch1 0:18).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "the note was wrong",
+   "why": "The line under each frame is the review page's transcript. The player shows one caption, inside the stage, so the sentence is not repeated for the viewer.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "the note was wrong",
+   "why": "Same as note 13: the duplicate is in the review page's transcript, not in the player.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 1:17 and 1:20: the camera pans and the cloud stack is cut at the right edge during the planted question.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch1 1:26 to 1:34 labels the post 'the decider', and ch2 0:00 says 'That decider is called a router'. The viewer gets the name two lines later.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Same as note 16: the labelled decider in ch1 is named 'router' at ch2 0:00.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "ch2 1:20: file A's red mark is gone once it is 'restored' and file B keeps its red mark while 'left alone'. The undo itself is still not drawn.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 1:26: 'in our reading' is spoken and shown on stage.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch3 1:19: the spoken line now starts 'By default, each model still gets...', and the tag is bright when 'By' is said.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Same as note 21 (ch3 1:19).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch3 1:22: the 'by default' tag is at full contrast while the line says 'By default'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "Same as note 21: 'by default' is in the spoken line at the moment the tag appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 21: the spoken line now includes 'By default'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "the note was wrong",
+   "why": "The sources for ch3 0:08 include the projection sentence: 'the harness applies a model-specific projection ... to select the messages to include'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "Same as note 4 (ch3 1:26).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch3 0:34 and 0:37: the format cards are larger, the laptop tab and the cloud slot are readable, and the tab meets the slot at 0:37.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Same as note 27.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch3 0:47 to 0:52: the blue flag stands on entry 6 and the gold flag on the new laptop entry 7, each on a pole down to its entry.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch4 0:30: 'At matching turn positions: about 96 for cloud-only, about 78 for hybrid. Both depend on the router's choices.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "Same as note 34 (ch4 0:30).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Same as note 34 (ch4 0:30).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "Same as note 34 (ch4 0:30).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "ch4 0:00 still says 'from nine of ten simulated conversations'. The editor's reason is that the claim carries 'first', but that word is in the source list, not the spoken line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "ch4 1:12 still tags 'future work' over the first problem, which the paper reports as experimental.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 0:44: the columns read 'conversation 03' and 'conversation 04', and ch4 0:48 labels each 'its own cloud-only use'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 0:15 and 0:22: '-43%' and '-38%' are large, with 42.61% and 38.05% small beneath.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "ch4 0:15: '-43%' appears on the spoken '43'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 0:50: '51% of its own cloud-only use' and '2% of its own cloud-only use' are labelled, with a bracket to '49 percentage points'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "ch4 1:39: the report shows the laptop succeeding. The only failure is the settings handoff, and the cost of a dropped thread in the report is never shown.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 50,
+   "now": "partly fixed",
+   "why": "ch4 0:51: the stage says '49 percentage points', but the spoken line still says '49 points apart'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "At ch1 0:18 the line now reads 'a big model in a data center does the thinking'. 'All' is gone, so it no longer contradicts ch1 0:51.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The sources for ch4 line 0 now include the paper sentence naming GPT-6 Sol. The name stays on stage at 0:02 and is now backed.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "The 40/40/20 legend with continuity highlighted shows on stage at ch4 0:26 to 0:28. The narration does not say it is the smallest share, and the viewer has about two seconds to read it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "At ch4 1:10 to 1:12 both dial lines fan from the gold laptop pill, and both pointers read one. The blue cloud pill has only the 'explained' arc.",
+   "reviewer": "story"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "At ch4 1:40 to 1:46 the laptop explains the missing order and succeeds, and no failure appears in the report. The editor's reason is a real cost, but a one-line stake or the paper's example would have served.",
+   "reviewer": "story"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "The film ends at 1:46 on 'still unsolved' with no pointer to the session-log code or the handoff experiments. The WorkX link appears only in the article beside the video. The line-budget reason holds in part, since a closing card could carry one pointer.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "At ch1 1:17 and 1:20 the cloud stack is still cut off at the right edge while the planted question is on screen.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "Ch1 1:26 labels the post 'the decider'. Ch2 0:00 says 'That decider is called a router', and the word 'router' is on screen at 0:02. The reveal works, but ch1 never names the router itself.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "At ch3 1:08 a dark navy block still sits above the first card of the laptop's log in one frame.",
+   "reviewer": "story"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "The spoken line at ch3 1:13 now says 'By default, each model still gets the other's turns only as a request and an answer'. The on-screen tag fades only as the line ends, around 1:27.",
+   "reviewer": "story"
+  },
+  {
+   "note": 50,
+   "now": "partly fixed",
+   "why": "The stage prints 'percentage points' at ch4 0:51. The narration still says '49 points apart' at 0:44 to 0:48.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 0:18 to 0:28: the caption reads 'a big model in a data center does the thinking'; the 'all' is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "Ch2 0:48.6 and 0:51.1 show blue dots above the line and gold below, held in place. At 0:54.2 the cluster is grey and no dot is shown crossing. I have only the sampled pages, so I could not check the colours once the dial stops.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch4 0:02 to 0:23 still shows 'cloud: GPT-6 Sol', but the source list now cites Section 4.1 naming it, so the name is sourced.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "Ch4 1:07 to 1:13: 'candidate count' and 'loss decay factor' are small labels under two dials, with no clause saying what each controls.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "Ch4 0:26 to 0:28: the bar shows task completion 40%, correctness and grounding 40%, and continuity and revision 20% in cream, so the smallest share is visible. The narration still gives no weights, and the pin has already fallen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch4 1:06 to 1:13: the cloud's explanation is its own arc labelled 'explained'. Both dials are fed by amber lines from the laptop pill and swing to 'one' at 1:11 to 1:13; nothing runs from the blue pill to a dial.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "the note was wrong",
+   "why": "Ch1 0:00: the line under each frame is the review sheet's transcript. The player shows one caption, inside the stage.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "the note was wrong",
+   "why": "Same as note 13: only the in-stage caption is part of the player.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch1 1:17, 1:20 and 1:24: the cloud stack is cut off at the right edge during the question. It is back in full at 1:26.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Ch1 1:26 to 1:27: the post is labelled 'the decider' as it first decides. Ch2 0:00 to 0:02 says 'That decider is called a router' and labels the post 'router'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch1 1:26: the decider post is labelled as its cards arrive, and ch2 0:02 names it router.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "Ch2 1:18 to 1:24: 'restored' and 'left alone' land on their words. File A's red stripe is gone by 1:20 and file B keeps its red mark. No rollback is drawn.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "Ch3 1:19 to 1:23: 'by default' is on the tag as the line says 'By default', and the tag stays bright until after the line.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch3 0:32 to 0:37: the two cards are about twice as wide, stacked with a clear gap, and at 0:37 the tab and the slot read as a mismatch.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch3 0:47 to 0:52: a blue flag stands on log entry 6 and a gold flag on entry 7, each on a thin pole down to its entry.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Ch3 page frame 68.4: a navy block sits above the first log card. It is gone by 71.0, so it is transient, but it is still there.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "Ch3 0:12: the two working-context boxes still carry no name. The key and the cube and stack beside each box identify them, which is a fair reason to leave it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Ch4 0:30 to 0:36: the caption reads 'At matching turn positions' and 'Both depend on the router's choices'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Ch4 1:26 to 1:39: the dial panel is gone, so the arc crosses no label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "Ch4 0:44 to 0:50: the two columns read 'conversation 03' and 'conversation 04', and each outline is labelled 'its own cloud-only use'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "Ch4 0:15 and 0:23: '-43%' and '-38%' are large, with 42.61% and 38.05% small beneath.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "Ch4 0:50 to 0:53: the bars read '51% of its own cloud-only use' and '2% of its own cloud-only use'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "Ch4 1:39 to 1:46: the callback still shows the laptop succeeding, with no dropped thread.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "partly fixed",
+   "why": "Ch4 1:36 to 1:39: the arc no longer crosses a label, but 'laptop only' is still dim brown at 1:39.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Ch4 0:25 to 0:42: the stage is zoomed out and lowered, and the caption band sits clear of the tower base and the score scale.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "Ch4 0:15: '-43%' appears on the spoken '43', not two seconds after it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 50,
+   "now": "fixed",
+   "why": "Ch4 0:53: the bracket is labelled '49 percentage points'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 0:18 now reads 'In a cloud-only assistant, a big model in a data center does the thinking'. The word 'all' is gone, and the book's own 0:51 line no longer contradicts it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "Ch2 0:49 to 0:52: dots keep their blue and gold and flip as the line passes. At ch2 0:54 they have dimmed to grey, which the response's frame list did not cover.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch3 1:26 now says 'so, in our reading, they can't show that cost by itself', which marks the inference as the narrator's.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch4 0:02 shows 'cloud: GPT-6 Sol' and the sources now include the sentence that names it, so the name has a source.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "The spoken line no longer names the two settings, but ch4 1:07 still labels the dials 'candidate count' and 'loss decay factor' with nothing said about either.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch4 0:26 to 0:30 shows a bar split into task completion 40%, correctness and grounding 40%, and continuity and revision 20%, with the last part in cream.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch4 1:10 to 1:12: amber lines fan from the laptop block to both dials and both pointers go to 'one'. No blue line reaches either dial.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "Ch1 1:24 still says 'the last few exchanges'; ch2 0:09 says up to two.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch1 1:17 to 1:24: the cloud stack is cut at the right edge during the question.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "Ch1 is still 170 wpm. The reason given (inside the range) is correct, but this is the chapter with the densest new terms and it sits at the top of the range.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch2 1:18 to 1:24: file A's red stripe is gone once it is 'restored', and file B keeps its red mark while 'left alone' appears.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Ch3 1:13 is spoken as 'By default, each model still gets...', and the on-stage 'by default' tag arrives on 'By' at 1:19.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Ch3 1:08: a navy block still sits above the first card of the log in the frame at about 68 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Ch4 0:30 is spoken as 'At matching turn positions: about 96 for cloud-only, about 78 for hybrid.'",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "Ch4 0:00 is still 'nine of ten simulated conversations', without 'first'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "Ch4 1:12 still says 'The authors leave two problems for later'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "Ch4 0:15: '-43%' and 'tokens' are large with '42.61%' small beneath; the same is done for '-38%' at 0:22.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "partly fixed",
+   "why": "Ch4 0:49 to 0:53: each column is labelled 'of its own cloud-only use', but the narration never says the 51% and 2%.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "Ch4 1:39: the callback still shows the laptop succeeding, and no failure of the report is shown.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "partly fixed",
+   "why": "Ch4 1:33 to 1:39: the arc no longer crosses the setting labels, but 'laptop only' is still muted at 1:39.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "Ch4 0:15: '-43%' is on screen when the narrator says '43'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "Ch4 0:00: the long sentence is unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 50,
+   "now": "partly fixed",
+   "why": "Ch4 0:51: the stage says 'percentage points', but the spoken line still says '49 points apart' at 0:52.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.42,
+    "clarity": 7.67,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.92
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.83,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.67,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

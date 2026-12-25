@@ -1,0 +1,692 @@
+{
+ "version": 1,
+ "slug": "where-examples-end",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Rule Nobody Wrote Down",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "In the paper's first figure, the puzzle input has two binary panels separated by a gray column.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, Figure 1 text",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "The input contains two binary panels separated by a gray column."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Each ARC task specifies its transformation through only a handful of demonstrations; the paper's Figure 1 task has three, of which the figure shows two.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Each task specifies a new transformation through only a handful of demonstrations."
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Two of three demonstrations and the held-out query are shown"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The output marks the cells occupied in both panels, and nothing in the input names that rule.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "the system must infer that the output marks the cells occupied in both panels and transfer that relation to the query. Nothing in the input names intersection, alignment, or the meaning of the output color."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "ARC has a public evaluation split, and its tasks specify new visual transformations through sparse demonstrations.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "ARC specifies new visual transformations through sparse demonstrations and requires exact outputs"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "the 400-task public ARC-AGI-1 evaluation split"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "In a chain-of-thought language model every intermediate state is emitted as a token and read back in before computation can continue.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Every intermediate state must be projected through a discrete vocabulary, emitted autoregressively, and consumed again before computation can continue."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "As reasoning traces have grown, token consumption, latency and inference compute have grown with them.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "As reasoning traces have grown, so have token consumption, latency, and inference compute."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Latent reasoning repeatedly transforms a continuous hidden state and decodes only the answer, instead of verbalizing every intermediate result.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Instead of verbalizing every intermediate result, a model repeatedly transforms its continuous hidden state and decodes only the answer."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "No parameters are updated at inference time; what the demonstrations teach instead goes into the model's recurrent memory. That the model therefore has to carry it is our inference.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "no parameters are updated at inference time"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Inputs presented at inference time continuously update the model’s recurrent memory"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Reading, Then Thinking in Silence",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "BDH-CQ processes the demonstrations one after another instead of squeezing them into one summary vector.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Rather than compressing the demonstrations into a single task vector, BDH-CQ processes their elements sequentially."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "At a high level the memory after each demonstration is computed from the previous memory and that demonstration, by an update whose parameters stay fixed; the paper says the exact update rules are proprietary.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "its recurrent memory evolves as"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "and $\\theta$ remains fixed"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "information available to later inputs depends on associations accumulated from earlier inputs and outputs"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Dimensions, exact update rules, and implementation details remain proprietary."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The recurrent state plays the role of attention's context while avoiding a growing explicit key-value cache.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "while avoiding a growing explicit key–value cache"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The intermediate reasoning states are not decoded into language.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Intermediate reasoning states are not decoded into language."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "After the demonstrations and query are ingested, the model repeats one update step on a latent workspace, using the contextual memory each time.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "After the demonstrations and query have been ingested, BDH-CQ performs iterative computation in a structured latent workspace"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The model solves the query through iterative computation in a latent space without verbalizing its intermediate reasoning, and decodes only the answer.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "the model then solves a query through iterative computation in a high-dimensional latent space, without verbalizing its intermediate reasoning"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The authors argue a latent state can preserve partial hypotheses or candidate transformations without serializing each one. Likening a word to one choice is our own gloss.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "allows a state to preserve partial hypotheses or candidate transformations without serializing each one"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A 150M-parameter model is trained on a curated collection of ARC-style data.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "we train a 150M-parameter model on a curated collection of ARC-style data"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Neither task identifiers nor the demonstration pairs of evaluation tasks take part in training (the paper does not say the test inputs themselves are excluded), and the demonstrations are the task specification.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Neither task identifiers nor evaluation-task demonstration pairs participate in training"
+      },
+      {
+       "label": "Section 2; Section 6.5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "The demonstrations constitute the task specification"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The system must infer the transformation rule from the demonstrations and apply it to a new input, so the demonstrations are what specify the task.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "The system must infer which objects, relations, and operations matter to derive a transformation rule and apply the resulting rule to a new input."
+      },
+      {
+       "label": "Section 2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "The demonstrations constitute the task specification"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Where the Examples Stop",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "After freezing the model, the authors vary one source of complexity at a time and test on instances beyond the range shown in the demonstrations.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "We therefore construct controlled tasks after freezing the model and vary one source of complexity at a time."
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Held-out instances extend beyond those ranges."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "In the nesting family the rule recolors only cells inside every nested frame, and the demonstrations use nesting depths 1 to 3.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "recolor only cells inside every nested frame"
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "nesting depths 1–3"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Nesting accuracy stays nearly saturated through depth four, then falls to 29 of 36 held-out outputs at depth five.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Nesting remains nearly saturated through depth four but falls to 29/36 at depth five."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "In the ordering family the task is to order bar colors from shortest to tallest, and demonstrations use sequences of length 2 to 4.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "order bar colors from shortest to tallest"
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "sequences of length 2–4"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Ordering is nearly saturated through five objects and falls to 1 of 24 held-out outputs at length eight at pass@2.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Ordering is nearly saturated through five objects, then falls to 29/36 outputs at length six, 8/24 at seven, and 1/24 at eight at pass@2."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "At ordering length eight only 3 of 24 held-out outputs have the correct dimensions, while all 36 depth-five nesting outputs do, and nesting errors typically differ from the target in a single containment decision. Calling it an inside-or-outside call is our plain-words gloss.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "At ordering length eight, only 3/24 held-out outputs have the correct dimensions."
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "all 36 depth-five nesting outputs have the correct dimensions"
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "errors typically differ from the target in a single containment decision"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "To tell whether the failure comes from execution capacity or extrapolation, the authors reran byte-identical inputs under contexts of varying complexity.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "To determine if the source of the model’s failure is its execution capacity or its extrapolation ability, we rerun byte-identical length-eight ordering and depth-five nesting inputs under contexts of varying complexity."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A supported context adds one demonstration at the test complexity while every test pair stays byte-identical.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2 and Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "a “supported” context includes one demonstration at the test complexity"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "With one matched example, depth-five nesting rises from 19 of 24 to 24 of 24 exact outputs at pass@2, but at pass@1 (first candidate) it rises only from 15 of 24 to 16 of 24.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "matched support raises depth-five nesting from 19/24 to 24/24 exact outputs at pass@2"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Nesting (depth 5) | Supported | 16/24 | 24/24"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "| Nesting (depth 5) | Short | 15/24 | 19/24 |"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "With a supported context, length-eight ordering recovers 13 of 24 outputs from a 0 of 24 baseline.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "For ordering, it recovers 13/24 outputs from a 0/24 baseline."
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "At pass@2, one matched example takes depth-five nesting from 19 to 24 of 24, and the paper reads the nesting cliff as largely a failure to extrapolate the demonstrated depth; at pass@1 the same example moves it only from 15 to 16 of 24. Long ordering benefits from support but keeps an execution bottleneck.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "The nesting cliff is therefore largely a failure to extrapolate the demonstrated relation depth. Long ordering also benefits from support, but retains an execution bottleneck."
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "matched support raises depth-five nesting from 19/24 to 24/24 exact outputs at pass@2"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "| Nesting (depth 5) | Supported | 16/24 | 24/24 |"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Price and the Limits",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The evaluation uses the ARC-AGI leaderboard's two-attempt convention: up to two ranked candidates, scored correct if either is right.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "follows the ARC-AGI leaderboard’s two-attempt convention (pass@2), producing up to two ranked candidates, receiving a score if either of the candidates is correct"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The model scores 29.5% pass@2 on the 400-task public ARC-AGI-1 evaluation set, and the paper lists GPT 5.6 Luna (Low) at 34.2% on the leaderboard.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "the 150M-parameter system reaches 29.5% pass@2"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "GPT 5.6 Luna (Low) which scores 34.2% at $0.040"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The authors compute $0.00070 per task from about 0.85 H200 GPU-seconds at $3 per H200-hour, while Luna (Low) is listed at $0.040.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "0.85 H200 GPU-seconds per task. At $3 per H200-hour this gives a computed cost of $0.00070 per task"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "GPT 5.6 Luna (Low) which scores 34.2% at $0.040"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Using ARC Prize's July 2026 costs the model is about 57x cheaper than GPT 5.6 Luna (Low); after OpenAI's July 30 price cut, about 11x. The model's cost is computed from hardware time, while other systems' costs may be hardware estimates or API prices.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "57x cheaper than GPT 5.6 Luna (Low) which scores 34.2% at $0.040"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "BDH-CQ is approximately 11x cheaper than GPT 5.6 Luna (Low)"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "which may represent hardware estimates or API prices"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "BDH-CQ is approximately 11x cheaper than GPT 5.6 Luna (Low)."
+      },
+      {
+       "label": "Section 5, the price cut behind 11x",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "OpenAI’s 80% public API price reduction of GPT 5.6 Luna on July 30, 2026"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "In the paper's Figure 2, which plots systems from the ARC Prize leaderboard, no plotted system attains at least this accuracy at equal or lower reported cost.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "no plotted system attains at least this accuracy at equal or lower reported cost"
+      },
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Data points were collected from the official ARC Prize leaderboard on August 4, 2026."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On ConceptARC, 52 of 160 tasks had one or two correct test inputs but were not solved as tasks, which the paper calls evidence that the transformation is not applied consistently across inputs.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.4",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "52/160 tasks have one or two correct test inputs but are not solved as tasks"
+      },
+      {
+       "label": "Section 6.4",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "this partial success is evidence that the observed transformation is not applied consistently across inputs"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "In one hand-made puzzle family, where a corner marker selects between two demonstrated rules the model solves 68 of 120 tasks (56.7%), versus 40 of 40 when both marker values invoke the same rule.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "genuine selection between two rules is solved on 68/120 tasks, or 56.7%"
+      },
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "A control in which the marker varies but both values invoke the same rule is solved on 40/40 tasks."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "In one marker-count shift family the model solved 0 of 120 tasks when the needed value was absent from the demonstrations, including 0 of 40 between demonstrated values, and only 30.0% when the value was demonstrated.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "When the value is absent, it solves 0/120: 0/40 for an unseen value interpolated between demonstrated values"
+      },
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "The demonstrated-value condition itself reaches only 30.0%"
+      },
+      {
+       "label": "Appendix A.3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "the model solves 12/40 tasks"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "In the horizontal-propagation family (extend a seed to the boundary), the model stayed correct on all 48 held-out outputs at distances up to eight, while the demonstrations used distances 1 to 3.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Propagation remains correct on 48/48 held-out outputs at both pass@1 and pass@2 across distances 2–8"
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "propagation distances 1–3"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "In the two families that failed, nesting and ordering, matched in-context support removed the depth-five nesting failures (at two tries; at one try the same example moves nesting only from 15 to 16 of 24) and substantially improved length-eight ordering, which keeps an execution bottleneck. So coverage in the examples can decide whether a learned operation extrapolates; propagation and copying extrapolated throughout the tested ranges.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 9",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Matched demonstrations eliminate the observed depth-five nesting failures and substantially improve length-eight ordering, showing that coverage in the in-context examples can determine whether a learned operation extrapolates."
+      },
+      {
+       "label": "Section 6.2",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "Long ordering also benefits from support, but retains an execution bottleneck."
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2608.09888v1",
+       "quote": "| Nesting (depth 5) | Supported | 16/24 | 24/24 |"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

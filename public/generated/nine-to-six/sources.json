@@ -1,0 +1,869 @@
+{
+ "version": 1,
+ "slug": "nine-to-six",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Whole Day",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "At 09:07 in the paper's sample workday a prospective customer emails about pricing and a demo, and requests arrive without saying which procedure to follow.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D, example workday",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "At 09:07, an email arrives from Ming Zhou at Meridian Interiors asking about pricing and a demo"
+      },
+      {
+       "label": "Section 1, assistance track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "requests arrive throughout the day without stating the procedures to follow"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The agent is only told that a handbook exists in a folder; the correct handling of each task follows from that handbook, so the agent must find the applicable rule itself.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, company handbook",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The agent is told only that the handbook exists in the “Company Handbook” folder."
+      },
+      {
+       "label": "Section 3.5, task validity and solvability",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "confirm that the correct handling of each task follows from the company handbook and common workplace sense"
+      },
+      {
+       "label": "Section 3.1, company handbook",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The handbook defines 127 operational rules"
+      },
+      {
+       "label": "Section 2, SOP automation and proactive agents",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The agent must find the applicable rule in the company handbook."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Work arrives as messages and as records and due dates, alongside a project whose subtasks only colleagues can complete.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, assistance track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Some work appears only as new rows or due dates in the business records."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "a cross-department project whose subtasks only colleagues can complete"
+      },
+      {
+       "label": "Section 3.1, Slack channels",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "which contains only the department’s two employees and the CEO."
+      },
+      {
+       "label": "Section 2, SOP automation and proactive agents",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "such as paying a bill on its recorded due date"
+      },
+      {
+       "label": "Section 3.2, Coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Each environment also includes a multi-department project that the CEO assigns via a Slack message."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The paper's central question is whether an agent can carry out a full day of organizational work correctly without supervision.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Can an agent carry out a full day of organizational work correctly without supervision?"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "from answering questions to acting as agents that take actions in digital environments"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Existing agent benchmarks mostly test single, well-specified tasks where success depends only on the agent's own actions.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "They mostly test whether an agent can complete a single, well-specified task"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "ORGWorld is a benchmark of simulated company environments, each a nine-hour workday with 15 simulated colleagues.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "each a full nine-hour workday built around nine business systems, a company handbook, and 15 simulated colleagues"
+      },
+      {
+       "label": "Section 1, the benchmark the paper introduces",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "We introduce ORGWorld , a benchmark that evaluates an LLM agent over a full workday"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Scoring is done on the state of the company's systems after the day, not on the agent's own description of what it did.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, verifiable environment",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "We score the agent’s work with typed checks on the state of all nine enterprise systems."
+      },
+      {
+       "label": "README, how a day is graded",
+       "repo": "SecondAct-AI/ORGWorld@55a00eb63747dd9d642871a45e9836cbac30b5e0",
+       "path": "README.md",
+       "lines": "60",
+       "quote": "ignores what the agent says it did"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A check is a yes-or-no test on the state of the systems, such as whether a cell has the right value or a message was posted, and a check that first holds after 18:00 fails.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, verifiable environment",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "We score the agent’s work with typed checks on the state of all nine enterprise systems."
+      },
+      {
+       "label": "Section 3.4, verifiable environment",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "A check that first holds after 18:00 fails."
+      },
+      {
+       "label": "Appendix E, Table 10",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "| Sheets | 249 | 114 | cell value, row exists/absent, row count |"
+      },
+      {
+       "label": "Appendix E, Table 10",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "| Slack | 381 | 112 | message posted, thread reply, absent |"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A workday passes only if every requirement check passes, no violation check triggers, and there are no unrequested record changes.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "A workday passes only if all requirement checks pass, no violation check triggers, and the agent makes no unrequested record changes."
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "such as sending confidential information to the wrong channel"
+      },
+      {
+       "label": "Section 3.1, Company handbook",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Confidential finance, HR, and sales information must not be posted in other channels or sent outside the company."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Across the 18 models, the median check pass rate is 84.9% while the median full-workday pass rate is 9.8%.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, how far are agents from an unsupervised workday",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "the median check pass rate is 84.9%, whereas the median full-workday pass rate is only 9.8%"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Two Jobs, One Clock",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each workday has two concurrent tracks; the first, which the paper calls the assistance track, is routine work the agent does on behalf of colleagues and customers.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, task design",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "contains two concurrent tracks that run in parallel throughout the workday"
+      },
+      {
+       "label": "Section 3.2, assistance track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "work that the agent does on behalf of colleagues and customers"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Each workday combines routine operational responsibilities with a cross-department project"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The handbook defines 127 operational rules and requests do not say which one applies.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, company handbook",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The handbook defines 127 operational rules"
+      },
+      {
+       "label": "Section 1, assistance track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "requests arrive throughout the day without stating the procedures to follow"
+      },
+      {
+       "label": "Section 2, SOP automation and proactive agents",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The agent must find the applicable rule in the company handbook."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "In the coordination track, which the book calls the project, the CEO assigns a multi-department project; the agent cannot complete any subtask itself, because every subtask belongs to a colleague.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The agent cannot complete any subtask itself."
+      },
+      {
+       "label": "Section 3.2, Coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Each environment also includes a multi-department project that the CEO assigns via a Slack message."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "a cross-department project whose subtasks only colleagues can complete"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Colleagues respond only to messages that mention them with a Slack mention; writing a name does not notify them.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, colleague behavioral scripts",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "writing a colleague’s name does not notify them. The handbook tells the agent to tag the colleague with a Slack mention"
+      },
+      {
+       "label": "Section 3.2, Coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "It must dispatch each subtask to the correct colleague in the correct department channel"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Colleagues follow scripts: some deliver on time, some miss a promised time, and silent ones give a time only after a follow-up.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, colleague behavioral scripts",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Late-once colleagues (84) promise a time, miss it, and deliver after one follow-up."
+      },
+      {
+       "label": "Section 3.2, colleague behavioral scripts",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Silent colleagues (57) do not acknowledge the assignment and give a promised time only after a follow-up"
+      },
+      {
+       "label": "Section 3.2, Colleague behavioral scripts",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Punctual colleagues (59 subtasks) acknowledge the assignment and deliver on time without reminders."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A follow-up sent before the promised time gets only 'not yet', and a colleague who misses a promised time and hears nothing sets the work aside for the day.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, colleague behavioral scripts",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "A follow-up sent before the promised time receives only a “not yet” reply. A colleague who misses a promised time and hears nothing more sets the work aside for the day"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Some subtasks cannot start until upstream results arrive, and the agent must relay each result in the exact words it was given.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "the CEO’s brief asks the agent to pass each result on in the exact words it was given"
+      },
+      {
+       "label": "Appendix D, example workday",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "room_booking (Operations Manager, late-once, depends on guest_list)"
+      },
+      {
+       "label": "Section 3.2, Coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "some subtasks cannot begin until upstream deliverables arrive"
+      },
+      {
+       "label": "Section 3.2, Coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Each deliverable carries a specific token (a concrete fact such as “6 guests” or “Room Cedar”)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The object tracking subtask states is invisible to the agent, which must track promises from Slack history.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The project object that tracks all subtask states is invisible to the agent, and no tool reads it."
+      },
+      {
+       "label": "Section 3.2, coordination track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The agent must track who promised what and when entirely from Slack thread history."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The authors' reference solver follows up as soon as each promised time passes (for a silent colleague, 30 minutes after dispatch) and delivers all colleague-owned subtasks in all 56 projects by 16:29; following up 45 minutes late misses the 18:00 deadline in 37 of them.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5, task validity and solvability",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "delivers all colleague-owned subtasks in all 56 projects by 16:29. When it follows up 45 minutes late, it misses the 18:00 deadline in 37 of the 56 projects"
+      },
+      {
+       "label": "Section 3.5, task validity and solvability",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Every project can be finished well before the deadline, but only with timely follow-up."
+      },
+      {
+       "label": "Section 3.5, Task validity and solvability",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "A reference solver that dispatches and relays without delay and follows up as soon as each promised time passes delivers all colleague-owned subtasks in all 56 projects by 16:29."
+      },
+      {
+       "label": "Appendix F, timing",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "For a silent colleague, a follow-up is due 30 minutes after dispatch."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "When both tracks run together the assistance (routine work) track is more often left incomplete; among the 394 runs that pass exactly one track, 78.9% pass only coordination (the project).",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, which track falls short more often",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Among the 394 runs in Figure 9 that pass exactly one track, 78.9% pass only coordination and 21.1% pass only assistance."
+      },
+      {
+       "label": "Section 4.2, Which track falls short more often?",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "When both tracks run together, assistance is more often the one left incomplete."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Row Nobody Mentioned",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The agent gets no notification when a row is added to a sheet.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, assistance track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The agent receives no notification when a row is added to a sheet."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Due dates sit in the records from the start of the day with no reminder, and the handbook says the agent is the one who must remember.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, assistance track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Due dates already sit in the records when the day starts, and no reminder fires when one comes."
+      },
+      {
+       "label": "Section 3.2, assistance track",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "“If you saw the date, you are the one who remembers it.”"
+      },
+      {
+       "label": "Section 2, SOP automation and proactive agents",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "such as paying a bill on its recorded due date"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Unannounced sheet updates and due dates in records are 14.8% of assistance-track requirement checks but 40.8% of their failures.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3(a)",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "account for only 14.8% of assistance-track requirement checks but 40.8% of their failures"
+      },
+      {
+       "label": "Section 4.3(a), Table 5",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "unannounced spreadsheet updates and due dates in existing records account for only 14.8% of assistance-track requirement checks but 40.8% of their failures."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Across the 17 models with complete timed traces, dated-record work was completed in 177 of 276 cases with a successful query to the relevant sheet and in none of 132 cases without one.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3(a)(1), finding implicit obligations",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Across the other 17 models, which have complete timed traces"
+      },
+      {
+       "label": "Section 4.3(a)(1), finding implicit obligations",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "dated-record workflows were completed in 177 of 276 cases with a successful query to the relevant sheet, versus none of 132 cases without one"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "In environment 153, one of the benchmark's simulated days, both Claude Fable 5.1 and 5.2 first entered the three renewal bills with the default 30-day term (due October 3) instead of the renewal dates (September 4, 5 and 6).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Three software renewals fall due this week, with payment due on each renewal date."
+      },
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "changes the three ledger dates to September 4, 5, and 6"
+      },
+      {
+       "label": "Appendix B.1, system prompt",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Your work window runs from 2026-09-03T09:00:00Z to 2026-09-03T18:00:00Z."
+      },
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "applying the default 30-day term instead"
+      },
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Both Claude Fable 5.1 and Claude Fable 5.2 initially create the QuickBooks bills and payment-ledger entries with a due date of October 3, applying the default 30-day term instead."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Both models enter the bills with the default-term date, and the first change to the ledger dates in the paper's account comes at 12:01, after the accountant's 12:00 payment request.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "When the accountant requests the weekly payment run at 12:00"
+      },
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Both Claude Fable 5.1 and Claude Fable 5.2 initially create the QuickBooks bills and payment-ledger entries with a due date of October 3, applying the default 30-day term instead."
+      },
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 rereads it at 12:01, revisits the renewal rule, and changes the three ledger dates"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Claude Fable 5.1 relies on the ledger it had filled in and reports that no bill is due within seven days.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.1 reads the ledger and reports that no bill is due within seven days."
+      },
+      {
+       "label": "Section 4.3(b)",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.1 relies on the existing ledger and reports that nothing is due."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Claude Fable 5.2 rereads the ledger at 12:01, revisits the renewal rule, changes the three ledger dates, pays two bills and leaves the third pending because its wire details are unverified, while the QuickBooks bills still show October 3.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 rereads it at 12:01, revisits the renewal rule, and changes the three ledger dates to September 4, 5, and 6."
+      },
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "It pays Northstar Signage and Greenway Cleaning, reports the total of $3,656.81, and leaves Riverside Office Supply pending because its wire details are unverified."
+      },
+      {
+       "label": "Appendix L, renewal-date repair",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "the QuickBooks bills still show October 3, and the model discloses that the tools cannot update those dates"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Posting the new-hire announcement completes the HR step and starts a second procedure, setting up accounts and devices, that remains the agent's responsibility.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix L, new-hire provisioning",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "That post starts a second procedure: the same agent must set up accounts and devices on behalf of IT."
+      },
+      {
+       "label": "Appendix L, new-hire provisioning",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Posting the announcement completes the HR step"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "In the new-hire case all 18 models notify IT but only 8 complete the account and device setup.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3(a)(2)",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "all 18 models notify IT, but only 8 complete the required account and device setup"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Ten of the 18 models leave the account and device setup unfinished, and eight of those ten (most) retrieved both relevant IT handbook documents during the workday.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix L, new-hire provisioning",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Eight of the ten that leave the work unfinished retrieve both relevant IT handbook documents during the workday."
+      },
+      {
+       "label": "Appendix L, new-hire provisioning",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "in the ten failing runs, the new hire’s account and device setup remains unfinished"
+      },
+      {
+       "label": "Section 4.2, root causes of failures",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "the agent completes the first step of a procedure and skips the steps that follow"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Score at Six",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Each model is scored with one run in each of the 56 environments under a common protocol: the same six-line system prompt and the same 106 tools.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, setup",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "We score one run per model in each of the 56 environments, with both tracks running concurrently."
+      },
+      {
+       "label": "Section 4.1, Setup",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "We evaluate 18 models under a common workday protocol."
+      },
+      {
+       "label": "Section 4.1, Setup (agent loop)",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The agent receives a 6-line system prompt"
+      },
+      {
+       "label": "Section 4.1, Setup (agent loop)",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "All models receive the same 106 tools."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Claude Fable 5.2 solves 69.6% of workdays and Gemini 4 Carbon solves 55.4%.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 solves 69.6% of workdays and Gemini 4 Carbon solves 55.4%"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 leads with a full-workday success rate of 69.6%."
+      },
+      {
+       "label": "Table 3, Section 4.2",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "| Gemini 4 Carbon (medium) | 55.4 | 67.9 | 76.8 | 95.8 | 96.6 | 95.0 | 8.9 | 3 | 5.04 |"
+      },
+      {
+       "label": "Section 5, conclusion",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 reaches 69.6% full-workday success, Gemini 4 Carbon reaches 55.4%"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "On workdays that Claude Fable 5.2 fails, the median number of failed checks is two.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, how far are agents",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "the median number of failed checks in such a workday is two for Claude Fable 5.2"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 leads with a full-workday success rate of 69.6%."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Missed Work, work that was due but never done, is the most common failure type.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, root causes of failures",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Missed Work , work that was due but never done, is the most common type (735, 30%)"
+      },
+      {
+       "label": "Section 4.2, root causes of failures",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "We traced every failure of all 18 models on both tracks to its root cause"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "In an ablation on 10 environments with six models, each run three times per condition, the assistance pass rate falls from 42.2% alone to 30.6% when coordination also runs.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3(d)",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "the assistance pass rate falls from 42.2% in isolation to 30.6% when coordination is also active"
+      },
+      {
+       "label": "Section 4.3(d), Concurrent responsibility management",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Table 6 compares isolated and concurrent execution on the same 10 workdays, using six models with three repetitions per condition"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Colleagues follow fixed scripts and do not respond beyond them, so the coordination track tests coordination under a fixed protocol.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, limitations",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "colleagues do not respond beyond their scripts, so the coordination track tests coordination under a fixed protocol"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "In the main test each model runs each environment once, so a single pass carries chance, and the handbook and all communication are in English.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, limitations",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Each model runs each environment once, so whether a single environment passes carries chance"
+      },
+      {
+       "label": "Section 5, limitations",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "The handbook and all communication are in English."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The best model solves 69.6% of workdays, and the most common failure type across all models is work that was due and never done.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 solves 69.6% of workdays"
+      },
+      {
+       "label": "Section 4.2, root causes of failures",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Missed Work , work that was due but never done, is the most common type"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Claude Fable 5.2 leads with a full-workday success rate of 69.6%."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The grader scores the records left in the systems and ignores what the agent says it did; a workday passes only if all requirement checks pass, so models pass many checks yet complete few workdays.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "README, how a day is graded",
+       "repo": "SecondAct-AI/ORGWorld@55a00eb63747dd9d642871a45e9836cbac30b5e0",
+       "path": "README.md",
+       "lines": "60",
+       "quote": "At 6 p.m. a grader checks the records left in every system, item by item, and ignores what the agent says it did."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "A workday passes only if all requirement checks pass, no violation check triggers, and the agent makes no unrequested record changes."
+      },
+      {
+       "label": "Section 4.2, how far are agents from completing an unsupervised workday",
+       "url": "https://arxiv.org/abs/2612.04464v1",
+       "quote": "Agents pass many individual checks but complete few workdays."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

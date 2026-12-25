@@ -1,0 +1,719 @@
+{
+ "version": 1,
+ "slug": "no-foreman-needed",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Gap Nobody Filled",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "ProgramBench asks agents to rebuild real software from scratch, and FFmpeg is one of its five hardest tasks.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, tasks",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "asks agents to reconstruct software from scratch using only a reference executable and its documentation"
+      },
+      {
+       "label": "Section 3.1, tasks",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We evaluate the five hardest of ProgramBench’s 200 tasks, FFmpeg"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The agents get only the reference program and its documentation, with the internet off, and are scored on hidden tests.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, tasks",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "with Internet access disabled"
+      },
+      {
+       "label": "Section 3.1, metrics",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We report the hidden test pass rate on ProgramBench"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Making a video with sound under the default settings needs both an MPEG-4 video encoder and an AAC audio encoder.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Producing a video with sound under the default settings required both an MPEG-4 video encoder and an AAC audio encoder."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The authors examined the execution traces of three teams rebuilding FFmpeg; all three identified missing encoders, but only SMAT implemented both.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We examined the execution traces of three teams rebuilding FFmpeg"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "all three teams identified missing encoders, but only SMAT implemented both."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "In the fixed-size decentralized team, a member reported MPEG-4 video missing and no one claimed the task, because fixed teams can't grow while everyone is busy.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "In Agensh, no one claimed the task even though a member reported that MPEG-4 video was missing."
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Fixed-size teams cannot expand when everyone is focused on their own tasks"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "In the orchestrator-led team, the lead never assigned the audio encoder even after a worker reported it missing.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "In Native Subagents, the lead never assigned the task even after a worker reported that AAC audio was missing."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "In SMAT, the member who spotted both missing encoders recruited two teammates to build them in parallel.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "the member who spotted both gaps promptly recruited two teammates to fill them in parallel"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A fixed team can't expand when everyone is busy, and in an orchestrator-led team the member who finds new work is not the one who can delegate it; the lead was told and never assigned it.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Fixed-size teams cannot expand when everyone is focused on their own tasks, while Native Subagents separates who discovers new work from who can delegate it"
+      },
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "the lead never assigned the task even after a worker reported that AAC audio was missing"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Only SMAT, the third team, let a member who spotted a gap act on it by recruiting; the fixed-size team could not expand while everyone was busy, and the orchestrator team's lead never delegated. The paper's thesis is that the agents doing the work see needs first and should act on them directly. \"One trace is not proof\" is our own caution: the section examines traces of three teams.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Only SMAT recruited help in time to solve the problem."
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Fixed-size teams cannot expand when everyone is focused on their own tasks, while Native Subagents separates who discovers new work from who can delegate it"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We examined the execution traces of three teams rebuilding FFmpeg"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Because the agents doing the work see these needs first, they should be able to act on them directly."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Every Member Is a Manager",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In SMAT any member that uncovers new work can recruit a peer for it right away, without pausing its own work or waiting for others to claim it, because every member holds equal authority to change who is on the team.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Any active member that uncovers new work can recruit a peer to take it on without pausing its own work or waiting for others to claim it."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "every member holds equal authority to change who is on the team and what the team knows"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "In SMAT, members who spot a gap can immediately recruit teammates to fill it."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A recruiter writes a handoff note and chooses whether the new member copies its private context or starts a fresh session.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "The recruiter supplies a handoff note describing the subtask and chooses whether the new peer inherits a copy of its private context or starts a fresh session."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A recruit is an equal peer that can recruit others and carries on after its recruiter retires.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "A recruit joins as an equal peer: it can work directly with any teammate, recruit others in turn, and continue after its recruiter retires."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each new member adds capacity both to do the work and to organize it.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "every new member adds another mind to do the work and to organize it, so the team’s capacity to manage itself grows with the team"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A retiring member leaves permanently and releases its claims, while its finished work remains available.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "permanently leaving the team and releasing its open claims while its completed work and board notes remain available to others"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A member that is temporarily blocked or has no immediate work can wait: waiting suspends it without model calls and keeps its context, and a teammate can wake it.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Waiting suspends the member without further model calls while preserving its private context; it resumes when a teammate calls wake for newly ready or urgent work"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "A member that is temporarily blocked or has no immediate work, yet may be needed later, can choose to wait rather than retire."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "SMAT hard-codes no roles or team size and sets no target size; the harness only enforces a cumulative cap that includes retired members, which is 100 on ProgramBench, the benchmark of rebuild-from-scratch tasks.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Rather than hard-coding these choices, SMAT provides general operations that give models broad control"
+      },
+      {
+       "label": "Appendix A.1, Settings for replication",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "The harness enforces the caps below, which include retired members."
+      },
+      {
+       "label": "Appendix D.1, setup",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We encouraged members to recruit help and set no target team size."
+      },
+      {
+       "label": "Appendix A.1, settings",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "ProgramBench | 4 | 100"
+      },
+      {
+       "label": "Appendix A.1, Settings for replication",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "| ProgramBench | 4 | 100 |"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "On Ctags the team grew to 19 within 20 minutes, then shrank to 5 as components finished.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "On Ctags, the team grows quickly to 19 within 20 minutes, then declines steadily after minute 60 to 5 as components finish."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "On FFmpeg the team kept expanding mid-run, for example recruiting a teammate for audio encoding at minute 106.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "recruiting a teammate for audio encoding at minute 106"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Notes that only pile up accumulate outdated entries and bury newer updates, causing duplicate work and conflicts.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "append-only boards accumulate outdated notes and bury newer updates, causing duplicate work and conflicts"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "As teams grow and tasks run longer, append-only boards accumulate outdated notes and bury newer updates, causing duplicate work and conflicts."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Notes That Stay True",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Members publish and find notes on a shared board.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "four operations to publish and find notes"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Members post notes to claim tasks, record agreements and share findings and completed work.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Members post notes to claim tasks, record interface agreements, and share technical findings and completed work."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A task claim becomes outdated as soon as duties shift or finish, and an outdated claim can mislead members about task assignments.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "a task claim becomes outdated as soon as duties shift or finish"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "potentially misleading members about task assignments"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Across the five ProgramBench tasks, members of the fixed 32-agent team retrieved outdated claims 484 times, because the original claim stays searchable.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "whereas Agensh leaves the original claim searchable"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "compared with 484 such retrievals in Agensh across all five tasks"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Any SMAT member can edit a note in place or delete it, revising a claim when its scope changes or withdrawing it when they move on.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "SMAT members can revise a claim in place when its scope changes or withdraw it when they move on"
+      },
+      {
+       "label": "Figure 2 caption, part (b)",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "B narrows claim #1 and withdraws it once done"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "SMAT members changed only 2.0 to 6.7 percent of shared notes per program and never retrieved an outdated claim.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Although SMAT members changed only 2.0–6.7% of shared notes per program—concentrating updates on task claims—they never retrieved an outdated claim"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Editing a private context can't stop teammates reading stale board notes, and editing earlier turns can cost more by reducing cache reuse.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "yet revising it for one member cannot stop teammates from reading stale notes on the board"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "editing earlier turns can reduce KV cache reuse and increase inference cost"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A single correction on the board changes what all later readers retrieve.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "A single correction on the board can thus change what all later readers retrieve"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "On FFmpeg the fixed 32-agent team gained 2.34 percentage points from $132 to $428, which is more than three times the spend (428 / 132 = 3.2).",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, ablation",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "On FFmpeg, the fixed 32-agent Agensh team gains just 2.34 percentage points from $132 to $428"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "On FFmpeg, without board management SMAT's score climbs 9.76 points from $118 to $388 (388 / 118 = 3.3, about three times); adding the board management gives 3.02, 3.32 and 3.72 points more at the three FFmpeg cost levels, at comparable cost.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, ablation",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "From $118 to $388, SMAT w/o Context Mgmt. climbs 9.76 points"
+      },
+      {
+       "label": "Section 4.1, ablation",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Full SMAT outperforms SMAT w/o Context Mgmt. at comparable cost across all five comparisons."
+      },
+      {
+       "label": "Table 4, gain from self-managed context",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "$\\uparrow$  3.02 | $\\uparrow$  3.32 | $\\uparrow$  3.72"
+      },
+      {
+       "label": "Table 4, SMAT (full), FFmpeg",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "40.61   ($102) | 48.77   ($242) | 51.07   ($346)"
+      },
+      {
+       "label": "Table 4, SMAT w/o Context Mgmt., FFmpeg",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "37.59  ($118) | 45.45  ($257) | 47.35  ($388)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What It Bought",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "On the five hardest ProgramBench programs, SMAT averaged 16.5 members against 32 for the fixed-size team, and beat it on every task.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "SMAT averages 16.5 members yet outperforms the 32-member team on every task"
+      },
+      {
+       "label": "Section 3.1, tasks",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We evaluate the five hardest of ProgramBench’s 200 tasks"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Against the fixed 32-member team, SMAT's mean pass rate was 8.91 points higher at 43.2 percent lower total cost.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "with a mean pass rate 8.91 percentage points higher at 43.2% lower total cost"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The authors had SMAT build an SMT solver from scratch to test whether agent teams can match in hours what human experts build over years; that team grew to 150 members, more than the 100-member cap on the ProgramBench programs.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "To test whether agent teams can surpass in hours what human experts build over years, we tasked SMAT with building an SMT solver from scratch"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "The team grew from one agent to 150 members"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The solver team started with one agent and an empty repository, and active members peaked at 147 after 18 minutes 13 seconds.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "The team in Figure 1 started with one agent and an empty repository."
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "The number of active members peaked at 147 after 18 minutes and 13 seconds"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "By the end of the first hour 93 members had retired, and their pull requests still made up 47.1 percent of the final solver's source lines.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "By the end of the first hour, 93 members had retired. Their PRs still accounted for 47.1% of the final solver"
+      },
+      {
+       "label": "Appendix D.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "58,820 of 124,998 lines of source code, including comments and blank lines."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The authors could not reproduce the SMT-COMP 2026 contest's hardware and time limits, so they ran SMAT's solver and the winning submissions on their own machine with identical inputs, resource limits and checkers; SMAT's solver outscored the winners on all five tracks in that local evaluation.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We could not reproduce the competition’s hardware and time limits."
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We therefore ran SMAT’s solver and the winning submissions on our machine with identical"
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "In our local evaluation, a single SMAT solver outscored the SMT-COMP 2026 winners on all five tracks"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "SMAT's local scores beat four of the five published winning scores (every track but Incremental); on Incremental the competition allowed up to 1,200 seconds per script against 10 seconds on the authors' machine.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.1, Table 11",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "| Single Query | cvc5 | 45,821 | 26.1933 | 48.9372 | 40.3731 | 48.9372 |"
+      },
+      {
+       "label": "Appendix D.1, Table 11",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "| Incremental | cvc5 | 10,725 | 10.8326 | 17.1723 | 40.3808 | 17.1723 |"
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "We could not reproduce the competition’s hardware and time limits."
+      },
+      {
+       "label": "Appendix D.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "SMAT’s local scores also exceeded four of the five published winning scores. The exception was Incremental, where the competition allowed up to 1,200 seconds per script compared with 10 seconds on our machine."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "How well members organize depends on what the underlying model has already learned, and when to recruit versus finish alone is an open question.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "How well members exercise that authority depends on what the underlying model has already learned."
+      },
+      {
+       "label": "Section 7",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "When should a member recruit help, and when should it finish the work itself?"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "In the FFmpeg trace, the SMAT member who spotted both gaps recruited two teammates to fill them in parallel; in the authors' tests SMAT beat fixed-size and orchestrator-led teams, with members free to act on gaps and edit the shared board. The authors argue that the agents doing the work see needs first and should act on them directly; the paper does not test that argument on its own.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "the member who spotted both gaps promptly recruited two teammates to fill them in parallel"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "In SMAT, members who spot a gap can immediately recruit teammates to fill it."
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Because the agents doing the work see these needs first, they should be able to act on them directly."
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "SMAT averages 16.5 members yet outperforms the 32-member team on every task"
+      },
+      {
+       "label": "Section 3.2, orchestrator-led baseline",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "Even against Native Subagents, which can delegate work in parallel, SMAT leads by 11.94 points at 44.1% lower total cost."
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2612.34628v1",
+       "quote": "SMAT lets any member edit a note in place or delete it from future searches."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

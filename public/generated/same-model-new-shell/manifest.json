@@ -1,0 +1,204 @@
+{
+  "format": 3,
+  "slug": "same-model-new-shell",
+  "title": "Same Model, New Shell",
+  "subtitle": "An agent gets better by evolving its prompts and tools, never its model",
+  "animal": "animal.webp",
+  "accent": "#ff6f8e",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "DarwinX: Evolving Agent Harnesses Through Natural Selection",
+    "authors": [
+      "Yifan Zhang",
+      "Yutong Dai",
+      "Juntao Tan",
+      "Luyu Yang",
+      "Rishi Mullur",
+      "Thai Hoang",
+      "Zhiyuan Hu",
+      "James Zhu",
+      "Phil Mui",
+      "Silvio Savarese",
+      "Ran Xu",
+      "Zeyuan Chen"
+    ],
+    "publishedDate": "2026-07-31",
+    "selectedForDate": "2026-08-14",
+    "stableId": "arXiv:2608.07545",
+    "arxivBaseId": "2608.07545",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2608.07545",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.07545",
+    "canonicalUrl": "https://arxiv.org/abs/2608.07545",
+    "pdfUrl": "https://arxiv.org/pdf/2608.07545",
+    "projectUrl": "https://huggingface.co/spaces/CoderDoge/darwinx",
+    "officialCodeUrl": "https://github.com/SalesforceAIResearch/Beagle",
+    "officialCodeCommit": "73e112f892aefe6226e4ee7723f23ae849eeb13f",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 94 visible upvotes on the Hugging Face page for 2026-08-14; the next two papers showed 66 and 63 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Edit That Breaks Something",
+      "blurb": "An agent says done after a screenshot, and fixing one task can quietly break another.",
+      "scene": "books/same-model-new-shell/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        10.965,
+        22.133,
+        33.088,
+        40.34,
+        49.033,
+        56.349,
+        61.012,
+        70.803,
+        80.812,
+        90.067
+      ],
+      "duration": 97.826
+    },
+    {
+      "number": 2,
+      "title": "An Edit Has to Earn Its Place",
+      "blurb": "Keep an edit only if it adds a solve and loses almost none, and keep the losers too.",
+      "scene": "books/same-model-new-shell/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        11.015,
+        19.266,
+        28.291,
+        38.404,
+        52.167,
+        63.348,
+        70.97,
+        79.997,
+        90.54
+      ],
+      "duration": 100.532
+    },
+    {
+      "number": 3,
+      "title": "Check Before You Say Done",
+      "blurb": "Every skill the winner added is one habit: test your work against what a right answer looks like.",
+      "scene": "books/same-model-new-shell/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        11.692,
+        22.81,
+        36.687,
+        49.684,
+        60.026,
+        68.031,
+        78.944,
+        94.071
+      ],
+      "duration": 101.945
+    },
+    {
+      "number": 4,
+      "title": "The Test It Never Saw",
+      "blurb": "Gains on tasks the search never touched, and what the paper cannot yet say.",
+      "scene": "books/same-model-new-shell/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        15.519,
+        23.305,
+        36.501,
+        48.295,
+        62.665,
+        75.543,
+        88.229,
+        100.2
+      ],
+      "duration": 110.97
+    }
+  ]
+}

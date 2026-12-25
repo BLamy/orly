@@ -26,6 +26,7 @@ export const CHRONOLOGICAL_SERIES = new Set([
 interface SeriesSortable {
   slug: string;
   createdAt?: string;
+  paperDate?: string;
   seriesOrder?: number;
 }
 
@@ -40,10 +41,15 @@ export function isDailyPapersSeries(series?: string): boolean {
   );
 }
 
+/** Where a book falls in time on the shelf. A daily paper belongs to the day it
+ *  was the paper of the day, whenever the book about it was made. */
+export const shelfDate = (b: { createdAt?: string; paperDate?: string }): string =>
+  b.paperDate ?? b.createdAt ?? '';
+
 export function sortSeriesBooks<T extends SeriesSortable>(series: string, books: T[]): T[] {
   return books.sort((a, c) => {
     if (isChronologicalSeries(series)) {
-      const byDate = (c.createdAt ?? '').localeCompare(a.createdAt ?? '');
+      const byDate = shelfDate(c).localeCompare(shelfDate(a));
       return byDate || a.slug.localeCompare(c.slug);
     }
     return (a.seriesOrder ?? 0) - (c.seriesOrder ?? 0);
@@ -126,9 +132,8 @@ export function buildShelves(all: BookMeta[]): Shelves {
     if (!isDailyPapersSeries(na) && isDailyPapersSeries(nb)) return 1;
     if (na === LEAD_SERIES) return -1;
     if (nb === LEAD_SERIES) return 1;
-    const la = a.reduce((m, b) => (b.createdAt && b.createdAt > m ? b.createdAt : m), '');
-    const lb = c.reduce((m, b) => (b.createdAt && b.createdAt > m ? b.createdAt : m), '');
-    return lb.localeCompare(la);
+    const newest = (row: BookMeta[]) => row.reduce((m, b) => (shelfDate(b) > m ? shelfDate(b) : m), '');
+    return newest(c).localeCompare(newest(a));
   });
 
   // The newest monthly Daily Papers row keeps the showcase position. Older

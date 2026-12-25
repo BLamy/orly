@@ -1,0 +1,549 @@
+{
+ "version": 1,
+ "slug": "the-work-map",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Long Thread",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A single agent loop tends to run subtasks one after another as a serial trace.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, Limitations of Individual Intelligence",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "A single-agent loop, however, tends to compress them into a serial execution trace"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The paper's example: log analysis, reproduction and code inspection can run in parallel, while repair and testing depend on their results.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "log analysis, failure reproduction, and code inspection can often proceed in parallel as relatively independent branches, whereas repair and testing depend on their results"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "In a single agent loop, the states of different tasks are forced into one shared context, which holds the intermediate results the model sees.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "the states of different tasks and agents are forced into a single shared context"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "determines and organizes the task-relevant information, external knowledge and intermediate results available to the model during inference"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A small early mistake can stay hidden until the task fails near the end.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, item 3",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "a small mistake made early may remain hidden until the task fails near the end"
+      },
+      {
+       "label": "Section 3.5, item 3",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Once an error enters the execution loop, it can be carried through later steps"
+      },
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "whereas repair and testing depend on their results"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "It is often hard to find where the error first appeared.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, item 3",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "it is often difficult to determine and localize where the error first appeared"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A serial trace leaves scheduling implicit, and wrong intermediate results can propagate so the faulty stage is hard to localize.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "This makes scheduling implicit"
+      },
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "wrong intermediate results may be propagated to subsequent steps, making the faulty stage difficult to localize"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Graph Engineering builds explicit, dynamic graph structures that represent tasks, agents and system states.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "constructing explicit, dynamic, and evolving graph structures that represent tasks, agents, and system states"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Draw the Work as a Map",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In graph-based decomposition, nodes are subtasks and edges encode precedence, data or logical relations.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1, Goal Decomposition",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "nodes denote subtasks or intermediate goals and edges encode precedence, data, or logical relations"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "In the paper's example, log analysis, failure reproduction and code inspection are relatively independent branches; leaving out arrows between them is this map's drawing choice.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "log analysis, failure reproduction, and code inspection can often proceed in parallel as relatively independent branches"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "In the paper's example, repair and testing depend on the results of the earlier branches.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "whereas repair and testing depend on their results"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Graphs turn task organization from implicit reasoning into a structure a system can schedule, optimize and revise.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Task Organization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "transforming task organization from implicit reasoning into a schedulable, optimizable, and revisable system structure"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Dataflow graphs let ready nodes be dispatched in parallel once their upstream dependencies are satisfied.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2.1, Goal Decomposition",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "so that ready nodes can be dispatched in parallel once their upstream dependencies are satisfied"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "LLMCompiler compiles function-calling plans into a dataflow DAG, so that ready nodes are dispatched in parallel once their upstream dependencies are satisfied.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1, Goal Decomposition",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "compiles function-calling plans into a dataflow DAG, so that ready nodes can be dispatched in parallel once their upstream dependencies are satisfied"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "In a team graph, nodes are agents, roles or tasks and typed edges encode assignment, delegation, supervision, verification and reporting.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3.2, Agent Team Organization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "nodes denote agents, roles, or tasks, and typed edges encode assignment, delegation, supervision, verification, and reporting relations"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Task graphs can be refined during execution according to intermediate results.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1, Goal Decomposition",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "task decomposition can be dynamically refined according to intermediate results"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Task organization and team design say what should be done and by whom, but do not by themselves record what has actually happened.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, Runtime State Management",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "they do not by themselves maintain a reliable account of what has happened"
+      },
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "they do not record what has actually happened"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "What Actually Happened",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "State recording turns the planned structures into an explicit, queryable record of the run.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "It turns the planned task and team structures into an explicit, queryable record of the run."
+      },
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "State Recording preserves the evidence, provenance, and version of each state transition."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "PatchBoard validates agent-generated patches against schemas, role permissions and runtime invariants before commitment; the survey says such mechanisms motivate a proposal-validation-commit boundary between proposed changes and authoritative state.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "validates agent-generated patches against schemas, role permissions, and runtime invariants before commitment"
+      },
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "These mechanisms motivate an explicit proposal-validation-commit boundary between observed or proposed changes and authoritative state."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "An agent that writes and evaluates code can mistake its own judgment that the code is correct for evidence that it is correct.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, item 2",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "it may mistake its own judgment that the code is correct for evidence that it is actually correct"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A single agent can mistake its own judgment for evidence even when prompts assign it different roles; the survey's concern is that checks stay inside one loop rather than independent roles, and giving checking its own dot is this map's answer to it.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.5, item 2",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "even when prompts assign it different roles"
+      },
+      {
+       "label": "Section 3.5, item 2",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "rather than organized into stable and independent roles"
+      },
+      {
+       "label": "Section 3.5, item 2",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Many complex tasks require specialized expertise or independent verifiers."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "In this example, the failing test's dependencies mark which earlier steps could hold the cause, and steps it never depended on can be left out of the search. This applies the survey's point that dependencies narrow the search for a cause.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "dependencies narrow the search for a cause"
+      },
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "tracing its effects through dependencies"
+      },
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Runtime state supports this process by preserving dependencies, provenance, and evidence."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Dependencies narrow the search for a cause but do not prove it. That a dependency nobody recorded would leave the real cause outside the search is our own reading of how the narrowing works.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "dependencies narrow the search for a cause, but they do not prove the cause"
+      },
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Runtime state supports this process by preserving dependencies, provenance, and evidence."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The system treats the cause of a fault as a hypothesis, and does not assume that temporal or structural links prove causality.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "The system treats the cause of a fault as a hypothesis and does not assume that temporal or structural links prove causality."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Event-sourced designs keep committed transitions in append-only histories that support reconstruction, replay and branching.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "preserving committed transitions in append-only histories that support state reconstruction, replay, and branching"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Lost updates and causal-order violations under concurrent writers call for isolation, causal ordering and conflict-resolution mechanisms.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.1, State Recording",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "state generation, lost updates, and causal-order violations motivate isolation, causal ordering, and conflict-resolution mechanisms under concurrent writers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Fix Only What Broke",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Runtime state keeps dependencies so a failure's effects can be traced downstream.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "tracing its effects through dependencies"
+      },
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Runtime state supports this process by preserving dependencies, provenance, and evidence."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Recovery methods can repair affected regions selectively while preserving unaffected progress.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.3, Failure Recovery",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Together, these approaches support localized recovery while preserving unaffected progress."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Steps that did not depend on the bad step can keep their results.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.4.3, Failure Recovery",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "localized recovery while preserving unaffected progress"
+      },
+      {
+       "label": "Section 3.5, item 1",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "log analysis, failure reproduction, and code inspection can often proceed in parallel as relatively independent branches"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Some systems combine checkpoints with compensation for effects that cannot be directly rolled back.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.3, Failure Recovery",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "combine checkpoints with compensation for effects that cannot be directly rolled back"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The paper is a survey that reviews existing work, and it says future evaluation should distinguish component-level capability from the contribution of system organization.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "We systematically review the principles, methodologies, and applications of Graph Engineering for LLM agents."
+      },
+      {
+       "label": "Section 5.1, Limitation of Graph Engineering-based System Intelligence",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Future evaluation should distinguish component-level capability from the contribution of system organization."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "End-task gains may come from a stronger model, longer context or more compute rather than better organization.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1, Limitation of Graph Engineering-based System Intelligence",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "Performance gains may result from a stronger foundation model, longer context, additional reasoning samples, or greater computational cost rather than more effective task organization"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Graph abstractions let a system schedule work, bind capabilities, trace execution and localize failures; fault localization traces effects through dependencies and tests possible causes against evidence.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 10, Conclusion",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "schedule work, bind capabilities, trace execution, localize failures"
+      },
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "testing possible causes against available evidence"
+      },
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "detecting abnormal outcomes, locating the decisive error, tracing its effects through dependencies, and testing possible causes against available evidence"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Dependencies narrow the search for a cause but do not prove it; the cause is a hypothesis tested against available evidence.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "dependencies narrow the search for a cause, but they do not prove the cause"
+      },
+      {
+       "label": "Section 4.4.2, Fault Localization",
+       "url": "https://arxiv.org/abs/2608.21156v2",
+       "quote": "testing possible causes against available evidence"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

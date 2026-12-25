@@ -1,0 +1,822 @@
+{
+ "version": 1,
+ "slug": "script-first-tasks",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Four Parts That Must Agree",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "In the paper's example lineage, the original job runs a diff tool on JSON fixture pairs in three output formats, and its reference solution has 10 non-empty shell lines.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 7, seed row",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Run gendiff on two JSON fixture pairs in three output formats."
+      },
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the reference solution grows from 10 to 347 non-empty shell lines without changing the underlying task domain"
+      },
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The original task asks the agent to run the gendiff command-line tool on fixed pairs of JSON fixtures and save the generated reports."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "In terminal tasks an agent types commands and receives execution feedback, over extended multi-step workflows.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "agents must coordinate repository context, command-line interaction, and execution feedback over extended workflows"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A terminal task is a bundle of an instruction, an environment, a reference solution script and private verifier tests.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, preliminaries",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "instruction.md : the public task description"
+      },
+      {
+       "label": "Section 3, preliminaries",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "solution/solve.sh : the reference solution"
+      },
+      {
+       "label": "Section 3, preliminaries",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "tests/test.sh and tests/test_state.py : the private verifier"
+      },
+      {
+       "label": "Section 3, preliminaries",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "environment/Dockerfile : the initial environment and workspace;"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A task is only valid if its hidden tests demand nothing the agent couldn't know from the instruction or workspace.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, acceptance criteria",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the second prevents private tests from introducing requirements hidden from the agent"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Earlier work often puts a human-written task at hundreds to thousands of dollars; the paper cites this rather than measuring it.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "often ranging from hundreds to thousands of dollars per task"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Writing whole tasks directly with a language model often gives instructions, environments, solutions and verifiers that are inconsistent.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "direct LLM generation often produces inconsistent instructions, environments, solutions, and verifiers"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Generated tasks can have inconsistent instructions, environments, solutions and verifiers. The missing file and missing tool in the line are our own made-up examples of that, not cases from the paper.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "direct LLM generation often produces inconsistent instructions, environments, solutions, and verifiers"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Whether a task can be done has to be established by actually running it, not by reading it.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3, acceptance criteria",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The first condition establishes that the task is executable"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The median number of executed commands grows from 40 in round 1 to 244 in round 15 (6.1 times). That each extra step is another chance for the parts to drift is our own reading, not the paper's finding, and the line says 'think of'.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the median number of executed commands grows from 40 to 244"
+      },
+      {
+       "label": "Section 5.2, structural growth",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "from $R_{1}$ to $R_{15}$ the median solution length grows from 67 to 374 lines, command count from 40 to 244"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Grow the Answer First",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The method starts from an existing verified seed task, and in the paper's example lineage the seed's script has 10 lines.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "RST starts from an existing seed task, then extends its reference solution to create a longer and more demanding solution."
+      },
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the reference solution grows from 10 to 347 non-empty shell lines"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The first step extends the reference solution with more operations; the example's first extension moves the cases into a configuration file, runs them all and writes a validation report.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, rewrite",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the generator extends solve.sh with additional operations"
+      },
+      {
+       "label": "Table 7, round 1",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Read tasks.json , batch-run all comparisons, and write a validation report."
+      },
+      {
+       "label": "Section 3, preliminaries",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the reference solution must pass the private verifier in a fresh sandbox"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "After the script is extended, the environment is modified to support the new operations.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, rewrite",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Such modifications may install new dependencies and CLI tools, provide additional files, fixtures, or configuration"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The verifier is updated to check the new outputs and must reject placeholders and hard-coded answers.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, rewrite",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the verifier is updated to check the resulting artifacts and state transitions while rejecting placeholders, hard-coded outputs, and omitted intermediate work"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The rewrite goes from executable behavior to the public task specification, so the instruction is written after the work.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, rewrite",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The rewrite proceeds from executable behavior and runtime conditions to the public task specification."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Each candidate is built from its initial state in a fresh sandbox, the reference solution is run, and the private verifier grades the resulting workspace.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, validation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The environment is built from its initial state, the reference solution is executed, and the private verifier is run on the resulting workspace."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A task whose reference solution passes its verifier carries a proof it can be solved; recoverable failures get at most two repair rounds (so the line says 'up to two'), and persistent failures are discarded.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "every accepted task carries an executable proof of solvability"
+      },
+      {
+       "label": "Appendix D, validation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Recoverable failures may enter a bounded repair loop"
+      },
+      {
+       "label": "Appendix B",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The reported configuration permits at most two feedback-repair rounds"
+      },
+      {
+       "label": "Section 4.4, validation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "persistent failures are discarded"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Every requirement the verifier checks must be stated in the instruction or discoverable from the workspace.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, acceptance criteria",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "every requirement checked by the verifier must be stated in the public instruction or inferable from the workspace"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Accepted tasks become the seeds for the next synthesis round.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Valid tasks are used to collect training trajectories and become seeds for the next synthesis round."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The paper's method is solution-first: the reference solution and environment are built first, and the verifier and instruction are aligned to what ran.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "solution-first generation, where the reference solution and environment are constructed first and the verifier and instruction are then aligned to the executed behavior"
+      },
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The generation-order axis compares instruction-first generation, where the public instruction is generated before the reference solution and verifier"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Why the Script Comes First",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A small ablation crossed generation order (instruction-first vs solution-first) with seed update (original seeds vs previously accepted tasks), over three rounds.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "recursive synthesis, in which tasks that pass validation in the previous round become the seed pool for the next round"
+      },
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The generation-order axis compares instruction-first generation, where the public instruction is generated before the reference solution and verifier"
+      },
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "non-recursive synthesis, in which every round samples from the original bootstrap seed pool"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Building the executable solution and environment before the instruction gives tasks whose parts stay consistent.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "constructing an executable reference solution and its environment before writing the public instruction produces tasks whose verifiers, instructions, and solutions remain internally consistent"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In a small three-round pilot, starting every round from the original seeds (the non-recursive setting), the average matched-subsample validation pass rate was 41.8% for instruction-first and 65.9% for solution-first. The paper does not give the number of candidates.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Values are matched-subsample validation pass rates (%) across three synthesis rounds"
+      },
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "is the mean pass rate across the three rounds"
+      },
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "non-recursive synthesis, in which every round samples from the original bootstrap seed pool"
+      },
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "To control for the small and variable candidate counts in this pilot setting"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Instruction-first, non-recursive | 42.9 | 40.0 | 42.4 | 41.8"
+      },
+      {
+       "label": "Table 3",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Solution-first, non-recursive | 66.7 | 64.3 | 66.7 | 65.9"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Recursive seeding raised the solution-first pass rate, by 8.2 percentage points.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "it adds $+13.2$ points for instruction-first synthesis and $+8.2$ points for solution-first synthesis"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Solution-first recursive synthesis had the highest average pass rate, 74.1%, in a small pilot with small and variable candidate counts.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "achieves the highest average pass rate of $74.1\\%$"
+      },
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "To control for the small and variable candidate counts in this pilot setting"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Before modifying a task the generator records a rewrite plan, and a plan is rejected if it is only cosmetic, adds checks unrelated to the workflow, or puts required information only in private tests. The paper does not say what does the rejecting.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, target selection",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "A plan is rejected if it introduces only cosmetic changes, adds checks unrelated to the executable workflow, or places required information only in private tests."
+      },
+      {
+       "label": "Section 4.2, target selection",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Before modifying the task, the generator records a rewrite plan."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "to recursively produce increasingly difficult tasks"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In the round-5 task of the example lineage, the table says the configuration may be invalid and must be diagnosed, and the agent's work is to run the checker, interpret failures and fix the task list. The table describes what the task asks; it does not report an observed state.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 7, round 5",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Repair tasks.json using check_config.sh , then regenerate the diffs."
+      },
+      {
+       "label": "Table 7, round 5",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Run the checker, interpret failures, fix the task list, rerun the suite, and aggregate change counts."
+      },
+      {
+       "label": "Table 7, round 5 row",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The configuration may be invalid and must be diagnosed."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "At round 15 of the example lineage the agent must repair inconsistent configuration and fixture data, reconcile counts, regenerate every diff and pass tests.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 7, round 15",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "R15 | Repair inconsistent configuration and fixture data; reconcile expected diff counts."
+      },
+      {
+       "label": "Table 7, round 15",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Fix tasks.json and JSON fixtures, regenerate every diff, write diagnosis and validation reports, and pass tests."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "In the example lineage the reference solution grew from 10 to 347 non-empty shell lines with the same underlying objective.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the reference solution grows from 10 to 347 non-empty shell lines without changing the underlying task domain"
+      },
+      {
+       "label": "Table 7 caption",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The task keeps the same core objective, generating reliable JSON-diff regression outputs"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Across all jobs, the median solution length grows 5.6 times from round 1 to round 15 while median instruction length grows only 1.4 times (67 to 374 lines, 85 to 122 words). That longer is not the same as harder is a question the book leaves open here and answers with the difficulty test in chapter 4.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "median solution length increases by 5.6 $\\times$ and command use by 6.1 $\\times$ , while instruction length increases by only 1.4 $\\times$"
+      },
+      {
+       "label": "Section 5.2, structural growth",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the median solution length grows from 67 to 374 lines"
+      },
+      {
+       "label": "Section 5.2, structural growth",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "while instruction length grows much more slowly from 85 to 122 words"
+      },
+      {
+       "label": "Figure 8 caption",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Metrics associated with executable work increase substantially faster than instruction length."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What Fifteen Rounds Buy",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "DeepSeek-V4-Pro's pass@4 on matched round-1 subsets was 90%; pass@4 means full completion within four attempts.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "DeepSeek-V4-Pro pass@4 drops from 90% at $R_{1}$ to 2.5% at $R_{15}$"
+      },
+      {
+       "label": "Section 5.3, task difficulty",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Pass@4 measures full task completion within four attempts"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "On matched subsets of each round, with solver and settings unchanged, DeepSeek-V4-Pro's pass@4 (full completion within four attempts) fell from 90% in round 1 to 2.5% in round 15, so the drop reflects the tasks, not the model. The paper does not give the size of the subsets.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, experiments",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Pass@4 measures full completion within four attempts"
+      },
+      {
+       "label": "Section 5.3, task difficulty",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "DeepSeek-V4-Pro pass@4 declines monotonically from 90% in $R_{1}$ to 2.5% in $R_{15}$"
+      },
+      {
+       "label": "Section 5.3, task difficulty",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Because the solver and inference configuration remain unchanged across rounds, this decline reflects changes in the task distribution rather than changes in model capability."
+      },
+      {
+       "label": "Section 5.3, task difficulty",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "we evaluate DeepSeek-V4-Pro on matched task subsets from each synthesis round"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Fifteen rounds produced 37,484 verified tasks at roughly $0.05 per task, with no human authoring.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Across fifteen recursive rounds, RST produces 37,484 synthesized terminal-agent tasks at roughly $0.05 per task."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "produce 37,484 verified terminal tasks from 639 seed tasks"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "at approximately $0.05 per passed task, with no human authoring in the loop"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The authors collected successful Qwen3.5 attempts on the synthesized tasks and fine-tuned Qwen models on them.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "we collect rejection-sampled Qwen3.5 trajectories on the synthesized tasks and use them for supervised fine-tuning"
+      },
+      {
+       "label": "Section 5.5, SFT results",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Successful Qwen3.5 rollouts are used to fine-tune Qwen3.5-27B and Qwen3.5-122B-A10B."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "After fine-tuning on trajectories from three recursive synthesis stages, Qwen3.5-27B (one of the two Qwen models tuned) went from 41.2% to 47.9% on Terminal-Bench 2, as the mean of its evaluation runs.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.5, Table 4 caption",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Each entry reports the evaluation mean"
+      },
+      {
+       "label": "Section 5.5, SFT results",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "At the three-round stage, Terminal-Bench 2 improves from 41.2% to 47.9% for Qwen3.5-27B"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "With the training budget matched at 36,363,275 assistant-loss tokens, RST data gave 46.82% on Terminal-Bench 2; the best public dataset in the comparison gave 42.70%.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.6, matched budget",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "All six experiments use the same 36,363,275 assistant-loss tokens"
+      },
+      {
+       "label": "Section 5.6, matched budget",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "yields the strongest result on every benchmark: $46.82\\%$ on Terminal-Bench 2"
+      },
+      {
+       "label": "Section 5.6, matched budget",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the best public terminal SFT dataset in this comparison is LiteCoder-Terminal-SFT, which reaches $42.70\\%$"
+      },
+      {
+       "label": "Section 5.6, matched budget",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "RST-only exceeds the strongest public baseline by $+4.12$ , $+3.34$ , and $+1.90$ points across the three benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A Qwen3.5-27B policy trained from its untuned base with PPO on the jobs, whose reward comes from the verifier, reached 49.44% on Terminal-Bench 2 against 51.68% for DeepSeek-V4-Pro, which generated the tasks. On Terminal-Bench Hard and Long-Horizon Terminal Bench the gaps are larger (32.00 vs 36.00 and 22.07 vs 30.00). The authors say headroom remains.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, RL setup",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The policy is initialized from the Qwen3.5-27B base checkpoint"
+      },
+      {
+       "label": "Section 5.7, RL results",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The increase indicates that the policy satisfies more verifier checks as training progresses"
+      },
+      {
+       "label": "Section 5.7, Table 6",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Qwen3.5-27B-RL | 49.44 | 32.00 | 22.07"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "We use DeepSeek-V4-Pro DeepSeek-AI [2026] to recursively produce increasingly difficult tasks"
+      },
+      {
+       "label": "Section 5.7, Table 6",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Qwen3.5-27B-RL reaches 49.44% on Terminal-Bench 2"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "agentic PPO lifts Qwen3.5-27B to 49.44%"
+      },
+      {
+       "label": "Section 5.7, Table 6",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Deepseek-V4-Pro | 51.68 | 36.00 | 30.00"
+      },
+      {
+       "label": "Section 5.7",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "DeepSeek-V4-Pro remains stronger across all three benchmarks, showing that substantial performance headroom remains."
+      },
+      {
+       "label": "Section 5.7, terminal agentic reinforcement learning results",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Reward is computed from each task’s built-in verifier with customized reward shaping."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Passed-task yield stayed between 498.2 and 572.2 per 1,000 seed attempts, about half, in every round. The authors read this as no ceiling and expect the process to continue, which the line treats as not proven. High similarity is confined to a limited tail of jobs, which motivates targeted deduplication during further scaling.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, recursive task synthesis results",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Passed-task yield remains between 498.2 and 572.2 across rounds"
+      },
+      {
+       "label": "Section 5, experiments",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "Each submitted seed counts as one synthesis attempt, and synthesis yield is normalized per 1,000 attempts"
+      },
+      {
+       "label": "Section 5.4, diversity and duplication",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "The p95 value of 0.703 shows that high similarity is concentrated in a limited upper tail"
+      },
+      {
+       "label": "Section 5.4, diversity and duplication",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "a typical $R_{15}$ task still shares fewer than half of its combined instruction, solution, and verifier tokens with its closest neighbor"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "after 15 rounds, the recursion shows no ceiling: synthesis yield and validation rates remain stable as difficulty keeps climbing"
+      },
+      {
+       "label": "Section 6, conclusion",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "although the high-similarity tail motivates targeted deduplication during further scaling"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A task is accepted only when its reference solution passes the private verifier and every tested requirement is stated or discoverable; accepted tasks seed later rounds.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6, conclusion",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "A task is accepted only when its reference solution passes the private verifier and every tested requirement is stated in the instruction or discoverable from the workspace."
+      },
+      {
+       "label": "Section 5.1, design ablation",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "solution-first generation, where the reference solution and environment are constructed first and the verifier and instruction are then aligned to the executed behavior"
+      },
+      {
+       "label": "Section 3, preliminaries",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "the reference solution must pass the private verifier in a fresh sandbox"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The comparison example is a lineage from a ten-line seed up to round 15; every accepted task carries an executable proof of solvability.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.8, case study",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "we follow one lineage from the bootstrap seed to $R_{15}$"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.05466v4",
+       "quote": "every accepted task carries an executable proof of solvability"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

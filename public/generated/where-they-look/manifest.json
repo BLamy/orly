@@ -1,0 +1,175 @@
+{
+  "format": 3,
+  "slug": "where-they-look",
+  "title": "Where They Look",
+  "subtitle": "Assistants can't yet guess which line of their reply you will answer, and it costs time",
+  "animal": "animal.webp",
+  "accent": "#ffb347",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "What Matters Right Now? Unpacking Attention Misalignment in Multi-Turn Human-AI Interaction",
+    "authors": [
+      "Yang Liu",
+      "Bo Wang",
+      "Enxi Wang",
+      "Luozhijie Jin",
+      "Yuqian Yao",
+      "Yikai Zhang",
+      "Xiaojie Li",
+      "Jianhan Liao",
+      "Yuchen Ni",
+      "Fengye Yuan",
+      "Xinchi Chen",
+      "Yining Zheng",
+      "Xipeng Qiu"
+    ],
+    "publishedDate": "2026-12-07",
+    "selectedForDate": "2026-12-17",
+    "stableId": "arXiv:2612.11568",
+    "arxivBaseId": "2612.11568",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.11568",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.11568",
+    "canonicalUrl": "https://arxiv.org/abs/2612.11568",
+    "pdfUrl": "https://arxiv.org/pdf/2612.11568",
+    "officialCodeUrl": "https://github.com/Linxi000/attention-misalignment",
+    "officialCodeCommit": "fe48e5abd98ec7a1bc85ef4c2166f647db3ed221",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 108 visible upvotes on the Hugging Face page for 2026-12-17; the next two papers showed 58 and 44 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "A Wall of Report",
+      "blurb": "An assistant answers a simple question with a wall of text, and the person goes to one line of it.",
+      "scene": "books/where-they-look/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        9.013,
+        15.232,
+        22.56,
+        36.586,
+        44.552,
+        53.169,
+        64.278,
+        73.137,
+        79.841
+      ],
+      "duration": 86.121
+    },
+    {
+      "number": 2,
+      "title": "Marking the Line",
+      "blurb": "How a follow-up message shows which line was answered, and how that becomes a test a model can sit.",
+      "scene": "books/where-they-look/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        7.622,
+        19.659,
+        28.277,
+        38.684,
+        48.334,
+        58.613,
+        70.22,
+        78.633,
+        89.393
+      ],
+      "duration": 98.084
+    },
+    {
+      "number": 3,
+      "title": "Same Words, New Order",
+      "blurb": "Change nothing but the order of a reply and a user who reads only the top finishes sooner.",
+      "scene": "books/where-they-look/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        11.109,
+        22.97,
+        37.982,
+        47.02,
+        60.025,
+        69.714,
+        84.838,
+        97.58
+      ],
+      "duration": 105.685
+    },
+    {
+      "number": 4,
+      "title": "Not There Yet",
+      "blurb": "Eight models, a rule, a tuned small model and a dozen memory systems all try to guess the line.",
+      "scene": "books/where-they-look/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        12.116,
+        19.691,
+        28.333,
+        38.28,
+        51.619,
+        65.008,
+        74.088,
+        84.159,
+        93.134
+      ],
+      "duration": 103.408
+    }
+  ]
+}

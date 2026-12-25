@@ -1,0 +1,802 @@
+{
+ "version": 1,
+ "slug": "two-models-one-log",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Everything Goes to the Cloud",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "WorkX can open and edit files, run code, and create documents and spreadsheets.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.1, WorkX capabilities",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "WorkX supports file operations, code execution, web search, and the creation and editing of Word documents, Excel workbooks, and PowerPoint presentations."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Long desktop tasks involve many rounds of tool use, and each tool result becomes part of the input to later model calls, so the record the model works from keeps growing.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "agents often process personal documents and gather and update information through multiple rounds of tool interactions"
+      },
+      {
+       "label": "Section 3, WorkX Framework",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "WorkX records each completed turn as $h_{t}=(x_{t},z_{t},y_{t})$ in a session log."
+      },
+      {
+       "label": "Section 3.1.2, bounding tool output",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Observations returned by tools become part of the input to subsequent model calls."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A cloud-only agent relies on a cloud model to process the user's documents and the growing interaction history, so both are sent to it.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Relying on cloud models to process such data and growing interaction histories raises privacy concerns and can incur high inference costs."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Cloud inference raises privacy concerns and costs money, billed by the amount of text processed.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "raises privacy concerns and can incur high inference costs"
+      },
+      {
+       "label": "Table 3 caption, cloud prices",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "prices per million tokens are $2 for uncached input, $0.20 for cached input, and $10 for output"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A turn is the user's request, the tool calls and observations, and the final response. The paper's own example of an easy turn: explaining why an order was excluded from a report, using the filtering rules and records.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "an on-device model can explain why an order was excluded by consulting the relevant filtering rules and records"
+      },
+      {
+       "label": "Section 3, WorkX Framework",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Let $z_{t}$ denote the ordered sequence of tool calls and observations at turn $t$ . WorkX records each completed turn as $h_{t}=(x_{t},z_{t},y_{t})$ in a session log."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Small on-device models now handle many everyday desktop tasks, while some requests still need the stronger cloud models.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Recent advances in small language models and efficient inference have enabled on-device models to handle a growing range of everyday desktop tasks on consumer devices."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "others may require the stronger reasoning capabilities of cloud models"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "an on-device model can explain why an order was excluded by consulting the relevant filtering rules and records"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "WorkX selects a model for each turn while keeping shared task state across the session.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The core design of WorkX is to dynamically select a model for each turn while maintaining shared task state throughout the session."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Within a single long-horizon task, on-device models can efficiently handle some requests, while others may require the stronger reasoning capabilities of cloud models."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A request can depend on information from much earlier turns, including work an earlier turn produced: in the paper's poker demonstration the cloud model edited a table and the on-device model then explained its layout.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.4, context management",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "executing the request may require information from much earlier turns"
+      },
+      {
+       "label": "Section 4.2, what survives a handoff",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the cloud model edited a poker table twice. Between edits, the on-device model explained the layout and answered a question about the game."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "WorkX routes each turn from the request and recent dialogue, before it builds the model's input.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The harness routes each turn before constructing the model input."
+      },
+      {
+       "label": "Section 3, WorkX Framework",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The harness selects a backend based on the request and recent dialogue, restores the tools available to the selected model, and constructs its input within the context window."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Router for Every Turn",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The router uses a difficulty estimate to choose between the on-device and cloud models.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The router uses the estimated difficulty to select between on-device and cloud inference."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The on-device classifier takes the current request and up to two preceding exchanges as input. That a follow-up like the May example says little without them is our own example.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1.3, difficulty estimation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "up to two preceding user–assistant exchanges as input"
+      },
+      {
+       "label": "Section 3.1.4, context management",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The router uses recent dialogue to select a model, but executing the request may require information from much earlier turns."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The classifier predicts a reasoning level and a tool use level for each request.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.3, difficulty estimation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "It predicts the reasoning level … and a tool use level"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The tool use level is shifted up by one to match the reasoning scale, and the difficulty score is the higher of the two levels. The example of little thinking with many tool calls scoring high follows from that rule.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.3, difficulty estimation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The reference implementation shifts $b_{t}$ up by one to match the reasoning scale and takes the higher of the two levels."
+      },
+      {
+       "label": "Section 3.1.3, difficulty estimation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The four tool use levels correspond to 0, 1–3, 4–10, and at least 11 anticipated calls."
+      },
+      {
+       "label": "Section 3.1.3, equation 1",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "d_{t}=\\max\\{r_{t},b_{t}+1\\}"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The router sends a turn to the on-device model when its difficulty is at or below a threshold, and to the cloud model when it is above.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.3, equation 1",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "d_{t}=\\max\\{r_{t},b_{t}+1\\},\\qquad m_{t}=\\begin{cases}D,&d_{t}\\leq\\tau,\\\\ C,&d_{t}>\\tau.\\end{cases}"
+      },
+      {
+       "label": "Section 3.1.3, backend selection",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the router selects between the on-device model $D$ and the cloud model $C$ using a threshold $\\tau$"
+      },
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "When both backends are eligible, the router compares the difficulty score"
+      },
+      {
+       "label": "Section 3.1.3, backend selection",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "If only one backend is available and compatible with the input, the router selects it directly."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Which side of the threshold a turn lands on follows directly from the rule, so lowering the threshold sends more turns to the cloud.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1.3, equation 1",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "d_{t}=\\max\\{r_{t},b_{t}+1\\},\\qquad m_{t}=\\begin{cases}D,&d_{t}\\leq\\tau,\\\\ C,&d_{t}>\\tau.\\end{cases}"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Separating task assessment from model selection lets the routing policy adapt to changing model capabilities.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "By separating task assessment from model selection, WorkX allows the routing policy to adapt flexibly to evolving model capabilities and diverse task requirements."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Both backends work on the same workspace and use the same runtime to invoke tools and update files.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, framework",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Both models operate on the same workspace and draw on a common execution history."
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Both backends use the same runtime to invoke tools, record observations, and update workspace files."
+      },
+      {
+       "label": "Section 3.1.2, harnesses",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Both configurations share the agent loop, tool implementations, permission checks, sandbox, and session storage."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "If a local attempt fails and the session allows a cloud retry, the host first attempts to restore checkpointed files, only those for which it detects no conflicting edits.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.3, backend selection",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "If a local attempt fails and the session permits a cloud retry, the host first attempts to restore checkpointed files for which it detects no conflicting edits."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Dependencies between turns make continuity harder to keep when switching models; by default a model gets the other model's turns only as request and final response.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "For a turn $i$ completed by the other backend, the harness retains only the request and final response by default"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "dependencies between turns make it harder to maintain execution continuity when switching models"
+      },
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the harness retains only the request and final response by default"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "What the Laptop Gets to Read",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "WorkX writes every completed turn, with its tool calls and observations, into a session log.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, framework",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "WorkX records each completed turn as … in a session log"
+      },
+      {
+       "label": "Section 3, WorkX Framework",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Let $z_{t}$ denote the ordered sequence of tool calls and observations at turn $t$ . WorkX records each completed turn as $h_{t}=(x_{t},z_{t},y_{t})$ in a session log."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each model keeps its own working context over the shared history.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "WorkX maintains model-specific working contexts over a shared execution history"
+      },
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Before appending new records, the harness applies a model-specific projection $\\Pi_{m}$ to select the messages to include in $C_{m}$ ."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "By default, for a turn finished by the other model, a model's working context keeps only the request and the final response.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "For a turn $i$ completed by the other backend, the harness retains only the request and final response by default"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Leaving the other model's tool calls out avoids replaying calls in a format the receiving model may not support.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "This avoids replaying tool calls in a potentially incompatible format."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The full trace of a turn stays in the log, and users can inspect tool calls and artifacts across both models.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The full trace $z_{i}$ remains in the log."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Users can inspect tool calls, their results, and generated artifacts across models, even when some records are omitted from the active model’s working context."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Each model's saved view has a cursor at the last log entry it incorporated; only newer entries are processed on the next turn, unless the history through the cursor no longer matches, in which case the view is rebuilt.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "a cursor $p_{m}$ marking the last log entry incorporated into that view"
+      },
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the harness processes only the new entries"
+      },
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "On first use or when the prefix has changed, it rebuilds the view from the active branch."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The on-device and cloud backends differ in context length.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.2, harnesses",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The two backends differ in context length, tool use capabilities, and inference cost."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "When a model's history would not fit, older exchanges are folded into a rolling summary and recent messages are kept where possible.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.4, independent compaction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the harness folds older exchanges into a rolling summary. It preserves recent messages whenever possible"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Compacting one model's context leaves the shared log and the other model's context as they were, and by default each model still gets the other's turns only as request and final response.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.4, independent compaction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Compaction leaves the shared log and the other model’s view intact."
+      },
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the harness retains only the request and final response by default"
+      },
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "For a turn $i$ completed by the other backend, the harness retains only the request and final response by default"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Because the other model's tool calls are left out of a working context by default, the laptop model sees less of what the cloud model did. The paper says its score comparisons depend on the router's choices and the preceding dialogue; that this means they cannot isolate the cost of seeing less is our own reading.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1.4, incremental updates",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the harness retains only the request and final response by default"
+      },
+      {
+       "label": "Section 4.2, scores by route",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "These comparisons depend on the router’s choices and the preceding dialogue."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What It Saves, What It Loses",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Hybrid routing was compared with archived cloud-only runs on the first nine of ten simulated scenarios, 79 turns per configuration, and a separate AI model judged each turn without knowing which configuration produced it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "archived cloud-only runs on the first nine of ten simulated scenarios, covering 79 turns per configuration"
+      },
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Both configurations used GPT-6 Sol with medium reasoning effort in the cloud."
+      },
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The hybrid configuration used MiniCPM-V-4.7-35B-A3B as its on-device model."
+      },
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "GPT-6 Astra judged each turn without knowing the configuration."
+      },
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The composite score combines task completion (40%), correctness and grounding (40%), and continuity and revision (20%)."
+      },
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "judged each turn without knowing the configuration"
+      },
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "We report both the composite score and the task completion subscore out of 100."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Hybrid routing used 42.61% fewer cloud tokens than cloud-only, and estimated cloud API costs fell by 38.05%.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, main results",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "hybrid routing used 42.61% fewer cloud tokens than the cloud-only baseline"
+      },
+      {
+       "label": "Section 4.2, main results",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "estimated cloud API costs fell by 38.05%"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The mean composite score fell from 95.53 for cloud-only to 86.44 for hybrid.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, main results",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the mean composite score fell from 95.53 to 86.44"
+      },
+      {
+       "label": "Section 4.1, multi-turn evaluation",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "We report both the composite score and the task completion subscore out of 100."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Device-only turns showed the largest score deficit against the cloud-only baseline (96.12 for cloud-only, 77.60 for hybrid, at corresponding turn positions); these comparisons depend on the router's choices.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 3, scores by hybrid route",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Device only | 96.12 | 77.60 | 40"
+      },
+      {
+       "label": "Table 3 caption",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The lower panel compares mean scores at corresponding turn positions, grouped by hybrid route."
+      },
+      {
+       "label": "Section 4.2, scores by route",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Device-only turns showed the largest deficit relative to the cloud-only baseline."
+      },
+      {
+       "label": "Section 4.2, scores by route",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "These comparisons depend on the router’s choices and the preceding dialogue."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "In scenarios 03 and 04 the on-device model handled two thirds of turns, yet cloud token use differed by 49 percentage points relative to each one's own cloud-only baseline (51.0 and 2.0 percent of baseline in Figure 7).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, variation across conversations",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The on-device model handled two thirds of turns in both scenarios 03 and 04, yet cloud token use differed by 49 percentage points relative to their respective baselines."
+      },
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Cloud tokens under hybrid routing as a percentage of the cloud-only baseline"
+      },
+      {
+       "label": "Figure 7 values, scenarios 03 and 04",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "03 66.7 51.0 04 66.7 2.0"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The paper points to the number of tool calls and the length of tool outputs, which vary by turn, so savings should be judged over whole trajectories.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, variation across conversations",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The number of calls and the length of tool outputs vary by turn."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "accounting for tool calls and context processing over complete execution trajectories"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Notably, cloud token savings vary substantially even among conversations with the same proportion of locally executed turns (Figure 7 )."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "In one task the on-device model was given the cloud model's explanation that two settings (candidate count and the loss decay factor) differ, and still set both to the same value, one.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, what survives a handoff",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "the cloud model distinguished candidate count from the loss decay factor"
+      },
+      {
+       "label": "Section 4.2, what survives a handoff",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The on-device model received that explanation in the next turn but set both to one."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The authors say a model taking over may fail to follow earlier decisions despite having the relevant context, and that routing currently relies primarily on request difficulty without fully accounting for later cost and quality.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, conclusion",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "a model taking over a task may fail to follow earlier decisions despite receiving the relevant context"
+      },
+      {
+       "label": "Section 5, conclusion",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The current routing policy relies primarily on request difficulty, without fully accounting for subsequent inference costs and task quality."
+      },
+      {
+       "label": "Section 5, conclusion",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Future work will explore trajectory-aware routing, improve cross-model context management, and further optimize on-device inference."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "In the authors' simulated test, hybrid routing cut cloud tokens and the estimated cloud bill and lowered the score most on device-only turns. The paper describes a few cases where the model taking over did not follow earlier decisions, with no count or continuity measure reported. That this answers the book's question is our reading.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5, conclusion",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "a model taking over a task may fail to follow earlier decisions despite receiving the relevant context"
+      },
+      {
+       "label": "Section 4.2, what survives a handoff",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "an eraser drew transparent strokes that left pixels intact. Later cloud edits preserved the bug."
+      },
+      {
+       "label": "Section 4.2, what survives a handoff",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "The on-device model received that explanation in the next turn but set both to one."
+      },
+      {
+       "label": "Section 4.2, what survives a handoff",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "In another task, the cloud model distinguished candidate count from the loss decay factor"
+      },
+      {
+       "label": "Section 4.2, scores by route",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Device-only turns showed the largest deficit relative to the cloud-only baseline."
+      },
+      {
+       "label": "Section 4.2, main results",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "hybrid routing used 42.61% fewer cloud tokens than the cloud-only baseline"
+      },
+      {
+       "label": "Section 4.2, main results",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "estimated cloud API costs fell by 38.05%"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "In the paper's own example a laptop model can explain why an order was excluded; keeping a cloud model's earlier decisions across a handoff is listed as open work. Pairing the two in the sales report is our own example.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5, conclusion",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Future work will explore trajectory-aware routing, improve cross-model context management"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "an on-device model can explain why an order was excluded by consulting the relevant filtering rules and records"
+      },
+      {
+       "label": "Section 5, conclusion",
+       "url": "https://arxiv.org/abs/2612.36899v1",
+       "quote": "Our experiments also show that a model taking over a task may fail to follow earlier decisions despite receiving the relevant context."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

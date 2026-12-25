@@ -1,0 +1,1508 @@
+{
+ "slug": "ran-clean",
+ "title": "Ran Clean",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "b62f9b464e1385a0",
+ "watchedAt": "2026-12-25T06:26:51.566Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.42,
+  "depth": 7.5,
+  "clarity": 7.83,
+  "story": 7.92,
+  "visual": 7.71,
+  "sync": 7.63,
+  "sound": 7.79,
+  "curiosity": 7.63
+ },
+ "mean": 7.68,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every quoted number now matches its source: 64 and 24 of 200 (ch1 0:30 to 0:53), 10.6 and 13.5 on the 200-task subset with 'average of 4 runs' on screen (ch2 0:50 to 1:15), 98 to 70 (ch3 1:01 to 1:10), and 31 to 82 with the groups stated as different (ch4 0:32 to 0:52). One major remains: the allowed-changes card at ch3 0:24 to 0:27 says the workbook's must-stay-empty cells are 'quarter-on-quarter and year-on-year cells', and no quote in chapter 3's sources names them, so the card's contents have no citation. Smaller overreaches: 'is how an agent turns' at ch2 0:37 where the source says 'can turn', 'can only confirm the plan' at ch3 0:18, and 'the same trap shows up in engineering' at ch3 0:40.",
+  "depth": "Two real gains: ch4 0:21 to 0:32 the revision now receives a labelled token ('what the run reported') from run to revise, and ch3 0:22 to 0:27 the allowed-changes list is shown with two entries. Ch3 0:55 to 0:57 the held-back load visibly splits the bracket, which shows the mechanism. Held back: ch4 1:18 tells the viewer to write the list and keep tests back, but the book gives no way to write one beyond the finished stencil. The feedback is still 'feedback from the run' with no content, although Section 4.4.3 supports 'render failure linked to a correction'.",
+  "clarity": "N/A is now expanded at ch1 0:38, and 'the last two' is replaced at ch4 1:18. Both are real gains. Still open: bare N/A at ch4 1:29; '24 failed' in ch1 against '24 cells changed' in ch4 at 1:37; and 'the groups differ' at ch4 0:41, which a listener can't place. The 3.01 beside 82% at ch4 0:48 gives the wrong picture of which lessons the score covers.",
+  "story": "The planted question pays off. 'How do you know it did the job?' is the title at ch1 1:00, 'ran ≠ done' answers it at 1:12, and the three lamps carry one workbook through all four chapters. The ch2-to-ch3 hand-off works ('Back to that workbook', ch3 0:00). The ch3-to-ch4 link is now broken: the sheet last appears at ch3 0:41 and returns at ch4 1:05, and ch3 ends on the engineering tiles with no line tying them back. The title question, 'what the code buys', is opened at ch4 0:00 as 'code can open it' and never answered; the chapter ends on the checklist and a closer that repeats ch2's.",
+  "visual": "Most of the ideas now have a picture that carries them. The bracket bends and cracks under 'fails' (ch3 at 57.5), the 98-to-70 grid glows only the 28 held-back failures (ch3 at 72.5), the score-only dimming works (ch1 at 65.7), and the loop token moves from run to revise (ch4 at 29.2). What holds it below 8 is that the 31 baseline never appears (ch4 at 39.0 the grid is empty, and at 41.6 it is already 82 lit), the held-back hatched cells carry one tag (ch4 at 89.3), and the N/A chips sit under the ribbon in the closing frames of ch2 (84.5).",
+  "sync": "Several labels land on their words: 'fails' with 'still fail' (ch3 at 57.5), 98% and 70% (ch3 at 62.2 and 68.1), 'got every one right' lighting the ASKED FOR lamp (ch1 at 38.0), and 82% (ch4 at 41.6). Others are off: 'n = 100 designs' is up at 59.5 but '100' is said at 1:08 (ch3); 'load' arrives about 3 s after the word (ch3 at 45.6 to 48.6); 'code as an interface' arrives after its phrase (ch2 at 20.1 to 23.1); 'regression check' is visible at 28.6, before the phrase at about 31 (ch3).",
+  "sound": "The delivery is even: 148 to 166 words a minute in all four chapters, loudness within 0.2 LUFS, a longest pause of 1.65 s, and no real slips. The one flagged difference, 'five' heard as '5', is a spelling, not a fault. The round-2 rewrites are speakable: ch1 0:38 is split, ch4 1:18 names its subject, and ch4 0:41 says the groups differ. It stays at 8 rather than higher because the bare N/A is still in ch4 1:29, the spoken form of N/A in ch1 0:38 is not confirmed by a transcript that matches words only, and ch2 1:24 repeats ch4's closer.",
+  "curiosity": "The sharpest ideas survive: 'ran ≠ done' (ch1 1:12), the three questions asked of an agent with lamps that now carry question marks (ch4 1:08 to 1:16), and the held-back glow on the 98-to-70 grid (ch3 1:01 to 1:15), which makes a hidden test visible. The ch3 0:23 card now shows what an allowed-changes list holds ('may change' and 'must stay empty'), which gives a viewer a model to take away. The closer 'the first check, not the last' repeats ch2's line, and the 'looks, not teaching' point (ch4 0:41) is still not followed up."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "The allowed-changes card lists 'must stay empty: quarter-on-quarter and year-on-year cells'. No quote in chapter 3's sources names these cells, so the viewer is told what this workbook's protected cells are with no citation.",
+   "fix": "Quote the Section 4.2.4 sentence that names these cells and add it to chapter 3's sources. If it is not in the paper, make the entries generic and label them as an illustration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The allowed-changes card says 'may change: the 64 asked-for cells' and 'must stay empty: quarter-on-quarter and year-on-year cells', and the chapter presents it as a real entry from this workbook. Those cell groups are not in any quoted passage, and the sheet does not draw the protected cells as a distinct group.",
+   "fix": "Source the group names to the workbook's own specification and quote it, or use only names the paper gives. Outline the protected cells on the sheet, such as the N/A cells, so 'must stay empty' has a visible referent.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The spreadsheet, the book's running case, disappears after ch3 0:41 and does not return until ch4 1:05, about 90 seconds later. Ch3 now closes on the engineering tiles with no line linking the held-back loads back to the sheet, and ch4 opens on AutoCAD. The old flash was removed, but nothing replaced the link it carried.",
+   "fix": "Add one bridging line after 'the held-back loads caught what the visible ones missed', for example: 'The sheet works the same way: a clean run can miss what it was never checked against.' Alternatively, hold the sheet on screen for 3 to 4 seconds at the end of ch3.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "major",
+   "problem": "3.01 and 3.00 are drawn beside the 82% rendered grid. The 3.01 belongs to the base model's 31% that rendered, so the picture places both scores on the loop's lessons, which is the mix-up the narration warns about.",
+   "fix": "Pair each score with its own grid: the 31-tile grid with 3.01 and the 82-tile grid with 3.00, or remove the grid from the score lines. Label each score with its render share.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The chapter tells the viewer to write an allowed-changes list and keep tests back, but never shows how one is written beyond the finished stencil. The quoted passages say only 'independently specified' and 'a fresh set of held-out inputs', and the book says neither.",
+   "fix": "State what the source gives: the list is specified independently of the agent, and held-out inputs must be fresh for any revised solution (Section 4.5.1). Then show the two ch3 entries being written from the task text rather than from the plan.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "major",
+   "problem": "The chapter title's question, 'what the code buys', is opened at ch4 0:00 with 'code can open it' and never answered. The chapter then undercuts each result and ends on the checklist and 'a clean run is the first check'. The source's own point (ch4 line 6: execution confirms only that the program ran) is not used as the answer.",
+   "fix": "Close ch4 on a line that answers the title, for example: 'Code can open an app that has no easy way in. It cannot show, by itself, that the result is right.' Then keep 'A clean run is the first check, not the last' as the last line.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'of 64' appears about 2.2 s after its number (measured). At 35.0 only '64' is up; 'of 64' arrives by 38.0.",
+   "fix": "Start 'of 64' on the spoken 'of them'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "In the score-only view (65.7) the RAN and LEFT ALONE lamps go dark while the line says the run would be called perfect. The dark RAN lamp reads as a run that did not run.",
+   "fix": "Keep RAN lit, or label the view 'requested changes only'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'That write, run, revise cycle is how an agent turns a general ability into repeated results' drops the source's 'can'. The source says the cycle can turn a general capability into repeated performance.",
+   "fix": "Say 'is one way an agent can turn...' or 'is how an agent can turn...'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'A program is exactly that' is a definition. The source says code 'gives the agent a way to specify' these things.",
+   "fix": "Say 'A program can say exactly that: ...'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'Running is only the first check on a longer list' has no source line in chapter 2's list. The nearest quote, line 7, is about delivery and preservation.",
+   "fix": "Cite the line-7 quote for this line, or drop it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The revision gets a labelled token, 'what the run reported', but the book never says what it is. Sections 4.4.3 and 3.6.3 say the revision examples link an observed render failure to a correction.",
+   "fix": "Name the content, for example 'the render error', on the token tag or in line 2.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The seam is labelled 'code as an interface', but the spoken 'the agent decides' and 'the spreadsheet tool carries it out' are not drawn as two separate parts, and the label starts about 3 s after its phrase.",
+   "fix": "Light the agent block on 'decides' and the tool on 'carries it out', and start the label on the words 'code as an interface'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'Running is only the first check on a longer list' repeats the ch4 closer, and 'a longer list' refers to nothing on screen at that point.",
+   "fix": "End ch2 on a bridge to ch3, such as 'Who checks the check?', or on a point the ch4 closer does not make.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "At 84.5 s the N/A chips sit on top of the route ribbon, the most crowded frame of the chapter.",
+   "fix": "Thin the N/A set, or move the ribbon clear of the chips.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The phrase 'code as an interface' is spoken at about 0:20, but its label appears only at about 0:23.",
+   "fix": "Start the label on the words 'code as an interface'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'code as an interface' label is absent at 20.1 and present by 23.1, so it arrives after the phrase.",
+   "fix": "Start the label on the words 'code as an interface'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "In the closing frames (84.5 to 87.9) the N/A chips sit on and under the program ribbon, and the ribbon hides some of them.",
+   "fix": "Lift the ribbon off the chips, or thin the N/A set shown in this frame.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The spreadsheet tool does not light on 'carries it out' (30.0 is unchanged). The handoff is a seam drawn at 23.1 to 26.4 and nothing more.",
+   "fix": "Light the spreadsheet tab on 'carries it out'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'code as an interface' label first appears at 23.1, after the phrase (about 20.8 to 22).",
+   "fix": "Start the label on the phrase.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "At 87.9 the ribbon runs through the N/A chips in the lower-middle block, the most crowded frame in the chapter.",
+   "fix": "Thin the N/A set, or move the ribbon off the chips.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'Running is only the first check on a longer list' says the same thing as ch4's last line, 'A clean run is the first check, not the last' (1:41). The book's ending repeats itself.",
+   "fix": "End ch2 on a bridge to ch3, for example 'Who checks the check?'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "'A check built from the plan can only confirm the plan' overstates. The quoted source says only that independent acceptance evidence matters, and the claim is not quoted.",
+   "fix": "Say 'A check built from the plan mostly confirms the plan'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "'Before editing, it wrote a plan' states the order as fact. The source says 'fill plan' and 'used its own fill plan as the expected state', and gives no sequence.",
+   "fix": "Drop 'Before editing,' or cite a source for the order.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'n = 100 designs' is on screen about 10 s before the narration says 'That is 100 designs' at 1:08.",
+   "fix": "Show the label when '100' is said, or say 'the same 100 designs' when it first appears.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The two 'not on the list' tags float in empty space and point at no particular red cell.",
+   "fix": "Draw a short leader from each tag to the cell group it names.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'load' is spoken at about 0:45 with no label; the label appears at 0:48.",
+   "fix": "Start the 'load' label on the word.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The two 'not on the list' tags float in empty space and point at no particular red cell. A viewer cannot tell which cells they name.",
+   "fix": "Draw a short leader from each tag to the red N/A cell it names, or outline each flagged group in red with one tag on it.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The word 'load' is spoken at about 0:45, but its label is first visible at about 0:48, so the arrows are drawn before the word that names them.",
+   "fix": "Start the 'load' label on the spoken word.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'n = 100 designs' is on screen from about 0:58, but '100' is not spoken until about 1:08, so a number appears about 10 seconds before the voice says it.",
+   "fix": "Show the label as '100' is spoken, or say 'the same 100 designs' when the label first appears.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The load arrows are drawn at 45.6, but the 'load' label appears at 48.6, about 3 s after the word.",
+   "fix": "Put the 'load' label on the spoken word.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'n = 100 designs' is on screen at 59.5, but '100' is spoken at 1:08, so the number appears about 9 s early.",
+   "fix": "Show the label as '100' is said, or say 'the same 100 designs' when the label first appears.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'regression check' is already beside the grid at 28.6, while the phrase is said at about 31.",
+   "fix": "Bring the label in on the phrase.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The 'not on the list' tags float in the gap beside the red N/A cells, with no leader (38.3). The same happens in ch4 at 1:38 (101.0).",
+   "fix": "Draw a short leader from each tag to the red cell it names.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "'Before editing, it wrote a plan' is stated as fact. The source gives 'fill plan' and 'used its own fill plan as the expected state'; the timing is the reviewers' inference.",
+   "fix": "Drop 'Before editing,' or cite the sequence.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The allowed-changes card's second entry, 'must stay empty: quarter-on-quarter and year-on-year cells', is not in any quoted source. It is specific enough that a viewer may take it as the paper's example.",
+   "fix": "Cite where these protected cells come from, or label the card as an illustration drawn from this workbook.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The two 'not on the list' tags float in empty space and point at no red cell (38.3). The same happens in ch4 at 1:41.",
+   "fix": "Draw a short leader from each tag to the red N/A cell it names.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'load' label is absent at 45.6 and present at 48.6, about 2 to 3 s after the word.",
+   "fix": "Start the 'load' label on the word.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'n = 100 designs' is on screen from 0:58, about 10 s before '100' is spoken at 1:08.",
+   "fix": "Say 'the same 100 designs' when the label first appears, or show the label on '100'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'A list written outside the agent catches the 24 cells it filled with N/A' is marked verified. The quotes say the check catches edits consistent with the plan and inconsistent with the contract; they do not say this list would catch these 24 cells.",
+   "fix": "Say 'would catch', or cite the paper's sentence about these cells.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 gives 'none of 100' against '33' with no qualifier. The source says the 33 comes 'under a different interaction protocol', and the caveat arrives only in line 1.",
+   "fix": "Add 'under a different setup' to line 0.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "Recorded slip: 'out of five' is heard as '5' in the sentence giving the 3.01 and 3.00 scores.",
+   "fix": "Re-record line 4, or write 'out of 5' in the script so the voice reads the scale in full.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'ManimBench, 100 lessons' is on screen, but no quoted line gives the count. Only the 31 and 82 percentages are quoted.",
+   "fix": "Cite the table header that gives the count, or drop the count and keep the grid as an illustration of percentages.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The same 24 cells are labelled '24 failed' in ch1 and '24 cells changed' in ch4, so a viewer may take 'changed' as a different count.",
+   "fix": "Use 'failed' in both chapters.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'the 24 cells it filled with N/A' gives the abbreviation with no expansion at the point where the example closes.",
+   "fix": "Say 'N-A, short for not applicable' once in this line.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The recording has a slip: 'out of five' came out as '5'.",
+   "fix": "Re-record line 4 so 'out of five' is heard, or shorten to 'on a scale of one to five'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The hatched hidden-test cells are mostly unlabelled; only one carries a 'held back' tag, and there is no legend.",
+   "fix": "Tag each hatched cell, or add a legend reading 'hatched = held back'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 still sets 0/100 against 33/100 as a flat comparison. The caveat about different step limits appears on screen only at 0:15.",
+   "fix": "Add 'under a different setup' to line 0.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The narration says some comparisons are between whole setups but never says which two settings differ. The switch states are not defined.",
+   "fix": "Say 'the model and the step limit differ between the two setups'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 31% baseline is never shown as a state. The text sample has no '31%' entry, and no frame shows tiles lit before 82 appears, so the rise is spoken rather than seen.",
+   "fix": "Show the 31 lit tiles for about a second before the fill to 82, and show the 31% label at that moment.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The heading and the caption both say 'the first check, not the last' in the same frames.",
+   "fix": "Keep one of the two.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The chapter opens by answering what code buys ('code can open it') and never returns to that answer. It ends on the checklist.",
+   "fix": "Close on what code can open and what it cannot show by itself, so the chapter answers its own title.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The closing line repeats the chapter 2 closer 'Running is only the first check on a longer list' (ch2 1:24) almost word for word. In the final frames, 'the first check, not the last' is both the heading and the caption, so the book's last beat says the same thing three times.",
+   "fix": "Keep one of the two closers. Change ch2 1:24 into a bridge to ch3, for example 'Who checks the check?', which matches the chapter 3 title and adds a new point. Keep one wording of the heading or the caption at ch4 1:33 to 1:44, not both.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The rewritten line 4 was recorded with 'out of five' heard as '5', so the five-point scale is lost by ear. The on-screen 'looks, 1 to 5' scale carries it visually only.",
+   "fix": "Re-record the phrase 'out of five', or write it as 'on a one-to-five scale' so the spoken form is unambiguous.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 sets 0/100 (mouse) against 33/100 (Python) as a flat comparison. The source says the Python route ran under a different interaction protocol, and the 'different step limits' tag only appears at 0:14, after the numbers are stated.",
+   "fix": "Add 'under a different setup' to line 0, so the caveat is spoken with the numbers.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The closing line says 'the 24 cells it filled with N/A' with no reminder of what N/A means, although ch1 explained it. The lamp then reads '24 cells changed' where ch1 said '24 failed', so the same 24 cells carry two labels.",
+   "fix": "Use one label, 'failed' or 'N/A cells', in both chapters. In ch4 1:29 say 'the 24 cells it filled with N-A, short for not applicable'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The hatched cells that stand for held-back tests are mostly unlabelled. Only one carries the 'held back' tag, so the other five are pictured without a name.",
+   "fix": "Tag each hatched cell, or add a small legend under the sheet that reads 'hatched = held back'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The 31 baseline never appears on screen. The frame at 39.0 shows the grid empty and the frame at 41.6 shows 82 lit, and the text samples contain no '31'. The report says 31 tiles light first, but neither the frames nor the samples show it.",
+   "fix": "Light the 31 tiles and hold them for about a second on '31', then fill to 82 on '82 percent'. Or show '31%' as text on the stage.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The same 24 cells are labelled '24 failed' in chapter 1 and '24 cells changed' here. A viewer could read 'changed' as a different count.",
+   "fix": "Use one label, '24 failed' or 'N/A cells', in both chapters.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Six hatched cells stand for held-back tests, but only one carries the tag 'held back' (at 89.3). The other five are unexplained.",
+   "fix": "Tag each hatched cell, or add a one-line legend reading 'hatched = held back'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The underline in 'looks, 1 to 5' sits under '1 to 5', not under 'looks' (frames at 56.5 and 58.6).",
+   "fix": "Underline the word 'looks', or drop the underline.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 sets 0/100 against 33 as a flat result. The step-limit caveat is only in line 1 at 0:15, though the on-stage 'different step limits' tag arrives with the counts at 0:14.",
+   "fix": "Add 'under a different setup' to line 0, or move the caveat into the same sentence.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "'filled with N/A' is a bare token in the closing line. It was explained only in ch1, and the recording's spoken form of N/A is not verified.",
+   "fix": "Write 'filled with N-A, short for not applicable', or confirm from the recording how N/A is said.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The same 24 cells are '24 failed' at ch1 0:54 and '24 cells changed' at ch4 1:37. A viewer may read 'changed' as a different count.",
+   "fix": "Use one label in both chapters, 'failed' or 'N/A cells'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'the first check, not the last' appears as both the heading and the caption in the same frames.",
+   "fix": "Keep one.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Only one of the six hatched cells (89.3) is tagged 'held back'. The other five are unexplained.",
+   "fix": "Tag each hatched cell, or add a legend reading 'hatched = held back'.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch1 0:54 to 1:12. The question 'How do you know it did the job?' sits over the sheet of red N/A cells, and then 'ran ≠ done' lights up beside a green RAN and a red LEFT ALONE. It is the book's whole idea in one frame, and it is where the question planted at 0:53 pays off.",
+ "confidence": "medium-high. I read all 24 pages in order and used the on-stage text, the measurements and the transcript. I could not hear the audio, so pace, slips and the pronunciation of N/A rest on the measured figures. Between sampled frames I could not see the 31-tile state (ch4 0:39 to 0:41) or the Python ribbon (ch4 0:11 to 0:12), so I did not score either. I did not open the other reviewers' round-3 files.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.75,
+   "sync": 7.75,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  "teacher": {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.75,
+   "story": 8,
+   "visual": 7.75,
+   "sync": 7.75,
+   "sound": 7.75,
+   "curiosity": 7.5
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.75,
+   "story": 7.75,
+   "visual": 7.75,
+   "sync": 7.75,
+   "sound": 7.75,
+   "curiosity": 7.75
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.75,
+   "story": 8,
+   "visual": 7.75,
+   "sync": 7.5,
+   "sound": 7.75,
+   "curiosity": 7.75
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:38: 'N/A, short for not applicable' is spoken and the sentence is split (frames 40.8 to 53.1). The bare term returns at ch4 1:29; see note 36.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "ch2 0:50: the narration now says 'a 200-task subset'. The 'average of 4 runs' caption appears only from 1:05 and is small; the averaging is not spoken. Accuracy owns the rest.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "ch3 0:22 to 0:27: a card with two entries slides in and becomes the stencil. Its group names are unsourced in the evidence, and protected cells are not distinct on the sheet.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 1:12 onward: the sheet flash is gone. The chapter now ends on the 98-to-70 tiles (frames 72.5 to 75.7).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 0:55 to 0:57 (frame 57.5): the arm bends and cracks at the joint with a red 'fails' label, synced to 'still fail'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch4 0:41 narration now says the groups differ, but from 0:48 to 0:56 both scores sit beside the 82% grid.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:21: line 2 restores 'using feedback from the run'. A token labelled 'what the run reported' sits at revise in the 29.2 and 32.4 frames. Its content is still unnamed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 1:15 now names the two things: 'the changes you asked for and what to leave alone'. ASKED FOR? and LEFT ALONE? light on that beat.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch1 0:38: N/A is expanded in the spoken line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:38: the sentence is split. 'Each one checks...' and 'In 24 of them...' are now separate beats.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "ch2 0:09 still reads 'A program is exactly that:'. The editor left it on accuracy grounds; the line still states a definition.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch2 0:50 narration says 'a 200-task subset'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "ch2 0:23 to 0:27: a labelled seam ('code as an interface') now sits between agent and sheet. The 'decides' and 'carries it out' halves are not drawn apart.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch2 1:24 still 'Running is only the first check on a longer list'; ch4 1:41 still 'A clean run is the first check, not the last.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 0:43 to 0:50: after the fix, a bypass arches over the cell, so the rerun takes a visibly different route.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch2 0:50: the narration and the on-stage label both say '200-task subset'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "The detour is visible from 43 to 50 s. The red error node turning green for a beat is not in the sampled frames.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch2 1:22 (frame 84.5): N/A chips still sit on the route ribbon.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "not fixed",
+   "why": "ch2 0:20: 'code as an interface' is not on screen at 20.1 and first appears on the seam at 23.1.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same as note 17.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "Same as note 15.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch3 0:04: 'Before editing, it wrote a plan' is unchanged. The accuracy reviewer owns it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "ch3 0:40: 'The same trap shows up in engineering.' is unchanged.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The LEFT ALONE flash this note targeted is gone; the chapter no longer returns to the sheet.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch3 0:38 (frame 38.3): both 'not on the list' tags float with no leader to a cell.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch3 0:45: 'load' is spoken with no label (frame 45.6); the label appears at 48.6.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch3 1:00 (frame 72.5): the 28 held-back failures glow and carry one tag; the two visible failures are dim with no tag.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Same as note 4.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "ch3 0:58: 'n = 100 designs' is on screen at 59.5, before '100' is spoken at 1:08.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "ch4 0:15: '33' now arrives with 'different step limits' on screen. Narration line 0 at 0:00 still sets 0 against 33 with no setup caveat.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 8.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Same as note 7.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "ch4 1:29: 'filled with N/A' is still bare in the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Same as note 8.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "Same as note 31.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "The 31 tiles fall in the 39.3 to 40.8 window the pages skip. The sampled text has no '31%' entry, so the rise is still mostly spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "partly fixed",
+   "why": "Setups A and B are labelled and 'different' marks the model and step-limit rows (from 1:02). The narration still does not say which two differ.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "ch4 1:37 '24 cells changed' against ch1 '24 failed'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 closes on 'the first check' without returning to 'code can open it'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "Same as note 8.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 1:02 to 1:07: setup A and B labels and 'different' marks replace the unlabelled toggles.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "partly fixed",
+   "why": "Per the artist, the Python copy is drawn for about 2 s between the 10.5 and 15.0 frames. The pages do not show it, so I could not confirm the ribbon.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "Same as note 44.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "not fixed",
+   "why": "ch4 1:27 (frame 89.3): one 'held back' tag; the other hatched cells are unlabelled, with no legend.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "partly fixed",
+   "why": "Same as note 45.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "ch4 0:15: the two step-limit columns are labelled 'mouse' and 'Python'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch4 1:43 to 1:49: the heading and the caption both say 'the first check, not the last'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 51,
+   "now": "partly fixed",
+   "why": "Same as note 39.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 53,
+   "now": "partly fixed",
+   "why": "The toggles are labelled, but most hatched cells are untagged from 1:04 to 1:27.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 0:38 to 0:48: 'typed N/A, short for not applicable, into a blank that should stay empty', and the regression sentence is split.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch2 0:50 to 1:15: line 5 says 'a 200-task subset', the stage shows '200-task subset' (0:54), and 'average of 4 runs' appears under the bars (1:05).",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch3 0:23 to 0:27: the card 'allowed changes, written outside the agent' shows 'may change: the 64 asked-for cells' and 'must stay empty: quarter-on-quarter and year-on-year cells'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch3 1:01 to 1:15 ends on the 98-to-70 tiles. The one-second return to the sheet is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch4 1:14: 'For the changes you asked for and what to leave alone, write the checks yourself, or have someone else write them.' The ambiguous 'last two' is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch2 1:24 'Running is only the first check on a longer list' and ch4 1:41 'A clean run is the first check, not the last' still say nearly the same thing.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Ch2 0:43 to 0:50: after the fix the route takes a visibly different detour arching over the cell, and the run follows it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "not fixed",
+   "why": "Ch2 0:20: 'code as an interface' is spoken, and its label is first visible at 0:23.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "Same as note 15: the ch2 1:24 and ch4 1:41 closers are unchanged.",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "The flash is gone, but no bridging line was added. Ch3 1:08 closes on the engineering case, and the sheet does not return until ch4 1:05.",
+   "reviewer": "story"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "Ch3 0:38: both 'not on the list' tags float in empty space with no leader to a cell.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "Ch3 0:45: 'load' is spoken at 0:45, and its label is first visible at 0:48.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "The sheet and its LEFT ALONE 'missed' lamp are no longer shown at the end of ch3.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "Ch3 0:58: 'n = 100 designs' is on screen about 10 s before '100' is spoken at 1:08.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "Ch4 0:14: 'different step limits' now sits with the 33. Line 0 at 0:00 still states the comparison without a caveat.",
+   "reviewer": "story"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Ch4 0:21: line 2 says the revision uses 'feedback from the run', and a token labelled 'what the run reported' moves from run to revise (0:25 to 0:32).",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "Ch4 1:29: 'filled with N/A' is still bare, after ch1 explained the term.",
+   "reviewer": "story"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "Ch4 1:02 to 1:07: the two panels are labelled 'setup A' and 'setup B', and setup B's differing rows say 'different'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "Ch1 0:54 says '24 failed' and ch4 1:37 says '24 cells changed' for the same 24 cells.",
+   "reviewer": "story"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "Ch4 0:00 'code can open it' is never answered again. The chapter ends on the checklist (1:07) and the closer (1:41).",
+   "reviewer": "story"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "Ch4 1:33 to 1:44: 'the first check, not the last' is both the heading and the caption.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch3 at 23.0 to 26.3: 'allowed changes, written outside the agent' slides in as a card with a 'may change' entry and a 'must stay empty' entry, and a dashed plan outline sits beside it. It no longer looks like the answer key. The entries are general, and I cannot check them against the paper.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch3 at 72.5 to 75.7 ends on the tiles and the tag. The sheet and its lamps no longer come back for a second.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch3 at 57.5: the arm bends and cracks in large red with a 'fails' label. The stage text places 'fails' at 0:55 to 0:58, and the grid is up by 59.5.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "Ch4 at 29.2 to 32.4: a token tagged 'what the run reported' moves to 'revise', and the narration says 'revises it using feedback from the run'. The ring has no direction arrows, so the order is only implied.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "Ch1 at 38.0: the ASKED FOR lamp now lights on 'got every one right', as asked. The '64 of 64' label still arrives about 2 s after 'of them'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "Ch2 at 23.1 to 30.0: a seam marks the handoff at the sheet edge, and a node sits on the agent's line at 26.4 on 'decides'. The pages do not clearly show the tool's side lighting on 'carries it out'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Ch2 at 40.0 to 43.1: after the error clears, the route reforms as a bypass arch over the left end, and it holds through 50.0. The shape change is visible.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Ch2 at 54.9: the stage label reads '200-task subset', and the narration says 'a 200-task subset'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch2 at 43.1 to 50.0: the detour is an arch about a fifth of the sheet wide, set against the old drop, and it stays in place for the rerun.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Ch2 at 84.5 to 87.9: the N/A chips still sit under the program ribbon.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "not fixed",
+   "why": "Ch2 at 20.1: no label. At 23.1 it is present, after the phrase has been said.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Ch2 at 54.9 onward: the stage label and the narration both say '200-task subset'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "Ch3 at 38.3: each 'not on the list' tag now sits beside the red N/A cell it names, but with no leader, so the link relies on position alone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "Ch3 at 45.6 to 48.6: the arrows come first, and the 'load' label arrives about 3 s after the word.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch3 at 72.5: only the 28 held-back failures glow and carry the tag. The two visible-load failures are dim and untagged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Ch3 ends on the tiles. The red LEFT ALONE lamp no longer appears on 'missed'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "Ch3 at 59.5: 'n = 100 designs' is on screen while the narration says 'same designs'. The '100' is spoken at 1:08.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "Ch4 at 15.0: '33 / 100' arrives with 'different step limits' and the mouse and Python columns. Line 0 of the narration still states 33 flatly.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "not fixed",
+   "why": "Ch4 at 39.0 the grid is empty, and at 41.6 it is 82 lit. The 31 phase the report describes is not in the frames, and the text samples show no '31'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "Ch4 at 64.1: 'setup A' and 'setup B' are labelled, and 'different' tags mark the model and step-limit switches in setup B.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "Ch4 at 97.6 to 104.9: the label reads '24 cells changed'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "Ch4 at 64.1: the two switch panels are labelled as complete setups, and the differing rows are marked.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "could not verify",
+   "why": "The Python ribbon would fall between the frames at 10.5 and 15.0. The pages show the mouse trace at 10.5 and only the 33 grid at 15.0.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "Ch4 at 64.1: 'setup A' and 'setup B' panels, with 'different' beside the differing switches in place of thin rings.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "not fixed",
+   "why": "Ch4 at 89.3: six hatched cells, and only one is tagged 'held back'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "could not verify",
+   "why": "Same gap as note 45: the Python ribbon falls between sampled frames.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 49,
+   "now": "partly fixed",
+   "why": "Ch4 at 15.0: the step-limit columns are labelled 'mouse' and 'Python', but without step counts.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "Ch4 at 103.4 to 104.9: the heading 'the first check, not the last' and the caption 'A clean run is the first check, not the last' both stay on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 51,
+   "now": "not fixed",
+   "why": "Same evidence as note 39: the grid goes from empty at 39.0 to 82 lit at 41.6, and no 31 state shows.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 53,
+   "now": "partly fixed",
+   "why": "The toggles are labelled at 64.1, and the final frames are not crowded. The hatched cells still carry one tag at 89.3.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "Ch1 0:38 now reads 'typed N/A, short for not applicable, into a blank that should stay empty' (caption at 40.8 and 44.6). Ch4 1:29 still says 'filled with N/A' with no expansion.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch2 0:50 narration is 'tried a 200-task subset of spreadsheet tasks once'. The '200-task subset' label is on screen at 54.9, and 'average of 4 runs' sits under the bars at 71.1 and 75.3.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch3 0:23 to 0:27 slides in a separate 'allowed changes / written outside the agent' card with entries 'may change' and 'must stay empty' (26.3). The second entry's source is still missing (see issues).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch3 ends on the 98-to-70 grid (75.7). The sheet return and its one-second flash are gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch3 0:57 (57.5): the arm bends and splits at the dashed load, with a large red crack and a 'fails' label on a leader. It holds until the grid at 59.5.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch4 0:41 narration says 'Among the lessons that rendered … Only rendered ones are scored, so the groups differ.' The 3.01 to 3.00 comparison is now flagged as across different groups.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Ch4 0:21 line 2 reads 'revises it using feedback from the run'. A token tagged 'what the run reported' leaves run and reaches revise by 29.2.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch4 1:18 is rewritten as 'For the changes you asked for and what to leave alone, write the checks yourself…'. The stage shows allowed changes and hatched held-back cells.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "The ch1 caption reads 'N/A, short for not applicable, into a blank that should stay empty' on screen at 40.8 and 44.6.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch1 0:38 is now two sentences: 'Then it runs 200 regression checks. Each one checks that a cell…'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "ASKED FOR now lights at 38.0, near the end of the line. 'of 64' still appears about 2.2 s after its number at 0:36 (measured).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "Ch2 0:09 still reads 'A program is exactly that'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "A seam labelled 'code as an interface' is drawn at 23.1 to 26.4. The tool side does not light on 'carries it out' (30.0).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch2 1:24 still says 'Running is only the first check on a longer list', and ch4 closes on 'A clean run is the first check, not the last'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "After the error clears (43.1, 46.4, 50.0) the route arches over the cell in a detour about a fifth of the sheet wide. It differs in shape from the straight run at 37.8.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "The detour is wider, but the notch turning green is not on any sampled page.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "At 87.9 the ribbon still runs through the N/A chips in the lower-middle block.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "not fixed",
+   "why": "The 'code as an interface' label first appears at 23.1; the phrase is spoken at about 20.8 to 22.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "Ch3 0:04 narration still says 'Before editing, it wrote a plan'. The timing is an inference.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "the note was wrong",
+   "why": "The CADAgentBench quote says 'the same verifier guides optimization and selects the final output', which is the spreadsheet's self-check structure. 'The same trap' is supported.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The sheet is no longer on screen at the end of ch3, so the unexplained LEFT ALONE lamp is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "The 'not on the list' tags at ch3 38.3 float with no leader to a red cell. The same occurs at ch4 1:41.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "The 'load' label is absent at 45.6 and present at 48.6.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "At 72.5 the glow and the 'caught by the held-back loads' tag mark the held-back failures only.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "The chapter ends on the grid, so the sheet's red lamp no longer closes it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "'n = 100 designs' is on screen from 0:58, and '100' is not spoken until 1:08.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "The '33' and 'different step limits' now arrive together at about 14 s. Line 0 still states 0/100 against 33 flatly; the caveat comes in line 1 at 0:15.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Line 7 now names its subject, 'the changes you asked for and what to leave alone'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Line 2 reads 'revises it using feedback from the run', and the run-to-revise token carries the feedback.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "Ch4 1:29 still reads 'filled with N/A' with no expansion.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Line 7 is rewritten and the on-stage labels match the spoken subject.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "Setup A and setup B are labelled, and 'different' marks the model and step-limit switches in setup B (64.1 to 67.2).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "Ch1 shows '24 failed' (48.6); ch4 shows '24 cells changed' (97.6 to 104.9).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "The opening claim 'code can open it' (ch4 0:00) is not called back; the chapter closes on the checklist and the first-check line.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "Line 7 is rewritten, so 'For the changes you asked for…' no longer has an unclear antecedent.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "The panels are labelled setup A and setup B, and the differing rows carry the word 'different' instead of thin rings.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "not fixed",
+   "why": "Only the one hatched cell at 89.3 is tagged 'held back'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 49,
+   "now": "partly fixed",
+   "why": "The step-limit columns are labelled 'mouse' and 'Python' (15.0 to 21.6). No step counts are shown.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "At 102.0 to 104.9 'the first check, not the last' is both heading and caption.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.25,
+    "depth": 7.17,
+    "clarity": 7.75,
+    "story": 8.08,
+    "visual": 7.5,
+    "sync": 7.92,
+    "sound": 7.83,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.68,
+   "scores": {
+    "accuracy": 7.42,
+    "depth": 7.5,
+    "clarity": 7.83,
+    "story": 7.92,
+    "visual": 7.71,
+    "sync": 7.63,
+    "sound": 7.79,
+    "curiosity": 7.63
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+  "format": 3,
+  "slug": "the-fighter-stays-down",
+  "title": "The Fighter Stays Down",
+  "subtitle": "Video models now paint a scene that something else builds, so the plot can't drift",
+  "animal": "animal.webp",
+  "accent": "#f2b84b",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Video Models as Generative Renderers: Foundations, Interfaces, Systems, and Beyond",
+    "authors": [
+      "Xinye Li",
+      "Liuzhou Zhang",
+      "Te Sun",
+      "Shipeng Luo",
+      "Lingshuai Lin",
+      "Yijie Jin",
+      "Zirui Lang",
+      "Guian Fang",
+      "Haoqin Hong",
+      "Xuyang Liu",
+      "Yuxuan Tian",
+      "Chaoran Feng",
+      "Yue Su",
+      "Enjun Du",
+      "Shihong Huang",
+      "Yuzhe Chen",
+      "Jiarui Chen",
+      "Jiaxin Fang",
+      "Kexu Cheng",
+      "Hanqing Wang",
+      "Xiangnan Wu",
+      "Jingwen Wu",
+      "Haojing Chen",
+      "Ye Huang",
+      "Zhenhao Zhang",
+      "Siyuan Li",
+      "Dengpeng Wu",
+      "Haodong Chen",
+      "Disen Lan",
+      "Yuanlei Wang",
+      "Tinghe Zhang",
+      "Wulin Xie",
+      "Shu Wu",
+      "Yan Huang",
+      "Yanbiao Ma",
+      "Shaofeng Zhang",
+      "Yuchao Gu",
+      "Kevin Qinghong Lin",
+      "Zhijie Deng",
+      "Fangqiang Ding",
+      "Linfeng Zhang",
+      "Wai Lam"
+    ],
+    "publishedDate": "2026-12-01",
+    "selectedForDate": "2026-12-02",
+    "stableId": "arXiv:2612.02428",
+    "arxivBaseId": "2612.02428",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.02428",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.02428",
+    "canonicalUrl": "https://arxiv.org/abs/2612.02428",
+    "pdfUrl": "https://arxiv.org/pdf/2612.02428",
+    "projectUrl": "https://genrender-hub.github.io/",
+    "officialCodeUrl": "https://github.com/GenRender-Hub/Awesome-Generative-Renderers",
+    "officialCodeCommit": "35651377fce09c2ae0803e22530b7afbff49c19a",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 129 visible upvotes on the Hugging Face page for 2026-12-02; the next two papers showed 120 and 63 upvotes."
+  },
+  "authoring": {
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Knocked Down at Four Seconds",
+      "blurb": "A two-fighter duel shows how far words, photos and clips can go before the wrong fighter falls.",
+      "scene": "books/the-fighter-stays-down/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        10.514,
+        21.349,
+        28.777,
+        40.236,
+        51.762,
+        62.911,
+        70.087,
+        80.353
+      ],
+      "duration": 92.846
+    },
+    {
+      "number": 2,
+      "title": "Build It, Then Paint It",
+      "blurb": "A game engine holds the fight in plain boxes, and the video model paints over them.",
+      "scene": "books/the-fighter-stays-down/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        10.195,
+        22.451,
+        36.297,
+        46.182,
+        55.819,
+        70.164,
+        79.763,
+        92.431
+      ],
+      "duration": 103.747
+    },
+    {
+      "number": 3,
+      "title": "Each Side Keeps Its Lane",
+      "blurb": "Two ways the plan and the painter overstep, and what the paper's tests show about each.",
+      "scene": "books/the-fighter-stays-down/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        11.397,
+        21.255,
+        34.264,
+        44.113,
+        50.369,
+        58.024,
+        69.193,
+        78.843,
+        87.959
+      ],
+      "duration": 102.085
+    },
+    {
+      "number": 4,
+      "title": "What the Split Buys",
+      "blurb": "The measured gains, what is still broken, and when a plain video model is the better choice.",
+      "scene": "books/the-fighter-stays-down/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        16.05,
+        26.904,
+        39.4,
+        49.949,
+        60.446,
+        71.411,
+        81.61,
+        94.995,
+        103.201
+      ],
+      "duration": 108.129
+    }
+  ]
+}

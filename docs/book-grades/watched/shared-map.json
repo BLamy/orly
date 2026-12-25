@@ -1,0 +1,1538 @@
+{
+ "slug": "shared-map",
+ "title": "The Shared Map",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "c4f30b43b04f6f15",
+ "watchedAt": "2026-12-25T06:24:12.874Z",
+ "model": "claude-haiku-5-5",
+ "round": 2,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.67,
+  "depth": 7.42,
+  "clarity": 7.75,
+  "story": 8.17,
+  "visual": 7.5,
+  "sync": 7.92,
+  "sound": 8,
+  "curiosity": 7.08
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every number and claim now traces to its quote: 77.9 vs 77.8 (ch4 0:07), the +0.9, +0.1, +0.9, +0.3 steps summing to 2.2 (ch4 0:16-0:43), 80.6 vs 80.2 (ch4 0:45-0:53), 72.0 vs 60.9 'about 11 points' (ch4 0:55), and 3.4, 0.8, 0.5 as positive 'points lost' bars (ch3 0:38-1:17). The 'before training' claim and the 'made-up distances' label are gone. What holds it at 7.5 is the thesis at ch1 1:21: it is stated without the 2B test's scale, and 'which wrong answers' describes a batch-composition result.",
+  "depth": "The mechanism is now shown as well as named: ch2 1:02–1:15 draws every sentence against every photo in a batch with arcs, ch3 1:19–1:40 sets a yes/no push beside graded teacher scores, and ch4 0:16–0:43 gives the Stage-2 gains with numbers that add to 2.2. Still missing is why graded scores teach more than a yes/no push (the picture implies it at ch3 1:19–1:29, but the narration never says it), what temperature does, and any isolated test of the hard negatives the thesis leans on.",
+  "clarity": "Most terms now arrive before use: embedding (ch1 0:09), batch (ch2 0:50), contrastive learning (ch2 1:12), distillation (ch3 1:39), and the closing line at ch4 1:33 reads cleanly. Three things hold it below 8: the new recipe line 'push the rest of its batch away, one task at a time' (ch4 1:19) can be read as sequential training; 'points' as a benchmark unit is never explained (ch3 0:42, ch4 0:55); and ch2 0:24 still says the model 'writes' into the slot, when what is read is a list of numbers.",
+  "story": "The question planted at ch1 1:12 ('How do you teach one small model...') is answered by the recipe at ch4 1:19, and the rabbit search returns as the closing picture (ch4 1:33). Each chapter sets up the next: ch1 states the wrong-answer thesis, ch2 ends on 'which wrong answers?' (ch2 1:37), ch3 answers it with batch composition and then the teacher, and ch4 scores the result. The thesis is tested only through batch composition, so the hard-negative half stays unproven, which keeps this short of exceptional.",
+  "visual": "Clear gains: the batch arcs (ch2 1:00–1:12), the three cards beside the sphere with one dimmed per test (ch3 0:02–0:08), the teacher grid (ch3 1:34–1:40), and the one-sphere close (ch4 1:33–1:43) carry the idea without words. The bar charts sit on zero-based axes (ch4 0:09–0:17, 0:44–0:53). Held back by the truncated staircase (ch4 0:18–0:43), the crowded three-second group chart (ch4 1:03–1:06), and static stretches (ch2 1:32–1:40, ch1 0:31–0:37).",
+  "sync": "Almost every label now arrives on its word: 'bar chart' (ch3 0:33–0:34), the '3.4' bar (ch3 0:41), '0.8' (ch3 0:49), 'WeChat's own 26 tasks' (ch4 0:54), and 'scored 0 on 11 audio tasks' (ch4 1:13). The lags left are ch1 0:42–0:46, where 'video' and 'transcript' are named about four seconds after the words, and ch4 0:37–0:40, where the +0.9 on the teacher step appears about two seconds after 'the big teacher's closeness scores'.",
+  "sound": "The recording is even: 147–159 wpm, −17.3 to −17.4 LUFS, voice 74–76% of each chapter, pauses at most 1.63 s (ch2), and no slips in any chapter. The script is written for the ear: numbers are spoken (77.9, 3.4, 11 points), acronyms are never said aloud, and stages are 'the first stage' and 'the second stage'. Two sentences are long for one breath, ch1 1:21 (26 words in the thesis clause) and ch4 0:53 (28 words), and 'Qwen' and 'WeMM' still get no pronunciation help. I judged the sound from the measurements and the script, not by listening.",
+  "curiosity": "The Stage 2 'harder wrong answers' and the 'which wrong answers?' hook at ch2 1:37 leave a real question open, and the limits (no audio, a 9B model made by merging, ch4 1:06–1:19) give a sharp reason to ask what is still missing. The closer restates the recipe rather than extending it. Nothing on stage points to the code or the ablation table."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The thesis is stated without its scope. 'the one that mattered most was about which wrong answers each example is pushed away from' comes from a small 2B ablation of batch composition, but the first mention drops the 2B scale and phrases batch composition as 'which wrong answers'.",
+   "fix": "Say that in a small 2B test, how each batch was built mattered most of the three choices. Keep the 'which wrong answers' wording for the ch2 explanation.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The book shows a yes/no push beside a graded teacher score (0.8 for the hare, 0.2 for the lawn) but never says why graded scores teach more. The mechanism is shown without its reason, and the chapter never says what the near-miss photos add.",
+   "fix": "Add one sentence after 'scores how close each one is': a hare is nearly right and a lawn is not, and the small model learns that gap as well as the right answer.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "The answer line says 'push the rest of its batch away, one task at a time'. The 'one task per batch' card from chapters 1 and 3 is never named again, so a newcomer can read this as training one task after another.",
+   "fix": "Say 'push away the rest of its batch, where every batch holds one task', or repeat the 'one task per batch' card as the phrase is spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "The staircase (0:18–0:43) has an axis starting at 75, so the 75.7 base sits about a quarter of the way up the 77.9 bar. Just before it, 0:09–0:17 showed 77.9 and 77.8 as nearly equal on a zero-based axis, so the 2.2-point gain looks like most of the score.",
+   "fix": "Draw the four steps (+0.9, +0.1, +0.9, +0.3) as a separate delta chart on its own labelled scale, and keep the 75.7 to 77.9 totals on a zero-based bar.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The staircase runs on a 75–78 axis ('axis starts at 75' in small italic text), so the 75.7 base sits at the floor and the +2.2 climb fills most of the chart. The previous line showed 77.9 on a zero-based axis, so the same score changes size between the two lines and the steps look far larger than they are.",
+   "fix": "Show the four steps as a separate delta chart with its own labelled axis, or keep one zero-based scale and label the gains as numbers. Do not reuse the 77.9 bar across the two axes.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The Stage-2 staircase (0:18–0:43) is drawn on an axis starting at 75. The 75.7 base is about 40 px tall and 77.9 about 165 px, so the +2.2 gain reads as several times the starting model. The 'axis starts at 75' tag and break mark help, but the proportions still exaggerate.",
+   "fix": "Draw the four steps as a separate delta chart on its own labelled, zero-based scale, or keep one zero-based bar chart and show +2.2 as a bracket on it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "The WeChat group chart is on screen for about three seconds (1:03–1:06): five pairs, 16 labels at once, no value axis, and no key for teal against grey. The 'ahead in every task group' claim cannot be read off it.",
+   "fix": "Give each group a value label on a zero-based axis, add a teal/grey key, and hold the chart long enough to read, or show two groups at a time.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "The staircase (0:18–0:43) draws its bars from 75, not zero. The 75.7 base is about a quarter of the height of the 77.9 bar, so the 2.2-point gain reads as most of the chart. The same 77.9 is drawn on a 0–80 scale at 0:09 and on the 75–78 scale at 0:20, so one number has two heights.",
+   "fix": "Show the four gains as a delta chart with its own zero-based, labelled axis, or keep the cumulative bars on one 0–80 scale and draw the gain as a bracket.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "major",
+   "problem": "The closer says 'Its photo, video and article can sit side by side, because the model was shown what belongs together and what doesn't.' It asserts a per-item placement and a cause. The sources are a general shared-space claim and a line the book itself marks as inferred; the paper's evidence is at benchmark level.",
+   "fix": "Say what the training aims for ('training pulls matches together, so a photo, video and article for one query can land close'), or cite a per-item similarity result if the paper has one.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Five numbers (+0.19, +0.75, -0.92, +0.77, +0.39) sit beside the sentence point with no 'an example' tag, unlike the same device in ch2 at 0:27. A viewer may read them as a real sentence embedding.",
+   "fix": "Tag them 'an example', as chapter 2 does.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The thesis line says the batching choice 'mattered most' with no 2B or small-test qualifier. The qualifier only appears in chapter 3 at 0:00, and the stage tag 'small test' is the only caveat here.",
+   "fix": "Add 'in a small 2B test' to the ch1 1:21 line.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The four coloured dots on the sphere are shown from 1:11, but the sentence and photo are not named until 1:16–1:18 and the video until 1:18. No legend ties the colours to the kinds.",
+   "fix": "Name each colour the first time it appears, or add the small legend used in chapter 2.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'video' and 'transcript' are named on the stage at 0:46, about four seconds after the narration says them. Until then the two bars under the film strip are unlabelled.",
+   "fix": "Reveal each name on its spoken word.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'That works for one sentence and one photo' plays over an unlabelled pair of dots for about six seconds (0:31–0:37).",
+   "fix": "Label the two dots on their spoken words.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The numbers beside the sentence dot (+0.19 to +0.39) are not tagged as an example, unlike the numbers in ch2.",
+   "fix": "Tag them as an example.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The line still says 'when the authors tested three of their training choices' with no small-model qualifier, while the ch3 line does say small model.",
+   "fix": "Add 'in a small 2B test'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "Five numbers ('+0.19 +0.75 −0.92 +0.77 +0.39') sit beside the sentence dot with no 'an example' tag (the tag ends at 0:13), and they are missing from the stage-text list. A viewer can read them as the sentence's real embedding values.",
+   "fix": "Tag them 'an example', as chapter 2 does, or keep the tag over them.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The thesis says the choice that mattered most 'was about which wrong answers each example is pushed away from'. The paper's finding is about batch composition (task-consistent batching). The 'small test' card supports the caveat, but the narration never says 'small', and the Stage 2 hard negatives still have no isolated test.",
+   "fix": "Say 'in a small test, building each batch from one task mattered most', and move the wrong-answer gloss to a separate line.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The mixed-colour dot on the sphere is never keyed, and the coloured dots from 0:22 on are only named at 0:16–0:21. The sentence/photo/video legend first appears at ch2 1:25.",
+   "fix": "Add the sentence/photo/video legend the first time coloured dots appear in chapter 1.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Whatever the model writes into that slot' suggests text output. What is read is the final-layer hidden state at the slot.",
+   "fix": "Say 'whatever the model computes at that slot'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Whatever the model writes into that slot' suggests the model outputs text. What is read is the vector at the slot.",
+   "fix": "Say 'Whatever the model computes at that slot, on its last layer, is the answer'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "While the token row slides in, the 'an example' tag sits under the 'a' and 'grass' tokens.",
+   "fix": "Move the tag above the row, or start it after the tokens have settled.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Qwen' is now spelled on screen, but the narration gives only 'a family of existing language models', with no word on what Qwen is.",
+   "fix": "Add a short gloss that the paper supports, for example 'Qwen, an existing model family the paper builds on'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The Stage 1 cloud barely changes from about 1:32 to 1:40. The only change is the wrong-answer ring, which appears at about 1:37.",
+   "fix": "Bring the ring in on 'how a batch is built', or start the next step earlier.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Whatever the model writes into that slot' suggests the model outputs text. What is read is the hidden state at the slot.",
+   "fix": "Say 'computes' in place of 'writes'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "'which wrong answers?' sits over the lower dots of the sphere in the final frames, so the question competes with the points.",
+   "fix": "Move the question off the sphere, below it.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The Stage 1 legend sits under the 'several hundred million pairs' text, not beside the cloud it keys.",
+   "fix": "Move the legend to a corner of the cloud.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Qwen' is glossed but not helped with pronunciation for the ear. The on-screen spelling is the only cue.",
+   "fix": "Check how the voice says it; if it is unclear, add a respelling to the script.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The 'an example' tag sits over the scattered 'a' token (10.3 s), and the arcs at 0:23 cross the tag.",
+   "fix": "Move the tag clear of the token row and the arcs.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The Stage-1 cloud is almost still from about 1:32 to 1:40. The ring appears at 1:36 and nothing else moves.",
+   "fix": "Pulse the ring on 'which wrong answers', or cut the panel earlier.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The narration still says 'whatever the model writes into that slot', but the picture shows values computed at the last layer, not text.",
+   "fix": "Say 'whatever the model computes at that slot'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The 'an example' tag sits on top of the 'a' token while the tokens scatter.",
+   "fix": "Move the tag below the token row, or fade it in after the tokens settle.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The narration still says 'Whatever the model writes into that slot'. The model does not write text there; the frame shows numbers read from the last layer.",
+   "fix": "Say 'whatever the model computes at that slot'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Qwen' is spoken at ch2 0:00 and again at ch4 0:07 and 0:53 with no pronunciation help, and 'WeMM' at ch1 0:56 has the same gap. The recording heard both as written, so this is a listener risk, not a slip.",
+   "fix": "Add a pronunciation note to the script or put the spelling on screen when the name is first said.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Points' is never glossed. The chart says 'points lost' and the narration says '3.4 points', but nothing says these are points on the benchmark's score scale.",
+   "fix": "Say once, 'points on the benchmark's score scale', where the 3.4 is first spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The thesis is that the choice of wrong answers matters most (ch1 1:21), but only batch composition is tested. Stage 2's 'harder wrong answers are added' (ch3 1:05–1:18) is shown as an improvement with no test and no statement that the hard negatives were not isolated.",
+   "fix": "Add one line saying the paper does not test the hard negatives on their own, or limit the claim to batch composition.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The teacher grid shades cells tan and grey with no key, and the lit diagonal (the true pairs) is not identified. The 0.8 and 0.2 values appear only at the start of the teacher beat.",
+   "fix": "Add a short key such as 'lighter = higher score' and label the diagonal as the true pairs.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The '0.8' and '0.2' beside the hare and lawn on the teacher sphere appear before the grid that explains them (1:34), with no label saying what they are.",
+   "fix": "Label the numbers as the teacher's scores on first appearance, or bring the grid in first.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'bar chart', 'street map' and 'receipt' are dim grey and small, and 'receipt' sits on the sphere's rim.",
+   "fix": "Brighten and enlarge the three example cards and move 'receipt' inside the sphere.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The 'score' gauge needle moves through the first eight seconds, but nothing says what it measures or what its range is.",
+   "fix": "Remove the gauge, or label it and tie it to the bars that follow.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'duplicate filter' card glows from 0:49 to 0:54 while the narration is still on the task-instruction sentence, so it cues the wrong piece.",
+   "fix": "Glow 'duplicate filter' when its sentence starts at about 0:56, or glow 'task instruction' during its own sentence.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The yellow distillation arc from the student to the teacher's grid crosses the top row of photo icons at 1:37–1:40.",
+   "fix": "Route the arc below the grid, or start it at the teacher sphere's edge.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'So here is the answer' presents one recipe as settled. The biggest model was not made this way (ch4 1:06-1:19 says so), and the ablation isolates batch composition, not hard negatives.",
+   "fix": "Say 'one recipe that gets these scores' instead of 'the answer'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'scored 0 on 11 audio tasks' reads as a measured zero. The paper says the audio tasks are 'scored as zero' for models without audio input, which is a counting convention.",
+   "fix": "Write 'counted as 0 on 11 audio tasks'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "'Its photo, video and article can sit side by side' is a per-item claim about one rabbit search. Nothing cited shows it, and the only source is the training method.",
+   "fix": "Say the training is built to pull matched items together, or cite a per-item similarity result.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The staircase bars start at 75, so the +2.2 gain looks large against the 75.7 base even though the axis is now labelled.",
+   "fix": "Show the four gains as a delta chart on its own zero-based scale, or keep the bars and say in the narration that the axis starts at 75.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'Qwen' is the backbone family in ch2 0:00 and here names a different model, Qwen3-VL-Embedding-8B, which is not named on screen. A viewer may take it as built on the same backbone as WeMM.",
+   "fix": "Name the model on screen, for example 'Qwen3-VL-Embedding 8B'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "From about 1:33 the 'start from a language model' stack is gone from the frame, but its label stays on the left, pointing at nothing.",
+   "fix": "Keep the stack on screen through 'copy a bigger model's scores', or move its label with the stack.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The five group pairs have no values or axis, and the labels sit at about the 20px minimum. 'Ahead in every task group' can only be read from bar length.",
+   "fix": "Put each group's two scores beside the bars as numbers, and make the group names larger.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The stage label 're-ranker: +0.1' is never used in the narration, which says 'a second model's ranking of near matches'. A viewer hears one name and reads another.",
+   "fix": "Use 're-ranker' once in the narration, with its gloss.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "'can sit side by side, because the model was shown what belongs together' presents a per-item placement, but the evidence is at benchmark-score level. The 'an example' tag softens this without fixing it.",
+   "fix": "Say what the model is trained to do ('is trained to pull each match together') rather than what happens to these three items.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The recap says 'one task at a time', but ch3 defined 'one task per batch', so a viewer may hear a sequential schedule.",
+   "fix": "Use 'one task per batch' to match ch3.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 26-task frame carries about 16 labels at once, and the five category names sit near the minimum size.",
+   "fix": "Show the two bars and the 11-point bracket first, then bring in the five category rows on a second beat.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The +0.9 for the teacher step appears about two seconds after 'the big teacher's closeness scores' is spoken. The re-ranker +0.1 has no number above its bar; its label sits under the axis, unlike the other steps.",
+   "fix": "Show +0.9 on 'nearly a point more', and put +0.1 above its bar like the others.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "A dashed ring appears around the cluster, but 'one task at a time' is never shown on stage, so the ring has no meaning on screen.",
+   "fix": "Label the ring or drop it; the narration already carries the idea.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'9B: several versions combined' is shown as one sphere, so the 'several versions' claim has no picture.",
+   "fix": "Show three small versions merging into the 9B sphere.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The '1st' text on the 80.6 bar is dark on teal and reads as blurred.",
+   "fix": "Use a light label, or a badge above the bar.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The line 'On the authors' 26 WeChat tasks, the smallest version averages about 11 points above a same-size Qwen model, ahead in every task group, articles and videos included' is one 28-word sentence. It needs two breaths.",
+   "fix": "Split it: 'On the authors' 26 WeChat tasks, the smallest version averages about 11 points above a same-size Qwen model.' Then 'It leads in every task group, articles and videos included.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The WeChat panel (0:55–1:06) carries 16 labels at once. The '11 points' bracket touches the '60.9' label at 0:59, and the category names sit at the minimum size.",
+   "fix": "Split it into two beats: the 72.0 vs 60.9 bars with the bracket first, then the five categories on their own.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "ch2 1:00–1:05, 'every sentence × every photo': the batch drawn as a web of arcs from each sentence to each photo, with the batch ring around them. It shows where the wrong answers come from before ch3 uses them, and a friend would get the mechanism from that one frame.",
+ "confidence": "high on story, curiosity, accuracy and sync: I read every page and checked the numbers and labels against the stage text. Quotes were taken as given from the source list, not checked against the paper. Medium on sound: judged from the measured recording (wpm, LUFS, pauses, slips), not by listening, so the pronunciation of Qwen and WeMM is unjudged. Motion between frames sampled about 3 s apart was judged only from the timing lists.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7
+  },
+  "teacher": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  "story": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 6.5
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 1:21: the line now says 'the one that mattered most was about which wrong answers each example is pushed away from', and the 'one task per batch' card is highlighted at 1:25–1:33. Stage 2 hard negatives still have no isolated test, and the 2B qualifier is missing from the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 0:50–1:15: the 'before training' sentence is gone. The line now defines a batch instead of asserting the state at the start.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:27–1:40: 'made-up distances' is gone. The teacher's numbers sit in a grid labelled 'the teacher's scores' and tagged 'an example'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:00–0:08: the narration says 'left out one piece of the training', 'small model: 2B' appears, and the cards show what is removed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same as note 3: the teacher label is 'teacher: 9B' at ch3 1:27–1:40, with no 'made-up' wording.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch3 0:03, 0:49, 0:56: the 'one task per batch', 'task instruction' and 'duplicate filter' cards each dim on their own test, so the removal is seen.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:33–1:44: the closing frame is one sphere, and the four labels do not touch. The grey ring sits farther out.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 0:09–0:17 uses one zero-based 0–80 axis for 77.9 and 77.8. The staircase at 0:18–0:43 is on a 75–78 axis with a break mark (see issues).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch4 1:33: the per-item claim is now an illustration tagged 'an example', and no score-level result is attached to it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch4 0:18–0:43: the axis reads 'axis starts at 75' with a break mark, but the bars still start at 75, so the gains look large.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "ch1 1:25: the 'small test · 3 choices' tag is on screen, but the narration still has no 2B or small qualifier at 1:21.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:04–0:13: the 'an example' tag sits on the sentence icon.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 1:04–1:11: the 'WeMM-Embedding' title starts after the stack's caption has gone (the caption is gone by 1:02).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Same as note 13: no overlap between the title and the 'language model' label.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch1 0:52–0:59: the tokens enter in reading order, 'a rabbit [photo] in the grass', and nothing is cut off.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch1 0:51–0:59: the slab stack is captioned 'layers of a language model' on its first appearance.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch1 1:02–1:04: WeMM 2B, 4B and 9B appear together as three spheres when 'three sizes' is spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Same as note 13: the title and the label never share a space.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "partly fixed",
+   "why": "ch1 1:11–1:18: the dots have no legend, and their names arrive at 1:16–1:18. The ch2 Stage 1 cloud does have a sentence, photo and video legend.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:17–0:32: the tokens sit in front of the stack, and the picture token no longer covers 'rabbit'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch2 0:50: the uncited 'before training' claim is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 20.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch2 0:24: the narration still reads 'Whatever the model writes into that slot'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch2 0:00–0:08: 'Qwen' is on screen from 0:01 and the gloss is 'a family of existing language models'. There is still no source or pronunciation help.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "ch2 1:25–1:40: the cloud fills by about 1:32 and then barely changes until 1:40. The ring appears at about 1:37.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "Same as note 21: the 'before training' claim is removed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 1:32–1:40: line 10 now states the batch point, which is sourced to section 3.2.1.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch2 0:28–0:33: the values are frozen and tagged 'an example'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:38–1:17: the bars are positive, titled 'points lost', and sit on a labelled 0–3 axis.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch3 0:34: the 'bar chart' card appears on those words.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch3 0:49: the 0.8 bar appears on 'Dropping the task instruction'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch3 1:36: the 'students: 2B, 4B' label appears with 'the two smaller ones'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 29.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 30.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Same as note 4: each test removes a visible card.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch3 1:27: the 'teacher: 9B' label appears on 'A bigger model', which is the right words.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:13: the stage reads 'scored 0 on 11 audio tasks'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 0:54: 'WeChat's own 26 tasks' appears with the sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 1:33: the closing line is rewritten. A new issue sits in the recipe line at 1:19 (see issues).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:40–0:43: '+0.3' and the 77.9 total stay on screen until line 4 ends.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:53: the narration reads 'On the authors' 26 WeChat tasks'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 0:24: 'cleaner data' appears on its word.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "ch4 1:33: the closing claim is no longer tied to the mixed-sampling number.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 1:33–1:44: one sphere, with photo, video and article touching the sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Same as note 42.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 0:17: 'smallest WeMM' and 'Qwen, 4x the size' are on separate lines at different heights.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 1:29: 'pushed from' is gone from the closing lines.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 1:21 now says the one that mattered most was about which wrong answers each example is pushed away from, and the 'small test · 3 choices' card with 'one task per batch' lit is on screen 1:25–1:33. Stage 2's 'harder wrong answers' (ch3 1:05–1:18) is still shown with no note that it was never tested alone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "The 'before training' sentence is gone from ch2; the batch line (ch2 0:50) now only defines a batch.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:27–1:43 labels the sphere 'teacher: 9B' over a grid captioned 'the teacher's scores'; 'made-up distances' is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:00 now says the authors 'left out one piece of the training ... in a small model', and 'small model: 2B' appears at 0:05.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "From ch3 0:01 the cards 'one task per batch', 'task instruction' and 'duplicate filter' turn dashed one at a time as each test runs (0:02–1:05), so the removal is shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The closing frame at ch4 1:37–1:43 is one sphere, and its four labels do not touch.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 0:16 (line 1) is zero-based, but the staircase at ch4 0:17–0:43 still runs on a 75–78 axis with 'axis starts at 75' and a break mark, so the +2.2 climb fills most of the chart.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "ch4 1:33 drops 'depends on what it learns from', but 'can sit side by side, because the model was shown what belongs together' still claims a per-item result from score-level evidence. The frame is tagged 'an example'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "Same as note 8: the staircase at ch4 0:17–0:43 keeps its 75 floor. The labelled axis and break mark stop it reading as zero-based, but the gains still look large.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "The narration at ch1 1:21 still says 'three of their training choices' without 'small' or '2B'. The on-screen card 'small test · 3 choices' (ch1 1:25–1:33) carries the caveat.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "'an example' is on the rabbit-sentence dot from ch1 0:02 to 0:13, during the opening search line.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "The 'language model' caption fades before the 'WeMM-Embedding' title appears; ch1 1:04–1:11 shows no overlap.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "At ch1 0:52–0:55 the tokens are in reading order and slide in whole, with nothing clipped.",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch1 1:02–1:04 labels three spheres WeMM 2B, 4B and 9B.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch2 0:24 still says 'Whatever the model writes into that slot, on its last layer'. The slot yields a hidden state, not written text.",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch2 0:00 glosses Qwen as 'a family of existing language models' with the name on screen. No pronunciation help was added.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "The embedding values at ch2 0:28–0:38 are frozen across frames and tagged 'an example'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:13–1:16 reads 'scored 0 on 11 audio tasks' under the no-audio icon.",
+   "reviewer": "story"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "The WeChat chart and its 'WeChat's own 26 tasks' label are on stage from the start of the line at ch4 0:54–0:55.",
+   "reviewer": "story"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 1:19–1:33 has no 'hard wrong answers' phrase; the recap is three plain sentences.",
+   "reviewer": "story"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "'+0.3' and the 77.9 total are on screen from ch4 0:40 and still up at 0:43, the end of that line.",
+   "reviewer": "story"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "The general claim that the spread depends on what the model learns from is gone from the closer.",
+   "reviewer": "story"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "'pushed from' is gone from ch4 1:19–1:33.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 1:21: the line now says the batching choice 'mattered most', and the glowing 'one task per batch' card (1:26–1:33) backs it. The point that Stage 2 adds hard negatives without an isolated test is not said on screen or in the narration.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 0:50: the 'before training' line is gone; the new line describes a batch, and no untrained-state picture is shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:27–1:40: 'made-up distances' is gone; the sphere is labelled 'teacher: 9B' and the grid 'the teacher's scores'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:00: the narration now says 'left out one piece … in a small model', and the 'leave one piece out' label and card dimming match it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 1:28–1:40: no 'made-up distances' label; same change as note 3.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch3 0:02–0:08 and 0:38–0:49: a card dims per test (one task per batch at 0:03 and again at 0:38, task instruction by 0:49, duplicate filter by 0:56) before its bar appears.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:33–1:43: one sphere, and the sentence, photo, video and article labels are spaced and do not touch.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 0:09–0:17 and 0:44–0:53: 77.9, 77.8 and 80.6 are drawn on one zero-based 0–80 axis with ticks.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "ch4 1:33–1:43: the close now says 'can sit side by side' and is tagged 'an example', but it is still an unsourced per-item picture.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch4 0:18–0:43: labelled 'axis starts at 75' with a break mark, but the 75.7 base is still about 40 px against about 165 px for 77.9 (issue 1).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 1:21: the line still has no small-model qualifier (issue 16).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:02–0:13: the 'an example' tag is held under the sentence dot.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 1:02–1:11: the 'layers' caption is gone before the 'WeMM-Embedding' title appears (about 1:07); no overlap.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch1 1:04–1:11: no two labels share a space.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch1 0:52–0:56: tokens are in reading order, whole, and none are clipped.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch1 0:51: the stack has one caption, 'layers of a language model', on first appearance.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch1 1:02–1:04: WeMM 2B, 4B and 9B are labelled and sized by model size.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch1 1:04–1:11: same as note 13.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch1 0:17: the dots are named (sentence, photo, video, article) on first use; ch2 1:29 adds a gold/teal/pink legend.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:26–0:32: the token row stays clear of the layer stack.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch2 0:50: the claim about the untrained state is gone from the narration.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch2 0:26: no overlap in frames 25.8 and 28.8.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch2 0:24: the narration still says 'writes into that slot' (issue 15); the picture shows values from the last layer.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch2 0:01: 'Qwen' appears on its word and is glossed as a family of models; no pronunciation help.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "ch2 1:27–1:40: the cloud fills by about 1:32 and the ring appears at 1:36, but about 8 seconds of little motion remain (issue 11).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch2 0:50–0:55: 'before training' is gone; same change as note 21.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 1:32: the line now says 'the authors call that a strong starting map', which is what the intro sentence supports.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch2 0:28–0:32: the numbers are frozen across frames and tagged 'an example'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:37–1:17: 'points lost' bars are positive and on a labelled 0–3 axis.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch3 0:33: the bar chart card appears on the spoken words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch3 0:49: the 0.8 bar appears on 'task instruction'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch3 1:36: the narration says 'the two smaller ones', and the 'students: 2B, 4B' label matches.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch3 0:37–1:17: same as note 29.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch3 0:33–0:34: the bar chart card is on the words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 0:02–0:08 and 0:38: a card dims per test before its bar; same as note 6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch3 0:33 and ch3 1:27: each example comes in on or just before its spoken phrase.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:13–1:16: 'scored 0 on 11 audio tasks'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 0:54: 'WeChat's own 26 tasks' is on the stage when the words are spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 1:33: the closing line no longer uses 'pushed from'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:40–0:45: '+0.3' and the 77.9 total stay on screen until the 80.6 bar at 0:45.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:54–1:06: the stage is tagged 'WeChat's own 26 tasks', and the narration says 'the authors' 26 WeChat tasks'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 0:24 ('cleaner data') and 1:13 ('scored 0 on 11 audio tasks'): labels arrive with the words, within about a second.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "ch4 1:33: 'depends on' is gone and the close says 'can', but the claim is still an unsourced per-item picture (same as note 9).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 1:33–1:43: one sphere; the second, overlapping sphere is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 0:24 and 1:13: same as note 42.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 0:17: 'WeMM 2B' sits under its bar, and 'Qwen 8B, four times the size' is offset above and to the right, so they no longer run together.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 1:29: the 'pushed from' phrase is no longer in the narration.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 1:21–1:33 now reads 'the one that mattered most was about which wrong answers', and the 'small test · 3 choices' card is on screen. The Stage 2 hard negatives are still not separated out.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 0:50–0:59 is rewritten as 'Training uses pairs…' with no untrained-state claim.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:27–1:40: the 'made-up distances' label is gone; the sphere is 'teacher: 9B' and its grid is 'the teacher's scores'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:00 now says 'left out one piece of the training at a time, in a small model'; no pruning is shown.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same as note 3: ch3 1:27–1:40 teacher label replaced.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch3 0:00–0:08: the 'one task per batch' card greys and moves to 'leave one piece out' before its bar; later tests grey out before their bars (task instruction ch3 0:49, duplicate filter 0:56).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:33–1:43 is one sphere; sentence, photo, video and article labels do not touch.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 0:16–0:43: the staircase is labelled 'axis starts at 75' with a break mark, but bars still start at 75 and 77.9 appears on two scales (0:09 on 0–80, 0:20 on 75–78).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "ch4 1:33: the score-level 'depends on what the model learns from' is gone, but the new per-item line 'can sit side by side, because…' has no per-item source.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch4 0:18–0:43: the axis is labelled and has a break mark, but it is not zero-based and no delta chart was added.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "ch1 1:25–1:33 shows 'small test · 3 choices' on screen, but the narration does not say 'small'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:02–0:13: 'an example' tag sits under the sentence dot while the rabbit photo is introduced.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 1:04: the 'WeMM-Embedding' title appears only after the 'layers of a language model' caption is gone (frames 59.1 to 67.0).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Same as note 13: the title and the 'language model' label no longer share the same space.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch1 0:52–0:55: the tokens scroll in whole and in reading order, 'a rabbit [photo] in the grass [photo]'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch1 0:50–0:59: the slab stack is captioned 'layers of a language model'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch1 1:02: three spheres labelled WeMM 2B, WeMM 4B and WeMM 9B, sized by model size.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "partly fixed",
+   "why": "ch1 0:16–0:21 dots are named by label; ch1 1:11 mixed-colour dot is still unkeyed; the Stage 1 legend first appears at ch2 1:25.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:17–0:33: the token row stays in front of the stack.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch2 0:23–0:33: the tokens no longer overlap the model stack.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch2 0:24 narration still says 'Whatever the model writes into that slot'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch2 0:00 now reads 'Qwen, a family of existing language models…', a gloss; no pronunciation help is given.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch2 1:25–1:40: the cloud fills while the narration speaks, and the wrong-answer ring appears on 'which wrong answers?' (1:37).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch2 0:28–0:33: the numbers are frozen across frames and tagged 'an example'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:38–1:17: bars are positive, headed 'points lost', on a labelled 0–3 axis.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch3 0:34–0:37: the 'bar chart' card appears with its spoken words, not before.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch3 0:47–0:49: the 0.8 bar appears as 'Dropping the task instruction' is spoken.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch3 1:36–1:40: 'students: 2B, 4B' is on screen; the narration says 'the two smaller ones'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 0:00–0:08: a card visibly leaves before the bar appears.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:13–1:16: 'scored 0 on 11 audio tasks' is on screen.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 0:53–0:55: the 'WeChat's own 26 tasks' label arrives within about 2 s of the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 1:19–1:43: the 'pushed from hard wrong answers' phrase is gone; the closer is plain.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:40–0:43: '+0.3' and the 77.9 total stay on screen for about 3 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:53–0:55: the narration says 'On the authors' 26 WeChat tasks' and the stage is tagged 'WeChat's own 26 tasks'. No 'contested' label was added, which the editor's reason accepts.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 0:24 'cleaner data' and 1:13 'audio tasks' now arrive on their words.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "The score-level claim is gone (ch4 1:33), but the replacement is still a per-item claim.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 1:31: the back sphere is labelled 'teacher: 9B'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 0:13–0:17: 'WeMM 2B' and 'Qwen 8B, four times the size' sit at different heights.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 1:19–1:33: 'pushed from' is replaced by 'push the rest of its batch away'.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 7.67,
+    "depth": 7.42,
+    "clarity": 7.75,
+    "story": 8.17,
+    "visual": 7.5,
+    "sync": 7.92,
+    "sound": 8,
+    "curiosity": 7.08
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

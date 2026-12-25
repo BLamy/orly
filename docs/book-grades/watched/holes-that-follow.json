@@ -1,0 +1,1372 @@
+{
+ "slug": "holes-that-follow",
+ "title": "Holes That Follow",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "61eac435912f9a0d",
+ "watchedAt": "2026-12-25T06:19:48.643Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.75,
+  "depth": 7.5,
+  "clarity": 7.83,
+  "story": 8.17,
+  "visual": 7.83,
+  "sync": 8.08,
+  "sound": 7.67,
+  "curiosity": 8
+ },
+ "mean": 7.85,
+ "pass": false,
+ "notes": {
+  "accuracy": "The numbers match their quotes: 4032/4048 ≈ 0.996 with a 16-unit web (ch3 1:05, from the paper's bushing), 6 mm inward at 64 mm (ch3 0:35–0:46), 1 of 71 partial (ch4 0:43), 6 of 71 topology suites (ch3 1:15–1:21). The sourcing fixes from last round hold: 'The survey proposes a test' (ch4 1:12), 'labeled … without measuring' (ch4 0:54), 'a sliver of the volume' (ch3 0:53). Held just under 8 by three minor lines. 'Name the one number allowed to change' (ch4 0:14) narrows the paper's 'named parameters'. The checklist ticks at ch4 0:57 are invented but sit under 'by the authors'. 'Ribs stretch with the plate' (ch3 0:27) is a geometry claim the paper does not make.",
+  "depth": "The fixed-program failure now carries numbers: L/4 = 16 mm against L/4 = 10 mm (ch3 0:03 and 0:31), holes 6 mm short and biting the ribs (ch3 0:35 to 0:46). The overlap score is built as shared over combined (ch3 0:10 to 0:23). What holds it back is ch3 0:54 to 1:07: the tube's 0.996 appears with no explanation, and 'a sliver of the volume' is the only account of why the score barely moves. The paper's 16-of-4,048 figure is in the source and is not used. An expert would also want the trade-off named at ch3 1:31 to 1:37 ('estimate or formula'), which is left open without weighing either side.",
+  "clarity": "The clearest it has been. The overlap is now pictured (ch3 0:10 to 0:23), the two checklists differ on screen (ch4 0:54 to 1:03), 'coders' is gone, and the closing frames match their line (ch4 1:26 to 1:32). Held under 8 by the opening chapter. At ch1 0:35 to 0:39 the 'at rest' plate is the same flange before the edit, with round holes beside the edited oval one, so the picture shows a visible difference at rest where the line says there is none. The code card uses L and L/4 before anything defines them (ch1 0:56 to 1:05). 'Programs' is said at ch1 1:14 before ch2 0:08 defines one.",
+  "story": "The arc now closes. Chapter 1 asks how to tell understood from copied (ch1 1:01). Chapter 2 sets 'Same part at 40 mm' with 'which one?' (ch2 1:17 to 1:21). Chapter 3's resize separates the two programs (ch3 0:26 to 0:46). Chapter 4's test answers it: the rule plate holds and the fixed one fails (ch4 1:12 to 1:24). Held back by 'Estimate or formula?' (ch3 1:29 to 1:37), which the book opens as a title card and never returns to, and by a closing line (ch4 1:26) that restates ch3 1:37.",
+  "visual": "The round-2 picture faults are fixed. The overlap is shaded and outlined (ch3 0:15 to 0:20), the 1 mm error is an offset ring with a gauge at 0 (ch3 1:26 to 1:29), the web is pictured in the cut tube (ch3 0:58 to 1:12), and the ribs scale with the plate (ch3 0:27 to 0:46). Held under 8 by ch4 1:20 to 1:26, where the fixed plate carries a red X and 'fails' at 40 mm, the same size and place as the rule plate, and the resize the narration names is never drawn. Also by ch2 0:21, where 'steps' and 'numbers' sit at the plate edges pointing at nothing, and by the ch1 1:14 last frame, where the plate is about 230 px wide on a 776 px frame with grey hairline outlines.",
+  "sync": "Motion lands on its words in most places: the shading and the 'together' outline (ch3 0:15 to 0:20), the 1 mm ring and arrow (ch3 1:27), and the 'held' rings, which now appear at ch4 0:31 and not under the title at 0:06. Labels arrive within about half a second of their words. Two lapses: the fail mark appears at ch4 1:20, before the resize is named, and nothing changes on screen when the resize is said; and the 'ribs stretch with the plate' label is up only from 0:27 to 0:29, while the cut that depends on it runs from 0:35 to 0:46.",
+  "sound": "Loudness is steady (-17.3 to -17.5 LUFS, peaks -1.6 to -1.8 dB), no slips were heard, numbers are spelled for the ear, and the rewritten lines are easy to say. The pace is the problem. The measured 151 to 168 wpm is the chapter's word count over its full length, so it includes the silence. Cue spacing gives ch2 0:00 at 28 words in 8 s (at least 210 wpm), and ch3 0:07 at 21 words in 12 s (about 105 to 115 wpm). Several other lines run at 190 to 200 wpm, and the voiced share puts the speaking rate at roughly 210 to 235 wpm. The editor declined to fix this, and 'set when the narrator records' does not explain a swing of that size.",
+  "curiosity": "The book ends on two open questions it does not pretend to close: a part read from a photo has no named parameters (ch4 1:03 to 1:12), and 'Estimate or formula?' (ch3 1:29 to 1:37). The last frame draws the open question as a picture, a '?' between two plates that both read 1.000 (ch4 1:26 to 1:32). Held at 8 because 'Estimate or formula?' is dropped rather than carried forward, and the photo question only neighbours it."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "The 'at rest' plate is the same flange before the edit: round holes, beside the edited plate with oval holes. The line says two models 'look virtually the same at rest', but the picture shows one model changing and a visible difference at rest.",
+   "fix": "Show two different models at rest, side by side and looking alike (for example a mesh and a rule-built flange with the same outline), then edit one so only its holes change. Or change the line to 'the same flange, before and after an edit'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The measured 151 to 168 wpm divides words by the full chapter length, silence included. Cue spacing puts several lines at 190 to 200 wpm (ch1 1:09, ch2 0:39 and 1:14, ch3 1:29, ch4 0:00 and 1:26). Dividing by the voiced share gives about 210 to 235 wpm while speaking.",
+   "fix": "Re-time the narration to about 150 to 160 wpm while speaking. Cut words where the line is dense (ch3 1:37 and ch4 0:00 are good candidates) rather than speeding up the voice; the chapters will run longer.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The first line has 28 words in the 8 s before the next line starts at 0:08, which is at least 210 wpm while speaking. Line 2 of the same chapter runs at about 168.",
+   "fix": "Re-record this line at 150 to 160 wpm (about 10 to 11 s), or split it after 'Make a plate of some length.' into two cues. No words need to change.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "'A sliver of the volume' is the only explanation of why the 1 mm web barely moves the score. The 0.996 appears at 1:05 with no meaning, and no number says how small the sliver is, although the paper's figure (a 16-unit web in a 4,048-unit combined volume) is in the source.",
+   "fix": "Add one line and a caption: 'the web adds only 16 of about 4,048 units, so the score reads 0.996', labelled 'the paper's bushing example' so the figure can be traced.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "The line has 21 words over 12 s (0:07 to 0:19), which is about 105 to 115 wpm while speaking, below the band. It sits right next to the 210 wpm line in ch2, so the pace swings from one chapter to the next.",
+   "fix": "Re-record at the same target rate (about 8 s), or split the line after 'the volume two parts share'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "major",
+   "problem": "The fixed plate gets a red X and the word 'fails' at 40 mm (frames at 1:22 and 1:26). Both plates are the same size and place, and the inset calls them identical. The resize that makes them differ is never drawn, so a viewer sees a failing flange where the book says the two are identical.",
+   "fix": "Draw the resize before the X: both plates grow to 64 mm, the rule holes move out, and the fixed holes stay and cut the ribs. Put the X on after the resize is named, and keep the 40 mm inset until then.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "At 70.4 s, while 'That's harder than it sounds' is said, the teal outline still sits on the grey plate with the teal circles, so the frame reads as a stack, not a picture of one program.",
+   "fix": "Bring the two program outlines in one after the other before the plate appears.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The last frame of chapter 1 draws the plate about 230 px wide on a 776 px frame, with thin brackets, so the closing picture is small.",
+   "fix": "Enlarge the plate to about 60% of the stage and keep the teal and amber outlines through the last frame.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:56–0:59",
+   "severity": "minor",
+   "problem": "The code card shows 'hole(-L/4)' and 'hole(L/4)' before chapter 2 explains what L/4 means. The card is labelled 'an example', so it is not false, but a newcomer meets the term early.",
+   "fix": "Label the card 'L = length' or move it to chapter 2.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The code card shows plate(L), hole(-L/4), hole(L/4) with 'an example' beneath. L and L/4 are not defined until chapter 2 (0:00), where the bracket labelled L first appears.",
+   "fix": "Label the card 'L = length of the plate', or move the card to chapter 2 after 'a quarter of that length' is said.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Programs' is said in the closing line (ch1 1:08 to 1:14) and labelled 'one program / another program' (1:11), before chapter 2 (0:08) defines a program.",
+   "fix": "Say 'very different recipes', a term chapter 1 already defines at 0:44.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "As 'That's harder than it sounds' starts (frame 70.4), the teal outline, the grey plate and the teal circles still overlap, so the two programs are not readable for about a second.",
+   "fix": "Bring the two programs' outlines in one after the other, before the grey plate appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The last frame of chapter 1 draws the plate about 230 px wide on a 776 px frame, with dim grey outlines, so the chapter's closing image is small and weakly drawn.",
+   "fix": "Enlarge the plate to about 60% of the stage, and keep the teal and amber outlines through the last frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The last frame draws the plate at about 230 px of a 776 px frame, with hairline brackets. The closing picture of the chapter is small.",
+   "fix": "Enlarge the plate to about 60% of the stage and keep the teal and amber outlines through the last frame.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The last frame draws the plate about 230 px wide on a 776 px frame, with grey hairline brackets. The teal and amber outlines have faded to grey.",
+   "fix": "Enlarge the plate to about 60% of the stage and keep the teal and amber outlines through the last frame.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "After the skin tears, white wireframe triangles are still scattered round the rib and the right hole at 0:46. They read as debris rather than a tear.",
+   "fix": "Move the triangles apart along the seam and fade them out.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "At the start of the line 'That's harder than it sounds' (1:10), the teal outline, the grey plate and the teal circles are stacked on one another. The programs separate by 1:12.",
+   "fix": "Bring the two program outlines in one after the other, before the plate appears.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The question 'copy the shape?' ends about 1:08, and the answer begins at 1:09 with almost no beat in between.",
+   "fix": "Hold a half-second beat after 'copy the shape?' before 'That's harder than it sounds'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "At 70.4 the teal outline, the grey plate and the teal circles are still stacked on top of one another while 'That's harder than it sounds' is said. They are clean by 72.3.",
+   "fix": "Bring the two programs' outlines in one after the other, before the grey plate appears.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The last frame draws the plate about 230 px wide on a 776 px frame, with faint dashed outlines and hairline brackets.",
+   "fix": "Enlarge the plate to about 60% of the stage and keep the teal and amber outlines solid through the last frame.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The code card shows 'hole(-L/4)' before ch2 explains a quarter of the length, and 'program' is used at 1:11 before ch2 0:08 defines it.",
+   "fix": "Label the card 'L = length', or move the card to ch2. Define 'program' at its first use.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12–1:21",
+   "severity": "minor",
+   "problem": "The 'Same part at 40 mm' reveal at 1:17 still comes before the equation that explains it. The rule bracket reads 'L/4' and the fixed bracket '10 mm', and 'L/4 = 10 mm' does not appear until chapter 3 at 0:03.",
+   "fix": "Show 'L/4 = 10 mm' on the rule bracket for one beat before 'Same part at 40 mm'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'Steps' and 'numbers' sit at the plate's edges and point at nothing, so the two kinds of ingredients are named, not shown.",
+   "fix": "Point 'steps' at the two cut operations and 'numbers' at the L/4 brackets.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "At 40 mm the rule bracket reads L/4 beside a 10 mm bracket. The link (a quarter of 40 is 10) is not made until chapter 3 at 0:03, so the viewer must do the sum alone for the 'same part' reveal.",
+   "fix": "Tag the rule bracket 'L/4 = 10 mm' for one beat at 40 mm, before 'Same part at 40 mm'. Chapter 3 already uses that tag.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "At 40 mm the rule bracket reads 'L/4' and the fixed bracket reads '10 mm'. 'Same part at 40 mm' lands at 1:17, and the L/4 = 10 mm equation is not shown until chapter 3 at 0:03. A newcomer meets the coincidence before the explanation.",
+   "fix": "Label the rule bracket 'L/4 = 10 mm' for one beat at ch2 1:12, before the 'Same part at 40 mm' reveal.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'Steps' and 'numbers' sit at the two ends of the centre axis and point at nothing, so the two kinds of ingredient are named but not shown.",
+   "fix": "Point 'steps' at the two cut operations and 'numbers' at the L/4 brackets.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'steps' and 'numbers' sit at the left and right plate edges (0:22 to 0:28) and point at nothing, so the two kinds of ingredient are named but not shown.",
+   "fix": "Point 'steps' at the two cut operations and 'numbers' at the L/4 brackets.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The 'Same part at 40 mm' reveal still shows L/4 on one bracket and 10 mm on the other with no equation. The equation arrives in ch3 0:03, after the chapter's last beat.",
+   "fix": "Label the rule bracket 'L/4 = 10 mm' for a beat during 1:12 to 1:17, before the reveal.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "At 40 mm the rule bracket reads 'L/4' and the fixed bracket reads '10 mm', with no equation on screen. 'L/4 = 10 mm' only appears at ch3 0:03.",
+   "fix": "Show 'L/4 = 10 mm' on the rule bracket for one beat before 'Same part at 40 mm' (ch2 1:17).",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'steps' and 'numbers' sit at the plate's edges (frames 22.5 to 28.0) and point at nothing, so the two kinds of ingredient are named but not shown.",
+   "fix": "Point 'steps' at the two cut operations and 'numbers' at the L/4 brackets.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The label 'ribs stretch with the plate' makes a claim about the part that the paper does not make. The paper says only that the fixed holes cut 'the inner ribs' after the resize. The scaling is a drawing choice by the book.",
+   "fix": "Label it as this drawing's choice, for example 'ribs scaled in this drawing', or drop the label.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'The survey names a gap in training as well' uses 'as well' with no earlier gap in the chapter to point back to.",
+   "fix": "Say 'The survey names a second gap, this one in training', which also matches the paper's 'second gap'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "A green 'held' tag appears beside the rule plate as its holes stay in place, but nothing in chapter 3 says what 'held' means. Chapter 4 first explains the word at 0:31, after this use.",
+   "fix": "Drop the tag in chapter 3, or say 'held: the holes stay where the rule puts them' on first use.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'The survey names a gap in training as well': no first gap is named, so 'as well' has nothing to refer back to.",
+   "fix": "Say 'The survey names a second gap, this one in training.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "'The survey names a gap in training as well' uses 'as well' with no earlier gap named, so the listener has nothing to attach it to.",
+   "fix": "Say 'The survey names a second gap, this one in training.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The title card 'Estimate or formula?' opens a question that is never picked up again. The chapter 4 photo question only neighbours it, so the thread is dropped.",
+   "fix": "Add one line in chapter 4 (for example at 1:03) that links the photo question back to choosing estimates or formulas, or say plainly that it is left for later.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'ribs stretch with the plate' is up only from 0:27 to 0:29. The fixed holes cut the ribs at 0:35 to 0:46 with no label, so the cut still looks like the ribs slid under the holes.",
+   "fix": "Keep the label through the cut, or repeat it beside the '6 mm' callout at about 0:40.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'scored at 40 mm' sits under both overlap meters from 0:30 to 0:46, so the meter column still repeats its label.",
+   "fix": "Use one caption under the column, as done for 'overlap score' at 0:10.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The photo icon butts against the word 'estimate' (frame at 1:31), so the two read as one cramped unit.",
+   "fix": "Move the icon left or shift the label right.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'From outside the tube looks nearly the same' puts the tube as the subject of 'outside', so the listener stumbles before 'looks'.",
+   "fix": "'Seen from outside, the tube looks nearly the same, yet no shaft fits.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'The survey names a gap in training as well' uses 'as well' to point back to a gap that was never named.",
+   "fix": "'Another gap sits in training.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "A green 'held' tag appears on the rule plate with no narration or caption. The term is only taught in ch4 0:30.",
+   "fix": "Hide the tag until ch4 0:31, or caption it when it first appears.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The photo icon touches the word 'estimate' at 93.9, so the two collide at the left edge of the diagram.",
+   "fix": "Move the photo card left or nudge the label so they do not touch.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'Name the one number allowed to change' states the protocol as allowing one number. The paper's contract names 'named parameters' (plural). The one-dial choice belongs to this example, not to the authors' rule, so the viewer is taught a narrower protocol than the source gives.",
+   "fix": "Say 'Name the numbers allowed to change. In this example, only one will.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:57–1:04",
+   "severity": "minor",
+   "problem": "The checklist cards show ticks and crosses under 'by the authors'. The paper gives no per-benchmark labels like these, so the marks read as the authors' data when they are invented.",
+   "fix": "Mark the cards as an illustration, or drop the ticks and keep only the 'same labels?' question.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The line says 'the one number allowed to change' and presents that as the protocol. The protocol, as stated at ch4 1:12, uses 'named parameters' (plural). The one-dial example is the book's own choice.",
+   "fix": "'Name the numbers allowed to change. In this example, only one will.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The stage is nearly blank from about 43.8 to 45.7 s, with the 'fails' figure faded, while 'Few benchmarks do this' is said. The grid arrives about two seconds after the line starts.",
+   "fix": "Bring the first grid tiles in on 'Few benchmarks' so the stage is never empty under the narration.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The closing line 'Looks right isn't the same as coded right. A perfect overlap score can't tell you which one you have' restates chapter 3's close, and the title repeats it. The picture now carries the ending, but the words are weaker than the chapter's own hook.",
+   "fix": "End on the chapter's own imperative, for example 'Looks right isn't coded right. Change it, run it, and look.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'Name the one number allowed to change' presents the book's one-dial example as the protocol. The source says 'named parameters' (plural) and 'the interface through which changes are made'.",
+   "fix": "Say 'Name the numbers allowed to change. In this example, only one will.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The inset is now inside the frame, but its plates are about 100 px and its '40 mm: identical' caption is about 9 px at page scale. It is on screen for about 2 s.",
+   "fix": "Enlarge the inset and its caption, and hold it until the resize line is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The 'no named parameters' label overlaps the tick marks of the length dial while it fades in (frame at 1:05).",
+   "fix": "Place the label above the dial, clear of its ticks, or fade it in after the dial settles.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The '40 mm: identical' inset is now inside the frame, but its two plates are about 100 px wide, its label is small, and it shows for about 2 s.",
+   "fix": "Enlarge the inset, or drop it since the 40 mm plates already make the point.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 4, 1:12 to 1:24. The rule plate keeps its holes, with green rings, and the fixed plate fails with an X once the length changes. The 40 mm inset then shows the two plates as identical. The 'which one?' from chapter 2 (ch2 1:17) is answered on screen, and a viewer who has carried the question for three chapters sees the answer in one picture.",
+ "confidence": "High on what the frames and labels show: I read all 25 pages and checked each earlier note against them. Medium on sound and sync: I worked from the measured recording figures, not the audio, so I could not hear the re-recorded lines or the pace. I did not open the reviewers' transcripts or evidence.json in the folder, only the pages and the brief.",
+ "each": {
+  "accuracy": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch3 0:03–0:30 now shows 'L/4 = 10 mm' on the rule plate beside the 40 mm ruler, so the equation is stated. But ch2 1:12–1:21 still shows 'L/4' and '10 mm' apart, and 'Same part at 40 mm' appears at 1:17 before the equation.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:14–0:20: the shared volume is shaded on 'share' (0:16), one 'together' outline goes round both on 'cover together' (0:18), and the meter reaches 1.000 by 0:20. The ratio is pictured as the note asked.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:53: 'That's a sliver of the volume' gives the reason in words, and the 0.996 reading appears at 1:05. The 16-unit figure is not on screen, which the note did not require.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 0:27–0:29: 'ribs stretch with the plate' is now on screen, so the scaling is named rather than hidden. The label itself is not in the paper (see issue 3).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 1:12–1:19: 'The survey proposes a test for a part with named parameters' replaces 'The survey's answer'. ch4 0:54 keeps 'It's a proposal'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:54 now says the authors labeled the checks themselves without measuring whether a second person would label them the same. ch4 1:00–1:04 shows a second card where three marks differ, under '? same labels?'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same change as note 6: ch4 1:12 says 'proposes', and the 'a proposal' tag sits on the checklist (ch4 0:55), not on the dial.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:27–0:33: the bolt is now shown tilting and rocking in the oval hole (0:31), and the sentence says 'it has room to rock', which the source note treats as the book's own illustration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:28–0:33: the bolt tilts about 8° in the oval hole, so the 'room to rock' claim is drawn. The unsourced word 'loose' is gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 0:18–0:24: 'Change a number, and everything written in terms of it moves with it' replaces the general 'you get the same part, resized'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch3 1:19 still reads 'The survey names a gap in training as well' with no earlier gap in the chapter for 'as well' to refer to.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch3 0:53–1:02: 'Take a short metal tube. Seal its hole…' introduces the two tubes before 'the two tubes match almost perfectly'. The sealed tube appears on screen at 1:03.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "ch4 0:14–0:20 still says 'Name the one number allowed to change'. The editor's reason (the example has one dial) answers a different question, since the sentence is presented as the protocol's rule and the paper's rule is 'named parameters'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch3 0:03 'L/4 = 10 mm' and ch3 0:31 'L/4 = 16 mm' now state the rule, but ch2 1:12 to 1:19 still shows L/4 beside 10 mm at 40 mm, with no link until ch3 0:03.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:16 shows the shaded 'shared' region inside a dashed 'original', 0:18 adds one 'together' outline, and the meter fills by 0:20. One 'overlap score' caption sits between the meters.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch3 1:00 to 1:07: the tube dims to its 1 mm web, so 'sliver' is shown. The 16-of-4,048 figure is not on screen or in the line, and the 0.996 at 1:05 is unexplained.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 0:27 to 0:29 captions 'ribs stretch with the plate'. The ribs scale (about 8 mm from centre at 64 mm) while the fixed holes stay at 10 mm, so the bite at 0:35 to 0:46 reads as the holes meeting the ribs.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:55: the 'a proposal' tag is now on the checklist card, not the dial. ch4 1:12 reads 'The survey proposes a test for a part with named parameters'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:54 to 1:03: 'labeled ... without measuring whether a second person would label them the same', shown with two checklists that differ in three marks (63.7). 'Coders' is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 1:22: the '40 mm: identical' inset appears with the identical sentence. The 'Same part at 40 mm' caption is gone. The held and fails result (1:20) is the 64 mm test, not the same-part claim.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same change as note 6: ch4 0:55 'It's a proposal' and ch4 1:12 'The survey proposes a test'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch1 0:27 now says 'has room to rock'. The two frames during the line (0:29.8, 0:32.7) show the bolt upright and centred, so the tilt the makers describe is not visible on these pages.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 0:56 to 1:05: the card still shows L and L/4 with nothing defining them. 'Programs' at ch1 1:08 to 1:14 still comes before ch2 0:08.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "The word 'loose' and its unsourced claim are gone, and the bolt sits in the hole. The rock is claimed but not seen in the sampled frames (ch1 0:29.8, 0:32.7).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "not fixed",
+   "why": "ch1 1:10, frame 70.4: the teal outline, grey plate and teal circles still overlap as 'sounds' is said. The makers did not change this.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 1:14, last frame: the plate is about 230 px wide on a 776 px frame, and the outlines are grey.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 0:18 now reads 'Change a number, and everything written in terms of it moves with it'. The L/4 labels move with the plate at 0:28 to 0:40.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 0:21 to 0:28: 'steps' and 'numbers' still sit at the plate's edges and point at nothing.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch3 1:09 to 1:12: the grey shaft is labelled 'shaft' as it enters the tube (frame 72.3).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch3 1:19: 'The survey names a gap in training as well' is unchanged, and no earlier gap is named.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 1:24 to 1:29: the bore is white, the 1 mm offset is in orange with an arrow, and the gauge is labelled 'penalty for the error' and reads 0.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "Same as note 19: 'as well' has no earlier gap to attach to.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 1:22 to 1:30: the word tiles are gone. The bore and gauge carry the 1 mm.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Same as note 22: no tiles, and the 1 mm is shown as the bore offset with the gauge at 0.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "ch3 0:30 to 0:46 and 1:41 to 1:46: 'scored at 40 mm' still sits under both meters.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch3 0:52: 'so the overlap score says the two tubes match almost perfectly'. The sealed tube is on screen by 1:03 (frame 62.7).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Same as note 22: the 10 mm word tiles are gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "ch4 0:14 still says 'the one number allowed to change', against 'named parameters' at ch4 1:12.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:55: the tag now sits on the checklist card, not on the length dial.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch4 1:22: the 40 mm inset sits inside the frame, not clipped at the right edge.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch4 1:26: the closing line is unchanged and still restates ch3 1:34. This is the story reviewer's field; noted for completeness.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch4 0:06 (frame 6.5): no arcs or 'held' tag while 'Change it. Run it. Look.' is on screen. 'Held' first appears at 0:31.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch4 1:22: the 40 mm pair sits inside the frame with '=' and the caption '40 mm: identical'. The text is small but readable.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch4 1:26 to 1:32: the rule and fixed plates sit side by side, both reading 1.000, with a '?' between them.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 0:54 to 0:57: 'labeled each benchmark's checks themselves, without measuring whether a second person would label them the same'. Easy to follow by ear.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch2 1:15 still shows 'L/4' on the rule bracket and '10 mm' on the fixed bracket at 40 mm, with no equation, and the reveal at ch2 1:17 comes first. The 'L/4 = 10 mm' label arrives at ch3 0:03.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:15 to 0:21 shades the shared volume, outlines the combined volume as 'together', and fills the meter, so the score's two parts are drawn.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:53 to 1:03 gives the reason ('a sliver of the volume'), the tube dims to the 1 mm disc at 1:00, and 0.996 appears at 1:05.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The ribs now scale with the plate (about 5 mm from centre at 40 mm, about 8 mm at 64 mm) and the caption 'ribs stretch with the plate' names it on screen (ch3 0:27 to 0:29). The fixed holes stay at 10 mm.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:54 to 1:08 defines the limit in plain words, and the frame at ch4 1:04 shows two checklists with three marks different and '? same labels?' between them.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The inset '40 mm: identical' and the held and fails marks arrive together at ch4 1:22, on 'flanges', close to 'identical'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:28 to 0:33: the bolt tilts about 8 degrees in the oval, touching the rim on the side it leans to, and the narration now says 'it has room to rock'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "The bolt now rocks in the hole rather than standing still, so the picture shows the claim the line makes.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 1:14 last frame: the plate is still about 230 px wide on a 776 px frame, with hairline brackets.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 0:18 now reads 'Change a number, and everything written in terms of it moves with it.'",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 0:22 to 0:28: 'steps' and 'numbers' sit at the ends of the centre axis and point at nothing.",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch3 1:10: the grey object is labelled 'shaft' as it enters the bore.",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch3 1:19 narration is unchanged, and no earlier gap is named for 'as well' to refer to.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 1:24 to 1:29: the bore ring is drawn in white with a bold amber ring offset 1 mm and an arrow, and the gauge is labelled 'penalty for the error'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "The word tiles are gone; the bore ring and 1 mm arrow carry the millimetre error instead (ch3 1:24 to 1:29).",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "No 10 or 11 tiles remain; the 1 mm error shows as the offset ring and the gauge stays at 0.",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "One 'overlap score' caption sits between the two meters at ch3 0:10.",
+   "reviewer": "story"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "The narration names 'the two tubes' before the sealed tube appears at ch3 1:03.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "The tiles are removed and the 10 mm error is drawn as a dimension and offset ring.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "ch4 0:14 still says 'Name the one number allowed to change', unchanged from the last round.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "The 'a proposal' tag now hangs from the checklist card at ch4 0:55, not from the length dial.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "The inset at ch4 1:22 sits inside the frame, with its border fully visible.",
+   "reviewer": "story"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "The closing line at ch4 1:26 is unchanged. The picture now carries the ending (note 36), but the wording still restates ch3.",
+   "reviewer": "story"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "The grid still arrives about two seconds after 'Few benchmarks do this' starts; the stage is nearly blank from ch4 0:43 to 0:45.",
+   "reviewer": "story"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "No held arcs under the title at ch4 0:06; they first appear at ch4 0:31 on 'did the holes move as asked'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "The inset is inside the frame at ch4 1:22 and shows the two 40 mm plates with '=' and 'identical'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch4 1:26 to 1:32: the rule and fixed plates sit side by side at 40 mm, both reading 1.000, with a '?' between them, so 'which one you have' is pictured.",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "partly fixed",
+   "why": "The ch4 0:54 line is reworded (labeled each benchmark's checks themselves), and the picture shows the limit. I could not check how it sounds.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 1:12: 'The survey proposes a test for a part with named parameters', so the proposal is not presented as settled.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same line as note 6: the 'proposal' wording now sits in the same breath as the test.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch2 1:12 to 1:21 still shows L/4 and 10 mm with no equation. 'L/4 = 10 mm' now appears at ch3 0:03, one chapter later, so the reveal lands unexplained.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:15 to 0:20: the shared region is shaded teal under the 'shared' tag, one outline labelled 'together' goes round both parts, and the meter fills to full by 0:20.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch3 0:53 says 'a sliver of the volume' and the 1 mm web is a thin white bar at 0:58. The 16-of-4048 figure is not on screen, and 0.996 appears only at 1:05.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "ch3 0:27: the ribs now scale with the plate, about an eighth of the width from the centre at both sizes, and the fixed holes stay at 10 mm. The 'ribs stretch with the plate' label is up only from 0:27 to 0:29, before the cut at 0:35 to 0:46.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 1:20 to 1:22: the fail result now lands on 'identical', but it is an X on a plate at 40 mm, still the same size and place at 1:26. The resize that causes the difference is not drawn.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 0:59: the code card still shows L, hole(-L/4) and hole(L/4). It is kept on purpose and labelled 'an example'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "cannot settle",
+   "why": "ch1 0:29.8 and 0:32.7 show the bolt standing in the oval with no visible tilt. The 8 degree rock (about 0:31.4) falls between sampled frames, so the pages cannot confirm it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "ch1 1:10: at 70.4 the teal outline, grey plate and teal circles are still stacked. By 72.3 the two programs are separated.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "ch1 0:46: at 46.3 white wireframe triangles still lie scattered round the rib and the right hole after the tear.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 1:14: at 74.6 the plate is about 230 px wide on a 776 px frame, with grey hairline brackets and faint outlines.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 0:21 to 0:28: 'steps' and 'numbers' still sit at the left and right plate edges and point at nothing.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch3 1:12: a 'shaft' label sits by the grey cylinder in the bore.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 1:26 to 1:29: the bore is white with an orange ring offset 1 mm and an arrow labelled '1 mm', and the gauge is labelled 'penalty for the error' and reads 0.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 1:16 to 1:24: no word tiles appear. The millimetre error is carried by the offset ring.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch3 1:20 to 1:29: no '10' or '11' tiles. The 1 mm error is shown as the orange offset and its arrow, and the gauge reads 0.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch3 0:10 has one 'overlap score' caption between the meters, but 'scored at 40 mm' still sits under both meters from 0:30 to 0:46.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch3 1:20 to 1:29: no tiles. The 10 mm is not a word tile, and the 1 mm error is drawn on the bore.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:55 to 1:03: the 'a proposal' tag is on the checklist card, not on the length dial.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch4 1:22: the inset sits inside the frame, clear of the right edge.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch4 0:43 to 0:46: the plate fades as 'Few benchmarks' is said, and the 71-tile grid is on at 45.7.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch4 0:06: no arcs or 'held' tag under the title. They appear at 0:31 as 'asked' is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "ch4 1:22 to 1:24: the inset is inside the frame, but its plates are about 100 px and its caption about 9 px at page scale, and it is on screen for about 2 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch4 1:30 to the end: the rule and fixed plates sit side by side, both read 1.000, a '?' sits between them, and there is no X on the last frame.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch2 1:12 to 1:21 still shows only 'L/4' and '10 mm' with no equation. 'L/4 = 10 mm' first appears at ch3 0:03, two seconds into the next chapter.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "not fixed",
+   "why": "ch2 0:00 still has 28 words in about 8 s; chapter averages are unchanged (168 wpm, against 169 before).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 16.2 s shades the shared part and labels it 'shared'; 19.7 outlines 'together'; the meter reaches 1.000 by 21.1 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:53 now says 'That's a sliver of the volume, so the overlap score says the two tubes match almost perfectly'. The tube dims to the 1 mm web at about 1:00.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 0:27 labels 'ribs stretch with the plate'. The ribs sit at a fixed fraction of the plate (about 5 mm from centre at 40 mm, 8 mm at 64 mm) and the fixed holes stay at 10 mm.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 1:12 now reads 'The survey proposes a test for a part with named parameters'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:54 now says 'labeled ... without measuring whether a second person would label them the same'. A second checklist with three different marks appears at about 1:01 to 1:05.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 1:13 to 1:18 shows the plates with no result; 'held' and 'fails' land at 1:20 to 1:22 on 'identical'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same change as note 6: 'The survey proposes a test' now replaces 'The survey's answer'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:27 now says 'a round bolt in an oval hole: it has room to rock'. 'Loose' and the unsourced claim are gone. The rock itself is not visible in stills.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 0:56 to 0:59 still shows 'plate(L)' and 'hole(-L/4)' with the label 'an example', and no 'L = length' label.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:29 to 0:33 shows the bolt standing in the oval hole, with its head offset at 32.7. The 'loose' claim is gone; the swing is not visible in stills.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "At ch1 70.4 the teal outline, grey plate and teal circles still overlap as line 8 starts. By 72.3 the two outlines come in one after the other.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch1 44.6 and 46.3: the wireframe runs in a column along the seam and reads as a tear, not as loose debris.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 74.6: the plate is about 230 of 776 px wide, and the outlines are faint and dashed.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 0:18 now says 'Change a number, and everything written in terms of it moves with it'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 22.5 to 28.0: 'steps' and 'numbers' still sit at the plate's edges and point at nothing.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch3 72.3 labels the cylinder entering the bore 'shaft'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch3 1:16 narration is unchanged: 'The survey names a gap in training as well'. No earlier gap is named.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 89.1: the orange ring is offset 1 mm with an arrow, and the gauge is labelled 'penalty for the error' and reads 0.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "Same line as note 19: 'as well' still has no antecedent.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "The word tiles are gone; frames at 83.7, 86.3 and 89.1 show only the bore and gauge.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "No tiles at ch3 1:20 to 1:29. The bore offset and penalty gauge carry the 1 mm error.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "From 0:10 there is one 'overlap score' caption between the meters. 'scored at 40 mm' still appears under both meters from ch3 0:30.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "ch3 1:04 wording is unchanged: 'From outside the tube looks nearly the same'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch3 0:53 now says 'so the overlap score says the two tubes match almost perfectly', naming both tubes.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "The longest pause is still 1.12 s. No breath was added before 'A second trap' (0:53) or before 'A model must choose' (1:29).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Same change as note 23: the tiles are gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "ch4 0:14 is unchanged: 'Name the one number allowed to change'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "The 'a proposal' tag now hangs from the checklist card at ch4 55.8, not from the dial.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "The ch4 1:20 inset sits about 28 px inside the right edge at 82.1; its border is no longer clipped.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "partly fixed",
+   "why": "The closing words are unchanged. The closing picture is now two plates side by side, both reading 1.000, with a '?' between them (ch4 92.7 to end).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "The plate fades but is still faintly visible at 43.8. The grid is up by 45.7, during 'Few benchmarks do this'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "No arcs or 'held' tag at ch4 6.5. The first arcs appear at 31.0, on 'asked'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "The inset is now inside the frame, but its plates are about 100 px wide and its label is small (ch4 82.1).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "The closing shows the rule and fixed plates side by side, both reading 1.000, with a '?' between them.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 0:54 now reads 'the authors labeled each benchmark's checks themselves', which is easy to parse by ear.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 8,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.83,
+   "scores": {
+    "accuracy": 7.42,
+    "depth": 7.17,
+    "clarity": 7.75,
+    "story": 8.17,
+    "visual": 7.75,
+    "sync": 8.17,
+    "sound": 8.17,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.85,
+   "scores": {
+    "accuracy": 7.75,
+    "depth": 7.5,
+    "clarity": 7.83,
+    "story": 8.17,
+    "visual": 7.83,
+    "sync": 8.08,
+    "sound": 7.67,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

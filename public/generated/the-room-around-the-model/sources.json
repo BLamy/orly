@@ -1,0 +1,843 @@
+{
+ "version": 1,
+ "slug": "the-room-around-the-model",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Coin Flip With Extra Steps",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Theory-of-mind tests require tracking what others believe, including nested beliefs and hidden information.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "ToM benchmarks are a useful stress test because they require models to track nested beliefs, perspective shifts, hidden information, and Bayesian goal inference"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The paper combines four theory-of-mind benchmarks (BigToM 1200, Hi-ToM 1200, MMToM-QA 600, MuMA-ToM 900 questions) into one 3900-item test set, and its main target model is GPT-5.4-mini.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The task aggregates four ToM datasets into a 3900-item hidden test set"
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "BigToM ( Gandhi et al., 2023 ) : 1200 data points"
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Hi-ToM ( Wu et al., 2023 ) 1200 data points"
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "MMToM-QA ( Jin et al., 2024 ) : 600 data points"
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "MuMA-Tom ( Shi et al., 2025 ) : 900 data points"
+      },
+      {
+       "label": "Section 4, experiment design",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "we use GPT-5.4-mini as the dominant target"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "With no scaffold, GPT-5.4-mini scores 0.503 on BigToM and 0.412 on MMToM-QA, and both benchmarks use binary questions.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "BigToM ( Gandhi et al., 2023 ) : 1200 data points; binary belief/goal/action questions hinging on whether an agent observed a world change."
+      },
+      {
+       "label": "Table 2 (main results), baseline row",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Baseline (no scaffold) | – | 0.503 | 0.569 | 0.412 | 0.469 | 0.488 | – |"
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "MMToM-QA ( Jin et al., 2024 ) : 600 data points; binary Bayesian goal/belief inference from action trace."
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "binary belief/goal/action questions hinging on whether an agent observed a world change."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "GPT-5.4-mini with no scaffold averages 0.488 across the four benchmarks.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| GPT-5.4-mini vanilla baseline | 0.488 |"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "GPT-5.4, the bigger model in the same family, scores 0.619 with no scaffold.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, overview",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the no-scaffold baselines of GPT-5.4-mini, GPT-OSS-120B, and the stronger GPT-5.4 model"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| GPT-5.4 vanilla baseline | 0.619 |"
+      },
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "showing that scaffolding a smaller model can exceed the gains from simply moving to a much larger unscaffolded model."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Most existing approaches transfer capability from a strong model to a weak one by changing the weak model itself, for example by training it on a stronger teacher's outputs.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Most existing approaches transfer capability by changing the weak model itself."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "data distillation trains a small student on examples, rationales, or demonstrations produced by a stronger teacher"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The authors propose that a small model's failure can come from the way a task is presented, as well as from missing capability.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the failure may reflect not only insufficient internal capability, but also excessive cognitive load imposed by the way the task is presented"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The paper asks whether a stronger model can build inference-time harnesses that help a weaker model without any parameter updates.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "In this paper, we ask whether such transfer can instead occur at test time."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "A strong builder model writes the inference-time code around a fixed weaker target; the harness changes the conditions under which the target reasons rather than updating its parameters.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, method",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "a strong builder model constructs an inference-time scaffold for a fixed weaker target model"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "a harness engineers the conditions under which the target model reasons"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The target model is not trained"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Builder's Workshop",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A strong builder model constructs inference-time scaffolds for a fixed weaker target model.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, method",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "We study an automatic harness-building setting in which a strong builder model constructs an inference-time scaffold for a fixed weaker target model."
+      },
+      {
+       "label": "Section 3, method",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "At the beginning of each run, the builder is placed inside an existing agentic coding harness $\\mathcal{H}_{\\text{build}}$ and given an initial workspace"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "designed to improve a fixed weaker target model on a hidden test set"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The builder starts with a rule file, a demonstration of how to call the target, and a labeled validation set of 195 items (5%).",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, method",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "where $\\mathcal{R}$ is a rule file describing the task instructions and submission format, $\\mathcal{C}_{\\text{demo}}$ is a demonstration file showing how to call $M_{\\text{tar}}$ , and $\\mathcal{V}$ is the labeled validation set."
+      },
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Each builder additionally receives a $195$ -item ( $5\\%$ ) validation sample"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The full test set is hidden from the builder.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Hidden full test set $\\mathcal{T}$ $\\triangleright$ Not visible to builder"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The builder repeatedly evaluates its scaffold on the validation set, diagnoses errors, and refines the scaffold.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Step 3: Evaluate on validation set"
+      },
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Step 4: Diagnose and improve"
+      },
+      {
+       "label": "Algorithm 1, Step 2",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Implement scaffold"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A harness is an external structure around a model, and the builder submits an executable entry point that can be run on unseen examples; some questions are answered by code without calling the target.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "external structures that surround a model with routing logic, prompt templates, verification checks, memory, and tool use"
+      },
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Builder submits an executable entry point"
+      },
+      {
+       "label": "Section 5.4, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "categorized as deterministic, hybrid, model+rules, or model-only"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The target model is not trained; only the harness around it changes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The target model is not trained"
+      },
+      {
+       "label": "Section 5.4, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "robust format enforcement , which reliably parses the answer option"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "After the builder finishes, a human evaluator runs the exported entry point on the hidden test set without further builder intervention.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, method",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "a human evaluator runs the exported entry point on $\\mathcal{T}$ without further builder intervention"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The study has 72 experiment runs with each setting repeated three times; 57 of them used GPT-5.4-mini as the target, the rest being Gemini-3.5-flash runs.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4, experiment design",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "This yields in total 72 experiment runs."
+      },
+      {
+       "label": "Section 4, experiment design",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "We repeat each experiment setting 3 times to investigate into the harness stability."
+      },
+      {
+       "label": "Section 5.4, technique table (scaffolds with GPT-5.4-mini as target)",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Format enforcement | 57/57 | 100% |"
+      },
+      {
+       "label": "Section 4, experiment design",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Gemini-3.5-flash is used for the target-model only to contrast different target model’s impact."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A successful scaffold must capture reusable skills and task structure rather than memorize instance-specific answers.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "a successful scaffold must capture reusable skills and task structure rather than memorize instance-specific answers"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Code Takes the Load",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Effective scaffolding is less about exotic inference tricks than about disciplined task engineering; format enforcement and routing are near-universal, while deterministic solvers, structured extraction and polarity logic most differentiate strong scaffolds.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.4, scaffolding techniques",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "effective scaffolding is less about exotic inference tricks than about disciplined task engineering"
+      },
+      {
+       "label": "Section 5.4, scaffolding techniques",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The techniques that most differentiate strong scaffolds require deeper task analysis."
+      },
+      {
+       "label": "Section 5.4, technique table",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Benchmark routing | 54/57 | 95% |"
+      },
+      {
+       "label": "Section 5.8, insight",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "deterministic solving distinguish the strongest scaffolds"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "54 of 57 scaffolded runs used benchmark routing.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4, technique table",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Benchmark routing | 54/57 | 95% |"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "All 57 scaffolds enforce answer format, parsing out the answer option, which keeps the weak model from losing accuracy to malformed outputs.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.4, technique table",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Format enforcement | 57/57 | 100% |"
+      },
+      {
+       "label": "Section 5.4, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "robust format enforcement , which reliably parses the answer option"
+      },
+      {
+       "label": "Section 5.4, insight",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "they prevent the weak target model from losing accuracy to malformed outputs, format confusion, or sampling variance"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Deterministic code and rules answer some items directly, without the target model.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.9, cognitive-load reduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the share of the 3900 evaluation items answered entirely by code or structured rules"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Mean determinism is about 0.94 on BigToM and about 0.36 on MuMA-ToM, with GPT-5.4-mini as the target.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "BigToM is almost fully offloadable, with mean determinism around $0.94$"
+      },
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "MuMA-ToM is least reducible to structured code ( $\\approx 0.36$ )"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "BigToM questions often expose whether the agent observed the change, which lets many answers be produced by rules.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "because its questions often expose the observed/unobserved distinction needed for many answers"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Across the 18 runs with provenance tags, runs where code answered a higher share of items had higher final accuracy (Pearson r = 0.72). This is an association, not a controlled test.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "runs with higher determinism fractions achieve higher final accuracy (Pearson $r=0.72$ )"
+      },
+      {
+       "label": "Section 5.9, Table 4 caption",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Statistics about determinism fraction, final accuracy, and scaffold code size for runs with prediction-provenance tags."
+      },
+      {
+       "label": "Section 5.8, setting",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the technique-level comparisons are associational rather than strictly causal"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Scaffold code size is only weakly related to accuracy (r about 0.22).",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "scaffold code size is only weakly related to accuracy ( $r\\approx 0.22$ )"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The number of validation iterations is essentially uncorrelated with final full-set accuracy.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the number of validation iterations is essentially uncorrelated with final full-set accuracy"
+      },
+      {
+       "label": "Section 5.3, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Pearson $r=0.17{}$ , right panel"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "With the builder fixed to Opus-4.7 and the target to GPT-5.4-mini, only the builder's reasoning effort was varied across four tiers, and accuracy rose monotonically with effort on both platforms.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, setting",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "We fix the builder to Opus-4.7 and the target to GPT-5.4-mini, then vary only the builder’s reasoning effort across four tiers: low, medium, high, and extra-high."
+      },
+      {
+       "label": "Section 5.7, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "macro accuracy increases monotonically on both platforms as effort rises"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Pooled over two platforms, Opus-4.7's builds (six per effort tier) average 0.711 at low effort and 0.856 at extra-high, and the extra-high tier beats both the high tier (p=0.013) and the low tier (p=0.002).",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "performance moves from $0.711{}$ at low effort to $0.793{}$ , $0.807{}$ , and $0.856{}$ at extra-high effort"
+      },
+      {
+       "label": "Section 5.1, Table 2",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Opus-4.7 (low) | 6 |"
+      },
+      {
+       "label": "Section 5.1, Table 2",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Opus-4.7 (x-high) | 6 |"
+      },
+      {
+       "label": "Section 5.7, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The extra-high tier significantly outperforms both the adjacent high tier ( $0.856{}$ vs. $0.807{}$ ; permutation test $p=0.013{}$ ) and the low tier ( $p=0.002{}$ )"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "The authors interpret the findings as the builder paying a one-time reasoning cost to encode part of the task's decision procedure into the harness, leaving the model for cases that resist rules.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.9, insight",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the builder pays a one-time reasoning cost to encode part of the task’s decision procedure into the harness"
+      },
+      {
+       "label": "Section 5.9, insight",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the model is reserved for the cases that resist rule or skill compilation"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What It Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Every scaffolded run exceeded the 0.488 baseline for GPT-5.4-mini.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "and 100% of runs exceed the baseline"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| GPT-5.4-mini vanilla baseline | 0.488 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The best run, GPT-5.5 on GPT Codex, reached 0.912; the mean over all scaffolded runs is 0.763.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Best run (GPT-5.5, GPT Codex) | 0.912 |"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| Mean over all scaffolded runs | 0.763 (+0.275) |"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Many scaffolded GPT-5.4-mini configurations beat unscaffolded GPT-5.4 (0.619).",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, overview",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "many scaffolded GPT-5.4-mini configurations surpass the no-scaffold GPT-5.4 baseline"
+      },
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "showing that scaffolding a smaller model can exceed the gains from simply moving to a much larger unscaffolded model."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A harness designed by people in earlier work (UserHarness) scores 0.939 with GPT-5.4-mini; the best automatically built scaffold slightly exceeds it on BigToM but trails it on Hi-ToM, MMToM-QA and MuMA-ToM.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| GPT-5.4-mini human-inspired | 0.939 |"
+      },
+      {
+       "label": "Section 4, baselines",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Each target model is evaluated with UserHarness ( Qian et al., 2026 ) , a human-designed harness framework for ToM problems."
+      },
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Clear gaps remain on the more demanding benchmarks"
+      },
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "slightly exceeds UserHarness ( $1.00$ vs. $0.95$ )"
+      },
+      {
+       "label": "Section 5.1, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Clear gaps remain on the more demanding benchmarks: Hi-ToM ( $0.80$ vs. $0.87$ ), MMToM-QA ( $0.84$ vs. $0.98$ ), and MuMA-ToM ( $0.88$ vs. $0.96$ )."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On GPT Codex, GPT-5.4-mini building for itself gained 0.17, while stronger builders gained 0.31, so about half as much.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.8, results (iii)",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "with the largest gap on GPT Codex ( $+0.31$ for stronger builders vs. $+0.17$ for self-scaffolding)"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The build procedure is fairly stable, but the widest setting had a repeat range of 0.201, so it is not fully deterministic.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the scaffold building procedure is fairly stable across platforms and builders"
+      },
+      {
+       "label": "Section 5.2, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "the widest setting has a repeat range of $0.201{}$ , indicating that the build process is still not fully deterministic"
+      },
+      {
+       "label": "Section 4, experiment design",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "We repeat each experiment setting 3 times to investigate into the harness stability."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "On Hi-ToM, pooled over the 8 strongest GPT-5.4-mini scaffolds, accuracy falls from 0.999 at recursion order 0 to 0.700 at order 4.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, task and metric",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Hi-ToM ( Wu et al., 2023 ) 1200 data points; nested belief questions of recursion order $0$ – $4$"
+      },
+      {
+       "label": "Section 5.10, setting",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "We analyze the residual errors of the 8 strongest GPT-5.4-mini scaffolds"
+      },
+      {
+       "label": "Section 5.10, results (ii)",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Hi-ToM accuracy declines with recursion depth, falling from $0.999{}$ at order 0 to $0.700{}$ at order 4"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The study uses theory-of-mind benchmarks only, and the authors list testing broader benchmark families as future work.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, discussion",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Future work should test strong-to-weak scaffolding paradigm on broader benchmark families"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Using four representative Theory-of-Mind benchmarks"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "On MuMA-ToM, Gemini-3.5-flash scores 0.98 unscaffolded and 0.96 on average with builders' scaffolds; near ceiling, scaffolds may disrupt correct behavior more often than they repair errors.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.6, results (iv)",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "For Gemini-3.5-flash, by contrast, every builder regresses on at least one benchmark (9/20 cases), especially on tasks where the baseline is already high"
+      },
+      {
+       "label": "Section 5.6, per-benchmark table",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "| MuMA-Tom | 0.47 | 0.71 | +0.24 | 0.98 | 0.96 | -0.02 |"
+      },
+      {
+       "label": "Section 5.6, results (iv)",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "when the target is already close to ceiling, additional prompts, routing, or rules may disrupt correct behavior more often than they repair errors"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "On these four theory-of-mind benchmarks, a capable builder can spend a one-time reasoning budget to encode task structure into a scaffold that a weaker target model then executes, with no change to the target's parameters.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6, takeaway",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "It spends a one-time reasoning budget to identify structure in the task and encode that structure into an inference-time scaffold."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The target model is not trained"
+      },
+      {
+       "label": "Section 5.9, results",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "writing code that removes the right cognitive load from the target model"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Scaffolding does not replace raw reasoning capability; it reallocates it, with the builder doing the structural reasoning once and the target handling the residual cases; the target model is not trained.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The target model is not trained"
+      },
+      {
+       "label": "Section 6, takeaway",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "Thus, scaffolding does not replace raw reasoning capability; it reallocates it."
+      },
+      {
+       "label": "Section 6, takeaway",
+       "url": "https://arxiv.org/abs/2608.12307v1",
+       "quote": "The builder performs the structural reasoning once, and the target model handles the residual cases that remain model-dependent."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

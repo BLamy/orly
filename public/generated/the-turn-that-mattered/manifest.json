@@ -1,0 +1,176 @@
+{
+  "format": 3,
+  "slug": "the-turn-that-mattered",
+  "title": "The Turn That Mattered",
+  "subtitle": "Training an agent by crediting the turns that moved its belief in winning",
+  "animal": "animal.webp",
+  "accent": "#ff7a59",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "AgentOPSD: Recursive Self-Distillation for Agentic Reinforcement Learning",
+    "authors": [
+      "Zi-Han Wang",
+      "Zhengxi Lu",
+      "Zhiyuan Yao",
+      "Jinyang Wu",
+      "Jie Wu",
+      "Zhengzhou Cai",
+      "Yueqing Sun",
+      "Ziang Ye",
+      "Linji Hao",
+      "Qi Gu",
+      "Xunliang Cai",
+      "Yongliang Shen",
+      "Yujiu Yang"
+    ],
+    "publishedDate": "2026-08-06",
+    "selectedForDate": "2026-08-07",
+    "stableId": "arXiv:2608.05987",
+    "arxivBaseId": "2608.05987",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2608.05987",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.05987",
+    "canonicalUrl": "https://arxiv.org/abs/2608.05987",
+    "pdfUrl": "https://arxiv.org/pdf/2608.05987",
+    "officialCodeUrl": "https://github.com/ZethWang/AgentOPSD",
+    "officialCodeCommit": "0c478b2d7cdc201d9b1f076ec5b3dec7e88a161b",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 82 visible upvotes on the Hugging Face page for 2026-08-07; the next two papers showed 67 and 67 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "One Score for Every Turn",
+      "blurb": "An agent finds a tomato, and the usual training pays every move the same.",
+      "scene": "books/the-turn-that-mattered/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        13.66,
+        23.668,
+        33.969,
+        46.775,
+        54.767,
+        64.638,
+        78.627,
+        88.533,
+        96.715
+      ],
+      "duration": 104.463
+    },
+    {
+      "number": 2,
+      "title": "A Belief That Moves",
+      "blurb": "Read each turn twice, once with a hint, and let the gap move a running guess of winning.",
+      "scene": "books/the-turn-that-mattered/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.268,
+        17.618,
+        27.816,
+        38.258,
+        53.411,
+        62.516,
+        73.074,
+        86.593,
+        94.266
+      ],
+      "duration": 100.622
+    },
+    {
+      "number": 3,
+      "title": "Why a Gap Isn't Credit",
+      "blurb": "The belief saturates, the credit is bounded, and remembering earlier turns isn't the biggest piece.",
+      "scene": "books/the-turn-that-mattered/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        10.544,
+        20.501,
+        28.879,
+        38.185,
+        48.142,
+        57.792,
+        66.834,
+        79.152,
+        88.678
+      ],
+      "duration": 100.751
+    },
+    {
+      "number": 4,
+      "title": "What It Buys",
+      "blurb": "The score against plain GRPO, the slope on long tasks, and where the paper stops short.",
+      "scene": "books/the-turn-that-mattered/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        7.149,
+        17.451,
+        28.109,
+        41.029,
+        47.579,
+        60.675,
+        69.126,
+        81.562,
+        91.752
+      ],
+      "duration": 99.281
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+// Run with `npm run test:books`. The narrate-first pipeline: plans are checked, words get times, scenes land on them.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+import esbuild from 'esbuild';
+import { checkPlan, plain, quoteFound } from './book-plan.mjs';
+import { misheard } from './listen.mjs';
+import { CALM, captionWords, paced, planSplice, reuse, speed, tempoOf, wordTimes } from './narrate-book.mjs';
+import { numberIn, spellNumbers } from './numbers.mjs';
+import { lineOfNote, reworded } from './papers.mjs';
+import { speakabilityProblems, spokenForm } from './speakable.mjs';
+import { doubles, labelTimes, labelsAgainstWords, stills, summarise } from './stage-measure.mjs';
+
+const { outputFiles } = await esbuild.build({
+  stdin: {
+    contents: ['timeline', 'narration', 'voice']
+      .map((name) => `export * from ${JSON.stringify(fileURLToPath(new URL(`../apps/bookshelf/src/viz/engine/core/${name}.ts`, import.meta.url)))};`)
+      .join('\n'),
+    resolveDir: fileURLToPath(new URL('.', import.meta.url)),
+  },
+  bundle: true,
+  write: false,
+  format: 'esm',
+  platform: 'node',
+});
+const { Timeline, fitToNarration, voiceTrack } = await import(
+  `data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`
+);
+
+/** An alignment in which every character takes a tenth of a second. */
+const spoken = (text) => {
+  const characters = [...text];
+  return {
+    characters,
+    characterStartTimesSeconds: characters.map((_, i) => i / 10),
+    characterEndTimesSeconds: characters.map((_, i) => (i + 1) / 10),
+  };
+};
+
+test('every word gets the time it is spoken, across lines', () => {
+  const lines = ['The map stretches.', 'The map slides, twice.'];
+  const [a, b] = wordTimes(lines, spoken(lines.join('\n\n')));
+  assert.deepEqual(a, [['The', 0, 0.3], ['map', 0.4, 0.7], ['stretches.', 0.8, 1.7]]);
+  assert.equal(b[0][1], 2);
+  assert.deepEqual(b.map(([w]) => w), ['The', 'map', 'slides,', 'twice.']);
+});
+
+test('a respelled name keeps its caption spelling and the time it took to say', () => {
+  const [said] = wordTimes(['Ask G P T five point five twice.'], spoken('Ask G P T five point five twice.'));
+  assert.deepEqual(captionWords('Ask GPT-5.5 twice.', said), [['Ask', 0, 0.3], ['GPT-5.5', 0.4, 2.5], ['twice.', 2.6, 3.1]]);
+});
+
+test('a recording that lost a word is refused', () => {
+  assert.throws(() => wordTimes(['The map stretches.'], spoken('The map.')), /stretches/);
+});
+
+const recording = {
+  duration: 9,
+  lines: [
+    { text: 'The map splits in two.', at: 0, end: 2, words: [['The', 0, 0.2], ['map', 0.3, 0.6], ['splits', 0.7, 1.1], ['in', 1.2, 1.3], ['two.', 1.4, 2]] },
+    { text: 'Then the 360-degree map slides.', at: 3, end: 6, words: [['Then', 3, 3.2], ['the', 3.3, 3.4], ['360-degree', 3.5, 4.2], ['map', 4.3, 4.6], ['slides.', 4.7, 6]] },
+  ],
+};
+
+test('a scene finds words, phrases, repeats and parts of words', () => {
+  const voice = voiceTrack(recording);
+  assert.equal(voice.on(0, 'splits in two'), 0.7);
+  assert.equal(voice.after(0, 'splits in two'), 2);
+  assert.equal(voice.on(1, 'slide'), 4.7);
+  assert.equal(voice.on(1, '360-degree'), 3.5);
+  assert.equal(voice.at(1), 3);
+  assert.equal(voice.end(1), 6);
+  assert.throws(() => voice.on(0, 'slides'), /line 0 doesn't say/);
+  assert.throws(() => voice.on(0, 'map#2'), /doesn't say/);
+  assert.equal(voice.on(1, 'degree map'), 3.5);
+  assert.throws(() => voice.at(2), /no line 2/);
+});
+
+test('a scene drawn to its recording plays unchanged on it', () => {
+  const tl = new Timeline();
+  const voice = voiceTrack(recording);
+  const x = tl.channel('x', 0);
+  voice.captions(tl);
+  tl.tween(x, 1, { at: voice.on(1, 'slides'), dur: 1 });
+  assert.equal(tl.duration, 9);
+  const played = fitToNarration(tl, { cues: recording.lines.map((l) => l.at), duration: recording.duration });
+  for (const t of [0, 1, 3, 4.7, 5.2, 5.7, 8.9]) {
+    assert.ok(Math.abs(played.sample(t).get(x) - tl.sample(t).get(x)) < 1e-9, `differs at ${t}`);
+  }
+  assert.equal(played.sample(5).captions[0].text, recording.lines[1].text);
+});
+
+// ---------------------------------------------------------------- the plan checker
+
+const line = (say, extra = {}) => ({
+  say,
+  show: `The big map turns slowly and the lamp on it moves as the voice says [${say.split(' ')[1]}].`,
+  text: [],
+  claim: { claim: 'A statement long enough to check.', status: 'verified', sources: [{ label: 'Abstract', url: 'https://arxiv.org/abs/1', quote: 'the score rose from 41 to 54' }] },
+  ...extra,
+});
+const filler = (i) => line(`Every room ${'abcdefghi'[i]} has a lamp, and the lamp stays where it is while the camera turns around in it.`);
+const plan = () => ({
+  slug: 'the-tilted-map',
+  title: 'The Tilted Map',
+  subtitle: 'A map that turns',
+  animal: 'owl',
+  accent: '#ffb454',
+  question: 'Does it hold?',
+  questionAt: { chapter: 1, line: 2 },
+  answerAt: { chapter: 3, line: 8 },
+  limitAt: { chapter: 3, line: 7 },
+  look: { cast: [] },
+  terms: [],
+  chapters: [1, 2, 3].map((n) => ({ title: `Part ${n}`, blurb: 'b', picture: 'p', lines: Array.from({ length: 9 }, (_, i) => filler(i)) })),
+  post: {
+    intro: 'x'.repeat(220),
+    sections: [1, 2, 3].map(() => ({ heading: 'h', before: 'b', after: 'a' })),
+    closing: 'x'.repeat(130),
+  },
+});
+const paperText = 'In Table 2 the score rose from 41 to 54 on the held-out rooms.';
+const problems = (p) => checkPlan(p, { paperText }).errors.join('\n');
+
+test('a sound plan passes', () => assert.equal(problems(plan()), ''));
+
+test('a book may be planned again, but not take the place of another', () => {
+  const on = (books) => checkPlan(plan(), { paperText, books }).errors.join('\n');
+  assert.equal(on([{ slug: 'the-tilted-map', title: 'The Tilted Map' }]), '');
+  assert.match(on([{ slug: 'the-tilted-map', title: 'Another Book' }]), /slug: already on the shelf/);
+  assert.match(on([{ slug: 'another-book', title: 'The tilted map' }]), /title: already on the shelf/);
+});
+
+test('the voice may not round a number the caption gives exactly', () => {
+  const p = plan();
+  p.chapters[1].lines[3] = line('The score rose from 41 to 54 once the lamp in the room stopped moving with the camera.', {
+    voice: 'The score rose from forty-one to about fifty-four once the lamp in the room stopped moving with the camera.',
+    numbers: [{ spoken: '41', value: '41' }, { spoken: '54', value: '54' }],
+  });
+  assert.match(problems(p), /"voice" says "about" where the caption doesn't/);
+  p.chapters[1].lines[3].voice = p.chapters[1].lines[3].voice.replace('about ', '');
+  assert.equal(problems(p), '');
+});
+
+test('a quote that is not in the paper is caught', () => {
+  const p = plan();
+  p.chapters[1].lines[3].claim.sources[0].quote = 'the score rose from 41 to 64';
+  assert.match(problems(p), /chapter 2 line 3: quote isn't in the paper/);
+});
+
+test('a spoken number has to be in the evidence', () => {
+  const p = plan();
+  p.chapters[0].lines[4] = line('The model scored sixty four out of a hundred on rooms it had never seen before, while turning.');
+  assert.match(problems(p), /chapter 1 line 4: says a number/);
+  p.chapters[0].lines[4].numbers = [{ spoken: 'sixty four', value: '64' }, { spoken: 'hundred', math: 'the scale runs from 0 to 100' }];
+  assert.match(problems(p), /64 isn't in this line's quotes/);
+  p.chapters[0].lines[4] = line('The model scored fifty four out of a hundred on rooms it had never seen before, while turning.', {
+    numbers: [{ spoken: 'fifty four', value: '54' }, { spoken: 'hundred', math: 'the scale runs from 0 to 100' }],
+  });
+  assert.equal(problems(p), '');
+});
+
+test('a word used before it is explained is caught', () => {
+  const p = plan();
+  p.terms = [{ term: 'encoder', chapter: 2, line: 1, plain: 'the part that turns a picture into numbers' }];
+  p.chapters[1].lines[1] = line('The encoder turns a picture into a list of numbers that a program can compare with another list.');
+  assert.equal(problems(p), '');
+  p.chapters[0].lines[5] = line('An encoder looks at the map and sees a smear where the lamp should have been.');
+  assert.match(problems(p), /encoder.*used in chapter 1 line 5, before it is explained/);
+});
+
+test('a change has to land on a word the line says', () => {
+  const p = plan();
+  p.chapters[2].lines[0].show = 'The big map turns slowly until the lamp falls off on the word [ceiling] and rolls away.';
+  assert.match(problems(p), /marks \[ceiling\], which this line doesn't say/);
+});
+
+test('quotes match across maths markup, dashes and left-out words', () => {
+  const paper = plain('We reach $54.98$ upright and **54.49** rotated mIoU—closing the gap.');
+  assert.ok(quoteFound('54.98 upright and 54.49 rotated mIoU', paper));
+  assert.ok(quoteFound('We reach 54.98 … closing the gap', paper));
+  assert.ok(!quoteFound('closing the gap … We reach', paper));
+});
+
+// ---------------------------------------------------------------- what the viewer tool reports
+
+const frame = (t, extra = {}) => ({ t, hash: 1, small: [], clipped: [], overlaps: [], underCaption: [], ghosts: [], crowded: false, empty: false, canvas: false, ...extra });
+
+test('a problem is reported once, with how long it lasts', () => {
+  const samples = Array.from({ length: 12 }, (_, i) => frame(i / 4, i >= 4 && i < 9 ? { small: ['“loss” 12px'] } : {}));
+  const [p, ...rest] = summarise(samples, 0.25);
+  assert.equal(rest.length, 0);
+  assert.deepEqual([p.kind, p.from, p.to], ['small', 1, 2]);
+});
+
+test('stillness is measured from the first unchanged frame', () => {
+  const samples = Array.from({ length: 40 }, (_, i) => frame(i / 4, { hash: i < 10 ? i : 99 }));
+  assert.deepEqual(stills(samples).map((s) => [s.from, s.to]), [[2.5, 9.75]]);
+});
+
+test('only reworded lines are recorded again', () => {
+  const old = ['one', 'two', 'three', 'four', 'five'];
+  assert.deepEqual(reuse(old, ['one', 'TWO', 'three', 'four', 'five']), [0, null, 2, 3, 4]);
+  assert.deepEqual(reuse(old, ['one', 'three', 'four', 'new', 'five']), [0, 2, 3, null, 4]);
+  assert.deepEqual(reuse(old, old), [0, 1, 2, 3, 4]);
+  // most of the chapter is new: better read in one go
+  assert.equal(reuse(old, ['a', 'b', 'c', 'd', 'five']), null);
+});
+
+test('labels are timed, and compared with the moment the narrator says them', () => {
+  const on = [[], [], ['12'], ['31'], ['43', 'upright'], ['43', 'upright'], ['43', 'upright'], ['29'], ['29']];
+  const labels = labelTimes(on.map((text, i) => ({ t: i / 2, text })), 0.5);
+  // the counter's 12 and 31 were never still
+  assert.deepEqual(labels, [{ text: '43', from: 2, to: 3 }, { text: 'upright', from: 2, to: 3 }, { text: '29', from: 3.5, to: 4 }]);
+  const lines = [{ at: 0, words: [['It', 0, 0.2], ['scores', 0.3, 0.8], ['43', 1.8, 2.2], ['upright.', 2.3, 2.6]] }, { at: 3, words: [['Tilted,', 3, 3.2], ['29.', 5.5, 6]] }];
+  // "upright" alone could be any use of the word, so it isn't timed
+  assert.deepEqual(labelsAgainstWords(labels, lines).map((l) => [l.text, l.after]), [['43', 0.2], ['29', -2]]);
+  assert.deepEqual(labelsAgainstWords([{ text: 'scores 43%', from: 4 }, { text: 'It scores', from: 1 }], lines).map((l) => l.after), [2.2, 1]);
+});
+
+test('the same name in two places at once is reported, tags and short marks are not', () => {
+  const on = [['polished clip', 'polished clip', '100', '100', 'an example', 'an example'], ['polished clip', 'polished clip'], ['polished clip', 'polished clip'], ['polished clip']];
+  assert.deepEqual(doubles(on.map((text, t) => ({ t, text })), 1), [{ text: 'polished clip', from: 0, to: 2 }]);
+});
+
+test('the voice reads what a line says, never the labels drawn for it', () => {
+  assert.equal(spokenForm({ say: 'The window slides up.', text: ['window'] }), 'The window slides up.');
+  assert.equal(spokenForm({ say: 'It uses V-JEPA.', voice: 'It uses vee jeppa.', text: ['V-JEPA'] }), 'It uses vee jeppa.');
+  assert.equal(spokenForm({ text: 'A caption in a scene.' }), 'A caption in a scene.');
+  assert.deepEqual(speakabilityProblems(spokenForm({ say: 'Read run-001 aloud.', text: ['fine'] })), ['machine id (e.g. run-001)']);
+});
+
+test('a word the voice made up, repeated or dropped is a slip; another spelling is not', () => {
+  const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).map((d) => d.heard || d.script);
+  assert.deepEqual(slips('It goes from 29 out of 100 to 47.', 'It goes from 29 out of 100 tituna to 47.'), ['tituna']);
+  assert.deepEqual(slips('What it can do is plain.', 'What it can do is.'), ['plain']);
+  assert.deepEqual(slips('The camera turned, the room did not.', 'The camera turned. The camera turned, the room did not.'), ['camera turned the']);
+  // numbers, compounds, names and small words the transcriber writes its own way
+  assert.deepEqual(slips('It took 85 thousand panoramas, or 20 percent.', 'It took 85,000 panoramas or 20%.'), []);
+  assert.deepEqual(slips('A 360-degree view of the upright room.', 'A 360 degree view of the up right room.'), []);
+  assert.deepEqual(slips('Then Beers draws with Vee doo.', 'Then Bears draws with Vidu.'), []);
+  assert.deepEqual(slips('It is a small step.', 'It is small step.'), []);
+  assert.deepEqual(slips("Token five needs token four's note, a third of it.", "Token 5 needs token 4's note, a 3rd of it."), []);
+});
+
+test('numbers go to the voice in words; years, names and compounds are left alone', () => {
+  const said = {
+    'It climbs to 0.916. Then 48.7.': 'It climbs to zero point nine one six. Then forty-eight point seven.',
+    '40,375 turns, 200,000 records, 888 plans.': 'forty thousand three hundred seventy-five turns, two hundred thousand records, eight hundred eighty-eight plans.',
+    'In 2026 a 3D model and GPT-5 saw 360-degree views.': 'In 2026 a 3D model and GPT-5 saw 360-degree views.',
+    'V-JEPA 2.1 costs $5.': 'V-JEPA two point one costs $5.',
+  };
+  for (const [line, words] of Object.entries(said)) assert.equal(spellNumbers(line), words);
+  assert.equal(spokenForm({ say: 'It scored 0.59.' }), 'It scored zero point five nine.');
+});
+
+test('a number is compared by its value, however it is written', () => {
+  const value = (s) => numberIn(s.split(' ')).value;
+  for (const [a, b] of [['forty eight point seven', '48.7'], ['zero point nine one six', '0.916'], ['two hundred thousand', '200000'], ['500 thousand', '500000'],
+    ['a hundred', '100'], ['forty thousand three hundred seventy five', '40375'], ['nineteen eighty', '1980'], ['one point five million', '1.5 million'], ['48 point 7', '48.7'], ['two point oh', '2.0']]) {
+    assert.equal(value(a), value(b), `${a} = ${b}`);
+  }
+  const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).length;
+  assert.equal(slips('It climbs to zero point nine one six.', 'It climbs to 0.916.'), 0);
+  assert.equal(slips('It climbs to zero point nine one six.', 'It climbs to 0.9 or 6.'), 1);
+  assert.equal(slips('The best agent averaged forty-eight point seven.', 'The best agent averaged 48 times 7.'), 1);
+  assert.equal(slips('The best agent averaged forty-eight point seven.', 'The best agent averaged 487.'), 1);
+  assert.equal(slips('A third of them, two thirds of a hundred.', 'A third of them, 2/3 of 100.'), 0);
+  assert.equal(slips('Ten millimeters, then one millimeter.', '10mm, then 1mm.'), 0);
+  assert.equal(slips('Ten millimeters wide.', '12mm wide.'), 1);
+  assert.equal(slips('It shrinks from sixty-four to forty millimeters.', 'It shrinks from 64mm to 40mm.'), 0);
+  assert.equal(slips('It rose from sixty-four to sixty-seven percent.', 'It rose from 64% to 67%.'), 0);
+});
+
+test('a line recorded again is set into the chapter and every later word keeps its place', () => {
+  const said = [
+    [['One', 0.1, 0.4], ['two.', 0.5, 1.0]],
+    [['Three', 1.6, 2.0], ['four.', 2.1, 2.6]],
+    [['Five', 3.2, 3.6], ['six.', 3.7, 4.0]],
+  ];
+  // The new take of the second line is half a second longer.
+  const patch = { file: 'x', words: [['Three', 0.2, 0.7], ['four.', 0.9, 1.7]] };
+  const { pieces, times } = planSplice(said, new Map([[1, patch]]));
+  assert.deepEqual(times[0], said[0]);
+  assert.ok(Math.abs(times[1][0][1] - 1.6) < 0.002, 'the line starts when it used to');
+  const longer = 1.7 - 0.2 - (2.6 - 1.6);
+  assert.ok(Math.abs(times[2][0][1] - (3.2 + longer)) < 0.002, 'the next line moves by the difference');
+  const total = pieces.reduce((sum, p) => sum + (p.to - p.from) + (p.lead ?? 0) + (p.tail ?? 0), 0);
+  assert.ok(Math.abs(total - (4.0 + 0.12 + longer)) < 0.002, 'nothing is lost or doubled');
+  assert.deepEqual(planSplice(said, new Map([[2, patch]])).times.slice(0, 2), said.slice(0, 2));
+});
+
+test('a slowed recording gets a rest after every line, and every word moves with it', () => {
+  const said = [[['One', 0, 0.4], ['two.', 0.5, 1]], [['Three.', 1.5, 2]], [['Four.', 2.5, 3]]];
+  const { cuts, times } = paced(said, { tempo: 0.5, rest: 0.3, calm: false });
+  assert.deepEqual(times, [[['One', 0, 0.8], ['two.', 1, 2]], [['Three.', 3.3, 4.3]], [['Four.', 5.6, 6.6]]]);
+  assert.deepEqual(cuts.map((c) => [c.from, c.to]), [[0, 1.25], [1.25, 2.25], [2.25, 3.06]]);
+  // each line's words are where its piece of the recording ends up
+  let start = 0;
+  cuts.forEach((c, i) => {
+    assert.ok(Math.abs(start + (said[i][0][1] - c.from) / c.tempo - times[i][0][1]) < 0.002);
+    start += c.lasts + c.rest;
+  });
+  // a line the plan leaves alone for a moment moves everything after it, and nothing before it
+  const held = paced(said, { tempo: 0.5, rest: 0.3, calm: false, holds: [0, 1.2] }).times;
+  assert.deepEqual(held.slice(0, 2), times.slice(0, 2));
+  assert.equal(held[2][0][1], 6.8);
+});
+
+test('a line the voice hurried through is slowed by itself, but never dragged', () => {
+  const line = (text, each) => text.split(' ').map((w, i) => [w, i * each, (i + 1) * each - 0.02]);
+  const calm = line('A plain line at an easy and even pace.', 0.36);
+  const quick = line('The one who does the work should not be the one who marks it done.', 0.28);
+  const rushed = line('The one who does the work should not be the one who marks it done.', 0.17);
+  assert.equal(tempoOf(calm, 0.91), 0.91);
+  assert.ok(tempoOf(quick, 0.91) < 0.91 && tempoOf(quick, 0.91) > 0.91 / CALM.most);
+  const { times } = paced([quick, calm], { tempo: 0.91, rest: 0.4 });
+  assert.ok(speed(times[0]).words <= CALM.words + 1);
+  assert.ok(Math.abs(tempoOf(rushed, 0.91) - 0.91 / CALM.most) < 0.002);
+});
+
+test('a note lands on the line it quotes, though some readers count from 1', () => {
+  const lines = [{ say: 'A robot carries a bottle to a bowl.' }, { say: 'The bottle slips out of its fingers.', text: ['grip lost'] }, { say: 'The arm keeps gliding.' }];
+  assert.equal(lineOfNote(lines, { line: 1, phrase: 'slips out of its fingers' }), 1);
+  assert.equal(lineOfNote(lines, { line: 2, phrase: 'the bottle slips out of its fingers' }), 1);
+  assert.equal(lineOfNote(lines, { line: 2, phrase: 'grip lost' }), 1);
+  // nothing nearby says it better, so the reader's own number stands
+  assert.equal(lineOfNote(lines, { line: 0, phrase: 'a phrase nobody says' }), 0);
+});
+
+test('only lines the scenes were not drawn on count as reworded', () => {
+  const now = { chapters: [{ lines: [{ say: 'One.' }, { say: 'Two, better.' }] }, { lines: [{ say: 'New.' }, { say: 'Three.' }] }] };
+  assert.deepEqual(reworded([['One.', 'Two.'], ['Three.']], now), [
+    { chapter: 1, line: 1, was: 'Two.', now: 'Two, better.' },
+    { chapter: 2, line: 0, was: undefined, now: 'New.' },
+  ]);
+  assert.deepEqual(reworded([['One.', 'Two, better.'], ['New.', 'Three.']], now), []);
+});

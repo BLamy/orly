@@ -1,0 +1,211 @@
+{
+  "format": 3,
+  "slug": "dropped-bottle",
+  "title": "The Dropped Bottle",
+  "subtitle": "A robot brain that never changes gets better when code learns to watch its hands",
+  "animal": "animal.webp",
+  "accent": "#4fd1c5",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Zetta $ζ$: An Efficient Closed-Loop Embodied Harness for Self-Evolving Physical Intelligence",
+    "authors": [
+      "Xin Ding",
+      "Liang Mi",
+      "Mingzhe Huang",
+      "Zixuan Wang",
+      "Chao Zhang",
+      "Zixu Hao",
+      "Fu Chen",
+      "Xiangyu Li",
+      "Yikai Zheng",
+      "Yaoyu Guo",
+      "Weijun Wang",
+      "Kun Li",
+      "Hao Wu",
+      "Yunxin Liu",
+      "Ting Cao"
+    ],
+    "publishedDate": "2026-08-17",
+    "selectedForDate": "2026-08-20",
+    "stableId": "arXiv:2608.16590",
+    "arxivBaseId": "2608.16590",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2608.16590",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.16590",
+    "canonicalUrl": "https://arxiv.org/abs/2608.16590",
+    "pdfUrl": "https://arxiv.org/pdf/2608.16590",
+    "projectUrl": "https://air-embodied-brain.github.io/zetta/",
+    "officialCodeUrl": "https://github.com/air-embodied-brain/Zetta-Embodiment",
+    "officialCodeCommit": "d7fd15ee63a5a1e7d546c5fc5b52db3b38331bc8",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 138 visible upvotes on the Hugging Face page for 2026-08-20; the next two papers showed 47 and 46 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Bottle Slips",
+      "blurb": "A robot drops a bottle and carries on as if nothing happened.",
+      "scene": "books/dropped-bottle/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        6.193,
+        14.186,
+        23.275,
+        29.851,
+        43.816,
+        53.955,
+        61.976,
+        69.691,
+        78.245
+      ],
+      "duration": 84.026
+    },
+    {
+      "number": 2,
+      "title": "A Watcher in Code",
+      "blurb": "A few lines of code check the hand on every step and call for a repair.",
+      "scene": "books/dropped-bottle/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        8.416,
+        18.476,
+        27.297,
+        35.624,
+        45.058,
+        51.584,
+        58.632,
+        66.369,
+        75.207,
+        89.211
+      ],
+      "duration": 102.266
+    },
+    {
+      "number": 3,
+      "title": "Fix the Right Layer",
+      "blurb": "The first fix barely helps. The one that finds the real cause is the one that works.",
+      "scene": "books/dropped-bottle/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        8.618,
+        16.571,
+        28.254,
+        34.779,
+        47.521,
+        54.786,
+        63.211,
+        69.673,
+        79.298,
+        88.362
+      ],
+      "duration": 95.827
+    },
+    {
+      "number": 4,
+      "title": "What It Buys",
+      "blurb": "Better scores on eighteen kitchen tasks, skills that carry over, and the limits.",
+      "scene": "books/dropped-bottle/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        9.536,
+        14.811,
+        28.497,
+        35.301,
+        48.741,
+        59.22,
+        69.419,
+        76.457,
+        82.051,
+        98.249
+      ],
+      "duration": 103.497
+    }
+  ]
+}

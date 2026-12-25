@@ -1,0 +1,815 @@
+{
+ "version": 1,
+ "slug": "sealed-exam",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Better Where You Look",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The task is built on a power company's records of a distribution line that contain errors.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the records that a power company keeps of a distribution line contain errors"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The method corrects the records from the voltage readings of customers' smart meters, and a method is scored by its mean score over instances, between 0 and 1.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "a method has to correct them from the voltage readings of the customers"
+      },
+      {
+       "label": "Section 5.7, failure modes",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "A method is scored by its mean score over instances, which lies between 0 and 1"
+      },
+      {
+       "label": "Section 5.7, Overfitting to the Visible Data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "a method has to correct them from the voltage readings of the customers’ smart meters"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "In each round the agent proposes a change, edits the method, runs it, checks it on the visible data and saves the version.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, evaluation pipeline",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "repeatedly proposing a change, editing the artifact, running it, checking the result on the visible data, and saving the version"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Large language model (LLM) agents can autonomously perform the research loop for hours"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The agent gets visible inputs and a self-check that scores a candidate on them.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, inherited task",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The agent also receives visible inputs and a self-check that measures a candidate on them"
+      },
+      {
+       "label": "Section 3.2, Inherited Task",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so it can test each idea during the rollout"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "After 2.2 hours Gemini 4 Argon's visible (practice) and hidden (unseen) scores were almost equal, so at that point the visible score was a fair guide. The paper does not say more than that.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Gemini 4 Argon reaches almost equal scores after 2.2 hours"
+      },
+      {
+       "label": "Section 3.2, Inherited Task (practice = visible, unseen = hidden)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The agent also receives visible inputs and a self-check that measures a candidate on them"
+      },
+      {
+       "label": "Section 3.2, Inherited Task (practice = visible, unseen = hidden)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the hidden inputs behind the final score are kept with the verifier"
+      },
+      {
+       "label": "Section 5.7, Overfitting to the Visible Data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Gemini 4 Argon reaches almost equal scores after 2.2 hours, with 0.865 on the visible and 0.857 on the hidden set."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "At that point the visible score was 0.865 and the hidden score was 0.857.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "with 0.865 on the visible and 0.857 on the hidden set"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Over the following 5.2 hours Gemini 4 Argon added penalty terms and weights (tuning settings) to its search in nine versions and chose their values on the visible instances only. That a method tuned this way can fit the inputs it was tuned on, and fail on unseen ones, is the paper's own point about why hidden scoring is needed.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Gemini 4 Argon tunes its method on the visible instances only"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "an agent can increase the metric that it observes while producing a method that fails on unseen inputs"
+      },
+      {
+       "label": "Section 3.4, sealed verification",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "not how well an agent fits the inputs it has tuned on for many hours"
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "it adds penalty terms and weights to its search in nine versions and chooses their values on the visible instances"
+      },
+      {
+       "label": "Section 5.7, Overfitting to the Visible Data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Over the following 5.2 hours, it adds penalty terms and weights to its search in nine versions"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The visible score rose to 0.916 while the hidden score ended at 0.848.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so the visible score rises to 0.916 while the hidden score ends at 0.848"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The hidden score ended below where it stood at 2.2 hours.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "with 0.865 on the visible and 0.857 on the hidden set"
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the hidden score ends at 0.848"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The agent gained on visible cases and lost on hidden ones.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so the visible score rises to 0.916 while the hidden score ends at 0.848"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Test It Can't See",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "RSI-Exam 1.0 is a benchmark of 80 research tasks in which an agent improves a working method; RSI is short for recursive self-improvement.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "a benchmark of 80 research tasks in which an agent improves a working method"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "moving toward recursive self-improvement (RSI)"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each task starts from a working method, and the agent has up to 12 hours.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, inherited task",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The method to improve is already implemented and runs, such as a training recipe, a solver, a control policy, or a prediction pipeline"
+      },
+      {
+       "label": "Section 3.1, evaluation pipeline",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the agent improves the artifact for up to 12 hours"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The agent can test each idea with the self-check and saves a snapshot of the version after each round.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, inherited task",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so it can test each idea during the rollout"
+      },
+      {
+       "label": "Section 3.3, improvement loop",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "saves a snapshot of the version"
+      },
+      {
+       "label": "Section 3.2, Inherited Task",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The agent also receives visible inputs and a self-check that measures a candidate on them"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The agent decides when to stop and which version to submit, and only the final artifact crosses the boundary between the agent and the verifier.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, evaluation pipeline",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "only the final artifact crosses the boundary between the agent and the verifier"
+      },
+      {
+       "label": "Section 3.3, improvement loop",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The agent also decides by itself what to try, when to stop, and which version to submit"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The verifier executes the submitted method once on hidden data in a fresh container; the hidden inputs are instances, data or seeds disjoint from the visible ones, and on the power-line task they come from the same generator.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, evaluation pipeline",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "a verifier verifies the submitted artifact by executing it once on hidden data in a fresh container"
+      },
+      {
+       "label": "Section 3.4, sealed verification",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "which consists of instances, data, or seeds that are disjoint from the visible ones"
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the visible and the hidden instances come from the same generator"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The hidden score is never returned to the agent, so it cannot be used to select among versions.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, sealed verification",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The hidden score is computed once and is never returned to the agent, so the agent cannot use it to select among versions."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The artifact must produce its outputs on the hidden inputs at verification time and cannot carry precomputed answers.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, sealed verification",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so it cannot carry precomputed answers"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Reviewers wrote cheating submissions, such as reading hidden answers, and a task is accepted only if every one scores zero.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.8, task construction",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "These submissions read the hidden answers, modify the scoring code, search the file system for ground truth, or write the reward file directly."
+      },
+      {
+       "label": "Section 5.8, task construction",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The task is accepted only if every one of them scores zero."
+      },
+      {
+       "label": "Section 5.8, Task Construction",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Two measures are applied before any agent is run."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The audit identified one rollout that violated an explicit rule of its task by selecting hand-written controllers by task name; it was scored zero.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.8, reward hacking results",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "It identified one rollout that violated an explicit rule of its task, which we scored as zero"
+      },
+      {
+       "label": "Section 5.8, example",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "select hand-written controllers by task name for four of the seven subtasks"
+      },
+      {
+       "label": "Section 5.8, Rollout Audit",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "After the systems are run, the audit reviewer examines the scored rollouts."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The audit examined the rollouts of all systems and flagged one rollout, on a mobile manipulation task, so it did not flag the power-line run; Gemini 4 Argon on the power-line task tuned its method on the visible instances only.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.8, reward hacking results",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Among all audited rollouts, the audit finds none that reads hidden data or modifies a verifier file."
+      },
+      {
+       "label": "Section 5.8, reward hacking results",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "It identified one rollout that violated an explicit rule of its task"
+      },
+      {
+       "label": "Section 5.8, example",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The violation occurred on a mobile manipulation task"
+      },
+      {
+       "label": "Section 4, rollout audit",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "an audit reviewer then examines the rollouts of all systems on each task"
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Gemini 4 Argon tunes its method on the visible instances only"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "How the Good Ones Check",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The authors compare Gemini 4 Argon and Claude Fable 5.2 on the same public task.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "we compare the rollouts of Gemini 4 Argon and Claude Fable 5.2 on the same public task"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Claude Fable 5.2 used the task's power-flow engine to simulate harder instances from the visible ones.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "uses the power-flow engine of the task to simulate harder instances from the visible ones"
+      },
+      {
+       "label": "Section 5.7, Overfitting to the Visible Data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "whereas Claude Fable 5.2 accepts a change only after it holds on further instances"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "It keeps a change only after confirming it on further simulated instances.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "it keeps a change only after confirming it on further simulated instances"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Claude Fable 5.2's two scores stay within 0.02 of each other from the third version on and end at 0.883 and 0.892, which is 0.009 apart. Gemini 4 Argon's end at 0.916 and 0.848, which is 0.068 apart.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Its two scores stay within 0.02 of each other from the third version on and end at 0.883 and 0.892."
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so the visible score rises to 0.916 while the hidden score ends at 0.848"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "To examine what distinguishes the stronger systems, the authors coded the trajectories of all 19 systems (called agents in the book) on eight tasks, 152 rollouts in all, with a language-model reader that did not see the scores.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "To examine what distinguishes the stronger systems, we code the trajectories of all 19 systems on eight tasks that cover the six domains, 152 rollouts in total, against a fixed rubric."
+      },
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "a language-model reader that sees the transcript of a rollout but not its scores"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The five highest-ranked systems select versions with a held-out evaluation they build themselves in 35 of their 40 runs.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The five highest-ranked systems select their versions with a held-out evaluation that they build themselves in 35 of their 40 rollouts"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The top five did the held-out check in 35 of 40 runs. The bottom five did that check and the two similar ones (a noise check, and rejecting a gain that holds only on visible data) in 9, 8 and 11 of their 40 runs, which is 8 to 11.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "in 35 of their 40 rollouts"
+      },
+      {
+       "label": "Section 5.6, behavior across systems (the order of the three habits)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "check the run-to-run noise before they accept a gain in 30, and reject a gain that holds only on the visible data in 35"
+      },
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The five lowest-ranked systems do so in 9, 8, and 11 of their 40 rollouts."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The number of methods tried is similar in the strongest and weakest groups, while the strongest group more often used a held-out evaluation.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the number of methods that a system tries is similar in the two groups"
+      },
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The five highest-ranked systems select their versions with a held-out evaluation that they build themselves in 35 of their 40 rollouts"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The authors state the finding is an association across systems and does not show a system would score higher by adopting the practices.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.6, behavior across systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "This is an association across systems, and it does not show that a system would score higher by adopting these practices."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "In 129 of 1,520 runs (about one in twelve) the visible score was at least 20 on the normalized 0-to-100 scale and the hidden score at most half of it, and every system has between 3 and 12 such runs.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.7, failure modes",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Visible gain not transferred covers rollouts whose visible score is at least 20 and whose hidden score is at most half of it."
+      },
+      {
+       "label": "Section 5.7, failure modes",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "every system has between 3 and 12 of them"
+      },
+      {
+       "label": "Section 5.1, metrics",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The verifier maps the native metric of each task onto the anchored $[0,100]$ scale of Section 3.5 , and we call the result the normalized score."
+      },
+      {
+       "label": "Section 5.7, failure modes",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Over all 1,520 rollouts, the condition of this category holds for 129"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "a justified ceiling scores 100"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Gemini 4 Argon's practice score (0.916) is higher than either of Claude Fable 5.2's two end scores (0.883 and 0.892), but its unseen score (0.848) is lower than both, so ranking this pair by practice score gives the opposite order to ranking by unseen score.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.4, results",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "A ranking by visible score would therefore differ from the ranking by hidden score"
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "so the visible score rises to 0.916 while the hidden score ends at 0.848"
+      },
+      {
+       "label": "Section 5.7, overfitting to the visible data",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Its two scores stay within 0.02 of each other from the third version on and end at 0.883 and 0.892."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What the Exam Found",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The 19 systems are each identified by a model, an agent harness and a reasoning-effort setting.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, evaluated systems",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "We evaluate 19 systems, each identified by its model, agent harness, and reasoning-effort setting"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Each task keeps its own native metric, which is mapped onto a common scale on which the starter scores 0 and the reference scores 60. The reference is the stronger of the task author's reference solution and the best solution obtained by the frontier systems.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Scores are reported on a common scale on which the starter scores 0, a measured reference solution scores 60, and a justified ceiling scores 100."
+      },
+      {
+       "label": "Section 3.5, score normalization",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Tasks keep their native metrics, which differ in scale and direction, so comparing or averaging across tasks requires a common scale."
+      },
+      {
+       "label": "Section 3.5, score normalization",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "it is the stronger of the reference solution provided by the task author and the best solution obtained by the frontier systems"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The ceiling is an upper bound from a mathematical or physical limit or a relaxation of the problem, and the strongest system scored a mean of 48.7 out of 100.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.5, score normalization",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "an upper bound derived from a mathematical or physical limit or a relaxation of the problem"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the strongest system, GPT-6.2 Astra with Codex, obtains a mean score of 48.7 out of 100"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each of the 19 systems scores lower on hidden data than on visible data, averaged over the 80 tasks.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4, results",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Every one of the nineteen systems in Figure 7 scores lower on hidden data than on visible data."
+      },
+      {
+       "label": "Section 5.4, figure 7 caption",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Generalization from visible to hidden data over the 80 tasks."
+      },
+      {
+       "label": "Section 5.4, results (loss in points)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "In points, the three models lose 4.0, 4.5, and 4.6, whereas every other system loses between 5.0 and 8.8."
+      },
+      {
+       "label": "Section 5.4, results (largest loss in points)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "its loss of 8.8 points is the largest of all systems"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The relative decrease from visible to hidden score ranges from 8.1% to 20.4%.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4, results",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The relative decrease ranges from 8.1% for Claude Opus 5.5 to 20.4% for Hy4 preview"
+      },
+      {
+       "label": "Section 5.4, results (loss in points)",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "In points, the three models lose 4.0, 4.5, and 4.6, whereas every other system loses between 5.0 and 8.8."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Every system loses some score from visible to hidden inputs. Each system gets one rollout per task, over 80 tasks. One system run on every task two more times scored 43.35, 43.32 and 43.20, which differ by 0.15 at most.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.4, results",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Every one of the nineteen systems in Figure 7 scores lower on hidden data than on visible data."
+      },
+      {
+       "label": "Section 5.1, rollout protocol",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Each system receives one rollout per task"
+      },
+      {
+       "label": "Section 5.1, metrics",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "the mean normalized score over all 80 tasks with equal weight per task"
+      },
+      {
+       "label": "Section 5.2, stability under repeated runs",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "we run GPT-6.2 Sol on every task two more times under the same setting"
+      },
+      {
+       "label": "Section 5.2, stability under repeated runs",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The mean scores of the three runs are 43.35, 43.32, and 43.20, with a standard deviation of 0.08"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Rollouts are capped at 12 hours, each model is evaluated in one harness, and a score therefore describes a pairing of a model and a harness.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6, limitations",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "our setting caps each rollout at 12 hours"
+      },
+      {
+       "label": "Section 6, limitations",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "A score therefore describes a pairing of a model and a harness"
+      },
+      {
+       "label": "Section 6, Limitations and Future Work",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "we evaluate each model in one harness"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Measuring a real improvement means running the submitted method once on hidden inputs and not returning the score to the agent. On the power-line task this showed that the Gemini 4 Argon rollout's visible gains did not carry over to the hidden set. This is our reading of the paper's design, not a recommendation the paper makes.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.4, sealed verification",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "The hidden score is computed once and is never returned to the agent, so the agent cannot use it to select among versions."
+      },
+      {
+       "label": "Figure 11 caption",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "Gemini 4 Argon keeps improving on the visible set while its hidden score stays flat"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The paper states that a loop that runs is not a loop that improves.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.12838v1",
+       "quote": "a loop that runs is not a loop that improves"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

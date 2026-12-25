@@ -18,6 +18,7 @@ import {
   assetUrl,
   isChronologicalSeries,
   isDailyPapersSeries,
+  shelfDate,
   openBook,
   RECENT_COUNT,
   RECENT_SHELF,
@@ -344,7 +345,7 @@ export function MobileShelf({
         (e): e is Extract<Entry, { kind: 'series' }> => e.kind === 'series' && isDailyPapersSeries(e.name),
       );
       return [...monthly].sort((a, b) =>
-        (b.books[0]?.createdAt ?? '').localeCompare(a.books[0]?.createdAt ?? ''),
+        shelfDate(b.books[0] ?? {}).localeCompare(shelfDate(a.books[0] ?? {})),
       )[0] ?? null;
     },
     [entries, featuredFilms],

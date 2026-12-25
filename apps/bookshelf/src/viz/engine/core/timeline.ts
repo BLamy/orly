@@ -31,6 +31,10 @@ export interface CaptionItem {
   tex?: string;
   /** fade envelope 0..1 (in/out over CAPTION_FADE seconds) */
   u: number;
+  /** The text in pieces for a narrow screen, and the one being said now. Only
+   *  a scene that plays against its recording has them (see caption-parts). */
+  parts?: readonly string[];
+  part?: number;
 }
 
 export interface SceneState {
@@ -91,6 +95,8 @@ interface Caption {
   dur: number;
   text: string;
   tex?: string;
+  /** when each word of the text starts, for scenes drawn on a recording */
+  words?: readonly number[];
 }
 
 /** Read-only structure for the timeline editor. */
@@ -110,6 +116,7 @@ export interface CaptionInfo {
   dur: number;
   text: string;
   tex?: string;
+  words?: readonly number[];
 }
 
 export interface TimelineOverrides {
@@ -308,7 +315,7 @@ export class Timeline implements TimelineLike {
     return this.tween(ch, to, { at, dur: 0 });
   }
 
-  caption(o: { at: number; dur: number; text: string; tex?: string }): number {
+  caption(o: Omit<Caption, 'id'>): number {
     const id = this.nextId++;
     this.captionList.push({ id, ...o });
     this.touch();

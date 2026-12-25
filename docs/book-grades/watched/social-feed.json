@@ -1,0 +1,483 @@
+{
+ "slug": "social-feed",
+ "title": "The Social Feed",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "1faf89c18b99d112",
+ "watchedAt": "2026-12-25T05:47:07.044Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 5,
+  "depth": 6,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 6.5,
+  "sync": 7,
+  "sound": 7.5,
+  "curiosity": 6.5
+ },
+ "mean": 6.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "No chapter cites a source, so none of the numbers can be traced. The core architecture (fan-out on write, fan-out on read, a hybrid for celebrities) is sound. But ch4 0:00 states that an average tweet reaches about ten followers, which is unsourced and probably false because a tweet's reach is weighted by its author's audience. The 17-byte entry layout (ch2 0:35) and 'a few hundred entries' (ch3 1:00) are specifics stated as fact.",
+  "depth": "Each mechanism gets one line: fan-out on write (ch1 0:59, ch2), a per-follower cache (ch2 0:25), and merge at serve time (ch4 0:37). The numbers are arithmetic on invented inputs (seventeen bytes, 5,000,000 followers) rather than costs anyone measured. The hybrid's trade-offs are not raised: how 'highly followed' is chosen, what the read-time merge costs, and what a rebuild from the database costs.",
+  "clarity": "The narration is mostly speakable with one idea per beat; ch1 0:00-0:59 and ch3 0:00-0:14 are the clearest. Several terms are used without being defined first: 'home timeline' (ch2 0:25), 'precomputed' (ch4 0:37), 'skeleton' (ch3 0:39), and 'O(n)' / 'O(1)' on screen. ch2 says 'write service' while the box reads 'Write API'.",
+  "story": "The arc is clear: ch1 read-heavy problem, ch2 write-side fan-out, ch3 read-side cache, ch4 celebrity limit and hybrid. The planted 'it becomes a problem later' (ch2 0:45) is paid off in ch4, and the seventeen-to-one ratio from ch1 returns in ch3 0:50. The weak points are that ch4 0:37 never ties the read-time merge back to the reply race of ch4 0:13, and the close (ch4 0:57) says 'solved'.",
+  "visual": "The reply race (ch4 0:14 to 0:22) and the merged feed (ch4 0:38 to 0:56) carry their ideas in the picture, and the ch2 fan-out rows and the ch3 request path read clearly. Held back by ch1 0:46 to 0:59, where 13 seconds of a 'READ-HEAVY' box with a 15px pill repeat the narration instead of showing it. The ch4 closing card labels are under 10px, and many labels sit at 10 to 14px (ch3 'pull to refresh' 11px, 'Redis' 10px).",
+  "sync": "Most motion lands on the word: ch2 0:19 'who follows?' appears at the spoken step, the ch2 O(n) counter reaches 1,000 as 'thousand' is said (0:46-0:53), and ch3 0:36 'O(1)' appears at 'constant-time'. Long holds count against it: ch1 0:46-0:59 (13 s with one change), ch4 0:46-0:54 (feed unchanged for about 8 s), and ch3 0:50-0:59. The ch4 0:57 title card lands about 2.4 s after its word.",
+  "sound": "Measured pace is 158, 179, 168 and 166 wpm. Chapter 2 at 179 is above the 110-170 band; the other three are inside it. Loudness is steady (-22.5 to -22.8 LUFS, peaks -3.3 to -4.2 dB) and the longest pause is 1.49 s. The 'write' heard as 'right' is a homophone the recognizer got wrong, not a voice slip. Some sentences chain several clauses for the ear, such as ch4 0:37 ('your precomputed list, plus a live lookup of the stars you follow, re-ordered at serve time').",
+  "curiosity": "The book ends on a clear mental model (fan out to the many, merge in the few), and the dormant-user rebuild in ch3 0:58 raises a real question. But nothing points to the code or to a real system a viewer could look up, and 'solved' closes the question instead of opening one."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "'Five hundred million tweets a day' and '250 billion timeline requests a month' (0:21) are unsourced, and the book has no sources file. The viewer is told these are Twitter's real numbers.",
+   "fix": "Add a source for each Twitter figure, or say they are illustrative round numbers. The 250 billion figure is the most doubtful.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "A 13-second hold on a text card ('READ-HEAVY', 'optimize for fast reads') repeats the narration. The key move, fan-out, is only a small pill, so the idea is never pictured.",
+   "fix": "Replace the card with a picture of the trade: one tweet fanning out to copies against one read. Otherwise cut the hold to about 4 s and make the fan-out pill legible.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The traffic figures (500 million tweets a day at 0:14, 250 billion timeline requests a month at 0:21) have no source. The 500 million figure is a dated public number, and the book gives no year.",
+   "fix": "Cite each figure with its source and date, or say 'roughly, as of 2013' in the narration and on the stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "For about 13 seconds (0:46 to 0:59) the only picture is a 'READ-HEAVY' box, with 'writes may do extra work — once' at 14px and 'the move: fan-out' in a 15px pill. The chapter's key idea is a word in a box, not a picture.",
+   "fix": "Show the write-once, read-many path: one write fanning into cache slots, then read lookups hitting them. Let the caption be the explanation, not the picture.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The Twitter-scale figures (500 million tweets a day, 250 billion timeline requests a month) are stated as fact with no source and no date. The 6,000 writes a second, the 100,000 reads a second and the 17 to 1 ratio all derive from them.",
+   "fix": "Source each figure with a dated reference, or label them as illustrative round numbers.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The READ-HEAVY card holds the screen for 13 seconds as a text box that repeats the narration. The only motion is a pill appearing at 0:52.",
+   "fix": "Draw the trade: a cheap read path set against write-time work, using the reads and writes bars already built, in place of a text card.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "Each Redis entry is given as 'seventeen bytes' (tweet_id 8 B + user_id 8 B + meta 1 B) and stated as the system's real cost. It is an invented byte layout, and a viewer learns a false sizing.",
+   "fix": "Label it as an illustrative design budget, or cite a source for the layout and what Redis actually stores. Drop 'each entry is tiny, seventeen bytes' as a fact about Redis.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "The 17-byte entry layout (8 B tweet_id, 8 B user_id, 1 B meta) is presented as how a Redis list stores each entry. It is invented and unsourced; Redis list entries are not fixed binary records.",
+   "fix": "Label it as an illustrative model ('a simplified layout'), or cite how the real store encodes timeline entries.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:04",
+   "severity": "major",
+   "problem": "The tweet is 'stored once, as a row in a relational database' (0:04), then 'the text itself lives elsewhere, stored once' (0:35, with the Tweet Info Service on screen). A viewer cannot tell where the text lives.",
+   "fix": "Say which store holds what: the database row holds ids and metadata, and the Tweet Info Service holds the text. Use that split in both narration and stage.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The narration runs at 179 words a minute, above the 170 ceiling, in the densest chapter (up to 83 words on screen at once).",
+   "fix": "Trim about a tenth of the words, or split the long lines at 0:25 and 0:53.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The narration says a batched lookup 'swaps author ids for names', but the feed cards still show 'user 123', 'user 456' and 'user 789'. The picture contradicts the sentence it illustrates.",
+   "fix": "Show names (for example Ada, Lin) on the cards after the swap, or change the narration to describe a second lookup that fetches the author.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The closing claim, that a dormant user's list is rebuilt from the database, is never drawn. The SQL Database box appears with no connector to 'your list', and the 'rebuild' label listed on stage at 1:02-1:04 is not visible in any page.",
+   "fix": "Draw an arrow from the SQL Database into 'your list' and hold it on the word 'rebuilt'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The narration says one lookup 'swaps author ids for names', but the cards at 0:47 to 0:50 show 'user 123', 'user 456', 'user 789', which are still ids. The picture contradicts the sentence.",
+   "fix": "Show a name field (for example 'Ada Lin') in the User Info Service result, or change the narration to 'swaps author ids for profiles'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "'Your list is rebuilt from the database when you return' is not drawn. The 'rebuild' label appears and the SQL Database box fades in, but the list stays full, with no arrow and no refill.",
+   "fix": "Empty the dormant list, then animate tiles filling from the database box when the user returns.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "'Swaps author ids for names' is not shown. The hydrated feed reads 'user 123', 'user 456', 'user 789', which are ids, so the reveal the line promises never appears.",
+   "fix": "Show real display names on the hydrated rows, or show the id-to-name lookup as a visible step.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The chapter's premise, 'the average tweet reaches about ten followers', is unsourced and doubtful. Large accounts pull the mean far above ten, and the whole chapter depends on this claim.",
+   "fix": "Source the figure, or present ten followers as an example ('an ordinary account') as the stage already does.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "States as fact that the average tweet reaches about ten followers (the stage repeats it as 'average tweet reaches ≈ 10 followers'). It is unsourced and probably false, because a tweet's reach is weighted by its author's audience, so the average is far above ten. The whole hybrid argument rests on it.",
+   "fix": "Cite a measured distribution with its date and source, or reframe as 'most accounts have few followers' without a mean. Also make ch2 actually show the assumption it says it hid.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "The inserts counter runs at about 140,000 a second (96,769 at 7.4 s to 1,537,192 at 17.7 s), which would finish 5 million in about 36 s, not the 'minutes' the narration says. It freezes at 1,700,000 from 0:19 and disappears at 0:24 without reaching 5,000,000.",
+   "fix": "Make the counter's rate match the stated minutes, or drop the minutes claim. Let the counter finish or show a clear time label on the ring.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "'That's the social feed, solved' overclaims. Real feeds also need ranking, unfollows, deletes and handling of celebrity thresholds, none of which the book mentions.",
+   "fix": "Change the close to something the chapter can support, such as 'That's the core trade. Ranking, deletes and unfollows are where it gets hard next'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The closing card's labels ('reads > writes', 'fan out on write', 'merge at serve time') are under 10px on a 1,560px-wide frame and are not readable in the last frame.",
+   "fix": "Enlarge the three labels to at least 18px, or drop them and let the three icons carry the point.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'The average tweet reaches about ten followers' is the premise of the whole chapter. It is unsourced and ambiguous: per account, or per tweet? A per-tweet average is pulled up by large accounts, so 'cheap' may not hold as stated.",
+   "fix": "Source it and define it, for example 'the median account has about N followers', and show the skew that makes the hybrid necessary.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "'One tweet can take minutes to finish delivering' is not shown. The on-screen counter climbs about 140,000 inserts a second through 0:17, so 5,000,000 would finish in under a minute at that pace. The counter slows, then the counter and spinner vanish at 0:23 at 1,700,000 with no ending.",
+   "fix": "Let the counter run to 5,000,000 at a rate that fits 'minutes', keep the spinner until the last insert, or change the narration to match what is drawn.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "'Reads stay near constant' and 'only the loudest voices cost a merge' hide the cost. Each followed star is a live lookup on every read, so a user following 20 stars pays 20 lookups per refresh.",
+   "fix": "Say that read cost grows with the number of stars you follow, and show a user with one star beside a user with twenty.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The 'write x1' label is partly hidden behind the tweet card in the 0:02-0:03 frames, so it reads 'write x'.",
+   "fix": "Move the card or the label so the label is clear of the card.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The 'the move: fan-out' pill appears at 0:52, 6.5 s before 'fan-out' is spoken at 0:59. The name sits on screen before the idea is explained.",
+   "fix": "Hold the pill until 'That move is called fan-out', then reveal it.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Loudness is about -22.5 LUFS, quiet next to typical online narration (about -16 LUFS). The level is consistent across chapters.",
+   "fix": "Raise the mix toward -16 LUFS, keeping peaks below -1 dB.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Narration loudness is about -22.5 LUFS across the book, quiet next to the -14 to -16 LUFS of most online video, so a viewer will have to turn the volume up.",
+   "fix": "Normalize the narration to about -16 LUFS.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The thousand-follower picture shows eight timelines labelled 'follower 1' to 'follower 8'. The 'followers: 1,000' scale is only a pill, so the picture does not show the scale the narration describes.",
+   "fix": "Show an ellipsis row or a stack labelled '992 more', so the viewer sees that the rows stand for a thousand.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The recording runs at 179 wpm, above the 110-170 band. The other chapters are in the band.",
+   "fix": "Trim about 5% of the words in chapter 2, or split the longer lines (line 4 and line 5).",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The stage shows 8 follower rows under 'followers: 1,000' with no marker that 992 are not drawn. A viewer may take eight as the count.",
+   "fix": "Add a '… 992 more' row or a dotted separator under follower 8.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "O(n) and O(1) appear on screen (ch2 0:48, ch3 0:52) with no plain gloss beyond 'linear' and 'constant-time'.",
+   "fix": "Narrate 'O(n) means it grows with the followers' the first time it appears on screen.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Narration pace is 179 wpm, above the 170 ceiling. The other chapters sit at 158 to 168.",
+   "fix": "Cut about 8 percent of the words, or leave more pause after the longer lines.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "Eight follower rows stand in for 1,000 followers. Only a small pill says 1,000, and nothing shows the other 992.",
+   "fix": "Add a '+ 992 more' row, or label the rows as a sample.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "'That row is your own user timeline' calls a tweet's database row a timeline, when a timeline is a set of rows.",
+   "fix": "Say the tweet is stored as one row, and your timeline is the rows that carry your id.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'Each entry is seventeen bytes' is the payload (8 + 8 + 1), not what Redis stores. Redis adds per-entry overhead that an expert will notice.",
+   "fix": "Say the payload is 17 bytes and that the cache adds overhead on top.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The 'write O(n) to read O(1)' box holds static from 0:52 to 0:59. Frames at 52.1, 54.9 and 58.3 match except for the highlight.",
+   "fix": "Animate the trade: draw the one-to-many writes into the list, then a single read arrow.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'O(1)' labels reading the list, but a Redis list read is proportional to the number of entries returned. The lookup is constant in the number of follows, not in the size of the feed, and an expert would notice.",
+   "fix": "Label it 'independent of follows' or 'O(k) in feed size', or keep 'constant-time' in the narration and drop the 'O(1)' label.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'A few hundred entries per feed' is a specific number with no source.",
+   "fix": "Cite the figure or say 'a bounded number of recent entries', which the picture can show without a count.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Timeline Service' and 'Memory Cache' appear at 0:24, eight seconds before the narration names the timeline service (0:32), and the request path only starts after that.",
+   "fix": "Bring the boxes in one at a time, each as it is named, or hold the chain until the narration reaches the timeline service.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "During the fade-in, connector lines run through the labels of Web Server, Read API and Timeline Service.",
+   "fix": "Draw connectors beneath the boxes, or fade them together with the boxes.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The cap line 'keep several hundred, no more' sits halfway across eight slots, so the picture reads as an eight-entry cap.",
+   "fix": "Show a scale, such as eight of several hundred, with an ellipsis.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'One constant-time lookup', labelled O(1), is loose. Reading a capped list costs time in the number of entries returned. It is constant only in the number of followers.",
+   "fix": "Say 'independent of how many people you follow', or name the cap.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Redis' appears on screen at 10 px and is never explained, while the narration says 'memory cache'.",
+   "fix": "Use one term on screen and in the narration, and name Redis once.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The title card 'The Social Feed, solved' overclaims for a hybrid design, and it appears about 2.4 s after the word 'solved' is spoken.",
+   "fix": "Use a less absolute title such as 'The hybrid, in three moves', and start the card on the word 'solved'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The reply race (0:13-0:21) is never tied to the fix. Nothing says that the merge sorts by time, so the celebrity original lands above the reply even though it was never fanned out.",
+   "fix": "Add one line after the merge: 'The merge sorts by time, so the original lands above the reply even though it was never fanned out.'",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The closing card's diagram labels ('reads > writes', 'fan out on write', 'merge at serve time') look very small in the frames, so the summary image is hard to read.",
+   "fix": "Enlarge the labels until they are legible at the video's size.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The title card lands 2.4 s after 'solved' is spoken, so the viewer hears the close before the picture confirms it.",
+   "fix": "Start the card on the word 'solved'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The closing card shows 'reads > writes' as bars where reads are about twice writes, while chapter 1 set the ratio at 17 to 1.",
+   "fix": "Draw the bars at 17 to 1, or remove them from the closing card.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'That's the social feed, solved' overclaims. The chapter has just listed the trade-offs of its own design.",
+   "fix": "Use a less absolute closing phrase, for example 'That's the core design'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The frame on 'solved' is near-black, and the title card lands a beat after the word.",
+   "fix": "Fade the title in before the word, so the spoken line and the card arrive together.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The star's gold copies cover the follower cloud at 0:22 and are grey by 0:25 with no cue. Their removal is never named.",
+   "fix": "Animate the copies being dropped and say so, or hold the cloud steady.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The premise label 'average tweet reaches ≈ 10 followers' is 13 px, the smallest text in the chapter, and it stays up for about 30 seconds.",
+   "fix": "Enlarge it to at least 18 px.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch4 0:37-0:46, the merge. The cached list (09:41, 09:44, 09:47, 09:52) takes in the two star tweets (09:43, 09:50) in time order under 'your feed, merged at serve time'. Picture, labels and narration match, and the hybrid becomes a sorted merge a viewer can see, not just a sentence.",
+ "confidence": "Medium-high. High confidence on visuals and sync: I read all 20 pages and checked them against the on-stage text list. Medium on accuracy: nothing is sourced, and I could not check the Twitter-scale figures. I could not listen to the audio, so the sound grade rests on the measurements. The 'write' heard as 'right' was treated as a recognizer error. The 'rebuild' label is on the stage list at 1:02-1:04 but I did not see it in any page, so I graded the rebuild as not shown.",
+ "each": [
+  {
+   "accuracy": 4.5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 6.5
+  },
+  {
+   "accuracy": 5,
+   "depth": 6,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 6.5
+  },
+  {
+   "accuracy": 5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 8,
+   "visual": 6.5,
+   "sync": 7,
+   "sound": 7,
+   "curiosity": 6.5
+  }
+ ]
+}

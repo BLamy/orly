@@ -1,0 +1,542 @@
+{
+ "version": 1,
+ "slug": "an-earned-pass",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Right Answer, No Evidence",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A healthcare agent can ask a question, consult a record, or make a recommendation based on the evidence it already has.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "the agent can ask a question, consult a record, or make a recommendation based on the evidence already available"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A recommendation can match the one the full chart supports even if the agent never obtained the decisive finding.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, Healthcare Agents",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "A recommendation can match the one supported by the full chart even if the agent never obtained the decisive finding."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A grader that checks only the final recommendation would pass an agent that reached it using a fact it never obtained.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Scoring the dialogue separately from the management decision lets us exclude a demonstration that reaches the expected recommendation using a fact the agent never obtained."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "On a count question, different sets of patients can give the same total, so a correct count alone does not show the right patients were selected.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, clinical data querying",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "On a count question, different sets of patients can yield the same total, so a correct answer alone does not establish that the agent selected the right patients."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "During reinforcement learning, a model's own attempts can expose gaps in the task's checks, particularly when an incomplete solution earns a passing score.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6, long-horizon training",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The policy’s own attempts during reinforcement learning can also expose gaps in the task checks, particularly when an incomplete solution earns a passing score."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "LingSante-3.1-flash is an open-weight model designed for medical reasoning, and its team revises a task or its evaluation when an agent can satisfy the success criterion while leaving a required condition unmet. 'Earned pass' is the book's own label for a pass that survives that.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "We introduce LingSante-3.1-flash, an open-weight mixture-of-experts model with 560B total parameters and 25B activated parameters per token, designed to strengthen medical reasoning and professional judgment while retaining general capabilities"
+      },
+      {
+       "label": "Section 5, Constructing Tasks and Environments for Long-Horizon Agents",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Second, its evaluation must be valid: if an agent can satisfy the success criterion while leaving a required condition unmet, we revise the task or its evaluation criteria without excluding other valid solutions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Only What It Knew",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Drawing on 200,000 de-identified health records, the team locates a decision point in a patient's longitudinal history and builds a record limited to what was available up to that point. The paper does not say a decision point is found in every record.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, task construction",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Drawing on 200,000 de-identified electronic health records and clinical guidelines, we locate a clinical decision point in the longitudinal history and use a task-synthesis agent to build a queryable record restricted to information available up to that point"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The agent's queryable record is restricted to information available up to the decision point.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3, task construction",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "build a queryable record restricted to information available up to that point"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The consultation simulator answers according to what the simulated patient or caregiver knows.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The user simulator responds according to what the simulated patient or caregiver knows"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A simulated patient may confirm repeated medication use without specifying doses, and advice that depends on an exact dose then needs another source.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "A simulated patient may confirm repeated medication use without being able to specify individual doses. The agent has evidence of repeated use, but any recommendation that depends on an exact dose still requires another source."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The questions, replies and tool outputs are retained, and the recommendation is checked against the evidence available before it was made.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "We retain the questions, replies, and tool outputs in each trajectory and check the recommendation against the evidence available before it was made."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Scoring dialogue separately from the decision lets the team exclude a demonstration that reaches the expected recommendation using a fact the agent never obtained.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Scoring the dialogue separately from the management decision lets us exclude a demonstration that reaches the expected recommendation using a fact the agent never obtained."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A search trace is discarded if the retrieved evidence is insufficient, even when the final answer is correct.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, training data selection",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "A review agent checks the final answer against the retrieved material, and we discard the trace if the evidence is insufficient, even when the answer is correct."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "For record queries, the agent is trained to establish which events satisfy a clinical criterion within each patient's history before aggregating across patients.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, Healthcare Agents",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "we train it to establish which events satisfy a clinical criterion within each patient’s history before aggregating across patients"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A recommendation is checked against the evidence the agent had before it was made, and during training a model's own attempts can expose gaps in a task's checks, for example when an incomplete solution earns a passing score.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "check the recommendation against the evidence available before it was made."
+      },
+      {
+       "label": "Section 6, long-horizon training",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The policy’s own attempts during reinforcement learning can also expose gaps in the task checks, particularly when an incomplete solution earns a passing score."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Testing the Grader",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The team verifies tool access to required evidence and replays each task from its initial state in a sandbox.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, sandbox validation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "we verify tool access to required evidence and replay each task from its initial state in a sandbox"
+      },
+      {
+       "label": "Figure 12 caption, Section 4.3",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Candidate tasks are validated and replayed in a sandbox."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "An untouched workspace must score zero even when an order is already on file.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, sandbox validation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "An untouched workspace must score zero even when an order is already on file, and the reference solution must earn full credit."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The reference solution for a task must earn full credit in the sandbox replay.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, sandbox validation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "An untouched workspace must score zero even when an order is already on file, and the reference solution must earn full credit."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "In a reconstruction task the original check only verified that both files existed and could be opened.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, professional workflow",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The original check verified that both files existed and could be opened, so a submission could pass with parameters from a different reconstruction."
+      },
+      {
+       "label": "Section 5.3, Professional Workflow",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "In a CT reconstruction task, a reviewer needs the reconstruction parameters to reproduce the submitted image. The assignment therefore requests both."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The revised check reconstructs the image from the submitted parameters and compares it with the submitted image.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, professional workflow",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "so a submission could pass with parameters from a different reconstruction. To test consistency between the files, the revised check reconstructs the image from the submitted parameters and compares it with the submitted image"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A dedicated hack agent checks the tests, environments and graders for ways to pass without resolving the reported issue.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "A dedicated hack agent checks the tests, execution environments, and graders for ways to pass without resolving the reported issue."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Tasks are excluded where agents can use leaked answers, read hidden tests, hardcode outputs, or weaken assertions to earn a passing reward.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "We exclude tasks where agents can use leaked answers, read hidden tests, hardcode outputs, or weaken assertions to earn a passing reward."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "In one case the offline audit missed, the policy recovered hidden-test content from compiled Python files and used it to guide its edits.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "the policy recovered hidden-test content from compiled Python files"
+      },
+      {
+       "label": "Section 6.1, Training-Time Auditing and Re-screening",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "the policy recovered hidden-test content from compiled Python files ( .pyc ) and used it to guide its edits."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "After the first screen kept 987 coding tasks, auditing during training removed 104 of them, and newly observed patterns were added to the hack agent's experience.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "We fix or remove affected tasks, add newly observed patterns to the hack agent’s experience base, and re-screen the pool. Across these patterns, we remove 104 seeds in total, leaving 883."
+      },
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "retaining 987 seeds"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Training reward rose more slowly after the 104 tasks were removed. The paper states the slower rise, not that the removal caused it.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "training reward rises more slowly after we remove the 104 seeds."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What an Earned Pass Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Two RL runs started from the same checkpoint and used the same number of training steps, one on the original repository task pool and one on the re-audited pool, from which the 104 seeds were removed.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 17 caption",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "RL training reward for the original and re-audited repository task pools. Both runs start from the same checkpoint and use the same number of training steps."
+      },
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "we remove 104 seeds in total, leaving 883."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "After the re-audit, the held-out SWE-Bench Pro score rose from 64.29 to 67.17. The paper reports a single score for each of the two runs, with no repeated runs or spread given; that a single run can vary is the book's own caution, not a statement from the paper.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The held-out SWE-Bench Pro score increases from 64.29 to 67.17, a gain of 2.88 pp."
+      },
+      {
+       "label": "Figure 17 caption",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Both runs start from the same checkpoint and use the same number of training steps."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The authors suggest shortcuts contributed to the faster reward growth on the original pool.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.1, SWE RL data curation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Together with the rollout audits, this suggests that shortcuts contributed to the faster reward growth on the original pool."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A Search RL model trained from a shared starting model, and that starting model, were evaluated on the same 100 PhysicianBench cases, and a case passes only when the model completes all required actions in a single attempt.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8.3, general training and clinical workflows",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "We train a Code RL model and a Search RL model from a shared starting model and evaluate all three on the same 100 PhysicianBench cases"
+      },
+      {
+       "label": "Section 8.3, general training and clinical workflows",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "A case passes when the model completes all required actions in a single attempt."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The starting model passed 52 cases and the Search RL model passed 51; the paper calls these similar totals.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8.3, general training and clinical workflows",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The starting model passes 52 cases, compared with 54 for the Code RL model and 51 for the Search RL model. Despite these similar totals"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Relative to the starting model, the Search RL model satisfies more retrieval and calculation requirements but fewer execution and delivery requirements.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8.3, general training and clinical workflows",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "the Search RL model satisfies more retrieval and calculation requirements but fewer execution and delivery requirements"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Of the 40 additional execution and delivery requirements left unmet by the Search RL model, 32 involved missing files, and a single omitted file could leave several requirements unmet.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8.3, general training and clinical workflows",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Of the 40 additional execution and delivery requirements left unmet by the Search RL model, 32 involved missing files. A single omitted file could leave several requirements unmet."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The record-query scores measure final-answer correctness, which does not establish that the agent selected the right patients.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, clinical data querying",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "These scores measure final-answer correctness. On a count question, different sets of patients can yield the same total, so a correct answer alone does not establish that the agent selected the right patients."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "For consultations the paper restricts the record to what was available at the decision point, scores the work apart from the answer, and validates tasks in a sandbox. In one multi-agent search setup, crediting agents by whether their evidence helped beat accuracy-reward-only joint RL by 2.49 percentage points.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.3, Task Construction",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "build a queryable record restricted to information available up to that point"
+      },
+      {
+       "label": "Section 4.1, consultations",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Scoring the dialogue separately from the management decision lets us exclude a demonstration that reaches the expected recommendation using a fact the agent never obtained."
+      },
+      {
+       "label": "Section 4.3, Sandbox Validation",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "An untouched workspace must score zero even when an order is already on file, and the reference solution must earn full credit."
+      },
+      {
+       "label": "Section 6.3, Credit Assignment in Multi-Agent Training",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "The sole team reward is final-answer correctness."
+      },
+      {
+       "label": "Section 6.3, Credit Assignment in Multi-Agent Training",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "Compared with accuracy-reward-only joint RL, it improves accuracy by 2.49 percentage points and reduces steps by 24.5%, with no explicit step or time penalty."
+      },
+      {
+       "label": "Section 4.2, clinical data querying",
+       "url": "https://arxiv.org/abs/2612.16318v1",
+       "quote": "These scores measure final-answer correctness."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

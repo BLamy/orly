@@ -1,0 +1,235 @@
+{
+  "format": 3,
+  "slug": "the-work-map",
+  "title": "The Work Map",
+  "subtitle": "Why AI agent teams keep their work on a map, and how that helps fix what breaks",
+  "animal": "animal.webp",
+  "accent": "#7fd1c7",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Graph Engineering in the Era of LLM Agents: From Individual Intelligence to System Intelligence",
+    "authors": [
+      "Yuyuan Feng",
+      "Zhishang Xiang",
+      "Chaobin Yang",
+      "Qichao Ma",
+      "Zerui Chen",
+      "Yujing Zhang",
+      "Ke Huang",
+      "Chuanjie Wu",
+      "Zhaoxu Liu",
+      "Yili Wang",
+      "Xin He",
+      "Jiapu Wang",
+      "Zijin Hong",
+      "Hao Chen",
+      "Yuanchen Bei",
+      "Kun Wang",
+      "Shengyuan Chen",
+      "Ningyu Zhang",
+      "Enyan Dai",
+      "Linhao Luo",
+      "Qingyi Pan",
+      "Qi Wang",
+      "Wenqi Fan",
+      "Guangjing Wang",
+      "Na Zou",
+      "Yangqiu Song",
+      "Xin Wang",
+      "Zechao Li",
+      "Xia Hu",
+      "Qing Li",
+      "Xiao Huang",
+      "Zhihong Zhang",
+      "Jinsong Su",
+      "Qinggang Zhang",
+      "Yi Chang"
+    ],
+    "publishedDate": "2026-08-21",
+    "selectedForDate": "2026-08-24",
+    "stableId": "arXiv:2608.21156",
+    "arxivBaseId": "2608.21156",
+    "version": "v2",
+    "doi": "10.48550/arXiv.2608.21156",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.21156",
+    "canonicalUrl": "https://arxiv.org/abs/2608.21156",
+    "pdfUrl": "https://arxiv.org/pdf/2608.21156",
+    "officialCodeUrl": "https://github.com/DEEP-JLU/Awesome-Graph-Engineering",
+    "officialCodeCommit": "525a71b2f4155bc2b133676ab538d9cacdee43dd",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 67 visible upvotes on the Hugging Face page for 2026-08-24; the next two papers showed 40 and 38 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "One Long Thread",
+      "blurb": "A single agent works a night-time crash in one line, and a small early mistake rides all the way to the end.",
+      "scene": "books/the-work-map/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        7.116,
+        15.666,
+        24.854,
+        34.264,
+        42.859,
+        52.77,
+        62.012,
+        70.916,
+        79.43
+      ],
+      "duration": 87.124
+    },
+    {
+      "number": 2,
+      "title": "Draw the Work as a Map",
+      "blurb": "Each job becomes a dot, each need becomes an arrow, and three jobs start at once.",
+      "scene": "books/the-work-map/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.576,
+        17.149,
+        29.814,
+        37.511,
+        44.713,
+        52.282,
+        65.636,
+        75.116,
+        83.081
+      ],
+      "duration": 89.903
+    },
+    {
+      "number": 3,
+      "title": "What Actually Happened",
+      "blurb": "The map keeps a record of every step, keeps the checker apart from the writer, and walks back from a failure.",
+      "scene": "books/the-work-map/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        6.826,
+        19.235,
+        27.831,
+        37.041,
+        50.63,
+        61.148,
+        70.341,
+        78.893
+      ],
+      "duration": 87.241
+    },
+    {
+      "number": 4,
+      "title": "Fix Only What Broke",
+      "blurb": "The crash is repaired where it started, and the survey is plain about what still has to be tested.",
+      "scene": "books/the-work-map/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        8.605,
+        15.085,
+        24.022,
+        32.253,
+        44.906,
+        57.376,
+        65.293,
+        76.46
+      ],
+      "duration": 85.736
+    }
+  ]
+}

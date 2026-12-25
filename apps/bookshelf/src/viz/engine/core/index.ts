@@ -13,6 +13,8 @@ export type {
 } from './timeline';
 export { fitToNarration, createNarrationTimeMap } from './narration';
 export type { Narration, NarrationTimeMap } from './narration';
+export { voiceTrack } from './voice';
+export type { VoiceRecording, VoiceTrack } from './voice';
 export * as ease from './easing';
 export { Stage, Camera, CAMERA_HOME, STAGE_W, STAGE_H } from './stage';
 export type { CameraState } from './stage';

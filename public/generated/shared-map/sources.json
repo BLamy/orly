@@ -1,0 +1,772 @@
+{
+ "version": 1,
+ "slug": "shared-map",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Rabbit in the Grass",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "WeChat search finds videos, articles and Moments posts by meaning.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, in-house evaluation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "supporting semantic retrieval across diverse content sources including WeChat Channels videos, WeChat Official Accounts articles, and WeChat Moments"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Embedding models map text, images and video into one shared space of numbers.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "map heterogeneous inputs, such as text, images, and videos, into a shared dense representation space"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Early CLIP-style models aligned text and images with separate encoders for each kind of input.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "through modality-specific dual encoders"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Separate text and image encoders do not naturally handle inputs that mix kinds, such as interleaved text and image documents.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "their modality-specific encoding pathways do not naturally support the joint representation of inputs that combine multiple modalities, such as interleaved text–image documents"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Early CLIP-style models [ 33 , 49 , 37 ] established the effectiveness of large-scale cross-modal alignment through modality-specific dual encoders"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Videos paired with transcripts are among the inputs that separate-encoder models do not handle jointly.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "composed multimodal queries, or videos paired with transcripts"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Multimodal large language models can take interleaved text, images and video as input.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "MLLMs naturally support arbitrary interleaved combinations of text, images, and videos"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "WeMM-Embedding is one family of models, in 2B, 4B and 9B sizes, that takes text, images, video, documents and interleaved mixes of these.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "a family of universal multimodal embedding models supporting text, images, videos, visual documents, and arbitrarily interleaved multimodal inputs"
+      },
+      {
+       "label": "Section 3, modeling and training",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "three universal multimodal embedding models with 2B, 4B, and 9B parameters"
+      },
+      {
+       "label": "Section 3.1, Eq. 5",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "The final-layer hidden state corresponding to each <embedding> token is L2-normalized to obtain the output representation"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "In the authors' small ablation of three Stage-1 choices, task-consistent batching had the largest effect. Which examples share a batch decides which targets act as wrong answers (in-batch negatives) for each example.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Stage-1 design analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "We conduct a small-scale ablation study with a 2B model to examine some of the key Stage-1 design choices, including task-specific instructions, task-consistent batching, and duplicate-aware masking"
+      },
+      {
+       "label": "Section 4.4.2, Table 5 discussion",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Task-consistent batching has the largest impact among the evaluated designs"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "its paired target is treated as the positive, while targets associated with other examples serve as in-batch negatives"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Each batch is drawn from a single dataset, keeping the task definition and candidate space consistent within the batch"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Blank Slot",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "WeMM-Embedding is built on Qwen backbones that natively handle interleaved text, images and video.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, modeling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "WeMM-Embedding can encode arbitrary combinations of text, images, and videos into unified dense representations"
+      },
+      {
+       "label": "Section 3, introduction to the modeling section",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "built on the corresponding natively multimodal Qwen3.5 backbones"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Text and visual tokens are arranged in the original order of the input segments.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, modeling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "The textual and visual tokens are arranged according to the original order of the input segments, followed by a dedicated <embedding> token"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A dedicated embedding token is placed at the end of the sequence and attends to all earlier content.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, modeling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "is placed at the end of the sequence and attends to all preceding textual and visual content under the native causal attention mask"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The output representation is the last-layer hidden state at the embedding token.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, modeling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "using its final-layer hidden state as the output representation"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The final hidden state is L2-normalized, so each embedding has length one and lies on a unit sphere.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1, modeling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "is L2-normalized to obtain the output representation"
+      },
+      {
+       "label": "Section 3.1, modeling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "WeMM-Embedding can encode arbitrary combinations of text, images, and videos into unified dense representations"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Similarity between embeddings is measured as cosine similarity.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "denotes cosine similarity between normalized embeddings"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "In training, each source is scored against its own paired target and against the other targets in its batch, by cosine similarity between normalized embeddings.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "For each source, its paired target is treated as the positive, while targets associated with other examples serve as in-batch negatives"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning (Eq. 7)",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "denotes cosine similarity between normalized embeddings"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Given a batch of B source–target pairs, the contrastive objective is defined as"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The contrastive objective rewards a high score for each source's own target relative to the other targets in the batch, leaving out near-duplicate candidates from those wrong answers.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "For standard paired data, we optimize source–target alignment using an InfoNCE objective"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "For each source, its paired target is treated as the positive, while targets associated with other examples serve as in-batch negatives"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning (Eq. 8)",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Source-side masking excludes all candidates associated with a near-duplicate source, while target-side masking excludes candidates that closely match the current positive target"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Other examples' targets in the same batch act as negatives, so no separate negative labels are needed.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, unified pair-based format",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "targets from other examples in the same batch serve as in-batch negatives"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Stage 1 trains on several hundred million source-target pairs across modalities, domains and tasks.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1, Stage 1",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "comprising several hundred million source–target pairs across diverse modalities, domains, and tasks"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The authors describe the Stage-1 result as a strong initial representation space. How a batch is built (here, from one dataset) decides which other targets serve as the in-batch wrong answers for each source.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "establishing broad multimodal coverage and a strong initial representation space"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Each batch is drawn from a single dataset, keeping the task definition and candidate space consistent within the batch"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "its paired target is treated as the positive, while targets associated with other examples serve as in-batch negatives"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Choosing What to Push Away",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The authors ran a small-scale ablation with a 2B model: variants of the Stage-1 training, each without one design choice, evaluated on MMEB-v2.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Stage-1 design analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "We conduct a small-scale ablation study with a 2B model to examine some of the key Stage-1 design choices, including task-specific instructions, task-consistent batching, and duplicate-aware masking"
+      },
+      {
+       "label": "Section 4.4.2, Stage-1 design analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "The resulting variants are evaluated on MMEB-v2 under a common experimental protocol"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each Stage-1 batch is drawn from a single dataset, keeping the task and candidate space consistent.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Each batch is drawn from a single dataset, keeping the task definition and candidate space consistent within the batch"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Batches built from a consistent task and candidate space give more informative negatives.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Stage-1 design analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "batches constructed from a consistent task and candidate space provide more informative in-batch negatives"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The authors suggest that mixed-task batches give less informative negatives.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Stage-1 design analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "suggesting that batches constructed from a consistent task and candidate space provide more informative in-batch negatives"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "On MMEB-v2, averaged over its 78 datasets, replacing task-consistent batching with mixed sampling cost 3.4 points in the small 2B ablation, the largest drop among the three pieces tested.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Table 5 discussion",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Task-consistent batching has the largest impact among the evaluated designs. Replacing it with mixed sampling results in a 3.4-point decrease in overall performance"
+      },
+      {
+       "label": "Section 4.1.1, general multimodal representation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "which comprises 78 datasets spanning images, videos, and visual documents"
+      },
+      {
+       "label": "Table 5 caption",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "AVG denotes the average across all 78 MMEB-v2 tasks"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Removing task-specific instructions cost 0.8 points.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Table 5 discussion",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "removing task-specific instructions leads to a 0.8-point decrease in the overall score"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Removing duplicate-aware masking cost 0.5 points; near-duplicate sources or targets in a batch are masked out of the negatives.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.2, Table 5 discussion",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "its removal leads to a 0.5-point decrease in the overall score"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Source-side masking excludes all candidates associated with a near-duplicate source, while target-side masking excludes candidates that closely match the current positive target"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "may also introduce collisions when different examples contain nearly identical sources or targets"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Stage 2 uses a curated set about a tenth the size of the Stage-1 data, with resampling, quality filtering and added hard negatives.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, curated data",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "we construct a curated dataset approximately one tenth its size"
+      },
+      {
+       "label": "Section 2.2, data quality refinement",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "filters out mismatched examples"
+      },
+      {
+       "label": "Section 2.2, hard negatives",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "is further enriched with explicit hard negatives to improve discrimination among semantically similar candidates"
+      },
+      {
+       "label": "Section 2.2, Semantic-ID-Guided Resampling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Examples associated with densely populated codes are sampled at lower rates"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Standard contrastive training uses all-or-nothing (one-hot) targets, while a teacher model's scores over the candidates in a batch keep the relative similarity differences among them.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2, embedding distillation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Unlike the one-hot supervision used in standard contrastive learning, the teacher distributions retain relative similarity differences among candidates"
+      },
+      {
+       "label": "Section 3.2.2, embedding distillation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "embedding distillation derives online soft targets from the batch-wise source–target similarity distributions produced by the teacher"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "For the 2B and 4B models, the frozen 9B model of the same family scores each batch in both directions (source to target and target to source), and the smaller models are trained to match those similarity distributions. This is distillation.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2, training configuration",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "For the 2B and 4B variants, the frozen 9B WeMM-Embedding model serves as the embedding teacher during Stage 2"
+      },
+      {
+       "label": "Section 3.2.2, embedding distillation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "we additionally distill from a larger model in the same WeMM-Embedding family"
+      },
+      {
+       "label": "Section 3.2.2, embedding distillation (Eq. 20)",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "The two terms align the teacher and student similarity distributions in the source-to-target and target-to-source directions"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What It Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The MMEB-v2 test spans images, videos and visual documents across 78 datasets, covering classification, question answering, retrieval and visual grounding.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1.1, general multimodal representation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "which comprises 78 datasets spanning images, videos, and visual documents"
+      },
+      {
+       "label": "Section 4.1.1, general multimodal representation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "covers diverse tasks including classification, question answering, retrieval, and visual grounding"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The smallest WeMM-Embedding scores 77.9 on MMEB-v2, slightly above Qwen3-VL-Embedding-8B at 77.8.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1, MMEB-v2",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| WeMM-Embedding | 2B | 77.9 |"
+      },
+      {
+       "label": "Table 1, MMEB-v2",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| Qwen3-VL-Embedding [ 22 ] | 8B | 77.8 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Adding the four Stage-2 strategies in order raised the 2B model from 75.7 to 77.9, a gain of 2.2 points.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 6, cumulative Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| Stage-1 checkpoint | 75.7 |"
+      },
+      {
+       "label": "Table 6, cumulative Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| + expanded visual input budget (final) | 77.9 |"
+      },
+      {
+       "label": "Section 4.4.3, Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "several key strategies used in Stage-2 training, including curated data, reranker supervision, embedding-teacher distillation, and an expanded visual input budget"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Curated data moved the 2B model from 75.7 to 76.6; reranker supervision (a reranking model's scores over mined candidates, used as training signal) then moved it from 76.6 to 76.7. Gains were stable only on some tasks, so the authors restrict it to settings where it helps.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2, reranker supervision",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "We train dedicated multimodal rerankers to provide fine-grained ordering supervision over query-specific candidate sets"
+      },
+      {
+       "label": "Section 3.2.2, reranker supervision",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "stable gains are observed only on a limited subset of tasks"
+      },
+      {
+       "label": "Table 6, cumulative Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| + curated data | 76.6 |"
+      },
+      {
+       "label": "Table 6, cumulative Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| + reranker supervision | 76.7 |"
+      },
+      {
+       "label": "Section 3.2.2, reranker supervision",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "We therefore restrict reranker supervision to settings where it yields reliable improvements"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Embedding-teacher distillation moved the 2B model from 76.7 to 77.6; expanding the visual input budget with higher-resolution inputs and denser video frame sampling moved it from 77.6 to 77.9.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 6, cumulative Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| + embedding-teacher distillation | 77.6 |"
+      },
+      {
+       "label": "Section 4.4.3, Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "expanding the visual input budget through higher-resolution inputs and denser video frame sampling brings a further improvement"
+      },
+      {
+       "label": "Table 6, cumulative Stage-2 analysis",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| + expanded visual input budget (final) | 77.9 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The 9B model scored 80.6 and ranked first on the MMEB-v2 leaderboard as of August 24, 2026; the next entry, DME-Large at 80.2, is a closed-source submission without public weights.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1.1, general multimodal representation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Scaling to 9B further raises the overall score to 80.6, ranking first on the official MMEB-v2 leaderboard"
+      },
+      {
+       "label": "Table 1, MMEB-v2",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| DME-Large [ 6 ] † | – | 80.2 |"
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Closed-source leaderboard submission without publicly released model weights or a public inference endpoint"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "On the 26-task in-house WeChat benchmark, the 2B WeMM-Embedding averages 72.0 against 60.9 for the 2B Qwen3-VL-Embedding, which is about 11 points higher, and scores higher in all five task categories, including article and video relevance.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, in-house evaluation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "an in-house benchmark comprising 26 tasks derived from real-world applications within WeChat"
+      },
+      {
+       "label": "Section 4.3, in-house evaluation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "achieves higher scores across all five categories"
+      },
+      {
+       "label": "Section 4.3, in-house evaluation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "The benchmark covers five categories: classification, search, cross-domain content matching, article relevance, and video relevance"
+      },
+      {
+       "label": "Table 4, in-house benchmark",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| WeMM-Embedding | 2B | 72.0 |"
+      },
+      {
+       "label": "Table 4, in-house benchmark",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "| Qwen3-VL-Embedding [ 22 ] | 2B | 60.9 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The current WeMM-Embedding models do not support audio, so the 11 audio tasks are scored as zero, and the 9B model has no larger teacher and is made by combining (model merging) several Stage-2 variants.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1.2, MMEB-v3",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "the 11 audio tasks are scored as zero for the current WeMM-Embedding models, which do not support audio input"
+      },
+      {
+       "label": "Section 3.2.2, training configuration",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Since no larger embedding teacher is available for the 9B variant, we instead train multiple specialized Stage 2 variants using complementary data mixtures and training configurations, and combine them through model merging"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The recipe the book showed: start from a natively multimodal language model; train with contrastive learning, pulling each pair together and pushing the other targets in its batch away, with each batch drawn from one task; then, in Stage 2, distill from a larger model.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, introduction to the modeling section",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "built on the corresponding natively multimodal Qwen3.5 backbones"
+      },
+      {
+       "label": "Section 3.1, modeling",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "WeMM-Embedding can encode arbitrary combinations of text, images, and videos into unified dense representations"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "For each source, its paired target is treated as the positive, while targets associated with other examples serve as in-batch negatives"
+      },
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Each batch is drawn from a single dataset, keeping the task definition and candidate space consistent within the batch"
+      },
+      {
+       "label": "Section 3.2.2, embedding distillation",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "we additionally distill from a larger model in the same WeMM-Embedding family"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Our summary of the book's idea: contrastive training pulls each match together and pushes the other items in the batch away, and the authors' small test found that the way batches are built moved the score most.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.1, contrastive learning",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "For each source, its paired target is treated as the positive, while targets associated with other examples serve as in-batch negatives"
+      },
+      {
+       "label": "Section 4.4.2, Table 5 discussion",
+       "url": "https://arxiv.org/abs/2608.24053v1",
+       "quote": "Replacing it with mixed sampling results in a 3.4-point decrease in overall performance"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

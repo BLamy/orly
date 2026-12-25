@@ -1,0 +1,213 @@
+{
+  "format": 3,
+  "slug": "checked-before-written",
+  "title": "Checked Before Written",
+  "subtitle": "An agent's progress is kept in a record that only a separate checker is allowed to fill in",
+  "animal": "animal.webp",
+  "accent": "#f2c230",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "LongHorizon-Harness: Advancing Long-Horizon Agents for Real-World Tasks",
+    "authors": [
+      "Ziyu Ma",
+      "Hailang Huang",
+      "Shun Zou",
+      "Yong Wang",
+      "Shidong Yang",
+      "Yiming Hu",
+      "Fei Wei",
+      "Xiangxiang Chu"
+    ],
+    "publishedDate": "2026-08-03",
+    "selectedForDate": "2026-08-04",
+    "stableId": "arXiv:2608.01964",
+    "arxivBaseId": "2608.01964",
+    "version": "v2",
+    "doi": "10.48550/arXiv.2608.01964",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.01964",
+    "canonicalUrl": "https://arxiv.org/abs/2608.01964",
+    "pdfUrl": "https://arxiv.org/pdf/2608.01964",
+    "projectUrl": "https://lh-harness.pages.dev",
+    "officialCodeUrl": "https://github.com/AMAP-ML/LongHorizon-Harness",
+    "officialCodeCommit": "04d77b24e6d339efa2f96bf6d081c5b6089ed0c6",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 135 visible upvotes on the Hugging Face page for 2026-08-04; the next two papers showed 73 and 65 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Same Click, Again",
+      "blurb": "An agent gets stuck on one dialog for hundreds of steps, and nothing in its notes can pull it out.",
+      "scene": "books/checked-before-written/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        8.745,
+        18.654,
+        27.182,
+        34.385,
+        42.746,
+        53.852,
+        61.27,
+        67.36,
+        74.766
+      ],
+      "duration": 84.592
+    },
+    {
+      "number": 2,
+      "title": "Take the Notes Out",
+      "blurb": "A separate record, three roles with one job each, and a rule about what may be written in it.",
+      "scene": "books/checked-before-written/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        7.929,
+        15.5,
+        27.778,
+        35.314,
+        46.551,
+        55.002,
+        60.889,
+        70.734,
+        81.256,
+        90.018
+      ],
+      "duration": 100.074
+    },
+    {
+      "number": 3,
+      "title": "Looks Right, Isn't",
+      "blurb": "A document that looks finished and scores zero, and what the checker has to read to tell.",
+      "scene": "books/checked-before-written/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        11.003,
+        19.009,
+        27.932,
+        35.21,
+        42.743,
+        53.669,
+        61.202,
+        71.223,
+        85.253
+      ],
+      "duration": 95.807
+    },
+    {
+      "number": 4,
+      "title": "What It Buys",
+      "blurb": "The scores against the same model on its own, what it can't fix, what it costs, and the answer.",
+      "scene": "books/checked-before-written/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.646,
+        24.622,
+        33.074,
+        40.342,
+        51.127,
+        64.431,
+        74.94,
+        82.562,
+        94.126,
+        105.18
+      ],
+      "duration": 108.921
+    }
+  ]
+}

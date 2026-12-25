@@ -1,0 +1,863 @@
+{
+ "version": 1,
+ "slug": "checked-before-written",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Same Click, Again",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Coding agents can already work for hours on a single project, and agents act on a computer by clicking, typing and running shell commands.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Frontier coding agents can already sustain hours-long work on a single project"
+      },
+      {
+       "label": "Section 2.3, GUI and CLI capability boundaries",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "screen-oriented capabilities such as taking"
+      },
+      {
+       "label": "Section 2.3, GUI and CLI capability boundaries",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "screenshots, clicking, scrolling, and entering text"
+      },
+      {
+       "label": "Section 2.3, GUI and CLI capability boundaries",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "capabilities such as shell execution, file editing,"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The case is a WebRTC simulcast-layer audit: find a layer degradation event (a layer dropping to zero frames per second) and support it with browser and packet-capture evidence.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Figure 7",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The case is WEB_task_16 , a WebRTC simulcast-layer audit."
+      },
+      {
+       "label": "Appendix C.1, Figure 14",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The task requires identifying a layer degradation event and supporting it with evidence from the browser and packet capture."
+      },
+      {
+       "label": "Appendix C.1, Figure 14",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "such as the f-layer dropping to zero frames per second around the target interval"
+      },
+      {
+       "label": "Appendix C.1, Figure 14",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "supporting it with evidence from the browser and packet capture"
+      },
+      {
+       "label": "Appendix C.1, Figure 14",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "LongHorizon-Harness separates the workflow into evidence-producing subtasks: render the browser charts, hover at the relevant timestamp, capture tooltip values, and open Wireshark to cross-check the RTP streams."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The baseline recognizes the Wireshark dialog is unresponsive, but the observation stays inside its growing execution history.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, recovering from a stalled interaction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The baseline recognizes that the Wireshark “Decode As” dialog is unresponsive, but this observation remains embedded in its growing execution history."
+      },
+      {
+       "label": "Section 3.4, recovering from a stalled interaction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "but this observation remains embedded in its growing execution history"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The baseline kept returning to the same interaction for more than 400 steps.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, recovering from a stalled interaction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "returns to the same interaction for more than 400 steps"
+      },
+      {
+       "label": "Section 3.4, recovering from a stalled interaction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "It consequently returns to the same interaction for more than 400 steps without collecting the remaining task evidence."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The baseline never collected the remaining evidence and scored 0.59.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, recovering from a stalled interaction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "without collecting the remaining task evidence"
+      },
+      {
+       "label": "Figure 7",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "obtains a score of 0.59"
+      },
+      {
+       "label": "Appendix A.2, metrics",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Binary Accuracy counts a task as successful only when its final score is 1"
+      },
+      {
+       "label": "Appendix A.1, WeaveBench",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "PassRate, defined as the fraction of tasks with score at least 0.8, and Overall, defined as the average score over all 114 tasks."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "In existing harnesses, task execution and task-state management share the same growing context.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Task execution and task-state management share the same growing context."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A growing execution history makes the task state harder to track.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "while the growing execution history makes task state increasingly difficult to track"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "In existing harnesses the agent performs each subtask and also judges whether it is complete.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The agent performs each subtask and judges whether it has been completed"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A wrong self-assessment can be recorded in the task state and used as a premise for later decisions.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "with an incorrect judgment potentially being recorded as part of the task state and used as a premise for subsequent decisions"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Execution and completion assessment are coupled in existing harnesses, along with state management.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Task execution and completion assessment remain coupled."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "However, existing agent harnesses maintain task execution, task state, and completion assessment within a growing context, making the state difficult to track and allowing incorrect self-assessments to propagate into later decisions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Take the Notes Out",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The harness keeps the task state in an explicit record outside execution and updates it only with independently verified facts.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "maintains the task state explicitly outside execution and updates it only with facts independently verified from the environment"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Long-horizon tasks are difficult to complete without an accurate and up-to-date task state (i.e., the requirements to satisfy, actions already completed, artifacts produced, and facts discovered from the environment), but agents often fail to recover, retain, and update this state throughout task execution."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Each record is marked completed, pending, blocked or untrusted and keeps references to the audit evidence supporting its status.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, task-state update",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "and retains references to the audit evidence supporting its current status"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The manager builds a bounded subtask contract that specifies the goal and acceptance criteria.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 2",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "which specifies the goal, acceptance criteria,"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The manager has no direct interface to the computer environment; it has the original task, the task state and the accumulated audit reports, and decides from the task state and the evidence the auditors recorded.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "has no direct interface to the computer environment"
+      },
+      {
+       "label": "Section 2.2, manager",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "It has access to the original task $\\mathcal{T}$ , the"
+      },
+      {
+       "label": "Section 2.2, manager",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "current task state, and all accumulated audit reports, but has no direct"
+      },
+      {
+       "label": "Section 2.2, manager",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Its decisions are based entirely on the task state and environment evidence recorded by the auditors."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each executor runs in a fresh context; it gets the original task, the task state, the subtask contract and only the audit reports the contract cites, but not the raw trajectories of earlier rounds.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, fresh-context execution",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "does not receive the raw interaction trajectories of earlier rounds"
+      },
+      {
+       "label": "Section 2.3, fresh-context execution",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "In round $i$ , it receives the original task $\\mathcal{T}$ , the current task state $S_{i}$ , the subtask contract $c_{i}$ , and only the prior audit reports referenced by the contract."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The executor's raw trajectory and reasoning are discarded when its episode ends, and only its report is forwarded for auditing.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, fresh-context execution",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "its raw trajectory and internal reasoning are discarded; only"
+      },
+      {
+       "label": "Section 2.3, fresh-context execution",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "is forwarded for auditing"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Executor claims do not directly change the persistent state.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, task-state update",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Executor claims do not directly change the persistent state"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The paper's auditor (the book's checker) independently inspects the resulting environment, compares it with the contract's goal and acceptance criteria, and its report assigns a completion status of complete, incomplete or blocked.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 2",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "auditor independently inspects the resulting environment"
+      },
+      {
+       "label": "Section 2.4",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "determines completion by independently comparing the resulting"
+      },
+      {
+       "label": "Section 2.4, audit-result construction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "assigns a completion status of complete ,"
+      },
+      {
+       "label": "Section 2.4, audit-result construction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "incomplete , or blocked by evaluating the contract’s"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The auditor is read-only on task-relevant state; any detected mutation is recorded as an integrity violation and the report cannot support a completed record.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4, read-only authority",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "any detected mutation is recorded"
+      },
+      {
+       "label": "Section 2.4, read-only authority",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "as an integrity violation, and the resulting report cannot support a"
+      },
+      {
+       "label": "Section 2.4, read-only authority",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The auditor may change its observation view when necessary for inspection but cannot modify task-relevant environment state."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A record is marked completed only when supported by clean audit evidence, and the manager then plans the next subtask from the updated state.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, task-state update",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "completed only when supported by clean audit evidence"
+      },
+      {
+       "label": "Section 2.2, task-state update",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "a record is marked as completed only when supported by clean audit evidence."
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Its Manage-Execute-Audit (MEA) loop uses a manager to maintain the task state and determine the next subtask, a fresh-context executor to perform it, and a read-only auditor to verify the resulting environment state before the next round."
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "Across rounds only the task state and its audit reports persist, and a record is marked completed only on clean audit evidence, so what the record holds is only as reliable as the audits (our reading).",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Across rounds, only the task state and its supporting audit"
+      },
+      {
+       "label": "Section 2.1",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "the executor’s raw interaction trajectory is"
+      },
+      {
+       "label": "Section 2.2, task-state update",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "a record is marked as completed only when supported by clean audit evidence."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Looks Right, Isn't",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The task is heading-style normalization and requires the styles to be applied through the LibreOffice workflow.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 8",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The case is DOC_task_2 , which requires heading-style normalization."
+      },
+      {
+       "label": "Section 3.4, auditing apparent completion",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "However, the task requires the styles to be applied through the LibreOffice workflow, and the result therefore receives a score of 0.00."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The baseline edits the document XML directly and stops once the headings appear correct.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, auditing apparent completion",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The baseline directly edits the document XML and terminates after the headings appear correct"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The task required the styles to be applied through the LibreOffice workflow, so the direct edit scored 0.00.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, auditing apparent completion",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "and the result therefore receives a score of 0.00"
+      },
+      {
+       "label": "Section 3.4, auditing apparent completion",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "However, the task requires the styles to be applied through the LibreOffice workflow, and the result therefore receives a score of 0.00."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "LongHorizon-Harness performs the prescribed GUI operations in LibreOffice and the auditor then inspects the document.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, auditing apparent completion",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "performs the prescribed GUI operations"
+      },
+      {
+       "label": "Section 3.4, case studies (intro)",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "We further compare paired trajectories in which the Claude Code baseline and LongHorizon-Harness execute the same task using the same Qwen 3.7-Plus model."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The auditor parsed the document XML and confirmed the final style of all 15 headings.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 8",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "parses the document XML to confirm the final style of all 15 headings"
+      },
+      {
+       "label": "Section 3.4, auditing apparent completion",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The auditor then parses the document XML and confirms that all 15 headings have the required underlying style, yielding a score of 0.89."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The harness run scored 0.89; separately, as a general point, a heading can look right while using the wrong underlying style.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 8",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "obtaining a score of 0.89"
+      },
+      {
+       "label": "Appendix C.1, document processing",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "A heading can look bold and large while still using the wrong underlying style"
+      },
+      {
+       "label": "Appendix C.1, document processing",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Figure 12 illustrates a document-editing task where the visible appearance of headings is insufficient evidence of completion."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The auditor starts from a fresh context that excludes the executor's raw trajectory and reasoning.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4, independent environment inspection",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The auditor starts from a fresh context that excludes the executor"
+      },
+      {
+       "label": "Section 2.4, independent environment inspection",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The auditor starts from a fresh context that excludes the executor’s raw interaction trajectory and internal reasoning."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The auditor prompt tells it not to assume the contract is correct and to reconstruct the acceptance constraints from the original request.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "prompt_texts.py, AUDITOR_CONTRACT_BACKCHECK",
+       "repo": "AMAP-ML/LongHorizon-Harness@04d77b24e6d339efa2f96bf6d081c5b6089ed0c6",
+       "path": "src/lh_harness/prompt_texts.py",
+       "lines": "227",
+       "quote": "Do not assume the stable task contract is correct. Before auditing execution, independently reconstruct and challenge the acceptance constraints from the original request."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The auditor uses 19.4%, 24.8% and 38.1% of the tokens across the three benchmarks (WeaveBench and Terminal-Bench count total tokens, OSWorld counts output tokens), making verification the main added investment.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "WeaveBench and Terminal-Bench 2.1 report total tokens, whereas OSWorld 2.0 reports output tokens"
+      },
+      {
+       "label": "Section 3.3, computation across roles",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The auditor accounts for 19.4%, 24.8%, and 38.1% of the tokens"
+      },
+      {
+       "label": "Section 3.3, computation across roles",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The auditor accounts for 19.4%, 24.8%, and 38.1% of the tokens, indicating that independent verification constitutes the main additional investment of the framework."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Where the official correctness condition depends on hidden thresholds or conventions not recoverable from visible state, a misinterpreted contract can still lead to a confidently verified wrong answer.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2.3, Terminal-Bench 2.1",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "the official correctness condition can depend on hidden thresholds, ranking semantics, temporal localization, or evaluation conventions that are not fully recoverable from visible state"
+      },
+      {
+       "label": "Appendix B.2.3",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "a misinterpreted contract can still lead to a confidently verified wrong answer"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What It Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "WeaveBench has 114 tasks that need coordinated GUI and CLI interactions in one workflow.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1, benchmarks and metrics",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "consists of 114 tasks that require coordinated GUI and CLI interactions within the same workflow"
+      },
+      {
+       "label": "Section 3.1, benchmarks and metrics",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "WeaveBench Li et al. (2026) consists of 114 tasks"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "With the same model (Qwen 3.7-Plus) and Claude Code as executor backend, PassRate rises from 51.8% to 80.7% on WeaveBench.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, effectiveness on long-horizon computer use",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "achieves a PassRate of 51.8%"
+      },
+      {
+       "label": "Section 3.2, effectiveness on long-horizon computer use",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "increases these results to 80.7% and 0.835"
+      },
+      {
+       "label": "Appendix A.1",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "We report two aggregate metrics: PassRate, defined as the fraction of tasks with score at least 0.8, and Overall, defined as the average score over all 114 tasks."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "On the 17 Games tasks, Qwen with the harness (mean 0.733) beats Opus with the base Claude Code harness (0.680); on the same tasks the Opus baseline (0.680) is above the Qwen baseline (0.524).",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, agent capability as a system property",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "LongHorizon-Harness improves the mean score of Opus from 0.680 to 0.809 and that of Qwen from 0.524 to 0.733"
+      },
+      {
+       "label": "Section 3.3, agent capability as a system property",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Qwen with LongHorizon-Harness further reaches a mean score of 0.733, exceeding the 0.680 obtained by Opus with the base Claude Code harness"
+      },
+      {
+       "label": "Section 3.3, agent capability as a system property",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Table 4 compares the Claude Code baseline and LongHorizon-Harness on the same 17 WeaveBench Games tasks using Claude Opus 4.7 and Qwen 3.7-Plus."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Terminal-Bench 2.1 tasks are performed entirely through the command line, and the harness improved Qwen's success rate there from 69.7% to 77.2%.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, generalization beyond computer use",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Terminal-Bench tasks are performed entirely through the command line"
+      },
+      {
+       "label": "Section 3.2, generalization beyond computer use",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "from 69.7% to 77.2%"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "On the stalled-interaction task, later executors focused on the missing simulcast-layer charts and packet evidence, raising the score from 0.59 to 0.92.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4, recovering from a stalled interaction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "from 0.59 to 0.92"
+      },
+      {
+       "label": "Figure 7 caption",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "The case is WEB_task_16 , a WebRTC simulcast-layer audit."
+      },
+      {
+       "label": "Section 3.4, recovering from a stalled interaction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Later executors focus directly on the missing simulcast-layer charts and packet-level evidence, increasing the score from 0.59 to 0.92."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On OSWorld 2.0's 108 tasks (median human time about 1.6 hours), binary completion with Qwen 3.7-Plus rose from the benchmark's published 2.8% to 8.3% with the loop, a threefold increase, so more than nine in ten tasks were still not fully completed.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 2 caption",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Gray rows denote official results reported by Yuan et al. (2026) under batched- and single-action settings"
+      },
+      {
+       "label": "Figure 5 caption, the published baseline is Qwen's",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "the dashed arrow shows its improvement over the official single-action Qwen 3.7-Plus baseline"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "OSWorld 2.0 binary completion from 2.8% to 8.3%"
+      },
+      {
+       "label": "Section 3.2, effectiveness on long-horizon computer use",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "increases binary completion from 2.8% to 8.3%"
+      },
+      {
+       "label": "Section 3.1, benchmarks and metrics",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "OSWorld 2.0 Yuan et al. (2026) consists of 108 desktop workflow tasks, with a median human completion time of approximately 1.6 hours."
+      },
+      {
+       "label": "Section 3.2, effectiveness on long-horizon computer use",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "the threefold increase in binary completion shows that this progress more frequently leads to a fully completed workflow."
+      },
+      {
+       "label": "Appendix A.2, OSWorld 2.0",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Unlike the main official baselines, which typically rely only on GUI actions, LongHorizon-Harness uses a hybrid tool pool on OSWorld-v2."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Where task performance is dominated by an individual model capability (such as mathematical reasoning or coding), independent auditing can detect an incorrect result and initiate recovery, but it cannot supply a capability that the model does not possess.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, task-dependent effectiveness",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "Independent auditing can detect an incorrect result and initiate recovery, but it cannot supply a capability that the model does not possess."
+      },
+      {
+       "label": "Section 3.3, task-dependent effectiveness",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "dominated by an individual model capability, such as visual perception, mathematical reasoning, coding, or algorithm design"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "On Terminal-Bench 2.1 data-science tasks the category score fell from 0.792 to 0.667.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 9",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "data-science | 24 | 0.792 | 0.667 | -0.125"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "On the Games tasks the harness raised Qwen's average token use from 10.7M to 34.3M per task and reduced Opus's from 16.5M to 11.1M.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, agent capability as a system property",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "but reduces Opus consumption from 16.5M to 11.1M"
+      },
+      {
+       "label": "Section 3.3, agent capability as a system property",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "LongHorizon-Harness increases Qwen’s average consumption from 10.7M to 34.3M tokens per task, but reduces Opus consumption from 16.5M to 11.1M."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The harness marks a record completed only when an independent read-only auditor confirms it from the environment, and not from the executor's claim; a misinterpreted contract can still lead to a confidently verified wrong answer.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix B.2.3",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "a misinterpreted contract can still lead to a confidently verified wrong answer"
+      },
+      {
+       "label": "Section 2.4, audit-result construction",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "whereas $v_{i}$ provides the environment-grounded evidence that"
+      },
+      {
+       "label": "Section 2.4, independent environment inspection",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "In both cases, audit conclusions must be supported by evidence obtained directly from the environment rather than by the executor’s completion claim."
+      },
+      {
+       "label": "Section 2.2, task-state update",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "a record is marked as completed only when supported by clean audit evidence."
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The one who does the work shouldn't be the one who marks it done.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4, independent environment inspection",
+       "url": "https://arxiv.org/abs/2608.01964v2",
+       "quote": "In both cases, audit conclusions must be supported by evidence obtained directly from the environment rather than by the executor’s completion claim."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

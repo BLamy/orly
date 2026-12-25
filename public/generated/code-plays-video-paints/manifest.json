@@ -1,0 +1,238 @@
+{
+  "format": 3,
+  "slug": "code-plays-video-paints",
+  "title": "Code Plays, Video Paints",
+  "subtitle": "A game's rules live in code; a video model paints what the code draws",
+  "animal": "animal.webp",
+  "accent": "#ff8a65",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Vidu S3: Real-Time Interaction, Editing, and Code-Driven Gaming",
+    "authors": [
+      "Jintao Zhang",
+      "Kai Jiang",
+      "Jintao Chen",
+      "Deyuan Liu",
+      "Yaole Wang",
+      "Xu Wang",
+      "Jungang Li",
+      "Zinan Guo",
+      "Qi Jia",
+      "Kunyan Dai",
+      "Xiaohang Wang",
+      "Yangshuai Liu",
+      "Haopeng Jin",
+      "Jingjiang Zhou",
+      "Zikun Dai",
+      "Zhanqiang Zhang",
+      "Huimei Wu",
+      "Shuyue Xiong",
+      "Baijun Song",
+      "Xuanyi Liu",
+      "Siyu Tao",
+      "Haoxu Wang",
+      "Ran Li",
+      "Dechuang Chen",
+      "Yuji Wang",
+      "Mang Ning",
+      "Chengyang Ye",
+      "Lei Zhao",
+      "Min Zhao",
+      "Hongzhou Zhu",
+      "Hengkai Tan",
+      "Zeyuan Wang",
+      "Chendong Xiang",
+      "Kaiwen Zheng",
+      "Zhijie Deng",
+      "Fan Bao",
+      "Jianfei Chen",
+      "Jun Zhu"
+    ],
+    "publishedDate": "2026-12-03",
+    "selectedForDate": "2026-12-08",
+    "stableId": "arXiv:2612.05429",
+    "arxivBaseId": "2612.05429",
+    "version": "v3",
+    "doi": "10.48550/arXiv.2612.05429",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.05429",
+    "canonicalUrl": "https://arxiv.org/abs/2612.05429",
+    "pdfUrl": "https://arxiv.org/pdf/2612.05429",
+    "projectUrl": "https://github.com/shengshu-ai/Vidu-S3",
+    "officialCodeUrl": "https://github.com/shengshu-ai/Vidu-S3",
+    "officialCodeCommit": "667b55a0358e19827cb6858dcbdc2ddb3d25f6c7",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 180 visible upvotes on the Hugging Face page for 2026-12-08; the next two papers showed 123 and 93 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "A Game That Can't Wait",
+      "blurb": "Video generators make you wait; a game can't. And a game has rules.",
+      "scene": "books/code-plays-video-paints/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        5.912,
+        13.47,
+        18.234,
+        26.609,
+        37.19,
+        47.709,
+        56.02,
+        67.881
+      ],
+      "duration": 77.862
+    },
+    {
+      "number": 2,
+      "title": "Blocks First, Paint Second",
+      "blurb": "The game runs as plain blocks in code; a video model paints them live.",
+      "scene": "books/code-plays-video-paints/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        4.627,
+        14.291,
+        24.749,
+        33.635,
+        39.79,
+        48.943,
+        55.735,
+        64.747,
+        72.178
+      ],
+      "duration": 80.321
+    },
+    {
+      "number": 3,
+      "title": "The Stranger in Green",
+      "blurb": "A new character appears mid-game. How does the painter know what the stranger wears?",
+      "scene": "books/code-plays-video-paints/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        7.737,
+        15.104,
+        24.946,
+        33.819,
+        43.61,
+        55.637,
+        67.048,
+        75.041
+      ],
+      "duration": 89.766
+    },
+    {
+      "number": 4,
+      "title": "What It Buys, and Where It Stops",
+      "blurb": "Raters preferred the painting. Nobody tested the rules.",
+      "scene": "books/code-plays-video-paints/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.368,
+        23.68,
+        37.477,
+        50.93,
+        57.938,
+        70.765,
+        77.723,
+        90.949
+      ],
+      "duration": 96.834
+    }
+  ]
+}

@@ -1,0 +1,1714 @@
+{
+ "slug": "the-reader-who-draws",
+ "title": "The Reader Who Draws",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "c1abccfcfcaa48b2",
+ "watchedAt": "2026-12-25T06:30:33.199Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.63,
+  "depth": 8,
+  "clarity": 7.83,
+  "story": 8.33,
+  "visual": 7.88,
+  "sync": 8,
+  "sound": 7.75,
+  "curiosity": 7.67
+ },
+ "mean": 7.89,
+ "pass": false,
+ "notes": {
+  "accuracy": "Almost every figure now matches its quote: ch1 0:52 to 1:10 (0.390 to 0.213, 0.604 to 0.529), ch2 1:19 to 1:31 (88.1 to 82.7, 70.9 to 66.8), ch3 1:26 to 1:31 (0.095 to 0.275), and ch4 0:17 to 1:25 (0.53 to 0.62, 48.58 against 48.48, 3.66 against 4.28). The Figure 4 title is now backed by Section 4.4's 'Fig. 4' and the figure caption, and the UniSpace caveat is on stage, so most of last round's majors are closed. What holds it back is ch3 1:38, 'Keeping the reading intact took a different trick', which the paper's 'mitigates' does not support and which ch4 1:25 contradicts (lower on four of seven, OCRBench 88.1 to 82.7). The ch4 1:08 and 1:25 verdicts on 'editing' also generalise from the one ImgEdit test.",
+  "depth": "The mechanisms are shown working: the masking game makes drawing lean on reading (ch4 0:00 to 0:17), the gate and bottleneck are drawn with the 1,024 to 64 to 1,024 numbers (ch3 0:17 and 0:57 to 1:10), and the seam fix is shown as a lens before and after (ch3 1:15 to 1:25). Trade-offs are on the stage: four of seven reading tests lower, OCRBench 88.1 to 82.7, and editing 3.66 against 4.28. Held back: the book never says what the bottleneck costs in detail, and it never says whether the reader itself was trained during the masking game (ch4 0:00 to 0:17), which is the expert's question about how reading is kept.",
+  "clarity": "A newcomer can follow each step: reader, head, denoising and patches are defined before use (ch2 0:38 to 0:52), VAE is now expanded (ch2 1:07), and the Beers card names the team and the arXiv ID (ch1 1:11). Held back by three unnamed scales: 0 to 1 averages (ch1 0:52 and ch4 0:27), 0 to 100 scores (ch2 1:28 and ch4 0:50), and a 1 to 5 editing score (ch4 1:14). A viewer cannot tell that 0.62 and 88.1 are on different scales. The reading tests are also shown only as names (ch1 0:45 to 1:06 and ch4 0:44 to 0:55), and 'last step' at ch3 1:15 collides with the denoising step taught in ch2.",
+  "story": "The question at ch1 0:29 is the stage title through ch4 and is answered 'Mostly yes' at ch4 1:27. The HallusionBench cost from ch1 0:55 is paid back at ch4 0:34 to 0:42, and the ch2 'some of its scores fell' is paid at ch4 0:44 to 0:55. The ch2 'shortcut' hook leads into ch3, and 'Reading: still slipping?' (ch3 1:42) leads into masking (ch4 0:00). The new head line at ch4 1:41 to 1:46 answers the bolt-on objection from ch1 0:20. Held back only by a closing that ends on 'It taught the reader to draw' straight after the verdict that editing trails.",
+  "visual": "Most frames carry the idea: static clears into the street across the steps (ch2 0:38 to 0:52), one patch is split into R, G and B grids (ch2 0:59 to 1:02), the VAE shape sits between the head and the picture (ch2 1:07 to 1:19), the seam lens shows a tile edge and then the smoothed result (ch3 1:23 to 1:29), and the reading and drawing charts are clear (ch4 1:30 to 1:41). The fixes landed: the thumbnail stays static through the peak (ch3 0:35 to 0:42) and the black patch is now an outline (ch2 0:56). It is held back by the dark meaning lane (ch3 0:57 to 1:10), the dial at about 15 px (ch2 1:32), the unlabelled text samples (ch3 1:30 to 1:38), and the nearly empty verdict stage (ch4 1:27 to 1:32).",
+  "sync": "Most labels now land within about half a second. The 48.48 label appears on 'scores 48.48' (ch4 1:02.6), the six bars are labelled 'with the game' as they appear (ch4 0:19), and the seam tiles fill as the line names seams (ch3 1:17 to 1:20). It is held back by 4.28 appearing about a second before 'scores 4.28', during 'three times the size' (ch4 1:21), by the arrow arriving about a second after 'take in that static' (ch2 0:18 to 0:21), and by about three seconds in the verdict with only the stack on stage (ch4 1:27 to 1:32).",
+  "sound": "The recording is clean and the measures hold: 149, 147, 149 and 132 words a minute, all inside 110 to 170, loudness -17.2 to -17.3 LUFS, longest pause 1.46 s, and no slips heard. VAE is now spoken in full (ch2 1:07), and the 10,000-step line is said as written (ch1 0:44). Held back by what the ear still meets: 'Beers' with no pronunciation cue (ch1 1:12), the 34-word sentence at ch4 1:25 with 'mostly' twice, '48.58' and '48.48' said in one breath (ch4 0:54), and 'a short drawing-only run' (ch3 1:25) with no number spoken. Scored 8 because the recording is clean and most of the script is written for the ear; the rest is small.",
+  "curiosity": "The masking line gives a usable model: drawing leans on reading because the model has to fill the gap from what it can see and what the caption says (ch4 0:08 to 0:17). The 'Reading: still slipping?' card (ch3 1:42) keeps the viewer into chapter 4. Held back by the size panel and 'over three times the size' (ch4 1:14 to 1:25), which close the editing question by implication without saying the size effect is untested, and by a final line that ends on a win with no open question."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "1:38",
+   "severity": "major",
+   "problem": "'Keeping the reading intact took a different trick' says more than the source and the book's own numbers. The paper says the progressive strategy 'mitigates' the harm, and ch4 1:25 says reading is lower on four of seven tests (OCRBench 88.1 to 82.7). The card on the same frames reads 'Reading: still slipping?', so the viewer gets two messages.",
+   "fix": "Say 'Keeping the reading mostly intact took a different trick', or 'limited the loss', and let ch4 carry the numbers.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "The two text samples are labelled only 'an example' and show garbled letters beside '0.095' and '0.275'. The seam panels are labelled 'a sketch, not model output', so a viewer can take these as the model's actual output.",
+   "fix": "Label the text samples 'illustration, not model output', the same as the seam panels.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The book uses three unstated scales: 0 to 1 averages (0.39, 0.62), 0 to 100 scores (88.1 to 82.7, 48.58), and a 1 to 5 editing score (3.66, 4.28). Each is said to be 'higher is better' but none is said to be out of anything, so a newcomer cannot tell that 0.62 and 88.1 are not comparable.",
+   "fix": "Name the scale once where each chart first appears, for example 'reading scores out of 100' on the reading pairs, 'average of six, 0 to 1' on the average bar, and 'out of 5' on ImgEdit. Or put a small scale note under each chart.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "'UniSpace ... is over three times the size' comes with a size panel (1:20 to 1:25), so the editing gap reads as explained by size. The book never tests size and never says it is untested, so the question is closed by implication.",
+   "fix": "Say the open question in narration, for example 'Is it size? This paper doesn't test that.' Or drop the size panel and the size phrase.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'A test called HallusionBench' is never said to measure anything, and the same is true of the other five reading tests. The rewrite removed the only gloss, so a fifteen-year-old cannot tell what the bars measure.",
+   "fix": "Add a short gloss: 'HallusionBench, a test of whether a model sees what is not there, fell from 0.39 to 0.21.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The bottom captions are about 10 px tall in every chapter and mostly repeat the narration, so they are hard to read while the stage carries the same information.",
+   "fix": "Enlarge the captions in captions.tsx, or drop the captions that repeat the narration and keep the on-stage numbers.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "HallusionBench is named and its numbers given, but no line says what it measures. A newcomer cannot tell what the biggest drop is a drop in.",
+   "fix": "Add a short gloss: 'HallusionBench, a test of whether a model sees what is not there, fell from 0.39 to 0.21.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The bottom captions are about 10 px in a 770 px frame and repeat the narration in every chapter.",
+   "fix": "Enlarge the captions in captions.tsx, or drop the captions that repeat the narration and keep the on-stage numbers.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'Beers' is also an ordinary word for a drink and is said about a dozen times. The only cue is 'a model called', and nothing shows how it is said.",
+   "fix": "Add a short cue on first use, such as 'a model named Beers, from Baidu's ERNIE team', and check the spoken name against the authors' own talks.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "HallusionBench is never said to test anything, and the only gloss of any test has been dropped from the line.",
+   "fix": "Restore a short gloss: 'HallusionBench, a test of whether a model sees what is not there, fell from 0.39 to 0.21.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "Captions are about 10 px tall in a 770 px frame on every chapter, and they repeat the narration. The UniSpace caveat (ch4 1:21) and the reading-pair names in the small chart (ch4 0:47, 1:30) are smaller still.",
+   "fix": "Enlarge the captions in captions.tsx, or drop the captions that repeat the narration and keep the on-stage numbers. Enlarge the reading names and caveat.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Beers skips that and draws pixels directly' is true of the main model, but the line's own source quotes Section 4.5 adapting Beers to denoise VAE latents. The description 'a short code ... They decode it later' is not in any cited quote.",
+   "fix": "Say 'The main Beers model draws pixels directly; the paper also tries a VAE version', and cite a source for the decode step or present it as general background.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "'One dial' is labelled, but the dial icon on the head is about 15 px in a 770 px frame. The idea that chapter 3 builds on is easy to miss.",
+   "fix": "Enlarge the dial while 'one dial' is said.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The arrow from the reader to the static appears at about 21 s, after 'take in that static' (about 18 to 20 s) has been said.",
+   "fix": "Draw the arrow on the word 'take'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The arrow from the reader to the static canvas appears at about 0:21, after 'take in that static' has been said (about 0:18 to 0:19).",
+   "fix": "Draw the arrow on the word 'take'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The dial that chapter 3 builds on is about 15 px on the head while 'one dial' is said.",
+   "fix": "Enlarge the dial while 'one dial' is spoken, then return it to size.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "The arrow from the reader to the static canvas appears at about 0:21, after 'take in that static' has been said.",
+   "fix": "Draw the arrow on the word 'take'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The arrow from the reader to the static canvas appears at about 0:21, after 'take in that static' has been said (about 0:18 to 0:19).",
+   "fix": "Draw the arrow on the word 'take'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The 'one dial' that chapter 3 builds on is a head-mounted icon of about 15 px, so the idea is easy to miss.",
+   "fix": "Enlarge the dial while 'one dial' is said, or label it on its own frame.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'After a short drawing-only run' leaves out that the 0.095 and 0.275 come from a generation-only ablation at 30,000 steps. 'Short' is unquantified, and only the stage shows the step count.",
+   "fix": "Say 'In a drawing-only test at 30,000 steps, English text in pictures scored 0.095 without those three layers and 0.275 with them.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'The head's last step writes each tile's pixels separately' uses 'step' for the output layer. Chapter 2 taught 'step' as a denoising step (0:38 to 0:52), so a viewer will read it as the final denoising step.",
+   "fix": "Say 'The head's final layer writes each patch's pixels separately.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Each patch's 1,024 detail numbers' is never defined, so the viewer cannot tell what is being squeezed. The stage shows the number 1,024 on the pipe but not what it counts. Chapter 2 defines 'patches', but chapter 3 then switches to 'tiles' at 1:15 without saying they are the same thing.",
+   "fix": "Say 'each patch has 1,024 detail numbers, which are squeezed down to 64', then use 'patch' throughout chapter 3.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'After a short drawing-only run' does not say what the 0.095 and 0.275 came from. The stage gives '30,000 steps' but not 'generation-only'. The 0.275 sample shows garbled letters with no target word, so the viewer cannot judge how good 0.275 is.",
+   "fix": "Say 'In a generation-only test at 30,000 steps, English text in pictures scored 0.095 without those layers and 0.275 with them', and show the target word beside the sample.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "From about 0:57 to 1:10 the lane after the gate is dark, so the meaning path looks cut off before it reaches the picture. It is teal again by about 1:11.",
+   "fix": "Keep the meaning lane teal all the way to the picture, and mark only the detail path with the bottleneck.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The line is one 27-word sentence with a colon and a participial clause. 'Set from the meaning by two small layers whose output starts at zero' takes a second listen to parse.",
+   "fix": "Split it: 'A dial called the gate sets how much detail gets in. It is one number per patch, set from the meaning by two small layers that start at zero.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The meaning lane is dark from the gate to the picture (about 1:00 to 1:08), so the meaning path looks cut off before it reaches the picture.",
+   "fix": "Keep the meaning lane teal all the way to the picture, and mark only the detail path with the bottleneck.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'After a short drawing-only run' does not match the source, which is a generation-only ablation at 30,000 steps. The stage prints the step count, but the narration does not.",
+   "fix": "Say 'In a generation-only test at 30,000 steps, English text in pictures scored 0.095 without those layers and 0.275 with them.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'each patch's 1,024 detail numbers' is never defined in the narration. The stage shows the 1,024 label on the pipe, but a listener cannot tell what is being squeezed.",
+   "fix": "Say '1,024 numbers per patch' the first time, then 'numbers'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "From about 0:57 to 1:10 the meaning lane after the gate is dark, so the meaning path looks cut off before the picture. It turns teal again by 1:11.",
+   "fix": "Keep the meaning lane teal to the picture and mark only the detail path with the bottleneck.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'After a short drawing-only run' hides that the 0.275 comes from a generation-only test at 30,000 steps. Only the stage says '30,000 steps'.",
+   "fix": "Say 'In a generation-only test at 30,000 steps, English text in pictures scored 0.095 without those three layers and 0.275 with them.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "'Keeping the reading intact took a different trick' says more than the source, which says the training 'mitigates' the harm. Chapter 4 shows reading lower on four of seven tests, and the stage card reads 'Reading: still slipping?'.",
+   "fix": "Change it to 'Keeping the reading mostly intact took a different trick'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'1,024 detail numbers' is never defined, so a newcomer cannot tell what is being squeezed.",
+   "fix": "Say '1,024 numbers per patch' the first time, then 'numbers'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "From about 0:57 to 1:06 the lane after the gate is dark, so the meaning path looks cut off before it reaches the picture. It turns teal again by 1:08, which reads as a change in meaning rather than in detail.",
+   "fix": "Keep the meaning lane teal to the picture and mark only the detail path with the bottleneck.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The gate line is about 26 words with a colon and a participial clause, and 'whose output starts at zero' can attach to either the dial or the layers.",
+   "fix": "Split it: 'A dial called the gate sets how much detail gets in. It is one number per patch, set from the meaning by two small layers whose output starts at zero.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'In that early run' ties a 10,000-step test to the masking game in training. The chapter's own source for line 0 says the backbone is frozen in Stage 1, where masking runs, and the book does not say how the test's setup matches the final recipe. The 0.53 to 0.62 gain is measured; the claim that the game brought reading back in training is not.",
+   "fix": "Name the test ('In a 10,000-step test, adding the game...') and either give the stage setup for that run or drop 'brought reading back' for 'went with'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'Editing is where it trails' generalises one benchmark (ImgEdit) and one comparator to a whole skill. The verdict at 1:25 repeats it ('trailed UniSpace at editing').",
+   "fix": "Say 'On ImgEdit, Beers trails UniSpace, 3.66 to 4.28', and 'trailed UniSpace on ImgEdit' in the verdict.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The closing rests on a source paraphrase, 'trains all of the model's parameters, reader included', while the chapter's own Stage 1 quote freezes the VLM backbone. 'Didn't bolt on a second artist' also sits against ch2 0:24, 'one new piece, a small drawing head', which is a separately trained 0.5B module.",
+   "fix": "Qualify the source (all parameters are trained, in the later stages). Before 'It taught the reader to draw', say the head is one new 0.5B piece that shares the reader's eyes and language.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'Reading mostly held' is the book's verdict, and the chapter never shows the average. The seven changes in Table 2 sum to about -10 points (gains +2.8, losses -13.0), an average about 1.5 points lower. The verdict may be fair, but the viewer cannot see why.",
+   "fix": "Put the average change on stage ('average down about 1.5 points'), or state the verdict as 'held on three, fell on four, largest fall OCRBench'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'English overall' and 'Chinese overall' depend on column positions in Table 3, but the quoted rows carry no header row, so a viewer cannot tell which column is English or Chinese.",
+   "fix": "Quote the Table 3 header row in the sources for this line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The line is 34 words with three clauses, and 'mostly' appears in two consecutive sentences. It needs two breaths and reads as a list.",
+   "fix": "Split it: 'The answer is mostly yes. Reading held on most tests: higher on three of seven, lower on four. Text inside images fell most. At English drawing it matched Qwen-Image; at editing it trailed UniSpace.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'In that early run' points to nothing the narration has named. The 10,000-step run is only named on stage ('with the game, after 10,000 steps', at 0:19).",
+   "fix": "Say 'In the 10,000-step run, adding the game brought the average back up, from 0.53 to about 0.62.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:41",
+   "severity": "minor",
+   "problem": "The closing 'It taught the reader to draw' ends on a win directly after the verdict that Beers trails UniSpace at editing (1:08 and 1:25). The verdict is not restated at the end.",
+   "fix": "End on the verdict, for example 'Reading mostly held; editing still trails. The paper does not say why.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'In that early run' still says 'early', while the stage now says 'with the game, after 10,000 steps'. The narration and the stage name different things.",
+   "fix": "Say 'In the 10,000-step run, adding the game brought...'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "One 34-word sentence with three clauses, and 'mostly' is used in two consecutive sentences. The listener has to hold the whole list before the verdict lands.",
+   "fix": "Split it: 'The answer is mostly yes. Reading held on most tests: higher on three of seven, lower on four. Text inside images fell most. At English drawing it matched Qwen-Image; at editing it trailed UniSpace.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Editing is where it trails' generalises from one test against one comparator. The caveat about UniSpace's scoring is on the bars, but the verdict line is still broad.",
+   "fix": "Say 'On ImgEdit, Beers trails UniSpace, 3.66 to 4.28.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The UniSpace 4.28 number appears during 'over three times the size', about a second before 'scores 4.28' is said.",
+   "fix": "Raise the bar and its number on the word '4.28'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The caveat 'UniSpace's number is from its own paper; the scoring may differ' is small grey italic under the bars. It is the only on-stage hedge for the editing verdict and it is hard to read.",
+   "fix": "Set it at caption size with full-contrast text, or say it in the narration.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "While 'Reading mostly held' is said, the verdict stage shows only the stack and the 'Mostly yes' chip for about three seconds, until the reading chart appears.",
+   "fix": "Bring the reading chart in on 'Reading mostly held'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The size panels (20B, 8B + 8B) sit beside the gaps with nothing on screen to say size is untested, so the picture suggests size is the cause.",
+   "fix": "Hold the size panels until the narration says the book does not know why, or add 'size not tested here' on stage.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "'A small head shares the reader's own eyes and language' is drawn only as a thin blue bracket on the stack, so the shared layers are not clearly shown.",
+   "fix": "Draw the head's links into the first and last layers of the stack on the word 'shares'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The reading chart's test names are about 9 px and staggered over two rows, so the 'RealWorldQA' and 'HallusionBench' labels crowd and a viewer has to work out which label belongs to which pair.",
+   "fix": "Put the names on one row at a larger size, or label each pair in place.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "A 34-word line with two sentences and a list, and 'mostly' used twice ('The answer is mostly yes. Reading mostly held'). It needs two breaths and is hard to follow by ear.",
+   "fix": "Split it: 'The answer is mostly yes. Reading held on most tests: higher on three of seven, lower on four. Text inside images fell most. At English drawing it matched Qwen-Image; at editing it trailed UniSpace.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'48.58' and '48.48' are said one after the other in one breath. They differ only in the last digit, so the ear cannot hold the pair or the comparison.",
+   "fix": "Say 'level, about 48.5 each' in the narration and leave the exact pair on the stage.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Editing is where it trails' generalises from one test and one comparator. The on-stage caveat is there, but the verdict still reads as a field-wide result.",
+   "fix": "Say 'On ImgEdit, Beers trails UniSpace, 3.66 to 4.28.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The size panel ('over three times the size', 8B + 8B against 4B + 0.5B) implies size is the reason for the editing gap, and the book never tests that. The question is closed by implication.",
+   "fix": "Say the open question in the narration, for example 'Is it size? The book doesn't know yet', or state that the size difference is not tested here.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "Line 2 still says 'In that early run' after line 0 was changed to 'In training'. The stage stage is still not stated for the 10,000-step run, so the reader's frozen or unfrozen status during masking is open.",
+   "fix": "Say 'after 10,000 steps' in line 2, as the stage already does, and drop 'early'. Say in narration that the reader was left as it was, if the paper confirms that.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The average bar already stands at its full 0.62 height at about 0:24.7, while the narration says 'from 0.53' and the '0.62' label does not appear until about 0:27.7. The bar shows the result before it is named.",
+   "fix": "Keep the bar at 0.53 until 'to about 0.62' is said, then raise the green band and its label on that phrase.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The MMBench bar's top sits just under its marker, so the 'still lower' tag asserts a gap the picture does not show.",
+   "fix": "Show the gap on a larger scale, or drop the tag and keep 'still lower' in the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The closing 'It taught the reader to draw' still lands after the verdict that editing trailed, and it rests on a single drawing score.",
+   "fix": "End on the verdict: reading mostly held, editing trailed, and the book does not yet know why.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 3 at 0:54 to 0:55, 'generation shortcut': the detail lane runs orange from the gate to the finished picture and replaces the teal meaning lane, which stops at the gate. It shows the idea of one input drowning out another in one frame, and it sits right after the chart that shows the same thing as a curve.",
+ "confidence": "High on story and curiosity: I read all 26 pages and checked each round-2 note against them. Medium on sync, which rests on the measured label timings plus what the frames show at 1-second resolution. Low on sound: I could not hear the recording and judged it from the measurements and the script. I did not open the other reviewers' transcripts in the same folder, so this grade is independent of theirs.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  "teacher": {
+   "accuracy": 7.75,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.75,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Almost every figure now matches its quote: ch1 0:52 to 1:10 (0.390 to 0.213, 0.604 to 0.529), ch2 1:19 to 1:31 (88.1 to 82.7, 70.9 to 66.8), ch3 1:26 to 1:31 (0.095 to 0.275), and ch4 0:17 to 1:25 (0.53 to 0.62, 48.58 against 48.48, 3.66 against 4.28). The Figure 4 title is now backed by Section 4.4's 'Fig. 4' and the figure caption, and the UniSpace caveat is on stage, so most of last round's majors are closed. What holds it back is ch3 1:38, 'Keeping the reading intact took a different trick', which the paper's 'mitigates' does not support and which ch4 1:25 contradicts (lower on four of seven, OCRBench 88.1 to 82.7). The ch4 1:08 and 1:25 verdicts on 'editing' also generalise from the one ImgEdit test.",
+   "depth": "The mechanisms are numbered and visible: the gate is one number per patch from two layers (ch3 0:17), the bottleneck is drawn as 1,024 to 64 to 1,024 (ch3 0:57 to 1:07), and the 0.53 to 0.62 masking result is shown (ch4 0:17). Trade-offs are on stage: OCRBench 88.1 to 82.7 (ch4 0:50), the Chinese gap (ch4 1:06), and editing 3.66 against UniSpace's 4.28 with its caveat (ch4 1:21). An expert would still want the gate's exact form and how the 10,000-step masking test was set up, and the book gives neither.",
+   "clarity": "VAE is now expanded for the ear (ch2 1:02), 'whose output starts at zero' is worded correctly (ch3 0:17), and the Baidu card carries its arXiv ID (ch1 1:11). Gaps remain: '1,024 detail numbers' is never defined as numbers per patch (ch3 0:57), HallusionBench is never said to test anything (ch1 0:55), and the closing line of ch4 is a single long sentence of claims.",
+   "story": "The question 'without forgetting how to read?' (ch1 0:29) is answered 'Mostly yes' in ch4 1:25, and the HallusionBench cost (0.39 to 0.21, ch1 0:55) is repaid at ch4 0:34 to 0:42. The handoffs work: 'cheat' (ch2 1:24) becomes 'generation shortcut' (ch3 0:45), and 'Reading: still slipping?' (ch3 1:42) leads into masking (ch4 0:00). It is held back by ch3 1:38, which says reading was kept intact, a claim the chapter after it corrects, and by a closing victory line (ch4 1:41) that follows a verdict of 'mostly'.",
+   "visual": "Most frames carry the idea: static clearing into a street (ch2 0:38 to 0:52), the orange detail lane taking over the meaning lane (ch3 0:48 to 0:55), the seam tiles filling as they are named (ch3 1:16 to 1:19), and the patch outline no longer covering OPEN (ch2 0:56). Held back by small text: the bottom captions are about 10 px tall (ch1 0:02), and the reading-chart labels are small (ch4 1:26 to 1:41).",
+   "sync": "Labels now land on their words: 48.48 appears on 'scores 48.48' (ch4 about 1:03), 4.28 on 'scores 4.28' (ch4 about 1:21), and the reading pairs turn red as 'lower on four' is said (ch4 about 1:30). The chart's dashed line and its label come in after 'gate nearly shut' (ch3 0:36). Nothing I could check is shown before it is said.",
+   "sound": "The recording is clean: 132 to 156 words a minute in every chapter, loudness about -17.3 LUFS, pauses under 1.5 s, and no slips. VAE is now spoken in full. Held back by the script: 'Beers' is still a homograph for the drink with no cue (ch1 1:12), 'Qwen-Image', 'ImgEdit' and 'UniSpace' are unexpanded identifiers (ch4 0:55 to 1:21), and the 34-word verdict sentence (ch4 1:25) is unchanged.",
+   "curiosity": "A reusable model survives: one input can drown out another, shown by the gate and the bottleneck (ch3 0:45 to 1:07). The 'Reading: still slipping?' card (ch3 1:42) keeps the viewer going into ch4. It is held back because the closing line (ch4 1:41) ends on a win, and the size gap (ch4 1:08 to 1:21) is shown without the book saying whether size is the reason or untested."
+  },
+  "teacher": {
+   "accuracy": "The numbers I checked against the quoted rows match the stage: 0.390 to 0.213 (ch1 0:55 to 1:04), 88.1 to 82.7 with four red ticks (ch4 0:47 to 0:55 and 1:30), 48.58 against 48.48 (ch4 0:57 to 1:05), and 3.66 against 4.28 with the judge caveat (ch4 1:14 to 1:25). The ch3 0:33 to 1:15 chart now says it is a sketch with no values, and its dashed curve is marked as the book's expectation, so the Figure 4 title no longer implies values. I sampled the quotes rather than re-auditing all of them.",
+   "depth": "The mechanisms are shown working: the masking game makes drawing lean on reading (ch4 0:00 to 0:17), the gate and bottleneck are drawn with the 1,024 to 64 to 1,024 numbers (ch3 0:17 and 0:57 to 1:10), and the seam fix is shown as a lens before and after (ch3 1:15 to 1:25). Trade-offs are on the stage: four of seven reading tests lower, OCRBench 88.1 to 82.7, and editing 3.66 against 4.28. Held back: the book never says what the bottleneck costs in detail, and it never says whether the reader itself was trained during the masking game (ch4 0:00 to 0:17), which is the expert's question about how reading is kept.",
+   "clarity": "A newcomer can follow each step: reader, head, denoising and patches are defined before use (ch2 0:38 to 0:52), VAE is now expanded (ch2 1:07), and the Beers card names the team and the arXiv ID (ch1 1:11). Held back by three unnamed scales: 0 to 1 averages (ch1 0:52 and ch4 0:27), 0 to 100 scores (ch2 1:28 and ch4 0:50), and a 1 to 5 editing score (ch4 1:14). A viewer cannot tell that 0.62 and 88.1 are on different scales. The reading tests are also shown only as names (ch1 0:45 to 1:06 and ch4 0:44 to 0:55), and 'last step' at ch3 1:15 collides with the denoising step taught in ch2.",
+   "story": "The arc holds: the ch1 question stays on the title and is answered 'Mostly yes' at ch4 1:25, the ch2 'cheat' leads into 'generation shortcut' (ch3 0:54), and 'Reading: still slipping?' (ch3 1:40) leads into masking (ch4 0:00). The closing line at ch4 1:44 still ends on a win after the editing trail, which is the weakest point of the arc.",
+   "visual": "Most frames carry the idea: the orange detail lane takes over the meaning lane under 'generation shortcut' (ch3 0:54), the bottleneck is drawn as 1,024 to 64 to 1,024 (ch3 1:00 to 1:10), the seams fill tile by tile (ch3 1:14 to 1:19), and the patch is now an outline so OPEN reads (ch2 0:56). Held back by the dark meaning lane after the bottleneck (ch3 0:57 to 1:10), the dial icon at about 15 px (ch2 1:32), and captions about 10 px tall in every chapter.",
+   "sync": "Labels now land on their words: 48.48 appears with 'scores 48.48' (ch4 1:02), 4.28 with its word (ch4 1:21), the UniSpace bar stays dim until its name is said (ch4 1:15), and the six bars carry a label (ch4 0:19). The tile fill starts on 'A second problem' (ch3 1:14). Still late: the ch2 arrow arrives about 2 s after 'take in that static' (ch2 0:20 to 0:21).",
+   "sound": "Judged from the measurements only, since I did not hear the recording: pace of 132 to 156 wpm, loudness steady at -17.2 to -17.4 LUFS, pauses under 1.5 s, and no slips. Held back by the 34-word sentence at ch4 1:25, 'Beers' with no pronunciation cue at ch1 1:12, and 48.58 against 48.48, which is hard to hold by ear at ch4 0:57 to 1:05.",
+   "curiosity": "The 'Reading: still slipping?' card (ch3 1:40) and the 'Mostly yes' verdict (ch4 1:25) keep the viewer going, and the masking game gives a reusable idea. Held back by the closing line (ch4 1:44), which ends on a win, and by the size explanation 'over three times the size' (ch4 1:19), which is shown but never tested, so the open question is closed by implication."
+  },
+  "story": {
+   "accuracy": "The Table 5 numbers match their quotes (ch1 0:48 to 1:10; ch4 0:17 to 0:33). The ch3 0:32 chart title still says 'the paper's Figure 4', which the added quotes now support. Held back by ch4 0:17, where line 2 still says 'In that early run' while the stage says 10,000 steps; by ch4 1:07, where 'Editing is where it trails' still generalises one test, with the caveat only on the bars; and by ch3 1:26, where 'a short drawing-only run' hides the 30,000-step generation-only setup.",
+   "depth": "Mechanisms are shown working: the gate dial fed by two layers (ch3 0:17 to 0:27), the 1,024 to 64 to 1,024 pipe (ch3 0:57 to 1:07), and masking as the reason drawing leans on reading (ch4 0:00 to 0:17). Trade-offs are on stage with names: seven reading pairs, four lower in red, and the Chinese gap (ch4 0:44 to 1:41). An expert would still want the gate's exact form and how masking is set up, and the book gives neither.",
+   "clarity": "A newcomer can follow each step. VAE is now expanded (ch2 1:07) and the Beers card is labelled (ch1 1:16). Three gaps remain: HallusionBench is never glossed (ch1 0:55 to 1:04), '1,024 detail numbers' is never defined in the narration (ch3 0:57), and ch4 1:25 is one 34-word sentence that a listener has to hold.",
+   "story": "The question at ch1 0:29 is the stage title through ch4 and is answered 'Mostly yes' at ch4 1:27. The HallusionBench cost from ch1 0:55 is paid back at ch4 0:34 to 0:42, and the ch2 'some of its scores fell' is paid at ch4 0:44 to 0:55. The ch2 'shortcut' hook leads into ch3, and 'Reading: still slipping?' (ch3 1:42) leads into masking (ch4 0:00). The new head line at ch4 1:41 to 1:46 answers the bolt-on objection from ch1 0:20. Held back only by a closing that ends on 'It taught the reader to draw' straight after the verdict that editing trails.",
+   "visual": "In the frames I checked, the picture carries the idea: static clearing into the street (ch2 0:38 to 0:52), the orange detail lane taking over the meaning lane with 'generation shortcut' (ch3 0:54 to 0:55), the thumbnail that stays static until 'dropped' (ch3 0:27 to 0:44), and the clean closing frame (ch4 1:50). Held back by the dark meaning lane after the gate (ch3 1:00 to 1:08), which looks cut off until it turns teal at 1:11, and by the small bottom captions (about 10 px in a 776 px frame).",
+   "sync": "Most of last round's timing faults are fixed: 48.48 and 4.28 now appear on their words with their bars (ch4 1:02, 1:20 to 1:25), the six bars are labelled from 0:19, and the teal curve moves with 'low, then rising' (ch3 1:12). The ch2 arrow still arrives about 2 s after 'take in that static' (ch2 0:18 to 0:21). The rest of the timing held in the frames I checked.",
+   "sound": "By the recording evidence, pace (132 to 156 wpm) and loudness (about -17.3 LUFS) are inside range and no slips were heard. I could not listen to the audio. Held back by the 34-word sentence at ch4 1:25, which needs two breaths; by 'a short drawing-only run' (ch3 1:26), which gives the listener no step count; and by 'Beers' with no pronunciation cue on first use (ch1 1:12).",
+   "curiosity": "The masking line gives a usable model: drawing leans on reading because the model has to fill the gap from what it can see and what the caption says (ch4 0:08 to 0:17). The 'Reading: still slipping?' card (ch3 1:42) keeps the viewer into chapter 4. Held back by the size panel and 'over three times the size' (ch4 1:14 to 1:25), which close the editing question by implication without saying the size effect is untested, and by a final line that ends on a win with no open question."
+  },
+  "picture": {
+   "accuracy": "The numbers on stage match the narration: 0.39 to 0.21 (ch1 1:00 to 1:04), 0.60 and 0.53 (ch1 1:07), 0.095 and 0.275 (ch3 1:31 to 1:38), 48.58 against 48.48 (ch4 0:57 to 1:05), and 88.1 to 82.7 (ch4 0:50 to 0:55). The dashed curve is now labelled 'our expectation, not the paper's' (ch3 0:36). It is held back by the text samples marked only 'an example', which can be read as model output (ch3 1:30 to 1:38), and by the editing caveat, which is small grey italic (ch4 1:21 to 1:25). The narration still says 'early run' at ch4 0:17.",
+   "depth": "The mechanisms are drawn as numbers and shapes: one gate number per patch from two layers (ch3 0:17 to 0:27), 1,024 to 64 to 1,024 on the pipe (ch3 1:00 to 1:10), and the seam lens with its three-layer fix (ch3 1:23 to 1:29). Trade-offs are on screen: four of seven reading tests lower, OCRBench 88.1 to 82.7, and editing 3.66 against 4.28 with the judge caveat. An expert would still want the gate's exact form and the masking setup (ch4 0:00 to 0:17), and the book does not show either.",
+   "clarity": "Terms appear with their words: the Meaning and Raw detail pipes (ch3 0:04 to 0:09), the VAE shape when 'variational autoencoder' is said (ch2 1:07), and the Beers card with its arXiv ID (ch1 1:15). Two things slow a newcomer. The gate dial is about 15 px on the head when 'one dial' is said (ch2 1:32), and the meaning lane goes dark from about ch3 0:57 to 1:10, so the meaning path looks cut off.",
+   "story": "The arc is held by pictures. The question title stays on screen to ch4 1:50, the HallusionBench drop from 0.39 to 0.21 (ch1 1:00) is paid at ch4 0:36 to 0:42, and 'Reading: still slipping?' (ch3 1:42) leads into masking (ch4 0:00). The added sentence about the head sharing the reader's eyes and language (ch4 1:44) answers the objection. The chapter still closes on a win after the editing verdict (ch4 1:41 to 1:50).",
+   "visual": "Most frames carry the idea: static clears into the street across the steps (ch2 0:38 to 0:52), one patch is split into R, G and B grids (ch2 0:59 to 1:02), the VAE shape sits between the head and the picture (ch2 1:07 to 1:19), the seam lens shows a tile edge and then the smoothed result (ch3 1:23 to 1:29), and the reading and drawing charts are clear (ch4 1:30 to 1:41). The fixes landed: the thumbnail stays static through the peak (ch3 0:35 to 0:42) and the black patch is now an outline (ch2 0:56). It is held back by the dark meaning lane (ch3 0:57 to 1:10), the dial at about 15 px (ch2 1:32), the unlabelled text samples (ch3 1:30 to 1:38), and the nearly empty verdict stage (ch4 1:27 to 1:32).",
+   "sync": "Most labels now land within about half a second. The 48.48 label appears on 'scores 48.48' (ch4 1:02.6), the six bars are labelled 'with the game' as they appear (ch4 0:19), and the seam tiles fill as the line names seams (ch3 1:17 to 1:20). It is held back by 4.28 appearing about a second before 'scores 4.28', during 'three times the size' (ch4 1:21), by the arrow arriving about a second after 'take in that static' (ch2 0:18 to 0:21), and by about three seconds in the verdict with only the stack on stage (ch4 1:27 to 1:32).",
+   "sound": "The measured pace is 147 to 149 wpm in ch1 to ch3 and 132 in ch4, all inside the range. Loudness is -17.2 to -17.3 LUFS and no slips were heard. 'variational autoencoder, or VAE' is now said in full (ch2 1:02). It is held back by 'Beers' with no pronunciation cue (ch1 1:12), by 'Qwen-Image' and 'ImgEdit' left unexpanded (ch4 0:55 and 1:08), and by the 34-word sentence at ch4 1:25. I judged this from the measurements and the script, not by listening.",
+   "curiosity": "The arXiv ID on the Beers card (ch1 1:15) gives a curious viewer a way to find the paper. 'Generation shortcut' (ch3 0:54) is a new idea that shows on the pipe as a red label, and 'Reading: still slipping?' (ch3 1:42) carries the question into chapter 4. It is held back by the closing that ends on a win (ch4 1:44 to 1:50), and by the size panels beside the editing gap (ch4 1:19 to 1:25), which suggest a cause the book never tests."
+  },
+  "sound": {
+   "accuracy": "The Figure 4 title is now backed by quotes, since Section 4.4 cites 'Fig. 4' (ch3 0:33 to 1:15). The editing caveat is on stage (ch4 1:21), and the 0.615 and 0.39 numbers match Table 5. Held back by 'Keeping the reading intact took a different trick' (ch3 1:38), which ch4 0:42 contradicts (lower on four of seven, OCRBench 88.1 to 82.7), and by 'Editing is where it trails' (ch4 1:07), which generalises from one test and one comparator.",
+   "depth": "The mechanisms are numbered and shown working: one gate number per patch (ch3 0:17), the 1,024 to 64 to 1,024 bottleneck (ch3 0:57 to 1:06), three smoothing layers at seams (ch3 1:15), and the 30,000-step text test at 0.095 and 0.275 (ch3 1:30). Trade-offs are on stage: four reading tests lower, the 88.1 to 82.7 and 70.9 to 66.8 falls labelled (ch2 1:28), and editing 3.66 against 4.28 with its caveat (ch4 1:21). An expert would still want the gate's exact form and the masking setup.",
+   "clarity": "VAE is now expanded for the ear (ch2 1:07), the Baidu card carries the arXiv ID (ch1 1:11), and the gate line is clearer (ch3 0:17). Two gaps remain: '1,024 detail numbers' is never defined (ch3 0:57), and HallusionBench is still not glossed as a test of anything (ch1 0:52). The gate sentence at ch3 0:17 is still one long line. A curious newcomer can follow each step.",
+   "story": "The arc holds and the closing now earns its place. The question (ch1 0:29) is answered 'Mostly yes' (ch4 1:25), the ch1 cost is paid at ch4 0:27 to 0:41, 'cheat' (ch2 1:24) leads into 'generation shortcut' (ch3 0:43), and 'Reading: still slipping?' (ch3 1:40) leads into masking (ch4 0:00). The closing line (ch4 1:44) now answers the bolt-on objection with the shared head. It still ends on 'taught the reader to draw' after the editing verdict, which keeps it short of 9.",
+   "visual": "Most frames now carry the idea: static clearing into the street (ch2 0:38 to 0:52), the OPEN sign readable through the patch (ch2 0:56 to 1:02), the thumbnail staying static until 'dropped' (ch3 0:34 to 0:44), and the seam tiles filling (ch3 1:14 to 1:19). Held back by small text: captions are about 10 px in a 770 px frame on every chapter (ch1 0:02), the UniSpace caveat and the reading names in the small chart are tiny (ch4 0:47, 1:21), the gate's dark lane sits from ch3 0:57 to 1:06, and the dial is about 15 px (ch2 1:32).",
+   "sync": "Most labels now land on their word: 48.48 at ch4 1:02, 88.1 and 82.7 on their words (ch4 0:51 to 0:55), the seam tiles starting on 'A second problem' (ch3 1:14), and the thumbnail clearing on 'dropped'. The 4.28 bar appears about one second before 'scores 4.28' (ch4 1:21). Still off: the arrow to the static arrives about two seconds after 'take in that static' (ch2 0:21), and the average bar is already at 0.62 height at ch4 0:25 while the narration says 'from 0.53'.",
+   "sound": "The recording is clean and the measures hold: 149, 147, 149 and 132 words a minute, all inside 110 to 170, loudness -17.2 to -17.3 LUFS, longest pause 1.46 s, and no slips heard. VAE is now spoken in full (ch2 1:07), and the 10,000-step line is said as written (ch1 0:44). Held back by what the ear still meets: 'Beers' with no pronunciation cue (ch1 1:12), the 34-word sentence at ch4 1:25 with 'mostly' twice, '48.58' and '48.48' said in one breath (ch4 0:54), and 'a short drawing-only run' (ch3 1:25) with no number spoken. Scored 8 because the recording is clean and most of the script is written for the ear; the rest is small.",
+   "curiosity": "The arXiv ID on the Beers card (ch1 1:11) gives a curious viewer a handle on the paper, which the last round said was missing. The gate and bottleneck give a reusable model: one input can drown out another (ch3 0:43 to 1:06). 'Reading: still slipping?' (ch3 1:40) pulls the viewer into ch4. It stays at 8, not higher, because the size panel explains the editing gap without the book testing it (ch4 1:03), and the closing still ends on a win."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch3 0:33 to 1:15: the Figure 4 title stays, and Section 4.4's 'Fig. 4' and the Figure 4 caption are now in the sources. The dashed curve is labelled 'our expectation, not the paper's' (0:36), and the teal curve reads 'low, then rising' and stays under the dashed line (about 1:12).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same chart: the title's source is now quoted, and the stage labels the dashed line as the book's expectation, not the paper's.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:35 to 0:45: the thumbnail stays static while 'still junk' is said and clears only as the curve drops, so the street appears after 'dropped'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch4 0:00 and 0:19: 'early' is gone from line 0, and the stage reads 'with the game, after 10,000 steps'. Line 2 still says 'that early run', and the book does not say how that test's stage setup relates to the Stage 1 freeze.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "ch4 about 1:21: 'UniSpace's number is from its own paper; the scoring may differ' is on stage, matching Table 4's caveat. 'Editing is where it trails' (1:08) and 'trailed UniSpace at editing' (1:25) still generalise from one benchmark.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch4 1:41: 'A small head shares the reader's own eyes and language' now comes before the closing. 'Didn't bolt on a second artist' stays, and ch2 0:24 still calls the head 'one new piece'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 about 1:26 to 1:41: all seven test names are on screen with four red marks (MMBench, RealWorldQA, AI2D, OCRBench), which can be checked against 'lower on four'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:43: line 5 now says 'after 10,000 training steps', and the cards read 'after 10,000 steps'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 0:55: 'The biggest drop was on a test called HallusionBench' still has no gloss of what the test measures.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 1:11: the Baidu card reads 'arXiv 2612.03216'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch1 0:43: same change as note 10, 'after 10,000 training steps'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 1:02: 'Beers skips that and draws pixels directly' is unchanged, and the line's own source still quotes the Section 4.5 VAE-latent adaptation. The maker's reason (the side experiment) is fair for the main model, but not for the flat sentence.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 1:02: 'a variational autoencoder, or VAE' is spoken, and the VAE label lands on 'variational autoencoder'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 1:02: same change as note 18.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch2 1:02: same change as note 18.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch3 1:38: 'Keeping the reading intact took a different trick' is unchanged, while the paper says 'mitigates' and ch4 1:25 reports lower on four of seven. The card 'Reading: still slipping?' on the same frames contradicts it too.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch3 1:26: the narration still says 'a short drawing-only run'. The 30,000 steps appears only on stage ('text rendering, 30,000 steps'). The claim is accurate, but the narration omits the step count.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch3 1:26: same as note 27.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:17: 'whose output starts at zero' matches the source's zero-initialised final layer.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch3 0:17: same wording fix as note 29. The stage label 'zero at the start of training' sits on the layers (about 0:25).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 41,
+   "now": "the note was wrong",
+   "why": "ch4 0:55: 'a much larger model that only draws' now has a source, the Table 3 header 'Generation-only Models (x18)', which is quoted in line 5's sources.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 1:08: 'Editing is where it trails' is unchanged, and the stage shows only ImgEdit.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "ch4 1:19 to 1:25: the size panel was added, and 'over three times the size' is still spoken beside the verdict, with no statement that size is untested here.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 0:17 to 0:22: the six bars carry the label 'with the game, after 10,000 steps', so they cannot be read as the run without the game.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 49,
+   "now": "the note was wrong",
+   "why": "ch4 0:55: same as note 41. The 'Generation-only Models' header is quoted from Table 3.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch3 0:36 to 1:15: the dashed curve is labelled 'our expectation, not the paper's', and the teal curve at 1:12 sits below it as 'with the bottleneck: low, then rising'. The chart is labelled 'a sketch … no values'. The Figure 4 title stays, and the sources now cite Section 4.4's '(Fig. 4)' and its caption.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same frames as note 1: the dashed curve is labelled as the book's expectation, and the chart is marked as a sketch with no values.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:41 shows static in the thumbnail while the line says 'still junk'. The street appears only at about 0:44, on 'dropped sharply'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 1:44: the narration says 'A small head shares the reader's own eyes and language' before 'It taught the reader to draw' (1:46.9), and the plates are joined to the head by a thin line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:51 to 1:41: all seven test names stay under their pairs, and the four lower ones turn red at 1:30.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 1:02: 48.48 appears on 'scores 48.48'. The 4.28 label is not shown until 1:21, on its word.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch4 1:15 to 1:21: the UniSpace bar and name stay dim and unlabelled until the word, then rise with the number 4.28.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:44: the narration says 'after 10,000 training steps', and the stage says 'after 10,000 steps'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 0:55: 'a test called HallusionBench' still has no gloss. The line only says 'where higher is better'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "ch1 0:02 and ch2 0:20: captions are still about 10 px tall. The size is set in the shared engine, which the makers declined to change.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 1:11 to 1:26: 'arXiv 2612.03216' appears under the Beers card.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "Same as note 12: captions are unchanged in every chapter.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 1:12: 'a model called Beers' is still the only cue, and the name is not pronounced or glossed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 1:07: the narration says 'a variational autoencoder, or VAE', and the VAE box appears on the words 'autoencoder' (frame at 69.8 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch2 1:28: '88.1 → 82.7' and '70.9 → 66.8' appear in red on their bars.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Same change as note 18: 'variational autoencoder, or VAE' is spoken once at ch2 1:07.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "ch2 0:20: the arrow is first visible at about 21 s, after 'take in that static' (about 18 to 20 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch2 0:56 to 1:02: the patch is an outline, and OPEN reads in full (frame at 56.9 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Same change as note 19: the two largest falls are labelled, and the four red ticks mark the falls.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "ch2 1:32 to 1:38: 'one dial' is now labelled, but the dial icon on the head is still about 15 px (frames at 93.2 s and 95.7 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "Same change as note 18: VAE is expanded once in the narration at ch2 1:07.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch3 1:26: the narration still says 'After a short drawing-only run', and the stage shows 'text rendering, 30,000 steps' (frames at 91.8 s and 98.2 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "Same as note 27: the narration does not say generation-only.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:17: 'whose output starts at zero' says the layers' output, not the gate.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "ch3 0:57: '1,024 detail numbers' is still undefined. The stage shows the number 1,024 on the pipe, but not what it counts.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch3 1:14 to 1:17: the tile grid fills from the top, and the frame at 77.2 s is partly filled.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "Same change as note 31: the grid is not empty while the narration describes the seams.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch3 0:17 and 0:26: 'output starts at zero' and the label 'zero at the start of training' now say what starts at zero.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "ch3 0:57 to 1:10: the meaning lane is still dark after the bottleneck (frames at 63.2 s to 68.3 s), so it reads as cut off.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 1:12: the teal curve sits below the dashed line and is labelled 'low, then rising'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Same change as note 31: the grid fills from about 1:14, so there is no blank stretch under the seam line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "not fixed",
+   "why": "ch3 0:17: the line is still one 27-word sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "Same change as note 31: the tile fill starts on 'A second problem' (1:14).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:51 to 1:41: every pair has a name under it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "the note was wrong",
+   "why": "ch4 0:54: Table 3's header reads 'Generation-only Models (x18)', and Qwen-Image is listed under it, so 'only draws' is a fair gloss of a quoted heading.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 0:19: the six bars carry the label 'with the game, after 10,000 steps'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 1:02 to 1:05: the 48.48 bar and number appear on 'scores 48.48'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "not fixed",
+   "why": "ch4 0:57 to 1:05: the narration still says '48.58' then '48.48' without 'level', so the near-tie is not said by ear.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "ch4 1:25: the line is still 34 words, with 'mostly' in two consecutive sentences.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "the note was wrong",
+   "why": "Same reason as note 41: the quoted Table 3 heading 'Generation-only Models' supports 'only draws'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "The dashed curve is now labelled 'our expectation, not the paper's' (ch3 0:36 to 1:15), and the teal curve stays under it (1:12 to 1:15). The title 'a sketch of the paper's Figure 4, no values' still appears on every chart frame (ch3 0:33 to 1:15). The added Figure 4 quotes make that title defensible.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "Same as note 1: the dashed line is labelled as the book's expectation, and the 'paper's Figure 4' title stays with its caption behind it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The thumbnail stays static through ch3 0:27 to 0:43, while the line says 'still junk'. It clears on 'dropped sharply' (about 0:44), so it no longer shows a finished street while the line says the picture is junk.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "Line 0 no longer says 'early' (ch4 0:00 'In training'). The bars are labelled 'with the game, after 10,000 steps' (ch4 0:19 to 0:33). But line 2 at 0:17 still says 'In that early run'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "'UniSpace's number is from its own paper; the scoring may differ' appears under the bars from about 1:22 (ch4 frames 85.4 onward). The narration still opens 'Editing is where it trails' (ch4 1:08).",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The painter is dimmed and fades out (ch4 1:43 to 1:46). A thin blue line joins the head to the reader, and 'A small head shares the reader's own eyes and language' is on stage (1:46 to 1:50). The closing answers the objection that was not answered before.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "All seven test names stay under the pairs from 0:44 to 0:55 (frames 47.6, 51.2, 55.2), and again in the verdict (1:30 to 1:41, frame 92.4). The four lower pairs turn red at 1:31.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The Qwen-Image bar is an empty dashed outline at 1:00 and gets its label, '48.48', at about 1:04, on the word. 4.28 is absent at 1:20 and on stage by 1:25, after the bar rises.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "The UniSpace bar and name come in at about 1:15 and are dashed and unlabelled through 1:20 (frame 80.2). The 4.28 number and bar rise on the word (frame 85.4).",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The narration says 'after 10,000 training steps' (ch1 0:48), and the bars are labelled 'after 10,000 steps' (ch1 0:46 to 1:06).",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "The narration still says 'a test called HallusionBench, from 0.39 to 0.21, where higher is better' (ch1 0:55 to 1:04, frames 57.6 to 64.6) with no gloss of what the test measures.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "The Beers card shows 'arXiv 2612.03216' under 'Baidu ERNIE team' from 1:16 to 1:26 (frames 76.4 to 86.5). The paper's title is still not on stage, but the ID is enough to look it up.",
+   "reviewer": "story"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "The arrow from the reader to the static is still absent at 0:18 and appears at about 0:21, after 'take in that static'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "The patch is now a thin outline, and 'OPEN' reads in full from 0:54 (frames 54.4 to 62.6).",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "The dial is still a small icon on the head at ch2 1:32 to 1:38 (frames 93.2 to 98.4). The artist declined, arguing that chapter 3 draws it large, and that is a fair reason, but the chapter 2 cue is still small.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "The pipe is labelled '1,024', '64' and '1,024' (ch3 1:00 to 1:08, frames 60.3 to 68.3). The narration still says '1,024 detail numbers' with no definition.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "Tiles start filling on 'A second problem' (frame 77.2 shows the top three rows filled) and are full by about 1:20 (frame 80.2). The first two seconds are still nearly dark.",
+   "reviewer": "story"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "The tile grid fills during the narration that describes it (ch3 1:17 to 1:20) and is complete by frame 80.2.",
+   "reviewer": "story"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "The lane after the gate stays dark in frames 60.3 to 68.3 (about 1:00 to 1:08) and is teal again by 71.3.",
+   "reviewer": "story"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "The teal curve now sits well below the dashed line, labelled 'with the bottleneck: low, then rising' (ch3 1:12 to 1:15, frame 75.0).",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "partly fixed",
+   "why": "The clause now reads 'whose output starts at zero', which removes the ambiguity. The 27-word sentence is still one line.",
+   "reviewer": "story"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "The tile fill starts on 'A second problem' (ch3 1:17), so the grid is no longer blank while it is named.",
+   "reviewer": "story"
+  },
+  {
+   "note": 39,
+   "now": "not fixed",
+   "why": "The closing still ends on 'It taught the reader to draw' (ch4 1:46 to 1:50), after the verdict that editing trailed (1:08 and 1:25). The note's suggestion to end on the verdict was not taken, and the artist's report does not mention it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "Every reading pair is named (ch4 0:44 to 0:55 and 1:30 to 1:41), the same as the first and last.",
+   "reviewer": "story"
+  },
+  {
+   "note": 42,
+   "now": "partly fixed",
+   "why": "The stage now says 'image-editing test' and 'ImgEdit', but the narration still opens 'Editing is where it trails'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "'over three times the size' is still said while the size panel is on stage (ch4 1:14 to 1:25). Nothing says the size difference is untested, so the question is still closed by implication.",
+   "reviewer": "story"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The bars carry 'with the game, after 10,000 steps' from 0:19 (frames 19.2 to 21.8), so a viewer cannot read them as the run without the game.",
+   "reviewer": "story"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "The Qwen-Image bar is empty at 1:00 and rises with its number as 'Qwen-Image ... scores 48.48' is said (frame 64.2).",
+   "reviewer": "story"
+  },
+  {
+   "note": 49,
+   "now": "the note was wrong",
+   "why": "The phrase 'a much larger model that only draws' has a quoted basis: Table 3's heading 'Generation-only Models (x18)' supports it. The size panel also shows 4B plus 0.5B against 20B.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The dashed curve is labelled 'our expectation, not the paper's' (ch3 0:36), and the teal curve stays below it, labelled 'low, then rising' (ch3 1:12 to 1:15). The Figure 4 title now has its caption cited, so it stands.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "The title stays, and the Figure 4 caption and Section 4.4 reference are now in the claim's sources. The dashed line is labelled as the book's expectation (ch3 0:36).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The thumbnail stays static through the peak (ch3 0:35 to 0:42), clears on 'dropped' (about 0:42), and is the full street by 0:44.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "The bars are now labelled 'with the game, after 10,000 steps' (ch4 0:19). The narration still says 'early run' (ch4 0:17), and the masking game at 0:00 has no run label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "The caveat 'UniSpace's number is from its own paper; the scoring may differ' is on stage from about ch4 1:21 (frame at 85.4). It is small grey italic, and the narration does not say it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "The head is joined to the stack by a thin blue bracket and an arrow to the picture (ch4 1:44 to 1:50). The 'shares eyes and language' claim is not drawn clearly.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "All seven pairs carry names from ch4 0:47, and again in the verdict (ch4 1:30 to 1:41). Four are red at about 1:31.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "'Qwen-Image' with an empty outline appears at 0:58.5 (frame at 60.7), and the bar and '48.48' at about 1:02.6, on 'scores 48.48' (frame at 64.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "The outline appears at about 1:15 and the bar and 4.28 at about 1:21 (frame at 85.4 shows 4.28, frame at 80.2 does not). The number arrives during 'over three times the size', about a second before 'scores 4.28'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The stage now reads 'after 10,000 steps' under the six bars from ch1 0:47, which matches the narration.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "Captions are still about 10 px in every chapter (ch1 0:02). The maker declined because the size lives in the shared engine. That is a fair reason, but the captions still repeat the narration.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "'arXiv 2612.03216' appears under 'Baidu ERNIE team' on the Beers card from ch1 1:15 (frame at 76.4).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "The same caption size as note 12 (ch1 0:02). Declined for the same reason.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "The VAE shape appears on 'variational autoencoder' (ch2 1:07 to 1:10, frame at 69.8), and the narration now expands the term.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "'88.1 → 82.7' and '70.9 → 66.8' are in red from about ch2 1:26 (frame at 89.0).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "The arrow appears at about ch2 0:21 (frame at 21.1), after 'take in that static' (about 0:18 to 0:20). The maker kept the lag as small. It is about a second.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "The black block is now a thin outline, and OPEN is readable from ch2 0:56 (frame at 56.9).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "The two largest falls are labelled, and the four falls show as red ticks at ch2 1:26 to 1:30 (frame at 90.8). The ticks are small but visible.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "The dial is still about 15 px on the head when 'one dial' is said (ch2 1:32, frame at 93.2). Chapter 3 draws the gate large, but that comes after the moment the viewer needs it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "The stage now says 'text rendering, 30,000 steps' (ch3 1:31). The sample pictures are still captioned only 'an example', unlike the seam panels.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "The seam grid fills tile by tile from about ch3 1:16. It is partly filled at 77.2 and fully filled by 80.2, so it is never blank.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "The tiles fill as the narration names seams (ch3 1:17 to 1:20), so the stage moves with the words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "The meaning lane is dark from about ch3 0:57 to 1:08 (frames at 57.6 to 68.3) and teal again by 1:11 (frame at 71.3). The maker declined as it means redrawing the tube.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "The teal curve stays below the dashed line and is labelled 'low, then rising' (ch3 1:15, frame at 75.0).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "The seam grid is not empty: tiles start to fill from about ch3 1:16 (frame at 77.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "The grid fills on 'A second problem was seams' (ch3 1:16 to 1:20), so it is not blank while it is named.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "All seven pairs are named from ch4 0:47 (frame at 47.6).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "The size panels still appear beside the editing gap (ch4 1:19 to 1:25), with no on-stage note that size is untested.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "The MMBench bar sits about 0.02 under its marker, and the 'still lower' tag stays (ch4 0:41, frame at 41.8). The scale cannot show a 0.02 gap, so the maker's reason holds, but the picture does not show the gap.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The label 'with the game, after 10,000 steps' appears at ch4 0:19 (frame at 19.2), and the bars now show the with-game scores.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "The 48.48 bar and label now arrive on 'scores 48.48' (ch4 1:02.6), not when the name is said. See note 8.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch3 0:36 the dashed line is labelled 'our expectation, not the paper's'. ch3 1:12 to 1:15 the teal curve stays under the dashed line, labelled 'low, then rising'. The title is kept and is now backed by the Section 4.4 'Fig. 4' quote.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same frames as note 1. The dashed line is no longer presented as the paper's figure, and the teal curve no longer matches the target.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:34, 0:36 and 0:41 show static in the thumbnail. The street appears only at 0:44.8, after 'dropped'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch4 0:00 says 'In training' and the bars are labelled 'with the game, after 10,000 steps' (0:19). But ch4 0:17 still says 'In that early run', and the stage is still not stated for the frozen-backbone question.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 1:21 caption 'UniSpace's number is from its own paper; the scoring may differ' appears under the bars. It is small, and the narration still says 'Editing is where it trails'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 1:44 to 1:50 the blue plates join the head, and 'A small head shares the reader's own eyes and language' is said before 'It taught the reader to draw'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:47 onward the seven pairs carry names. At 1:30 the verdict chart names all seven and four are red.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 1:02 (frame 64.2) 48.48 appears on 'scores 48.48', not at 0:59.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch4 1:21 the 4.28 label appears during 'over three times the size', about one second before 'scores 4.28'. Close enough to pass.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:44 the stage and narration both say 'after 10,000 steps'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 0:52 the line still says only 'where higher is better'. HallusionBench is not glossed.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "ch1 0:02 captions are still about 10 px in a 770 px frame. The makers declined because the size is set in the engine.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 1:11 the Baidu card shows 'arXiv 2612.03216'. The title is still not named.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "Same as note 12.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 1:12 no cue has been added for how to say 'Beers'. The makers declined.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Same as note 10.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 1:02 the line still says 'Beers skips that and draws pixels directly'. That is accurate for the main model, so the makers' reason holds.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 0:69.8 'a variational autoencoder, or VAE', and the VAE box appears on 'autoencoder'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch2 1:26 to 1:31 the falls are labelled in red: 88.1 to 82.7 and 70.9 to 66.8.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Same as note 18.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "ch2 0:21.1 the arrow is present. It was absent at 0:18.1, so it arrives after 'take in that static'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch2 0:56.9 to 1:02 OPEN reads in full inside a thin outline.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch2 1:26 to 1:31 two labelled falls and red ticks on the four that dropped.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "ch2 1:32 to 1:38 the dial is still about 15 px. It is labelled 'one dial' but not enlarged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "Same as note 18.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch3 1:38 the narration still says 'Keeping the reading intact'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch3 1:25 the narration still says 'a short drawing-only run'. The stage shows '30,000 steps' at 1:30.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "Same as note 27.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:17 'set from the meaning by two small layers whose output starts at zero'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "ch3 0:57 the narration still says '1,024 detail numbers'. The stage shows '1,024' at 1:00 but nothing defines it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch3 1:14 to 1:19 the tiles start on 'A second problem' and are full by about 1:20.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "Same as note 31.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 29.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "ch3 0:57 to 1:06 the lane after the gate is dark, and it is teal again by 1:08.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 1:15 the teal curve sits under the dashed line, labelled 'low, then rising'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Same as note 31.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "not fixed",
+   "why": "ch3 0:17 the sentence is still one line with a colon and a participial clause.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "Same as note 31.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "not fixed",
+   "why": "ch4 1:44 to 1:50 the closing is unchanged in its ending, 'It taught the reader to draw', after the 1:25 verdict.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:47 the seven pairs are named under the chart.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "the note was wrong to begin with",
+   "why": "The source now includes Table 3's 'Generation-only Models' heading, which supports 'only draws'. The claim is sourced.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 1:07 the line still says 'Editing is where it trails'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "ch4 1:03 the size panel is unchanged, and no open-question line has been added.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "ch4 0:41 the MMBench bar still sits just under its marker.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 0:19 the bars are labelled 'with the game, after 10,000 steps'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "Same as note 8.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "not fixed",
+   "why": "ch4 0:54 the narration still says '48.58' and '48.48' in one breath.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "ch4 1:25 the 34-word sentence and its two 'mostly' are unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 49,
+   "now": "the note was wrong to begin with",
+   "why": "Same as note 41. The 'Generation-only Models' heading is now quoted in the claim.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.77,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.92,
+    "clarity": 8,
+    "story": 8.25,
+    "visual": 7.5,
+    "sync": 7.75,
+    "sound": 7.75,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.89,
+   "scores": {
+    "accuracy": 7.63,
+    "depth": 8,
+    "clarity": 7.83,
+    "story": 8.33,
+    "visual": 7.88,
+    "sync": 8,
+    "sound": 7.75,
+    "curiosity": 7.67
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

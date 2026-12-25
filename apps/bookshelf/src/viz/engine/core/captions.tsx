@@ -20,7 +20,8 @@ export function CaptionText({ c }: { c: CaptionItem }) {
 /**
  * Lower-third captions rendered as HTML over the stage (crisper than SVG
  * text, and KaTeX needs HTML anyway). Opacity/translate come straight from
- * the sampled fade envelope, so captions scrub with everything else.
+ * the sampled fade envelope, so captions scrub with everything else. Their size follows the stage, not the window: they
+ * keep the same proportion to the picture on a laptop, on a large screen and in full screen, and never go under 14px.
  */
 export function Captions({ items }: { items: CaptionItem[] }) {
   return (
@@ -35,6 +36,7 @@ export function Captions({ items }: { items: CaptionItem[] }) {
         alignItems: 'center',
         gap: 8,
         pointerEvents: 'none',
+        containerType: 'inline-size',
       }}
     >
       {items.map((c) => (
@@ -43,7 +45,7 @@ export function Captions({ items }: { items: CaptionItem[] }) {
           style={{
             opacity: c.u,
             transform: `translateY(${(1 - c.u) * 10}px)`,
-            fontSize: 'clamp(14px, 1.9vw, 24px)',
+            fontSize: 'clamp(14px, 1.7cqw, 30px)',
             lineHeight: 1.45,
             textAlign: 'center',
             color: '#e6edf6',

@@ -1,0 +1,212 @@
+{
+  "format": 3,
+  "slug": "what-the-zoom-adds",
+  "title": "What the Zoom Adds",
+  "subtitle": "Zooming in on a picture helps a model mostly by handing it pixels it never saw.",
+  "animal": "animal.webp",
+  "accent": "#8fd3ff",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Demystifying Thinking With Images",
+    "authors": [
+      "Bingyang Wang",
+      "Xinyan Velocity Yu",
+      "Yunjie Tian",
+      "Haozheng Luo",
+      "Di Fu",
+      "Nuno Vasconcelos",
+      "Yijiang Li"
+    ],
+    "publishedDate": "2026-12-08",
+    "selectedForDate": "2026-12-21",
+    "stableId": "arXiv:2612.12272",
+    "arxivBaseId": "2612.12272",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.12272",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.12272",
+    "canonicalUrl": "https://arxiv.org/abs/2612.12272",
+    "pdfUrl": "https://arxiv.org/pdf/2612.12272",
+    "projectUrl": "https://irisicy4.github.io/DemystifyingTWI/",
+    "officialCodeUrl": "https://github.com/Irisicy4/DemystifyingTWI",
+    "officialCodeCommit": "b546f17c5011e9428d0e3cc541a57d30af14bfde",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 127 visible upvotes on the Hugging Face page for 2026-12-21; the next two papers showed 84 and 61 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "A Photo Too Big to See",
+      "blurb": "A model squeezes a huge photo before it reads it. Then it learns to look closer.",
+      "scene": "books/what-the-zoom-adds/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        9.793,
+        18.473,
+        27.293,
+        35.971,
+        45.891,
+        57.412,
+        66.578,
+        76.954,
+        84.884,
+        94.963
+      ],
+      "duration": 104.814
+    },
+    {
+      "number": 2,
+      "title": "Take the Zoom Away",
+      "blurb": "What a trained model does when the zoom hands back a black square.",
+      "scene": "books/what-the-zoom-adds/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        8.284,
+        17.361,
+        28.758,
+        43.908,
+        53.88,
+        66.606,
+        76.333,
+        85.701,
+        93.091
+      ],
+      "duration": 104.079
+    },
+    {
+      "number": 3,
+      "title": "The Resolution Gap",
+      "blurb": "Keep the photos fixed, shrink only the model's view, and watch what the zoom adds.",
+      "scene": "books/what-the-zoom-adds/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        9.533,
+        23.417,
+        33.652,
+        41.205,
+        52.754,
+        61.689,
+        71.245,
+        86.292,
+        99.726
+      ],
+      "duration": 108.409
+    },
+    {
+      "number": 4,
+      "title": "Zooming Only Where It Helps",
+      "blurb": "Models zoom when they don't need to. A change in training makes them stop.",
+      "scene": "books/what-the-zoom-adds/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        6.241,
+        11.693,
+        21.596,
+        28.565,
+        39.398,
+        51.233,
+        60.948,
+        72.682,
+        81.917,
+        91.184
+      ],
+      "duration": 98.412
+    }
+  ]
+}

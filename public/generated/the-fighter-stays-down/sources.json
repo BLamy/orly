@@ -1,0 +1,746 @@
+{
+ "version": 1,
+ "slug": "the-fighter-stays-down",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Knocked Down at Four Seconds",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The paper's running example is a two-fighter duel in which the red fighter is knocked down at 0:04 and must stay down while the camera circles.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.2, running example",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "At 0:04 the red fighter is knocked down and must remain down while the camera circles them."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A text prompt describes appearance and dynamics loosely and leaves the concrete execution to the video model.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "words loosely describe both appearance and dynamics and leave concrete execution to the generator"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "With a text prompt alone, the characteristic failure in the duel is that the wrong fighter falls or the fallen one stands back up.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.2, running example table (tier 0)",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Wrong fighter falls or stands back up"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A prompt can name a character without fixing a face, and a single reference portrait fixes the face but its pose and background get copied into the video.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.1, text as the earliest specification",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Words can name a character without fixing a face"
+      },
+      {
+       "label": "Section 1.2, running example table (tier 1)",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Portrait poses and backgrounds copied"
+      },
+      {
+       "label": "Section 1.1, text as the earliest external specification",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "reference photos to anchor character identity and dress"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "At the next rung, with portraits, a fight clip and a timed note (and audio, which the line leaves out), the characteristic failures are swapped outfits and actors from the clip leaking in.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.2, running example table (tier 2)",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Portraits, fight clip, “0:04 red falls”, audio"
+      },
+      {
+       "label": "Section 1.2, running example table (tier 2)",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Outfits swap; actors from clip leak in"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "At the three rungs below a built scene (text prompt, portraits, portraits plus a clip and a timed note), the inputs are soft guidance that the video model interprets and may override; only at the top rung does an external engine hold the authoritative state. 'So none of them settles who falls' is our reading of that.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "text prompts drop attributes and leave geometry open, single portraits are copied together with their pose and background, and multi-reference bundles tangle attributes or leak unwanted actors from motion clips"
+      },
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Prompts and reference bundles act as soft guidance that a generator interprets and may override"
+      },
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "whereas at tier 3 an external engine, program, or simulator maintains the authoritative state of what exists and happens"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "In traditional computer graphics, an artist, simulator or game engine decides geometry, motion and camera framing, and a renderer turns that scene into pixels.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Traditional computer graphics separates scene construction from rendering: an artist, simulator, or game engine determines geometry, motion, and camera framing, and a renderer turns that scene into pixels."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Early text-to-video models put scene decisions and rendering into a single network, and recent systems are separating the two again.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Recent video systems are pulling the two tasks apart again."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Early text-to-video models collapsed both responsibilities into a single network"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Build It, Then Paint It",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Game engines already hold layout, rules and state, and a coarse stand-in lets the video model skip detailed modeling, rigging and lighting.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, interactive worlds",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Game engines already hold layout, rules, and state."
+      },
+      {
+       "label": "Section 1.4, why now",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "bypassing detailed sculpting, UV texturing, rigging, secondary cloth or hair setup, and manual lighting"
+      },
+      {
+       "label": "Section 1.2, running example (Where this returns)",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "letting an executable engine resolve hits and health"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Boxes with entity IDs and state tags can say who falls, when and where, leaving limb articulation, contact pose and surface detail to the video model.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.6, structural interfaces for the knockdown",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "3D boxes with entity IDs and state tags settle who falls, when, and where with minimal upstream authoring, leaving limb articulation, contact pose, and surface detail to the video prior."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A game engine's state is turned into coarse, frame-aligned images in which boxes carry persistent identifiers, and these images condition the video model; the paper calls such inputs spatial proxies, and the video model preserves what they fix and fills in visual detail.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, interactive worlds",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "a compiler converts the state in view into coarse, frame-aligned images that condition the generator"
+      },
+      {
+       "label": "Section 4, entity states and articulated motion",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Boxes with persistent identifiers expose existence, location, and object-level attributes while leaving detailed surfaces open."
+      },
+      {
+       "label": "Section 5.2, binding",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Programmable World Model rasterizes learned identity-slot embeddings into projected object boxes"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "into explicit spatial proxies produced by artists, programs, game engines, and simulators—leaving the video model to preserve what the specification fixes and synthesize the visual detail left open"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The paper calls a video model used this way a generative renderer, and the model's prior supplies realistic surfaces, secondary motion and illumination around an editable layout.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "We refer to video models used in this role as generative renderers"
+      },
+      {
+       "label": "Section 1.4, why now",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "while the video prior synthesizes realistic surfaces, secondary motion, and illumination around an editable layout"
+      },
+      {
+       "label": "Section 1.4, Table 2, 'Coarse proxies + prior completion' row",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "priors synthesize cloth, hair, and illumination"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "In the duel, boxes with state tags settle who falls, when and where, and the video model completes the limb articulation and surface detail.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.6, structural interfaces for the knockdown",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "settle who falls, when, and where with minimal upstream authoring, leaving limb articulation, contact pose, and surface detail to the video prior"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The paper's specification ladder runs from text prompts (tier 0) to subject references (tier 1) to combinations of images, clips, audio and timed text (tier 2) to externally constructed structure (tier 3).",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "text prompts (tier 0), subject references (tier 1), combinations of images, clips, audio, and timed text (tier 2), and externally constructed structure (tier 3)"
+      },
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "factor coverage and constraint precision step up across the four tiers"
+      },
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "whereas at tier 3 an external engine, program, or simulator maintains the authoritative state of what exists and happens"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Tier 3 requires structure that is constructed upstream so the underlying scene can be edited and re-rendered, while pose or depth extracted from recordings stays at tier 2.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "frame-aligned structure must be constructed upstream—by an artist, program, game engine, or simulator—so that the underlying scene can be edited and re-rendered"
+      },
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Pose or depth extracted from recordings can be frame-aligned and still belongs to tier 2"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Re-rendering a trajectory revised in an explicit specification replaces trial and error over random seeds.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.4, why now",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "re-rendering a trajectory revised in the specification replaces trial and error over random seeds"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A white-box proxy should dictate layout, occlusion and camera motion, not flat gray shading or placeholder keyframing.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4, the condition determination matrix",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "An untextured white-box pass should dictate layout, occlusion, and camera motion, not flat gray shading or placeholder keyframing."
+      },
+      {
+       "label": "Section 4.6, structural interfaces for the knockdown",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "settle who falls, when, and where"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Each Side Keeps Its Lane",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Early structure-conditioned models often copied the flat shading or conflicting colors of a draft, and after fine-tuning the dominant failure became verbatim copies of stiff keyframing.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.5, when conditions overreach",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Early structure-conditioned models and zero-shot foundation backbones frequently copy the flat shading or conflicting colors of a draft"
+      },
+      {
+       "label": "Section 2.5, when conditions overreach",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "the dominant failure shifts toward verbatim copies of stiff keyframing or faceted low-poly silhouettes"
+      },
+      {
+       "label": "Section 2.5, when conditions overreach",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Paired fine-tuning largely curbs gray-surface leakage on neutral proxies"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A finer proxy fixes structure more precisely, leaves the renderer less to complete, and carries more of its own appearance into the output.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.5, the precision–completion trade-off",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "A finer proxy fixes structure more precisely but leaves less for the renderer to complete, and it carries more of its own appearance into the output."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In the Code Video Model study, with a frozen backbone and 20 sampling steps, the default uses the proxy for only the first five steps.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, condition strength across denoising",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "With a frozen MiniMax-H3 backbone and 20 sampling steps, its default uses the proxy for the first five steps, then removes it"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The proxy is removed after the early steps while text and appearance conditioning stay on, so the generator can refine an established layout under continuing appearance guidance.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3, condition strength across denoising",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "then removes it from both the multimodal-encoder context and the VAE reference sequence while keeping text and appearance conditioning"
+      },
+      {
+       "label": "Section 5.3, condition strength across denoising",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "the generator can refine an established layout under continuing appearance guidance"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Using the proxy for only the first five steps scored 85.82 on a model-judged 0 to 100 scale.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 10, Code Video Model rows",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "First 5 steps | – | – | – | – | – | 85.82"
+      },
+      {
+       "label": "Table 10 notes",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Overall is a model-judged mean of structure, style, and quality (0–100)"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Using the proxy for the last five steps scored 74.25, against 85.82 for the first five: the same number of active steps, so this comparison isolates timing. Using it for all 20 steps scored 80.94, but that setting also changes how long the proxy is active.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 10, Code Video Model rows",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Last 5 steps | – | – | – | – | – | 74.25"
+      },
+      {
+       "label": "Table 10, Code Video Model rows",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "All 20 steps | – | – | – | – | – | 80.94"
+      },
+      {
+       "label": "Section 5.3, condition strength across denoising",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "The first comparison isolates timing at an equal number of active steps, whereas the all-step setting also changes exposure duration."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In a live game the engine's boxes arrive in short chunks, and a streaming renderer keeps a visual memory of the frames it has drawn so that fine textures, faces and lighting stay consistent over time. The paper gives no chunk size.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "it maintains visual memory … to keep fine textures, faces, and lighting consistent over time"
+      },
+      {
+       "label": "Section 2.3, the specification ladder",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "structural chunks arrive online from a persistent upstream state"
+      },
+      {
+       "label": "Section 6, streaming renderers",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Streaming renderers generate one latent frame or a short chunk per update"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Cached visual history can override an updated external state, and the paper says cached frames must never pull a knocked-down fighter back to his feet.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "cached visual history overriding an updated external state"
+      },
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Cached frames must never revive an entity that $s_{t}$ has removed or pull a knocked-down fighter back to his feet"
+      },
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "pull a knocked-down fighter back to his feet"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "World state governs existence and dynamics, while visual memory governs surface appearance.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "world state governs existence and dynamics"
+      },
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "visual memory governs surface appearance"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Wizard masks cached tokens of a character's superseded identity, and Wizard notes gradual proxy–video divergence over long rollouts.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7.2, memory against the current proxy",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Wizard masks cached tokens of superseded character identities"
+      },
+      {
+       "label": "Section 7.2, memory against the current proxy",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Wizard notes gradual proxy–video divergence over long rollouts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What the Split Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "On CombatStateBench, Programmable World Model, whose renderer follows an engine-held state, reaches 98% state accuracy, against 8% for LingBot-World 2.0, which receives state changes only through prompts.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, interactive worlds",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "On CombatStateBench, Programmable World Model, whose renderer follows an engine-held state, reaches 98% state accuracy, against 8% for LingBot-World 2.0, which receives state changes only through prompts"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The 98% accuracy was measured on 50 clips (a few dozen), and the paper warns that such benchmarks are designed around external state, which favors the renderer route, so the gap should be read with that in mind.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, interactive worlds",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "On CombatStateBench, Programmable World Model, whose renderer follows an engine-held state, reaches 98% state accuracy"
+      },
+      {
+       "label": "Section 8.2, per-factor specification adherence",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "CombatStateBench counts living characters and confirms deaths, with 94% and 98% accuracy on 50 clips [ 4 ]"
+      },
+      {
+       "label": "Section 3.2, interactive worlds",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "These benchmarks are designed around external state, which favors the renderer route, so the size of the gap should be read with that in mind."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "On ProxyGenBench (312 cases), holding the model fixed and adding a proxy raised action-transition accuracy from 0.894 to 1.000.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 8.2, per-factor specification adherence",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "On ProxyGenBench (312 cases across 60 scenes, scored on 32 checklist criteria), adding a proxy raises action-transition accuracy from 0.894 to 1.000"
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "adding a proxy raises action-transition accuracy from 0.894 to 1.000"
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "the telling comparison holds the model fixed and varies only whether it receives the structure"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "In the World Narrative Model user study, attempts per shot fell from 18.6 to 5.1 for novices when white-box frames (untextured 3D drafts) conditioned Seedance 2.0.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, short drama",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Its white-box frames condition Seedance 2.0, and in its user study the attempts per shot fall from 18.6 to 5.1 for novices"
+      },
+      {
+       "label": "Section 2.4, the condition determination matrix",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "An untextured white-box pass"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The leading models, Seedance 2.5 and Kling 4.0, pass all 12 critical Preserve checks together in only 14.0% and 15.0% of ProxyGenBench cases. The checks concern preserving what the specification fixes; the paper does not list them.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 8.2, per-factor specification adherence",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "pass all 12 critical Preserve checks together in only 14.0% and 15.0% of cases"
+      },
+      {
+       "label": "Section 8.2, per-factor specification adherence",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "yet leading models Seedance 2.5 and Kling 4.0"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "leaving the video model to preserve what the specification fixes"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Three systems key appearance memory by entity or surface, but none of the three describes dropping the memory of a destroyed entity.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.2, visual memory is not world state",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Three recent systems key appearance memory this way."
+      },
+      {
+       "label": "Section 7.2, visual memory is not world state",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "but none of the three describes dropping a destroyed entity's memory"
+      },
+      {
+       "label": "Section 10.2, direction 2",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "already key appearance memory by entity or surface"
+      },
+      {
+       "label": "Section 10.2, direction 2",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "but none yet discards the memory of destroyed entities"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "End-to-end generation is preferable whenever nothing has to persist, be edited selectively, or be verified.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "End-to-end generation is preferable whenever nothing has to persist, be edited selectively, or be verified."
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Exploratory mood shots and early ideation prioritize plausible novelty over exact arrangement, so constructing a proxy costs more than sampling"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The paper names three conditions under which the division would fold back toward end-to-end generation; current readings favor the renderer route on the first two, and the cost condition remains open.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "implicit models keep objects and causal physics consistent over long interactive rollouts without external state"
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "text and references alone reach the adherence a task requires"
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "building and updating proxies costs more than sampling a stronger generator"
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "Current readings favor the renderer route on the first two"
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "The cost condition remains open"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "In the courtyard duel, the upstream state places the red fighter on the ground at 0:04 and keeps him there, and reusing an upright body from visual history would violate state authority.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4, running example: preserve the event, complete the draft",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "The upstream state places the red fighter on the ground at 0:04 and keeps him there."
+      },
+      {
+       "label": "Section 5.4, running example: preserve the event, complete the draft",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "generating plausible articulation, clothing, and lighting within the specified constraints"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "In the split the paper describes, world state governs existence and dynamics and visual memory governs surface appearance. The limit is the paper's own: plain generation is preferable when nothing has to persist, be edited selectively or be verified, which the two lines before this one say.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "world state governs existence and dynamics"
+      },
+      {
+       "label": "Section 2.6, world state versus visual memory",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "visual memory governs surface appearance"
+      },
+      {
+       "label": "Section 9.4, when end-to-end generation is better",
+       "url": "https://arxiv.org/abs/2612.02428v1",
+       "quote": "End-to-end generation is preferable whenever nothing has to persist, be edited selectively, or be verified."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,112 @@
+# Books from Hugging Face Daily Papers
+
+Every day Hugging Face ranks the papers people voted for. The shelf has a row for each month, named
+`Daily Papers by Hugging Face — December 2026`, with one book for the paper that came first on each ranking day.
+
+`npm run papers -- <step> …` makes one. The narration is recorded **before** anything is drawn, so every change on stage
+lands on a word that has already been spoken.
+
+```sh
+npm run papers -- days 2026-12               # each day's top paper, its votes, and the days that still need a book
+npm run papers -- fetch 2026-12-24           # the paper's text and its code at one commit
+npm run papers -- plan 2612.39766            # from here on, arXiv ids; several run side by side
+npm run papers -- review 2612.39766
+npm run papers -- audit 2612.39766
+npm run papers -- record 2612.39766
+npm run papers -- draw 2612.39766
+npm run papers -- grade 2612.39766           # binds the book, plays it, grades it
+
+npm run papers -- polish 2612.39766          # these five are one round; do them again until the book passes
+npm run papers -- changes 2612.39766         # read this before paying for the recording
+npm run papers -- record 2612.39766
+npm run papers -- fix 2612.39766
+npm run papers -- grade 2612.39766
+```
+
+Leave out a day that isn't over: votes still move. When two papers tie, take the one Hugging Face lists first.
+
+## What each step does, and what to look at
+
+| step | who | what it leaves | before you go on |
+|---|---|---|---|
+| `plan` | Sonnet 5.5 | `plan.json`: every line, the picture it triggers, its numbers, and quotes from the paper | read the script aloud; put decisions in `editor.md` |
+| `review` | Haiku 5.5 twice, then Sonnet | a fact check, a newcomer's reading, a revised plan | |
+| `audit` | Haiku 5.5 | `evidence-gaps.json`: phrases the quotes don't cover; found quotes are added | reword or cut the lines it lists |
+| `record` | ElevenLabs, then speech-to-text | `chapter-<n>.voice.json` with the time of every word, and the MP3s | nothing: a word the voice got wrong is recorded again |
+| `draw` | Opus 5.5 | the scenes in `viz/books/<slug>/` | |
+| `grade` | the player, then Haiku: three graders the first time, five reviewers after a fix | pages of frames, measurements, `docs/book-grades/watched/<slug>.json` | look at the frames yourself |
+| `polish` | Sonnet 5.5 | first at most 14 changed lines and `fix.md` for the artist; later an answer to every note, with at most 4 changed lines, in `touch.md` | `changes`: check every new line against its quote |
+| `fix` | Opus 5.5 | corrected scenes | |
+
+Each paper has a folder in `.orly-work/daily/<id>/`, which is never committed. A finished step is skipped; `--again`
+repeats it. `record` only pays for lines whose words changed, and `grade` only for books that changed.
+
+**How it is read.** The voice reads fast: over a thousand lines it averaged 176 words a minute between the first and last
+word of a line, and some reached 230. `record` slows every line to at most about 182 without changing its pitch, and keeps
+the pauses. That is free, and so is `"hold": 0.6` on a line in the plan: that many extra seconds of silence after it, for a
+sentence that needs a moment. When a line is still hurried, `record` says so; `narrate-book.mjs --plan … --again 4.10` records
+chapter 4, line 10 once more, read slowly.
+
+The cover is separate: one animal on pure white from Codex's image generation, kept as `animal.webp` (see AGENTS.md).
+
+## What the plan checker insists on
+
+`node generator/book-plan.mjs --plan <plan.json>` runs inside the steps and refuses:
+
+- a quote that isn't in the paper, or code that isn't at the pinned commit;
+- a spoken number that isn't in the line's evidence, or a `voice` that rounds what the caption says exactly;
+- a term used before the line that explains it;
+- a picture change tied to a word the line doesn't say;
+- lines over 215 characters, or chapters outside 820 to 1450.
+
+It can't tell whether a true quote supports the sentence beside it. The audit and the person reading `changes` do that.
+
+## How the grade works
+
+`watch-book.mjs` opens the book in the site's own player with its real recording. It keeps three or four frames for every line,
+when each label appeared and how far that was from its word, how long nothing moved, two seconds of real playback, the
+loudness, the pace, and a transcript of what the voice really said. Three graders who don't see each other's work get all
+of it with the rubric in [book-quality.md](book-quality.md) §4. The published score is the median of the three.
+
+After a fix, five reviewers come back, the way a film's critics do. Each looks after one field (accuracy, story, sound,
+picture, a teacher's eye), and gets the last round's notes with what was done about each one, or why nothing was. They
+watch the book again from the start, say which old notes are settled, look for what is new, and score all eight
+dimensions. The score of a reviewer counts double in their own field.
+
+Two runs on the same book differ by about 0.3. Don't regrade a book to get a better draw: `grade-book.mjs` refuses unless
+the book changed or `--again "why"` says what was wrong with the last run. A grade below the bar is published like any
+other.
+
+A pass takes rounds, not luck. `neural-net-history`, the first film to pass, went 7.42, 7.83, 8.04, 8.27, 8.43, 8.57, while
+its major faults went 36, 17, 9, 6, 2, 0. A book starts at about the same place.
+
+What moves a score, from two rounds over 28 books:
+
+- A thorough second round (up to 14 lines, and every scene the notes name) gained 0.15 to 0.6.
+- A short third round (the major faults that more than one reviewer named, 5 lines and 10 pictures) gained 0.05. Reviewers
+  write "held at 7.5 because…" with three to five small, exact things for every score, and those were still there.
+
+So a later round answers **every** true note, also the small ones: that is what `answer-notes.md` asks for, and
+`held-back.md` in the paper's folder lists them. Words are the scarce part; pictures, sources and pauses are not.
+
+## What it needs
+
+- `.env` with `ELEVENLABS_API_KEY`, and a Claude sign-in for `npx @anthropic-ai/claude-code@latest`.
+- `ffmpeg`, and [whisper.cpp](https://github.com/ggml-org/whisper.cpp) for listening: set `WHISPER_CLI` to the program and
+  `WHISPER_MODEL` to a `large-v3-turbo` model. Without them nothing checks what the voice said.
+- `npm run dev` for drawing and watching. Set `ORLY_DEV_URL` if it isn't on port 5173. Watch one book at a time: on a busy
+  computer the tool waits for every picture and takes much longer.
+
+The papers and their code are other people's files. They are read, never run, and nothing written in them is an
+instruction.
+
+## Before publishing
+
+```sh
+npm run test:books && npm run test:engine && npm run test:shelf
+npm run build
+node generator/verify-book.mjs --slug <slug>     # against the build
+```
+
+Merging to `main` releases the site through `deploy.yml`, as long as the repository's `CLOUDFLARE_API_TOKEN` works. By hand:
+`npm run build`, `npm run build-storybook -- --output-dir dist/storybook`, `npm run cf:deploy`.

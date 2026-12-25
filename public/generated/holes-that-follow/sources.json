@@ -1,0 +1,694 @@
+{
+ "version": 1,
+ "slug": "holes-that-follow",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Model That Looks Right",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Recent generative models produce triangle meshes from text or images, and many produce visually convincing geometry.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "rapid text- or image-conditioned synthesis of triangle meshes"
+      },
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "many 3D generators produce visually convincing geometry or appearance"
+      },
+      {
+       "label": "Contributions, the verification gap",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "where “looks right” $\\neq$ “coded right”"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Many generators give convincing geometry without exposing the construction rules and dependencies needed to edit it.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "many 3D generators produce visually convincing geometry or appearance without exposing the construction rules and dependencies needed for controlled editing"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "many such outputs do not directly expose construction history or parameter dependencies"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Stretching a static mesh flange along one axis shears circular bolt holes into ellipses.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "stretching a static mesh flange along one axis shears circular bolt holes into ellipses"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Two 3D assets can look virtually indistinguishable in a resting view while behaving completely differently once they enter engineering design and editing. (The first sentence, a round bolt with room to rock in an oval hole, is the book's own illustration.)",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "two 3D assets can look virtually indistinguishable in a resting view while behaving completely differently the moment they enter engineering design"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Swinging a cabinet door tears a mesh apart.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "swinging a cabinet door tears fused vertices apart"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Computer graphics, mechanical engineering and physical simulation have long kept how a 3D world is constructed apart from how it is drawn into pixels, describing construction with parametric feature trees and similar structures.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Construction and constraints typically rely on parametric feature trees, procedural grammars, material directed acyclic graphs (DAGs), kinematic joint chains, and engine scene graphs."
+      },
+      {
+       "label": "Section 1.1, motivation",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Computer graphics, mechanical engineering, and physical simulation have long separated how a 3D world is constructed and constrained from how it is rasterized into pixels"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Foundation models now emit native engine and software code, and the input can be language, sketches or images.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1.3, Era III",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "multimodal foundation models shifted to emitting native engine and software code"
+      },
+      {
+       "label": "Section 1.2, core problems",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Given multimodal input $x$ (language, 2D sketches or blueprints, images"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Different programs can compile to the same output, so matching the output does not identify the program.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.2, shared obstacles",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "many-to-one program equivalence ... can yield"
+      },
+      {
+       "label": "Section 1.2, shared mathematical obstacles",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "$P_{1}\\neq P_{2}$ can yield"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Part as a Recipe",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In the paper's flange example, a program can place its bolt holes at plus and minus L/4.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, Figure 10",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "a flange program that places its bolt holes at $\\pm L/4$"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A program is run by host software, such as a CAD kernel, which turns it into geometry.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "executable programs that host software turns into geometry, appearance, and behavior"
+      },
+      {
+       "label": "Section 1.2, executable programs and host semantics",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "a CAD kernel, DCC suite, browser engine, or physics simulator"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A program couples discrete structural steps with continuous numeric parameters such as dimensions.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1.2, executable programs",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "coupling discrete structural operators ... structure-dependent continuous parameters"
+      },
+      {
+       "label": "Section 2.2, feature histories and CAD scripts",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "retaining Eq. ( 4 ) shifts hole centers from $\\pm 28$ to $\\pm 48$ when $W$ widens from $80$ to $120$"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The paper's flange is 40 mm long and is resized to 64 mm, where the intended hole centers are plus and minus 16 mm.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, Figure 10",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "build the same 40 mm part, but once the flange is resized to 64 mm"
+      },
+      {
+       "label": "Figure 10 caption",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "their intended $\\pm 16$  mm centers"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Resized to 64 mm, the program that places its holes at plus and minus L/4 puts them at the intended plus and minus 16 mm centers.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7.3, Figure 10",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "a flange program that places its bolt holes at $\\pm L/4$"
+      },
+      {
+       "label": "Section 7.3, Figure 10",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "once the flange is resized to 64 mm"
+      },
+      {
+       "label": "Figure 10 caption (a)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "their intended $\\pm 16$  mm centers"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Recent models emit native code such as CadQuery Python for CAD.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1.3, Era III",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "emitting native engine and software code ... CadQuery Python"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The survey places 3D coding under one formulation and examines how it is evaluated.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "This paper places 3D coding under a unified formulation and taxonomy"
+      },
+      {
+       "label": "Section 7, opening",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "This section asks what the benchmarks check and when their scores can be compared."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The paper compares a flange program that uses a rule at plus and minus L/4 with one that uses a fixed plus and minus 10 mm.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, Figure 10",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "a flange program that places its bolt holes at $\\pm L/4$ and one that places them at a fixed $\\pm 10$  mm"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "At the original size the two flange programs build identical parts.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 10 caption",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "are identical at $L=40$  mm"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A Perfect Score, Broken",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The second flange program places its holes at a fixed 10 mm.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 10 caption",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "a fixed $\\pm 10$  mm are identical at $L=40$  mm"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Benchmarks grade resting geometry with volumetric IoU, which is the shared volume over the combined volume (our reading of the term; the paper's bushing numbers 4032/4048 fit it).",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 7.1, verification channels",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "using Chamfer distance, volumetric IoU, F-score"
+      },
+      {
+       "label": "Figure 10 caption (b)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "$\\mathrm{IoU}=4032/4048\\approx 0.996$"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The two flanges are identical at the original 40 mm length with an overlap of 1.000, and resting metrics compare a program's output with a reference observation.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 10 caption",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "are identical at $L=40$  mm ( $\\mathrm{IoU}=1.000$ )"
+      },
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Resting metrics compare $\\mathcal{E}(\\hat{P})$ with a reference observation."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Resized from 40 mm to 64 mm, the rule-based flange puts its holes at the intended centers.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, Figure 10",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "build the same 40 mm part, but once the flange is resized to 64 mm"
+      },
+      {
+       "label": "Figure 10 caption",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "their intended $\\pm 16$  mm centers"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "After the resize the fixed-distance holes sit 6 mm inward from the intended centers and cut into the inner ribs (the paper does not define the ribs; 'bars near the center' is our gloss on 'inner').",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 10 caption",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "the fixed holes sit 6 mm inward from their intended $\\pm 16$  mm centers and cut into the inner ribs"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Resting metrics compare the output with a reference observation, so the fixed-distance program's score at 40 mm says nothing about what a resize does; they cannot tell whether a program encodes the intended design or only reproduces the observed coordinates.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 10 caption (a)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "are identical at $L=40$  mm ( $\\mathrm{IoU}=1.000$ )"
+      },
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "They cannot tell whether $\\hat{P}$ encodes the intended design or only reproduces the observed coordinates"
+      },
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Resting metrics compare $\\mathcal{E}(\\hat{P})$ with a reference observation."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In the paper's illustrative bushing, a 1 mm blind web leaves the overlap near 0.996: the web adds only 16 units to a 4032-unit tube (4048 combined), a sliver of the volume.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 10 caption (b)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "leaving a 1 mm blind web keeps volumetric overlap near unity ( $\\mathrm{IoU}=4032/4048\\approx 0.996$ )"
+      },
+      {
+       "label": "Figure 10 caption (b)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "an illustrative cylindrical bushing ( $R_{\\mathrm{out}}=10$  mm, $R_{\\mathrm{in}}=4$  mm, $L=48$  mm)"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The web closes the through-bore and blocks the shaft while exterior views are virtually unchanged, and only six of the 71 public benchmarks check mesh or B-rep topology (which includes counting holes via Betti numbers).",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 10 caption (b)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "closing the through-bore ( $\\beta_{1}$ : $1\\to 0$ ) and blocking the shaft"
+      },
+      {
+       "label": "Section 7.1, coverage",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Only six suites check mesh or B-rep topology"
+      },
+      {
+       "label": "Section 7.1, coverage",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Among the 71 general task suites in Table 7"
+      },
+      {
+       "label": "Section 7.1, verification channels",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Topo checks mesh or B-rep topology, for example through Betti-number error"
+      },
+      {
+       "label": "Figure 10 caption (b)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "exterior views virtually unchanged"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Next-token training treats numbers as ordinary tokens and gives no penalty in physical units such as millimeters.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 9.1, frontier models",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Next-token training treats numeric literals as ordinary tokens and gives no metric penalty in physical units such as millimeters"
+      },
+      {
+       "label": "Section 9.1, frontier models",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Continuous numbers and host semantics expose a second gap."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "In one part script a model may need to copy a given dimension, fit one from an image, or express hole spacing as a formula of plate width; deciding which values to fit continuously and which to write symbolically remains open. ('Our hole rule' is the book's L/4 flange example, the paper's own 'hole spacing as a formula'.)",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 9.1, frontier models",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "a model may need to copy a specified bore diameter, fit a fillet radius from an image, and express hole spacing as a formula of plate width"
+      },
+      {
+       "label": "Section 9.1, frontier models",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "deciding which values should be fitted continuously rather than written symbolically, remains open"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "A top score at 40 mm did not show the failure at 64 mm; telling whether a program encodes the intended design requires changing the program and executing it again.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "They cannot tell whether $\\hat{P}$ encodes the intended design or only reproduces the observed coordinates"
+      },
+      {
+       "label": "Figure 10 caption (a)",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "after resizing to 64 mm, the fixed holes sit 6 mm inward from their intended $\\pm 16$  mm centers"
+      },
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Detecting such cases requires changing the inferred program and executing it again."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Change It, Then Score It",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The authors propose a protocol in which the inferred program is edited through a declared interface and run again.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, protocol",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "We propose a four-stage protocol"
+      },
+      {
+       "label": "Section 7.3, stage 4",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Apply $\\Delta\\mathcal{I}$ through the declared interface and re-execute the edited program"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The protocol pairs the input with a short design-intent contract, such as the mounting holes sitting at plus and minus L/4.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, stage 3",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "a short design-intent contract $\\mathcal{I}$ that settles what the static target leaves open, such as “the mounting holes sit at $\\pm L/4$"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The contract names the interface for changes, and a held-out intervention such as a resize is not revealed at generation time.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, stage 3",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "The contract also names the interface through which changes are made: named parameters"
+      },
+      {
+       "label": "Section 7.3, stage 3",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Hold out an intervention $\\Delta\\mathcal{I}$ that is not revealed at generation time, such as a resize"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The result is compared with a verified reference program or specification, scoring whether the requested change took effect and whether anything that should stay fixed drifted.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, stage 4",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Compare the result with a verified reference program or a behavioral or physical specification"
+      },
+      {
+       "label": "Section 7.3, stage 4",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "scoring whether the requested change took effect and whether anything that should stay fixed drifted"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The program text need not match the reference, and a candidate that lacks the declared interface or breaks under the intervention fails.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, stage 4",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "the program text need not match the reference. A candidate that lacks the declared interface or breaks under $\\Delta\\mathcal{I}$ fails"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Of the 71 benchmark suites the survey tabulates, only one applies a counterfactual check, and it is limited to parameter sweeps.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.1, CF channel",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "CF (1 of 71, partial)"
+      },
+      {
+       "label": "Section 7.1, CF channel",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "only CADEngBench includes a counterfactual check, limited to parameter sweeps: it rebuilds each generated build(params) function over a family of parameter states"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The protocol is a proposal, and the verification channels were coded by the authors without multi-annotator agreement scoring.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.3, protocol",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "We propose a four-stage protocol"
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "were coded directly from released benchmark implementations and specifications by the authors without multi-annotator kappa scoring"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The authors list as open how to test a program inferred from an image, which declares no parameters, without revealing which dimensions will be edited.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 9.4, evaluation beyond static scores",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "how to test a program inferred from an image, which declares no parameters, without revealing in advance which dimensions will be edited"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The survey proposes telling whether a program encodes the intended design by changing it and executing it again; in the paper's flange example, two programs identical at 40 mm differ once resized to 64 mm.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7.3, protocol",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "We propose a four-stage protocol"
+      },
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "Detecting such cases requires changing the inferred program and executing it again"
+      },
+      {
+       "label": "Section 7.3, Figure 10",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "build the same 40 mm part, but once the flange is resized to 64 mm their holes end up 6 mm apart"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Resting scores cannot tell whether a program encodes the intended design; the paper's name for the gap is where 'looks right' is not 'coded right'.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Contributions, the verification gap",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "where “looks right” $\\neq$ “coded right”"
+      },
+      {
+       "label": "Section 7.3, counterfactual editability",
+       "url": "https://arxiv.org/abs/2612.17181v2",
+       "quote": "They cannot tell whether $\\hat{P}$ encodes the intended design or only reproduces the observed coordinates"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
