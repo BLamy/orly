@@ -1,499 +1,665 @@
-// One Big Hash Table: the first answer
-//
-// Grounding: solutions/object_oriented_design/hash_table/hash_map.py (the
-// primer's own HashTable: _hash_function(key) = hash(key) % self.size, set, get)
-// and README.md "Key-value store" (#key-value-store): "Abstraction: hash
-// table", O(1) reads and writes, backed by memory or SSD.
-//
-// Centerpiece: a WORKING hash table — keys fall through the hash gate and
-// deflect into buckets. Then traffic scales up: keys rain in, the memory bar
-// overflows, the box flickers as a single point of failure, and the problem
-// splits in two (partition / replicate) — the rest of the book.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  mulberry32,
-} from '../../core';
+// The Key-Value Store, chapter 1: one machine as a cabinet of eight hash-table drawers — a key hashed into drawer 2,
+// a flood that fills it, a crack that kills it, and the cabinet sliced into partitions and stamped into replicas.
+import type { ReactNode } from 'react';
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, mulberry32, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-import { Zone } from '../../primitives';
+import recording from './chapter-1.voice.json';
+import {
+  BAD,
+  Check,
+  CopyCard,
+  DIM,
+  FONT,
+  GOOD,
+  INK,
+  KEY,
+  KeyChip,
+  Label,
+  MONO,
+  Pool,
+  backOut,
+  clamp,
+  lerp,
+  mix,
+  ramp,
+  span,
+  win,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-/** Per-item window over one 0..1 driver channel (the stagger trick). */
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const D = voice.duration;
 
-// ---------------------------------------------------------------------------
-// Layout — the interview card, the hash table machine, the meters.
-// ---------------------------------------------------------------------------
+const T = {
+  kv: voice.on(0, 'key-value'),
+  two: voice.on(0, 'Two'),
+  put: voice.on(0, 'put'),
+  get: voice.on(0, 'get'),
+  e0: voice.end(0),
+  ds: voice.on(1, 'data structure'),
+  heart: voice.on(1, 'store'),
+  hash: voice.on(1, 'hash table'),
+  cls: voice.on(1, 'this exact class'),
+  e1: voice.end(1),
+  hf: voice.on(2, 'hash function'),
+  key: voice.on(2, 'key'),
+  mod: voice.on(2, 'mod the table size'),
+  ft: voice.on(2, 'number forty-two'),
+  b2: voice.on(2, 'bucket two'),
+  eight: voice.on(2, 'eight-bucket'),
+  e2: voice.end(2),
+  reads: voice.at(3),
+  oneHash: voice.on(3, 'One hash'),
+  bucket: voice.on(3, 'bucket'),
+  search: voice.on(3, 'short search'),
+  inside: voice.on(3, 'inside'),
+  e3: voice.end(3),
+  l4: voice.at(4),
+  small: voice.on(4, 'small scale'),
+  mem: voice.on(4, 'in memory'),
+  e4: voice.end(4),
+  l5: voice.at(5),
+  traffic: voice.on(5, 'traffic'),
+  millions: voice.on(5, 'millions of keys'),
+  thousands: voice.on(5, 'thousands'),
+  aimed: voice.on(5, 'all aimed'),
+  e5: voice.end(5),
+  fills: voice.on(6, 'Memory fills first'),
+  entire: voice.on(6, 'entire keyspace'),
+  e6: voice.end(6),
+  worse: voice.on(7, 'worse'),
+  spof: voice.on(7, 'single point of failure'),
+  dies: voice.on(7, 'every key it holds dies'),
+  e7: voice.end(7),
+  splits: voice.on(8, 'splits'),
+  part: voice.on(8, 'partition it'),
+  rep: voice.on(8, 'replicate it'),
+  too: voice.on(8, 'Too much data'),
+  vanish: voice.on(8, 'vanish'),
+  e8: voice.end(8),
+  answers: voice.on(9, 'those two answers'),
+  price: voice.on(9, 'price'),
+  first: voice.on(9, 'First, the split'),
+};
 
-const CARD = { x: 70, y: 150, w: 300, h: 150 } as const;
-const TABLE = { x: 480, y: 96, w: 360, h: 476 } as const;
-const GATE = { x: TABLE.x + 20, y: TABLE.y + 46, w: TABLE.w - 40, h: 74 } as const;
-const N_BUCKETS = 8;
-const ROW_H = 42;
-const ROW_Y0 = GATE.y + GATE.h + 22;
-const rowY = (b: number): number => ROW_Y0 + b * ROW_H + ROW_H / 2;
-const SLOT_X0 = TABLE.x + 46;
-const SLOT_DX = 46;
-const MEM = { x: 880, y: ROW_Y0, w: 18, h: N_BUCKETS * ROW_H - 8 } as const;
-const METER = { x: 1050, y: 150 } as const;
+// ───────────────────────── geometry ─────────────────────────
 
-// camera marks
-const CAM_CARD: CameraState = { x: 430, y: 270, k: 1.3 };
-// The table view sits high enough that the whole table clears the caption pill.
-const CAM_TABLE: CameraState = { x: 660, y: 356, k: 1.12 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
+const CAB = { x0: 490, x1: 790, y0: 96, y1: 516 };
+const DR_Y0 = 120;
+const PITCH = 49;
+const DH = 44;
+const DX0 = 508;
+const DX1 = 772;
+const drawerY = (i: number) => DR_Y0 + PITCH * i + 2;
+const drawerMid = (i: number) => drawerY(i) + DH / 2;
 
-// ---------------------------------------------------------------------------
-// The keys. Our throughline key "user:42" goes first; 13 more rain in later.
-// Buckets come from one seeded PRNG; slot order is arrival order.
-// ---------------------------------------------------------------------------
+const GATE = { x: 250, y: 196 };
+const BEAM = { x0: GATE.x, y0: GATE.y + 38, x1: DX0 + 4, y1: drawerMid(2) };
+const beamPt = (u: number) => {
+  // a cubic from the gate's mouth down and across to drawer 2
+  const p0 = [BEAM.x0, BEAM.y0];
+  const p1 = [BEAM.x0, BEAM.y0 + 70];
+  const p2 = [BEAM.x0 + 120, BEAM.y1];
+  const p3 = [BEAM.x1, BEAM.y1];
+  const m = 1 - u;
+  const a = m * m * m;
+  const b = 3 * m * m * u;
+  const c = 3 * m * u * u;
+  const d = u * u * u;
+  return { x: a * p0[0] + b * p1[0] + c * p2[0] + d * p3[0], y: a * p0[1] + b * p1[1] + c * p2[1] + d * p3[1] };
+};
+const BEAM_D = `M${BEAM.x0},${BEAM.y0} C${BEAM.x0},${BEAM.y0 + 70} ${BEAM.x0 + 120},${BEAM.y1} ${BEAM.x1},${BEAM.y1}`;
+const BEAM_LEN = 420;
 
-const rand = mulberry32(42);
+/** The cabinet slices into four boxes of two drawers; box 1 (drawers 2, 3) is then copied three times. */
+const SLICE = [0, 1, 2, 3].map((j) => ({ x: 640, y: DR_Y0 + 98 * j + 47 }));
+const BOX_AT = [
+  { x: 250, y: 262 },
+  { x: 535, y: 262 },
+  { x: 250, y: 372 },
+  { x: 535, y: 372 },
+];
+const BOX_K = 0.85;
+const COPY_AT = [
+  { x: 985, y: 250 },
+  { x: 985, y: 350 },
+  { x: 985, y: 450 },
+];
 
-const KEY_NAMES = [
-  'user:42', // ours — WARM, always
-  'cart:7',
-  'sess:19',
-  'img:304',
-  'feed:8',
-  'geo:112',
-  'cfg:1',
-  'like:77',
-  'msg:53',
-  'tag:26',
-  'doc:88',
-  'job:61',
-  'ana:5',
-  'ord:230',
-] as const;
+// the flood: falling keys and incoming requests
+const rnd = mulberry32(1442);
+const RAIN = Array.from({ length: 64 }, () => ({ x: 520 + rnd() * 240, sp: 0.6 + rnd() * 0.7, ph: rnd(), w: 22 + rnd() * 14 }));
+const REQ = Array.from({ length: 12 }, (_, i) => {
+  const left = i % 2 === 0;
+  const k = Math.floor(i / 2);
+  const y0 = 150 + k * 62 + rnd() * 20;
+  const y1 = 180 + k * 52;
+  return { x0: left ? 44 : 1236, y0, x1: left ? CAB.x0 - 14 : 935, y1, ph: rnd() };
+});
 
-interface KeyDatum {
-  name: string;
-  bucket: number;
-  slot: number;
-}
+// the few keys sitting in drawers once the table is in use (grey = other keys)
+const FEW: Array<{ drawer: number; x: number }> = [
+  { drawer: 0, x: 620 },
+  { drawer: 3, x: 660 },
+  { drawer: 5, x: 600 },
+  { drawer: 6, x: 700 },
+  { drawer: 7, x: 640 },
+];
 
-const KEYS: KeyDatum[] = (() => {
-  const fill = new Array<number>(N_BUCKETS).fill(0);
-  return KEY_NAMES.map((name, i) => {
-    // our key demonstrably lands in bucket 6 (the caption quotes it)
-    let bucket = i === 0 ? 6 : Math.floor(rand() * N_BUCKETS);
-    // keep rows readable: cap at 4 dots, spill to the next row
-    let guard = 0;
-    while (fill[bucket] >= 4 && guard++ < N_BUCKETS) bucket = (bucket + 1) % N_BUCKETS;
-    const slot = fill[bucket]++;
-    return { name, bucket, slot };
-  });
-})();
+// ───────────────────────── timeline ─────────────────────────
 
-const OUR = KEYS[0];
-
-/** Piecewise-linear travel along waypoints, u in 0..1. */
-function along(pts: { x: number; y: number }[], u: number): { x: number; y: number } {
-  const f = clamp01(u) * (pts.length - 1);
-  const i = Math.min(Math.floor(f), pts.length - 2);
-  const t = f - i;
-  return {
-    x: pts[i].x + (pts[i + 1].x - pts[i].x) * t,
-    y: pts[i].y + (pts[i + 1].y - pts[i].y) * t,
-  };
-}
-
-/** card → under the gate (clear of its text) → down the spine → into the slot. */
-const GATE_GAP_Y = GATE.y + GATE.h + 11;
-function keyPath(k: KeyDatum): { x: number; y: number }[] {
-  return [
-    { x: CARD.x + CARD.w - 10, y: CARD.y + 108 },
-    { x: GATE.x - 24, y: GATE_GAP_Y },
-    { x: GATE.x + GATE.w / 2, y: GATE_GAP_Y },
-    { x: GATE.x + GATE.w / 2, y: rowY(k.bucket) },
-    { x: SLOT_X0 + k.slot * SLOT_DX, y: rowY(k.bucket) },
-  ];
-}
-const OUR_PATH = keyPath(OUR);
-
-// ---------------------------------------------------------------------------
-// Timeline (~74s, ten beats).
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_CARD, cameraInterp);
-
-  const qU = tl.channel('qU', 0); // interview card
-  const opsU = tl.channel('opsU', 0); // set / get chips
-  const tableU = tl.channel('tableU', 0); // hash table panel draw-on
-  const keyU = tl.channel('keyU', 0); // our key's travel card→slot
-  const calcU = tl.channel('calcU', 0); // "% 8 → 6" chip at the gate
-  const getU = tl.channel('getU', 0); // read retrace 0..1 out, 1..2 back
-  const bigOU = tl.channel('bigOU', 0); // O(1) label
-  const rainU = tl.channel('rainU', 0); // 13 more keys, staggered
-  const rpsU = tl.channel('rpsU', 0); // requests/second ramp
-  const memU = tl.channel('memU', 0); // memory bar fill
-  const hotU = tl.channel('hotU', 0); // overload glow
-  const flickU = tl.channel('flickU', 0); // SPOF flicker, 0..3 = three dips
-  const dimU = tl.channel('dimU', 0); // machine fades under the closing cards
-  const q1U = tl.channel('q1U', 0); // PARTITION card
-  const q2U = tl.channel('q2U', 0); // REPLICATE card
-  const teaseU = tl.channel('teaseU', 0); // three-node ring teaser
-
-  // — beat 1 · the interview question —
-  tl.caption({
-    at: 0.5,
-    dur: 6.2,
-    text: 'Here is the classic opener: design a key-value store. Two operations — put a value under a key, and get it back, fast.',
-  });
-  tl.tween(qU, 1, { at: 0.5, dur: 0.7, ease: ease.enter });
-  tl.tween(opsU, 1, { at: 2.6, dur: 0.8, ease: ease.pop });
-  tl.hold(6.7, 0.5);
-
-  // — beat 2 · the primer's answer: a hash table —
-  tl.caption({
-    at: 7.2,
-    dur: 6.4,
-    text: 'The primer answers with a data structure before it answers with servers. A key-value store is, at heart, a hash table — this exact class from the solutions folder.',
-  });
-  tl.tween(cam, CAM_TABLE, { at: 7.4, dur: 1.4, ease: ease.move });
-  tl.tween(tableU, 1, { at: 7.8, dur: 1.6, ease: ease.draw });
-
-  // — beat 3 · our key drops through the gate —
-  tl.caption({
-    at: 14.2,
-    dur: 6.6,
-    text: 'The hash function turns a key into a bucket number: take the key, mod the table size. Our key — user forty-two — lands in bucket six.',
-  });
-  tl.tween(keyU, 0.42, { at: 14.6, dur: 1.0, ease: ease.move }); // to the gate
-  tl.tween(calcU, 1, { at: 15.8, dur: 0.5, ease: ease.pop });
-  tl.tween(keyU, 1, { at: 17.2, dur: 1.4, ease: ease.move }); // into bucket 6
-  tl.hold(20.6, 0.8);
-
-  // — beat 4 · reads retrace it —
-  tl.caption({
-    at: 21.4,
-    dur: 5.8,
-    text: 'Reads retrace the same arithmetic. No scanning, no searching — one hash, one hop, constant time on average.',
-  });
-  tl.tween(getU, 1, { at: 21.8, dur: 1.6, ease: ease.move });
-  tl.tween(getU, 2, { at: 23.6, dur: 1.4, ease: ease.move });
-  tl.tween(bigOU, 1, { at: 25.2, dur: 0.6, ease: ease.pop });
-
-  // — beat 5 · at small scale, done —
-  tl.caption({
-    at: 27.8,
-    dur: 5.2,
-    text: "And at small scale, you're done. A hash table in memory on one machine really is a key-value store.",
-  });
-  tl.tween(calcU, 0, { at: 28.2, dur: 0.6, ease: ease.enter });
-  tl.hold(31.6, 1.4);
-
-  // — beat 6 · turn up the traffic —
-  tl.caption({
-    at: 33.6,
-    dur: 6.4,
-    text: 'But the interview is never about small scale. Turn up the traffic: millions of keys, thousands of requests a second, all aimed at this one box.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 33.8, dur: 1.5, ease: ease.move });
-  tl.tween(rainU, 1, { at: 34.6, dur: 8.5, ease: ease.linear });
-  tl.tween(rpsU, 1, { at: 34.6, dur: 11, ease: ease.linear });
-
-  // — beat 7 · memory fills —
-  tl.caption({
-    at: 40.6,
-    dur: 6.0,
-    text: 'Memory fills first. One machine holds the entire keyspace, so the entire keyspace has to fit in one machine.',
-  });
-  tl.tween(memU, 1, { at: 41.0, dur: 4.6, ease: ease.linear });
-  tl.tween(hotU, 1, { at: 44.4, dur: 1.6, ease: ease.move });
-
-  // — beat 8 · single point of failure —
-  tl.caption({
-    at: 47.2,
-    dur: 6.0,
-    text: "And it's worse than full — this box is now a single point of failure. The day it dies, every key it holds dies with it.",
-  });
-  tl.tween(flickU, 3, { at: 47.8, dur: 3.4, ease: ease.linear });
-
-  // — beat 9 · the problem splits in two —
-  tl.caption({
-    at: 53.8,
-    dur: 6.6,
-    text: 'So the problem splits cleanly in two. Too much data for one machine: partition it. Any machine can vanish: replicate it.',
-  });
-  tl.tween(dimU, 1, { at: 54.0, dur: 1.2, ease: ease.move });
-  tl.tween(q1U, 1, { at: 55.2, dur: 0.7, ease: ease.pop });
-  tl.tween(q2U, 1, { at: 56.6, dur: 0.7, ease: ease.pop });
-
-  // — beat 10 · the road ahead —
-  tl.caption({
-    at: 61.0,
-    dur: 6.4,
-    text: 'The rest of this book is those two answers, and the price they charge. First, the split — done so that growing the cluster never triggers a stampede.',
-  });
-  tl.tween(teaseU, 1, { at: 62.2, dur: 1.4, ease: ease.draw });
-  tl.hold(67.4, 1.6);
-
-  return {
-    tl,
-    cam,
-    qU,
-    opsU,
-    tableU,
-    keyU,
-    calcU,
-    getU,
-    bigOU,
-    rainU,
-    rpsU,
-    memU,
-    hotU,
-    flickU,
-    dimU,
-    q1U,
-    q2U,
-    teaseU,
-  };
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  tl.tween(cam, { x: 640, y: 330, k: 1.05 }, { at: T.ds + 1.2, dur: 5, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 360, k: 1 }, { at: T.e1 + 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 340, k: 1.04 }, { at: T.fills, dur: 6, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 360, k: 1 }, { at: T.splits, dur: 1.4, ease: ease.move });
+  return { tl, clock, cam };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
+// ───────────────────────── pieces ─────────────────────────
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+function GreyChip({ x, y, w = 54, text, opacity = 1 }: { x: number; y: number; w?: number; text?: string; opacity?: number }) {
+  if (opacity <= 0) return null;
+  return (
+    <g transform={`translate(${x},${y})`} opacity={opacity}>
+      <rect x={-w / 2} y={-14} width={w} height={28} rx={9} fill="#8794aa" />
+      <rect x={-w / 2 + 3} y={-12} width={w - 6} height={8} rx={4} fill="#ffffff" opacity={0.22} />
+      {text && (
+        <text y={8} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={22} fill="#141925">
+          {text}
+        </text>
+      )}
+    </g>
+  );
+}
+
+function Magnifier({ x, y, opacity }: { x: number; y: number; opacity: number }) {
+  if (opacity <= 0) return null;
+  return (
+    <g transform={`translate(${x},${y})`} opacity={opacity}>
+      <circle r={38} fill="#ffffff" opacity={0.08} />
+      <circle r={38} fill="none" stroke={INK} strokeWidth={5} />
+      <line x1={27} y1={27} x2={52} y2={52} stroke={INK} strokeWidth={9} strokeLinecap="round" />
+    </g>
+  );
+}
+
+// ───────────────────────── render ─────────────────────────
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const qU = s.get(scene.qU);
-  const opsU = s.get(scene.opsU);
-  const tableU = s.get(scene.tableU);
-  const keyU = s.get(scene.keyU);
-  const calcU = s.get(scene.calcU);
-  const getU = s.get(scene.getU);
-  const bigOU = s.get(scene.bigOU);
-  const rainU = s.get(scene.rainU);
-  const rpsU = s.get(scene.rpsU);
-  const memU = s.get(scene.memU);
-  const hotU = s.get(scene.hotU);
-  const flickU = s.get(scene.flickU);
-  const dimU = s.get(scene.dimU);
-  const q1U = s.get(scene.q1U);
-  const q2U = s.get(scene.q2U);
-  const teaseU = s.get(scene.teaseU);
+  const t = s.get(scene.clock);
 
-  // dims to near-invisible under the closing cards, so the teaser ring sits on clean stage
-  const machineOp = (1 - 0.97 * dimU) * (1 - 0.4 * Math.abs(Math.sin(Math.PI * flickU)));
-  const ourPos = along(OUR_PATH, keyU);
-  const getPos = along(OUR_PATH, getU <= 1 ? getU : 2 - getU);
-  const rps = Math.round(120 * Math.pow(10, 2.6 * rpsU)); // 120 → ~48k req/s
-  const borderColor = hotU > 0.02 ? colors.NEGATIVE : colors.GRID;
+  // ── the cabinet's life and moods
+  const appear = ramp(t, 0, 0.9, backOut);
+  const reveal = ramp(t, T.ds, 1.2);
+  const lightUp = (i: number) => ramp(t, T.hash + i * 0.12, 0.35);
+  const shakeAmt = ramp(t, T.millions, 1) * (1 - ramp(t, T.e6 - 0.5, 1)) * 1 + ramp(t, T.spof, 0.2) * (1 - ramp(t, T.spof + 0.6, 0.6)) * 3;
+  const shx = shakeAmt * (Math.sin(t * 41) * 2.4 + Math.sin(t * 27) * 1.6);
+  const shy = shakeAmt * Math.sin(t * 33) * 1.4;
+  const red = ramp(t, T.spof, 0.7) * (1 - ramp(t, T.splits, 1));
+  const crack = ramp(t, T.spof + 0.15, 0.9, (u) => u) * (1 - ramp(t, T.splits, 1));
+  const dark = ramp(t, T.dies, 1) * (1 - ramp(t, T.splits, 1));
+  const fall = ramp(t, T.dies + 0.2, 1.4, (u) => u * u);
+  const restored = ramp(t, T.splits + 0.4, 0.8);
+  const split = ramp(t, T.part, 1.3);
+  const swell = ramp(t, T.too, 0.9) * (1 - ramp(t, T.part, 0.6));
+  const vanish = Math.max(0, Math.sin(Math.PI * span(t, T.vanish, T.vanish + 1.1))) * (t < T.rep ? 1 : 0);
+  const rep = ramp(t, T.rep, 1.1);
+  const firstOn = ramp(t, T.first, 0.7);
+
+  // ── what is in the drawers
+  const chip42 = ramp(t, T.b2, 1.0);
+  const open = ramp(t, T.bucket, 0.8) * (1 - ramp(t, T.l4, 0.8));
+  const fewIn = (i: number) => ramp(t, T.small + i * 0.18, 0.4, backOut);
+  const fill = ramp(t, T.millions + 0.6, T.entire - T.millions + 0.4, (u) => u);
+  const preFall = 1 - fall; // contents before the crash
+  const back = restored; // contents after the restore
+  const dropY = fall * (1 - back) * 300;
+
+  // ── memory bar
+  const mem = ramp(t, T.fills, 1.8, (u) => u) ;
+  const memOp = win(t, T.fills - 0.1, T.dies + 0.4, 0.3, 0.8) ;
+
+  const life = Math.sin(t * 1.3);
+  const bob = (j: number) => split * Math.sin(t * 1.1 + j * 1.7) * 3;
+
+  // a drawer front with its contents
+  const drawer = (i: number, dx = 0): ReactNode => {
+    const y = drawerY(i);
+    const lit = lightUp(i);
+    const isBucket = i === 2;
+    const glow2 = isBucket ? ramp(t, T.b2, 0.4) * (1 - ramp(t, T.e3, 1)) : 0;
+    const fillC = mix('#141b2b', '#1d3644', lit);
+    const contents: ReactNode[] = [];
+    // drawer 2: key 10 (example) and user:42
+    if (isBucket) {
+      const tenOp = Math.max(ramp(t, T.bucket + 0.3, 0.5) * preFall, back);
+      if (tenOp > 0) contents.push(<GreyChip key="ten" x={598} y={DH / 2 + dropY} w={50} text={split > 0.5 ? undefined : '10'} opacity={tenOp} />);
+    }
+    FEW.forEach((f, k) => {
+      if (f.drawer !== i) return;
+      const op = Math.max(fewIn(k) * preFall, back);
+      if (op > 0) contents.push(<GreyChip key={`f${k}`} x={f.x} y={DH / 2 + dropY} opacity={op} />);
+    });
+    // the flood: extra keys overflow out of every drawer
+    const extra = Math.min(9, Math.floor(fill * 9 + ((i * 3) % 4) * 0.25 * fill));
+    for (let k = 0; k < extra; k++) {
+      const x = 576 + k * 22 + (i % 2) * 4;
+      const fy = fall * (260 + ((i * 7 + k * 13) % 9) * 30);
+      contents.push(
+        <GreyChip key={`x${k}`} x={x} y={DH / 2 + fy} w={20} opacity={preFall * (1 - dark * 0.3)} />,
+      );
+    }
+    return (
+      <g key={i} transform={`translate(${dx},${y})`}>
+        {glow2 > 0 && <rect x={DX0 - 8} y={-6} width={DX1 - DX0 + 16} height={DH + 12} rx={10} fill={KEY} opacity={0.18 * glow2} />}
+        <rect x={DX0} y={0} width={DX1 - DX0} height={DH} rx={7} fill={fillC} stroke={mix('#33415c', '#5fd0d0', lit * 0.8 + glow2 * 0.2)} strokeWidth={2} />
+        <rect x={DX0 + 4} y={3} width={DX1 - DX0 - 8} height={10} rx={5} fill="#ffffff" opacity={0.05 + lit * 0.04} />
+        <text x={DX0 + 22} y={DH / 2 + 10} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={28} fill={mix('#56627a', INK, lit)}>
+          {i}
+        </text>
+        <line x1={DX0 + 40} y1={6} x2={DX0 + 40} y2={DH - 6} stroke="#33415c" strokeWidth={2} />
+        {contents}
+        {isBucket && chip42 >= 1 && (
+          <g transform={`translate(${716},${DH / 2 + dropY})`} opacity={Math.max(preFall, back)}>
+            <KeyChip x={0} y={0} scale={0.85} text={split > 0.5 ? '       ' : 'user:42'} />
+          </g>
+        )}
+      </g>
+    );
+  };
+
+  // ── the gate, the beam and the formula
+  const gateOp = win(t, T.hf, T.e3 + 0.2, 0.5, 0.6);
+  const chipDrop = ramp(t, T.key, 0.9, backOut);
+  const chipRoute = ramp(t, T.b2, 1.0);
+  const formOp = ramp(t, T.mod, 0.4) * (1 - ramp(t, T.e3 + 0.2, 0.6));
+  const has42 = t >= T.ft;
+  const eq2 = ramp(t, T.b2, 0.35);
+  const beamDraw = ramp(t, T.b2, 0.6, (u) => u);
+  const beamOp = win(t, T.b2, T.e3 + 0.2, 0.2, 0.6) * (0.55 + 0.45 * ramp(t, T.oneHash, 0.3) * (1 - ramp(t, T.oneHash + 1, 0.5)));
+  const probe = ramp(t, T.oneHash, 1.0);
+  const probeOp = win(t, T.reads, T.bucket + 0.1, 0.4, 0.3);
+  // chip route: drop above the gate, then down through it and along the beam into drawer 2
+  let chipX = GATE.x;
+  let chipY = lerp(-40, GATE.y - 62, chipDrop);
+  if (chipRoute > 0) {
+    const u = chipRoute;
+    if (u < 0.25) {
+      chipY = lerp(GATE.y - 62, BEAM.y0, u / 0.25);
+    } else {
+      const p = beamPt((u - 0.25) / 0.75);
+      chipX = lerp(p.x, 716, span(u, 0.85, 1));
+      chipY = p.y;
+    }
+  }
+  const chipFlightOp = chipRoute < 1 && t >= T.key ? 1 : 0;
+  let probeX = GATE.x;
+  let probeY = GATE.y - 62;
+  if (probe > 0) {
+    if (probe < 0.25) probeY = lerp(GATE.y - 62, BEAM.y0, probe / 0.25);
+    else {
+      const p = beamPt((probe - 0.25) / 0.75);
+      probeX = p.x;
+      probeY = p.y;
+    }
+  }
+
+  // drawer 2 slides out to the right to show its short list
+  const openDx = open * 300;
+  const magOp = win(t, T.search - 0.1, T.e3, 0.3, 0.5);
+  const magX = lerp(598, 716, ramp(t, T.search + 0.45, 0.5)) + openDx;
+  const magY = drawerMid(2);
+  const tenLabel = win(t, T.bucket + 0.5, T.e3, 0.4, 0.5);
+
+  // ── L0: put / get
+  const pairIn = ramp(t, 0.1, 0.8);
+  const putMove = ramp(t, T.put, 1.1);
+  const pairX = lerp(lerp(-80, 170, pairIn), 600, putMove);
+  const pairOp = pairIn * (1 - ramp(t, T.put + 0.8, 0.35));
+  const getMove = ramp(t, T.get, 1.1);
+  const getOp = ramp(t, T.get, 0.3) * (1 - ramp(t, T.e0 + 0.2, 0.5));
+  const getX = lerp(700, 1010, getMove);
+  const putLbl = win(t, T.put, T.e0 + 0.2, 0.4, 0.5);
+  const getLbl = win(t, T.get, T.e0 + 0.2, 0.4, 0.5);
+
+  // ── titles over the cabinet, one at a time
+  const titles: Array<[string, number, number, string, number]> = [
+    ['key-value store', T.kv, T.hash, INK, 36],
+    ['hash table', T.hash, T.millions - 0.3, INK, 36],
+    ['all keys, one machine', T.entire, T.worse + 0.8, INK, 36],
+    ['single point of failure', T.spof, T.e7 + 0.3, BAD, 38],
+  ];
+  const titleY = 76;
+
+  // ── the split
+  const boxXf = (j: number) => {
+    const a = SLICE[j];
+    const b = BOX_AT[j];
+    const k = lerp(1, BOX_K, split);
+    const x = lerp(a.x, b.x, split);
+    const y = lerp(a.y, b.y, split) + bob(j);
+    return `translate(${x},${y}) scale(${k}) translate(${-a.x},${-a.y})`;
+  };
+  const sliceFrame = (j: number, op: number) => (
+    <rect x={CAB.x0 + 4} y={SLICE[j].y - 50} width={CAB.x1 - CAB.x0 - 8} height={100} rx={14} fill="#16203a" stroke="#7fa7d9" strokeWidth={2.5} opacity={op} />
+  );
+
+  const body = 1 - ramp(t, T.part, 0.35);
+  const cabFill = mix(mix('#18223a', '#4a1c26', red * 0.8), '#07090e', dark * 0.85);
+  const rim = mix(mix('#7fa7d9', BAD, red), '#2a2f3a', dark * 0.7);
+
+  // ── final words
+  const partLbl = win(t, T.part, T.answers, 0.5, 0.4);
+  const repLbl = win(t, T.rep, T.answers, 0.5, 0.4);
+  const partBig = ramp(t, T.answers, 0.6);
+  const repBig = ramp(t, T.answers + 0.4, 0.6);
+  const tag = ramp(t, T.price, 0.6, backOut);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* the interview card */}
-        {/* it leaves frame as the table draws on (tableU), so no separate fade is timed */}
-        <g opacity={qU * (1 - tableU) * (1 - 0.88 * dimU)}>
-          <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={CARD.x + 22} y={CARD.y + 36} fill={colors.MUTED} fontSize={14} fontStyle="italic">
-            the interview question
-          </text>
-          <text x={CARD.x + 22} y={CARD.y + 64} fill={colors.TEXT} fontSize={19} fontWeight={600}>
-            Design a key-value store
-          </text>
-          <g opacity={opsU}>
-            <rect x={CARD.x + 22} y={CARD.y + 86} width={116} height={30} rx={8} fill="none" stroke={colors.ACCENT} />
-            <text x={CARD.x + 80} y={CARD.y + 106} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-              set(k, v)
-            </text>
-            <rect x={CARD.x + 150} y={CARD.y + 86} width={92} height={30} rx={8} fill="none" stroke={colors.POSITIVE} />
-            <text x={CARD.x + 196} y={CARD.y + 106} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily={MONO}>
-              get(k)
-            </text>
-          </g>
-        </g>
+    <Camera {...s.get(scene.cam)}>
+      <Pool x={640} y={330} rx={560} ry={300} color={red > 0.3 ? BAD : '#5b7fb5'} opacity={appear * (1 - split * 0.4)} />
 
-        {/* the machine: server zone + hash table panel */}
-        <g opacity={machineOp}>
-          <Zone
-            x={TABLE.x - 40}
-            y={TABLE.y - 30}
-            w={TABLE.w + 160}
-            h={TABLE.h + 66}
-            label="one server — memory or SSD"
-            kind="group"
-            u={clamp01(rpsU * 4) * tableU}
-            color={borderColor}
+      {/* memory bar on the cabinet's left side */}
+      {memOp > 0 && (
+        <g opacity={memOp} transform={`translate(${shx},${shy})`}>
+          <rect x={436} y={CAB.y0 + 20} width={30} height={CAB.y1 - CAB.y0 - 30} rx={10} fill="#0d1422" stroke="#4a5a78" strokeWidth={2} />
+          <rect
+            x={440}
+            y={CAB.y1 - 14 - (CAB.y1 - CAB.y0 - 38) * mem}
+            width={22}
+            height={(CAB.y1 - CAB.y0 - 38) * mem}
+            rx={7}
+            fill={mix('#7fa7d9', BAD, span(mem, 0.6, 1))}
           />
-          <g opacity={tableU}>
-            <rect x={TABLE.x} y={TABLE.y} width={TABLE.w} height={TABLE.h} rx={14} fill={colors.PANEL} stroke={borderColor} strokeWidth={1.5 + hotU} />
-            <text x={TABLE.x + 18} y={TABLE.y + 28} fill={colors.TEXT} fontSize={15} fontWeight={600}>
-              HashTable
-            </text>
-            <text x={TABLE.x + TABLE.w - 18} y={TABLE.y + 28} textAnchor="end" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-              hash_map.py
-            </text>
+          <Label x={420} y={320} anchor="end" color={mem >= 1 ? BAD : INK} size={30}>
+            {mem >= 1 ? 'memory: full' : 'memory'}
+          </Label>
+        </g>
+      )}
 
-            {/* the hash gate */}
-            <rect x={GATE.x} y={GATE.y} width={GATE.w} height={GATE.h} rx={10} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.4} />
-            <text x={GATE.x + 14} y={GATE.y + 30} fill={colors.ACCENT} fontSize={14} fontFamily={MONO}>
-              _hash_function(key)
-            </text>
-            <text x={GATE.x + 14} y={GATE.y + 54} fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-              return hash(key) % self.size
-            </text>
-
-            {/* the buckets */}
-            {Array.from({ length: N_BUCKETS }, (_, b) => (
-              <g key={b}>
-                <rect
-                  x={TABLE.x + 20}
-                  y={ROW_Y0 + b * ROW_H}
-                  width={TABLE.w - 40}
-                  height={ROW_H - 8}
-                  rx={7}
-                  fill={colors.BG}
-                  stroke={b === OUR.bucket && keyU > 0.9 ? colors.WARM : colors.GRID}
-                  opacity={0.9}
-                />
-                <text x={TABLE.x + TABLE.w - 30} y={ROW_Y0 + b * ROW_H + 23} textAnchor="end" fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-                  [{b}]
-                </text>
-              </g>
-            ))}
+      {/* the cabinet */}
+      <g transform={`translate(${shx},${shy + (1 - appear) * 30}) translate(640,306) scale(${1 + swell * 0.06}) translate(-640,-306)`} opacity={Math.min(1, appear * 1.4)}>
+        {body > 0 && (
+          <g opacity={body}>
+            <path d={`M${CAB.x1},${CAB.y0 + 14} L${CAB.x1 + 18},${CAB.y0 + 26} L${CAB.x1 + 18},${CAB.y1 + 8} L${CAB.x1},${CAB.y1}`} fill="#0b1120" stroke={rim} strokeWidth={1.5} opacity={0.9} />
+            <rect x={CAB.x0} y={CAB.y0} width={CAB.x1 - CAB.x0} height={CAB.y1 - CAB.y0} rx={18} fill={cabFill} stroke={rim} strokeWidth={3} />
+            <rect x={CAB.x0 + 8} y={CAB.y0 + 5} width={CAB.x1 - CAB.x0 - 16} height={8} rx={4} fill="#ffffff" opacity={0.12 * (1 - dark)} />
+            {/* status lights */}
+            {Array.from({ length: 6 }, (_, k) => {
+              const on = 0.35 + 0.65 * Math.max(0, Math.sin(t * (1.7 + k * 0.37) + k * 2.1));
+              return <circle key={k} cx={CAB.x1 - 26 - k * 16} cy={CAB.y0 + 13} r={4} fill={mix(mix(GOOD, BAD, red), '#222', dark)} opacity={on * (1 - dark * 0.9)} />;
+            })}
           </g>
-
-          {/* the "hash % 8 → 6" computation chip, inside the gate's top-right corner */}
-          <g opacity={calcU}>
-            <rect x={GATE.x + GATE.w - 148} y={GATE.y + 8} width={140} height={30} rx={8} fill={colors.BG} stroke={colors.WARM} />
-            <text x={GATE.x + GATE.w - 78} y={GATE.y + 28} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-              {'hash % 8 → [6]'}
-            </text>
+        )}
+        {[0, 1, 2, 3].map((j) => (
+          <g key={j} transform={boxXf(j)} opacity={j === 1 ? 1 - vanish * 0.85 : 1}>
+            {split > 0 && sliceFrame(j, split)}
+            {j === 1 ? drawer(3) : drawer(2 * j)}
+            {j === 1 ? drawer(2, openDx) : drawer(2 * j + 1)}
           </g>
-
-          {/* O(1) — left of the table, clear of the memory bar */}
-          <text
-            x={TABLE.x - 70}
-            y={rowY(OUR.bucket) + 9}
-            textAnchor="end"
-            fill={colors.POSITIVE}
-            fontSize={26}
-            fontStyle="italic"
-            fontFamily="Georgia, 'Times New Roman', serif"
-            opacity={bigOU * (1 - dimU)}
-          >
-            O(1)
-          </text>
-
-          {/* our key — the throughline */}
-          {keyU > 0 && (
-            <g>
-              <circle cx={ourPos.x} cy={ourPos.y} r={8} fill={colors.WARM} stroke={colors.BG} strokeWidth={1.5} />
-              {/* the name only appears once the key has landed; a tag straddling the row's top edge, so it never prints over the gate or the dots */}
-              <g opacity={clamp01((keyU - 0.9) * 10)}>
-                <rect x={ourPos.x - 36} y={ourPos.y - 23} width={72} height={15} rx={4} fill={colors.BG} stroke={colors.WARM} strokeWidth={0.8} />
-                <text x={ourPos.x} y={ourPos.y - 11} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={MONO}>
-                  user:42
-                </text>
+        ))}
+        {/* the front panel, before the drawers are revealed */}
+        {reveal < 1 && (
+          <g>
+            <clipPath id="key-value-store-1-cab">
+              <rect x={CAB.x0 + 10} y={CAB.y0 + 22} width={CAB.x1 - CAB.x0 - 20} height={CAB.y1 - CAB.y0 - 32} rx={10} />
+            </clipPath>
+            <g clipPath="url(#key-value-store-1-cab)">
+              <g transform={`translate(0,${-reveal * 420})`}>
+                <rect x={CAB.x0 + 10} y={CAB.y0 + 22} width={CAB.x1 - CAB.x0 - 20} height={CAB.y1 - CAB.y0 - 32} rx={10} fill="#1a253d" stroke="#3e5478" strokeWidth={2} />
+                {Array.from({ length: 22 }, (_, k) => (
+                  <line key={k} x1={CAB.x0 + 40} x2={CAB.x1 - 40} y1={CAB.y0 + 60 + k * 17} y2={CAB.y0 + 60 + k * 17} stroke="#3a4d72" strokeWidth={5} strokeLinecap="round" />
+                ))}
+                <circle cx={640} cy={CAB.y0 + 210} r={34 + life * 3} fill="#0d1422" stroke="#9fc4ff" strokeWidth={4} opacity={0.85} />
+                <circle cx={640} cy={CAB.y0 + 210} r={10} fill="#9fc4ff" opacity={0.9} />
+                <rect x={CAB.x0 + 14} y={CAB.y0 + 40 + ((t * 0.22) % 1) * 360} width={CAB.x1 - CAB.x0 - 28} height={14} rx={7} fill="#9fc4ff" opacity={0.18} />
               </g>
             </g>
-          )}
-
-          {/* the read retrace — a hollow probe out, a green value back */}
-          {getU > 0 && getU < 2 && (
-            <circle
-              cx={getPos.x}
-              cy={getPos.y}
-              r={7}
-              fill={getU <= 1 ? 'none' : colors.POSITIVE}
-              stroke={getU <= 1 ? colors.POSITIVE : colors.BG}
-              strokeWidth={2}
-            />
-          )}
-
-          {/* the rain — 13 more keys, staggered along their own paths */}
-          {KEYS.slice(1).map((k, i) => {
-            const u = win(rainU, KEYS.length - 1, i, 2.5);
-            if (u <= 0) return null;
-            const p = along(keyPath(k), u);
-            // eases in from nothing: the card they fall from has already left frame
-            return <circle key={k.name} cx={p.x} cy={p.y} r={6} fill={colors.ACCENT} opacity={0.9 * clamp01(u * 6)} stroke={colors.BG} strokeWidth={1} />;
-          })}
-
-          {/* memory bar */}
-          <g opacity={tableU * clamp01(rpsU * 3)}>
-            <rect x={MEM.x} y={MEM.y} width={MEM.w} height={MEM.h} rx={6} fill={colors.BG} stroke={colors.GRID} />
-            <rect
-              x={MEM.x + 2}
-              y={MEM.y + 2 + (MEM.h - 4) * (1 - (0.22 + 0.78 * memU))}
-              width={MEM.w - 4}
-              height={(MEM.h - 4) * (0.22 + 0.78 * memU)}
-              rx={4}
-              fill={memU > 0.96 ? colors.NEGATIVE : colors.ACCENT}
-              opacity={0.85}
-            />
-            <text x={MEM.x + MEM.w / 2} y={MEM.y - 10} textAnchor="middle" fill={memU > 0.96 ? colors.NEGATIVE : colors.TEXT} fontSize={14}>
-              {memU > 0.96 ? 'mem — FULL' : 'mem'}
-            </text>
           </g>
+        )}
+        {/* the crack and the red */}
+        {crack > 0 && body > 0 && (
+          <path
+            d={`M${CAB.x0 - 6},300 L560,284 L598,318 L650,290 L700,330 L742,306 L${CAB.x1 + 12},336`}
+            fill="none"
+            stroke="#ffd6dc"
+            strokeWidth={5}
+            strokeLinejoin="round"
+            strokeDasharray={420}
+            strokeDashoffset={420 * (1 - crack)}
+            opacity={0.9 * (1 - dark * 0.5)}
+          />
+        )}
+        {red > 0 && body > 0 && <rect x={CAB.x0} y={CAB.y0} width={CAB.x1 - CAB.x0} height={CAB.y1 - CAB.y0} rx={18} fill={BAD} opacity={0.16 * red * (1 - dark)} />}
+        {dark > 0 && body > 0 && <rect x={CAB.x0} y={CAB.y0} width={CAB.x1 - CAB.x0} height={CAB.y1 - CAB.y0} rx={18} fill="#05070b" opacity={0.6 * dark} />}
+      </g>
 
-          {/* requests-per-second meter */}
-          <g opacity={clamp01(rpsU * 5)}>
-            <text x={METER.x} y={METER.y} fill={rpsU > 0.8 ? colors.NEGATIVE : colors.TEXT} fontSize={30} fontFamily={MONO} fontWeight={600}>
-              {rps.toLocaleString('en-US')}
+      {/* replicas: box 1 stamped three times */}
+      {rep > 0 &&
+        COPY_AT.map((c, k) => {
+          const u = clamp(rep * 1.6 - k * 0.3);
+          if (u <= 0) return null;
+          const a = SLICE[1];
+          const from = BOX_AT[1];
+          const x = lerp(from.x, c.x, u);
+          const y = lerp(from.y, c.y, u) + Math.sin(t * 1.1 + k * 2.2) * 3;
+          const dim = 1 - firstOn * 0.45;
+          return (
+            <g key={k} opacity={Math.min(1, u * 2) * dim} transform={`translate(${x},${y}) scale(${BOX_K}) translate(${-a.x},${-a.y})`}>
+              {sliceFrame(1, 1)}
+              {drawer(2)}
+              {drawer(3)}
+            </g>
+          );
+        })}
+
+      {/* the gate */}
+      {gateOp > 0 && (
+        <g opacity={gateOp}>
+          <path d={`M${GATE.x - 74},${GATE.y - 34} L${GATE.x + 74},${GATE.y - 34} L${GATE.x + 34},${GATE.y + 36} L${GATE.x - 34},${GATE.y + 36} Z`} fill="#18223a" stroke="#7fa7d9" strokeWidth={3} strokeLinejoin="round" />
+          <text x={GATE.x} y={GATE.y + 9} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={28} fill={INK}>
+            hash
+          </text>
+          {beamOp > 0 && (
+            <path d={BEAM_D} fill="none" stroke={KEY} strokeWidth={6} strokeLinecap="round" strokeDasharray={BEAM_LEN} strokeDashoffset={BEAM_LEN * (1 - beamDraw)} opacity={beamOp} />
+          )}
+          {formOp > 0 && (
+            <g opacity={formOp}>
+              <text x={GATE.x} y={GATE.y + 108} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={46} fill={INK} stroke="rgba(6,8,14,0.85)" strokeWidth={8} paintOrder="stroke">
+                <tspan fill={has42 ? KEY : INK}>{has42 ? '42' : 'key'}</tspan>
+                <tspan> % 8</tspan>
+                {eq2 > 0 && (
+                  <tspan fill={KEY} opacity={eq2}>
+                    {' = 2'}
+                  </tspan>
+                )}
+              </text>
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* user:42 in flight, before it settles in drawer 2 */}
+      {chipFlightOp > 0 && <KeyChip x={chipX} y={chipY} scale={lerp(1, 0.85, chipRoute)} />}
+      {(() => {
+        const op = win(t, T.ft, T.b2, 0.4, 0.3);
+        if (op <= 0) return null;
+        return (
+          <text x={GATE.x + 66} y={GATE.y - 50} fontFamily={MONO} fontWeight={800} fontSize={34} fill={KEY} opacity={op}>
+            = 42
+          </text>
+        );
+      })()}
+      {probeOp > 0 && (
+        <g transform={`translate(${probeX},${probeY})`} opacity={probeOp}>
+          <rect x={-62} y={-20} width={124} height={40} rx={12} fill="#0d1422" stroke={KEY} strokeWidth={3} />
+          <text y={9} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={24} fill={KEY}>
+            get(42)
+          </text>
+        </g>
+      )}
+      <Magnifier x={magX} y={magY} opacity={magOp} />
+
+      {/* L0: put and get */}
+      {pairOp > 0 && (
+        <g opacity={pairOp}>
+          <KeyChip x={pairX} y={330} />
+          <CopyCard x={pairX + 108} y={330} v="v1" />
+        </g>
+      )}
+      {getOp > 0 && <CopyCard x={getX} y={330} v="v1" opacity={getOp} trail={{ dx: 1, dy: 0, len: 60 * (1 - getMove) + 10 }} />}
+      <Label x={250} y={262} size={32} font={MONO} opacity={putLbl}>
+        put(key, value)
+      </Label>
+      <Label x={1010} y={262} size={32} font={MONO} opacity={getLbl}>
+        get(key)
+      </Label>
+      <Label x={pairX + 54} y={392} size={22} color={DIM} opacity={pairOp}>
+        an example
+      </Label>
+
+      {/* titles */}
+      {titles.map(([text, a, b, color, size]) => {
+        const op = win(t, a, b, 0.5, 0.4);
+        return (
+          <Label key={text} x={640 + shx} y={titleY} size={size} color={color} weight={700} opacity={op * Math.min(1, appear * 2)}>
+            {text}
+          </Label>
+        );
+      })}
+
+      {/* L1: the class from the primer */}
+      {(() => {
+        const op = win(t, T.cls, T.e1 + 0.2, 0.5, 0.5);
+        const dx = (1 - ramp(t, T.cls, 0.7)) * 40;
+        if (op <= 0) return null;
+        return (
+          <g opacity={op} transform={`translate(${dx},0)`}>
+            <line x1={CAB.x1 + 24} y1={200} x2={850} y2={200} stroke={DIM} strokeWidth={2} />
+            <rect x={856} y={174} width={300} height={54} rx={10} fill="#0d1422" stroke="#5fd0d0" strokeWidth={2} />
+            <text x={1006} y={210} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={28} fill="#bff2f2">
+              class HashTable
             </text>
-            <text x={METER.x} y={METER.y + 24} fill={colors.TEXT} fontSize={15}>
-              requests / second
-            </text>
+            <Label x={1006} y={266} size={24} color={DIM}>
+              an example, from the primer
+            </Label>
           </g>
-        </g>
+        );
+      })()}
 
-        {/* the closing split: partition / replicate */}
-        <g opacity={q1U}>
-          <rect x={200} y={250} width={400} height={130} rx={14} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-          <text x={230} y={300} fill={colors.TEXT} fontSize={18}>
-            Too much data for one box
-          </text>
-          <text x={230} y={340} fill={colors.ACCENT} fontSize={20} fontWeight={700}>
-            {'→ PARTITION'}
-          </text>
-        </g>
-        <g opacity={q2U}>
-          <rect x={680} y={250} width={400} height={130} rx={14} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.5} />
-          <text x={710} y={300} fill={colors.TEXT} fontSize={18}>
-            Any box can die
-          </text>
-          <text x={710} y={340} fill={colors.POSITIVE} fontSize={20} fontWeight={700}>
-            {'→ REPLICATE'}
-          </text>
-        </g>
+      {/* L2–L3 labels */}
+      <Label x={CAB.x1 + 40} y={430} anchor="start" size={30} opacity={win(t, T.eight, T.e3, 0.4, 0.5)}>
+        8 buckets
+      </Label>
+      <Label x={985} y={drawerMid(2) - 52} size={28} opacity={win(t, T.search, T.e3, 0.4, 0.5)}>
+        a short list to check
+      </Label>
+      <Label x={980} y={drawerMid(2) + 84} size={26} opacity={tenLabel}>
+        10 % 8 = 2 too
+      </Label>
+      <Label x={980} y={drawerMid(2) + 114} size={22} color={DIM} opacity={tenLabel}>
+        another key, an example
+      </Label>
 
-        {/* three-node ring teaser — chapter 2 begins here */}
-        <g opacity={teaseU}>
-          <circle cx={640} cy={500} r={62} fill="none" stroke={colors.GRID} strokeWidth={1.5} strokeDasharray="4 5" />
-          {[0, 1, 2].map((i) => {
-            const a = -Math.PI / 2 + (i / 3) * Math.PI * 2;
-            return (
-              <circle
-                key={i}
-                cx={640 + 62 * Math.cos(a)}
-                cy={500 + 62 * Math.sin(a)}
-                r={9}
-                fill={[colors.ACCENT, colors.SECONDARY, colors.POSITIVE][i]}
-              />
+      {/* L4: done at small scale */}
+      {(() => {
+        const op = win(t, T.mem, T.traffic, 0.5, 0.5);
+        if (op <= 0) return null;
+        const k = ramp(t, T.mem, 0.6, backOut);
+        return (
+          <g opacity={op}>
+            <Check x={CAB.x1 + 64} y={300} r={24} scale={k} />
+            <Label x={CAB.x1 + 100} y={290} anchor="start" size={28}>
+              one machine,
+            </Label>
+            <Label x={CAB.x1 + 100} y={326} anchor="start" size={28}>
+              in memory
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* L5: the flood */}
+      {(() => {
+        const rain = win(t, T.millions, T.entire - 1.2, 0.6, 0.9);
+        const req = win(t, T.thousands, T.e6, 0.6, 1);
+        const out: ReactNode[] = [];
+        if (rain > 0)
+          RAIN.forEach((r, k) => {
+            const f = (t * 0.55 * r.sp + r.ph) % 1;
+            const y = -30 + f * 150;
+            out.push(<rect key={`r${k}`} x={r.x - r.w / 2} y={y} width={r.w} height={13} rx={5} fill="#8794aa" opacity={rain * (f < 0.85 ? 0.85 : (1 - f) / 0.15 * 0.85)} />);
+          });
+        if (req > 0)
+          REQ.forEach((r, k) => {
+            const dx = r.x1 - r.x0;
+            const dy = r.y1 - r.y0;
+            const l = Math.hypot(dx, dy);
+            const ux = dx / l;
+            const uy = dy / l;
+            out.push(
+              <g key={`q${k}`} opacity={req * 0.85}>
+                <line x1={r.x0} y1={r.y0} x2={r.x1 - ux * 12} y2={r.y1 - uy * 12} stroke="#c7d6ee" strokeWidth={3} strokeDasharray="10 16" strokeDashoffset={-t * 90 - r.ph * 26} />
+                <path d={`M${r.x1},${r.y1} L${r.x1 - ux * 16 - uy * 8},${r.y1 - uy * 16 + ux * 8} L${r.x1 - ux * 16 + uy * 8},${r.y1 - uy * 16 - ux * 8} Z`} fill="#c7d6ee" />
+              </g>,
             );
-          })}
+          });
+        return (
+          <g>
+            {out}
+            <Label x={CAB.x1 + 40} y={78} anchor="start" size={28} opacity={win(t, T.millions, T.e5 + 0.1, 0.4, 0.5)}>
+              millions of keys
+            </Label>
+            <Label x={1010} y={480} size={28} opacity={win(t, T.thousands, T.e5 + 0.1, 0.4, 0.5)}>
+              thousands of requests a second
+            </Label>
+          </g>
+        );
+      })()}
+
+      {/* L8–L9: the two answers */}
+      <Label x={395} y={168} size={30} opacity={partLbl}>
+        too much data: partition
+      </Label>
+      <Label x={985} y={186} size={30} opacity={repLbl}>
+        a machine can vanish: replicate
+      </Label>
+      {partBig > 0 && (
+        <g>
+          <Label x={395} y={168} size={46} weight={800} color={mix(INK, '#ffffff', firstOn)} opacity={partBig}>
+            1. partition
+          </Label>
+          {firstOn > 0 && (
+            <g opacity={firstOn} transform={`translate(${(1 - firstOn) * -30 + Math.sin(t * 3) * 4},0)`}>
+              <path d="M150,154 L216,154" stroke={INK}strokeWidth={9} strokeLinecap="round" />
+              <path d="M214,138 L240,154 L214,170 Z" fill={INK} />
+            </g>
+          )}
         </g>
-      </Camera>
-    </>
+      )}
+      {repBig > 0 && (
+        <g opacity={repBig * (1 - firstOn * 0.45)}>
+          <Label x={985} y={186} size={46} weight={800}>
+            2. replicate
+          </Label>
+          {tag > 0 && (
+            <g transform={`translate(1165,${170 + Math.sin(t * 2) * 3}) rotate(${10 + Math.sin(t * 1.6) * 4}) scale(${tag})`}>
+              <path d="M-8,-18 L56,-18 L56,18 L-8,18 L-26,0 Z" fill="#0d1422" stroke={DIM} strokeWidth={2.5} strokeLinejoin="round" />
+              <circle cx={-12} cy={0} r={4} fill={DIM} />
+              <text x={24} y={7} textAnchor="middle" fontFamily={FONT} fontWeight={700} fontSize={20} fill={INK}>
+                price
+              </text>
+            </g>
+          )}
+        </g>
+      )}
+    </Camera>
   );
 }
 

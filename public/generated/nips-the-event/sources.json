@@ -1,0 +1,908 @@
+{
+ "version": 1,
+ "slug": "nips-the-event",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One JSON Object",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "NIP-01 says the only object type is the event, and an event has seven fields: id, pubkey, created_at, kind, tags, content and sig.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "15",
+       "quote": "The only object type that exists is the"
+      },
+      {
+       "label": "NIP-01, the event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "<64-bytes lowercase hex of the signature of the sha256 hash of the serialized event data"
+      },
+      {
+       "label": "NIP-25, Reactions",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "25.md",
+       "lines": "10",
+       "quote": "event that is used to indicate user reactions to other events"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A NIP-01 event has an id, a pubkey, a unix created_at timestamp, a kind number, tags, content, and a sig.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, the event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "21",
+       "quote": "<unix timestamp in seconds>"
+      },
+      {
+       "label": "NIP-01, the event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "22",
+       "quote": "<integer between 0 and 65535>"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "NIP-01 says an e tag refers to another event and a p tag refers to another user; NIP-10 says e tags define reply threads.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Tags",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "78",
+       "quote": "used to refer to an event"
+      },
+      {
+       "label": "NIP-01, Tags",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "79",
+       "quote": "used to refer to another user"
+      },
+      {
+       "label": "NIP-10, Reply threads",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "10.md",
+       "lines": "15",
+       "quote": "tags can be used to define note thread roots and replies"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "NIP-01 serializes the event as the array [0, pubkey, created_at, kind, tags, content] as UTF-8 JSON, without unnecessary whitespace.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "32",
+       "quote": "The serialization is done over the UTF-8 JSON-serialized string"
+      },
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "37",
+       "quote": "<pubkey, as a lowercase hex string>"
+      },
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "47",
+       "quote": "Whitespace, line breaks or other unnecessary formatting should not be included in the output JSON"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "SHA-256 runs 64 rounds (the loop for t = 0 to 63) and gives a 256-bit digest, which NIP-01 uses as the 32-byte event id; the scene's bits are its own SHA-256 of the NIP-01 serialization, as read from its code.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "RFC 6234, SHA-256 main loop",
+       "url": "https://www.rfc-editor.org/rfc/rfc6234",
+       "quote": "For t = 0 to 63"
+      },
+      {
+       "label": "NIP-01, the event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "19",
+       "quote": "32-bytes lowercase hex-encoded sha256 of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "And that digest is exactly the id. It flies home into the empty slot. Flip one input bit and about half the bits flip. The id fingerprints what was said.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Avalanche effect, Strict avalanche criterion",
+       "url": "https://en.wikipedia.org/wiki/Avalanche_effect",
+       "quote": "each of the output bits changes with a 50% probability"
+      },
+      {
+       "label": "NIP-01, the event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "19",
+       "quote": "32-bytes lowercase hex-encoded sha256 of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "NIP-01 says each user has a keypair and signatures are Schnorr over secp256k1 per BIP-340; the sig is over the sha256 of the serialized event, and verification needs only the public key, the message and the signature.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Each user has a keypair."
+      },
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Schnorr signatures standard for the curve"
+      },
+      {
+       "label": "BIP-340, Verification",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "177",
+       "quote": "The public key ''pk'': a 32-byte array"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "NIP-01 says new NIPs may add fields, messages and features to the structures and flows it describes, so later proposals build on the event.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "9",
+       "quote": "New NIPs may add new optional (or mandatory) fields and messages and features to the structures and flows described here"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Keys and Signatures",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "NIP-01 says each user has a keypair; NIP-19 names the private key nsec; BIP-340 says a secret key is freshly generated uniformly at random and the public key is derived from it.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "13",
+       "quote": "Each user has a keypair."
+      },
+      {
+       "label": "NIP-19, Bare keys and ids",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "19.md",
+       "lines": "20",
+       "quote": "`nsec`: private keys"
+      },
+      {
+       "label": "BIP-340, Default signing",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "125",
+       "quote": "freshly generated uniformly at random"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "BIP-340 defines the secp256k1 curve as the points with y² = x³ + 7 over the integers modulo p; the picture is drawn over the reals, but the real curve is over a prime field.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BIP-340, Design notation",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "100",
+       "quote": "Uppercase variables refer to points on the curve with equation"
+      },
+      {
+       "label": "BIP-340, Design notation",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "100",
+       "quote": "over the integers modulo"
+      },
+      {
+       "label": "Secp256k1, Bitcoin Wiki",
+       "url": "https://en.bitcoin.it/wiki/Secp256k1",
+       "quote": "over the real numbers"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "G is the standard base point of secp256k1, and the public key is the point P = d'·G (BIP-340 PubKey, where d' is the secret key as an integer).",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Secp256k1, Bitcoin Wiki (SEC 2 constants)",
+       "url": "https://en.bitcoin.it/wiki/Secp256k1",
+       "quote": "The base point G in compressed form is"
+      },
+      {
+       "label": "BIP-340, Public key generation",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "130",
+       "quote": "Return ''bytes(d'⋅G)''"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Given d, finding P takes microseconds. Given P, finding d means undoing the walk, and no fast way is known on ordinary computers.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Elliptic-curve cryptography, Quantum computing attack",
+       "url": "https://en.wikipedia.org/wiki/Elliptic-curve_cryptography",
+       "quote": "Shor's algorithm can be used to break elliptic curve cryptography by computing discrete logarithms on a sufficiently large fault-tolerant quantum computer"
+      },
+      {
+       "label": "UltrafastSecp256k1 v3.14.0, Delving Bitcoin (benchmark table)",
+       "url": "https://delvingbitcoin.org/t/ultrafastsecp256k1-v3-14-0/2286",
+       "quote": "Generator multiply (k*G): 5,976 ns (UF) vs 15,402 ns (libsecp)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "NIP-01 signs the sha256 of the serialized note, not the note itself, and BIP-340 accepts messages of any length; so the signature covers the whole note through its hash. The 256 displayed bits are the scene's own SHA-256 of the note, as read from its code.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, the event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "the signature of the sha256 hash of the serialized event data"
+      },
+      {
+       "label": "BIP-340, Messages of Arbitrary Size",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "221",
+       "quote": "accepts byte strings of arbitrary size as input messages"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A BIP-340 signature is a pair (R, s) and satisfies s·G = R + hash(R, P, m)·P, the equation the line describes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BIP-340, Design",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "60",
+       "quote": "Signatures are pairs"
+      },
+      {
+       "label": "BIP-340, Final scheme",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "92",
+       "quote": "s⋅G = R + tagged_hash(r || pk || m)⋅P"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "BIP-340 verification takes only the public key, the message and the signature; it recomputes R = s·G − e·P from them and never needs the secret key.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BIP-340, Verification",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "177",
+       "quote": "The public key ''pk'': a 32-byte array"
+      },
+      {
+       "label": "BIP-340, Verification",
+       "repo": "bitcoin/bips@79c931ea252c154f3afee2e2ca2c174f329e97cc",
+       "path": "bip-0340.mediawiki",
+       "lines": "186",
+       "quote": "Let ''R = s⋅G - e⋅P''"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Wire Protocol",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "NIP-01 says EVENT publishes an event and OK must answer each client EVENT, naming the event id; the relay implementation nostr-rs-relay checks the id and the signature in its validate() before accepting it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, client to relay, EVENT",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "117",
+       "quote": "used to publish events"
+      },
+      {
+       "label": "NIP-01, relay to client, OK",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "168",
+       "quote": "MUST be sent in response to"
+      },
+      {
+       "label": "nostr-rs-relay, src/event.rs, validate()",
+       "repo": "scsibug/nostr-rs-relay@dbf922f5c13b44e96b8509e111a96db37784b9e1",
+       "path": "src/event.rs",
+       "lines": "359",
+       "quote": "validate the message digest (sig) using the pubkey & computed sha256 message hash"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "NIP-01 says a rejection uses OK with false and a reason starting with a single-word machine-readable prefix followed by a colon and a human-readable message.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, relay to client, OK",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "168",
+       "quote": "a machine-readable single-word prefix followed by a"
+      },
+      {
+       "label": "NIP-01, relay to client, OK",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "185",
+       "quote": "The standardized machine-readable prefixes for"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A REQ carries a client-made subscription id of up to 64 characters and filters; NIP-10 defines kind 1 as the text note; with limit 3 the relay returns the last three events, and it keeps sending new matching events on the same connection.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, subscription_id",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "121",
+       "quote": "is an arbitrary, non-empty string of max length 64 chars"
+      },
+      {
+       "label": "NIP-01, kinds (kind 1 via NIP-10)",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "text note for social media applications"
+      },
+      {
+       "label": "NIP-01, limit",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "151",
+       "quote": "the events returned in the initial query will be the last"
+      },
+      {
+       "label": "NIP-01, REQ",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "137",
+       "quote": "Any new events it receives SHOULD be sent to that same websocket"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "NIP-01 says the relay SHOULD return events matching the filter, newer events SHOULD come first, and each EVENT message carries the subscription id.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, REQ",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "137",
+       "quote": "the relay SHOULD return events that match the filter"
+      },
+      {
+       "label": "NIP-01, limit",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "151",
+       "quote": "Newer events should appear first"
+      },
+      {
+       "label": "NIP-01, relay to client, EVENT",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "159",
+       "quote": "used to send events requested by clients"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "NIP-01's EOSE message marks the end of stored events and the beginning of real-time events.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, relay to client, EOSE",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "161",
+       "quote": "the beginning of events newly received in real-time"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "NIP-01 says new events matching an open subscription SHOULD be sent down the same websocket; it sets no timing, so 'immediately' is the book's gloss.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, REQ",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "137",
+       "quote": "Any new events it receives SHOULD be sent to that same websocket until the connection is closed"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "NIP-01 says CLOSE ends a subscription by id, a relay may end one with CLOSED using the same prefixes as OK, and NOTICE carries human-readable messages.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, client to relay, CLOSE",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "119",
+       "quote": "used to stop previous subscriptions"
+      },
+      {
+       "label": "NIP-01, relay to client, CLOSED",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "180",
+       "quote": "a relay decides to kill a subscription on its side"
+      },
+      {
+       "label": "NIP-01, relay to client, NOTICE",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "163",
+       "quote": "used to send human-readable error messages or other things to clients"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "NIP-01 defines three client message types (EVENT, REQ, CLOSE) and five relay message types (EVENT, OK, EOSE, CLOSED, NOTICE), all JSON arrays.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, client to relay",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "115",
+       "quote": "Clients can send 3 types of messages"
+      },
+      {
+       "label": "NIP-01, relay to client",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "157",
+       "quote": "Relays can send 5 types of messages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Filter",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "NIP-01 says every condition of a filter must match for an event to pass, so the conditions act as AND.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "147",
+       "quote": "All conditions of a filter that are specified must match for an event for it to pass the filter"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "NIP-01 says a list in a filter matches if at least one of its values matches the event, so a list is an OR inside one condition.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "139",
+       "quote": "At least one of the arrays' values must match the relevant field"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Under NIP-01's AND rule, a kind 7 reaction fails a kinds list of [1], a pubkey outside the authors list fails authors, an untagged note fails the #t condition, and an event older than since fails since; this follows from the scene's own data (kinds [1], two authors, #t nostr, since 1700000000) and the rule.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "147",
+       "quote": "All conditions of a filter that are specified must match for an event for it to pass the filter"
+      },
+      {
+       "label": "NIP-25, Reactions",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "25.md",
+       "lines": "10",
+       "quote": "event that is used to indicate user reactions to other events"
+      },
+      {
+       "label": "NIP-01, Filters, since",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "145",
+       "quote": "are considered to match the filter"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Of the seven scene candidates, exactly three pass all four conditions (the 1700000500, 1700000700 and 1700000900 notes by 8e0d or b2f1 with kind 1 and #t nostr), and NIP-01 matching is set membership on authors and kinds plus a comparison on created_at.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "139",
+       "quote": "the attribute from the event must be contained in the filter list"
+      },
+      {
+       "label": "NIP-01, Filters, since",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "145",
+       "quote": "are considered to match the filter"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "NIP-01 says limit applies only to the initial query, that newer events appear first, and that the relay keeps the subscription active for new matching events.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Filters, limit",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "151",
+       "quote": "is only valid for the initial query and MUST be ignored afterwards"
+      },
+      {
+       "label": "NIP-01, Filters, limit",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "151",
+       "quote": "Newer events should appear first"
+      },
+      {
+       "label": "NIP-01, Filters, limit",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "153",
+       "quote": "MUST keep the subscription active for newly received matching events"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "NIP-01 says a REQ may contain several filters, and an event matching any one of them is returned, so filters act as OR.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "149",
+       "quote": "A REQ message may contain multiple filters"
+      },
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "149",
+       "quote": "multiple filters are to be interpreted as"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "NIP-01 says all conditions in a filter must hold, any entry in a non-empty list is enough, and any one filter in a REQ is enough.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "147",
+       "quote": "All conditions of a filter that are specified must match"
+      },
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "139",
+       "quote": "At least one of the arrays' values must match the relevant field"
+      },
+      {
+       "label": "NIP-01, Filters",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "149",
+       "quote": "multiple filters are to be interpreted as"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Kind Ranges",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "NIP-01 makes kinds 1, 2, 4 to 44 and 1000 to 9999 regular, which are kept; that is 2 + 41 + 9000 = 9,043 of the 10,000 kinds below 10,000, so most of that range is regular. Kind 1 is a text note (NIP-10) and kind 6 is a repost (NIP-18).",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds, regular",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "96",
+       "quote": "which means they're all expected to be stored by relays"
+      },
+      {
+       "label": "NIP-18, Reposts",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "18.md",
+       "lines": "9",
+       "quote": "that is used to signal to followers"
+      },
+      {
+       "label": "NIP-01, Kinds",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "88",
+       "quote": "text note for social media applications"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "NIP-01 says that for replaceable kinds 0 and 3 and the 10000 to 19999 range, only the latest event per pubkey and kind MUST be stored, and older versions MAY be discarded; kind 0 is user metadata and kind 3 is the follow list (NIP-02).",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds, replaceable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "older versions MAY be discarded"
+      },
+      {
+       "label": "NIP-01, kind 0",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "92",
+       "quote": "user metadata"
+      },
+      {
+       "label": "NIP-02, Follow List",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "02.md",
+       "lines": "9",
+       "quote": "is defined as having a list of"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "NIP-01 says that for replaceable events with the same timestamp, the event with the lowest id (first in lexical order) should be retained.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds, replaceable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "101",
+       "quote": "the event with the lowest id (first in lexical order) should be retained"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Ephemeral events, the twenty-thousands, are not expected to be stored by relays. They exist as they cross the wire, and are not kept.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds, ephemeral",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "98",
+       "quote": "which means they are not expected to be stored by relays"
+      },
+      {
+       "label": "NIP-42, Canonical authentication event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "42.md",
+       "lines": "41",
+       "quote": "is an ephemeral event not meant to be published or queried"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "NIP-01 makes kinds 30000 to 39999 addressable by kind, pubkey and d tag, keeping only the latest event per address; NIP-23 defines kind 30023 as an addressable event for long-form text content.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds, addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "only the latest event MUST be stored by relays"
+      },
+      {
+       "label": "NIP-23, Long-form content",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "9",
+       "quote": "for long-form text content"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "NIP-01 says addressable events are kept per combination of kind, pubkey and d tag value, so each distinct d value is its own address with its own replacements.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds, addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "which means that, for each combination of"
+      },
+      {
+       "label": "NIP-01, Kinds, addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "older versions MAY be discarded"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Keep every one. Keep the latest. Keep none. Keep the latest per address. Four conventions, set by the kind number. That is nip one, the ground every other proposal stands on.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds, addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "which means that, for each combination of"
+      },
+      {
+       "label": "NIP-01, Events and signatures",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "9",
+       "quote": "New NIPs may add new optional (or mandatory) fields and messages and features to the structures and flows described here"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

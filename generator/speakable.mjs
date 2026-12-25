@@ -10,7 +10,7 @@ export function speakabilityProblems(text) {
   const problems = [];
   if (/https?:\/\/|www\.|\.(com|io|dev|md|ts|tsx|js|json)\b/.test(text)) problems.push('URL/domain/file extension');
   if (/[{}<>#\\`_|~^]|\/[a-z0-9-]+\/|=>/.test(text)) problems.push('code punctuation');
-  if (/\b[0-9a-f]{6,}\b/i.test(text)) problems.push('hash/hex id');
+  if (/\b(?=[a-f]*\d)[0-9a-f]{6,}\b/i.test(text)) problems.push('hash/hex id');   // with a digit in it: “decade” and “facade” are words
   if (/\b\w+-\d+\b|\b\d+[a-z]\d+\b/.test(text)) problems.push('machine id (e.g. run-001)');
   if (/[a-z][A-Z]/.test(text)) problems.push('camelCase identifier');
   if (/\w\(\)/.test(text)) problems.push('function call');

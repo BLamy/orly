@@ -6,6 +6,8 @@ Every day Hugging Face ranks the papers people voted for. The shelf has a row fo
 `npm run papers -- <step> …` makes one. The narration is recorded **before** anything is drawn, so every change on stage
 lands on a word that has already been spoken.
 
+A book from before December 2026 is brought up to the same standard with `npm run renew`: [older-books.md](older-books.md).
+
 ```sh
 npm run papers -- days 2026-12               # each day's top paper, its votes, and the days that still need a book
 npm run papers -- fetch 2026-12-24           # the paper's text and its code at one commit

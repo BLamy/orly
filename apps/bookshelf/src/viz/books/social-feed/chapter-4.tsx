@@ -1,507 +1,546 @@
-// The Celebrity Problem
-//
-// Backing: solutions/system_design/twitter/README.md — "Step 4: Scale the
-// design": the Fanout Service is a potential bottleneck; users with millions
-// of followers take minutes to fan out; race conditions with @replies
-// (mitigated by re-ordering at serve time); the fix is to avoid fanning out
-// highly-followed users and instead merge their tweets into the home-timeline
-// results at read time. Average fanout is 10 deliveries per tweet
-// ("Constraints and assumptions").
-//
-// Machine: a highly-followed account against a 700-dot follower murmuration.
-// The fan-out wavefront crawls (a timer + an insert counter that will not
-// finish); a reply overtakes its original in a mini race; then the hybrid —
-// the cloud re-forms into readers (formation lerp), the celebrity's tweets
-// stack in ONE column, and a zipper merge interleaves cached entries with
-// celebrity tweets into a single time-ordered feed. Ends on the series recap.
+// The Social Feed, chapter 4: the celebrity problem. An ordinary account fans out to about ten followers at once; a
+// celebrity's crowd is so large the delivery wave crawls for minutes and a reply lands first. The hybrid lets most
+// accounts keep fanning out, keeps the celebrity's tweets in the search index, and merges the two at read time.
+import type { ReactNode } from 'react';
+import { CanvasLayer, Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { ChannelRef, SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  mulberry32,
-} from '../../core';
-import type { CameraState, SceneState } from '../../core';
-import { Packet, ParticleCloud, TimerArc } from '../../primitives';
+  AMBER,
+  AMBER_HI,
+  BAD,
+  CORAL,
+  CORAL_HI,
+  CastDefs,
+  Celebrity,
+  Chip,
+  DIM,
+  FOLLOWER,
+  FONT,
+  Follower,
+  GOOD,
+  INK,
+  Label,
+  MONO,
+  Phone,
+  Tag,
+  TWEET,
+  TWEET_HI,
+  clamp,
+  fmt,
+  lerp,
+  mix,
+  span,
+  stag,
+} from './cast';
+import recording from './chapter-4.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const ID = 'social-feed-4';
 
-// ---------------------------------------------------------------------------
-// The follower murmuration — formation A swarms around the celebrity;
-// formation B re-forms as the readers on the right. Seeded, precomputed.
-// ---------------------------------------------------------------------------
-
-const CELEB = { x: 190, y: 250 };
-const N_DOTS = 700;
-const rand = mulberry32(20260718);
-
-interface Dot {
-  ax: number; ay: number; // formation A — the follower cloud
-  bx: number; by: number; // formation B — the readers
-  litAt: number;          // fan-out wavefront order, 0..1
-}
-
-const DOTS: Dot[] = Array.from({ length: N_DOTS }, () => {
-  // A: an elongated murmuration blob to the celebrity's right
-  const t = rand() * Math.PI * 2;
-  const rr = Math.sqrt(rand());
-  const ax = 800 + Math.cos(t) * 380 * rr;
-  const ay = 330 + Math.sin(t) * 235 * rr * (0.7 + 0.3 * Math.sin(t * 2));
-  // B: a tighter reader crowd, lower right
-  const t2 = rand() * Math.PI * 2;
-  const r2 = Math.sqrt(rand());
-  return {
-    ax, ay,
-    bx: 1010 + Math.cos(t2) * 200 * r2,
-    by: 430 + Math.sin(t2) * 150 * r2,
-    litAt: rand(),
-  };
+// ── the crowd: a sunflower disc of followers around the account, nearest first ──
+const N = 2400;
+const R = 240;
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const CROWD = Array.from({ length: N }, (_, i) => {
+  const fr = Math.sqrt((i + 0.5) / N);
+  const a = i * GOLDEN;
+  return { fr, c: Math.cos(a), s: Math.sin(a) };
 });
+const RING10 = Array.from({ length: 10 }, (_, i) => {
+  const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+  return { c: Math.cos(a), s: Math.sin(a) };
+});
+const FIELD = Array.from({ length: 10 }, (_, i) => ({ x: 120 + (i % 5) * 150, y: i < 5 ? 235 : 405, ph: (i * 0.37) % 1 }));
+const rand = mulberry32(9);
+const GHOSTS = Array.from({ length: 16 }, () => {
+  const a = rand() * Math.PI * 2;
+  const r = 60 + rand() * 160;
+  return { dx: Math.cos(a) * r, dy: Math.sin(a) * r * 0.9, rot: (rand() - 0.5) * 30 };
+});
+/** made-up times: your list (built in advance) and the stars you follow (looked up live), merged newest first */
+const LISTED = ['09:52', '09:47', '09:44', '09:41'];
+const STARS = ['09:50', '09:43'];
+const MERGED = ['09:52', '09:50', '09:47', '09:44', '09:43', '09:41'];
 
-const FOLLOWER_TARGET = 5000000;
-
-// The reply-race panel.
-const RACE = { x: 430, y: 340, w: 470, h: 166 } as const;
-const RACE_FEED_X = RACE.x + RACE.w - 130;
-
-// The merge stage.
-const COL = { x: 200, y: 120, w: 130, h: 34, gap: 10 } as const; // celebrity's own column
-const CACHED = { x: 560, y: 200, w: 130, h: 34, gap: 10 } as const; // your cached list
-const FEED = { x: 1010, y: 210, w: 200, h: 36, gap: 10 } as const; // the merged feed
-
-interface MergeCell {
-  time: string;
-  from: 'cache' | 'celeb';
-  srcIdx: number;
-}
-// Interleaved in true time order — the zipper.
-const MERGED: MergeCell[] = [
-  { time: '09:41', from: 'cache', srcIdx: 0 },
-  { time: '09:43', from: 'celeb', srcIdx: 0 },
-  { time: '09:44', from: 'cache', srcIdx: 1 },
-  { time: '09:47', from: 'cache', srcIdx: 2 },
-  { time: '09:50', from: 'celeb', srcIdx: 1 },
-  { time: '09:52', from: 'cache', srcIdx: 3 },
-];
-const cellSrc = (c: MergeCell) =>
-  c.from === 'cache'
-    ? { x: CACHED.x + CACHED.w / 2, y: CACHED.y + c.srcIdx * (CACHED.h + CACHED.gap) + CACHED.h / 2 }
-    : { x: COL.x + COL.w / 2, y: COL.y + c.srcIdx * (COL.h + COL.gap) + COL.h / 2 };
-const cellDst = (i: number) => ({ x: FEED.x + FEED.w / 2, y: FEED.y + i * (FEED.h + FEED.gap) + FEED.h / 2 });
-
-// camera marks
-const CAM_CELEB: CameraState = { x: 430, y: 300, k: 1.25 };
-// Race framing keeps the celebrity's timer and counter in view beside the race panel.
-const CAM_RACE: CameraState = { x: 520, y: 340, k: 1.3 };
-// Merge framing keeps the celebrity column and the feed inside the stage, above the caption band.
-const CAM_MERGE: CameraState = { x: 675, y: 340, k: 1.1 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-// ---------------------------------------------------------------------------
-// Timeline
-// ---------------------------------------------------------------------------
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const celebU = tl.channel('celebU', 0);
-  const cloudU = tl.channel('cloudU', 0);
+  voice.captions(tl);
+  const T = voice.duration;
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, T, { at: 0, dur: T, ease: ease.linear });
+  const ch = (name: string, at: number, dur = 0.6, e = ease.enter) => {
+    const c = tl.channel(name, 0);
+    tl.tween(c, 1, { at, dur, ease: e });
+    return c;
+  };
+  const out = (c: ChannelRef<number>, at: number, dur = 0.5) => tl.tween(c, 0, { at, dur, ease: ease.enter });
+
+  // L0: ten followers, delivered at once
+  const acct = ch('acct', 0.05, 0.6);
+  // the account's small crowd is there from the start: it is what the opening line is about
+  const ring = ch('ring', 0.15, 0.8);
+  const send = ch('send', voice.on(0, 'cheap') - 0.05, 0.6, ease.linear);
+  const ten = ch('ten', voice.on(0, 'ten') - 0.05, 0.5, ease.pop);
+  const assume = ch('assume', voice.on(0, 'ten') + 0.1, 0.5);
+  out(ten, voice.at(2), 0.5);
+  // L1: a celebrity
+  const celeb = ch('celeb', voice.on(1, 'celebrity') - 0.05, 0.8, ease.pop);
+  const grow = ch('grow', voice.on(1, 'Millions') - 0.05, 1.3, ease.move);
   const wave = tl.channel('wave', 0);
-  const fanN = tl.channel('fanN', 0);
-  const raceU = tl.channel('raceU', 0);
-  const raceRun = tl.channel('raceRun', 0);
-  const flagU = tl.channel('flagU', 0);
-  const cancelU = tl.channel('cancelU', 0);
-  const form = tl.channel('form', 0);
-  const zoneU = tl.channel('zoneU', 0);
-  const colU = tl.channel('colU', 0);
-  const mergeU = tl.channel('mergeU', 0);
-  const winU = tl.channel('winU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const recapU = tl.channel('recapU', 0);
-
-  // — Beat 1 · the hidden assumption —
-  tl.caption({
-    at: 0.5,
-    dur: 6,
-    text: 'Chapter two hid an assumption: fanning out is cheap because the average tweet reaches about ten followers.',
-  });
-  tl.tween(cam, CAM_CELEB, { at: 0.6, dur: 1.4, ease: ease.move });
-  tl.tween(celebU, 1, { at: 0.8, dur: 0.8, ease: ease.enter });
-  tl.tween(cloudU, 1, { at: 2.2, dur: 2.4, ease: ease.draw });
-
-  // — Beat 2 · millions of inserts —
-  tl.caption({
-    at: 7.1,
-    dur: 7,
-    text: 'Then a celebrity tweets. Millions of followers means millions of inserts, and one tweet can take minutes to finish delivering.',
-  });
-  tl.tween(wave, 0.34, { at: 8.0, dur: 13, ease: ease.linear });
-  tl.tween(fanN, FOLLOWER_TARGET * 0.34, { at: 8.0, dur: 13, ease: ease.linear });
-  tl.hold(14.6, 0.7);
-
-  // — Beat 3 · the reply race —
-  tl.caption({
-    at: 15.3,
-    dur: 7,
-    text: 'Minutes are enough to break conversations: a reply can finish fanning out before the original, so feeds show an answer with no question.',
-  });
-  tl.tween(cam, CAM_RACE, { at: 15.5, dur: 1.4, ease: ease.move });
-  tl.tween(raceU, 1, { at: 15.9, dur: 0.8, ease: ease.enter });
-  tl.tween(raceRun, 1, { at: 17.0, dur: 3.6, ease: ease.linear });
-  tl.tween(flagU, 1, { at: 20.8, dur: 0.6, ease: ease.pop });
-  tl.hold(22.7, 0.7);
-
-  // — Beat 4 · the hybrid: the many —
-  tl.caption({
-    at: 23.4,
-    dur: 6.5,
-    text: 'The fix is a hybrid. Most accounts keep fanning out on write, exactly as before — their audiences are small enough.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 23.6, dur: 1.6, ease: ease.move });
-  tl.tween(raceU, 0, { at: 23.6, dur: 1.0, ease: ease.move });
-  tl.tween(cancelU, 1, { at: 24.2, dur: 1.6, ease: ease.move });
-  tl.tween(zoneU, 1, { at: 25.4, dur: 1.2, ease: ease.enter });
-  tl.hold(29.3, 0.7);
-
-  // — Beat 5 · the few, uncopied —
-  tl.caption({
-    at: 30.0,
-    dur: 7,
-    text: 'But highly followed accounts skip the fan-out entirely. Their tweets stay in one searchable place instead of being copied millions of times.',
-  });
-  tl.tween(colU, 1, { at: 31.0, dur: 2.2, ease: ease.draw });
-  tl.tween(form, 1, { at: 31.6, dur: 3.4, ease: ease.move });
-  tl.hold(36.4, 0.7);
-
-  // — Beat 6 · the zipper merge —
-  tl.caption({
-    at: 37.1,
-    dur: 7.5,
-    text: 'At read time, the timeline service merges the two: your precomputed list, plus a live lookup of the stars you follow, re-ordered at serve time.',
-  });
-  tl.tween(cam, CAM_MERGE, { at: 37.3, dur: 1.5, ease: ease.move });
-  tl.tween(mergeU, 1, { at: 38.4, dur: 5.2, ease: ease.linear });
-  tl.hold(44.9, 0.7);
-
-  // — Beat 7 · everyone wins —
-  tl.caption({
-    at: 45.6,
-    dur: 6,
-    text: 'Everyone wins the part they need: writes never stall, reads stay near constant, and only the loudest voices cost a merge.',
-  });
-  tl.tween(winU, 1, { at: 46.6, dur: 0.9, ease: ease.enter });
-  tl.hold(51.9, 0.7);
-
-  // — Beat 8 · recap —
-  tl.caption({
-    at: 52.6,
-    dur: 8.5,
-    text: "That's the social feed, solved. Written once and read relentlessly — so fan out to the many at write time, cache every feed, and merge in the few when someone finally looks.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 52.8, dur: 1.6, ease: ease.move });
-  tl.tween(dimU, 1, { at: 53.2, dur: 1.4, ease: ease.move });
-  tl.tween(recapU, 1, { at: 54.6, dur: 1.4, ease: ease.enter });
-  tl.hold(61.1, 1.8);
+  tl.tween(wave, 0.62, { at: voice.on(1, 'millions of inserts') - 0.05, dur: voice.end(2) - voice.on(1, 'millions of inserts'), ease: (u) => Math.sqrt(u) });
+  const numbers = ch('numbers', voice.on(1, 'Millions') - 0.05, 0.6);
+  const inserts = ch('inserts', voice.on(1, 'millions of inserts') - 0.05, 0.5);
+  const timer = ch('timer', voice.on(1, 'minutes') - 0.05, 0.5, ease.pop);
+  // L2: the reply lands first
+  const phone = ch('phone', voice.on(2, 'break') - 0.05, 0.7);
+  const reply = ch('reply', voice.on(2, 'reply') - 0.05, 0.9, ease.move);
+  const missing = ch('missing', voice.on(2, 'original') - 0.05, 0.5);
+  const noQ = ch('noQ', voice.on(2, 'answer') - 0.05, 0.5);
+  const l2out = ch('l2out', voice.at(3) - 0.05, 0.6);
+  // L3: the hybrid: most accounts keep fanning out
+  const away = ch('away', voice.at(3) - 0.05, 1.1, ease.move);
+  tl.set(wave, 0, voice.at(3) + 1.2);
+  const hybrid = ch('hybrid', voice.on(3, 'hybrid') - 0.05, 0.5, ease.pop);
+  const field = ch('field', voice.on(3, 'Most') - 0.05, 0.9, ease.linear);
+  const small = ch('small', voice.on(3, 'small') - 0.05, 0.5);
+  // L4: the celebrity skips the fan-out
+  const comeback = ch('comeback', voice.at(4) - 0.05, 1.1, ease.move);
+  const rays = ch('rays', voice.on(4, 'highly') - 0.05, 1.0, ease.draw);
+  const cut = ch('cut', voice.on(4, 'skip') - 0.05, 0.6, ease.move);
+  // the one place the tweets will stay arrives as the voice turns to it, empty, and fills on "one searchable place"
+  const search = ch('search', voice.on(4, 'Their') - 0.1, 0.6);
+  const stack = ch('stack', voice.on(4, 'one searchable') + 0.2, 1.0, ease.move);
+  const ghosts = tl.channel('ghosts', 0);
+  tl.tween(ghosts, 1, { at: voice.on(4, 'instead') - 0.05, dur: 0.5, ease: ease.enter });
+  const strike = ch('strike', voice.on(4, 'millions') - 0.05, 0.4);
+  // L5: merge at read time
+  const l5 = ch('l5', voice.at(5) - 0.05, 0.9, ease.move);
+  const tlName = ch('tlName', voice.on(5, 'timeline service') - 0.05, 0.5);
+  const listed = ch('listed', voice.on(5, 'precomputed') - 0.05, 0.7, ease.move);
+  const crowdOut = ch('crowdOut', voice.on(5, 'precomputed') - 0.1, 0.6);
+  const phoneIn = ch('phoneIn', voice.on(5, 'live lookup') - 0.05, 0.6);
+  const stars = ch('stars', voice.on(5, 'live lookup') - 0.05, 0.9, ease.move);
+  const zip = ch('zip', voice.on(5, 're-ordered') - 0.05, 1.2, ease.move);
+  // L6: everyone gets the part they need
+  const l6 = ch('l6', voice.at(6) - 0.05, 0.5);
+  const noWait = ch('noWait', voice.on(6, 'writes stop') - 0.05, 0.9, ease.move);
+  const flat = ch('flat', voice.on(6, 'reads stay') - 0.05, 0.9, ease.draw);
+  const most = ch('most', voice.on(6, 'most people') - 0.05, 0.5);
+  const coral = ch('coral', voice.on(6, 'loudest voices') - 0.05, 0.6);
+  // L7: the closing board
+  const board = ch('board', voice.on(7, 'Written once') - 0.15, 1.0, ease.move);
+  const title = ch('title', voice.on(7, 'Written once') - 0.05, 0.6);
+  const p1 = ch('p1', voice.on(7, 'fan out') - 0.05, 0.5, ease.pop);
+  const p2 = ch('p2', voice.on(7, 'cache active') - 0.05, 0.5, ease.pop);
+  const p3 = ch('p3', voice.on(7, 'merge in') - 0.05, 0.5, ease.pop);
+  const answer = ch('answer', voice.on(7, 'few') + 0.1, 0.6);
 
   return {
-    tl, cam, celebU, cloudU, wave, fanN, raceU, raceRun, flagU,
-    cancelU, form, zoneU, colU, mergeU, winU, dimU, recapU,
+    tl, clock, acct, ring, send, ten, assume, celeb, grow, wave, numbers, inserts, timer, phone, reply, missing, noQ,
+    l2out, away, hybrid, field, small, comeback, rays, cut, search, stack, ghosts, strike, l5, tlName, listed, stars,
+    zip, crowdOut, phoneIn, l6, noWait, flat, most, coral, board, title, p1, p2, p3, answer,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
-
-const fmt = (n: number): string => Math.floor(n).toLocaleString('en-US');
-
-function computeCloud(s: SceneState) {
-  const cloudU = s.get(scene.cloudU);
-  const wave = s.get(scene.wave);
-  const cancelU = s.get(scene.cancelU);
-  const form = s.get(scene.form);
-  const dim = 1 - 0.88 * s.get(scene.dimU);
-  const raceDim = 1 - 0.6 * s.get(scene.raceU);
-  return DOTS.map((d, k) => {
-    const appear = clamp01(cloudU * 1.6 - (k / N_DOTS) * 0.6);
-    const lit = clamp01((wave - d.litAt) * 9) * (1 - cancelU);
-    const settled = 1 - 0.2 * form; // readers sit a little quieter than the swarm
-    return {
-      x: lerp(d.ax, d.bx, form),
-      y: lerp(d.ay, d.by, form),
-      r: 1.9 + 2.1 * lit,
-      alpha: appear * (0.26 + 0.6 * lit + 0.1 * form) * dim * raceDim * settled,
-      color: lit > 0.03 ? colors.WARM : colors.MUTED,
-    };
-  });
+/** one entry of a feed: a time, the account's mark, and a line of text */
+function TimeStrip({ x, y, w, h, time, star, glow = 0, opacity = 1 }: { x: number; y: number; w: number; h: number; time: string; star: boolean; glow?: number; opacity?: number }) {
+  if (opacity < 0.01) return null;
+  return (
+    <g opacity={opacity}>
+      {glow > 0.01 && <rect x={x - 6} y={y - 5} width={w + 12} height={h + 10} rx={12} fill={CORAL} opacity={0.28 * glow} />}
+      <rect x={x} y={y} width={w} height={h} rx={9} fill={star ? '#2b1a2a' : '#2a2112'} stroke={star ? mix(TWEET_HI, CORAL_HI, glow) : AMBER} strokeWidth={star ? 2 + glow * 1.5 : 1.6} />
+      <text x={x + 14} y={y + h / 2 + 9} fontFamily={MONO} fontSize={26} fontWeight={700} fill={INK}>
+        {time}
+      </text>
+      <circle cx={x + 112} cy={y + h / 2} r={9} fill={FOLLOWER} />
+      {star && <circle cx={x + 112} cy={y + h / 2} r={13} fill="none" stroke={CORAL} strokeWidth={3.5} />}
+      <rect x={x + 134} y={y + h / 2 - 3.5} width={Math.max(10, w - 152)} height={7} rx={3.5} fill={INK} opacity={0.35} />
+    </g>
+  );
 }
 
-function MiniStack({ x, y, w, h, gap, items, u, color, label }: {
-  x: number; y: number; w: number; h: number; gap: number;
-  items: string[]; u: number; color: string; label: string;
-}) {
-  if (u <= 0.01) return null;
+function Timer({ x, y, r, turn, opacity = 1, color = CORAL_HI }: { x: number; y: number; r: number; turn: number; opacity?: number; color?: string }) {
+  if (opacity < 0.01) return null;
+  const a = turn * Math.PI * 2 - Math.PI / 2;
+  const large = turn % 1 > 0.5 ? 1 : 0;
+  const f = turn % 1;
+  const ex = x + Math.cos(-Math.PI / 2 + f * Math.PI * 2) * r;
+  const ey = y + Math.sin(-Math.PI / 2 + f * Math.PI * 2) * r;
   return (
-    <g opacity={u}>
-      <text x={x + w / 2} y={y - 12} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontStyle="italic">
-        {label}
-      </text>
-      {items.map((it, i) => (
-        <g key={i} opacity={clamp01(u * items.length - i)}>
-          <rect x={x} y={y + i * (h + gap)} width={w} height={h} rx={7} fill={colors.PANEL} stroke={color} strokeWidth={1.2} />
-          <text x={x + w / 2} y={y + i * (h + gap) + h / 2 + 5} textAnchor="middle" fill={color} fontSize={14} fontFamily="ui-monospace, monospace">
-            {it}
-          </text>
-        </g>
-      ))}
+    <g opacity={opacity}>
+      <circle cx={x} cy={y} r={r} fill="#1a1d29" stroke="#8b93a8" strokeWidth={2.5} />
+      {f > 0.002 && <path d={`M${x},${y} L${x},${y - r} A${r},${r} 0 ${large} 1 ${ex},${ey} Z`} fill={color} opacity={0.35} />}
+      <line x1={x} y1={y} x2={x + Math.cos(a) * r * 0.85} y2={y + Math.sin(a) * r * 0.85} stroke={color} strokeWidth={3} strokeLinecap="round" />
+      <rect x={x - 6} y={y - r - 10} width={12} height={7} rx={2} fill="#8b93a8" />
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const celebU = s.get(scene.celebU);
-  const wave = s.get(scene.wave);
-  const fanN = s.get(scene.fanN);
-  const raceU = s.get(scene.raceU);
-  const raceRun = s.get(scene.raceRun);
-  const flagU = s.get(scene.flagU);
-  const cancelU = s.get(scene.cancelU);
-  const form = s.get(scene.form);
-  const zoneU = s.get(scene.zoneU);
-  const colU = s.get(scene.colU);
-  const mergeU = s.get(scene.mergeU);
-  const winU = s.get(scene.winU);
-  const dimU = s.get(scene.dimU);
-  const recapU = s.get(scene.recapU);
+  const v = (c: ChannelRef<number>) => s.get(c);
+  const t = v(scene.clock);
 
-  // Old content fades out fully so the closing recap sits on a clean stage.
-  const faded = 1 - dimU;
-  const waveActive = wave > 0 && cancelU < 1;
+  // where the account and its crowd are
+  const away = v(scene.away);
+  const comeback = v(scene.comeback);
+  const l5 = v(scene.l5);
+  const cx = lerp(lerp(640, 1060, away), 480, comeback);
+  const cy = 300;
+  const ck = lerp(lerp(1, 0.42, away), 1, comeback);
+  const celeb = v(scene.celeb);
+  const grow = v(scene.grow);
+  const wave = v(scene.wave);
+  const crowdOut = v(scene.crowdOut);
+  const crowdOp = (1 - crowdOut) * lerp(1, 0.55, away * (1 - comeback));
+  const send = v(scene.send);
+
+  // L5–L7: the feed on the phone
+  const listed = v(scene.listed);
+  const stars = v(scene.stars);
+  const zip = v(scene.zip);
+  const board = v(scene.board);
+  const fk = lerp(1, 0.78, board);
+  const bob = 3 * Math.sin(t * 0.9) * l5;
+  const PH = { x: 640, y: lerp(310, 352, board) + bob, w: 320, h: 450 };
+  const SW = 260;
+  const SH = 46;
+  const STEP = 56;
+  const top = PH.y - (MERGED.length * STEP - 10) / 2;
+  const mergedY = (time: string) => top + MERGED.indexOf(time) * STEP;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* the follower murmuration / reader crowd */}
-        <ParticleCloud state={s} compute={computeCloud} />
-        <g opacity={clamp01(form * 2 - 1) * faded}>
-          <text x={1010} y={578} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontStyle="italic">
-            the same crowd — now just readers
-          </text>
-        </g>
+    <g>
+      <CastDefs id={ID} />
 
-        {/* the highly-followed account */}
-        <g opacity={celebU * faded}>
-          <circle cx={CELEB.x} cy={CELEB.y} r={26} fill={colors.WARM} opacity={0.16} />
-          <circle cx={CELEB.x} cy={CELEB.y} r={15} fill={colors.WARM} />
-          <text x={CELEB.x} y={CELEB.y + 5} textAnchor="middle" fill={colors.BG} fontSize={14} fontWeight={800}>
-            ★
-          </text>
-          <text x={CELEB.x} y={CELEB.y + 44} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-            highly-followed user
-          </text>
-          <text x={CELEB.x} y={CELEB.y + 62} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily="ui-monospace, monospace">
-            followers: 5,000,000
-          </text>
-        </g>
-
-        {/* the crawling fan-out — a clock and a counter that will not finish */}
-        {waveActive && (
-          <g opacity={(1 - cancelU) * faded}>
-            <TimerArc cx={CELEB.x} cy={CELEB.y - 84} r={24} u={1 - wave} color={colors.NEGATIVE} />
-            <text x={CELEB.x} y={CELEB.y - 122} textAnchor="middle" fill={colors.NEGATIVE} fontSize={12}>
-              minutes of delivery
-            </text>
-            <rect x={CELEB.x - 80} y={CELEB.y + 84} width={160} height={52} rx={12} fill={colors.PANEL} stroke={colors.NEGATIVE} strokeWidth={1.2} />
-            <text x={CELEB.x} y={CELEB.y + 108} textAnchor="middle" fill={colors.NEGATIVE} fontSize={15} fontWeight={700} fontFamily="ui-monospace, monospace">
-              {fmt(fanN)}
-            </text>
-            <text x={CELEB.x} y={CELEB.y + 126} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-              inserts… of 5,000,000
-            </text>
-          </g>
-        )}
-
-        {/* the reply race */}
-        {raceU > 0.01 && (
-          <g opacity={raceU}>
-            <rect x={RACE.x} y={RACE.y} width={RACE.w} height={RACE.h} rx={16} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-            <text x={RACE.x + 18} y={RACE.y + 28} fill={colors.TEXT} fontSize={14} fontWeight={600}>
-              the race
-            </text>
-            {/* original: millions of inserts, crawling */}
-            <text x={RACE.x + 18} y={RACE.y + 62} fill={colors.WARM} fontSize={12}>
-              original — fanning out to millions
-            </text>
-            <line x1={RACE.x + 18} y1={RACE.y + 80} x2={RACE_FEED_X - 20} y2={RACE.y + 80} stroke={colors.GRID} strokeWidth={1.5} />
-            <Packet from={{ x: RACE.x + 18, y: RACE.y + 80 }} to={{ x: RACE_FEED_X - 20, y: RACE.y + 80 }} u={raceRun * 0.5} r={6} color={colors.WARM} />
-            {/* the reply: ten followers, done instantly */}
-            <text x={RACE.x + 18} y={RACE.y + 120} fill={colors.ACCENT} fontSize={12}>
-              a reply — ten followers, done at once
-            </text>
-            <line x1={RACE.x + 18} y1={RACE.y + 138} x2={RACE_FEED_X - 20} y2={RACE.y + 138} stroke={colors.GRID} strokeWidth={1.5} />
-            <Packet from={{ x: RACE.x + 18, y: RACE.y + 138 }} to={{ x: RACE_FEED_X - 20, y: RACE.y + 138 }} u={clamp01(raceRun * 1.9)} r={6} color={colors.ACCENT} />
-            {/* one follower's feed: the answer lands above a missing question */}
-            <rect x={RACE_FEED_X} y={RACE.y + 56} width={108} height={34} rx={7} fill={clamp01(raceRun * 1.9) >= 1 ? colors.ACCENT : colors.PANEL} opacity={0.9} stroke={colors.GRID} />
-            <text x={RACE_FEED_X + 54} y={RACE.y + 77} textAnchor="middle" fill={clamp01(raceRun * 1.9) >= 1 ? colors.BG : colors.MUTED} fontSize={12} fontWeight={600}>
-              {clamp01(raceRun * 1.9) >= 1 ? 'the reply' : 'feed slot'}
-            </text>
-            <rect x={RACE_FEED_X} y={RACE.y + 98} width={108} height={34} rx={7} fill="none" stroke={colors.WARM} strokeDasharray="5 4" opacity={0.8} />
-            <text x={RACE_FEED_X + 54} y={RACE.y + 119} textAnchor="middle" fill={colors.WARM} fontSize={12} fontStyle="italic">
-              original… missing
-            </text>
-            <g opacity={flagU}>
-              <circle cx={RACE_FEED_X + 118} cy={RACE.y + 73} r={11} fill={colors.NEGATIVE} />
-              <text x={RACE_FEED_X + 118} y={RACE.y + 78} textAnchor="middle" fill={colors.BG} fontSize={14} fontWeight={800}>
-                !
-              </text>
-            </g>
-          </g>
-        )}
-
-        {/* hybrid zone chip — the many keep fan-out on write */}
-        <g opacity={zoneU * faded * (1 - 0.5 * clamp01(mergeU * 3))}>
-          <rect x={430} y={95} width={330} height={44} rx={14} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.2} />
-          <text x={595} y={113} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={600}>
-            most accounts: fan out on write
-          </text>
-          <text x={595} y={130} textAnchor="middle" fill={colors.MUTED} fontSize={13}>
-            average tweet reaches ≈ 10 followers — cheap
-          </text>
-        </g>
-
-        {/* an ordinary account: ten copies, made at write time */}
-        <g opacity={zoneU * faded * (1 - 0.5 * clamp01(mergeU * 3))}>
-          <text x={230} y={470} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={600}>
-            an ordinary account
-          </text>
-          <text x={230} y={488} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-            ten copies, made on write
-          </text>
-          {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-            <g key={i}>
-              <line x1={230} y1={546} x2={350} y2={492 + i * 12} stroke={colors.ACCENT} strokeWidth={1} opacity={0.45} />
-              <circle cx={350} cy={492 + i * 12} r={4} fill={colors.ACCENT} />
-            </g>
-          ))}
-          <circle cx={230} cy={546} r={8} fill={colors.ACCENT} />
-        </g>
-
-        {/* the celebrity's own column — one searchable place */}
-        <MiniStack
-          x={COL.x}
-          y={COL.y}
-          w={COL.w}
-          h={COL.h}
-          gap={COL.gap}
-          items={['★ 09:43', '★ 09:50']}
-          u={colU * faded}
-          color={colors.WARM}
-          label="their tweets — stored once"
+      {/* ── the crowd ── */}
+      {crowdOp > 0.01 && grow > 0.001 && (
+        <CanvasLayer
+          state={s}
+          draw={(ctx) => {
+            const reach = grow;
+            for (let i = 0; i < N; i++) {
+              const p = CROWD[i];
+              if (p.fr > reach) break;
+              const lit = p.fr < wave ? 1 : 0;
+              const front = Math.max(0, 1 - Math.abs(p.fr - wave) / 0.025);
+              const x = cx + p.c * p.fr * R * ck;
+              const y = cy + p.s * p.fr * R * ck * 0.92;
+              ctx.globalAlpha = crowdOp * (lit ? 0.95 : 0.55 + 0.3 * front) * clamp((reach - p.fr) * 20);
+              ctx.fillStyle = lit ? '#b98cf2' : front > 0 ? '#e9dcff' : FOLLOWER;
+              ctx.beginPath();
+              ctx.arc(x, y, (lit ? 2.6 : 2.2) * Math.max(ck, 0.6) + front * 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }}
         />
+      )}
+      {/* the delivery front */}
+      {wave > 0.01 && crowdOp > 0.01 && grow > 0.5 && (
+        <ellipse cx={cx} cy={cy} rx={wave * R * ck} ry={wave * R * ck * 0.92} fill="none" stroke={TWEET_HI} strokeWidth={2.5} strokeOpacity={0.7 * crowdOp} />
+      )}
 
-        {/* your cached list — as chapter three left it */}
-        <MiniStack
-          x={CACHED.x}
-          y={CACHED.y}
-          w={CACHED.w}
-          h={CACHED.h}
-          gap={CACHED.gap}
-          items={['09:41', '09:44', '09:47', '09:52']}
-          u={clamp01(mergeU * 4) * faded}
-          color={colors.ACCENT}
-          label="your cached list"
-        />
-
-        {/* the zipper merge into one time-ordered feed */}
-        {mergeU > 0 && (
-          <g opacity={faded}>
-            <text x={FEED.x + FEED.w / 2} y={FEED.y - 26} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={600}>
-              your feed — merged at serve time
-            </text>
-            {MERGED.map((c, i) => {
-              const u = clamp01(mergeU * (MERGED.length / 2 + 1) - i / 2);
-              const src = cellSrc(c);
-              const dst = cellDst(i);
-              const x = lerp(src.x, dst.x, u);
-              const y = lerp(src.y, dst.y, u);
-              const color = c.from === 'cache' ? colors.ACCENT : colors.WARM;
+      {/* the ordinary account and its ten */}
+      {(() => {
+        const o = v(scene.acct) * (1 - celeb);
+        const rg = v(scene.ring) * (1 - grow);
+        if (o < 0.01 && rg < 0.01) return null;
+        const pulseR = send * 140;
+        return (
+          <g>
+            {send > 0 && send < 1 && <circle cx={640} cy={300} r={pulseR * 1.3} fill="none" stroke={TWEET_HI} strokeWidth={4} opacity={(1 - send) * rg} />}
+            {RING10.map((p, i) => {
+              const x = 640 + p.c * 175;
+              const y = 300 + p.s * 175;
+              const lit = send > 0.9 ? 1 : 0;
               return (
-                <g key={i} opacity={clamp01(u * 4)}>
-                  <rect x={x - FEED.w / 2} y={y - FEED.h / 2} width={FEED.w} height={FEED.h} rx={8} fill={colors.PANEL} stroke={color} strokeWidth={1.4} opacity={0.95} />
-                  <text x={x - FEED.w / 2 + 14} y={y + 5} fill={color} fontSize={14} fontWeight={600} fontFamily="ui-monospace, monospace">
-                    {c.from === 'celeb' ? '★ ' : ''}{c.time}
-                  </text>
-                  <text x={x + FEED.w / 2 - 14} y={y + 4} textAnchor="end" fill={colors.TEXT} fontSize={12} opacity={0.75}>
-                    {c.from === 'cache' ? 'cached' : 'merged in'}
-                  </text>
+                <g key={i}>
+                  <Follower x={x} y={y} r={17} lit={0.5 + 0.5 * lit} opacity={rg} />
+                  {lit > 0 && <rect x={x - 22} y={y + 24} width={44} height={13} rx={4} fill={TWEET} stroke={TWEET_HI} strokeWidth={1.5} opacity={rg} />}
+                </g>
+              );
+            })}
+            <Follower x={640} y={300} r={24} lit={1} opacity={o} />
+            <Label x={640} y={84} text="an ordinary account" size={26} color={DIM} opacity={o * (1 - v(scene.ten))} />
+          </g>
+        );
+      })()}
+      <Celebrity id={ID} x={cx} y={cy} r={27 * Math.max(ck, 0.6)} opacity={celeb * (1 - crowdOut)} pulse={0.5 + 0.5 * Math.sin(t * 2)} />
+
+      {/* 10 deliveries per tweet */}
+      <g opacity={v(scene.ten)}>
+        <Label x={1090} y={300} text="10" size={120} weight={800} />
+        <Label x={1090} y={348} text="deliveries per tweet" size={28} weight={700} color={TWEET_HI} />
+        <Tag x={1090} y={400} text="the design's assumption" opacity={v(scene.assume)} />
+      </g>
+
+      {/* the celebrity's numbers */}
+      {(() => {
+        const o = v(scene.numbers) * (1 - away);
+        const ins = v(scene.inserts) * (1 - away);
+        const tm = v(scene.timer) * (1 - away);
+        const tStart = voice.on(1, 'minutes');
+        return (
+          <g>
+            <Label x={195} y={110} text="celebrity" size={36} weight={800} color={CORAL_HI} opacity={celeb * (1 - away)} />
+            <Label x={195} y={196} text="5,000,000" size={60} weight={800} opacity={o} />
+            <Label x={195} y={232} text="followers" size={26} color={FOLLOWER} opacity={o} />
+            <Tag x={195} y={274} text="an example" opacity={o} />
+            <Label x={195} y={340} text="inserts so far" size={24} color={DIM} opacity={ins} />
+            <Label x={195} y={392} text={fmt(5000000 * wave * wave)} size={50} weight={800} color={TWEET_HI} opacity={ins} />
+            <Timer x={95} y={462} r={30} turn={Math.max(0, t - tStart) * 0.35} opacity={tm} />
+            <Label x={140} y={455} text="minutes" size={28} weight={800} color={CORAL_HI} anchor="start" opacity={tm} />
+            <Label x={140} y={483} text="to deliver" size={22} color={INK} anchor="start" opacity={tm} />
+          </g>
+        );
+      })()}
+
+      {/* ── L2: a follower's feed shows the reply first ── */}
+      {(() => {
+        const o = v(scene.phone) * (1 - v(scene.l2out));
+        if (o < 0.01) return null;
+        const px = 1090;
+        const py = 310;
+        const r = v(scene.reply);
+        const edge: [number, number] = [cx + R * 0.98, cy];
+        // the reply's own small account, fanning out at once
+        const src: [number, number] = [925, 150];
+        const rx = lerp(src[0], px, ease.move(r));
+        const ry = lerp(src[1], py - 120, ease.move(r));
+        return (
+          <g opacity={o}>
+            <line x1={edge[0]} y1={edge[1]} x2={px - 120} y2={py} stroke={FOLLOWER} strokeWidth={2} strokeDasharray="4 6" opacity={0.6} />
+            <Phone id={ID} x={px} y={py} w={240} h={400} />
+            <Label x={px} y={86} text="a follower's feed" size={24} color={DIM} opacity={1 - r} />
+            <Follower x={src[0]} y={src[1]} r={10} lit={1} opacity={1 - r} />
+            {r > 0.01 && (
+              <g>
+                <rect x={rx - 96} y={ry - 30} width={192} height={60} rx={12} fill="#24163a" stroke={TWEET_HI} strokeWidth={2.5} />
+                <text x={rx - 80} y={ry + 9} fontFamily={FONT} fontSize={26} fontWeight={700} fill={INK}>
+                  ↪ so true!
+                </text>
+              </g>
+            )}
+            <Label x={px} y={86} text="the reply arrives first" size={26} weight={800} color={INK} opacity={r} />
+            {(() => {
+              const m = v(scene.missing);
+              if (m < 0.01) return null;
+              return (
+                <g opacity={m}>
+                  <rect x={px - 96} y={py - 70} width={192} height={120} rx={12} fill="none" stroke={BAD} strokeWidth={2.5} strokeDasharray="8 7" />
+                  <Label x={px} y={py - 18} text="original:" size={24} weight={700} color={BAD} />
+                  <Label x={px} y={py + 14} text="still on its way" size={22} color={INK} />
+                </g>
+              );
+            })()}
+            <Label x={px} y={py + 110} text="no question" size={28} weight={800} color={BAD} opacity={v(scene.noQ)} />
+            <Tag x={px} y={py + 160} text="made-up example" opacity={r} />
+          </g>
+        );
+      })()}
+
+      {/* ── L3: most accounts keep fanning out ── */}
+      {(() => {
+        const f = v(scene.field) * (1 - comeback);
+        if (f < 0.01) return null;
+        return (
+          <g>
+            {FIELD.map((a, i) => {
+              const u = stag(f, i, FIELD.length, 0.4);
+              if (u <= 0) return null;
+              const cyc = (t * 0.55 + a.ph) % 1;
+              const lit = cyc < 0.35 ? 1 - cyc / 0.35 : 0;
+              return (
+                <g key={i} opacity={u}>
+                  <circle cx={a.x} cy={a.y} r={20 + cyc * 40} fill="none" stroke={TWEET_HI} strokeWidth={2} opacity={(1 - cyc) * 0.6} />
+                  {Array.from({ length: 8 }, (_, k) => {
+                    const ang = (k / 8) * Math.PI * 2;
+                    return <Follower key={k} x={a.x + Math.cos(ang) * 46} y={a.y + Math.sin(ang) * 46} r={6.5} lit={0.4 + 0.6 * lit} />;
+                  })}
+                  <Follower x={a.x} y={a.y} r={11} lit={1} />
                 </g>
               );
             })}
           </g>
-        )}
+        );
+      })()}
+      <Label x={420} y={96} text="one fix: a hybrid" size={44} weight={800} color={INK} opacity={v(scene.hybrid) * (1 - comeback)} />
+      <Label x={420} y={140} text="most accounts: fan out on write" size={28} weight={700} color={TWEET_HI} opacity={clamp(v(scene.field) * 3) * (1 - comeback)} />
+      <Label x={420} y={510} text="audiences: small enough" size={28} weight={700} color={INK} opacity={v(scene.small) * (1 - comeback)} />
+      <Label x={1060} y={110} text="celebrity" size={30} weight={800} color={CORAL_HI} opacity={away * (1 - comeback)} />
 
-        {/* everyone wins — chips */}
-        <g opacity={winU * faded}>
-          <rect x={430} y={420} width={460} height={40} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={660} y={445} textAnchor="middle" fill={colors.TEXT} fontSize={13}>
-            writes never stall · reads stay near constant
-          </text>
-        </g>
-
-        {/* — the recap, on a quiet stage — */}
-        <g opacity={recapU}>
-          <rect x={290} y={150} width={700} height={170} rx={18} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-          <text x={640} y={210} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={700}>
-            The Social Feed, solved
-          </text>
-          <text x={640} y={246} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-            written once · read relentlessly
-          </text>
-          <text x={640} y={284} textAnchor="middle" fill={colors.ACCENT} fontSize={15}>
-            fan out to the many — cache every feed — merge in the few
-          </text>
-
-          {/* three mini glyphs: the asymmetry, the burst, the grab-and-merge */}
-          <g transform="translate(400, 420)">
-            <rect x={-14} y={-40} width={16} height={40} fill={colors.SECONDARY} opacity={0.8} rx={3} />
-            <rect x={10} y={-88} width={16} height={88} fill={colors.ACCENT} opacity={0.8} rx={3} />
-            <text x={6} y={26} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-              reads ≫ writes
-            </text>
+      {/* ── L4: no fan-out; one place instead ── */}
+      {(() => {
+        const ry = v(scene.rays) * (1 - l5);
+        const cut = v(scene.cut);
+        if (ry < 0.01) return null;
+        return (
+          <g>
+            {Array.from({ length: 16 }, (_, i) => {
+              const a = (i / 16) * Math.PI * 2;
+              const len = R * ck * lerp(ry * 0.95, 0.22, cut);
+              const r0 = 40;
+              const ex = cx + Math.cos(a) * (r0 + len);
+              const ey = cy + Math.sin(a) * (r0 + len);
+              const nx = -Math.sin(a) * 9;
+              const ny = Math.cos(a) * 9;
+              return (
+                <g key={i}>
+                  <line x1={cx + Math.cos(a) * r0} y1={cy + Math.sin(a) * r0} x2={ex} y2={ey} stroke={TWEET_HI} strokeWidth={3.5} strokeLinecap="round" opacity={0.85} />
+                  {cut > 0.3 && <line x1={ex + Math.cos(a) * 8 - nx} y1={ey + Math.sin(a) * 8 - ny} x2={ex + Math.cos(a) * 8 + nx} y2={ey + Math.sin(a) * 8 + ny} stroke={CORAL_HI} strokeWidth={4} strokeLinecap="round" opacity={span(cut, 0.3, 1)} />}
+                </g>
+              );
+            })}
+            {cut > 0.01 && (
+              <g opacity={cut}>
+                <Chip x={cx} y={cy - R * ck * 0.92 - 16} text="celebrity: no fan-out" color={CORAL_HI} size={26} />
+              </g>
+            )}
           </g>
-          <g transform="translate(640, 420)">
-            <circle cx={-30} cy={-44} r={7} fill={colors.ACCENT} />
-            {[-80, -62, -44, -26, -8].map((y, i) => (
-              <line key={i} x1={-24} y1={-44} x2={34} y2={y} stroke={colors.ACCENT} strokeWidth={1.6} opacity={0.7} />
+        );
+      })()}
+      {(() => {
+        const g = v(scene.ghosts) * (1 - l5);
+        if (g < 0.01) return null;
+        const st = v(scene.strike);
+        return (
+          <g opacity={g}>
+            {GHOSTS.map((p, i) => (
+              <g key={i} transform={`translate(${cx + p.dx * ck},${cy + p.dy * ck}) rotate(${p.rot})`}>
+                <rect x={-24} y={-8} width={48} height={16} rx={4} fill={TWEET} opacity={0.35} stroke={TWEET_HI} strokeOpacity={0.4} />
+                <line x1={-28 * st} y1={0} x2={28 * st} y2={0} stroke={BAD} strokeWidth={3} strokeLinecap="round" />
+              </g>
             ))}
-            <text x={0} y={26} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-              fan out on write
-            </text>
+            <Label x={cx} y={cy + R * ck + 36} text="not copied millions of times" size={32} weight={800} color="#fda4af" />
           </g>
-          <g transform="translate(880, 420)">
-            {[0, 1, 2].map((i) => (
-              <rect key={i} x={-45 + i * 32} y={-58} width={26} height={22} rx={5} fill={i === 1 ? colors.WARM : colors.ACCENT} opacity={0.85} />
+        );
+      })()}
+
+      {/* the search index column, which becomes the "looked up live" column */}
+      {(() => {
+        const sOp = v(scene.search) * (1 - zip);
+        const colX = lerp(1010, 930, l5);
+        const colY = 300;
+        return (
+          <g>
+            <g opacity={sOp}>
+              <rect x={colX - 115} y={colY - 150} width={230} height={300} rx={16} fill="#151a26" stroke="#8b93a8" strokeWidth={2.5} />
+              <Label x={colX} y={colY - 172} text={stars > 0.3 ? 'stars you follow' : 'search index'} size={30} weight={800} />
+              <Label x={colX} y={colY + 188} text={stars > 0.3 ? 'looked up live' : 'one place'} size={26} color={stars > 0.3 ? CORAL_HI : DIM} opacity={stars > 0.3 ? 1 : clamp(v(scene.stack) * 4)} />
+            </g>
+          </g>
+        );
+      })()}
+
+      {/* ── L5–L7: the merged feed ── */}
+      {(() => {
+        const ph = v(scene.phoneIn);
+        if (ph < 0.01) return null;
+        return (
+          <g>
+            <g transform={`translate(${PH.x},${PH.y}) scale(${fk}) translate(${-PH.x},${-PH.y})`}>
+              <Phone id={ID} x={PH.x} y={PH.y} w={PH.w} h={PH.h} opacity={ph} />
+            </g>
+          </g>
+        );
+      })()}
+      {(() => {
+        // the strips: your list from the left, the stars from the search index on the right, then zipped
+        const st = v(scene.stack);
+        const out: ReactNode[] = [];
+        const colX = lerp(1010, 930, l5);
+        const zipE = zip;
+        const coral = v(scene.coral) * (0.75 + 0.25 * Math.sin(t * 2.4));
+        const toPhone = (x: number, y: number): [number, number] => [PH.x + (x - PH.x) * fk, PH.y + (y - PH.y) * fk];
+        STARS.forEach((time, i) => {
+          const u = stag(st, i, 2, 0.6);
+          if (u <= 0) return;
+          const restX = colX - (SW - 30) / 2;
+          const restY = 300 - 120 + i * STEP;
+          const [zx, zy] = toPhone(PH.x - SW / 2, mergedY(time));
+          const x = lerp(lerp(cx - 30, restX, ease.move(u)), zx, zipE);
+          const y = lerp(lerp(cy, restY, ease.move(u)), zy, zipE);
+          const w = lerp(lerp(60, SW - 30, u), SW * fk, zipE);
+          out.push(<TimeStrip key={`s${time}`} x={x} y={y} w={w} h={SH * lerp(1, fk, zipE)} time={time} star glow={coral} opacity={clamp(u * 3) * (u > 0 ? 1 : 0)} />);
+        });
+        const lo = v(scene.listed);
+        LISTED.forEach((time, i) => {
+          const u = stag(lo, i, 4, 0.5);
+          if (u <= 0) return;
+          const restX = 360 - (SW - 30) / 2;
+          const restY = 300 - 150 + i * STEP;
+          const [zx, zy] = toPhone(PH.x - SW / 2, mergedY(time));
+          const x = lerp(lerp(restX - 60, restX, u), zx, zipE);
+          const y = lerp(restY, zy, zipE);
+          const w = lerp(SW - 30, SW * fk, zipE);
+          out.push(<TimeStrip key={`l${time}`} x={x} y={y} w={w} h={SH * lerp(1, fk, zipE)} time={time} star={false} opacity={u} />);
+        });
+        return <g>{out}</g>;
+      })()}
+      {(() => {
+        const lo = v(scene.listed) * (1 - zip);
+        return (
+          <g opacity={lo}>
+            <rect x={360 - 115} y={150} width={230} height={4 * STEP + 40} rx={16} fill="none" stroke={AMBER} strokeWidth={2.5} strokeDasharray="0" opacity={0.7} />
+            <Label x={360} y={128} text="your list" size={30} weight={800} color={AMBER_HI} />
+            <Label x={360} y={150 + 4 * STEP + 76} text="built in advance" size={26} color={INK} />
+          </g>
+        );
+      })()}
+      <Label x={640} y={58} text="the timeline service merges" size={30} weight={800} opacity={v(scene.tlName) * (1 - board)} />
+      <Label x={640} y={PH.y + PH.h / 2 + 32} text="re-ordered at serve time" size={26} weight={700} color={INK} opacity={zip * (1 - v(scene.l6))} />
+      <Tag x={1236} y={560} anchor="end" text="made-up times" opacity={v(scene.listed) * (1 - board)} />
+
+      {/* ── L6: who waits, who pays ── */}
+      {(() => {
+        const o = v(scene.l6) * (1 - board);
+        if (o < 0.01) return null;
+        const nw = v(scene.noWait);
+        const fl = v(scene.flat);
+        const co = v(scene.coral);
+        return (
+          <g opacity={o}>
+            <Label x={210} y={134} text="minutes to deliver" size={22} color={CORAL_HI} opacity={1 - nw} />
+            <Timer x={210} y={200} r={lerp(46, 0.1, nw)} turn={0.55} opacity={1 - nw} />
+            <Label x={210} y={300} text="writes:" size={30} weight={800} color={TWEET_HI} />
+            <Label x={210} y={336} text="no waiting on" size={26} color={INK} opacity={nw} />
+            <Label x={210} y={366} text="celebrities" size={26} color={INK} opacity={nw} />
+            {fl > 0.01 && <line x1={950} y1={230} x2={lerp(950, 1210, fl)} y2={230} stroke={GOOD} strokeWidth={5} strokeLinecap="round" />}
+            <line x1={950} y1={250} x2={1210} y2={250} stroke="#8b93a8" strokeWidth={2} opacity={fl} />
+            <Label x={1080} y={300} text="reads:" size={30} weight={800} color={GOOD} opacity={fl} />
+            <Label x={1080} y={336} text="near constant" size={26} color={INK} opacity={fl} />
+            <Label x={1080} y={366} text="for most people" size={26} color={INK} opacity={v(scene.most)} />
+            <Label x={1080} y={430} text="merge at read time:" size={26} weight={700} color={CORAL_HI} opacity={co} />
+            <Label x={1080} y={462} text="only the loudest voices" size={26} weight={700} color={CORAL_HI} opacity={co} />
+          </g>
+        );
+      })()}
+
+      {/* ── L7: the board ── */}
+      {(() => {
+        const o = board;
+        if (o < 0.01) return null;
+        const parts = [
+          { x: 230, c: scene.p1, a: 'fan out', b: 'most accounts, on write', col: TWEET_HI },
+          { x: 640, c: scene.p2, a: 'cache', b: 'active feeds', col: AMBER_HI },
+          { x: 1050, c: scene.p3, a: 'merge', b: 'the few, on read', col: CORAL_HI },
+        ];
+        return (
+          <g>
+            <Label x={640} y={64} text="Written once, read relentlessly" size={40} weight={800} opacity={v(scene.title)} />
+            {parts.map((p) => (
+              <g key={p.a} opacity={v(p.c)}>
+                <Label x={p.x} y={122} text={p.a} size={32} weight={800} color={p.col} />
+                <Label x={p.x} y={152} text={p.b} size={24} color={INK} />
+              </g>
             ))}
-            <path d="M -32 -30 L -32 -12 M 0 -30 L 0 -12 M 32 -30 L 32 -12" stroke={colors.MUTED} strokeWidth={1.6} fill="none" />
-            <rect x={-52} y={-12} width={104} height={16} rx={6} fill="none" stroke={colors.POSITIVE} strokeWidth={1.4} />
-            <text x={0} y={26} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-              merge at serve time
-            </text>
+            <Label x={250} y={340} text="who does the work?" size={30} weight={700} color={INK} opacity={v(scene.answer)} />
+            <Label x={1030} y={348} text="both, split" size={44} weight={800} color={GOOD} opacity={v(scene.answer)} />
           </g>
-        </g>
-      </Camera>
-    </>
+        );
+      })()}
+    </g>
   );
 }
-
 export const vizScene = () => scene;

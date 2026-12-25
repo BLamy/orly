@@ -5,6 +5,53 @@
   "subtitle": "The memory wall, the cache, the seating problem — four attacks on seven milliseconds",
   "animal": "animal.webp",
   "accent": "#3a8b3a",
+  "renewed": {
+    "on": "2026-12-25",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,16 +61,16 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.95,
-        18.959,
-        32.996,
-        44.78,
-        55.855,
-        64.47,
-        77.554,
-        86.912
+        11.037,
+        21.353,
+        36.964,
+        50.537,
+        63.016,
+        74.555,
+        89.533,
+        100.554
       ],
-      "duration": 93.112
+      "duration": 110.314
     },
     {
       "number": 2,
@@ -33,17 +80,17 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        8.243,
-        21.002,
-        34.029,
-        44.199,
-        58.2,
-        71.981,
-        84.81,
-        92.728,
-        107.344
+        9.588,
+        24.457,
+        39.096,
+        51.246,
+        66.948,
+        82.334,
+        96.561,
+        106.838,
+        122.864
       ],
-      "duration": 119.117
+      "duration": 137.224
     },
     {
       "number": 3,
@@ -53,17 +100,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.958,
-        24.903,
-        35.677,
-        47.287,
-        56.181,
-        67.129,
-        77.415,
-        92.647,
-        107.287
+        14.384,
+        27.479,
+        39.206,
+        52.333,
+        63.667,
+        76.021,
+        87.466,
+        103.64,
+        118.781
       ],
-      "duration": 117.121
+      "duration": 130.893
     },
     {
       "number": 4,
@@ -73,17 +120,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        12.783,
-        23.765,
-        35.491,
-        45.603,
-        55.1,
-        64.028,
-        74.987,
-        89.21,
-        103.617
+        14.345,
+        27.088,
+        40.95,
+        48.324,
+        62.519,
+        75.291,
+        89.65,
+        105.529,
+        120.299
       ],
-      "duration": 113.59
+      "duration": 132.409
     },
     {
       "number": 5,
@@ -93,17 +140,17 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        9.648,
-        19.122,
-        31.765,
-        47.207,
-        58.224,
-        72.585,
-        85.832,
-        100.936,
-        114.021
+        12.021,
+        23.407,
+        37.631,
+        53.613,
+        66.034,
+        81.904,
+        96.788,
+        113.928,
+        128.545
       ],
-      "duration": 120.511
+      "duration": 138.148
     }
   ]
 }

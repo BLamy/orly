@@ -1,484 +1,778 @@
-// The Crash That Didn't Matter
-//
-// Backing files: blog/2025/12/09/announcing-durable-streams.md (opaque
-// monotonic offsets, clients persist their own offset and resume with
-// "everything after offset X", no per-client server state),
-// blog/2026/04/29/introducing-electric-agents.md ("durable execution is what
-// you get when you replay the projection to recover"; "nothing in the
-// harness needs to survive a crash"), docs/agents/usage/waking-entities.md
-// (a wake that was written will eventually be delivered),
-// blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md (runners do the
-// compute; coordination and compute are separate — resume on another device).
-//
-// Centerpiece: the tape survives the tape player. A runner rides the tape,
-// streaming text and executing a web search — and shatters mid tool call.
-// The tape is untouched. A new runner boots elsewhere, asks for everything
-// after its offset, replays the projections back to life, completes the
-// half-finished tool call, and the run continues. A phone docks at the same
-// offset — the session follows you, not the machine.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  mulberry32,
-} from '../../core';
+// Electric Agents, chapter 4: the runner is a tape player riding the stream. It dies mid tool call,
+// the tape is untouched, a new runner replays it from the start, and a phone reads the same tape.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
+import recording from './chapter-4.voice.json';
+import {
+  Block,
+  Cross,
+  DIM,
+  EV,
+  INK,
+  Laptop,
+  MONO,
+  Marker,
+  ModelBadge,
+  Pill,
+  READER,
+  RED_LIT,
+  RIGHT,
+  ReaderIcon,
+  Runner,
+  Shards,
+  Strike,
+  TABLE,
+  TROUBLE,
+  TablePanel,
+  Tape,
+  TapeDefs,
+  Txt,
+  WakeEntry,
+  clamp,
+  lerp,
+  makeShards,
+  smooth,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'electric-agents-4';
 
 // ---------------------------------------------------------------------------
-// The tape — a session already in progress when the chapter opens.
+// The tape
 // ---------------------------------------------------------------------------
-
-const TAPE = { y: 390, x0: 140, x1: 1140 } as const;
-const SLOT = (i: number): number => 190 + i * 56;
-
-type Fam = 'run' | 'step' | 'text_delta' | 'tool_call' | 'inbox' | 'wake';
-const FAM_COLOR: Record<Fam, string> = {
-  run: colors.SECONDARY,
-  step: colors.SECONDARY,
-  text_delta: colors.ACCENT,
-  tool_call: colors.WARM,
-  inbox: colors.POSITIVE,
-  wake: colors.TEAL,
-};
-
-// events 0..11 exist at open; 12..13 append while the runner works;
-// 14..16 append after the resume.
-const EVENTS: Fam[] = [
-  'inbox', 'wake', 'run', 'step', 'text_delta', 'text_delta', 'tool_call',
-  'text_delta', 'step', 'text_delta', 'tool_call', 'text_delta',
-  'text_delta', 'text_delta',
-  'tool_call', 'text_delta', 'text_delta',
+const TY = 280;
+const TH = 104;
+const TX0 = 40;
+const TX1 = 1100;
+const BW = 84;
+const bx = (i: number): number => 60 + i * 92;
+const bc = (i: number): number => bx(i) + BW / 2;
+type Kind = 'inbox' | 'run' | 'step' | 'text' | 'tool';
+const BLOCKS: { kind: Kind; label?: string }[] = [
+  { kind: 'run', label: 'run' },
+  { kind: 'inbox', label: 'inbox' },
+  { kind: 'step', label: 'step' },
+  { kind: 'text' },
+  { kind: 'text' },
+  { kind: 'tool', label: 'tc_01' },
+  { kind: 'text' },
+  { kind: 'text' },
+  { kind: 'tool', label: 'tc_01' },
+  { kind: 'text' },
 ];
-const PRE = 12; // on tape at open
-const LIVE = 14; // tip when the crash hits (12..13 stream in beat 1)
-const TIP_X = SLOT(LIVE - 1);
+const PRE = 6; // on the tape from the start
+const EXEC = 8; // the tool call that is executing when the runner dies
+const RUN_Y = TY; // the runner's read head sits on the tape line
+const TIP = bc(10);
 
-// the crash shards — precomputed with a seeded PRNG, driven purely by crashU
-const rand = mulberry32(20260716);
-const SHARDS = Array.from({ length: 12 }, () => ({
-  ang: rand() * Math.PI * 2,
-  dist: 60 + rand() * 130,
-  spin: (rand() - 0.5) * 240,
-  w: 14 + rand() * 30,
-  h: 8 + rand() * 16,
-}));
+// tables
+const TB_Y = 394;
+const TB_H = 110;
+const TB = {
+  runs: { x: 100, w: 280, title: 'runs' },
+  messages: { x: 410, w: 280, title: 'messages' },
+  tools: { x: 720, w: 400, title: 'tool calls' },
+};
+const ROW_Y = TB_Y + 76;
 
-const RUNNER = { x: TIP_X - 110, y: 218, w: 240, h: 96 } as const;
-const RUNNER2 = { x: 720, y: 150, w: 250, h: 96 } as const;
+const SHARDS_OLD = makeShards(170, 150, 22, 4);
+const SHARDS_CLASSIC = makeShards(240, 210, 26, 9);
 
-// the rebuilt-collections panel
-const PANEL = { x: 150, y: 470, w: 350, h: 128 } as const;
-
-// camera marks
-const CAM_RUNNER: CameraState = { x: 660, y: 320, k: 1.3 };
-const CAM_TAPE: CameraState = { x: 640, y: 400, k: 1.34 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  tapeU: ChannelRef<number>;
-  runnerU: ChannelRef<number>;
-  growU: ChannelRef<number>;
-  offU: ChannelRef<number>;
-  crashU: ChannelRef<number>;
-  calmU: ChannelRef<number>;
-  bootU: ChannelRef<number>;
-  askU: ChannelRef<number>;
-  replayU: ChannelRef<number>;
-  panelU: ChannelRef<number>;
-  resumeU: ChannelRef<number>;
-  phoneU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_RUNNER, cameraInterp);
-  const tapeU = tl.channel('tapeU', 0);
-  const runnerU = tl.channel('runnerU', 0);
-  const growU = tl.channel('growU', 0);
-  const offU = tl.channel('offU', 0);
-  const crashU = tl.channel('crashU', 0);
-  const calmU = tl.channel('calmU', 0);
-  const bootU = tl.channel('bootU', 0);
-  const askU = tl.channel('askU', 0);
-  const replayU = tl.channel('replayU', 0);
-  const panelU = tl.channel('panelU', 0);
-  const resumeU = tl.channel('resumeU', 0);
-  const phoneU = tl.channel('phoneU', 0);
-  const dimU = tl.channel('dimU', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const up = (c: ChannelRef<number>, at: number, dur = 0.5, e = ease.enter) => tl.tween(c, 1, { at, dur, ease: e });
+  const down = (c: ChannelRef<number>, at: number, dur = 0.45) => tl.tween(c, 0, { at, dur, ease: ease.move });
 
-  // — Beat 1 · a run in flight —
-  tl.caption({
-    at: 0.5,
-    dur: 6.6,
-    text: 'An agent is ten minutes into a job. The model is streaming, a web search is mid-flight — and the process running all of it is about to die.',
-  });
-  tl.tween(tapeU, 1, { at: 0.5, dur: 1.2, ease: ease.draw });
-  tl.tween(runnerU, 1, { at: 1.6, dur: 0.8, ease: ease.enter });
-  tl.tween(growU, 1, { at: 2.8, dur: 3.6, ease: ease.linear });
+  const clock = ch('clock');
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
 
-  // — Beat 2 · the classic funeral —
-  tl.caption({
-    at: 7.5,
-    dur: 6.2,
-    text: "In a classic harness, that's a funeral. The context lived in process memory; the transcript lived in a temp file. Kill the process, and the session dies with it.",
-  });
-  tl.hold(13.7, 0.5);
+  // the tape as a whole (it steps aside for the classic harness)
+  const tape = ch('tape', 1);
+  const glow = ch('glow');
 
-  // — Beat 3 · the runner is a tape player —
-  tl.caption({
-    at: 14.2,
-    dur: 6,
-    text: 'Here, the process was never the agent. The runner is a tape player: it reads the stream, does the thinking, and appends what happens.',
-  });
+  // line 0: ten minutes in; streaming; a web search in flight; about to die
+  const b = BLOCKS.map((_, i) => ch(`b${i}`, i < PRE ? 1 : 0));
+  const appendAt = [voice.on(0, 'streaming') - 0.3, voice.on(0, 'streaming') + 0.3, voice.on(0, 'web')];
+  appendAt.forEach((at, k) => tl.tween(b[PRE + k], 1, { at, dur: 0.5, ease: ease.pop }));
+  const r1x = ch('r1x', bc(PRE));
+  appendAt.forEach((at, k) => tl.tween(r1x, bc(PRE + k + 1), { at: at + 0.1, dur: 0.4, ease: ease.move }));
+  const r1y = ch('r1y', RUN_Y);
+  const r1s = ch('r1s', 1);
+  const r1op = ch('r1op', 1);
+  const hot = ch('hot');
+  const timer = ch('timer');
+  up(timer, voice.on(0, 'ten') - 0.1, 0.5);
+  down(timer, voice.end(1) + 0.3);
+  const stream = ch('stream');
+  up(stream, voice.on(0, 'model') - 0.1);
+  down(stream, voice.end(0) + 0.3);
+  const flight = ch('flight');
+  up(flight, voice.on(0, 'web') - 0.1, 0.6);
+  down(flight, voice.end(0) + 0.3);
+  tl.tween(hot, 1, { at: voice.on(0, 'about') - 0.1, dur: 0.8, ease: ease.enter });
+  tl.tween(hot, 0, { at: voice.end(0) + 0.4, dur: 0.5, ease: ease.move });
 
-  // — Beat 4 · offsets —
-  tl.caption({
-    at: 20.6,
-    dur: 7,
-    text: 'Every event it appends sits at an offset — opaque, monotonic, forever. And each reader tracks its own position. The server keeps no per-client session state at all.',
-  });
-  tl.tween(cam, CAM_TAPE, { at: 20.8, dur: 1.5, ease: ease.move });
-  tl.tween(offU, 1, { at: 21.4, dur: 1.6, ease: ease.draw });
-  tl.hold(27.6, 0.6);
+  // line 1: a classic harness
+  down(tape, voice.at(1) - 0.2, 0.6);
+  down(r1op, voice.at(1) - 0.2, 0.6);
+  const classic = ch('classic');
+  up(classic, voice.at(1), 0.7, ease.move);
+  const ctx = ch('ctx');
+  up(ctx, voice.on(1, 'context') - 0.1);
+  const lap = ch('lap');
+  up(lap, voice.on(1, 'transcript') - 0.2, 0.6);
+  const kill = ch('kill'); // seconds since the break, from the kill on
+  tl.set(kill, 0, voice.on(1, 'Kill'));
+  tl.tween(kill, 3, { at: voice.on(1, 'Kill'), dur: 3, ease: ease.linear });
+  const stops = ch('stops');
+  up(stops, voice.on(1, 'run stops') - 0.1);
+  const resum = ch('resum');
+  up(resum, voice.on(1, 'resumed') - 0.1);
+  [classic, ctx, lap, stops, resum].forEach((c) => down(c, voice.end(1) + 0.25, 0.5));
 
-  // — Beat 5 · the crash —
-  tl.caption({
-    at: 28.2,
-    dur: 5,
-    text: 'Now the crash. The runner dies mid tool call. No goodbye, no cleanup, no flush.',
-  });
-  tl.tween(cam, CAM_RUNNER, { at: 28.3, dur: 1.2, ease: ease.move });
-  tl.tween(crashU, 1, { at: 29.6, dur: 1.6, ease: ease.move });
-  tl.hold(33.2, 0.6);
+  // line 2: the runner is a tape player
+  up(tape, voice.at(2) - 0.1, 0.8, ease.move);
+  tl.set(r1x, 640, voice.at(2) - 0.2);
+  tl.set(r1y, RUN_Y + 150, voice.at(2) - 0.2);
+  tl.set(r1s, 1.6, voice.at(2) - 0.2);
+  up(r1op, voice.at(2) - 0.2, 0.4);
+  tl.tween(r1x, bc(9), { at: voice.on(2, 'process') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(r1y, RUN_Y, { at: voice.on(2, 'process') - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(r1s, 1, { at: voice.on(2, 'process') - 0.1, dur: 1.2, ease: ease.move });
+  const playerLbl = ch('playerLbl');
+  up(playerLbl, voice.on(2, 'runner'));
+  const verbs = [ch('v0'), ch('v1'), ch('v2')];
+  ['reads', 'thinking', 'appends'].forEach((w, i) => up(verbs[i], voice.on(2, w) - 0.1, 0.4));
+  const readPulse = ch('readPulse');
+  tl.tween(readPulse, 1, { at: voice.on(2, 'reads') - 0.05, dur: 0.8, ease: ease.move });
+  const think = ch('think');
+  tl.tween(think, 1, { at: voice.on(2, 'thinking') - 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(think, 0, { at: voice.on(2, 'appends'), dur: 0.6, ease: ease.move });
+  tl.tween(b[9], 1, { at: voice.on(2, 'appends'), dur: 0.5, ease: ease.pop });
+  tl.tween(r1x, bc(10), { at: voice.on(2, 'appends') + 0.15, dur: 0.5, ease: ease.move });
+  [playerLbl, ...verbs].forEach((c) => down(c, voice.end(2) + 0.3));
 
-  // — Beat 6 · everything survived —
-  tl.caption({
-    at: 33.8,
-    dur: 6,
-    text: "Look at what survived: everything. The stream was never in the process — and the tape doesn't care what happened to the tape player.",
-  });
-  tl.tween(cam, CAM_TAPE, { at: 34.0, dur: 1.5, ease: ease.move });
-  tl.tween(calmU, 1, { at: 34.6, dur: 2.2, ease: ease.draw });
-  tl.hold(39.8, 0.5);
+  // line 3: offsets; positions; a server that keeps nothing
+  const ticks = ch('ticks');
+  tl.tween(ticks, 1, { at: voice.on(3, 'Every') - 0.1, dur: 1.0, ease: ease.move });
+  const offLbl = ch('offLbl');
+  up(offLbl, voice.on(3, 'offset'));
+  const mono = ch('mono');
+  tl.tween(mono, 1, { at: voice.on(3, 'monotonic') - 0.1, dur: 1.0, ease: ease.draw });
+  const phone1 = ch('phone1');
+  up(phone1, voice.on(3, 'each reader') - 0.1, 0.6);
+  const posLbl = ch('posLbl');
+  up(posLbl, voice.on(3, 'tracks'));
+  const server = ch('server');
+  up(server, voice.on(3, 'server') - 0.1, 0.6);
+  [ticks, offLbl, mono, phone1, posLbl, server].forEach((c) => down(c, voice.end(3) + 0.3, 0.5));
 
-  // — Beat 7 · a new runner boots —
-  tl.caption({
-    at: 40.3,
-    dur: 7,
-    text: 'A new runner boots. Different machine, different region — it makes no difference. It asks the stream one question: give me everything after the offset I last processed.',
+  // line 4: the crash
+  const execPill = ch('execPill');
+  up(execPill, voice.at(4) - 0.1, 0.5, ease.pop);
+  const die = ch('die');
+  tl.set(die, 0, voice.on(4, 'dies'));
+  tl.tween(die, 3, { at: voice.on(4, 'dies'), dur: 3, ease: ease.linear });
+  tl.tween(hot, 1, { at: voice.on(4, 'runner') - 0.1, dur: 0.3, ease: ease.enter });
+  const diesLbl = ch('diesLbl');
+  up(diesLbl, voice.on(4, 'dies'));
+  const nos = [ch('no0'), ch('no1'), ch('no2')];
+  const noX = [ch('nx0'), ch('nx1'), ch('nx2')];
+  [['No goodbye', 'goodbye'], ['no cleanup', 'cleanup'], ['no flush', 'flush']].forEach(([w, x], i) => {
+    up(nos[i], voice.on(4, w) - 0.1, 0.4);
+    tl.tween(noX[i], 1, { at: voice.after(4, x) - 0.05, dur: 0.35, ease: ease.move });
   });
-  tl.tween(cam, CAM_WIDE, { at: 40.5, dur: 1.5, ease: ease.move });
-  tl.tween(bootU, 1, { at: 41.2, dur: 0.9, ease: ease.enter });
-  tl.tween(askU, 1, { at: 43.4, dur: 0.8, ease: ease.enter });
-  tl.hold(47.3, 0.5);
+  [diesLbl, ...nos].forEach((c) => down(c, voice.end(4) + 0.3));
 
-  // — Beat 8 · replay rebuilds the projections —
-  tl.caption({
-    at: 47.8,
-    dur: 6.8,
-    text: 'The events replay, and the projections rebuild: the runs, the messages, the half-finished tool call — status executing — exactly where things stood.',
-  });
-  tl.tween(askU, 0, { at: 48.0, dur: 0.6, ease: ease.move });
-  tl.tween(panelU, 1, { at: 48.2, dur: 0.8, ease: ease.enter });
-  tl.tween(replayU, 1, { at: 48.6, dur: 3.8, ease: ease.linear });
+  // line 5: what survived
+  tl.tween(glow, 1, { at: voice.on(5, 'survived') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(glow, 0.2, { at: voice.end(5) + 0.2, dur: 0.8, ease: ease.move });
+  const intact = ch('intact');
+  up(intact, voice.on(5, 'survived'));
+  const gone = ch('gone');
+  up(gone, voice.on(5, 'survived') + 0.3);
+  [intact, gone].forEach((c) => down(c, voice.end(5) + 0.3));
 
-  // — Beat 9 · durable execution = replay —
-  tl.caption({
-    at: 55.2,
-    dur: 6,
-    text: 'Replaying the projection is the whole recovery protocol. That is what durable execution means here: no checkpoints bolted on the side — just a log, re-read.',
-  });
-  tl.hold(61.2, 0.5);
+  // line 6: a new runner, somewhere else, asks one question
+  const r2x = ch('r2x', bc(0));
+  const r2op = ch('r2op');
+  up(r2op, voice.on(6, 'new') - 0.1, 0.8, ease.move);
+  const newLbl = ch('newLbl');
+  up(newLbl, voice.on(6, 'new runner'));
+  const elseLbl = ch('elseLbl');
+  up(elseLbl, voice.on(6, 'Different'));
+  const bubble = ch('bubble');
+  up(bubble, voice.on(6, 'give') - 0.1, 0.5, ease.pop);
+  const flagX = ch('flagX');
+  up(flagX, voice.on(6, 'offset') - 0.1, 0.5, ease.pop);
+  [newLbl, elseLbl, bubble].forEach((c) => down(c, voice.end(6) + 0.3));
+  down(execPill, voice.at(6) - 0.4, 0.5);
+  down(flagX, voice.at(7) + 1.5, 0.5);
 
-  // — Beat 10 · the run continues —
-  tl.caption({
-    at: 61.7,
-    dur: 6.6,
-    text: 'The read head reaches the tip, the tool call completes, and new text streams on — as if nothing happened. The wake that was pending is delivered, not lost.',
-  });
-  tl.tween(resumeU, 1, { at: 62.4, dur: 3.4, ease: ease.linear });
-  tl.hold(68.3, 0.5);
+  // line 7: replay, rebuild
+  const tables = ch('tables');
+  up(tables, voice.at(7) - 0.1, 0.6, ease.move);
+  const replayAt = voice.on(7, 'events') - 0.05;
+  const arriveExec = voice.on(7, 'executing');
+  tl.tween(r2x, bc(EXEC + 1), { at: replayAt, dur: arriveExec + 0.4 - replayAt, ease: ease.linear });
+  const replayLbl = ch('replayLbl');
+  up(replayLbl, voice.on(7, 'replay'));
+  down(replayLbl, voice.end(7) + 0.3);
 
-  // — Beat 11 · the phone —
-  tl.caption({
-    at: 68.8,
-    dur: 5.8,
-    text: 'And because resuming is just reading from an offset, your phone can do it too. The session follows you — not the machine.',
-  });
-  tl.tween(phoneU, 1, { at: 69.6, dur: 1.2, ease: ease.enter });
-  tl.hold(74.6, 0.5);
+  // line 8: recovery is re-reading; a pending wake; safe to repeat
+  const sweep = ch('sweep');
+  tl.tween(sweep, 1, { at: voice.on(8, 'Replaying') - 0.05, dur: 1.6, ease: ease.linear });
+  const rereadLbl = ch('rereadLbl');
+  up(rereadLbl, voice.on(8, 'Replaying'));
+  down(rereadLbl, voice.on(8, 'pending') - 0.3, 0.3);
+  const wake = ch('wake');
+  tl.tween(wake, 1, { at: voice.on(8, 'pending') - 0.15, dur: 0.6, ease: ease.pop });
+  const wakeLbl = ch('wakeLbl');
+  up(wakeLbl, voice.on(8, 'pending'));
+  down(wakeLbl, voice.end(8) + 0.3);
+  const writes = [ch('wr0'), ch('wr1')];
+  tl.tween(writes[0], 1, { at: voice.on(8, 'writes') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(writes[1], 1, { at: voice.on(8, 'safe') - 0.1, dur: 0.7, ease: ease.move });
+  const oneRow = ch('oneRow');
+  up(oneRow, voice.on(8, 'safe'));
+  down(oneRow, voice.end(8) + 0.3);
 
-  // — Beat 12 · the bet —
-  tl.caption({
-    at: 75.1,
-    dur: 6.4,
-    text: 'That is the bet the whole platform makes: keep the log outside the harness, and nothing in the harness needs to survive a crash.',
-  });
-  tl.tween(dimU, 0.13, { at: 75.4, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 76.6, dur: 0.9, ease: ease.enter });
-  tl.hold(81.5, 1.5);
+  // line 9: the tip; the wake delivered
+  tl.tween(r2x, TIP, { at: voice.on(9, 'reaches') - 0.1, dur: 0.9, ease: ease.move });
+  const tipLbl = ch('tipLbl');
+  up(tipLbl, voice.on(9, 'tip'));
+  const deliver = ch('deliver');
+  tl.tween(deliver, 1, { at: voice.on(9, 'wake') - 0.1, dur: 0.9, ease: ease.move });
+  const delivLbl = ch('delivLbl');
+  up(delivLbl, voice.on(9, 'delivered'));
+  [tipLbl, delivLbl].forEach((c) => down(c, voice.end(9) + 0.3));
+  down(tables, voice.end(9) + 0.25, 0.5);
+
+  // line 10: your phone too; the session follows you
+  const phone2 = ch('phone2');
+  up(phone2, voice.on(10, 'phone') - 0.15, 0.6);
+  const catchUp = ch('catchUp');
+  tl.tween(catchUp, 1, { at: voice.on(10, 'can do') - 0.1, dur: 0.9, ease: ease.draw });
+  const newReader = ch('newReader');
+  up(newReader, voice.on(10, 'phone'));
+  const lap2 = ch('lap2');
+  up(lap2, voice.on(10, 'session') - 0.1, 0.6);
+  const follows = ch('follows');
+  up(follows, voice.on(10, 'follows') - 0.1, 0.6);
+  [phone2, catchUp, newReader, lap2, follows].forEach((c) => down(c, voice.end(10) + 0.35, 0.5));
+
+  // line 11: keep the log outside the harness
+  const harness = ch('harness');
+  up(harness, voice.on(11, 'harness') - 0.1);
+  const title1 = ch('title1');
+  up(title1, voice.on(11, 'keep') - 0.1, 0.7);
+  const swap = ch('swap');
+  tl.tween(swap, 1, { at: voice.on(11, 'nothing') - 0.1, dur: 1.3, ease: ease.move });
+  const title2 = ch('title2');
+  up(title2, voice.on(11, 'nothing') - 0.1, 0.7);
+  tl.tween(glow, 0.7, { at: voice.on(11, 'keep'), dur: 0.8, ease: ease.enter });
 
   return {
-    tl, cam, tapeU, runnerU, growU, offU, crashU, calmU, bootU, askU,
-    replayU, panelU, resumeU, phoneU, dimU, closeU,
+    tl, cam, clock, tape, glow, b, r1x, r1y, r1s, r1op, hot, timer, stream, flight, classic, ctx, lap, kill, stops, resum,
+    playerLbl, verbs, readPulse, think, ticks, offLbl, mono, phone1, posLbl, server, execPill, die, diesLbl, nos, noX,
+    intact, gone, r2x, r2op, newLbl, elseLbl, bubble, flagX, tables, replayLbl, sweep, rereadLbl, wake, wakeLbl, writes,
+    oneRow, tipLbl, deliver, delivLbl, phone2, catchUp, newReader, lap2, follows, harness, title1, swap, title2,
   };
 }
-
 const scene = buildScene();
 
 // ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
+// Render
 // ---------------------------------------------------------------------------
-
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const tapeU = s.get(scene.tapeU);
-  const runnerU = s.get(scene.runnerU);
-  const growU = s.get(scene.growU);
-  const offU = s.get(scene.offU);
-  const crashU = s.get(scene.crashU);
-  const calmU = s.get(scene.calmU);
-  const bootU = s.get(scene.bootU);
-  const askU = s.get(scene.askU);
-  const replayU = s.get(scene.replayU);
-  const panelU = s.get(scene.panelU);
-  const resumeU = s.get(scene.resumeU);
-  const phoneU = s.get(scene.phoneU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+  const g = <T,>(c: ChannelRef<T>): T => s.get(c);
+  const t = g(scene.clock);
+  const tapeOp = g(scene.tape);
+  const die = g(scene.die);
+  const dead = die > 0;
+  const r2x = g(scene.r2x);
+  const r2op = g(scene.r2op);
+  const swap = g(scene.swap);
 
-  // how many events are visible: PRE at open, +2 during growU, +3 during resume
-  const liveCount = PRE + Math.floor(growU * (LIVE - PRE) + 1e-6);
-  const resumeCount = Math.floor(resumeU * 3 + 1e-6);
-  const shown = Math.min(EVENTS.length, liveCount + (resumeU > 0 ? resumeCount : 0));
+  // the active runner and where it is
+  const r1x = g(scene.r1x);
+  const hot = g(scene.hot) * (0.55 + 0.45 * Math.sin(t * 24));
+  const r1Visible = !dead && g(scene.r1op) > 0.01;
+  const active = r2op > 0.01 ? { x: r2x, live: true } : { x: r1x, live: r1Visible };
+  // the replay head lights the block it is reading
+  const reading = (i: number) => r2op > 0.5 && Math.abs(r2x - bc(i)) < 46;
 
-  // the replay head sweeps the whole tape back to the tip
-  const replayX = TAPE.x0 + (TIP_X + 20 - TAPE.x0) * replayU;
+  // rows rebuilt as the new runner passes their events
+  const passed = (i: number) => r2op > 0.5 && r2x >= bc(i) - 2;
+  const toolStatus = passed(EXEC) ? 'executing' : passed(5) ? 'started' : '';
+  const sweepX = lerp(TX0, TX1, g(scene.sweep));
+  const sweeping = g(scene.sweep) > 0.001 && g(scene.sweep) < 0.999;
+  const rowPulse = (x: number) => (sweeping ? clamp(1 - Math.abs(sweepX - x) / 120) : 0);
 
-  // tool-call status: executing until the resume completes it
-  const toolDone = resumeU > 0.25;
+  const wakeP = g(scene.wake);
+  const deliver = g(scene.deliver);
+
+  // final swap: the old harness lifts off, a new one docks
+  const harnessOld = { x: TIP - swap * 240, y: RUN_Y - swap * 90, op: 1 - smooth(clamp(swap * 1.4)) };
+  const harnessNew = { x: lerp(1330, TIP, smooth(clamp(swap * 1.5 - 0.5))), op: clamp(swap * 3 - 0.6) };
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ---- the tape ---- */}
-        <g opacity={dimU}>
-          <line x1={TAPE.x0} y1={TAPE.y} x2={TAPE.x0 + (TAPE.x1 - TAPE.x0) * tapeU} y2={TAPE.y} stroke={colors.GRID} strokeWidth={2} />
-          <text x={SLOT(0) - 8} y={TAPE.y - 42} fill={colors.MUTED} fontSize={14} opacity={tapeU}>
-            the entity&apos;s durable stream
-          </text>
+    <Camera {...g(scene.cam)}>
+      <TapeDefs id={ID} />
 
-          {EVENTS.slice(0, shown).map((fam, i) => {
-            const isNew = i >= LIVE && resumeU > 0;
+      {/* ---- the tape ---- */}
+      {tapeOp > 0.01 && (
+        <g opacity={tapeOp}>
+          <Tape id={ID} x0={TX0} x1={TX1 + 120} y={TY} h={TH} glow={g(scene.glow)} shimmer={t * 0.08} tip={0.7 + 0.3 * Math.sin(t * 2)} />
+          {scene.b.map((c, i) => {
+            const p = g(c);
+            if (p <= 0.01) return null;
+            const bl = BLOCKS[i];
             return (
-              <rect
+              <Block
                 key={i}
-                x={SLOT(i) - 8}
-                y={TAPE.y - 12}
-                width={16}
-                height={24}
-                rx={3}
-                fill={FAM_COLOR[fam]}
-                opacity={isNew ? 0.95 : 0.55 + 0.45 * Math.min(1, calmU + 0.6)}
+                id={ID}
+                x={bx(i)}
+                y={TY - 2}
+                w={BW}
+                h={66}
+                color={EV[bl.kind]}
+                label={bl.label}
+                dy={-50 * (1 - clamp(p * 1.3))}
+                opacity={clamp(p * 3)}
+                glow={Math.max(1 - p, reading(i) ? 1 : 0, sweeping ? clamp(1 - Math.abs(sweepX - bc(i)) / 60) : 0)}
               />
             );
           })}
-
-          {/* offset labels — opaque + monotonic */}
-          {offU > 0 && (
-            <g opacity={offU}>
-              {[0, 3, 6, 9, 12].map((i) => (
-                <text key={i} x={SLOT(i)} y={TAPE.y + 34} textAnchor="middle" fill={colors.TEXT} fontSize={15} fontFamily={mono}>
-                  {String(i + 18).padStart(4, '0')}
-                </text>
-              ))}
-              <text x={SLOT(13) + 48} y={TAPE.y + 34} fill={colors.MUTED} fontSize={14} fontFamily={mono}>
-                → offsets only grow
-              </text>
-              {/* this runner's persisted read position */}
-              <path d={`M ${SLOT(11) - 7} ${TAPE.y + 48} L ${SLOT(11) + 7} ${TAPE.y + 48} L ${SLOT(11)} ${TAPE.y + 38} Z`} fill={colors.TEAL} />
-              <text x={SLOT(11)} y={TAPE.y + 66} textAnchor="middle" fill={colors.TEAL} fontSize={14} fontFamily={mono}>
-                reader offset — kept by the reader
-              </text>
+          {/* offsets: a notch at every position, rising */}
+          {g(scene.ticks) > 0.01 && (
+            <g opacity={g(scene.ticks)}>
+              {Array.from({ length: 11 }, (_, i) => {
+                const p = clamp(g(scene.ticks) * 13 - i);
+                const x = bx(i) - 4;
+                const h = (8 + i * 3.4) * p;
+                return <rect key={i} x={x - 2.5} y={TY + TH / 2 + 50 - h} width={5} height={h} rx={2} fill="#ffe1e3" />;
+              })}
             </g>
           )}
-
-          {/* the survival glow sweep */}
-          {calmU > 0 && calmU < 1 && (
-            <rect x={TAPE.x0} y={TAPE.y - 18} width={(TIP_X - TAPE.x0 + 30) * calmU} height={36} rx={6} fill={colors.POSITIVE} opacity={0.14} />
+          {g(scene.mono) > 0.01 && (
+            <g opacity={g(scene.ticks)}>
+              <path
+                d={`M${bx(0) - 4} ${TY + TH / 2 + 38}L${bx(10) - 4} ${TY + TH / 2 + 4}`}
+                stroke="#ffe1e3"
+                strokeWidth={3}
+                pathLength={1}
+                strokeDasharray={`${g(scene.mono)} 1`}
+              />
+            </g>
           )}
-          {calmU > 0.9 && (
-            <text x={(TAPE.x0 + TIP_X) / 2} y={TAPE.y - 52} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} opacity={(calmU - 0.9) * 10}>
-              intact — every event still here
-            </text>
-          )}
+          <Txt x={bc(9)} y={TY + TH / 2 + 84} size={26} mono opacity={g(scene.offLbl)}>
+            offset: 002f_0cf0
+          </Txt>
         </g>
+      )}
+      {/* the executing tool call */}
+      {g(scene.execPill) > 0.01 && tapeOp > 0.5 && (
+        <Pill x={bc(EXEC)} y={TY + TH / 2 + 26} text="executing" color={EV.tool} size={22} anchor="middle" opacity={g(scene.execPill)} />
+      )}
+      {/* the pending wake, pinned over the tape */}
+      {wakeP > 0.01 && (
+        <WakeEntry
+          id={ID}
+          x={bc(6) - 34}
+          y={TY - TH / 2 - 20 - (1 - clamp(wakeP)) * 50}
+          w={68}
+          h={34}
+          opacity={clamp(wakeP * 2)}
+          glow={deliver > 0 && deliver < 1 ? 1 : 0.5 + 0.5 * Math.sin(t * 5)}
+          pin={1}
+          pinColor={deliver > 0.95 ? RIGHT : '#e2e8f0'}
+        />
+      )}
+      {deliver > 0.001 && deliver < 0.999 && (() => {
+        const u = smooth(deliver);
+        const x = lerp(bc(6) - 34, r2x - 34, u);
+        const y = lerp(TY - TH / 2 - 20, RUN_Y - 80, u) - Math.sin(deliver * Math.PI) * 50;
+        return <WakeEntry id={ID} x={x} y={y} w={68} h={34} glow={1} opacity={1 - clamp((deliver - 0.8) / 0.2)} />;
+      })()}
 
-        {/* ---- runner 1 (the doomed tape player) ---- */}
-        {runnerU > 0 && crashU < 1 && (
-          <g opacity={runnerU * (1 - crashU) * dimU}>
-            <rect x={RUNNER.x} y={RUNNER.y} width={RUNNER.w} height={RUNNER.h} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-            <text x={RUNNER.x + 14} y={RUNNER.y + 24} fill={colors.TEXT} fontSize={15}>
-              runner — your laptop
-            </text>
-            <rect x={RUNNER.x + 14} y={RUNNER.y + 36} width={206} height={24} rx={12} fill={colors.BG} stroke={colors.WARM} strokeWidth={1.1} />
-            <text x={RUNNER.x + 117} y={RUNNER.y + 52} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily={mono}>
-              web_search · executing
-            </text>
-            <text x={RUNNER.x + 14} y={RUNNER.y + 82} fill={colors.MUTED} fontSize={14}>
-              reads · thinks · appends
-            </text>
-            {/* read head riding the tip */}
-            <line x1={TIP_X - 20 + 40 * growU} y1={RUNNER.y + RUNNER.h} x2={TIP_X - 20 + 40 * growU} y2={TAPE.y - 16} stroke={colors.ACCENT} strokeWidth={1.5} strokeDasharray="3 4" />
-            <path d={`M ${TIP_X - 27 + 40 * growU} ${TAPE.y - 22} L ${TIP_X - 13 + 40 * growU} ${TAPE.y - 22} L ${TIP_X - 20 + 40 * growU} ${TAPE.y - 10} Z`} fill={colors.ACCENT} />
-          </g>
-        )}
-
-        {/* ---- the shatter ---- */}
-        {crashU > 0 && crashU < 1 && (
-          <g opacity={dimU}>
-            {SHARDS.map((sh, i) => {
-              const cx = RUNNER.x + RUNNER.w / 2 + Math.cos(sh.ang) * sh.dist * crashU;
-              const cy = RUNNER.y + RUNNER.h / 2 + Math.sin(sh.ang) * sh.dist * crashU + 40 * crashU * crashU;
-              return (
-                <rect
-                  key={i}
-                  x={cx - sh.w / 2}
-                  y={cy - sh.h / 2}
-                  width={sh.w}
-                  height={sh.h}
-                  rx={2}
-                  fill={colors.NEGATIVE}
-                  fillOpacity={0.5}
-                  stroke={colors.NEGATIVE}
-                  strokeWidth={1.4}
-                  opacity={(1 - crashU) * 0.9}
-                  transform={`rotate(${sh.spin * crashU} ${cx} ${cy})`}
-                />
-              );
-            })}
-            {crashU > 0.25 && crashU < 0.9 && (
-              <text x={RUNNER.x + RUNNER.w / 2} y={RUNNER.y + 40} textAnchor="middle" fill={colors.NEGATIVE} fontSize={15} fontWeight={700} opacity={(0.9 - crashU) * 2}>
-                SIGKILL
-              </text>
-            )}
-          </g>
-        )}
-
-        {/* ---- runner 2 (boots elsewhere) ---- */}
-        {bootU > 0 && (
-          <g opacity={bootU * dimU}>
-            <rect x={RUNNER2.x} y={RUNNER2.y} width={RUNNER2.w} height={RUNNER2.h} rx={12} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.5} />
-            {/* little cloud glyph */}
-            <path d={`M ${RUNNER2.x + 30} ${RUNNER2.y + 26} a 8 8 0 0 1 14 -6 a 9 9 0 0 1 16 4 a 7 7 0 0 1 -3 13 l -22 0 a 7 7 0 0 1 -5 -11`} fill="none" stroke={colors.MUTED} strokeWidth={1.4} />
-            <text x={RUNNER2.x + 68} y={RUNNER2.y + 32} fill={colors.TEXT} fontSize={14}>
-              new runner — elsewhere
-            </text>
-            <rect x={RUNNER2.x + 14} y={RUNNER2.y + 46} width={206} height={24} rx={12} fill={colors.BG} stroke={toolDone ? colors.POSITIVE : colors.WARM} strokeWidth={1.1} opacity={panelU} />
-            <text x={RUNNER2.x + 117} y={RUNNER2.y + 62} textAnchor="middle" fill={toolDone ? colors.POSITIVE : colors.WARM} fontSize={14} fontFamily={mono} opacity={panelU}>
-              {toolDone ? 'web_search · completed' : 'web_search · executing'}
-            </text>
-            {/* its read head: sweeps during replay, rides the tip during resume */}
-            {(replayU > 0 || resumeU > 0) && (() => {
-              const hx = resumeU > 0 ? TIP_X + 20 + resumeU * (SLOT(16) - TIP_X - 20) + 16 : replayX;
-              return (
-                <g>
-                  <line x1={hx} y1={RUNNER2.y + RUNNER2.h} x2={hx} y2={TAPE.y - 16} stroke={colors.POSITIVE} strokeWidth={1.5} strokeDasharray="3 4" />
-                  <path d={`M ${hx - 7} ${TAPE.y - 22} L ${hx + 7} ${TAPE.y - 22} L ${hx} ${TAPE.y - 10} Z`} fill={colors.POSITIVE} />
-                  {replayU > 0.05 && replayU < 0.98 && (
-                    <text x={hx + 12} y={TAPE.y - 30} fill={colors.POSITIVE} fontSize={14}>
-                      replaying
-                    </text>
-                  )}
-                </g>
-              );
-            })()}
-          </g>
-        )}
-
-        {/* the one question */}
-        {askU > 0 && (
-          <g opacity={askU * dimU}>
-            <rect x={RUNNER2.x - 300} y={RUNNER2.y + 18} width={284} height={34} rx={17} fill={colors.BG} stroke={colors.ACCENT} strokeWidth={1.2} />
-            <text x={RUNNER2.x - 158} y={RUNNER2.y + 40} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily={mono}>
-              everything after offset 0029
-            </text>
-          </g>
-        )}
-
-        {/* ---- rebuilt projections panel ---- */}
-        {panelU > 0 && (
-          <g opacity={panelU * dimU}>
-            <rect x={PANEL.x} y={PANEL.y} width={PANEL.w} height={PANEL.h} rx={10} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={PANEL.x + 14} y={PANEL.y + 24} fill={colors.MUTED} fontSize={14}>
-              projections — rebuilt from replay
-            </text>
-            {[
-              { name: 'runs', v: 'run 2 · started', th: 0.35 },
-              { name: 'texts', v: '5 messages', th: 0.6 },
-              { name: 'toolCalls', v: toolDone ? 'web_search · completed' : 'web_search · executing', th: 0.85 },
-            ].map((r, i) => {
-              const u = clamp01((replayU - r.th) / 0.15);
-              if (u <= 0) return null;
-              return (
-                <g key={r.name} opacity={u}>
-                  <rect x={PANEL.x + 12} y={PANEL.y + 38 + i * 28} width={PANEL.w - 24} height={24} rx={5} fill={colors.BG} stroke={colors.GRID} />
-                  <text x={PANEL.x + 22} y={PANEL.y + 55 + i * 28} fill={colors.MUTED} fontSize={14} fontFamily={mono}>
-                    {r.name}
-                  </text>
-                  <text x={PANEL.x + PANEL.w - 22} y={PANEL.y + 55 + i * 28} textAnchor="end" fill={i === 2 ? (toolDone ? colors.POSITIVE : colors.WARM) : colors.TEXT} fontSize={14} fontFamily={mono}>
-                    {r.v}
-                  </text>
-                </g>
-              );
-            })}
-          </g>
-        )}
-
-        {/* ---- the phone docks ---- */}
-        {phoneU > 0 && (
-          <g opacity={phoneU * dimU}>
-            <rect x={1010} y={468} width={40} height={70} rx={7} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.4} />
-            <circle cx={1030} cy={526} r={3} fill="none" stroke={colors.GRID} />
-            <text x={1030} y={556} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-              your phone
-            </text>
-            <line x1={1030} y1={468} x2={SLOT(16) + 20} y2={TAPE.y + 16} stroke={colors.GRID} strokeWidth={1.2} strokeDasharray="3 4" />
-            <path d={`M ${SLOT(16) + 13} ${TAPE.y + 20} L ${SLOT(16) + 27} ${TAPE.y + 20} L ${SLOT(16) + 20} ${TAPE.y + 8} Z`} fill={colors.TEAL} />
-            <text x={SLOT(16) + 32} y={TAPE.y + 22} fill={colors.TEAL} fontSize={14} fontFamily={mono}>
-              same offset
-            </text>
-          </g>
-        )}
-      </Camera>
-
-      {/* closing panel */}
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={300} y={196} width={680} height={150} rx={16} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.5} />
-          <text x={640} y={256} textAnchor="middle" fill={colors.TEXT} fontSize={23} fontWeight={700}>
-            the log sits outside the harness
-          </text>
-          <text x={640} y={300} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            so nothing in the harness needs to survive a crash
+      {/* line 3: the flag X, the server */}
+      {g(scene.flagX) > 0.01 && (
+        <g opacity={g(scene.flagX)}>
+          <line x1={TX0 + 8} y1={TY + TH / 2} x2={TX0 + 8} y2={TY + TH / 2 + 76} stroke="#e2e8f0" strokeWidth={4} />
+          <path d={`M${TX0 + 8} ${TY + TH / 2 + 36}h60l-12 18l12 18h-60z`} fill={READER} />
+          <text x={TX0 + 22} y={TY + TH / 2 + 64} fontSize={28} fontFamily={MONO} fontWeight={800} fill="#0b1020">
+            X
           </text>
         </g>
       )}
-    </>
+      {g(scene.server) > 0.01 && (
+        <g opacity={g(scene.server)}>
+          <rect x={80} y={56} width={90} height={110} rx={10} fill="#1e293b" stroke={INK} strokeWidth={3} />
+          {[0, 1, 2].map((k) => (
+            <rect key={k} x={92} y={70 + k * 32} width={66} height={22} rx={4} fill="none" stroke={DIM} strokeWidth={2} strokeDasharray="4 4" />
+          ))}
+          <Txt x={190} y={122} size={28} anchor="start">
+            server: no per-client state
+          </Txt>
+        </g>
+      )}
+
+      {/* ---- the old runner ---- */}
+      {r1Visible && (
+        <g>
+          <Runner
+            id={ID}
+            x={r1x}
+            y={g(scene.r1y)}
+            s={g(scene.r1s)}
+            reel={t * 3}
+            opacity={g(scene.r1op)}
+            hot={hot}
+          />
+          <ModelBadge
+            id={ID}
+            x={r1x}
+            y={g(scene.r1y) - 160 * g(scene.r1s)}
+            r={34 * g(scene.r1s)}
+            label="model"
+            size={20 * g(scene.r1s)}
+            opacity={g(scene.r1op) * (g(scene.r1s) > 1.2 ? 0 : 1)}
+            glow={g(scene.think)}
+          />
+          {g(scene.think) > 0.01 && (
+            <circle
+              cx={r1x}
+              cy={g(scene.r1y) - 160}
+              r={48}
+              fill="none"
+              stroke="#c4b5fd"
+              strokeWidth={4}
+              strokeDasharray="40 30"
+              transform={`rotate(${t * 300} ${r1x} ${g(scene.r1y) - 160})`}
+              opacity={g(scene.think)}
+            />
+          )}
+        </g>
+      )}
+      {dead && die < 2.5 && <Shards shards={SHARDS_OLD} x={bc(10)} y={RUN_Y - 50} t={die} color="#475569" opacity={1 - clamp((die - 1.6) / 0.9)} />}
+
+      {/* line 0 */}
+      <Txt x={70} y={100} size={56} anchor="start" weight={800} opacity={g(scene.timer)}>
+        10 min in
+      </Txt>
+      {g(scene.stream) > 0.01 && (
+        <Txt x={r1x - 50} y={RUN_Y - 152} size={26} anchor="end" color="#c4b5fd" opacity={g(scene.stream) * g(scene.r1op)}>
+          model: streaming
+        </Txt>
+      )}
+      {g(scene.flight) > 0.01 && (() => {
+        const op = g(scene.flight) * g(scene.r1op);
+        const gx = 1170;
+        const gy = 110;
+        const u = (Math.sin(t * 2.2) + 1) / 2;
+        const sx0 = r1x + 70;
+        const sy0 = RUN_Y - 110;
+        const px = lerp(sx0, gx - 30, u);
+        const py = lerp(sy0, gy, u) - Math.sin(u * Math.PI) * 30;
+        return (
+          <g opacity={op}>
+            <path d={`M${sx0} ${sy0}Q${(sx0 + gx) / 2} ${gy - 40} ${gx - 30} ${gy}`} fill="none" stroke={EV.tool} strokeWidth={2.5} strokeDasharray="5 7" />
+            <circle cx={gx} cy={gy} r={28} fill="none" stroke={INK} strokeWidth={3} />
+            <ellipse cx={gx} cy={gy} rx={12} ry={28} fill="none" stroke={INK} strokeWidth={2} />
+            <line x1={gx - 28} y1={gy} x2={gx + 28} y2={gy} stroke={INK} strokeWidth={2} />
+            <rect x={px - 14} y={py - 10} width={28} height={20} rx={5} fill={EV.tool} />
+            <Txt x={gx} y={gy + 62} size={26} color={EV.tool}>
+              web search
+            </Txt>
+            <Txt x={gx} y={gy + 92} size={26} color={EV.tool}>
+              in flight
+            </Txt>
+          </g>
+        );
+      })()}
+
+      {/* ---- line 1: a classic harness ---- */}
+      {g(scene.classic) > 0.01 && (() => {
+        const op = g(scene.classic);
+        const k = g(scene.kill);
+        const killed = k > 0;
+        const cx = 420;
+        const cy = 430;
+        return (
+          <g opacity={op}>
+            {!killed && (
+              <g>
+                <Runner id={ID} x={cx} y={cy} s={1.5} reel={t * 3} open={1} />
+                {g(scene.ctx) > 0.01 && (
+                  <g opacity={g(scene.ctx)}>
+                    <rect x={cx - 92} y={cy - 150 - 30} width={184} height={60} rx={12} fill="#7c3aed" stroke="#c4b5fd" strokeWidth={3} />
+                    <Txt x={cx} y={cy - 150 + 10} size={30} halo={false} color="#fff">
+                      context
+                    </Txt>
+                    <Txt x={cx} y={cy - 236} size={28} color="#c4b5fd">
+                      in process memory
+                    </Txt>
+                  </g>
+                )}
+              </g>
+            )}
+            {killed && k < 2.6 && <Shards shards={SHARDS_CLASSIC} x={cx} y={cy - 80} t={k} color="#475569" opacity={1 - clamp((k - 1.6) / 1.0)} />}
+            {killed && k < 0.5 && (
+              <rect x={cx - 92 - k * 60} y={cy - 180} width={184 + k * 120} height={60} rx={12} fill="#7c3aed" opacity={1 - k * 2} />
+            )}
+            <Txt x={cx} y={cy - 60} size={40} color={TROUBLE} opacity={g(scene.stops)}>
+              run stops
+            </Txt>
+            <Laptop id={ID} x={930} y={410} s={0.62} opacity={g(scene.lap)}>
+              <g transform="translate(150 50)">
+                <path d="M0 0h90l40 40v110h-130z" fill="#e2e8f0" />
+                <path d="M90 0v40h40" fill="#94a3b8" />
+                {[0, 1, 2, 3].map((r) => (
+                  <rect key={r} x={16} y={60 + r * 20} width={98 - r * 12} height={8} rx={4} fill="#64748b" />
+                ))}
+              </g>
+            </Laptop>
+            {g(scene.lap) > 0.01 && (
+              <g opacity={g(scene.lap)}>
+                <Txt x={930} y={470} size={28}>
+                  transcript: a file on the laptop
+                </Txt>
+              </g>
+            )}
+            {g(scene.resum) > 0.01 && (
+              <g opacity={g(scene.resum)}>
+                <Txt x={930} y={196} size={30} color={RIGHT}>
+                  file can be resumed
+                </Txt>
+              </g>
+            )}
+          </g>
+        );
+      })()}
+
+      {/* line 2 */}
+      <Txt x={bc(10)} y={TY + TH / 2 + 50} size={30} opacity={g(scene.playerLbl)}>
+        runner = tape player
+      </Txt>
+      {['reads', 'thinks', 'appends'].map((w, i) => (
+        <Txt key={w} x={bc(10) - 150 + i * 150} y={TY + TH / 2 + 96} size={28} color={i === 1 ? '#c4b5fd' : INK} opacity={g(scene.verbs[i])}>
+          {w}
+        </Txt>
+      ))}
+      {g(scene.readPulse) > 0.001 && g(scene.readPulse) < 0.999 && (() => {
+        const p = g(scene.readPulse);
+        const x = lerp(bc(6), bc(9) - 10, smooth(p));
+        return <circle cx={x} cy={TY - 2} r={12} fill="#fff" opacity={0.9 * (1 - p * 0.4)} />;
+      })()}
+
+      {/* line 3: the phone */}
+      {g(scene.phone1) > 0.01 && (
+        <g opacity={g(scene.phone1)}>
+          <ReaderIcon kind="phone" x={bc(3)} y={452} s={0.85} />
+          <line x1={bc(3)} y1={416} x2={bc(3)} y2={TY + TH / 2 + 22} stroke={READER} strokeWidth={2} />
+          <Marker x={bc(3)} y={TY + TH / 2 + 2} />
+          <Marker x={bc(10)} y={TY + TH / 2 + 2} color="#cbd5e1" />
+          <Txt x={bc(3) + 52} y={462} size={28} anchor="start" opacity={g(scene.posLbl)}>
+            each reader keeps its own position
+          </Txt>
+        </g>
+      )}
+
+      {/* line 4 */}
+      <Txt x={bc(10)} y={110} size={32} color={TROUBLE} opacity={g(scene.diesLbl)}>
+        runner dies
+      </Txt>
+      {['no goodbye', 'no cleanup', 'no flush'].map((w, i) => {
+        const op = g(scene.nos[i]);
+        if (op <= 0.01) return null;
+        const x = 80 + i * 250;
+        return (
+          <g key={w} opacity={op}>
+            <Txt x={x} y={120} size={34} anchor="start">
+              {w}
+            </Txt>
+            <Strike x0={x - 6} x1={x + w.length * 17 + 6} y={108} p={g(scene.noX[i])} />
+          </g>
+        );
+      })}
+
+      {/* line 5 */}
+      <Txt x={540} y={TY + TH / 2 + 60} size={36} color="#ffd0d3" opacity={g(scene.intact)}>
+        the stream: intact
+      </Txt>
+      <Txt x={bc(10)} y={110} size={30} color={DIM} opacity={g(scene.gone)}>
+        runner: gone
+      </Txt>
+      {g(scene.gone) > 0.01 && (
+        <rect
+          x={bc(10) - 85}
+          y={RUN_Y - 124}
+          width={170}
+          height={150}
+          rx={16}
+          fill="none"
+          stroke={DIM}
+          strokeWidth={2.5}
+          strokeDasharray="8 8"
+          opacity={g(scene.gone)}
+        />
+      )}
+
+      {/* ---- the new runner ---- */}
+      {r2op > 0.01 && swap < 0.01 && (
+        <g>
+          <Runner id={ID} x={r2x} y={RUN_Y} s={0.7 + 0.3 * r2op} reel={t * 3} opacity={r2op} />
+          <ModelBadge id={ID} x={r2x} y={RUN_Y - 160} r={34} label="model" size={20} opacity={clamp(r2op * 2 - 1)} />
+          {g(scene.tables) > 0.01 && <Marker x={r2x} y={TY + TH / 2 + 2} color="#cbd5e1" opacity={g(scene.tables)} />}
+        </g>
+      )}
+      <Txt x={TX0 + 90} y={TY + TH / 2 + 50} size={30} anchor="start" opacity={g(scene.newLbl)}>
+        new runner
+      </Txt>
+      <Txt x={TX0 + 90} y={TY + TH / 2 + 90} size={28} anchor="start" color={DIM} opacity={g(scene.elseLbl)}>
+        another machine, another region
+      </Txt>
+      {g(scene.bubble) > 0.01 && (
+        <g opacity={g(scene.bubble)} transform={`translate(${bc(0) + 100} 70) scale(${0.85 + 0.15 * g(scene.bubble)}) translate(${-bc(0) - 100} -70)`}>
+          <rect x={bc(0) + 110} y={36} width={420} height={64} rx={20} fill="#e2e8f0" />
+          <path d={`M${bc(0) + 140} 98l-30 30l50 -28z`} fill="#e2e8f0" />
+          <text x={bc(0) + 320} y={78} fontSize={28} fontWeight={700} fill="#0b1020" textAnchor="middle" fontFamily="inherit">
+            everything after offset X
+          </text>
+        </g>
+      )}
+      <Txt x={TX0 + 10} y={110} size={34} anchor="start" opacity={g(scene.replayLbl)}>
+        replay →
+      </Txt>
+
+      {/* ---- tables rebuilt by the replay ---- */}
+      {g(scene.tables) > 0.01 && (
+        <g opacity={g(scene.tables)} transform={`translate(0 ${(1 - g(scene.tables)) * 30})`}>
+          <TablePanel x={TB.runs.x} y={TB_Y} w={TB.runs.w} h={TB_H} title={TB.runs.title} glow={rowPulse(TB.runs.x + 140)}>
+            {passed(0) && <Pill x={TB.runs.x + 18} y={ROW_Y} text="run: started" color={EV.run} size={22} />}
+          </TablePanel>
+          <TablePanel x={TB.messages.x} y={TB_Y} w={TB.messages.w} h={TB_H} title={TB.messages.title} glow={rowPulse(TB.messages.x + 140)}>
+            {passed(1) && (
+              <g>
+                <text x={TB.messages.x + TB.messages.w - 18} y={TB_Y + 34} fontSize={22} fill={DIM} textAnchor="end" fontFamily="inherit">
+                  1 row
+                </text>
+                <rect x={TB.messages.x + 18} y={ROW_Y - 18} width={64} height={34} rx={7} fill={EV.inbox} />
+                <rect x={TB.messages.x + 96} y={ROW_Y - 7} width={150} height={14} rx={7} fill={TABLE} opacity={0.35} />
+              </g>
+            )}
+          </TablePanel>
+          <TablePanel x={TB.tools.x} y={TB_Y} w={TB.tools.w} h={TB_H} title={TB.tools.title} glow={rowPulse(TB.tools.x + 200)}>
+            {toolStatus && (
+              <g>
+                <text x={TB.tools.x + 22} y={ROW_Y + 8} fontSize={26} fontFamily={MONO} fontWeight={700} fill={INK}>
+                  tc_01
+                </text>
+                <Pill x={TB.tools.x + 130} y={ROW_Y} text={toolStatus} color={EV.tool} size={22} />
+                {[0, 1].map((k) => {
+                  const p = g(scene.writes[k]);
+                  return p > 0.85 && p < 1 ? (
+                    <rect key={k} x={TB.tools.x + 12} y={ROW_Y - 26} width={TB.tools.w - 24} height={52} rx={10} fill={EV.tool} opacity={0.25} />
+                  ) : null;
+                })}
+              </g>
+            )}
+          </TablePanel>
+          {/* the two writes with the same key */}
+          {[0, 1].map((k) => {
+            const p = g(scene.writes[k]);
+            if (p <= 0.001 || p >= 0.999) return null;
+            const x = lerp(r2x, TB.tools.x + 60, smooth(p));
+            const y = lerp(RUN_Y - 40, ROW_Y, smooth(p)) - Math.sin(p * Math.PI) * 40;
+            return (
+              <g key={k}>
+                <rect x={x - 40} y={y - 14} width={80} height={28} rx={6} fill={EV.tool} />
+                <text x={x} y={y + 7} fontSize={20} fontFamily={MONO} fontWeight={800} fill="#0b1020" textAnchor="middle">
+                  tc_01
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      )}
+      {sweeping && (
+        <g>
+          <rect x={sweepX - 3} y={TY - TH / 2 - 14} width={6} height={TH + 28} rx={3} fill="#fff" />
+          <circle cx={sweepX} cy={TY} r={70} fill="#fff" opacity={0.12} />
+        </g>
+      )}
+      <Txt x={TX0 + 10} y={110} size={32} anchor="start" opacity={g(scene.rereadLbl)}>
+        re-read the log
+      </Txt>
+      <Txt x={bc(6) - 50} y={TY - TH / 2 - 26} size={28} anchor="end" color={EV.wake} opacity={g(scene.wakeLbl)}>
+        pending wake: delivered again
+      </Txt>
+      <Txt x={TB.tools.x + TB.tools.w / 2} y={TB_Y - 14} size={28} color={EV.tool} opacity={g(scene.oneRow)}>
+        same key → one row
+      </Txt>
+      <Txt x={TIP} y={64} size={30} opacity={g(scene.tipLbl)}>
+        caught up to the tip
+      </Txt>
+      <Txt x={bc(6) - 50} y={TY - TH / 2 - 26} size={28} anchor="end" color={EV.wake} opacity={g(scene.delivLbl)}>
+        pending wake: delivered
+      </Txt>
+
+      {/* ---- line 10: the phone reads the same tape ---- */}
+      {g(scene.phone2) > 0.01 && (() => {
+        const op = g(scene.phone2);
+        const cu = g(scene.catchUp);
+        const px = bc(4);
+        return (
+          <g opacity={op}>
+            <ReaderIcon kind="phone" x={px} y={436 + (1 - op) * 30} s={0.9} />
+            <line x1={px} y1={398} x2={px} y2={TY + TH / 2 + 22} stroke={READER} strokeWidth={2} />
+            <Marker x={lerp(px, TIP, smooth(cu))} y={TY + TH / 2 + 2} />
+            {cu > 0.01 && (
+              <line x1={px} y1={TY + TH / 2 + 30} x2={lerp(px, TIP, cu)} y2={TY + TH / 2 + 30} stroke={READER} strokeWidth={3} strokeDasharray="6 6" />
+            )}
+          </g>
+        );
+      })()}
+      <Txt x={bc(4) + 60} y={430} size={30} anchor="start" opacity={g(scene.newReader)}>
+        same stream, new reader
+      </Txt>
+      {g(scene.lap2) > 0.01 && (
+        <g opacity={g(scene.lap2)}>
+          <Laptop id={`${ID}-b`} x={170} y={470} s={0.34} lid={1}>
+            <rect x={60} y={90} width={320} height={40} rx={8} fill={RED_LIT} />
+          </Laptop>
+        </g>
+      )}
+      <Txt x={bc(4) + 60} y={478} size={36} weight={800} anchor="start" color={READER} opacity={g(scene.follows)}>
+        the session follows you
+      </Txt>
+
+      {/* ---- line 11: the harness, outside the log ---- */}
+      {swap > 0.01 && (
+        <g>
+          <g opacity={harnessOld.op}>
+            <Runner id={ID} x={harnessOld.x} y={harnessOld.y} s={1} reel={t * 3} />
+            <Cross x={harnessOld.x} y={harnessOld.y - 50} r={44} p={clamp(swap * 4)} />
+          </g>
+          <Runner id={ID} x={harnessNew.x} y={RUN_Y} s={1} reel={t * 3} opacity={harnessNew.op} />
+          <ModelBadge id={ID} x={harnessNew.x} y={RUN_Y - 160} r={34} label="model" size={20} opacity={harnessNew.op} />
+        </g>
+      )}
+      <Txt x={TIP} y={TY + TH / 2 + 50} size={32} opacity={g(scene.harness)}>
+        harness
+      </Txt>
+      <Txt x={560} y={110} size={52} weight={800} opacity={g(scene.title1)}>
+        Log outside the harness
+      </Txt>
+      <Txt x={560} y={TY + TH / 2 + 110} size={40} weight={700} color="#ffd0d3" opacity={g(scene.title2)}>
+        Nothing in it must survive a crash
+      </Txt>
+    </Camera>
   );
 }
 

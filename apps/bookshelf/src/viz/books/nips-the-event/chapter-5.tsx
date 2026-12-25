@@ -1,304 +1,383 @@
-// The Event (NIPs series №1), chapter 5 — kind ranges.
-// The kind number decides an event's storage fate on a relay. Grounded in
-// NIP-01: regular (1000≤n<10000, 4≤n<45, n=1,2) stored; replaceable
-// (10000≤n<20000, n=0,3) latest per (pubkey,kind), lowest id wins ties;
-// ephemeral (20000≤n<30000) never stored; addressable (30000≤n<40000)
-// latest per (kind,pubkey,d-tag). The persistent object is the relay's
-// shelf: events drop from the kind band and the shelf enforces each rule.
-import {
-  CAMERA_HOME, Camera, Player, STAGE_H, STAGE_W, Timeline,
-  cameraInterp, colors, ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState, TimelineOverrides } from '../../core';
-import overrides from './chapter-5.overrides.json';
+// The Event, chapter 5: one band of kind numbers split into four ranges, the relay's shelf split into four bins
+// beneath it; events drop into the bin of their range and each bin keeps them by its own rule.
+import { Camera, CAMERA_HOME, Player, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-5.voice.json';
+import { DIM, FONT, GREEN, INK, Label, MONO, VIOLET, breathe, clamp, lerp, mix } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const on = voice.on;
 
-// ---------------------------------------------------------------------------
-// The kind band (segments) and the shelf (four zones).
-// ---------------------------------------------------------------------------
-const BAND_Y = 150;
-const SEGS: Array<{ label: string; range: string; x: number; w2: number; color: string }> = [
-  { label: 'regular', range: '1·2 · 4–44 · 1k–10k', x: 120, w2: 250, color: colors.ACCENT },
-  { label: 'replaceable', range: '0 · 3 · 10k–20k', x: 400, w2: 250, color: colors.WARM },
-  { label: 'ephemeral', range: '20k–30k', x: 680, w2: 220, color: colors.NEGATIVE },
-  { label: 'addressable', range: '30k–40k', x: 930, w2: 230, color: colors.SECONDARY },
+// ───────────────────────── the four ranges (NIP-01 conventions) ─────────────────────────
+
+const BAND = { x: 80, y: 100, w: 1120, h: 50 };
+const KMAX = 40000;
+const kx = (k: number) => BAND.x + (k / KMAX) * BAND.w;
+const RANGES = [
+  { name: 'regular', from: 0, to: 10000, label: '0–9999', color: '#38bdf8' },
+  { name: 'replaceable', from: 10000, to: 20000, label: '10000–19999', color: '#2dd4bf' },
+  { name: 'ephemeral', from: 20000, to: 30000, label: '20000–29999', color: '#cbd5e1' },
+  { name: 'addressable', from: 30000, to: 40000, label: '30000–39999', color: '#f0abfc' },
 ];
+const BIN_TOP = 206;
+const BIN_BOT = 478;
+const binX = (i: number) => kx(RANGES[i].from) + 12;
+const BIN_W = (BAND.w / 4) - 24;
+const binCx = (i: number) => binX(i) + BIN_W / 2;
+const CARD_W = BIN_W - 24;
+const CARD_H = 42;
+const slotY = (i: number) => BIN_BOT - 12 - CARD_H / 2 - i * (CARD_H + 5);
 
-const SHELF_Y = 430;
-const zoneX = (i: number) => SEGS[i].x + SEGS[i].w2 / 2;
+// ───────────────────────── timeline ─────────────────────────
 
-const CAM_BAND: CameraState = { x: 640, y: 300, k: 1.08 };
-
-interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  bandU: ChannelRef<number>;
-  shelfU: ChannelRef<number>;
-  regU: ChannelRef<number>;
-  rep1U: ChannelRef<number>;
-  rep2U: ChannelRef<number>;
-  ephU: ChannelRef<number>;
-  addr1U: ChannelRef<number>;
-  addr2U: ChannelRef<number>;
-  addr3U: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const D = voice.duration;
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const bandU = tl.channel('bandU', 0);
-  const shelfU = tl.channel('shelfU', 0);
-  const regU = tl.channel('regU', 0);
-  const rep1U = tl.channel('rep1U', 0);
-  const rep2U = tl.channel('rep2U', 0);
-  const ephU = tl.channel('ephU', 0);
-  const addr1U = tl.channel('addr1U', 0);
-  const addr2U = tl.channel('addr2U', 0);
-  const addr3U = tl.channel('addr3U', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // Beat 1 — the kind number is a contract.
-  tl.caption({
-    at: 0.5,
-    dur: 5.8,
-    text: 'One field we have not fully honored yet: kind. It does not just say what an event means — its numeric range tells every relay how long the event should live.',
-  });
-  tl.tween(bandU, 1, { at: 0.7, dur: 2.2, ease: ease.draw });
-  tl.tween(cam, CAM_BAND, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.tween(shelfU, 1, { at: 2.8, dur: 1.2, ease: ease.enter });
-  tl.hold(6.3, 0.7);
-
-  // Beat 2 — regular: keep every one.
-  tl.caption({
-    at: 7.0,
-    dur: 5.6,
-    text: 'Regular events — text notes at kind one, reposts, most of the classic range — are simply kept. Three notes arrive, three notes stay. History accumulates.',
-  });
-  tl.tween(regU, 1, { at: 7.5, dur: 3.0, ease: ease.linear });
-  tl.hold(12.6, 0.7);
-
-  // Beat 3 — replaceable: keep the latest.
-  tl.caption({
-    at: 13.3,
-    dur: 6.2,
-    text: 'Replaceable events — your kind-zero profile, your kind-three follow list — keep only the newest per author and kind. Publish a new profile and the old one is allowed to vanish.',
-  });
-  tl.tween(rep1U, 1, { at: 13.7, dur: 1.6, ease: ease.move });
-  tl.tween(rep2U, 1, { at: 16.2, dur: 2.0, ease: ease.move });
-  tl.caption({
-    at: 19.7,
-    dur: 4.6,
-    text: 'If two carry the very same timestamp, the tie-break is deliberately boring: the lexically lowest id wins, so every relay agrees without talking.',
-  });
-  tl.hold(24.3, 0.7);
-
-  // Beat 4 — ephemeral: keep none.
-  tl.caption({
-    at: 25.0,
-    dur: 5.8,
-    text: 'Ephemeral events, the twenty-thousands, are never stored at all. They exist for the moment they cross the wire — perfect for typing indicators and auth handshakes — and then they are gone.',
-  });
-  tl.tween(ephU, 1, { at: 25.6, dur: 2.8, ease: ease.linear });
-  tl.hold(30.8, 0.7);
-
-  // Beat 5 — addressable: keep the latest per address.
-  tl.caption({
-    at: 31.5,
-    dur: 6.4,
-    text: 'Addressable events, the thirty-thousands, add one more coordinate: a d tag. The relay keeps the newest per author, kind, and d — so a long-form article has a stable address you can edit in place.',
-  });
-  tl.tween(addr1U, 1, { at: 31.9, dur: 1.6, ease: ease.move });
-  tl.tween(addr2U, 1, { at: 34.0, dur: 1.6, ease: ease.move });
-  tl.caption({
-    at: 38.1,
-    dur: 5.0,
-    text: 'A different d value is a different address entirely — its own slot, its own history of replacements. Kind, pubkey, d: three numbers that name a living document.',
-  });
-  tl.tween(addr3U, 1, { at: 38.7, dur: 1.6, ease: ease.move });
-  tl.hold(43.1, 0.7);
-
-  // Beat 6 — close.
-  tl.caption({
-    at: 43.8,
-    dur: 6.0,
-    text: 'Keep every one. Keep the latest. Keep none. Keep the latest per address. Four retention rules, encoded in nothing but an integer — and that is nip one, the ground every other proposal stands on.',
-  });
-  tl.tween(dimU, 1, { at: 44.2, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 45.2, dur: 1.0, ease: ease.enter });
-  tl.hold(49.8, 1.2);
-
-  return {
-    tl, cam, bandU, shelfU, regU, rep1U, rep2U, ephU,
-    addr1U, addr2U, addr3U, dimU, closeU,
-  };
+  // tie-break: look closely at the replaceable bin
+  tl.tween(cam, { x: 560, y: 320, k: 1.55 }, { at: voice.at(3) - 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(cam, { x: 575, y: 318, k: 1.62 }, { at: voice.at(3) + 0.9, dur: voice.end(3) - voice.at(3) - 0.8, ease: ease.linear });
+  tl.tween(cam, CAMERA_HOME, { at: voice.end(3) + 0.2, dur: 1.1, ease: ease.move });
+  // addresses: look closely at the addressable bin
+  tl.tween(cam, { x: 850, y: 330, k: 1.5 }, { at: on(5, 'add') - 0.2, dur: 1.3, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: voice.end(6) + 0.15, dur: 1.2, ease: ease.move });
+  tl.tween(cam, { x: 640, y: 320, k: 1.03 }, { at: on(7, 'Four'), dur: 6, ease: ease.move });
+  return { tl, clock, cam };
 }
-
 const scene = buildScene();
-scene.tl.applyOverrides(overrides as TimelineOverrides);
-const MOTION = {
-  file: 'src/viz/books/nips-the-event/chapter-5.overrides.json',
-  slug: 'books/nips-the-event/chapter-5',
-};
 
-// A falling chip: from the band segment down to a shelf slot.
-function Chip({
-  seg, u, label, slotX, slotY, replaceOut = 0, evaporate = false, color,
-}: {
-  seg: number; u: number; label: string; slotX: number; slotY: number;
-  replaceOut?: number; evaporate?: boolean; color: string;
-}) {
-  const t = clamp01(u);
-  if (t <= 0) return null;
-  const x0 = zoneX(seg);
-  const y0 = BAND_Y + 46;
-  let x = x0 + (slotX - x0) * t;
-  let y = y0 + (slotY - y0) * t;
-  let op = 1;
-  if (evaporate) {
-    // falls through the shelf line and dissolves below it
-    const over = clamp01((t - 0.55) / 0.45);
-    y = y0 + (SHELF_Y + 55 - y0) * t;
-    op = 1 - over;
-    x = x0;
+// ───────────────────────── drawing ─────────────────────────
+
+const win = (t: number, at: number, dur: number, e: (u: number) => number = ease.move) => e(clamp((t - at) / dur));
+const flash = (t: number, at: number, dur = 0.8) => (t < at || t > at + dur ? 0 : Math.sin(((t - at) / dur) * Math.PI));
+
+function Card({ x, y, l1, l2, color, opacity = 1, k = 1, glow = 0, ghost = 0 }: { x: number; y: number; l1: string; l2?: string; color: string; opacity?: number; k?: number; glow?: number; ghost?: number }) {
+  if (opacity < 0.01) return null;
+  if (ghost >= 1) {
+    return <rect x={x - CARD_W / 2} y={y - CARD_H / 2} width={CARD_W} height={CARD_H} rx={9} fill="none" stroke={color} strokeWidth={1.6} strokeDasharray="5 5" opacity={opacity} />;
   }
-  if (replaceOut > 0) {
-    x += 120 * replaceOut;
-    op *= 1 - replaceOut;
-  }
-  if (op <= 0) return null;
-  // size the chip to its label (14px monospace ≈ 8.6px per glyph) so text stays inside the box
-  const w = Math.max(116, Math.round(label.length * 8.6 + 24));
   return (
-    <g opacity={op}>
-      <rect x={x - w / 2} y={y - 15} width={w} height={30} rx={7} fill={colors.PANEL} stroke={color} strokeWidth={1.4} />
-      <text x={x} y={y + 5} textAnchor="middle" fill={color} fontSize={14} fontFamily="monospace">
-        {label}
+    <g transform={`translate(${x},${y}) scale(${k})`} opacity={opacity}>
+      {glow > 0.01 && <rect x={-CARD_W / 2 - 8} y={-CARD_H / 2 - 8} width={CARD_W + 16} height={CARD_H + 16} rx={14} fill={color} opacity={0.18 * glow} />}
+      <rect x={-CARD_W / 2} y={-CARD_H / 2} width={CARD_W} height={CARD_H} rx={9} fill={mix('#0d1526', color, 0.16)} stroke={color} strokeWidth={2.2} />
+      <text x={-CARD_W / 2 + 12} y={l2 ? -3 : 7} fontFamily={MONO} fontSize={20} fontWeight={600} fill={INK}>
+        {l1}
       </text>
+      {l2 && (
+        <text x={-CARD_W / 2 + 12} y={18} fontFamily={MONO} fontSize={20} fill={color}>
+          {l2}
+        </text>
+      )}
     </g>
   );
 }
 
-function Render_({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const bandU = s.get(scene.bandU);
-  const shelfU = s.get(scene.shelfU);
-  const regU = s.get(scene.regU);
-  const rep1U = s.get(scene.rep1U);
-  const rep2U = s.get(scene.rep2U);
-  const ephU = s.get(scene.ephU);
-  const addr1U = s.get(scene.addr1U);
-  const addr2U = s.get(scene.addr2U);
-  const addr3U = s.get(scene.addr3U);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+/** a card that falls from its range on the band into a slot of its bin */
+const drop = (t: number, at: number, bin: number, slot: number, fromK?: number, dur = 0.9) => {
+  const u = win(t, at, dur);
+  const x0 = fromK !== undefined ? kx(fromK) + 60 : binCx(bin);
+  return { x: lerp(x0, binCx(bin), u), y: lerp(BAND.y + BAND.h + 10, slotY(slot), u), op: clamp((t - at) / 0.2), landed: u >= 1, u };
+};
 
-  const mainOp = 1 - 0.85 * dimU;
+export function Render({ s }: { s: SceneState }) {
+  const t = s.get(scene.clock);
+
+  // ── line 0 ──
+  const kindIn = win(t, on(0, 'kind') - 0.1, 0.6, ease.pop);
+  const unroll = win(t, on(0, 'numeric') - 0.1, 1.2);
+  const split = win(t, on(0, 'range'), 0.9);
+  const binsIn = win(t, on(0, 'how') - 0.1, 0.9, ease.enter);
+  const note = win(t, on(0, 'range') + 0.6, 0.5, ease.enter);
+
+  // ── line 7 ──
+  const rule = (i: number) => win(t, on(7, ['Keep', 'Keep#2', 'Keep#3', 'Keep#4'][i]) - 0.1, 0.5);
+  const rangesGlow = win(t, on(7, 'set') - 0.1, 0.6) * (1 - win(t, on(7, 'nip') - 0.2, 0.8) * 0.5);
+  const nip = win(t, on(7, 'nip') - 0.1, 0.7, ease.enter);
+
+  // which range is being talked about
+  const focusRange = [
+    Math.max(win(t, on(1, 'Regular') - 0.1, 0.5) * (1 - win(t, voice.end(1) + 0.1, 0.5)), rule(0) * (1 - rule(1))),
+    Math.max(win(t, on(2, 'Replaceable') - 0.1, 0.5) * (1 - win(t, voice.end(3) + 0.1, 0.5)), rule(1) * (1 - rule(2))),
+    Math.max(win(t, on(4, 'twenty') - 0.1, 0.5) * (1 - win(t, voice.end(4) + 0.1, 0.5)), rule(2) * (1 - rule(3))),
+    Math.max(win(t, on(5, 'thirty') - 0.1, 0.5) * (1 - win(t, voice.end(6) + 0.1, 0.5)), rule(3) * (1 - win(t, on(7, 'Four'), 0.5))),
+  ];
+
+  // ── line 1: regular, keep every one ──
+  const regCards = [
+    { at: on(1, 'text') - 0.1, l1: 'k1 · note', k: 1 },
+    { at: on(1, 'reposts') - 0.1, l1: 'k6 · repost', k: 6 },
+    { at: on(1, 'notes#2') - 0.4, l1: 'k1 · note', k: 1 },
+    { at: on(1, 'arrive') - 0.1, l1: 'k1 · note', k: 1 },
+  ];
+  const arrive = regCards.filter((c, i) => c.k === 1 && t >= c.at + 0.9 && i >= 0).length;
+  const stay = win(t, on(1, 'stay'), 0.4, ease.enter);
+  const history = win(t, on(1, 'History') - 0.1, 1.0, ease.draw);
+
+  // ── line 2–3: replaceable, keep the latest ──
+  const p1 = drop(t, on(2, 'zero') - 0.2, 1, 0, 0);
+  const f1 = drop(t, on(2, 'three') - 0.2, 1, 1, 3);
+  const p2 = drop(t, on(2, 'Publish') - 0.1, 1, 0, 0, 1.0);
+  const vanish = win(t, on(2, 'allowed') - 0.1, 0.9);
+  // tie: two with the very same timestamp
+  const tieIn = win(t, on(3, 'very') - 0.2, 0.8, ease.enter);
+  const tieWin = win(t, on(3, 'lowest') - 0.05, 0.7);
+  const tieLand = win(t, on(3, 'wins') + 0.1, 0.9);
+  const agree = win(t, on(3, 'every') - 0.1, 0.6, ease.enter);
+  const tieOut = win(t, voice.end(3) + 0.1, 0.6);
+
+  // ── line 4: ephemeral ──
+  const ephFall = win(t, on(4, 'Ephemeral') - 0.05, 1.4);
+  const ephCross = win(t, on(4, 'cross') - 0.1, 1.4, ease.linear);
+  const ephGone = win(t, on(4, 'not#2') - 0.1, 0.6);
+  const ephRule = win(t, on(4, 'not') - 0.1, 0.5, ease.enter);
+
+  // ── line 5–6: addressable ──
+  const a1 = drop(t, on(5, 'd') - 0.2, 3, 0, 30023);
+  const coord = (w: string) => win(t, on(5, w) - 0.05, 0.4, ease.enter);
+  const a2 = drop(t, on(5, 'edit') - 0.3, 3, 0, 30023, 0.9);
+  const stable = win(t, on(5, 'stable') - 0.05, 0.5, ease.enter);
+  const b1 = drop(t, on(6, 'different') - 0.1, 3, 1, 30023);
+  const b2 = drop(t, on(6, 'history') - 0.4, 3, 1, 30023, 0.8);
+  const bracket = win(t, on(6, 'Kind') - 0.1, 0.8, ease.draw);
+  const living = win(t, on(6, 'name') - 0.1, 0.5, ease.enter);
+
+  const ranges = RANGES.map((r, i) => {
+    const x0 = lerp(640, kx(r.from), unroll);
+    const x1 = lerp(640, kx(r.to), unroll);
+    return { ...r, x0, x1, i };
+  });
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
+    <Camera {...s.get(scene.cam)}>
+      <defs>
+        {RANGES.map((r, i) => (
+          <linearGradient key={i} id={`nips-the-event-5-bin-${i}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={r.color} stopOpacity={0.02} />
+            <stop offset="1" stopColor={r.color} stopOpacity={0.16} />
+          </linearGradient>
+        ))}
+        <linearGradient id="nips-the-event-5-band" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity={0.25} />
+          <stop offset="0.5" stopColor="#ffffff" stopOpacity={0} />
+          <stop offset="1" stopColor="#000000" stopOpacity={0.25} />
+        </linearGradient>
+      </defs>
 
-      <g opacity={mainOp}>
-        <Camera {...cam}>
-          {/* the kind band */}
-          {SEGS.map((seg, i) => {
-            const u = clamp01(bandU * SEGS.length - i);
-            if (u <= 0) return null;
+      {/* the band of kind numbers */}
+      {unroll > 0.01 && (
+        <g>
+          {ranges.map((r) => {
+            const lit = Math.max(focusRange[r.i], rangesGlow);
+            const fill = mix('#1e293b', r.color, split * (0.45 + 0.4 * lit));
             return (
-              <g key={seg.label} opacity={u}>
-                <rect x={seg.x} y={BAND_Y} width={seg.w2 * u} height={34} rx={8}
-                  fill={seg.color} opacity={0.16} />
-                <rect x={seg.x} y={BAND_Y} width={seg.w2 * u} height={34} rx={8}
-                  fill="none" stroke={seg.color} strokeWidth={1.5} />
-                <text x={seg.x + 12} y={BAND_Y + 22} fill={seg.color} fontSize={14} fontWeight={600}>
-                  {seg.label}
+              <g key={r.name}>
+                <rect x={r.x0 + 2} y={BAND.y} width={Math.max(0, r.x1 - r.x0 - 4)} height={BAND.h} rx={10} fill={fill} />
+                <rect x={r.x0 + 2} y={BAND.y} width={Math.max(0, r.x1 - r.x0 - 4)} height={BAND.h} rx={10} fill="url(#nips-the-event-5-band)" />
+                {lit > 0.01 && <rect x={r.x0 - 4} y={BAND.y - 6} width={r.x1 - r.x0 + 8} height={BAND.h + 12} rx={14} fill="none" stroke={r.color} strokeWidth={3} opacity={lit} />}
+                <text x={(r.x0 + r.x1) / 2} y={BAND.y + 33} textAnchor="middle" fontFamily={MONO} fontSize={24} fontWeight={700} fill="#0b1220" opacity={split}>
+                  {r.label}
                 </text>
-                <text x={seg.x + 2} y={BAND_Y - 10} fill={colors.TEXT} opacity={0.8} fontSize={13} fontFamily="monospace">
-                  {seg.range}
+                <text x={(r.x0 + r.x1) / 2} y={BAND.y + BAND.h + 38} textAnchor="middle" fontFamily={FONT} fontSize={30} fontWeight={700} fill={r.color} opacity={split}>
+                  {r.name}
                 </text>
               </g>
             );
           })}
-
-          {/* the shelf */}
-          {shelfU > 0 && (
-            <g opacity={shelfU}>
-              <line x1={100} y1={SHELF_Y + 40} x2={1180} y2={SHELF_Y + 40} stroke={colors.GRID} strokeWidth={2} />
-              <text x={100} y={SHELF_Y + 62} fill={colors.TEXT} opacity={0.75} fontSize={14}>
-                the relay's shelf — what survives
-              </text>
-            </g>
-          )}
-
-          {/* regular: three notes stack */}
-          {[0, 1, 2].map((k) => (
-            <Chip key={k} seg={0} u={clamp01(regU * 3 - k)} label={`kind 1 note ${k + 1}`}
-              slotX={zoneX(0)} slotY={SHELF_Y - k * 34} color={colors.ACCENT} />
-          ))}
-
-          {/* replaceable: profile v2 replaces v1 */}
-          <Chip seg={1} u={rep1U} label="kind 0 · profile v1" slotX={zoneX(1)} slotY={SHELF_Y}
-            replaceOut={clamp01(rep2U * 1.4)} color={colors.WARM} />
-          <Chip seg={1} u={rep2U} label="kind 0 · profile v2" slotX={zoneX(1)} slotY={SHELF_Y} color={colors.WARM} />
-          {rep2U >= 1 && (
-            <text x={zoneX(1)} y={SHELF_Y + 30} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily="monospace" opacity={0.8}>
-              latest per (pubkey, kind)
-            </text>
-          )}
-
-          {/* ephemeral: passes through */}
-          <Chip seg={2} u={ephU} label="kind 20001" slotX={zoneX(2)} slotY={SHELF_Y}
-            evaporate color={colors.NEGATIVE} />
-          {ephU >= 1 && (
-            <text x={zoneX(2)} y={SHELF_Y + 30} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} opacity={0.95}>
-              never stored
-            </text>
-          )}
-
-          {/* addressable: d-tag slots */}
-          <Chip seg={3} u={addr1U} label={'30023 · d:"post-a" v1'} slotX={zoneX(3) - 20} slotY={SHELF_Y}
-            replaceOut={clamp01(addr2U * 1.4)} color={colors.SECONDARY} />
-          <Chip seg={3} u={addr2U} label={'30023 · d:"post-a" v2'} slotX={zoneX(3) - 20} slotY={SHELF_Y} color={colors.SECONDARY} />
-          <Chip seg={3} u={addr3U} label={'30023 · d:"post-b"'} slotX={zoneX(3) - 20} slotY={SHELF_Y - 34} color={colors.SECONDARY} />
-          {addr2U >= 1 && (
-            <text x={zoneX(3) - 20} y={SHELF_Y + 30} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily="monospace" opacity={0.8}>
-              latest per (kind, pubkey, d)
-            </text>
-          )}
-        </Camera>
-      </g>
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={200} y={210} width={880} height={262} rx={14} fill={colors.PANEL} opacity={1} stroke={colors.GRID} />
-          <text x={640} y={278} textAnchor="middle" fill={colors.TEXT} fontSize={26} fontWeight={600}>
-            Four retention rules in one integer
-          </text>
-          <text x={640} y={326} textAnchor="middle" fill={colors.TEXT} opacity={0.85} fontSize={16}>
-            keep every one · keep the latest · keep none · keep the latest per address
-          </text>
-          <text x={640} y={370} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            NIP-01 · regular / replaceable / ephemeral / addressable
-          </text>
+          {/* the exceptions at the left end: kinds 0 and 3 are replaceable */}
+          <g opacity={note}>
+            <rect x={BAND.x + 2} y={BAND.y - 4} width={6} height={BAND.h + 8} rx={2} fill={RANGES[1].color} />
+            <Label x={BAND.x} y={BAND.y - 16} text="0 and 3 are replaceable" size={20} color={RANGES[1].color} anchor="start" weight={600} />
+            <Label x={BAND.x + BAND.w} y={BAND.y - 16} text="a convention" size={20} color={DIM} anchor="end" weight={500} />
+          </g>
         </g>
       )}
-    </>
+      {/* the kind, glowing, before the band unrolls out of it */}
+      {kindIn > 0.01 && unroll < 1 && (
+        <g opacity={kindIn * (1 - unroll)}>
+          <circle cx={640} cy={BAND.y + 25} r={90} fill="#38bdf8" opacity={0.1} />
+          <Label x={640} y={BAND.y + 44} text="kind" size={56} color="#ffffff" weight={800} />
+        </g>
+      )}
+      {/* where kind lives: one field of an example event, lit, before the band takes over */}
+      {(() => {
+        const inn = win(t, on(0, 'kind') + 0.3, 0.7, ease.enter);
+        const lit = win(t, on(0, 'event') - 0.1, 0.5);
+        const out = win(t, on(0, 'numeric') - 0.1, 0.8);
+        if (inn < 0.01 || out >= 1) return null;
+        const y = 330 + 20 * (1 - inn) - 40 * out;
+        const half = 72;
+        return (
+          <g opacity={inn * (1 - out)}>
+            <path d={`M640,${y - 34} L640,${BAND.y + 25 + 92}`} stroke="#38bdf8" strokeWidth={2.5} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lit} opacity={0.8} />
+            <rect x={640 - half} y={y - 30} width={half * 2} height={42} rx={8} fill="#38bdf8" opacity={0.08 + 0.17 * lit + 0.05 * breathe(t, 1.4)} />
+            <text x={640 - half - 8} y={y} fontFamily={MONO} fontSize={26} fill={DIM} textAnchor="end">{'{ "pubkey": "8e0d…",'}</text>
+            <text x={640} y={y} fontFamily={MONO} fontSize={26} fill={mix(INK, '#38bdf8', lit)} fontWeight={700} textAnchor="middle">{'"kind": 1'}</text>
+            <text x={640 + half + 8} y={y} fontFamily={MONO} fontSize={26} fill={DIM}>{', "content": "GM nostr" }'}</text>
+            <Label x={640} y={y + 52} text="an example event" size={20} color={DIM} weight={500} opacity={lit} />
+          </g>
+        );
+      })()}
+      <Label x={640} y={72} text="NIP-01" size={40} color={INK} weight={800} opacity={nip} />
+
+      {/* the relay's shelf and its four bins */}
+      {binsIn > 0.01 && (
+        <g opacity={binsIn}>
+          <rect x={BAND.x - 10} y={BIN_BOT + 4} width={BAND.w + 20} height={10} rx={5} fill={VIOLET} opacity={0.7} />
+          <Label x={BAND.x - 4} y={BIN_BOT + 44} text="relay" size={26} color={VIOLET} anchor="start" />
+          <Label x={BAND.x + BAND.w} y={BIN_BOT + 42} text="example events" size={20} color={DIM} anchor="end" weight={500} opacity={win(t, on(1, 'text'), 0.5, ease.enter) * (1 - win(t, voice.at(3) - 0.4, 0.4) + win(t, voice.end(3) + 0.4, 0.5)) * (1 - win(t, on(5, 'add') - 0.4, 0.4) + win(t, voice.end(6) + 0.4, 0.5))} />
+          {RANGES.map((r, i) => {
+            const lit = focusRange[i];
+            const x = binX(i);
+            return (
+              <g key={r.name} transform={`translate(0,${(1 - binsIn) * 20})`}>
+                <path d={`M${x},${BIN_TOP} V${BIN_BOT} H${x + BIN_W} V${BIN_TOP}`} fill={`url(#nips-the-event-5-bin-${i})`} stroke={r.color} strokeWidth={2.5 + lit * 1.5} strokeOpacity={0.55 + 0.45 * lit} strokeLinejoin="round" />
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {/* rule labels at the top of each bin */}
+      {(() => {
+        const rows = [
+          { i: 0, a: 'keep every one', b: `${arrive} arrive${stay > 0.5 ? ` → ${arrive} stay` : ''}`, at: on(1, 'simply'), bAt: on(1, 'Three') },
+          { i: 1, a: 'keep the latest', b: 'per author + kind', at: on(2, 'keep'), bAt: on(2, 'per') },
+          { i: 2, a: 'keep none', b: 'not expected to be stored', at: on(4, 'not') - 0.1, bAt: on(4, 'expected') },
+          { i: 3, a: 'keep the latest', b: 'per kind + pubkey + d', at: on(5, 'keeps'), bAt: on(5, 'per') },
+        ];
+        return rows.map((r) => {
+          const a = Math.max(win(t, r.at - 0.05, 0.5, ease.enter), rule(r.i));
+          const b = r.i === 0 ? (arrive > 0 && t >= r.bAt - 0.1 ? 1 : 0) * (1 - rule(0)) : win(t, r.bAt - 0.05, 0.5, ease.enter);
+          const lit = Math.max(focusRange[r.i], rule(r.i) * (1 - win(t, on(7, 'Four'), 0.5)));
+          return (
+            <g key={r.i}>
+              <Label x={binCx(r.i)} y={BIN_TOP + 32} text={r.a} size={24} color={mix(RANGES[r.i].color, '#ffffff', lit * 0.4)} weight={800} opacity={a} />
+              {r.i !== 3 || coord('per') <= 0.01 ? (
+                <Label x={binCx(r.i)} y={BIN_TOP + 60} text={r.b} size={r.i === 2 ? 20 : 22} color={INK} weight={500} opacity={b} />
+              ) : (
+                <Label x={binCx(r.i)} y={BIN_TOP + 60} size={22} color={INK} weight={500} opacity={b}>
+                  {'per '}
+                  <tspan opacity={coord('kind')}>kind</tspan>
+                  <tspan opacity={coord('author')}>{' + pubkey'}</tspan>
+                  <tspan opacity={coord('d#2')}>{' + d'}</tspan>
+                </Label>
+              )}
+            </g>
+          );
+        });
+      })()}
+
+      {/* line 1: regular events pile up */}
+      {regCards.map((c, i) => {
+        const d = drop(t, c.at, 0, i, c.k * 1000 + 600);
+        return <Card key={i} x={d.x} y={d.y} l1={c.l1} color={RANGES[0].color} opacity={d.op} glow={flash(t, c.at + 0.9, 0.7)} />;
+      })}
+      {history > 0.01 && (
+        <g opacity={history * (1 - win(t, voice.end(1) + 0.3, 0.6))}>
+          <path d={`M${binX(0) - 18},${slotY(0) + 20} V${slotY(3) - 26}`} stroke={RANGES[0].color} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - history} />
+          <path d={`M${binX(0) - 26},${slotY(3) - 14} l8,-12 l8,12`} fill="none" stroke={RANGES[0].color} strokeWidth={3} opacity={history >= 0.99 ? 1 : 0} />
+          <g transform={`translate(${binX(0) - 30},${(slotY(0) + slotY(3)) / 2}) rotate(-90)`}>
+            <Label x={0} y={0} text="history" size={22} color={RANGES[0].color} />
+          </g>
+        </g>
+      )}
+
+      {/* line 2: profile and follow list, newest per author and kind */}
+      {(() => {
+        const c = RANGES[1].color;
+        const oldOp = p1.op * (1 - vanish);
+        const oldY = p1.y + vanish * 30;
+        const tieLose = tieWin;
+        return (
+          <g>
+            {t >= on(2, 'zero') - 0.2 && <Card x={p1.x + vanish * 40} y={oldY} l1="k0 · profile" l2="v1" color={c} opacity={oldOp} />}
+            {t >= on(2, 'three') - 0.2 && <Card x={f1.x} y={f1.y} l1="k3 · follows" l2="v1" color={c} opacity={f1.op} glow={flash(t, on(2, 'three') + 0.7, 0.7)} />}
+            {t >= on(2, 'Publish') - 0.1 && (
+              <Card x={p2.x + tieLand * 40} y={p2.y + tieLand * 30} l1="k0 · profile" l2="v2" color={c} opacity={p2.op * (1 - tieLand)} glow={flash(t, on(2, 'Publish') + 0.9, 0.7)} />
+            )}
+            {/* two with the very same timestamp */}
+            {tieIn > 0.01 && (
+              <g>
+                <Card x={lerp(binCx(1), binCx(1), tieLand)} y={lerp(slotY(2) - 20, slotY(0), tieLand)} l1="k0 · id 3f1a…" l2="1700000000" color={c} opacity={tieIn} glow={tieWin * (1 - tieLand)} />
+                <Card x={binCx(1) + 250 + tieLose * 30} y={slotY(2) - 20} l1="k0 · id 9be0…" l2="1700000000" color={c} opacity={tieIn * (1 - tieLose)} />
+                <Label x={binCx(1) + 125} y={slotY(2) - 50} text="same time" size={22} color={INK} weight={600} opacity={tieIn * (1 - tieOut)} />
+                <Label x={binCx(1) + 270} y={slotY(1) + 4} size={24} color={c} weight={700} opacity={tieWin * (1 - tieOut)} mono>
+                  {'3f1a… < 9be0…'}
+                </Label>
+                <Label x={binCx(1) + 270} y={slotY(1) + 34} text="lowest id wins" size={24} color={GREEN} weight={700} opacity={tieWin * (1 - tieOut)} />
+              </g>
+            )}
+            {agree > 0.01 &&
+              [0, 1, 2].map((j) => (
+                <g key={j} opacity={agree * (1 - tieOut)} transform={`translate(${binCx(1) + 190},${BIN_TOP + 30 + j * 30})`}>
+                  <rect x={0} y={-12} width={150} height={24} rx={12} fill={mix('#0b1220', VIOLET, 0.25)} stroke={VIOLET} strokeWidth={1.5} />
+                  <text x={10} y={6} fontFamily={MONO} fontSize={20} fill={INK}>
+                    {'relay ✓ 3f1a'}
+                  </text>
+                </g>
+              ))}
+          </g>
+        );
+      })()}
+
+      {/* line 4: an ephemeral event crosses and is gone */}
+      {ephFall > 0.01 && ephGone < 1 && (() => {
+        const c = RANGES[2].color;
+        const y = lerp(BIN_TOP + 96, BIN_TOP + 140, ephFall);
+        const wireY = BIN_TOP + 140;
+        const x = binCx(2) + lerp(-80, 120, ephCross);
+        return (
+          <g>
+            <line x1={binX(2) - 20} x2={binX(2) + BIN_W + 20} y1={wireY} y2={wireY} stroke={c} strokeWidth={2} strokeDasharray="4 8" opacity={0.6 * ephFall * (1 - ephGone)} />
+            <Card x={x} y={y} l1="k20001 · live" l2="an example" color={c} opacity={Math.min(1, ephFall * 3) * (1 - ephGone)} k={1 - 0.3 * ephGone} />
+            {ephGone > 0.01 &&
+              [0, 1, 2, 3, 4, 5, 6, 7].map((j) => (
+                <circle key={j} cx={x + Math.cos(j * 0.8) * 90 * ephGone} cy={y + Math.sin(j * 1.3) * 40 * ephGone} r={4} fill={c} opacity={1 - ephGone} />
+              ))}
+          </g>
+        );
+      })()}
+      <Label x={binCx(2)} y={BIN_TOP + 120} text="empty" size={24} color={DIM} weight={500} opacity={win(t, on(4, 'not#2'), 0.5, ease.enter) * (0.6 + 0.4 * breathe(t, 3))} />
+
+      {/* line 5–6: addressable articles, one slot per d */}
+      {(() => {
+        const c = RANGES[3].color;
+        return (
+          <g>
+            {t >= on(5, 'd') - 0.2 && (
+              <Card x={a1.x + 12 * win(t, on(5, 'edit') + 0.5, 0.5)} y={a1.y - 8 * win(t, on(5, 'edit') + 0.5, 0.5)} l1="k30023 · v1" l2="d = my-post" color={c} opacity={a1.op * (1 - 0.55 * win(t, on(5, 'edit') + 0.5, 0.5))} ghost={t > on(5, 'edit') + 0.6 ? 1 : 0} />
+            )}
+            {t >= on(5, 'edit') - 0.3 && <Card x={a2.x} y={a2.y} l1="k30023 · v2" l2="d = my-post" color={c} opacity={a2.op} glow={flash(t, on(5, 'edit') + 0.6, 0.8)} />}
+            {t >= on(6, 'different') - 0.1 && (
+              <Card x={b1.x + 12 * win(t, on(6, 'history') + 0.3, 0.5)} y={b1.y - 8 * win(t, on(6, 'history') + 0.3, 0.5)} l1="k30023 · v1" l2="d = other-post" color={c} opacity={b1.op * (1 - 0.55 * win(t, on(6, 'history') + 0.3, 0.5))} ghost={t > on(6, 'history') + 0.4 ? 1 : 0} />
+            )}
+            {t >= on(6, 'history') - 0.4 && <Card x={b2.x} y={b2.y} l1="k30023 · v2" l2="d = other-post" color={c} opacity={b2.op} glow={flash(t, on(6, 'history') + 0.4, 0.8)} />}
+            <Label x={binX(3) - 14} y={slotY(0) + 8} text="stable address" size={22} color={c} anchor="end" weight={700} opacity={stable * (1 - win(t, voice.end(6) + 0.1, 0.5))} />
+            <Label x={binX(3) - 14} y={slotY(0) - 26} text="a long-form article" size={20} color={DIM} anchor="end" weight={500} opacity={win(t, on(5, 'article') - 0.1, 0.5, ease.enter) * (1 - win(t, voice.end(5) + 0.1, 0.5))} />
+            <Label x={binX(3) - 14} y={slotY(1) - 20} text="two addresses" size={22} color={c} anchor="end" weight={700} opacity={win(t, on(6, 'address'), 0.5, ease.enter) * (1 - win(t, voice.end(6) + 0.1, 0.5))} />
+            {bracket > 0.01 && (
+              <g opacity={1 - win(t, voice.end(6) + 0.1, 0.5)}>
+                <path d={`M${binX(3) + 30},${BIN_TOP + 72} q0,14 14,14 H${binX(3) + BIN_W - 44} q14,0 14,-14`} fill="none" stroke={c} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - bracket} />
+                <Label x={binCx(3)} y={BIN_TOP + 112} text="one address" size={22} color={c} weight={700} opacity={living} />
+              </g>
+            )}
+          </g>
+        );
+      })()}
+    </Camera>
   );
 }
 
 export function Chapter5() {
   return (
     <div style={{ padding: '4vh 4vw' }}>
-      <Player timeline={scene.tl} loop motion={MOTION}>
-        {(s) => <Render_ s={s} />}
+      <Player timeline={scene.tl} loop>
+        {(s) => <Render s={s} />}
       </Player>
     </div>
   );
 }
-
-export { Render_ as Render };
 export const vizScene = () => scene;

@@ -1,0 +1,107 @@
+# Bringing an older book up to date
+
+The books made before December 2026 share three faults, in every one that was played and graded: nobody wrote down where
+their statements come from, their pictures are small and sparse (labels of 10 to 16 pixels, a few boxes on an empty stage,
+still for a quarter to two thirds of the time), and they are read fast and quietly. `renew-book.mjs` repairs all three and
+keeps the recording, which is the expensive part.
+
+```sh
+npm run renew -- run <slug> … --to audit     # hear, research, direct, audit: several books side by side
+npm run renew -- changes <slug> …            # read this before paying for the recording
+npm run renew -- run <slug> … --from record  # record, draw, watch, grade
+npm run renew -- polish <slug> …             # a graded book that doesn't pass: a second round
+npm run renew -- restore <slug>              # the old book again, if the new one isn't better
+```
+
+A finished step is skipped; `--again` repeats it. `--until 0.85` stops starting new work when that share of the week's Claude
+plan is used, and the same command goes on later.
+
+| step | who | what it does |
+|---|---|---|
+| `hear` | whisper, on this machine | sets the old book aside and times every word of its recording |
+| `research` | Haiku 5.5 | finds the source of every line, quoted word for word, and the lines that are wrong or overstated |
+| `direct` | Sonnet 5.5 | says what each line shows, rewords the few lines that need it, writes an article if there is none |
+| `audit` | Haiku 5.5 | holds the reworded lines against their quotes, and their pictures against them; looks at an old line that calls something real while its picture is made up, or says what its picture's plan warns against ("not as 'ten times'") |
+| `changes` | you | was, now, and the quotes |
+| `record` | ElevenLabs | buys the reworded lines only and sets them into the recording; slows hurried lines, adds rests, evens the loudness; reads again a kept line the old voice got wrong |
+| `draw` | Opus 5.5 | draws every scene again, each change on its spoken word |
+| `watch` | the player | puts the book back on the shelf with its sources and article, plays it, and keeps what it shows |
+| `grade` | three Haiku graders | grades it as any other ([paper-books.md](paper-books.md#how-the-grade-works)) |
+| `reword` | Sonnet 5.5 | after a grade: says better the lines the graders stumbled on, at most eight, with their evidence |
+| `mend` | Opus 5.5 | after a grade: puts right on the stage what was measured or seen wrong, and moves the pictures of reworded lines to their new words |
+
+**What may be said differently.** Everything the research shows to be wrong, and at most six lines or 900 characters
+otherwise (about 450 voice credits). A book is not rewritten because it could be phrased better. A correction that a check asks
+for (the audit, a grader, or a person reading the changes) is marked `found` in the plan and doesn't count.
+
+**Nothing is recorded before it is checked.** `record` refuses a book whose new lines haven't been audited, and `draw` refuses
+one whose plan says a line differently from its recording. The checker is not always right either: it has brought back a claim
+the research had corrected, and misread a table. Read every correction with `changes` before paying for it.
+
+**A second round.** `polish` takes a book whose last grade doesn't pass: `reword`, `audit`, `record`, `mend`, `watch` and
+`grade` again. A scene waits for the words it was drawn on (`voice.on(3, 'splits')`), so a reworded line can leave it waiting for
+a word that is gone; `node generator/stale-words.mjs <slug>` lists those, and `mend` is told which lines were reworded.
+`drawn.json` in the book's folder keeps the words each scene was drawn to. A second round costs $4 to $6 and moved no grade
+beyond the graders' own spread on the first five books (-0.07 to 0), so it is spent only on books whose grade names a
+critical fault: a number on the stage that contradicts the voice, a label from the wrong table.
+
+**When a word is said.** ElevenLabs gives the time of every letter when it makes a recording, but the older books kept only
+the start of each line. Whisper's attention finds the words again. Against four recordings whose times are known, half the
+words land within 0.08 seconds and nine in ten within 0.16.
+
+**Hurried lines.** A line read faster than 168 words a minute is slowed to that, but never stretched by more than 22%. If it
+still runs above 188, `record` has it read again: at most four such lines a book.
+
+**Slips of the voice.** Whisper hears every chapter twice, in clips cut at the pauses, and a word that seems only missing or only
+added a third time, by itself. Signs, units and words that sound alike are compared as they are said: "W + R > N", "2 TB/s",
+"2x4s" (two-by-fours), "$1,200" (twelve hundred dollars), "2607.13285" (twenty-six oh seven, point one three two eight five)
+and "cores" for "cause" are not slips. The first checker took them for slips, lowered the sound grade of books that had none,
+and refused recordings that were right. What was heard is kept with each take, and today's checker reads it again: a slip it
+can explain away is no longer one.
+
+**A silent book.** `hear` measures the loudness. If a book's recording has no sound at all, every line is bought, so every
+line may also be said better.
+
+**An article it already has** keeps its text. The stills of the old scenes come out, and each chapter gets the live window
+that the newer books have.
+
+**Where things are.** Each book has a folder in `.orly-work/renew/`, which is never committed. It has the old scenes, manifest
+and article (`old/`), the sources as text, the researcher's findings and the director's plan. The old recordings are in
+`.orly-work/voice/<slug>/`. Scenes that several books shared (`viz/explainers/`) stay where they are: the book gets its own.
+
+**What it needs** is what [paper-books.md](paper-books.md#what-it-needs) lists. Sources are public pages, papers (web page or
+PDF) and repositories. A book about a private project keeps the lines nobody can check, and says so by leaving them without a
+source. When the public code is another version than the one a book describes, the book isn't corrected against it.
+
+**Shipping.** `record` puts the new sound into `public/generated/<slug>/audio/` before the scenes are drawn on it, so the
+checkout where books are renewed is never released as it is. Finished books are copied into a clean checkout of main:
+
+```sh
+git worktree add ../older-release -b older-books-1 origin/main
+node generator/stage-release.mjs ../older-release <slug> …   # only books drawn, graded, and unchanged since
+node generator/grade-book.mjs --publish --date <today> --note "…"   # then generator/book-grades.mjs, in that checkout
+```
+
+A book goes out only if it is exactly what its graders saw (the same fingerprint), every chapter is drawn, and no scene
+waits for a word its recording no longer says. Its grade goes out with it, passing or not.
+
+**Disk space.** A book takes about 60 MB in `.orly-work/`: its voice, its frames and the text of its sources. Fetched
+repositories keep only their text files: a clone without blobs over 400 KB, and only the files that came with it.
+
+## What the first books gained
+
+Each grade is the median of three graders who had never seen the book. "Old" is the book as it was, played and graded the same
+way; "renewed" is its first grade after drawing (after it, in brackets, once the corrections of its audit were recorded).
+
+| book | old | renewed | second round | cost |
+|---|---|---|---|---|
+| key-value-store | 6.88 | 7.69 (7.81) | 7.81 | $10.97, then $5.37 |
+| social-feed | 6.63 | 7.63 | 7.63 | $9.74 drawing, then $3.77 |
+| explained-inference | 6.75 | 7.56 (7.94) | 7.88 | $18.08, then $6.47 |
+| deepseek-v41-kv-cache | 6.88 | 8.00 | 7.94 | $11.21, then $5.13 |
+| kt-first-token | (6.63 in October, read) | 7.63 | 7.56 | $8.20 drawing, then $4.47 |
+
+The second round fixed most of what the graders had named (explained-inference went from six major faults to four) but moved
+no grade by more than the graders' own spread, -0.07 to 0. It is kept for books with a critical fault. None passes yet. The pictures gained most (measured faults 196 to 293 a book down to 0 to 11, still frames from a quarter or
+more of the time to none), then accuracy, now that every line has a source. What holds them back is what the graders could
+not check on the stage: example numbers not marked as examples, terms used before they are explained, a label off the edge.

@@ -1,0 +1,379 @@
+{
+ "slug": "world-model-rl",
+ "title": "The Imagined Experiment",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "b479aabbde5c0560",
+ "watchedAt": "2026-12-25T17:38:37.090Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Each narrated claim traces to a quoted line of the paper or the released config: eight groups of eight (ch1 0:08), the 200-pair gate (ch3 0:14), and 349 against 1,174 GPU-hours (ch4 1:09). Points are held back by figures on stage with no cited source: 'leaderboard percentile' and 'untrained 9.6' (ch4 1:15), and the anchor count at ch2 0:46, where the paper's stated 10% fraction gives one group, not two. The bin values 0.28, 0.26, 0.50, 0.48, 0.24, 0.52 and 0.78 (ch3 0:31 to 0:58) are invented and not labelled as illustrations.",
+  "depth": "The mechanisms are real and explained with numbers: bin averaging, pool-adjacent-violators merging, the 32-observation warmup, the cap of 4, the 24-slot concurrency cap and the 3-slot sandbox pools. What is missing is the arithmetic that links two anchor groups of eight (a quarter of real runs) to the 349 hours, any cost of anchoring or drift between refits, and what a sceptical reader should doubt about the savings. An expert would want at least one of those trade-offs stated.",
+  "clarity": "Most terms are introduced before use (anchor, pair, bin, calibration map) and the sentences are short enough to follow by ear. It is held back at ch4 0:45 to 0:52, where 'inverse variance' is narrated with no picture of variance, and at ch3 0:35, where 'pool-adjacent-violators' appears on screen but is never named or explained in the narration.",
+  "story": "A clear arc. ch1 plants the 1,174 GPU-hours and the question 'Graded without running them?'. ch2 and ch3 build the grader and its correction, and ch4 pays the question off with 349 hours and the held-out gains. The closing line, 'every correction remains tied to outcomes the real world actually produced', lands on the title card. It falls just short of excellent because the closing line restates the design rather than leaving a question open, and the anchor share is never tied back to the 349 figure.",
+  "visual": "In most frames the picture carries the idea: the arrow fan for noise and the gauge for weight (ch4 0:00 to 0:44), the anchor-signal line (ch2 1:20 to 1:29), and the monotone staircase (ch3 0:31 to 0:38). It is held back by a collision at ch4 1:14, where '3.4× less' sits over '349 GPU-hours'. Labels also sit on scatter points at ch3 0:17 to 0:21, and the x-axis of the ch3 plots changes name silently to 'corrected score' at 1:11.",
+  "sync": "Labels land on the words: about 0.4 s after the word in ch1, about 0.3 s early in ch2, and about 0.2 s after in ch4. Counters (1,174, 64, 200, 349) count up as they are said, and nothing is cut off at a chapter end. The lapses are small: a blank stage at ch2 1:14 and ch4 1:04, and ch3's x-axis label changing at 0:43, about five seconds after the words it names.",
+  "sound": "Measured pace is 109 wpm over ch1, just under the 110 floor, with lines between 105 and 163. In ch2 five lines were hurried and then slowed to 168 to fit, so the chapter runs fast for a newcomer. Words are heard as written with no slips, loudness is steady at about -17 LUFS, and the script speaks well ('one thousand one hundred seventy-four', 'nine-billion-parameter'). The ch2 time-stretch might be audible, and I could not judge that from the measurements.",
+  "curiosity": "The closing wheel (generate, imagine, anchor a few, bend the bias, weigh the noise, update) gives a memorable mental model. The sources point to exact config lines, which makes a curious viewer want to read the repo. The central question, whether most experiments can be graded without running them, stays open enough to pull the viewer on."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Line 0 says the agent 'does not propose one solution', but the stage shows one research question with an arrow to one solution from 0:02 to 0:08. The picture carries the opposite of the claim for eight seconds.",
+   "fix": "Show the fan of candidate solutions from the start, or label the single-solution picture as the old way before the switch.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "'Trajectory' is used on first mention and never defined. 'Group' and 'advantages' (ch3 0:46) and 'inverse variance' (ch4 0:45) are also used without definition, so a newcomer loses the thread.",
+   "fix": "Add a one-clause definition on first use of each term, for example 'a trajectory is one agent attempt'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "major",
+   "problem": "The released config grades two of eight groups for real each step, a quarter of the groups, because the floor of 2 overrides the paper's 10% fraction. The narration says 'two groups' and the book calls the stream 'thin' (0:44), but the share is never stated and the paper's own one-group reading is not mentioned.",
+   "fix": "State the share ('two of eight groups, a quarter, because the config sets a floor of two; the paper's 10% would give one') and then weigh it against the cost saving in chapter 4.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "The bin means (0.28, 0.26, 0.50, 0.48, then 0.27, 0.49) and the cheap-to-corrected values (0.24, 0.52, 0.78 to 0.26, 0.47, 0.70) are invented, but nothing marks them as illustrations. Chapters 1 and 2 say 'a sketch, not data' or 'example values', so a viewer may take these as measured results.",
+   "fix": "Add 'illustrative values, not measured' to each chart, as chapters 1 and 2 do.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "The held-out chart shows 'untrained 9.6' (MLE-Dojo), a bare 23.9 tick (DSBench) and a 50 axis end under the label 'leaderboard percentile'. None of these baselines or the scale appears in the cited sources, the 23.9 is unlabelled, and a percentile axis that stops at 50 is unexplained.",
+   "fix": "Cite the untrained baseline rows from Table 1 for both benchmarks, label 23.9 as the DSBench baseline, and state what the axis measures and its range (or drop the axis end).",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "'The held-out averages also rose' is true of the averages, but Table 1 shows one sub-score in the same WMRL row fell by 1.2 and another rose only 0.1. The gains of 2.8 and 1.6 points come from one reported run with no spread, and the book presents the 349 versus 1,174 comparison without saying whether the 349 includes any world-model serving cost.",
+   "fix": "Say that one sub-benchmark fell by 1.2, that the numbers are single runs as reported, and what the 349 figure includes. Keep the claim, but show it as contested.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "Held-out averages are called a rise (18.8 to 21.6, 31.2 to 32.8) with no seed count or variance, and the same table row contains sub-scores that fall (for example 39.2, down 1.2). The gains are presented as settled.",
+   "fix": "Say the gains are +2.8 and +1.6 points from a single training run each, and note that some sub-scores fall.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "major",
+   "problem": "The on-stage reference values (untrained 9.6, DSBench 23.9), the DSBench scale end (50) and the unit 'leaderboard percentile' have no cited source in the evidence. The MLE-Dojo track has no end labels, so its scale cannot be read.",
+   "fix": "Cite the source for each value and unit, or remove them; label both ends of the MLE-Dojo track.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The quoted source for 'eight groups of eight trajectories' stops after 'eight groups per step and', so the group size of eight is not shown in the cited text.",
+   "fix": "Quote the full sentence that gives the trajectories per group, so the line is verified by its own source.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 'up to 4 turns' spinner and the blue box labelled 'generation' are abstract icons; they do not show a turn or a shared forward pass.",
+   "fix": "Show one trajectory taking four turns and a single batched pass beneath the grid of 64.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Chapter pace measures 109 wpm with its pauses, just under the 110 floor, with some lines at 105, so the chapter reads slowly for its first, most technical section.",
+   "fix": "Trim a few words or pauses in the slowest lines of ch1 to bring the whole chapter into the 110 to 170 band.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 1 runs at 109 wpm over the whole chapter, and its slowest line at 105, which is just under the 110 band. Chapters 2 to 4 are at 124 to 136.",
+   "fix": "Tighten the longest pauses or lengthen the slowest lines' delivery so the chapter sits inside the band.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The narration says each trajectory 'can take four turns', but the source says 'up to four'; the on-stage label correctly says 'up to 4 turns'.",
+   "fix": "Change the narration to 'up to four turns'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The '24 at a time' grid draws 24 sandbox icons inside a 36-cell pool. The source says the cap is on anchor groups, not sandboxes, and this pool is larger than ch1's 4 GPUs times 3 slots (12), so the pool sizes across chapters disagree.",
+   "fix": "State the cap's unit (groups or trajectories) on screen and draw a pool size that matches the ch1 example, or label the grid as a generic capacity.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Five lines were hurried by the voice and then slowed to 168 wpm to fit the timing, so the chapter runs fast (usual 156) and the time-stretch may be audible.",
+   "fix": "Rewrite the five longest lines to be shorter so they fit at natural pace, instead of stretching the audio.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The stage goes blank or near-blank for about a second between beats (here at 1:14, and also at ch4 1:04 and 1:23), so the picture stops while the narration continues.",
+   "fix": "Hold the last label through the cut, or shorten the fade so the stage does not go empty.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The book says the recipe 'anchors two groups per step', which is the released config value. The paper's text says at least one, and the book does not mention the difference.",
+   "fix": "Say 'the released config anchors two groups per step', or add a note on the paper's wording.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The 'no correction yet' and 'unlocked' labels crowd the lock icon and run over the top-right dots and the rotated 'perfect agreement' label.",
+   "fix": "Move the lock and its labels clear of the dot cloud, or fade the rotated label out at this point.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The x-axis changes from 'world model says' to 'predicted reward' and the y-axis from 'real score' to 'expected real reward' mid-reveal, and the 'predicted reward' label appears about five seconds after the words it names.",
+   "fix": "Keep one pair of axis labels across the reveal and switch them only when the narration names the new ones.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'pool-adjacent-violators' is written on screen but never spoken, and the narration does not name the algorithm, so a newcomer sees jargon with no link to the words.",
+   "fix": "Say the name once in the narration, or leave it off the screen and keep the plain-language caption 'merge neighbours that go the wrong way'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The 'no correction yet' and 'unlocked' labels and the lock icon sit on top of the scatter points.",
+   "fix": "Move the labels and icon off the plotting area.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The x-axis changes from 'world model says' to 'predicted reward' to 'corrected score' without explanation, and the orange points in the final plot are not identified.",
+   "fix": "Keep one axis name throughout and label the orange points.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The narration says 'predicted reward' from about 0:38, but the x-axis still reads 'world model says' until about 0:46. The axis label then changes again to 'corrected score' in the last part of the chapter.",
+   "fix": "Switch the axis label to 'predicted reward' on the word, and keep one label for the whole calibration section.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The narration says the violating bins are 'averaged into one step', but pool-adjacent-violators pools with weights. Merged plateaus also create ties, so 'preserves the ordering' holds only in the weak sense.",
+   "fix": "Say the bins are 'pooled' and that the order is kept, possibly with ties.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The green '3.4x less' label sits on top of '349 GPU-hours' for about half a second, so the two overlap and the figure is hard to read.",
+   "fix": "Move the label above the WMRL bar or onto its own line.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The bar chart with 'disagreement 0.07' is not marked as a sketch. The 'a sketch, not data' label appears only from 0:21, so a specific number reads as measured.",
+   "fix": "Add the sketch label to this frame, or drop the specific number.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'Combine by inverse variance, so the fused update is steadier' is shown as a thick fused arrow between a fan of arrows. The picture never shows spread or variance, so the idea the beat exists to make is not visible.",
+   "fix": "Draw each stream as a spread of arrows whose width is its variance, and show the fused arrow narrower than either.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The 'disagreement 0.07' readout and the calibrated-versus-real bars are unlabelled sample values, shown as if they were data.",
+   "fix": "Caption them 'example values'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'Leaderboard percentile' and 'untrained 9.6' appear on stage, but neither the narration nor the quoted sources define the metric or give the untrained baseline.",
+   "fix": "Cite the metric definition and the untrained row, or remove the labels.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The '3.4× less' callout collides with the '349 GPU-hours' label. The measured report said nothing overlapped, but the frame shows it.",
+   "fix": "Move the callout clear of the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The WMRL counter counts up from 46 through 208 before reaching 349, so the stage briefly shows a number other than the one the narrator says ('three hundred forty-nine').",
+   "fix": "Show the final value at once, or hold the counter until the narrator reaches the number.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Inverse variance', 'residual' and 'advantages' are used without definition, and the weight formula's c and s (0:41) are never glossed. A newcomer will stall here.",
+   "fix": "Add a one-line gloss for each term, on screen or in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The '3.4× less' label overlaps '349 GPU-hours' for about a second. The measurement reported no overlapping text, so it missed this.",
+   "fix": "Move the multiplier label clear of the bar value.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The fused green arrow appears with its label gone, so 'steadier than either' is never drawn; no spread is shown for the fused stream against the two inputs.",
+   "fix": "Keep the label on screen and draw the spread of the fused update next to each stream's spread.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "An orange leader line extends to the right of 'anchor a few' and ends at nothing; no label appears where it points.",
+   "fix": "Remove the stub, or attach it to the label it is meant to point at.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3 at 0:29–0:38: the red labels 0.28/0.26 and 0.50/0.48 turn green as 0.27 and 0.49, and the staircase rises. A viewer can check the arithmetic on screen and see the monotone fix as a concrete step rather than a slogan.",
+ "confidence": "High on visuals, sync and pacing: I read all 34 image pages, the 22 large pages and the 12 every-second sheets across the four chapters. I did not open the other grader files or the raw evidence.json. Medium on accuracy: I checked the quotes and numbers given in the brief, but did not open the paper or the repository myself. I could not listen to the recording, so the sound score rests on the measurements; I could not confirm the ch2 time-stretch or the ch1 pace by ear. I could not verify the on-stage values 9.6, 23.9 and 50, or the 'leaderboard percentile' unit, from the evidence.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every claim traces to a quote that supports it, and the arithmetic holds: 0.28 and 0.26 average to 0.27, and 1,174 over 349 is about 3.4 (ch3 0:31, ch4 1:14). It is held back by numbers on the stage with no source in the list: ch4 1:15 shows 'untrained 9.6' for MLE-Dojo, 23.9 for DSBench and a 50 axis end, none of them in the cited quotes. ch4 1:14 says the held-out averages rose but omits that one sub-score in the same Table 1 row fell by 1.2, and that no spread across runs is given. The ch1 0:08 'eight trajectories per group' is cut off in the quoted line, so it is only half-checked.",
+   "depth": "The mechanisms are real and explained with numbers: bin averaging, pool-adjacent-violators merging, the 32-observation warmup, the cap of 4, the 24-slot concurrency cap and the 3-slot sandbox pools. What is missing is the arithmetic that links two anchor groups of eight (a quarter of real runs) to the 349 hours, any cost of anchoring or drift between refits, and what a sceptical reader should doubt about the savings. An expert would want at least one of those trade-offs stated.",
+   "clarity": "Most terms are introduced before use (anchor, pair, bin, calibration map) and the sentences are short enough to follow by ear. It is held back at ch4 0:45 to 0:52, where 'inverse variance' is narrated with no picture of variance, and at ch3 0:35, where 'pool-adjacent-violators' appears on screen but is never named or explained in the narration.",
+   "story": "A clear arc. ch1 plants the 1,174 GPU-hours and the question 'Graded without running them?'. ch2 and ch3 build the grader and its correction, and ch4 pays the question off with 349 hours and the held-out gains. The closing line, 'every correction remains tied to outcomes the real world actually produced', lands on the title card. It falls just short of excellent because the closing line restates the design rather than leaving a question open, and the anchor share is never tied back to the 349 figure.",
+   "visual": "ch3 is the strongest: the scatter, the bins, the staircase and the guide lines carry the idea, and the numbers on them check out. ch1 and ch2 lean on abstract shapes: a spinner for 'up to 4 turns' (ch1 0:26), a plain blue box for 'generation' (ch1 0:42), and a leaf-shaped world model throughout ch2. The fan of arrows in ch4 (0:46) does not show variance, and the '3.4x less' label collides with '349 GPU-hours' at ch4 1:14.",
+   "sync": "Labels land on the words: about 0.4 s after the word in ch1, about 0.3 s early in ch2, and about 0.2 s after in ch4. Counters (1,174, 64, 200, 349) count up as they are said, and nothing is cut off at a chapter end. The lapses are small: a blank stage at ch2 1:14 and ch4 1:04, and ch3's x-axis label changing at 0:43, about five seconds after the words it names.",
+   "sound": "Measured pace is 109 wpm over ch1, just under the 110 floor, with lines between 105 and 163. In ch2 five lines were hurried and then slowed to 168 to fit, so the chapter runs fast for a newcomer. Words are heard as written with no slips, loudness is steady at about -17 LUFS, and the script speaks well ('one thousand one hundred seventy-four', 'nine-billion-parameter'). The ch2 time-stretch might be audible, and I could not judge that from the measurements.",
+   "curiosity": "The closing wheel (generate, imagine, anchor a few, bend the bias, weigh the noise, update) gives a memorable mental model. The sources point to exact config lines, which makes a curious viewer want to read the repo. The central question, whether most experiments can be graded without running them, stays open enough to pull the viewer on."
+  },
+  {
+   "accuracy": "Each narrated claim traces to a quoted line of the paper or the released config: eight groups of eight (ch1 0:08), the 200-pair gate (ch3 0:14), and 349 against 1,174 GPU-hours (ch4 1:09). Points are held back by figures on stage with no cited source: 'leaderboard percentile' and 'untrained 9.6' (ch4 1:15), and the anchor count at ch2 0:46, where the paper's stated 10% fraction gives one group, not two. The bin values 0.28, 0.26, 0.50, 0.48, 0.24, 0.52 and 0.78 (ch3 0:31 to 0:58) are invented and not labelled as illustrations.",
+   "depth": "The mechanisms are real rather than a gloss: binning and pool-adjacent-violators (ch3 0:21 to 0:38), the 64-pair refit (ch3 1:00), the half-life-64 running average and warmup gate (ch4 0:20 to 0:35), and the 24-slot pool (ch2 1:02). The missing piece is the trade-off. The config grades two of eight groups for real each step (ch2 0:46), a quarter of them, yet the book calls that stream 'thin' (ch2 0:44) and never weighs the share against the 3.4× saving (ch4 1:14). Nothing shows what happens when the policy drifts outside the calibrated range.",
+   "clarity": "The narration is short, speakable and mostly one idea per beat, and the staircase, the two-stream gauge and the six-step ring teach well (ch3 0:21 to 0:38, ch4 0:54 to 1:03). Several terms arrive undefined: 'advantages' (ch3 0:46), 'inverse variance' (ch4 0:45) and 'residual' (ch4 0:59). The weight formula's c and s (ch4 0:41) are never glossed. A newcomer can follow the arc but will stall on the chapter 4 vocabulary.",
+   "story": "The arc is strong. Chapter 1 closes on a question at 1:15, 'can most experiments be graded without running them?', and chapter 4 answers it with 349 against 1,174 GPU-hours and '3.4× less' (1:09 to 1:14). The four chapters build in order (cost, grader, bias, noise), chapter 4 replays the whole loop, and the closing card 'The Imagined Experiment' pays off the title and ends on a line worth keeping (1:33 to 1:42).",
+   "visual": "In most frames the picture carries the idea: the arrow fan for noise and the gauge for weight (ch4 0:00 to 0:44), the anchor-signal line (ch2 1:20 to 1:29), and the monotone staircase (ch3 0:31 to 0:38). It is held back by a collision at ch4 1:14, where '3.4× less' sits over '349 GPU-hours'. Labels also sit on scatter points at ch3 0:17 to 0:21, and the x-axis of the ch3 plots changes name silently to 'corrected score' at 1:11.",
+   "sync": "Numbers land on their words: 1,174 at 1:12 to 1:15 (ch1), 200 at 0:19 (ch3), 349 at 1:09 (ch4), and warmup reaches 32 of 32 as the narrator says it (ch4 0:30 to 0:32). Labels follow their spoken word within about a second, and motion is continuous with no still stretch. The one brief mismatch is the count-up to 349 at ch4 1:08, which passes through 46 and 208 first.",
+   "sound": "The recording is even: loudness is -17.3 to -17.4 LUFS across chapters, there are no slips, and the longest pause is 1.64 s. Chapter 1 runs at 109 wpm with its slowest line at 105, just under the 110 band, while chapters 2 to 4 run at 124 to 136. Identifiers are spoken as words ('nine-billion-parameter', 'graphics processor', 'one thousand one hundred seventy-four'), and there is no music to compete with the voice.",
+   "curiosity": "The monotone-map idea is a sharp, reusable mental model: a map that cannot reorder solutions can still fix their spacing (ch3 0:54 to 0:58). The split of error into drift and jitter (ch2 1:09 to 1:21) makes a viewer ask how the two would be told apart. Open questions about the anchor share and the metric send a curious viewer to the table and the code."
+  },
+  {
+   "accuracy": "Almost every number traces to the released config, the code, or Table 1, and the 1,174 vs 349 GPU-hour comparison is exact. It is held back at 1:15–1:23, where gains of +2.8 and +1.6 points are called a rise with no seed count or variance, and the mixed sub-scores in the same table row are not mentioned. The on-stage reference values (untrained 9.6, DSBench 23.9, scale end 50) have no source in the evidence.",
+   "depth": "Chapters 3 and 4 give real mechanisms: ten 0.1-wide bins, pool-adjacent-violators, a 64-observation half-life, a 32-observation warmup, a weight capped at 4, and a concurrency cap of 24. It stops short of trade-offs and of evidence strength. No ablation separates debiasing from weighting, and nothing at 1:15–1:23 says the held-out gains are small or single-run, which an expert would ask about.",
+   "clarity": "The narration is speakable: short sentences, numbers spelled for the ear, and no identifiers read aloud. It is held back by terms a newcomer meets without definition: 'trajectory' (0:08), 'group' and 'advantages' (ch3 0:46), 'inverse variance' (ch4 0:45), and 'held-out' (ch4 1:09).",
+   "story": "The arc is clear: the cost wall (ch1), the imagined grader (ch2), the bias bend (ch3), and the weighting (ch4). The ch1 question, 'can most experiments be graded without running them?', is answered at the close. The 'anchor' idea recurs from ch2 through the closing line, so the chapters connect.",
+   "visual": "Most frames carry the idea: the 64-into-one-pass panel (ch1 0:42–0:48), the staircase merging (ch3 0:29–0:38), and the gauge with its cap (ch4 0:28–0:45). It is held back at ch1 0:00–0:08, where 'does not propose one solution' is drawn as one question producing one solution, and at ch4 1:14, where '3.4× less' is printed over '349 GPU-hours'.",
+   "sync": "Labels land within about half a second of the word, and counts track the narration (pairs climbing to 200 in ch3 0:16–0:21, the 64-pair refit). Lapses are small: the ch3 x-axis still reads 'world model says' for about 5 s after the voice says 'predicted reward' (0:38–0:46), and the stage goes blank for about a second at ch2 1:14, ch4 1:04 and ch4 1:23.",
+   "sound": "Four of the five chapters' line-by-line pacing sits inside 110–170 wpm, and no slips were heard. It loses points because ch1 runs at 109 wpm with pauses included, and because five lines in ch2 were rushed and then time-stretched to 168 wpm, which may sound processed. I could not listen to confirm either way.",
+   "curiosity": "It ends on a clear mental model (predict cheaply, keep a thin stream of truth, correct the bias, weigh the noise) and the title makes the trade explicit. Exact code lines are cited, which invites a look at the repository."
+  }
+ ]
+}

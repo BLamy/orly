@@ -1,0 +1,675 @@
+{
+ "version": 1,
+ "slug": "deepseek-v41-kv-cache",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Token, Two Memories",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Each layer builds its attention query from its own input hidden state, through its own projections, so the query differs from layer to layer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "inference/model.py, Attention.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "qr = self.q_norm(self.wq_a(x))"
+      },
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "In all three modes, the layer computes its own query and SWA KV"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The sliding window holds 128 positions: the config sets window_size to 128.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"window_size\": 128"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The window is a ring of window_size slots: each new token overwrites slot start_pos mod window_size, so the local memory has a fixed size and stops growing.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "get_window_topk_idxs",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "The cache is a ring of `window_size` slots."
+      },
+      {
+       "label": "Attention._window_kv",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "self.window_kv_cache[:bsz, start_pos % win] = kv.squeeze(1)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The indexer scores every causally visible compressed position, not only the 128 in the window, so the selected global entries can reach far back past the window.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "This first Full Mode layer scores all causally visible main KV positions and produces the Top-K indices for its own attention."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Attention is the step where a query reads memory. Here the query reads selected global entries together with its local window in one sparse attention operation.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "kv = torch.cat([kv, compress_kv], dim=1)"
+      },
+      {
+       "label": "Attention.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "o = sparse_attn(q, kv, self.attn_sink, topk_idxs, self.softmax_scale)"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Layers 0 and 1 have compress ratio 0 and no global branch; layers 2 onward have a non-zero ratio and add one.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"compress_ratios\": [0, 0, 2, 2, 2"
+      },
+      {
+       "label": "Attention.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "if self.compress_ratio:"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Every attention layer allocates its own window buffer, even in layers that read another layer's compressed cache.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention.__init__",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "torch.zeros(args.max_batch_size, args.window_size, self.head_dim)"
+      },
+      {
+       "label": "Attention.__init__",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "only kv_source_layers do, the rest read that same cache."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A token is written into its layer's window, and in a source layer it also enters the compressed cache, which the paper says persists for at least 72 hours.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention._compress_kv",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "self.compress_kv_cache[:bsz, start_pos // ratio : start_pos // ratio + latent.size(1)] = latent"
+      },
+      {
+       "label": "Section 3.2.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "Global KV remains in the persistent KV cache with a guaranteed lifetime of at least 72 hours."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Squeeze the Global Memory",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "In a compressing encoder layer, every two consecutive tokens are pooled into one latent per channel, by a softmax over the pair whose weights come from a learned gate.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Compressor docstring",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "Pools `compress_ratio` consecutive tokens into one KV latent with a learned softmax gate."
+      },
+      {
+       "label": "Compressor.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "kv = (kv * score.softmax(dim=2)).sum(dim=2)"
+      },
+      {
+       "label": "Section 2.3",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "every $m$ tokens are compressed into one entry"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A pair's latent is only produced when its second token arrives; until then the first token waits in the partial-group state.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Compressor.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "should_compress = (start_pos + 1) % ratio == 0"
+      },
+      {
+       "label": "Compressor docstring",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "Returns the latent before RoPE, or None while a group is still filling up"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The indexer is a small scorer that picks which entries are read.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "runs the indexer to produce fresh Top-K indices"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The main compressed cache is stored as 4-bit E2M1 values with one E4M3 scale per 16 channels, and the sliding window is kept in FP8.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4.4",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "we select E2M1 with one E4M3 scale per 16 channels"
+      },
+      {
+       "label": "Section 2.4.4",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "We retain FP8 for the SWA KV cache"
+      },
+      {
+       "label": "Attention._compress_kv",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "fp4_act_quant(latent, 16, True, scale_dtype=torch.float8_e4m3fn)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Only layers 2, 8, 14 and 20 own a compressed KV cache; the other layers read the cache of a source layer.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"kv_source_layers\": [2, 8, 14, 20]"
+      },
+      {
+       "label": "Attention.__init__",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "self.is_kv_source = is_backbone and layer_id in args.kv_source_layers"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Layer 20, the first decoder layer, takes its global entries from the encoder's last hidden state with compress ratio 1, so each token makes one entry and nothing is pooled.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "the decoder layer assigned to Full Mode computes its own global KV from the hidden state of the … the last layer of the causal encoder"
+      },
+      {
+       "label": "Compressor.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "if ratio == 1:  # one token per group: nothing to pool, so no gate and no fp32"
+      },
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"compress_ratios\": [0, 0, 2, 2, 2"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Count the packed values and their scales, including the indexer's keys. An entry is three hundred fifty-six bytes; a token has two and a half. The global footprint comes to eight hundred ninety bytes per token.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "reduce its global KV cache footprint (always in HBM) to 890 bytes per token"
+      },
+      {
+       "label": "inference/model.py, the constants",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "fp4_block_size = 32  # one fp4 scale per 32 elements along K"
+      },
+      {
+       "label": "Attention._compress_kv",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "# Compressed KV uses groups of 16 with E4M3 scales; the indexer uses 32 with E8M0."
+      },
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"index_head_dim\": 128"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The reference code quantizes in place: fp4_act_quant writes the dequantized values back into the tensor, so the cache holds dequantized values, not the packed bytes the 890 figure counts.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "inference/kernel.py, fp4_act_quant",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/kernel.py",
+       "quote": "inplace=True writes the dequantized values back to x."
+      },
+      {
+       "label": "Attention._compress_kv",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "self.compress_kv_cache[:bsz, start_pos // ratio : start_pos // ratio + latent.size(1)] = latent"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "FP4 caching and cross-layer sharing reduce the global footprint in the paper's packed format.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "FP4 KV caching reduce its global KV cache footprint (always in HBM) to 890 bytes per token"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Search Once, Refine, Reuse",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Even with cross-layer reuse, the remaining indexers still score the whole causally visible context, which the paper calls a major bottleneck for very long contexts.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "Cross-layer index reuse reduces the number of indexer evaluations, but the remaining indexers still score the full causally visible context."
+      },
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "For extremely long contexts, this cost remains a major computational bottleneck."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A Full-mode layer computes its own main KV and indexer query, and runs the indexer to produce fresh top-k entries; in the config it is a layer that is both a KV source and an index source.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "The layer computes its own main KV and indexer Q, projects indexer K from that main KV, and runs the indexer to produce fresh Top-K indices."
+      },
+      {
+       "label": "Attention.__init__",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "self.is_index_source = is_backbone and layer_id in args.index_source_layers"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A Reindex layer keeps the shared main KV and indexer keys, computes its own indexer query, and selects a fresh top-k set from the candidate pool.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "The layer reuses the most recent available main KV from a preceding layer together with its corresponding indexer K"
+      },
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "The indexer computes its own query, rescores the reused keys, and produces fresh Top-K indices."
+      },
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"index_source_layers\": [2, 8, 14, 20, 24, 28, 32, 36]"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A Reuse layer performs attention with the latest selection and computes no indexer scores, but it still computes its own attention query and its own window.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "It performs attention using this selection without computing indexer Q or evaluating index scores."
+      },
+      {
+       "label": "Figure 4",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "All three modes compute main Q and SWA KV in the current layer."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The decoder's first Full layer (layer 20) groups its scored positions into blocks of eight and gives each block the highest of its scores.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "each block is assigned the maximum index score among its positions, and the blocks with the highest scores are selected"
+      },
+      {
+       "label": "select_candidate_blocks",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "scores = scores.unflatten(-1, (-1, block_size)).amax(dim=-1)"
+      },
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"candidate_block_size\": 8"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "In this toy, the reference implementation always keeps the newest reachable block, even when older blocks score higher.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "select_candidate_blocks",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "the block with this query's newest position is only partly filled, so pin it in: it holds the"
+      },
+      {
+       "label": "select_candidate_blocks",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "scores = scores.masked_fill(torch.arange(num_blocks, device=logits.device) == last, torch.inf)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The published config gives 2,048 blocks of 8 positions, so 16,384 candidate positions; reindexing layers then select 512 entries from that pool.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "selecting 2,048 blocks with 8 positions each yields 16,384 candidate positions"
+      },
+      {
+       "label": "Figure 5",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "CSA2 layers in Reindex mode then select their Top-512 indices from this pool"
+      },
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"candidate_topk_blocks\": 2048"
+      },
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"index_topk\": 512"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The candidate pool is set once per query by layer 20 and shared; each later reindexing layer chooses its own top-k within that pool, so the selections can differ.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "Thus, the candidate pool is shared across indexing layers, while their final selections can differ."
+      },
+      {
+       "label": "Indexer.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "index_score = index_score.masked_fill(~shared_attn.candidates, -torch.inf)"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "This bounds later searches in the paper's deployment design. The first search still scans the visible history; the reference code, at every indexer, scores everything before masking.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "For a fixed candidate-pool size, the number of positions scored per query by each subsequent indexer is bounded independently of context length."
+      },
+      {
+       "label": "Section 2.3.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "The first Full Mode layer still scans the entire causally visible range."
+      },
+      {
+       "label": "Indexer.forward",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/model.py",
+       "quote": "index_score = torch.einsum(\"bshd,btd->bsht\", q, index_k)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Replay Only the Recent Tail",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Global KV stays in persistent storage for at least 72 hours, while SWA KV sits in a pool whose entries live only minutes, so a returning conversation can have global KV but no local KV.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "Global KV remains in the persistent KV cache with a guaranteed lifetime of at least 72 hours."
+      },
+      {
+       "label": "Section 3.2.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "its short TTL (only minutes)"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Exactly rebuilding the encoder's 20 layers needs 20 windows of replay, one window per layer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4 setup",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "with 20 layers in the encoder and 20 layers in the decoder"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Bounded replay replays only the most recent n_win tokens, which is the 128-token window, and accepts approximate states.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "SWA Bounded Replay instead replays only the most recent … truncates SWA to the replay segment, accepting approximate states"
+      },
+      {
+       "label": "Section 2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "denotes the window size"
+      },
+      {
+       "label": "inference/config.json",
+       "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/resolve/dba1be0a40aa45a94ad051997016db3960a90277/inference/config.json",
+       "quote": "\"window_size\": 128"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Inside the replay, a query at position i reads SWA keys only from the replay start s onward, so the dependencies on earlier tokens are dropped and stay missing.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "a query at position i attends to SWA keys in"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Replayed prefix tokens regenerate only the local SWA KV, reusing the cached global KV without recomputing or overwriting it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "The replayed tokens regenerate only SWA KV, reusing the cached global KV without recomputation or overwriting"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The uncached suffix generates both global KV and SWA KV, and the resulting states depend on the cache-hit position and are not identical across positions.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "while the uncached suffix generates both global KV and SWA KV"
+      },
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "depend on the cache-hit position"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "At every prefill the decoder replays the prompt's last window of tokens, sending their encoder outputs through the decoder layers under the same SWA truncation.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "at every prefill, we replay the last … tokens of the prompt, feed their encoder outputs through the decoder layers"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The decoder's replayed SWA KV is used only for decoding, not for prefix caching, and it is not mathematically equivalent to a full decoder forward pass.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "By design, the reconstructed decoder SWA KV is not mathematically equivalent to that from a full decoder forward pass."
+      },
+      {
+       "label": "Section 3.2.2",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "use the resulting decoder SWA KV only for decoding, not for prefix caching"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The paper reports the persistent KV footprint at roughly one eighth of DeepSeek-V4-Flash's: removing SWA KV almost halves it, and global compression takes the rest to a quarter.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "to roughly 1/8 of that of DeepSeek-V4-Flash"
+      },
+      {
+       "label": "Section 3.2.1",
+       "url": "https://arxiv.org/abs/2609.19969",
+       "quote": "the persistent KV cache no longer stores SWA KV, which almost halves its size"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

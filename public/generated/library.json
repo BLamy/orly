@@ -2559,22 +2559,22 @@
         {
           "number": 1,
           "title": "One Token, Two Memories",
-          "duration": 60.001
+          "duration": 75.426
         },
         {
           "number": 2,
           "title": "Squeeze the Global Memory",
-          "duration": 76.348
+          "duration": 100.043
         },
         {
           "number": 3,
           "title": "Search Once, Refine, Reuse",
-          "duration": 74.165
+          "duration": 89.393
         },
         {
           "number": 4,
           "title": "Replay Only the Recent Tail",
-          "duration": 82.338
+          "duration": 98.192
         }
       ],
       "createdAt": "2026-09-19T10:40:56.690Z"
@@ -2790,22 +2790,22 @@
         {
           "number": 1,
           "title": "The Execution Wall",
-          "duration": 69.939
+          "duration": 84.401
         },
         {
           "number": 2,
           "title": "A Grader That Imagines",
-          "duration": 74.164
+          "duration": 89.523
         },
         {
           "number": 3,
           "title": "Bend the Scores Back",
-          "duration": 65.713
+          "duration": 77.095
         },
         {
           "number": 4,
           "title": "Let Reliability Set the Weight",
-          "duration": 88.515
+          "duration": 102.977
         }
       ],
       "createdAt": "2026-09-11T10:29:09.171Z"
@@ -3345,27 +3345,27 @@
         {
           "number": 1,
           "title": "The stream is the product",
-          "duration": 60.2
+          "duration": 100.108
         },
         {
           "number": 2,
           "title": "One event, many views",
-          "duration": 53.2
+          "duration": 79.883
         },
         {
           "number": 3,
           "title": "Convergence is visible",
-          "duration": 59.2
+          "duration": 89.546
         },
         {
           "number": 4,
           "title": "Branches are views, not copies",
-          "duration": 55.2
+          "duration": 82.666
         },
         {
           "number": 5,
           "title": "Git at the edge",
-          "duration": 52.2
+          "duration": 84.151
         }
       ],
       "createdAt": "2026-08-19T16:26:35.991Z"
@@ -4634,27 +4634,27 @@
         {
           "number": 1,
           "title": "One JSON Object",
-          "duration": 99.66
+          "duration": 111.261
         },
         {
           "number": 2,
           "title": "Keys and Signatures",
-          "duration": 98.732
+          "duration": 109.223
         },
         {
           "number": 3,
           "title": "The Wire Protocol",
-          "duration": 94.69
+          "duration": 111.846
         },
         {
           "number": 4,
           "title": "The Filter",
-          "duration": 79.831
+          "duration": 93.762
         },
         {
           "number": 5,
           "title": "Kind Ranges",
-          "duration": 87.818
+          "duration": 99.899
         }
       ],
       "createdAt": "2026-07-22T16:58:29.051Z"
@@ -4855,22 +4855,22 @@
         {
           "number": 1,
           "title": "The Model That Doesn't Fit",
-          "duration": 89.908
+          "duration": 114.109
         },
         {
           "number": 2,
           "title": "kt run",
-          "duration": 83.963
+          "duration": 94.208
         },
         {
           "number": 3,
           "title": "One Token's Journey",
-          "duration": 87.633
+          "duration": 105.761
         },
         {
           "number": 4,
           "title": "The Familiar Door",
-          "duration": 78.808
+          "duration": 94.51
         }
       ],
       "createdAt": "2026-07-17T20:50:07.280Z"
@@ -5565,27 +5565,27 @@
         {
           "number": 1,
           "title": "What Serving Actually Costs",
-          "duration": 93.112
+          "duration": 110.314
         },
         {
           "number": 2,
           "title": "The Cache That Remembers",
-          "duration": 119.117
+          "duration": 137.224
         },
         {
           "number": 3,
           "title": "The Seating Problem",
-          "duration": 117.121
+          "duration": 130.893
         },
         {
           "number": 4,
           "title": "Guess Four, Check Once",
-          "duration": 113.59
+          "duration": 132.409
         },
         {
           "number": 5,
           "title": "Shrink the Sweep Itself",
-          "duration": 120.511
+          "duration": 138.148
         }
       ],
       "createdAt": "2026-07-17T10:31:20.818Z"
@@ -7313,22 +7313,22 @@
         {
           "number": 1,
           "title": "Turning the Agent Inside Out",
-          "duration": 102.447
+          "duration": 119.617
         },
         {
           "number": 2,
           "title": "One Stream, Twenty Projections",
-          "duration": 122.414
+          "duration": 140.217
         },
         {
           "number": 3,
           "title": "Asleep Between Wakes",
-          "duration": 108.855
+          "duration": 124.027
         },
         {
           "number": 4,
           "title": "The Crash That Didn't Matter",
-          "duration": 106.997
+          "duration": 122.203
         }
       ],
       "createdAt": "2026-07-16T04:51:52.289Z"
@@ -7386,27 +7386,27 @@
         {
           "number": 1,
           "title": "The Tape",
-          "duration": 92.322
+          "duration": 111.568
         },
         {
           "number": 2,
           "title": "Durable Proxy",
-          "duration": 94.784
+          "duration": 107.426
         },
         {
           "number": 3,
           "title": "Durable State",
-          "duration": 95.109
+          "duration": 105.867
         },
         {
           "number": 4,
           "title": "StreamDB",
-          "duration": 82.942
+          "duration": 97.226
         },
         {
           "number": 5,
           "title": "StreamFS & the Stack",
-          "duration": 91.394
+          "duration": 106.092
         }
       ],
       "createdAt": "2026-07-16T04:22:16.227Z"
@@ -7619,27 +7619,27 @@
         {
           "number": 1,
           "title": "One Big Hash Table: the first answer",
-          "duration": 89.117
+          "duration": 105.516
         },
         {
           "number": 2,
           "title": "Consistent Hashing: slicing the keyspace",
-          "duration": 77.09
+          "duration": 87.796
         },
         {
           "number": 3,
           "title": "Replication: three copies or it didn't happen",
-          "duration": 85.914
+          "duration": 107.316
         },
         {
           "number": 4,
           "title": "Quorums: two dials on the front panel",
-          "duration": 122.555
+          "duration": 149.81
         },
         {
           "number": 5,
           "title": "Death Mid-Write: hinted handoff",
-          "duration": 110.573
+          "duration": 136.226
         }
       ],
       "createdAt": "2026-07-15T23:00:07.987Z",
@@ -7660,22 +7660,22 @@
         {
           "number": 1,
           "title": "Written Once, Read Relentlessly",
-          "duration": 59.35
+          "duration": 68.898
         },
         {
           "number": 2,
           "title": "Fan-Out on Write",
-          "duration": 66.78
+          "duration": 85.44
         },
         {
           "number": 3,
           "title": "The Home-Timeline Cache",
-          "duration": 67.477
+          "duration": 86.033
         },
         {
           "number": 4,
           "title": "The Celebrity Problem",
-          "duration": 65.619
+          "duration": 79.583
         }
       ],
       "createdAt": "2026-07-15T22:59:59.979Z"

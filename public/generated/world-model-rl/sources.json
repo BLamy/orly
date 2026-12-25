@@ -1,0 +1,935 @@
+{
+ "version": 1,
+ "slug": "world-model-rl",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Execution Wall",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "For each research question the agent proposes a group of solutions, not a single one.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Figure 1(a)",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Per research question, the agent proposes a group of solutions"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The 9B recipe uses groups of 8 trajectories and 8 groups per training step.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "training settings",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "22",
+       "quote": "train_batch_size: 8    # groups per step"
+      },
+      {
+       "label": "Appendix D, Training configuration",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Both scales train with GRPO, eight groups per step and"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Batched model generation lets concurrent trajectories share compute, so one wave advances many at once.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "where batching techniques allow concurrent trajectories to share compute"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each trajectory runs up to four turns, and each turn generates code, grades it, and appends the observation before the next turn.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D, Training configuration",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "with up to four interaction turns per"
+      },
+      {
+       "label": "max_turns",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "23",
+       "quote": "agent turns before the trajectory is graded"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/agent/loop.py",
+       "lines": "3",
+       "quote": "Each trajectory = K forced turns of (LLM generates code -> grade in a kaggle sandbox -> append observation)"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Every candidate solution runs in its own isolated sandbox on real GPUs, using real machine time.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Every candidate solution must run in an isolated sandbox that loads the data and trains models on real GPUs"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/grading/sandbox_server.py",
+       "lines": "12",
+       "quote": "POST /grade borrows a (gpu, slot)"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Execution cost cannot be amortized like token generation, and the 8 groups of 8 give 64 trajectories per step, so their 64 executions cannot share one forward pass.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "In contrast, execution cost cannot be amortized in this way."
+      },
+      {
+       "label": "Appendix D, Training configuration",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Both scales train with GRPO, eight groups per step and"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Grades wait for one of a fixed set of GPU sandbox slots, so more trajectories mean more isolated runs queued behind the same pool.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/grading/sandbox_server.py",
+       "lines": "11",
+       "quote": "ONE GPU SANDBOX = ONE POOL SLOT"
+      },
+      {
+       "label": "sandbox settings",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "66",
+       "quote": "sandbox_slots_per_gpu: 3"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "so each additional trajectory incurs the full cost, and the total cost grows linearly with the number of trajectories"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Environment execution, not agent generation, is the bottleneck that limits how far this RL can scale.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Figure 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "making environment execution the bottleneck"
+      },
+      {
+       "label": "Section 1, Figure 1(c)",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Execution compute thus hits capacity first in traditional RL"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Real-execution GRPO for the 9B agent consumed 1,174 GPU-hours of total training compute.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Qwen3.5-9B-GRPO | 1174 | 33.3 | 17.1 | 5.9 | 18.8 | 40.9 | 26.8 | 40.4 | 16.7 | 31.2"
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "GPU-hours count the total training compute"
+      },
+      {
+       "label": "header comment",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "5",
+       "quote": "against 1174 for the same agent trained on real execution throughout"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Grader That Imagines",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A world model predicts what execution would return from the task and the solution, in place of running the code.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "which takes the environment information and the agent solution as input, and produces a simulation of real execution result as output"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The world-model service keeps the sandbox's HTTP interface: a GET /health check and a POST /grade that takes items and returns results.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/world_model/server.py",
+       "lines": "5",
+       "quote": "Same HTTP contract as env_server.py (GET /health -> {capacity,...}; POST /grade {items, workers} -> result list)"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The world model reads the task and solution and returns a JSON prediction of the grade, instead of executing the code.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/world_model/server.py",
+       "lines": "2",
+       "quote": "PREDICTS the grading outcome with an LLM"
+      },
+      {
+       "label": "comment on the output format",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/world_model/server.py",
+       "lines": "25",
+       "quote": "guided JSON forces the structured output from the first token"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Many grade requests go to one engine. It batches all that are in flight, so none waits in a single-file queue.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/world_model/server.py",
+       "lines": "12",
+       "quote": "vLLM CONTINUOUS-BATCHES all in-flight grades"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/world_model/server.py",
+       "lines": "13",
+       "quote": "the WM never serializes"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The world model is the same base model as the agent at each scale, and it is not updated during training.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, Models and training",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "instantiated with the same backbone as the agent"
+      },
+      {
+       "label": "Section 5.1, Models and training",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Throughout training, only the research agent is updated while the"
+      },
+      {
+       "label": "Section 5.1, Models and training",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Sharing one backbone also rules out any external knowledge"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A thin stream of groups is still graded by real execution, so the world model's predictions are checked against real outcomes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "WMRL therefore keeps a thin stream of ground truth during training"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/anchor.py",
+       "lines": "13",
+       "quote": "a step never goes entirely without ground truth"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "For the 9B recipe each step anchors 2 of its 8 groups, because the floor of 2 exceeds round(0.10 × 8) = 1; the paper's appendix says at least one, so the released config is the source here.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "anchor stream",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "74",
+       "quote": "anchor_groups_per_step: 2"
+      },
+      {
+       "label": "AnchorScheduler.select",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/anchor.py",
+       "lines": "70",
+       "quote": "want = max(self.min_per_step, int(round(self.fraction * n_groups)))"
+      },
+      {
+       "label": "CorrectionLoop.step",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "10",
+       "quote": "Score those with *both*, so each yields calibration pairs"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Each anchored group is graded by both the world model and the sandbox, and each trajectory in it yields one (predicted, measured) score pair.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CorrectionLoop.step",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "113",
+       "quote": "pairs = [(c, t) for c, t in zip(cheap, trusted)"
+      },
+      {
+       "label": "CorrectionLoop.step",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "10",
+       "quote": "Score those with *both*, so each yields calibration pairs"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The 9B config caps concurrent anchor groups at 24, so a burst of real executions cannot starve the rollout workers.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "anchor stream",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "75",
+       "quote": "anchor_concurrency_cap: 24"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/anchor.py",
+       "lines": "13-14",
+       "quote": "a hard concurrency cap so a burst of anchor groups cannot exhaust the sandbox pool"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Now cheap scores are plentiful and real ones are scarce. But the pairs show two kinds of error: a systematic offset that drifts, and random jitter.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, Equation 3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "the deviation of its predicted score can be decomposed into a systematic part and a random part"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "Both corrections, the calibration map and the anchor weight, are fitted only from anchor pairs that real execution graded.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "62",
+       "quote": "driven by a single stream of anchor pairs"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "feed the two mechanisms below"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Bend the Scores Back",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A monotone map never reorders scores, so a prediction can be systematically off and still rank solutions in the right order.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "15-16",
+       "quote": "so it cannot destroy the ranking the world model got right"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "15",
+       "quote": "never reorders trajectories within a group"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "With no bias and no noise the predicted score equals the real score, so the pairs would lie on the identity diagonal.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "apply_calibration",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "95",
+       "quote": "is the identity, which is what an uncalibrated run does"
+      },
+      {
+       "label": "Section 3.3, Equation 3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "the deviation of its predicted score can be decomposed into a systematic part and a random part"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The calibration stays at identity until 200 anchor pairs have accumulated.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Online Debiasing settings",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "79",
+       "quote": "recalibration_min_pairs: 200"
+      },
+      {
+       "label": "OnlineDebiaser docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "127",
+       "quote": "Starts at identity and stays there until"
+      },
+      {
+       "label": "Appendix D, Recalibration",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "200 anchor pairs have accumulated, is first fit at that point"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Predicted scores are sorted into ten equal-width bins over zero to one, and the real-score mean of each populated bin is taken.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fit_calibration",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "40",
+       "quote": "takes the mean of ``y`` in each populated bin"
+      },
+      {
+       "label": "fit_calibration",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "45",
+       "quote": "bins: number of equal-width bins over ``[0, 1]``"
+      },
+      {
+       "label": "Online Debiasing settings",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "81",
+       "quote": "recalibration_bins: 10"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "If two neighbors go down instead of up, they are averaged into one step. That repeats until the staircase only rises.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fit_calibration",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "41",
+       "quote": "pool-adjacent-violators to force the bin means to be non-decreasing"
+      },
+      {
+       "label": "fit_calibration",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "72",
+       "quote": "until the sequence is monotone"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The monotone bin means define a piecewise-linear map from predicted score to expected real score.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fit_calibration",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "38",
+       "quote": "Fit a monotone map from world model score to expected execution score"
+      },
+      {
+       "label": "apply_calibration",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "103",
+       "quote": "return np.interp(np.asarray(r, dtype=float), fx, fy)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Every world-model score is passed through the fitted map before the group advantages are formed.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "15",
+       "quote": "4. Score everything else with the cheap scorer and push it through the map."
+      },
+      {
+       "label": "CorrectionLoop.step",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "126",
+       "quote": "self.debias.apply(c) for c in cheap"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "before the advantages are formed"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A monotone map never reverses two scores, so it keeps their order and changes only the spacing (it can merge neighbours into ties).",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "15-16",
+       "quote": "so it cannot destroy the ranking the world model got right"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "17-18",
+       "quote": "GRPO standardizes rewards within a group, which cancels any affine map"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The map is refit every 64 new anchor pairs, so it follows the drift of the policy.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Online Debiasing settings",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "80",
+       "quote": "recalibration_refit_every: 64"
+      },
+      {
+       "label": "OnlineDebiaser.__init__",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/debias.py",
+       "lines": "140",
+       "quote": "refit_every: int = 64"
+      },
+      {
+       "label": "Appendix D, Recalibration",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "refit after every 64 new pairs so that the correction follows the"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Online debiasing offsets the world model's systematic error using only real outcomes that the anchor stream already paid for.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "an Online Debiasing mechanism that recasts the world model outputs to offset the bias"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "is refit as new pairs arrive on each step to track the drift over training"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Let Reliability Set the Weight",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "After calibration the remaining noise is zero-mean and cannot be subtracted from each trajectory; it can only be averaged down.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "4",
+       "quote": "noise cannot be subtracted off pointwise"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "since it cannot be estimated pointwise"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The world-model stream is abundant but noisy, and the anchor stream is scarce but free of world-model noise.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "one stream is scarce but free of world model noise"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "the other abundant but noisy"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "On anchor groups the disagreement is measured after centering each group, and it is normalized by the variance of the real scores.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "group_disagreement",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "32",
+       "quote": "Centered for the same reason the bias diagnostic is centered"
+      },
+      {
+       "label": "group_disagreement",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "47",
+       "quote": "return float((((d - d.mean()) - (s - s.mean())) ** 2).mean() / var_s)"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "That disagreement feeds a running average. Each reading counts half as much after sixty-four newer ones.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "InverseVarianceWeighter.push",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "86",
+       "quote": "alpha = 1.0 - 0.5 ** (1.0 / max(1.0, self.half_life))"
+      },
+      {
+       "label": "Inverse-Variance Denoising settings",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "86",
+       "quote": "anchor_weight_half_life: 64"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The anchor-weight scale is set once, after 32 warmup observations, and then frozen.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Inverse-Variance Denoising settings",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "87",
+       "quote": "anchor_weight_warmup: 32"
+      },
+      {
+       "label": "InverseVarianceWeighter.maybe_calibrate",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "98",
+       "quote": "and self.n >= self.warmup"
+      },
+      {
+       "label": "class docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "57",
+       "quote": "is calibrated once, after ``warmup`` observations"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The anchor weight is 1 until calibration, is set to the target (two) when the scale constant is fixed after warmup, and afterwards follows the running disagreement, capped at four.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "InverseVarianceWeighter class docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "58",
+       "quote": "equals ``target_weight`` at that moment, then frozen"
+      },
+      {
+       "label": "InverseVarianceWeighter.weight",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "109",
+       "quote": "return float(min(self.w_max, max(1.0, 1.0 + self.c * self.disagreement)))"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Inverse-variance fusion of the two streams reaches a variance strictly below either stream alone.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "attains a variance strictly below either stream alone"
+      },
+      {
+       "label": "module docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/denoise.py",
+       "lines": "11",
+       "quote": "strictly below either stream on its own"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The correction loop runs in this order: choose anchors, score them with both graders, push pairs and measure disagreement, score the rest through the map, then form advantages.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "9",
+       "quote": "1. Choose which groups pay for the trusted scorer."
+      },
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "11",
+       "quote": "3. Push the pairs into the calibration **before** measuring disagreement"
+      },
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "16",
+       "quote": "5. Form advantages, with anchor groups carrying the weight."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The 9B run in the paper used 349 GPU-hours, where real-execution GRPO used 1,174.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Qwen3.5-9B-Ours | 349"
+      },
+      {
+       "label": "header comment",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "ml_research/configs/wmrl_9b.yaml",
+       "lines": "4",
+       "quote": "Reported cost: 349 GPU-hours"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "With WMRL the 9B agent's average rose from 18.8 to 21.6 on MLE-Dojo test and from 31.2 to 32.8 on DSBench, both held-out benchmarks.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Qwen3.5-9B-GRPO | 1174 | 33.3 | 17.1 | 5.9 | 18.8 | 40.9 | 26.8 | 40.4 | 16.7 | 31.2"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Qwen3.5-9B-Ours | 349 | 38.0   $\\uparrow$ 4.7 | 19.4   $\\uparrow$ 2.3 | 7.4  $\\uparrow$ 1.5 | 21.6   $\\uparrow$ 2.8 | 45.4   $\\uparrow$ 4.5 | 26.9   $\\uparrow$ 0.1 | 39.2  $\\downarrow$ 1.2 | 19.8  $\\uparrow$ 3.1 | 32.8   $\\uparrow$ 1.6 |"
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "Both benchmarks hold out tasks never trained on"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The method is: pick anchor groups, grade them both ways, calibrate and weight the corrections, then grade and update with the rest.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "9",
+       "quote": "1. Choose which groups pay for the trusted scorer."
+      },
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "15",
+       "quote": "4. Score everything else with the cheap scorer and push it through the map."
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "Both corrections are fitted only from anchor pairs that real execution graded, so the cheap path is corrected only by real outcomes.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "CorrectionLoop docstring",
+       "repo": "xiyuanyang45/WMRL@2dc8168713c8a3fdbd36b94e77dab737b25cb324",
+       "path": "wmrl/loop.py",
+       "lines": "62",
+       "quote": "driven by a single stream of anchor pairs"
+      },
+      {
+       "label": "Section 3.3",
+       "url": "https://arxiv.org/abs/2608.12564",
+       "quote": "WMRL therefore keeps a thin stream of ground truth during training"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

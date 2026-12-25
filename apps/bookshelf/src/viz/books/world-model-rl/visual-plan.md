@@ -1,68 +1,119 @@
-# The Imagined Experiment — visual plan
+# The Imagined Experiment: what is drawn
 
-Paper: **Scaling Automatic Research Agents via World Models** (arXiv:2608.12564)
+The plan the scenes were drawn from. Words in [brackets] are the spoken words a change lands on.
 
-Official implementation: `xiyuanyang45/WMRL` at `2dc8168713c8a3fdbd36b94e77dab737b25cb324`.
+Dark navy background, very few things on the stage at once. One large object per chapter fills most of the frame; everything else is a short label next to it. Text is big (at least 28 px for labels, 60+ px for the numbers that matter). Violet always means imagined, amber always means real, green always means corrected. The accent crimson #a01f3c is used only for the title and the closing frame. The thing being spoken about is always bigger than the rest, and nothing sits still for more than a couple of seconds: dots pulse, clocks tick, bars grow.
 
-Throughline noun: **the experiment**. Each chapter follows one research-agent experiment from generated solution, through a cheap predicted grade, through a thin stream of real execution, into the policy update.
+- **trajectory**: a round dot; one attempt by the agent at a research question. Sixty-four of them form an 8 by 8 grid, each row of eight is one group (#7cc4ff (pale blue))
+- **sandbox run**: a small amber box with a clock face around a dot: the real, slow execution of one trajectory (#ffb347 (amber))
+- **world model**: a big violet lens shape that a dot passes through and comes out with a score bar; fast, no clock (#b79cff (violet))
+- **anchor**: an amber ring around a dot or a whole row: this one is also run for real (#ffb347 (amber))
+- **score pair**: two joined beads: violet bead = predicted score, amber bead = real score (#b79cff and #ffb347)
+- **corrected score**: a green bead or green line: a prediction after calibration (#5fd68a (green))
+- **cost bar**: a long rounded bar of GPU-hours; the real-execution bar is red (#ff5c6c (red))
 
-## Chapter 1 — The Execution Wall
+## 1. The Execution Wall
 
-Grounding: paper Sections 1 and 3.1; `ml_research/configs/wmrl_9b.yaml`; `ml_research/agent/loop.py`; `ml_research/agent/grader.py`.
+The training step itself: an 8 by 8 grid of dots, filling most of the screen. It starts as one dot, grows into the sixty-four attempts, is swept by a generation wave, gets four turns on every dot, then each dot is shut into its own ticking sandbox box and the boxes pile up in a queue behind a few GPU slots. At the end most dots turn into violet ghost outlines and a few stay amber boxes: the question of the book.
 
-Visual machine: a persistent 8-by-8 field of experiment particles. Generation compresses the 64 trajectories into a shared batched wave, while execution turns them into isolated hourglasses that stack against a fixed sandbox wall.
+0. “An automatic research agent does not propose one solution. It explores a whole family of experiments.”
+   One large dot sits in the middle with the words 'one research question'. [does not propose one solution]: the dot gives a small 'one solution' tag and a single arrow to one answer. [explores a whole family of experiments]: the dot bursts into a fan of eight dots in a row, then each of those spreads into a short row of eight, so the first grid rows start to appear.
+1. “The released nine-billion-parameter recipe samples eight groups of eight trajectories on every training step.”
+   The rows finish into a full 8 by 8 grid filling the stage. [eight groups of eight trajectories]: a bracket on the left counts the eight rows ('8 groups') and a bracket on top counts the eight columns ('8 each'), each row in a slightly different tint of blue. [on every training step]: a thin ring around the whole grid with a step counter that ticks 'step 1', 'step 2' and the grid refreshes.
+2. “Model generation shares compute across that field. One batched wave advances many trajectories together.”
+   [Model generation shares compute]: a thin bright vertical line starts at the left edge of the grid. [One batched wave]: the line sweeps right across the grid and every dot it passes lights up, so each column glows at the same moment as one group. [advances many trajectories together]: the dots slide a little forward in a body, all the same distance. A small label under the grid shows the wave's sweep.
+3. “Each trajectory can take four turns, refining code after every observation, while generation stays parallel.”
+   Every dot grows four tiny pips around its rim, all in step. [four turns]: pip one fills across the whole grid, then two, three, four. [refining code after every observation]: between pips each dot flickers from a little code glyph '{ }' to a small result glyph and back, so each turn visibly feeds the next. [while generation stays parallel]: the sweep line passes once more, and all sixty-four dots tick forward together.
+4. “Then grading changes the physics. Every final solution enters its own sandbox and consumes real machine time.”
+   The background cools to amber and the blue sweep fades. [grading changes the physics]: the whole grid shudders once and stops glowing. [Every final solution enters its own sandbox]: each of the sixty-four dots is wrapped in its own small amber box, one after another along the rows. [consumes real machine time]: every box gets a clock face and the hands start turning, each at its own speed.
+5. “Unlike token generation, sixty-four separate executions cannot collapse into one shared forward pass.”
+   Two labelled panels stand side by side on the grid: left, a green ring pulls all sixty-four dots into one single block ('generation: 64 into 1 shared pass'). [Unlike token generation]: that left block pulses once, solid. [sixty-four separate executions cannot collapse into one shared forward pass]: on the right a dashed ring tries to pull the sixty-four clock boxes together and the boxes spring back apart, each still ticking alone; a red cross appears over the ring. Both sides are on screen together.
+6. “The queue grows behind a fixed pool of graphics processors. More trajectories now mean more isolated clocks.”
+   At the right edge a small bank of GPU slots appears: a column of GPU cards, each marked '3 slots'. [The queue grows behind a fixed pool of graphics processors]: only a few clock boxes slide into slots; the rest line up behind them in a growing snake of boxes, with a counter 'waiting' that climbs. [More trajectories now mean more isolated clocks]: three more dots pop in at the end of the grid and each brings its own new ticking clock, making the snake longer.
+7. “That imbalance makes environment execution, not agent generation, the scaling ceiling.”
+   The grid and queue shrink to the left third; two tall bars rise on the right. [environment execution, not agent generation]: the 'generation' bar stays short and flat while the amber 'execution' bar keeps rising as dots are added. [the scaling ceiling]: a red line labelled 'ceiling' drops at the top and the execution bar bumps against it.
+8. “For the nine-billion-parameter agent, real-execution training consumed one thousand one hundred seventy-four graphics processor hours.”
+   The two bars clear. [real-execution training consumed one thousand one hundred seventy-four graphics processor hours]: one long red cost bar draws itself across the full width of the screen, with the number counting up to 1,174 in very large type. The words 'Qwen3.5-9B trained on real execution' sit under the bar. An empty dashed track is left under it for later.
+9. “The central question is simple: can most experiments be graded without running them, while a small trusted stream keeps the learning honest?”
+   The red bar slides to the top edge and the 8 by 8 grid returns, large. [The central question is simple]: a big question mark rises over the grid. [can most experiments be graded without running them]: most dots turn into violet outline ghosts with no clock; the amber boxes drop away from them. [a small trusted stream keeps the learning honest]: a handful of dots stay as amber clock boxes in a thin row at the bottom. Last frame: a grid of mostly violet ghosts, a few amber boxes, and the question in large type.
 
-1. Draw one research question and fan it into eight groups of eight trajectories.
-2. Sweep a shared generation wave across all 64 particles to show batching.
-3. Move the same particles toward the execution boundary.
-4. Turn each particle into an isolated sandbox timer; the queue length grows while the generation lane stays open.
-5. Spotlight the repository settings: eight groups, eight trajectories, four turns, and isolated execution.
-6. Pull back to compare the 9B real-execution budget, 1,174 GPU-hours, with the later WMRL budget, 349 GPU-hours.
-7. Fade the machinery and land the problem: grading, not generation, sets the ceiling.
+## 2. A Grader That Imagines
 
-## Chapter 2 — A Grader That Imagines
+The same 8 row group grid, now large and tilted slightly so rows read like lanes. A big violet lens (the world model) stands across the lanes where the amber sandbox wall stood. Rows pass through it and come out with predicted-score bars. Two rows get an amber ring and also run for real, and by the end each anchored dot carries a violet bead joined to an amber bead.
 
-Grounding: paper Sections 3.2 and 3.3; `ml_research/world_model/server.py`; `ml_research/world_model/prompts.py`; `ml_research/cluster/train_entry.py`; `wmrl/anchor.py`.
+0. “Keep the same experiments, but replace the expensive grader with a model that predicts what execution would return.”
+   The grid of eight rows of eight dots returns, the same as before. [Keep the same experiments]: the rows stay put and a quick pulse runs through them. [replace the expensive grader]: the amber sandbox wall at the right slides off to the side and is greyed out. [a model that predicts what execution would return]: a big violet lens labelled 'world model' slides in where the wall was.
+1. “The released service keeps the same health check and grade request contract as the real sandbox.”
+   Two plugs are drawn above the lens, one with the label 'GET /health' and one with 'POST /grade'. [same health check and grade request contract]: the greyed sandbox appears again as a ghost with the same two plugs, and the world model snaps into the same two sockets, so each plug fits both. [as the real sandbox]: a small label 'drop-in replacement'.
+2. “Instead of running code, it reads the task and solution, then predicts the execution outcome as structured data.”
+   [reads the task and solution]: two cards labelled 'task' and 'solution' slide from a dot into the lens. [Instead of running code]: the clock on the dot's box stops and fades. [predicts the execution outcome as structured data]: a small record pops out of the lens with four rows: 'status: valid', 'quality: mid', 'feedback: …', 'confidence'. The lens answers in one short blink.
+3. “Many grade requests go to one engine. It batches all that are in flight, so none waits in a single-file queue.”
+   All eight rows send their dots into the lens together along eight dashed streams. [Many grade requests go to one engine]: the streams merge into a single wide channel into the lens. [batches all that are in flight]: the dots inside the lens ride through together as one stack and the eight score bars grow at the same time on the right. [none waits in a single-file queue]: the old single-file queue from chapter 1 is drawn as a grey ghost line of boxes next to it and fades out.
+4. “At each scale, the world model uses the same frozen backbone as the agent. No stronger teacher supplies the answers.”
+   [At each scale]: two small tags '4B' and '9B' appear on the lens. [the world model uses the same frozen backbone as the agent]: an outline of the agent's model is drawn, and the lens is shown to be a copy of it, with a padlock labelled 'frozen'. [No stronger teacher supplies the answers]: a faded crossed-out bigger model labelled 'stronger teacher' drops out of the corner.
+5. “Fast prediction is not truth, so the scheduler still buys a small stream of real outcomes.”
+   The eight rows stay with their score bars. [Fast prediction is not truth]: the violet bars wobble slightly and a small label 'a guess' sits by them. [the scheduler still buys a small stream of real outcomes]: an amber coin drops from the top into a slot labelled 'scheduler' and a narrow amber stream starts flowing in from the right edge.
+6. “The nine-billion-parameter recipe anchors two groups per step. Those groups visit both graders.”
+   [anchors two groups per step]: rows three and seven (an example choice) light up with amber rings and the label 'anchor'. The other six rows stay violet. [Those groups visit both graders]: the anchored rows split into two copies; one copy goes through the violet lens and the other through a small amber sandbox, each with its own bar. Eight rows, two rings, readable at a glance.
+7. “Each anchored trajectory yields a pair: what the world model predicted and what the sandbox measured.”
+   [Each anchored trajectory yields a pair]: one anchored dot is enlarged on the right. [what the world model predicted]: a violet bead drops from the lens with its score 0.42 beside it. [what the sandbox measured]: an amber bead drops from the sandbox with its score beside it, and a short bar joins the two beads. Two beads on one bar are labelled 'a pair'.
+8. “A concurrency cap of twenty-four prevents that trusted stream from swallowing the very capacity the method is saving.”
+   Along the bottom a pool of amber slots appears. [A concurrency cap of twenty-four]: a limit line labelled '24 at a time' is drawn over the pool. [prevents that trusted stream from swallowing the very capacity the method is saving]: the amber stream tries to fill the whole pool and is stopped at the line, while the violet stream keeps flowing above it. Pool and cap are both on screen at once.
+9. “Now cheap scores are plentiful and real ones are scarce. But the pairs show two kinds of error: a systematic offset that drifts, and random jitter.”
+   Many violet bars at the left, a few amber ones at the right: [cheap scores are plentiful and real ones are scarce]. Then the pairs are blown up in a row: the violet bead sits below the amber one in each, and that gap slowly widens from pair to pair [a systematic offset that drifts], labelled 'offset'. Then the beads also wobble up and down around the gap, drawn as small zigzags [random jitter], labelled 'jitter'.
+10. “Those paired grades are the anchor signal. Every correction in the method is learned from that thin line of ground truth.”
+   The rows fade and one clean image stays: a violet bead on the left, an amber bead on the right, a line of paired beads between them. [Those paired grades are the anchor signal]: the line pulses once. [Every correction in the method is learned from that thin line of ground truth]: the line is drawn thin and bright amber, with the words 'bias' and 'noise' hanging from it as two small tags. Last frame: the thin amber line of pairs with 'every correction starts here'.
 
-Visual machine: the same 8-by-8 experiment field flows through a world-model lens. Most rows become predicted-score ribbons in one batch; two selected rows split, visiting both the world model and the real sandbox to produce paired scores.
+## 3. Bend the Scores Back
 
-1. Reintroduce the experiment field and the expensive sandbox lane.
-2. Morph the wall into the `POST /grade` interface shared by both graders.
-3. Pass all experiments through the world-model lens in one continuous batch.
-4. Reveal that the world model uses the same backbone as the agent and predicts rather than executes.
-5. Select two anchor groups, matching `anchor_groups_per_step: 2` in the 9B config.
-6. Split each anchor row into predicted and measured copies, then join them into paired dots.
-7. Show the anchor scheduler floor and concurrency cap of 24 as a budget gauge.
-8. Fade to the key limitation: predicted grades are fast, but their bias and noise remain visible as offset and jitter.
+One big scatter plot filling the stage. Horizontal: the world model's score. Vertical: the real score. Dots arrive as anchor pairs, the dashed diagonal marks perfect agreement, ten vertical bands cut the plot, the band averages become a staircase, the staircase becomes a green line, and the dots slide onto that line.
 
-## Chapter 3 — Bend the Scores Back
+0. “A predicted score can be consistently wrong even when it ranks two solutions in the right order.”
+   A big empty plot with axes 'world model says' and 'real score' fades in, and a dashed diagonal. [A predicted score can be consistently wrong]: a handful of dots appear that all sit above the diagonal by about the same distance. [even when it ranks two solutions in the right order]: two dots are circled and labelled 1 and 2 in left-to-right order; their heights follow the same order. The wrongness and the correct order are both visible at once.
+1. “Anchor pairs plot the model prediction against the real execution score. The diagonal is perfect agreement.”
+   [Anchor pairs plot the model prediction against the real execution score]: more dots arrive one by one, each shown briefly as a violet bead joined to an amber bead, landing at (prediction, real). [The diagonal is perfect agreement]: the dashed diagonal brightens with the label 'perfect agreement'; the dots hug it only loosely.
+2. “The implementation stays at the identity map until two hundred paired scores have accumulated.”
+   [stays at the identity map]: the diagonal turns solid with a small lock on it: 'no correction yet'. [until two hundred paired scores have accumulated]: a big counter in a corner counts up with the dots and reaches '200 pairs'. Only when the counter reaches 200 does the lock open and the diagonal start to move.
+3. “It divides predicted scores into ten equal-width bins, then averages the real scores inside each populated bin.”
+   [ten equal-width bins]: ten vertical bands, each 0.1 wide, slide in over the plot and are numbered along the bottom. [averages the real scores inside each populated bin]: in each band a bead drops to the average height of the dots inside it, and the dots in that band dim. Ten beads end up in a rough line. The raw bin averages are shown as numbers on the beads.
+4. “If two neighbors go down instead of up, they are averaged into one step. That repeats until the staircase only rises.”
+   The ten beads are joined by a staircase. [go down instead of up]: bins 3 and 4 (0.28 then 0.26) and bins 6 and 7 (0.50 then 0.48) are marked in red, each pair as a small dip. [they are averaged into one step]: each red pair squeezes together into a single flat step at its average, 0.27 and 0.49, turning green. [until the staircase only rises]: the staircase is traced from left to right and now never goes down. The name 'pool-adjacent-violators' appears in small type with the words 'merge neighbors that go the wrong way'.
+5. “That monotone staircase becomes a piecewise calibration map from predicted reward to expected real reward.”
+   [That monotone staircase]: the staircase glows green. [becomes a piecewise calibration map]: the steps are joined into one connected line made of straight pieces, drawn as a thick green line across the plot. [from predicted reward to expected real reward]: the axes' labels change to 'predicted reward' (bottom) and 'expected real reward' (side), and the line is clearly below the dashed diagonal at the right, showing how far it corrects.
+6. “Every cheap score passes through the map before group advantages are formed.”
+   Three violet beads at the bottom of the plot, marked 0.24, 0.52 and 0.78 (example values), stand for cheap scores. [Every cheap score passes through the map]: each bead rises vertically until it hits the green line and turns green at that height. [before group advantages are formed]: to the right a box labelled 'advantages' stays dim, with an arrow into it from the green beads. The three heights are read off: about 0.27, 0.49, 0.67.
+7. “Because the map is monotone, it preserves the ordering the world model got right while correcting the spacing.”
+   The same three green beads are laid on a short number line: before correction in violet (0.24, 0.52, 0.78), after correction in green (0.27, 0.49, 0.67). [the map is monotone, it preserves the ordering]: thin lines join each violet bead to its green one and none of them cross, labelled 1, 2, 3 on both rows. [correcting the spacing]: the gaps between beads are drawn as small brackets that are visibly different before and after.
+8. “After sixty-four new pairs arrive, the map is fit again so it can follow a policy whose behavior is still changing.”
+   A progress ring labelled with the number of new pairs fills up in the corner. [After sixty-four new pairs arrive]: the ring fills one lap and the dots added since the last fit pulse with a bright edge. [the map is fit again]: the green line is redrawn and moves a little. [a policy whose behavior is still changing]: a ghost of the old line stays behind and the new line sits a little apart from it, with the words 'the agent keeps changing'.
+9. “Online debiasing bends systematic error back toward truth, using only the real outcomes the anchor stream already bought.”
+   The plot shrinks into one clean image in the middle: the dashed diagonal, scattered dots, and the green line bending the dots toward the diagonal. [Online debiasing bends systematic error back toward truth]: the green line draws itself from left to right, and the dots lying along it pull toward the diagonal. [using only the real outcomes the anchor stream already bought]: amber beads from the earlier pairs light up along the line. Title 'online debiasing' in large type. Last frame: scatter, green line, title, nothing else.
 
-Grounding: paper Equation 4 and Appendix D; `wmrl/debias.py`; `ml_research/cluster/train_entry.py`; `ml_research/configs/wmrl_9b.yaml`.
+## 4. Let Reliability Set the Weight
 
-Visual machine: anchor score pairs accumulate on a square plot. Their raw cloud bends away from the identity line; ten bins condense it, pool-adjacent-violators merge descending steps, and a monotone piecewise map straightens every predicted score before GRPO sees it.
+One large update arrow made of many small arrows. First a violet fan of world-model gradient arrows that wobble around the true direction, then a few steady amber anchor arrows next to them. A big dial from 1 to 4 sits by the amber arrows and a needle sets how loudly they count. At the end the two fuse into one steady green arrow, then it turns into the cost and score results, and last into a loop of six words.
 
-1. Draw predicted score against real score and seed a deterministic biased cloud.
-2. Reveal the identity diagonal as the target.
-3. Accumulate anchor pairs until the on-screen counter reaches 200, the implementation's minimum.
-4. Collapse the cloud into ten equal-width bin means.
-5. Animate adjacent descending blocks pooling into a monotone staircase.
-6. Transform the staircase into the calibration map and slide raw predictions through it.
-7. Show a before/after within-group ranking: order preserved, spacing corrected.
-8. Advance the refit odometer by 64 new pairs and replace old points from the capped recent buffer.
-9. Quiet the plot and land the claim: the map removes systematic error without inventing ground truth.
-
-## Chapter 4 — Let Reliability Set the Weight
-
-Grounding: paper Equation 5, Sections 3.3–3.4 and Table 1; `wmrl/denoise.py`; `wmrl/advantage.py`; `wmrl/loop.py`; `ml_research/cluster/verl_patches.py`.
-
-Visual machine: two persistent gradient streams drive one policy arrow. The abundant world-model stream jitters; the scarce anchor stream is steady. A balance beam changes their contribution from the measured calibrated disagreement, then the final experiment retraces the whole loop.
-
-1. Draw many small noisy world-model gradient arrows and a few aligned anchor arrows.
-2. Measure normalized within-group disagreement on an anchor group.
-3. Feed that residual into an exponentially weighted gauge with half-life 64 and warmup 32.
-4. Raise the anchor multiplier from one toward the target of two as disagreement grows, capped at four.
-5. Fuse the two streams; the resulting policy arrow steadies while neither stream disappears.
-6. Show the code ordering from `wmrl.loop`: select anchors, score twice, refit, measure residual, calibrate the rest, then form advantages.
-7. Compare 9B real execution and WMRL: 1,174 versus 349 GPU-hours; MLE-Dojo 18.8 versus 21.6; DSBench 31.2 versus 32.8.
-8. Retrace the experiment: generate, imagine, anchor, calibrate, weight, update.
-9. Fade all supporting marks below 0.15 and finish on one clean loop and the title.
+0. “Calibration removes systematic error, but the remaining world-model grades still wobble around the truth.”
+   [Calibration removes systematic error]: a violet fan of twelve arrows, all pointing slightly up (shown biased), swings down until its centre points along a dashed 'true direction' line. [the remaining world-model grades still wobble around the truth]: the arrows keep jittering left and right of the dashed line by different amounts.
+1. “The world-model stream is abundant and noisy. The anchor stream is scarce and measured.”
+   [The world-model stream is abundant and noisy]: the violet fan fills the top half with many arrows that keep jittering. [The anchor stream is scarce and measured]: just three amber arrows appear in the lower half, steady and all pointing along the dashed line. The two streams sit one above the other with their names.
+2. “On anchor groups, the code compares calibrated predictions with real scores after centering each group.”
+   One anchor group is shown as eight pairs of bars on the right: a violet bar (calibrated prediction) next to an amber bar (real score) for each trajectory. [after centering each group]: both rows of bars slide down by their own average so both are centered on a zero line. [compares calibrated predictions with real scores]: a red bracket between each pair shows the difference, and the brackets add up into one number labelled 'disagreement'.
+3. “That disagreement feeds a running average. Each reading counts half as much after sixty-four newer ones.”
+   Each group's disagreement is a red dot on a timeline that jumps up and down. [feeds a running average]: a smooth green line starts and follows the red dots, steadier than they are. [counts half as much after sixty-four newer ones]: one old red dot is marked and, as the time axis marches on sixty-four ticks, its colour fades to half strength, with the label 'half-life: 64'.
+4. “After thirty-two warmup observations, the estimate sets how much extra weight trusted anchor advantages receive.”
+   A big dial labelled 'anchor weight' sits by the amber arrows, needle at 1. [After thirty-two warmup observations]: a counter along the bottom counts to 32 while the needle stays at 1. [the estimate sets how much extra weight trusted anchor advantages receive]: the counter hits 32, and the amber arrows grow thicker as the needle moves; the dial reads 'extra weight for the real scores'.
+5. “More disagreement raises the anchor weight. It starts at one, becomes two after warmup, then moves with disagreement, capped at four.”
+   The dial gets tick marks 1, 2, 3, 4 and a red line at 4 labelled 'cap'. [More disagreement raises the anchor weight]: the red disagreement dot goes up and the needle goes up with it, the amber arrows thickening. [It starts at one]: the needle rests on 1 during the warmup stretch of a timeline below the dial. [becomes two after warmup]: at the end of warmup the needle jumps to 2, a step on the timeline. [then moves with disagreement]: a wiggling line follows it up to about 3 and back down to 1.6. [capped at four]: one high swing flattens against the red cap line at 4. A readout beside the dial shows 'weight = 1 + c × disagreement, between 1 and 4'.
+6. “The two gradient streams then combine by inverse variance, so the fused update is steadier than either stream alone.”
+   The violet fan and the amber arrows slide together into the middle. [combine by inverse variance]: each arrow gets a thickness that follows how steady its stream is, so the steady amber arrows are heavy and the wobbly violet ones light. [the fused update is steadier than either stream alone]: the two bundles merge into one thick green arrow that points almost exactly along the dashed true-direction line; the violet fan and the amber arrows are shown faded beside it with visibly larger spread.
+7. “The order matters: choose anchors, score them twice, refit, measure the residual, calibrate the rest, then form advantages.”
+   The green arrow shrinks to the left and a row of six stops draws itself across the stage, one stop for each phrase, in order, with the arrow riding along: [choose anchors], [score them twice], [refit], [measure the residual], [calibrate the rest], [then form advantages]. All six stops are on screen at the end, numbered 1 to 6. The stops for 'refit' and 'measure the residual' have a small note: 'refit before measuring'.
+8. “In the paper, the nine-billion-parameter run used three hundred forty-nine graphics processor hours instead of one thousand one hundred seventy-four.”
+   The six stops fade. Two cost bars appear one above the other, both on screen. [nine-billion-parameter run]: the label 'Qwen3.5-9B' sits over them. [three hundred forty-nine graphics processor hours]: a short green bar grows to 349 with the number in big type. [instead of one thousand one hundred seventy-four]: the long red bar from chapter 1 sits right above it, 1,174, and a note between them reads '3.4× less'.
+9. “Its held-out averages also rose from eighteen point eight to twenty-one point six, and from thirty-one point two to thirty-two point eight.”
+   The cost bars shrink to the left edge and two score rows appear. [held-out averages]: each row is a track from 0 to 50, titled 'MLE-Dojo' and 'DSBench', with a note 'leaderboard percentile, tasks never trained on'. [rose from eighteen point eight to twenty-one point six]: on MLE-Dojo a red dot at 18.8 slides to a green dot at 21.6. [and from thirty-one point two to thirty-two point eight]: on DSBench a red dot at 31.2 slides to a green dot at 32.8. A faint tick on each track marks the untrained 9B model, 9.6 and 23.9, for scale.
+10. “Generate the experiment, imagine the outcome, anchor a few, bend the bias, weigh the residual noise, and update.”
+   The score rows fade and a ring of six words builds around the middle, one word at each phrase: [Generate the experiment], [imagine the outcome], [anchor a few], [bend the bias], [weigh the residual noise], [and update]. An arrow runs around the ring once. In the middle sits a violet lens; a thin amber line comes in from outside the ring and touches the 'anchor' word.
+11. “World Model Reinforcement Learning scales the cheap path, while every correction remains tied to outcomes the real world actually produced.”
+   The ring dims and one clean last image stays: the title 'The Imagined Experiment' above a big violet lens, with a thick amber thread running from the word 'real world' into it. [scales the cheap path]: the violet lens grows large and bright, many violet dots stream through it. [every correction remains tied to outcomes the real world actually produced]: the amber thread is drawn bright and thin from the real-world label into the lens and every green correction mark along the ring is shown connected to it. Last frame: the lens, the amber thread, the title, and the words 'cheap at scale, anchored by real results'.

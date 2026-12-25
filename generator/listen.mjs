@@ -3,13 +3,14 @@
 // The voice sometimes slips: a made-up word, a repeat, a word left out. Speech-to-text (whisper.cpp, run on this machine:
 // set WHISPER_CLI and WHISPER_MODEL) finds those. Whisper works in windows of thirty seconds and invents or drops words
 // where a window cuts a sentence, so the recording is handed over in clips that begin and end in the pauses between lines,
-// and a difference only counts when the line sounds the same way a second time, on its own.
+// and a difference only counts when the line sounds the same way a second time, on its own. Words that seem to be missing or
+// added are heard a third time, by themselves.
 import { execFile } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { numberIn } from './numbers.mjs';
+import { numberIn, inDigits } from './numbers.mjs';
 
 const run = promisify(execFile);
 /** Longest clip given to whisper, in seconds. Its window is thirty. */
@@ -36,29 +37,46 @@ export async function transcribe(file, stretches) {
     return clips.map((c, i) => {
       const { transcription } = JSON.parse(readFileSync(`${c}.json`, 'utf8'));
       const from = stretches[i][0];
-      return transcription.map((x) => [x.text.trim(), from + x.offsets.from / 1000, from + x.offsets.to / 1000]).filter(([w]) => bare(w));
+      return transcription.map((x) => [x.text.trim(), from + x.offsets.from / 1000, from + x.offsets.to / 1000]).filter(([w]) => soundWords(w).length);
     });
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-const UNITS = { mm: 'millimeters', cm: 'centimeters', km: 'kilometers', kg: 'kilograms', ms: 'milliseconds', x: 'times' };
+const UNITS = { mm: 'millimeters', cm: 'centimeters', km: 'kilometers', kg: 'kilograms', ms: 'milliseconds', x: 'times',
+  Hz: 'hertz', kHz: 'kilohertz', MHz: 'megahertz', GHz: 'gigahertz', KB: 'kilobytes', MB: 'megabytes', GB: 'gigabytes', TB: 'terabytes' };
+const UNIT = new RegExp(`(\\d)\\s?(${Object.keys(UNITS).join('|')})\\b`, 'g');
+const SPOKEN = { '%': 'percent', '&': 'and', '+': 'plus', '=': 'equals', '>': 'greater than', '<': 'less than' };
+/** "$1,200" is said "twelve hundred dollars": the sign is read after the number. */
+const MONEY = { $: 'dollars', '€': 'euros', '£': 'pounds' };
+const PRICE = /([$€£])\s?(\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|trillion)\b)?)/g;
 
 /** Words as they sound: no punctuation, compounds split, signs and units spelled out. */
 export const soundWords = (s) =>
-  s.replace(/%/g, ' percent ').replace(/&/g, ' and ').replace(/(\d)\s?(mm|cm|km|kg|ms|x)\b/g, (_, digit, unit) => `${digit} ${UNITS[unit]}`).split(/[\s\u2010-\u2015/-]+/).map(bare).filter(Boolean);
+  s.replace(PRICE, (_, sign, amount) => `${amount} ${MONEY[sign]}`).replace(/(?<=\p{L})\s?\/\s?s(?:ec)?\b/gu, ' per second').replace(/[%&+=<>]/g, (sign) => ` ${SPOKEN[sign]} `).replace(UNIT, (_, digit, unit) => `${digit} ${UNITS[unit]}`).split(/[\s\u2010-\u2015/-]+/).map(bare).filter(Boolean);
 
 /** Signs that stand after a number. Once a line has spoken of percent, the transcriber writes "30.6%" where the voice said
  *  only "thirty point six": it copies the number before, and a voice doesn't add a unit it wasn't given. */
 const SIGNS = new Set(['percent', ...Object.values(UNITS)]);
 
-/** Words that sound exactly alike. The transcriber picks one of them by its own guess, so either is right. */
+/** Words that sound exactly alike ("cores" and "cause", "pour" and "paw" do in the narrator's accent), or that an abbreviation
+ *  doesn't tell apart ("14 GB" is "fourteen gigabyte" too). The transcriber picks one by its own guess, so either is right. */
 const ALIKE = new Map(['write right rite', 'writes rights', 'wait weight', 'waits weights', 'cache cash', 'whole hole', 'cite site sight',
   'piece peace', 'break brake', 'their there theyre', 'new knew', 'know no', 'scene seen', 'hour our', 'through threw', 'past passed',
   'principle principal', 'led lead', 'base bass', 'plain plane', 'pair pear', 'role roll', 'steal steel', 'tail tale', 'week weak',
-  'cell sell', 'cells sells'].flatMap((g) => g.split(' ').map((w, _, all) => [w, all[0]])));
+  'cell sell', 'cells sells', 'cores cause', 'pour poor paw', 'caulk cork', 'caulked corked',
+  'kilobytes kilobyte', 'megabytes megabyte', 'gigabytes gigabyte', 'terabytes terabyte'].flatMap((g) => g.split(' ').map((w, _, all) => [w, all[0]])));
 const asHeard = (w) => ALIKE.get(w) ?? w;
+
+/** A name with a number in it, a formula, or two numbers in a row, as they are written: "f p eight" is "FP8", "y squared equals
+ *  x cubed" is "y²=x³", "in twenty twenty. One point four" is "in 2020. 1.4". The transcriber writes them that way however clearly
+ *  they are spoken. */
+const SYMBOLS = { squared: '2', cubed: '3', equals: '', plus: '', times: 'x', by: 'x', point: '.' };
+/** "fours" in "two by fours" is the "4s" of "2x4s". */
+const digits = (w) => (inDigits(w) !== w || !w.endsWith('s') ? inDigits(w) : inDigits(w.slice(0, -1)) !== w.slice(0, -1) ? `${inDigits(w.slice(0, -1))}s` : w);
+const asWritten = (words) => words.map((w) => SYMBOLS[w] ?? digits(w)).join('').replaceAll('times', 'x');
+const sameWritten = (said, got) => asWritten(said) === asWritten(got) && /\d/.test(asWritten(got)) && (got.length > 1 || /[a-z]/.test(asWritten(got)));
 
 function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -72,7 +90,8 @@ function distance(a, b) {
 
 /**
  * Stretches where what was heard differs from the script. Numbers written another way and letters run together aren't
- * differences. Each has the words of the script, the words heard, the script word it starts at, and `slip`: true when
+ * differences. Each has the words of the script, the words heard, the script word it starts at (`from` and `to`: the heard
+ * ones), and `slip`: true when
  * the voice (not the spelling) seems to be at fault, so it said another number, or words were added, lost, or sound
  * nothing like the script's.
  */
@@ -99,7 +118,7 @@ export function misheard(script, heard) {
     const said = a.slice(i0, i);
     const got = b.slice(j0, j);
     const [x, y] = [said.join(''), got.join('')];
-    if (x === y) continue;
+    if (x === y || sameWritten(said, got)) continue;
     const [p, q] = [numberIn(said), numberIn(got)];
     const extra = Math.abs(p.others.join('').length - q.others.join('').length) > 3;
     if (p.value === q.value && !p.others.length && !q.others.length && (p.value || p.vague)) continue;
@@ -109,13 +128,40 @@ export function misheard(script, heard) {
     // A short word the transcriber tidied away ("a", "the") isn't the voice's fault.
     const slip = habit ? false : (p.value || p.vague) && (q.value || q.vague) ? extra || (!p.vague && !q.vague && p.value !== q.value)
       : !said.length ? y.length > 3 : !got.length ? x.length > 3 : alike < 0.3 && Math.max(x.length, y.length) > 3;
-    differences.push({ at: i0, script: said.join(' '), heard: got.join(' '), slip });
+    differences.push({ at: i0, from: j0, to: j, script: said.join(' '), heard: got.join(' '), slip });
   }
   return { differences, rate: a.length ? missed / a.length : 0 };
 }
 
+/**
+ * Where words that are only missing, or only added, have to be in the recording: [from, to] in seconds. `words` are the ones
+ * heard in the line ([word, start, end]), `line` is where it starts and ends.
+ */
+export function placeOf(d, words, line) {
+  const sounds = words.flatMap((w) => soundWords(w[0]).map(() => w));   // the heard word each sound belongs to
+  if (d.heard) return [(sounds[d.from]?.[1] ?? line[0]) - 0.05, (sounds[d.to - 1]?.[2] ?? line[1]) + 0.1];
+  return [Math.max(line[0], (sounds[d.from - 1]?.[2] ?? line[0]) - 0.05), Math.min(line[1], (sounds[d.from]?.[2] ?? line[1]) + 0.15)];
+}
+
+/** Whether a word is still missing, or still there although nobody wrote it, when only its own seconds are heard. */
+export function stillSo(d, heard) {
+  if (!d.heard) return misheard(d.script, heard).differences.some((x) => x.slip && x.script);
+  const now = new Set(soundWords(heard));
+  const extra = d.heard.split(' ');
+  return extra.filter((w) => now.has(w)).length * 2 >= extra.length;
+}
+
+/** The third time. The transcriber leaves out a ">" it won't write and makes words up in a silence; with only those seconds to
+ *  hear it does neither. Returns the doubts that are settled: nothing was wrong there. */
+async function closeLook(file, doubts) {
+  if (!doubts.length) return new Set();
+  const places = doubts.map(({ d, words, line }) => placeOf(d, words, line)).map(([a, b]) => [Math.max(0, a), Math.max(a + 0.3, b)]);
+  const heard = await transcribe(file, places);
+  return new Set(doubts.map(({ d }) => d).filter((d, i) => !stillSo(d, heard[i].map(([w]) => w).join(' '))));
+}
+
 /** Group neighbouring lines into clips that fit whisper's window. */
-function clipsOf(lines, duration) {
+export function clipsOf(lines, duration) {
   const clips = [];
   lines.forEach((l, i) => {
     const from = Math.max(0, l.at - LEAD);
@@ -156,12 +202,15 @@ export async function hearLines(file, lines, duration) {
       out[line].differences.push({ ...d, at: d.at - starts[c.lines.indexOf(line)] });
     }
   });
-  // A slip has to be heard twice.
+  // A slip has to be heard twice, and a word that is only missing or only added a third time.
   const doubtful = out.flatMap((o, i) => (o.differences.some((d) => d.slip) ? [i] : []));
   if (doubtful.length) {
     const again = await transcribe(file, doubtful.map((i) => [Math.max(0, lines[i].at - LEAD), Math.min(duration, ends[i] + LEAD / 2)]));
+    const seconds = doubtful.map((i, k) => misheard(lines[i].text, again[k].map(([w]) => w).join(' ')).differences);
+    const settled = await closeLook(file, doubtful.flatMap((i, k) => seconds[k].filter((d) => d.slip && !(d.script && d.heard))
+      .map((d) => ({ d, words: again[k], line: [Math.max(0, lines[i].at - LEAD), Math.min(duration, ends[i] + LEAD / 2)] }))));
     doubtful.forEach((i, k) => {
-      const second = misheard(lines[i].text, again[k].map(([w]) => w).join(' ')).differences;
+      const second = seconds[k].filter((d) => !settled.has(d));
       const confirmed = second.filter((d) => d.slip).length > 0;
       if (!confirmed) out[i].words = again[k];
       out[i].differences = confirmed ? second : second.length < out[i].differences.length ? second : out[i].differences.map((d) => ({ ...d, slip: false }));

@@ -1,10 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { NostrKeys } from '../../explainers/nostr-keys/NostrKeys';
+import { Player } from '../../core';
+import { Render, vizScene } from './chapter-2';
 
-const meta: Meta<typeof NostrKeys> = {
-  title: 'Books/The Event/Chapter 2',
-  component: NostrKeys,
-};
+function Chapter() {
+  return (
+    <div style={{ padding: '4vh 4vw' }}>
+      <Player timeline={vizScene().tl} loop>{(s) => <Render s={s} />}</Player>
+    </div>
+  );
+}
+
+const meta: Meta<typeof Chapter> = { title: "Books/The Event/Chapter 2", component: Chapter };
 export default meta;
-
-export const KeysAndSignatures: StoryObj<typeof NostrKeys> = {};
+export const Scene: StoryObj<typeof Chapter> = {};

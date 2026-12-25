@@ -28,7 +28,8 @@ const lib = JSON.parse(readFileSync(join(ROOT, 'public', 'generated', 'library.j
 const meta = new Map(lib.map((b) => [b.slug, b]));
 const DIMS = ['accuracy', 'depth', 'clarity', 'story', 'visual', 'sync', 'sound', 'curiosity'];
 const round2 = (x) => Math.round(x * 100) / 100;
-const before = (rounds = []) => rounds.slice(0, -1).findLast((r) => r.by === rounds.at(-1).by) ?? rounds.at(-2);
+// A book that was renewed (generator/renew-book.mjs) is compared with the book it was: the round marked `old`.
+const before = (rounds = []) => rounds.find((r) => r.old) ?? rounds.slice(0, -1).findLast((r) => r.by === rounds.at(-1).by) ?? rounds.at(-2);
 
 const films = lib
   .filter((b) => b.kind === 'film' && existsSync(join(ROOT, 'public', 'generated', b.slug, 'review.json')))

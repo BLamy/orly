@@ -1,533 +1,723 @@
-// Chapter 4 — StreamDB
-//
-// Grounding: packages/state/src/stream-db.ts (createStreamDB, EventDispatcher
-// routes stream events by type into TanStack DB collections; preload()
-// consumes until up-to-date and markReady(); utils.awaitTxId(txid) resolves
-// when a synced event carries the txid; optimistic actions via
-// createOptimisticAction — onMutate applies locally, mutationFn appends to
-// the stream, TanStack DB rolls back on failure), packages/state/src/schema.ts
-// (createStateSchema: per-collection StandardSchema validator + primaryKey),
-// electric.ax /docs/streams/stream-db.md (useLiveQuery joins; differential
-// dataflow updates incrementally).
-//
-// Centerpiece: THE ROUND TRIP — an optimistic write appears locally as a
-// ghost row, travels to the tape tagged with a txid, comes back through the
-// dispatcher into its collection, and only then hardens into truth.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// Electric Internals, chapter 4: StreamDB as one machine. The tape on top feeds a dispatcher, which routes
+// events into two typed collections, which feed a live joined query. An insert flows through it; an
+// optimistic write appears as a ghost row, goes round through the tape, and hardens; a failed one rolls back.
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-4.voice.json';
+import {
+  BOOK,
+  CastDefs,
+  Cell,
+  Cross,
+  DIM,
+  ENT,
+  ExampleTag,
+  Head,
+  Lines,
+  MONO,
+  Playhead,
+  Pool,
+  READ_LIT,
+  RIGHT,
+  Rail,
+  Shine,
+  TAPE_LIT,
+  TROUBLE,
+  Tick,
+  Txt,
+  UI,
+  DARK,
+  clamp,
+  lerp,
+  smooth,
+  vis,
+} from './cast';
+import type { Ent } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'electric-internals-4';
 
-// ---------------------------------------------------------------------------
-// Layout + data
-// ---------------------------------------------------------------------------
-const TAPE_Y = 118;
-const TAPE_X0 = 210;
-const CELL_W = 60; // wide enough for "msg:m3" at 13px
-const CELL_H = 42;
-const N_BASE = 4; // preloaded events: u1, u2, m1, m2
-const cellX = (i: number): number => TAPE_X0 + i * CELL_W;
+// --- example data (made up, from the plan) -------------------------------------
+interface Ev {
+  type: Ent;
+  key: string;
+  chip: string;
+}
+const EVS: Ev[] = [
+  { type: 'user', key: '1', chip: 'Alice' },
+  { type: 'user', key: '2', chip: 'Bob' },
+  { type: 'message', key: 'm1', chip: 'hi' },
+  { type: 'message', key: 'm2', chip: 'hello' },
+  { type: 'message', key: 'm3', chip: 'and now?' },
+  { type: 'message', key: 'm4', chip: 'the plan' },
+];
+const slotOf = [0, 1, 0, 1, 2, 3];
 
-const DISP = { x: 640, y: 252 } as const;
-const USERS = { x: 350, y: 402, w: 250, h: 108 } as const;
-const MSGS = { x: 930, y: 402, w: 250, h: 108 } as const;
-const QUERY = { x: 640, y: 556, w: 560, h: 96 } as const;
+// --- geometry -------------------------------------------------------------------
+const TX0 = 120;
+const PITCH = 140;
+const CW = 130;
+const CH = 76;
+const TY = 44;
+const TCY = TY + CH / 2;
+const FUN_TOP = 150;
+const FUN_NECK = 222;
+const BIN = { user: { x0: 120, x1: 500 }, message: { x0: 780, x1: 1160 } } as const;
+const BY0 = 158;
+const BY1 = 286;
+const QX0 = 300;
+const QX1 = 980;
+const QY0 = 326; // query panel top
+const ROWH = 46;
+const ROW0 = 392; // first row centre
+const binChip = (type: Ent, slot: number) => {
+  const b = type === 'user' ? BIN.user : BIN.message;
+  const col = slot % 2;
+  const row = Math.floor(slot / 2);
+  return { x: b.x0 + 14 + col * 182, y: BY0 + 50 + row * 40 };
+};
 
-interface Row {
+// Rows of the live query, newest on top.
+interface QRow {
   text: string;
-  color: string;
+  who: string;
+  type: 'plain' | 'ghost' | 'oops';
 }
-const BASE_EVENTS: Array<{ coll: 'users' | 'messages'; label: string; row: Row }> = [
-  { coll: 'users', label: 'user:1', row: { text: '1 · Alice', color: colors.ACCENT } },
-  { coll: 'users', label: 'user:2', row: { text: '2 · Bob', color: colors.ACCENT } },
-  { coll: 'messages', label: 'msg:m1', row: { text: 'm1 · "hi" · by 1', color: colors.SECONDARY } },
-  { coll: 'messages', label: 'msg:m2', row: { text: 'm2 · "hello" · by 2', color: colors.SECONDARY } },
+const QROWS: QRow[] = [
+  { text: '“hi”', who: 'Alice', type: 'plain' },
+  { text: '“hello”', who: 'Bob', type: 'plain' },
+  { text: '“and now?”', who: 'Bob', type: 'plain' },
+  { text: '“the plan”', who: 'Alice', type: 'ghost' },
+  { text: '“oops”', who: 'Bob', type: 'oops' },
 ];
-// the joined query result rows (messages ⋈ users)
-const QUERY_ROWS = ['"hi" — Alice', '"hello" — Bob'];
-const LIVE_ROW = '"and now?" — Bob'; // live insert m3 by user 2
-const OPT_ROW = '"the plan" — Alice'; // optimistic insert m4 by user 1
 
-const CAM_SCHEMA: CameraState = { x: 640, y: 360, k: 1.28 };
-// both frames keep the tape (top) and the panels/query (bottom) inside the stage
-const CAM_DISP: CameraState = { x: 600, y: 300, k: 1.2 };
-const CAM_QUERY: CameraState = { x: 620, y: 380, k: 1.15 };
-
-/** piecewise-linear travel along waypoints for u in 0..1 */
-function along(pts: Array<{ x: number; y: number }>, u: number): { x: number; y: number } {
-  const n = pts.length - 1;
-  const t = clamp01(u) * n;
-  const i = Math.min(n - 1, Math.floor(t));
-  const f = t - i;
-  return { x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f };
-}
-
-// the write's round trip: query panel → tape write head → (append) → dispatcher → messages → query
-const UP_PATH = [
-  { x: QUERY.x - 140, y: QUERY.y - QUERY.h / 2 },
-  { x: 160, y: 470 },
-  { x: 130, y: 240 },
-  { x: cellX(N_BASE + 1) + 20, y: TAPE_Y - CELL_H / 2 - 26 },
-];
-// events return by going around the messages panel (never across its rows)
-const SIDE_ROUTE = [
-  { x: DISP.x, y: DISP.y - 34 },
-  { x: 1088, y: 300 },
-  { x: 1088, y: 468 },
-  { x: QUERY.x + 260, y: QUERY.y - QUERY.h / 2 },
-];
-const DOWN_PATH = [{ x: cellX(N_BASE + 1) + 20, y: TAPE_Y + CELL_H / 2 }, ...SIDE_ROUTE];
-
-// ---------------------------------------------------------------------------
-// Timeline — ~68s, 10 captions.
-// ---------------------------------------------------------------------------
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_SCHEMA, cameraInterp);
+  voice.captions(tl);
+  const D = voice.duration;
+  const ch = <T,>(name: string, v: T) => tl.channel<T>(name, v);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const up = (name: string, at: number, dur = 0.5, e = ease.enter) => {
+    const c = ch(name, 0);
+    tl.tween(c, 1, { at, dur, ease: e });
+    return c;
+  };
 
-  const schemaU = tl.channel('schemaU', 0); // schema cards enter
-  const wireU = tl.channel('wireU', 0); // tape + dispatcher + collections wiring
-  const preN = tl.channel('preN', 0); // preload: events 0..4 flow through
-  const readyU = tl.channel('readyU', 0); // up-to-date / markReady chip
-  const queryU = tl.channel('queryU', 0); // live query lens + initial rows
-  const liveU = tl.channel('liveU', 0); // one live insert flows through
-  const ghostU = tl.channel('ghostU', 0); // optimistic ghost row appears
-  const upU = tl.channel('upU', 0); // txid packet travels to the tape
-  const downU = tl.channel('downU', 0); // event returns via dispatcher
-  const confirmU = tl.channel('confirmU', 0); // awaitTxId match → solidify
-  const failU = tl.channel('failU', 0); // rejected write: bounce + rollback
-  const quietU = tl.channel('quietU', 0);
+  const life = ch('life', 0);
+  tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
+  const intro = up('intro', 0, 0.6);
 
-  // — beat 1 · schema —
-  tl.caption({
-    at: 0.5,
-    dur: 5.8,
-    text: "A folded map is nice. A database you can query is better. That's the stream database layer — and it starts with a schema.",
+  // Line 0: a folded map, then a database you can query, then a schema.
+  const query0 = up('query0', voice.on(0, 'database'), 0.8, ease.move);
+  const schema = up('schema', voice.on(0, 'schema'), 0.5);
+
+  // Line 1: the schema's two collections; the dispatcher; routing.
+  const sRows = up('sRows', voice.on(1, 'collection'), 0.5);
+  const cType = up('cType', voice.on(1, 'entity'), 0.4);
+  const cVal = up('cVal', voice.on(1, 'validator'), 0.4);
+  const cKey = up('cKey', voice.on(1, 'primary'), 0.4);
+  const build = up('build', voice.on(1, 'creating'), 1.2, ease.move);
+  tl.tween(cam, { x: 640, y: 178, k: 1.2 }, { at: voice.on(1, 'creating'), dur: 1.3, ease: ease.move });
+  const funnel = up('funnel', voice.on(1, 'dispatcher'), 0.6, ease.pop);
+  const route = ch('route', 0);
+  tl.tween(route, 1, { at: voice.on(1, 'routing'), dur: 1.8, ease: ease.linear });
+
+  // Line 2: preload replays from the start; up to date; ready.
+  const clear = up('clear', voice.on(2, 'preload'), 0.5, ease.move);
+  const ph = ch('ph', 0);
+  const phOn = ch('phOn', 0);
+  tl.tween(phOn, 1, { at: voice.on(2, 'replays'), dur: 0.4, ease: ease.enter });
+  const drops = EVS.map((_, k) => ch(`drop${k}`, 0));
+  const fillAt = [voice.on(2, 'collections'), voice.on(2, 'fill'), voice.on(2, 'in'), voice.on(2, 'order')];
+  fillAt.forEach((at, k) => {
+    tl.tween(ph, k, { at: at - 0.45, dur: 0.35, ease: ease.move });
+    tl.tween(drops[k], 1, { at: at - 0.45, dur: 0.75, ease: ease.move });
   });
-  tl.tween(schemaU, 1, { at: 0.8, dur: 1.2, ease: ease.enter });
+  tl.tween(phOn, 0, { at: voice.end(2) + 0.3, dur: 0.4, ease: ease.move });
+  const preWord = up('preWord', voice.on(2, 'replays'), 0.4);
+  const upToDate = up('upToDate', voice.on(2, 'up'), 0.4);
+  const ready = up('ready', voice.on(2, 'ready'), 0.45, ease.pop);
+  const l2Out = up('l2Out', voice.end(2) + 0.4, 0.5, ease.move);
 
-  // — beat 2 · wiring —
-  tl.caption({
-    at: 6.8,
-    dur: 6.2,
-    text: 'Each collection names an entity type, a validator, and a primary key. Creating the database wires a dispatcher to the stream, routing events by type into typed collections.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 7.0, dur: 1.3, ease: ease.move });
-  tl.tween(schemaU, 0.4, { at: 7.2, dur: 0.9, ease: ease.move }); // cards dock as headers
-  tl.tween(wireU, 1, { at: 7.8, dur: 1.8, ease: ease.draw });
+  // Line 3: the live query.
+  tl.tween(cam, CAMERA_HOME, { at: voice.at(3), dur: 1.3, ease: ease.move });
+  const qOn = up('qOn', voice.on(3, 'standing'), 0.7);
+  const joinW = up('joinW', voice.on(3, 'joins'), 0.5);
+  const rows = ch('rows', 0);
+  tl.tween(rows, 1, { at: voice.on(3, 'messages'), dur: 0.5, ease: ease.enter });
+  tl.tween(rows, 2, { at: voice.on(3, 'authors'), dur: 0.5, ease: ease.enter });
+  const dd = up('dd', voice.on(3, 'differential'), 0.5);
+  const incr = up('incr', voice.on(3, 'never'), 0.5);
 
-  // — beat 3 · preload —
-  tl.caption({
-    at: 13.6,
-    dur: 6.0,
-    text: 'Preload replays the tape from the beginning. Collections fill in order, and when the stream reports up to date, the database marks itself ready.',
-  });
-  tl.tween(cam, CAM_DISP, { at: 13.8, dur: 1.1, ease: ease.move });
-  tl.tween(preN, N_BASE, { at: 14.4, dur: 3.8, ease: ease.linear });
-  tl.tween(readyU, 1, { at: 18.6, dur: 0.5, ease: ease.pop });
+  // Line 4: one insert flows through.
+  const cells = ch('cells', 4);
+  tl.tween(cells, 5, { at: voice.on(4, 'insert'), dur: 0.5, ease: ease.enter });
+  const oneIns = up('oneIns', voice.on(4, 'insert'), 0.4);
+  tl.tween(drops[4], 0.6, { at: voice.on(4, 'flows'), dur: 0.9, ease: ease.move });
+  tl.tween(drops[4], 1, { at: voice.on(4, 'into'), dur: 0.6, ease: ease.move });
+  tl.tween(rows, 3, { at: voice.on(4, 'only'), dur: 0.6, ease: ease.move });
+  const oneRow = up('oneRow', voice.on(4, 'affected'), 0.4);
+  const l4Out = up('l4Out', voice.end(4) + 0.3, 0.5, ease.move);
 
-  // — beat 4 · the lens —
-  tl.caption({
-    at: 20.2,
-    dur: 6.4,
-    text: "Queries are standing lenses. This one joins messages to their authors — and it's built on differential dataflow, so it never recomputes from scratch.",
-  });
-  tl.tween(cam, CAM_QUERY, { at: 20.4, dur: 1.2, ease: ease.move });
-  tl.tween(queryU, 1, { at: 21.0, dur: 1.4, ease: ease.enter });
+  // Line 5: the optimistic ghost row.
+  const optW = up('optW', voice.on(5, 'optimistic'), 0.4);
+  tl.tween(rows, 4, { at: voice.on(5, 'applies'), dur: 0.45, ease: ease.enter });
+  const ghostW = up('ghostW', voice.on(5, 'ghost'), 0.4);
+  const notYet = up('notYet', voice.on(5, 'not'), 0.4);
+  const l5Out = up('l5Out', voice.end(5) + 0.3, 0.5, ease.move);
 
-  // — beat 5 · one insert, one row —
-  tl.caption({
-    at: 27.2,
-    dur: 6.2,
-    text: 'Watch one insert land on the tape. It flows through the dispatcher, into a collection, and only the affected row of the join updates.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 27.4, dur: 1.3, ease: ease.move });
-  tl.tween(liveU, 1, { at: 28.0, dur: 4.2, ease: ease.linear });
+  // Line 6: appended in the background with a txid.
+  const fly = ch('fly', 0);
+  tl.tween(fly, 1, { at: voice.on(6, 'appended'), dur: 1.0, ease: ease.move });
+  tl.tween(cells, 6, { at: voice.on(6, 'appended') + 0.9, dur: 0.4, ease: ease.enter });
+  const appW = up('appW', voice.on(6, 'appended'), 0.4);
+  const txid = up('txid', voice.on(6, 'transaction'), 0.45, ease.pop);
+  const pathOut = up('pathOut', voice.on(6, 'tagged'), 0.5, ease.move);
+  const l6Out = up('l6Out', voice.end(6) + 0.3, 0.5, ease.move);
 
-  // — beat 6 · the ghost —
-  tl.caption({
-    at: 34.0,
-    dur: 6.2,
-    text: 'Now the write path. An optimistic action applies your change locally, instantly. That ghost row is real in your interface — but not yet on the tape.',
-  });
-  tl.tween(cam, CAM_QUERY, { at: 34.2, dur: 1.2, ease: ease.move });
-  tl.tween(ghostU, 1, { at: 35.2, dur: 0.9, ease: ease.enter });
+  // Line 7: back around; the txid matches; the ghost hardens.
+  const pulse7 = ch('pulse7', 0);
+  tl.tween(pulse7, 1, { at: voice.on(7, 'comes'), dur: 0.3, ease: ease.enter });
+  tl.tween(pulse7, 0, { at: voice.on(7, 'around'), dur: 0.6, ease: ease.move });
+  tl.tween(drops[5], 0.6, { at: voice.on(7, 'through'), dur: 0.9, ease: ease.move });
+  tl.tween(drops[5], 1, { at: voice.on(7, 'into'), dur: 0.6, ease: ease.move });
+  const match = up('match', voice.on(7, 'awaited'), 0.5);
+  const matchTick = up('matchTick', voice.on(7, 'matches'), 0.4);
+  const harden = up('harden', voice.on(7, 'hardens'), 0.6, ease.move);
+  const l7Out = up('l7Out', voice.end(7) + 0.35, 0.5, ease.move);
 
-  // — beat 7 · append with txid —
-  tl.caption({
-    at: 40.8,
-    dur: 5.4,
-    text: 'In the background, the same change is appended to the stream, tagged with a transaction identifier.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 41.0, dur: 1.3, ease: ease.move });
-  tl.tween(upU, 1, { at: 41.6, dur: 3.4, ease: ease.linear });
+  // Line 8: a second write fails and rolls back.
+  tl.tween(rows, 5, { at: voice.on(8, 'if'), dur: 0.35, ease: ease.enter });
+  const fly2 = ch('fly2', 0);
+  tl.tween(fly2, 0.55, { at: voice.on(8, 'if') + 0.2, dur: voice.on(8, 'fails') - voice.on(8, 'if') - 0.2, ease: ease.move });
+  const fail = up('fail', voice.on(8, 'fails'), 0.4);
+  const roll = up('roll', voice.on(8, 'rolls'), 0.6, ease.move);
+  const confW = up('confW', voice.on(8, 'confirmed'), 0.5);
+  const l8Out = up('l8Out', voice.end(8) + 0.35, 0.5, ease.move);
 
-  // — beat 8 · the return —
-  tl.caption({
-    at: 46.8,
-    dur: 6.4,
-    text: 'The event comes back around — through the dispatcher, into the collection — and when the awaited identifier matches, the ghost hardens into truth.',
-  });
-  tl.tween(downU, 1, { at: 47.2, dur: 3.4, ease: ease.linear });
-  tl.tween(confirmU, 1, { at: 51.0, dur: 0.7, ease: ease.pop });
-
-  // — beat 9 · rollback —
-  tl.caption({
-    at: 53.8,
-    dur: 5.8,
-    text: 'If the append fails, the ghost simply rolls back. Nothing is true until the tape says so.',
-  });
-  tl.tween(failU, 1, { at: 54.6, dur: 3.6, ease: ease.linear });
-
-  // — beat 10 · recap —
-  tl.caption({
-    at: 60.2,
-    dur: 6.0,
-    text: "Reads are folds, writes are appends, and reactivity is a loop through the stream. One more layer, and we've got files.",
-  });
-  tl.tween(quietU, 1, { at: 60.6, dur: 1.0, ease: ease.enter });
-  tl.hold(66.2, 1.4);
+  // Line 9: the loop.
+  const loop = up('loop', voice.on(9, 'reads'), 0.8, ease.draw);
+  const readsW = up('readsW', voice.on(9, 'reads'), 0.4);
+  const writesW = up('writesW', voice.on(9, 'writes'), 0.4);
+  const loopRun = ch('loopRun', 0);
+  tl.tween(loopRun, 3.2, { at: voice.on(9, 'reactivity'), dur: D - 0.9 - voice.on(9, 'reactivity'), ease: ease.linear });
+  const files = up('files', voice.on(9, 'files') - 0.1, 0.5);
 
   return {
-    tl,
-    cam,
-    schemaU,
-    wireU,
-    preN,
-    readyU,
-    queryU,
-    liveU,
-    ghostU,
-    upU,
-    downU,
-    confirmU,
-    failU,
-    quietU,
+    tl, cam, life, intro, query0, schema, sRows, cType, cVal, cKey, build, funnel, route, clear, ph, phOn, drops,
+    preWord, upToDate, ready, l2Out, qOn, joinW, rows, dd, incr, cells, oneIns, oneRow, l4Out, optW, ghostW, notYet,
+    l5Out, fly, appW, txid, l6Out, pulse7, match, matchTick, harden, l7Out, fly2, fail, roll, confW, l8Out, loop,
+    readsW, writesW, loopRun, files, pathOut,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+function OpPlus({ x, y }: { x: number; y: number }) {
+  return <path d={`M${x - 8} ${y}h16M${x} ${y - 8}v16`} stroke={DARK} strokeWidth={4} strokeLinecap="round" />;
+}
 
-function Panel({
-  x,
-  y,
-  w,
-  h,
-  title,
-  mono,
-  u,
-  stroke,
-}: {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  title: string;
-  mono?: string;
-  u: number;
-  stroke?: string;
-}) {
-  if (u <= 0.01) return null;
+/** Where an event is on its way down: from its cell, through the funnel, along a lane, into its bin. */
+function dropPos(k: number, d: number, cellCx: number): { x: number; y: number } {
+  const ev = EVS[k];
+  const c = binChip(ev.type, slotOf[k]);
+  const bx = c.x + 84;
+  const by = c.y;
+  if (d < 0.35) {
+    const u = smooth(d / 0.35);
+    return { x: lerp(cellCx, 640, u), y: lerp(TY + CH, FUN_TOP + 6, u) };
+  }
+  if (d < 0.6) {
+    const u = (d - 0.35) / 0.25;
+    return { x: 640, y: lerp(FUN_TOP + 6, FUN_NECK, u) };
+  }
+  const u = smooth((d - 0.6) / 0.4);
+  return { x: lerp(640, bx, u), y: lerp(FUN_NECK, by, u) - Math.sin(Math.PI * u) * 10 };
+}
+
+function Chip({ x, y, text, type, dashed = 0, glow = 0, opacity = 1, textOp = 1 }: { x: number; y: number; text: string; type: Ent; dashed?: number; glow?: number; opacity?: number; textOp?: number }) {
+  if (opacity <= 0.01) return null;
   return (
-    <g opacity={u}>
-      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={12} fill={colors.PANEL} stroke={stroke ?? colors.GRID} strokeWidth={1.4} />
-      <text x={x - w / 2 + 14} y={y - h / 2 + 22} fill={colors.TEXT} fontSize={14} fontWeight={700}>
-        {title}
+    <g opacity={opacity}>
+      {glow > 0.01 && <rect x={x - 6} y={y - 22} width={180} height={44} rx={12} fill={RIGHT} opacity={0.35 * glow} />}
+      <rect
+        x={x}
+        y={y - 16}
+        width={168}
+        height={32}
+        rx={9}
+        fill={ENT[type]}
+        fillOpacity={lerp(1, 0.25, dashed)}
+        stroke={ENT[type]}
+        strokeWidth={2.5}
+        strokeDasharray={dashed > 0.5 ? '6 5' : undefined}
+      />
+      <text x={x + 84} y={y + 8} fontSize={21} fontFamily={UI} fontWeight={700} textAnchor="middle" fill={dashed > 0.5 ? '#e8eef8' : DARK} opacity={textOp}>
+        {text}
       </text>
-      {mono && (
-        <text x={x + w / 2 - 12} y={y - h / 2 + 22} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-          {mono}
-        </text>
-      )}
     </g>
   );
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const schemaU = s.get(scene.schemaU);
-  const wireU = s.get(scene.wireU);
-  const preN = s.get(scene.preN);
-  const readyU = s.get(scene.readyU);
-  const queryU = s.get(scene.queryU);
-  const liveU = s.get(scene.liveU);
-  const ghostU = s.get(scene.ghostU);
-  const upU = s.get(scene.upU);
-  const downU = s.get(scene.downU);
-  const confirmU = s.get(scene.confirmU);
-  const failU = s.get(scene.failU);
-  const quietU = s.get(scene.quietU);
+  const S = scene;
+  const T = s.get(S.life) * voice.duration;
+  const pulse = 0.5 + 0.5 * Math.sin(T * 2.6);
+  const intro = s.get(S.intro);
+  const cells = s.get(S.cells);
+  const off = (6 - cells) * (PITCH / 2);
+  const cellX = (k: number) => TX0 + off + k * PITCH;
+  const headX = TX0 + off + cells * PITCH - 5;
+  const build = s.get(S.build);
+  const funnel = s.get(S.funnel);
+  const clear = s.get(S.clear);
+  const qOn = s.get(S.qOn);
+  const query0 = s.get(S.query0);
+  const schema = s.get(S.schema);
+  const rowsN = s.get(S.rows);
+  const harden = s.get(S.harden);
+  const roll = s.get(S.roll);
+  const drops = S.drops.map((c) => s.get(c));
+  const upToDate = s.get(S.upToDate);
 
-  // fade the old machine under the closing panel (≤ 0.15 left)
-  const dim = quietU * 0.9;
-  const schemaBig = clamp01((schemaU - 0.4) / 0.6); // 1 while cards are centered
-  const nTapeCells = N_BASE + (liveU > 0.3 ? 1 : 0) + (upU >= 1 ? 1 : 0);
-  // live insert flight: tape → dispatcher → messages → query
-  const livePath = [{ x: cellX(N_BASE) + 19, y: TAPE_Y + CELL_H / 2 }, ...SIDE_ROUTE];
-  // optimistic lifecycle: the step the write is on (1 apply · 2 append · 3 confirm · 4 rollback)
-  const step = failU > 0.01 ? 4 : downU > 0.02 ? 3 : upU > 0.02 ? 2 : 1;
-  const liveFlight = clamp01(liveU * 1.35 - 0.35);
-  const livePos = along(livePath, liveFlight);
-  const upPos = along(UP_PATH, upU);
-  const downPos = along(DOWN_PATH, downU);
-  // failed write: travels the up path, bounces back a bit, ghost fades
-  const failOut = clamp01(failU * 2.4);
-  const failBack = clamp01(failU * 2.4 - 1.2);
-  const failPos = along(UP_PATH, clamp01(failOut - failBack * 0.35));
+  // --- tape cells ---
+  const tape: JSX.Element[] = [];
+  EVS.forEach((ev, k) => {
+    const a = clamp(cells - k);
+    if (a <= 0.01) return;
+    const lit = Math.max(s.get(S.phOn) * clamp(1 - Math.abs(s.get(S.ph) - k)), k === 5 ? s.get(S.pulse7) : 0, k === 4 ? s.get(S.oneIns) * (1 - s.get(S.l4Out)) * 0.6 : 0);
+    tape.push(
+      <Cell key={k} id={ID} x={cellX(k)} y={TY - (1 - smooth(a)) * 40} w={CW} h={CH} tint={ENT[ev.type]} rim="#ffffff" marks={false} lit={lit} litColor="#ffffff" opacity={clamp(a * 2) * intro}>
+        <OpPlus x={20} y={20} />
+        <text x={CW / 2} y={k === 5 && s.get(S.txid) * (1 - s.get(S.l7Out)) > 0.01 ? 36 : 50} fontSize={30} fontWeight={800} fontFamily={MONO} textAnchor="middle" fill={DARK} opacity={1 - (drops[k] >= 0.999 ? s.get(k < 4 ? S.l2Out : k === 4 ? S.l4Out : S.l7Out) : 0)}>
+          {ev.key}
+        </text>
+        {k === 5 && s.get(S.txid) * (1 - s.get(S.l7Out)) > 0.01 && (
+          <g opacity={clamp(s.get(S.txid) * 2) * (1 - s.get(S.l7Out))}>
+            <rect x={8} y={44} width={CW - 16} height={26} rx={7} fill={DARK} opacity={0.85} />
+            <text x={CW / 2} y={64} fontSize={20} fontFamily={MONO} fontWeight={700} textAnchor="middle" fill="#ffd27a">
+              txid: 7f2c
+            </text>
+          </g>
+        )}
+      </Cell>,
+    );
+  });
+
+  // --- the folded map of the opening, which splits into the two collections ---
+  const mapRows = [0, 1, 2, 3];
+  const mapX0 = lerp(380, QX0, query0);
+  const mapX1 = lerp(900, QX1, query0);
+  const mapOp = 1 - smooth(build);
+
+  // --- query rows (newest on top) ---
+  const alive = QROWS.map((_, i) => {
+    const a = clamp(rowsN - i);
+    if (i === 4) return a * (1 - roll);
+    return a;
+  });
+  const qRows: JSX.Element[] = [];
+  QROWS.forEach((r, i) => {
+    const a = alive[i];
+    if (a <= 0.005) return;
+    let above = 0;
+    for (let j = i + 1; j < QROWS.length; j++) above += smooth(alive[j]);
+    const y = ROW0 + above * ROWH - (1 - smooth(clamp(rowsN - i))) * 24;
+    const isGhost = r.type === 'ghost' ? 1 - harden : r.type === 'oops' ? 1 : 0;
+    const flash = i === 2 ? s.get(S.oneRow) * (1 - s.get(S.l4Out)) : i === 3 ? harden * (1 - s.get(S.l7Out)) : 0;
+    const k = i === 4 ? lerp(1, 0.6, roll) : 1;
+    qRows.push(
+      <g key={i} opacity={clamp(a * 2) * qOn} transform={`translate(${640},${y}) scale(${k}) translate(${-640},${-y})`}>
+        <rect
+          x={QX0 + 14}
+          y={y - ROWH / 2 + 4}
+          width={QX1 - QX0 - 28}
+          height={ROWH - 8}
+          rx={10}
+          fill={isGhost > 0.5 ? BOOK : '#16233a'}
+          fillOpacity={isGhost > 0.5 ? 0.14 : 1}
+          stroke={isGhost > 0.5 ? BOOK : TAPE_LIT}
+          strokeOpacity={isGhost > 0.5 ? 1 : 0.35}
+          strokeWidth={isGhost > 0.5 ? 3 : 1.5}
+          strokeDasharray={isGhost > 0.5 ? '9 7' : undefined}
+        />
+        {flash > 0.01 && <rect x={QX0 + 14} y={y - ROWH / 2 + 4} width={QX1 - QX0 - 28} height={ROWH - 8} rx={10} fill={RIGHT} opacity={0.3 * Math.sin(Math.PI * clamp(flash))} />}
+        <text x={QX0 + 36} y={y + 10} fontSize={28} fontFamily={UI} fontWeight={600} fill="#e8eef8">
+          {r.text}
+          <tspan dx={18} fill={ENT.user}>
+            {r.who}
+          </tspan>
+        </text>
+        {r.type === 'ghost' && (
+          <g opacity={vis(s.get(S.txid), harden)}>
+            <rect x={QX1 - 178} y={y - 15} width={150} height={30} rx={8} fill="none" stroke="#ffd27a" strokeWidth={2} strokeDasharray="5 4" />
+            <text x={QX1 - 103} y={y + 7} fontSize={20} fontFamily={MONO} fontWeight={700} textAnchor="middle" fill="#ffd27a">
+              txid: 7f2c
+            </text>
+          </g>
+        )}
+      </g>,
+    );
+  });
+  const ghostY = (() => {
+    let above = 0;
+    for (let j = 4; j < QROWS.length; j++) above += smooth(alive[j]);
+    return ROW0 + above * ROWH;
+  })();
+
+  // the write's flight from the ghost row to the tape head
+  const flightPath = (u: number, y0: number) => {
+    // right along the row, up the side, then left to the head
+    const pts = [
+      [QX1, y0],
+      [1195, y0],
+      [1195, TCY],
+      [cellX(5) + CW / 2, TCY],
+    ];
+    const seg = [Math.abs(pts[1][0] - pts[0][0]), Math.abs(pts[2][1] - pts[1][1]), Math.abs(pts[3][0] - pts[2][0])];
+    const total = seg[0] + seg[1] + seg[2];
+    let d = u * total;
+    for (let i = 0; i < 3; i++) {
+      if (d <= seg[i] || i === 2) {
+        const f = seg[i] > 0 ? clamp(d / seg[i]) : 1;
+        return { x: lerp(pts[i][0], pts[i + 1][0], f), y: lerp(pts[i][1], pts[i + 1][1], f) };
+      }
+      d -= seg[i];
+    }
+    return { x: pts[3][0], y: pts[3][1] };
+  };
+  const fly = s.get(S.fly);
+  const fly2 = s.get(S.fly2);
+  const F1 = flightPath(fly, ROW0);
+  const F2 = flightPath(fly2, ROW0);
+
+  // the loop of line 9
+  const loop = s.get(S.loop);
+  const loopPts: [number, number][] = [
+    [cellX(5) + CW / 2, TCY],
+    [640, TCY],
+    [640, FUN_NECK],
+    [960, FUN_NECK + 10],
+    [960, BY1],
+    [720, QY0 + 6],
+    [QX1, ROW0 + 60],
+    [1195, ROW0 + 60],
+    [1195, TCY],
+    [cellX(5) + CW / 2, TCY],
+  ];
+  const loopD = 'M' + loopPts.map((p) => `${p[0]} ${p[1]}`).join('L');
+  const lens = loopPts.slice(1).map((p, i) => Math.hypot(p[0] - loopPts[i][0], p[1] - loopPts[i][1]));
+  const loopLen = lens.reduce((a, b) => a + b, 0);
+  const loopAt = (u: number) => {
+    let d = (u - Math.floor(u)) * loopLen;
+    for (let i = 0; i < lens.length; i++) {
+      if (d <= lens[i]) {
+        const f = d / lens[i];
+        return { x: lerp(loopPts[i][0], loopPts[i + 1][0], f), y: lerp(loopPts[i][1], loopPts[i + 1][1], f) };
+      }
+      d -= lens[i];
+    }
+    return { x: loopPts[0][0], y: loopPts[0][1] };
+  };
+  const loopRun = s.get(S.loopRun);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ================= schema cards ================= */}
-        {schemaU > 0.01 && schemaBig > 0.01 && (
-          <g opacity={schemaBig}>
-            {[
-              { x: 430, name: 'users', type: '"user"', pk: '"id"', schema: 'userSchema (zod)' },
-              { x: 850, name: 'messages', type: '"message"', pk: '"id"', schema: 'messageSchema (zod)' },
-            ].map((c) => (
-              <g key={c.name}>
-                <rect x={c.x - 165} y={250} width={330} height={168} rx={14} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-                <text x={c.x} y={284} textAnchor="middle" fill={colors.TEXT} fontSize={16} fontWeight={700}>
-                  {c.name}
-                </text>
-                <text x={c.x - 140} y={318} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                  schema: <tspan fill={colors.ACCENT}>{c.schema}</tspan>
-                </text>
-                <text x={c.x - 140} y={346} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                  type: <tspan fill={colors.ACCENT}>{c.type}</tspan>
-                </text>
-                <text x={c.x - 140} y={374} fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-                  primaryKey: <tspan fill={colors.ACCENT}>{c.pk}</tspan>
-                </text>
-              </g>
-            ))}
-            <text x={640} y={218} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={MONO}>
-              createStateSchema({'{ users, messages }'})
-            </text>
-          </g>
-        )}
+    <Camera {...s.get(S.cam)}>
+      <CastDefs id={ID} />
+      <Pool id={ID} x={640} y={300} rx={700} ry={320} />
 
-        {/* ================= the machine ================= */}
-        {wireU > 0.01 && (
-          <g opacity={(1 - dim) * wireU}>
-            {/* tape */}
-            <line x1={TAPE_X0 - 12} y1={TAPE_Y + CELL_H / 2 + 8} x2={cellX(N_BASE + 2) + 30} y2={TAPE_Y + CELL_H / 2 + 8} stroke={colors.GRID} strokeWidth={2} />
-            <text x={TAPE_X0 - 22} y={TAPE_Y + 5} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              stream
-            </text>
-            {Array.from({ length: 7 }, (_, i) => {
-              if (i >= nTapeCells) return null;
-              const isLive = i === N_BASE;
-              const isOpt = i === N_BASE + 1;
-              return (
-                <g key={i}>
-                  <rect x={cellX(i)} y={TAPE_Y - CELL_H / 2} width={CELL_W - 6} height={CELL_H} rx={6} fill={colors.PANEL} stroke={isOpt ? colors.WARM : isLive ? colors.POSITIVE : colors.GRID} strokeWidth={isLive || isOpt ? 1.8 : 1.1} />
-                  <text x={cellX(i) + (CELL_W - 6) / 2} y={TAPE_Y + 5} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily={MONO}>
-                    {i < N_BASE ? BASE_EVENTS[i].label : i === N_BASE ? 'msg:m3' : 'msg:m4'}
-                  </text>
-                </g>
-              );
+      {/* the loop, behind everything */}
+      {loop > 0.01 && (
+        <g>
+          <path d={loopD} fill="none" stroke={TAPE_LIT} strokeWidth={14} strokeLinejoin="round" opacity={0.12} pathLength={1} style={{ strokeDasharray: `${loop} 1` }} />
+          <path d={loopD} fill="none" stroke={TAPE_LIT} strokeWidth={3} strokeLinejoin="round" strokeDasharray="4 10" opacity={0.7 * loop} />
+          {loopRun > 0 &&
+            [0, 0.33, 0.66].map((o) => {
+              const p = loopAt(loopRun / 3 + o);
+              return <circle key={o} cx={p.x} cy={p.y} r={9} fill="#e8eef8" opacity={loop} />;
             })}
-            {/* dispatcher */}
-            <g>
-              <rect x={DISP.x - 26} y={DISP.y - 26} width={52} height={52} rx={10} transform={`rotate(45 ${DISP.x} ${DISP.y})`} fill={colors.PANEL} stroke={colors.TEAL} strokeWidth={1.8} />
-              <text x={DISP.x} y={DISP.y + 58} textAnchor="middle" fill={colors.TEAL} fontSize={13} fontFamily={MONO}>
-                EventDispatcher
+        </g>
+      )}
+
+      {/* the tape */}
+      <Rail x0={cellX(0) - 14} x1={headX + 22} y={TCY} h={CH + 24} opacity={intro} />
+      {tape}
+      <Shine id={ID} x0={cellX(0) - 14} x1={headX + 22} y={TCY} h={CH + 14} phase={T / 7} opacity={intro} />
+      <Head id={ID} x={headX + 6} y={TCY} h={CH} pulse={pulse} opacity={intro} />
+      <Playhead x={cellX(Math.min(5, s.get(S.ph)))} y={TY} w={CW} h={CH} opacity={s.get(S.phOn)} />
+
+      {/* dispatcher funnel */}
+      {funnel > 0.01 && (
+        <g opacity={clamp(funnel * 2)} transform={`translate(640,${FUN_TOP}) scale(${lerp(0.6, 1, clamp(funnel))}) translate(-640,${-FUN_TOP})`}>
+          <path d={`M560 ${FUN_TOP}H720L662 ${FUN_TOP + 52}V${FUN_NECK}H618V${FUN_TOP + 52}Z`} fill="#2a3446" stroke="#a9b8cf" strokeWidth={3} strokeLinejoin="round" />
+          <path d={`M574 ${FUN_TOP + 6}H706`} stroke="#fff" strokeOpacity={0.3} strokeWidth={2} />
+          <path d={`M618 ${FUN_NECK}C600 ${FUN_NECK + 6} 540 ${FUN_NECK} ${BIN.user.x1} ${FUN_NECK}`} fill="none" stroke={ENT.user} strokeWidth={4} opacity={0.7} />
+          <path d={`M662 ${FUN_NECK}C680 ${FUN_NECK + 6} 740 ${FUN_NECK} ${BIN.message.x0} ${FUN_NECK}`} fill="none" stroke={ENT.message} strokeWidth={4} opacity={0.7} />
+          <Txt x={640} y={FUN_NECK + 38} size={24} color="#c9d6ea">
+            dispatcher
+          </Txt>
+        </g>
+      )}
+
+      {/* the collections */}
+      {build > 0.01 &&
+        (['user', 'message'] as const).map((type) => {
+          const b = BIN[type];
+          const name = type === 'user' ? 'users' : 'messages';
+          return (
+            <g key={type} opacity={clamp(build * 2)}>
+              <rect x={b.x0} y={BY0} width={b.x1 - b.x0} height={BY1 - BY0} rx={16} fill="#0e1726" stroke={ENT[type]} strokeWidth={3} />
+              <text x={b.x0 + 16} y={BY0 + 26} fontSize={24} fontWeight={800} fontFamily={UI} fill={ENT[type]}>
+                {name}
               </text>
             </g>
-            {/* wires */}
-            <path d={`M${cellX(2)} ${TAPE_Y + CELL_H / 2 + 10} L ${DISP.x} ${DISP.y - 40}`} stroke={colors.GRID} strokeWidth={1.5} fill="none" strokeDasharray="2 5" />
-            <path d={`M${DISP.x - 26} ${DISP.y + 16} L ${USERS.x + 40} ${USERS.y - USERS.h / 2 - 6}`} stroke={colors.ACCENT} strokeWidth={1.5} fill="none" strokeDasharray="2 5" opacity={0.7} />
-            <path d={`M${DISP.x + 26} ${DISP.y + 16} L ${MSGS.x - 40} ${MSGS.y - MSGS.h / 2 - 6}`} stroke={colors.SECONDARY} strokeWidth={1.5} fill="none" strokeDasharray="2 5" opacity={0.7} />
-            <text x={DISP.x - 110} y={DISP.y + 44} fill={colors.ACCENT} fontSize={12} fontFamily={MONO}>
-              type: "user"
-            </text>
-            <text x={DISP.x + 108} y={DISP.y + 44} textAnchor="end" fill={colors.SECONDARY} fontSize={12} fontFamily={MONO}>
-              type: "message"
-            </text>
-
-            {/* collections */}
-            <Panel x={USERS.x} y={USERS.y} w={USERS.w} h={USERS.h} title="users" mono="collections.users" u={wireU} stroke={colors.ACCENT} />
-            <Panel x={MSGS.x} y={MSGS.y} w={MSGS.w} h={MSGS.h} title="messages" mono="collections.messages" u={wireU} stroke={colors.SECONDARY} />
-            {BASE_EVENTS.map((e, i) => {
-              const landed = preN >= i + 1;
-              if (!landed) return null;
-              const p = e.coll === 'users' ? USERS : MSGS;
-              const slot = e.coll === 'users' ? (i === 0 ? 0 : 1) : i - 2;
+          );
+        })}
+      {/* chips in the collections: first from the opening map, then from the preload, then new writes.
+          Each collection's chip words are one text, read together. */}
+      {(() => {
+        const chipState = EVS.map((ev, k) => {
+          const c = binChip(ev.type, slotOf[k]);
+          const fromMap = k < 4 ? smooth(build) * (1 - clear) : 0;
+          const dropped = drops[k] >= 0.999 ? 1 : 0;
+          const o = Math.max(fromMap, dropped);
+          const buffered = k < 4 && dropped > 0 && upToDate < 0.5 ? 1 : 0;
+          const glow = k === 5 ? s.get(S.match) * (1 - s.get(S.l7Out)) : k === 4 ? s.get(S.oneIns) * (1 - s.get(S.l4Out)) * (drops[4] >= 1 ? 1 : 0) : 0;
+          const mx = lerp(mapX0 + 30, c.x, smooth(build));
+          const my = lerp(370 + k * 46, c.y, smooth(build));
+          return { ev, k, o, buffered, glow, x: dropped ? c.x : mx, y: dropped ? c.y : my };
+        });
+        const textOp = 1 - s.get(S.loop);
+        return (
+          <g>
+            {chipState.map((c) => (
+              <Chip key={c.k} x={c.x} y={c.y} text="" type={c.ev.type} dashed={c.buffered} glow={c.glow} opacity={c.o} textOp={0} />
+            ))}
+            {(['user', 'message'] as const).map((type) => {
+              const mine = chipState.filter((c) => c.ev.type === type && c.o > 0.01);
+              if (!mine.length || textOp <= 0.01) return null;
               return (
-                <text key={i} x={p.x - p.w / 2 + 16} y={p.y - 8 + slot * 24} fill={e.row.color} fontSize={12} fontFamily={MONO}>
-                  {e.row.text}
+                <text key={type} fontSize={21} fontFamily={UI} fontWeight={700} textAnchor="middle" opacity={textOp}>
+                  {mine.map((c) => (
+                    <tspan key={c.k} x={c.x + 84} y={c.y + 8} fill={c.buffered ? '#e8eef8' : DARK} fillOpacity={c.o}>
+                      {c.ev.chip}
+                    </tspan>
+                  ))}
                 </text>
               );
             })}
-            {/* live insert m3 lands in messages */}
-            {liveFlight > 0.62 && (
-              <text x={MSGS.x - MSGS.w / 2 + 16} y={MSGS.y - 8 + 2 * 24} fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-                m3 · "and now?" · by 2
-              </text>
-            )}
-            {/* optimistic m4 lands after confirm */}
-            {confirmU > 0.5 && (
-              <text x={MSGS.x - MSGS.w / 2 + 148} y={MSGS.y - 8 + 2 * 24} fill={colors.WARM} fontSize={12} fontFamily={MONO} opacity={confirmU}>
-                + m4
-              </text>
-            )}
+          </g>
+        );
+      })()}
+      {/* events on their way down */}
+      {EVS.map((ev, k) => {
+        const d = drops[k];
+        if (d <= 0.001 || d >= 0.999) return null;
+        const p = dropPos(k, d, cellX(k) + CW / 2);
+        return <rect key={k} x={p.x - 16} y={p.y - 12} width={32} height={24} rx={6} fill={ENT[ev.type]} stroke="#fff" strokeWidth={2} />;
+      })}
+      {/* routing pulses (line 1) */}
+      {s.get(S.route) > 0 &&
+        s.get(S.route) < 1 &&
+        [0, 1, 2, 3].map((k) => {
+          const d = clamp(s.get(S.route) * 1.8 - k * 0.27);
+          if (d <= 0 || d >= 1) return null;
+          const p = dropPos(k, d, cellX(k) + CW / 2);
+          return <circle key={k} cx={p.x} cy={p.y} r={10} fill={ENT[EVS[k].type]} stroke="#fff" strokeWidth={2} />;
+        })}
 
-            {/* preload flights */}
-            {BASE_EVENTS.map((e, i) => {
-              const u = clamp01(preN - i);
-              if (u <= 0.02 || u >= 0.98) return null;
-              const target = e.coll === 'users' ? USERS : MSGS;
-              const path = [
-                { x: cellX(i) + 19, y: TAPE_Y + CELL_H / 2 },
-                { x: DISP.x, y: DISP.y - 34 },
-                { x: target.x, y: target.y - target.h / 2 },
-              ];
-              const p = along(path, u);
-              return <circle key={`p${i}`} cx={p.x} cy={p.y} r={7} fill={e.row.color} opacity={0.95} />;
-            })}
-            {/* up-to-date chip */}
-            <g opacity={readyU * (1 - clamp01(queryU * 2 - 1.4))}>
-              <rect x={DISP.x + 66} y={DISP.y - 62} width={196} height={30} rx={8} fill={colors.BG} stroke={colors.POSITIVE} />
-              <text x={DISP.x + 164} y={DISP.y - 42} textAnchor="middle" fill={colors.POSITIVE} fontSize={12} fontFamily={MONO}>
-                up-to-date → markReady()
-              </text>
+      {/* the opening's folded map, growing into a database you can query */}
+      {mapOp > 0.01 && (
+        <g opacity={mapOp * intro}>
+          <rect x={mapX0} y={300} width={mapX1 - mapX0} height={250} rx={18} fill="#0c1420" stroke={TAPE_LIT} strokeWidth={2.5} />
+          <text x={mapX0 + 18} y={336} fontSize={28} fontWeight={800} fontFamily={UI} fill="#e8eef8">
+            {query0 > 0.5 ? 'a database you can query' : 'a folded map'}
+          </text>
+          {query0 > 0.01 && (
+            <g opacity={query0}>
+              <circle cx={mapX1 - 40} cy={326} r={11} fill="none" stroke={TAPE_LIT} strokeWidth={3.5} />
+              <line x1={mapX1 - 32} y1={334} x2={mapX1 - 22} y2={344} stroke={TAPE_LIT} strokeWidth={3.5} strokeLinecap="round" />
             </g>
-          </g>
-        )}
+          )}
+          {mapRows.map((k) => {
+            const ev = EVS[k];
+            const fly = smooth(build);
+            if (fly > 0.02) return null;
+            return <Chip key={k} x={mapX0 + 30} y={370 + k * 46} text={ev.chip} type={ev.type} />;
+          })}
+        </g>
+      )}
 
-        {/* ================= the query lens ================= */}
-        {queryU > 0.01 && (
-          <g opacity={queryU * (1 - dim)}>
-            {/* plain-English gloss for the term in beat 4 */}
-            <text x={640} y={492} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily={MONO}>
-              differential dataflow: only the changed rows recompute
-            </text>
-            <rect x={QUERY.x - QUERY.w / 2} y={QUERY.y - QUERY.h / 2} width={QUERY.w} height={QUERY.h} rx={13} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.5} />
-            <text x={QUERY.x - QUERY.w / 2 + 16} y={QUERY.y - QUERY.h / 2 + 24} fill={colors.TEXT} fontSize={14} fontWeight={700}>
-              live query
-            </text>
-            <text x={QUERY.x + QUERY.w / 2 - 14} y={QUERY.y - QUERY.h / 2 + 24} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={MONO}>
-              useLiveQuery · join(messages, users)
-            </text>
-            {QUERY_ROWS.map((r, i) => (
-              <text key={i} x={QUERY.x - QUERY.w / 2 + 18} y={QUERY.y + 4 + i * 22} fill={colors.TEXT} fontSize={12.5} fontFamily={MONO}>
-                {r}
-              </text>
-            ))}
-            {/* live row (beat 5) — only this row flashes in */}
-            {liveFlight > 0.95 && (
-              <g>
-                <rect x={QUERY.x + 24} y={QUERY.y - 10} width={250} height={24} rx={6} fill={colors.POSITIVE} fillOpacity={0.12} stroke={colors.POSITIVE} strokeWidth={1} />
-                <text x={QUERY.x + 34} y={QUERY.y + 7} fill={colors.POSITIVE} fontSize={12.5} fontFamily={MONO}>
-                  {LIVE_ROW}
+      {/* the schema card */}
+      {schema > 0.01 && build < 0.99 && (
+        <g opacity={schema * (1 - smooth(build))}>
+          <rect x={300} y={140} width={680} height={150} rx={18} fill="#101a2a" stroke="#e8eef8" strokeWidth={2.5} />
+          <text x={320} y={174} fontSize={28} fontWeight={800} fontFamily={UI} fill="#e8eef8">
+            schema
+          </text>
+          {(['user', 'message'] as const).map((type, r) => {
+            const y = 214 + r * 46;
+            const name = type === 'user' ? 'users' : 'messages';
+            return (
+              <g key={type} opacity={s.get(S.sRows)}>
+                {[
+                  { t: `type ${type}`, p: s.get(S.cType), x: 470 },
+                  { t: 'validator', p: s.get(S.cVal), x: 650 },
+                  { t: 'key id', p: s.get(S.cKey), x: 810 },
+                ].map((c) => (
+                  <rect key={c.t} x={c.x} y={y - 16} width={c.t.length * 12 + 26} height={32} rx={9} fill="none" stroke={ENT[type]} strokeWidth={2} opacity={clamp(c.p * 2)} />
+                ))}
+                <text y={y + 8} fontSize={26} fontWeight={800} fontFamily={UI} fill={ENT[type]}>
+                  <tspan x={320}>{name}</tspan>
+                  {[
+                    { t: `type ${type}`, p: s.get(S.cType), x: 470 },
+                    { t: 'validator', p: s.get(S.cVal), x: 650 },
+                    { t: 'key id', p: s.get(S.cKey), x: 810 },
+                  ].map((c) => (
+                    <tspan key={c.t} x={c.x + (c.t.length * 12 + 26) / 2} fontSize={20} fontFamily={MONO} fontWeight={700} textAnchor="middle" fill="#e8eef8" fillOpacity={clamp(c.p * 2)}>
+                      {c.t}
+                    </tspan>
+                  ))}
                 </text>
               </g>
-            )}
-            {/* ghost row (optimistic) */}
-            {ghostU > 0.01 && failU < 0.01 && (
-              <g opacity={ghostU}>
-                <rect x={QUERY.x + 24} y={QUERY.y + 16} width={250} height={24} rx={6} fill={colors.WARM} fillOpacity={confirmU > 0.5 ? 0.14 : 0.05} stroke={colors.WARM} strokeWidth={confirmU > 0.5 ? 1.6 : 1.1} strokeDasharray={confirmU > 0.5 ? undefined : '4 4'} />
-                <text x={QUERY.x + 34} y={QUERY.y + 33} fill={colors.WARM} fontSize={12.5} fontFamily={MONO} opacity={confirmU > 0.5 ? 1 : 0.75}>
-                  {OPT_ROW}
-                  {confirmU > 0.5 ? ' ✓' : ' (optimistic)'}
-                </text>
-              </g>
-            )}
-            {/* failing ghost row (beat 9) */}
-            {failU > 0.01 && (
-              <g opacity={Math.max(0, 1 - failBack)}>
-                <rect x={QUERY.x + 24} y={QUERY.y + 16} width={250} height={24} rx={6} fill="none" stroke={colors.NEGATIVE} strokeWidth={1.1} strokeDasharray="4 4" />
-                <text x={QUERY.x + 34} y={QUERY.y + 33} fill={colors.NEGATIVE} fontSize={12.5} fontFamily={MONO} opacity={0.8}>
-                  {OPT_ROW} ✗
-                </text>
-              </g>
-            )}
-          </g>
-        )}
+            );
+          })}
+        </g>
+      )}
 
-        {/* ================= optimistic lifecycle (sits clear of the return path) ================= */}
-        {ghostU > 0.01 && (
-          <g opacity={ghostU * (1 - dim)}>
-            {/* kept inside the query camera's frame (x ≤ 1176 at k 1.15) */}
-            <rect x={912} y={112} width={262} height={124} rx={12} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.1} />
-            <text x={928} y={136} fill={colors.TEXT} fontSize={14} fontWeight={700}>
-              createOptimisticAction
+      {/* preload words: one place under the funnel */}
+      <g opacity={1 - s.get(S.l2Out)}>
+        <Txt x={640} y={318} size={26} opacity={s.get(S.preWord) * (1 - upToDate)}>
+          preload: replay from the start
+        </Txt>
+        <Txt x={640} y={318} size={26} color={RIGHT} opacity={upToDate * (1 - s.get(S.ready))}>
+          up to date
+        </Txt>
+        {s.get(S.ready) > 0.01 && (
+          <g transform={`translate(640,316) scale(${lerp(1.5, 1, clamp(s.get(S.ready)))})`} opacity={clamp(s.get(S.ready) * 2)}>
+            <rect x={-80} y={-28} width={160} height={52} rx={26} fill={RIGHT} />
+            <text x={0} y={10} fontSize={30} fontWeight={800} fontFamily={UI} textAnchor="middle" fill={DARK}>
+              ready
             </text>
-            {[
-              { n: 1, text: 'onMutate → apply locally' },
-              { n: 2, text: 'mutationFn → append txid' },
-              { n: 3, text: 'synced: txid matches → harden' },
-              { n: 4, text: 'PreconditionFailed → rollback' },
-            ].map((l) => (
-              <text key={l.n} x={928} y={160 + (l.n - 1) * 21} fill={l.n === step ? colors.WARM : colors.MUTED} fontSize={12.5} fontFamily={MONO} fontWeight={l.n === step ? 700 : 400}>
-                {`${l.n} ${l.text}`}
-              </text>
-            ))}
           </g>
         )}
+      </g>
+      <ExampleTag x={900} y={146} text="an example" opacity={intro} />
 
-        {/* ================= the round trip packets ================= */}
-        {upU > 0.02 && upU < 0.98 && (
-          <g>
-            <circle cx={upPos.x} cy={upPos.y} r={9} fill={colors.BG} stroke={colors.WARM} strokeWidth={2} />
-            <rect x={upPos.x + 12} y={upPos.y - 10} width={150} height={20} rx={5} fill={colors.BG} />
-            <text x={upPos.x + 16} y={upPos.y + 4} fill={colors.WARM} fontSize={12} fontFamily={MONO}>
-              append · txid: a1b2…
-            </text>
-          </g>
-        )}
-        {downU > 0.02 && downU < 0.98 && (
-          <g>
-            <circle cx={downPos.x} cy={downPos.y} r={9} fill={colors.WARM} opacity={0.95} />
-            <rect x={downPos.x + 12} y={downPos.y - 11} width={170} height={22} rx={5} fill={colors.BG} stroke={colors.WARM} strokeWidth={0.8} />
-            <text x={downPos.x + 18} y={downPos.y + 4} fill={colors.WARM} fontSize={13} fontFamily={MONO}>
-              {downU < 0.4 ? 'routed: type "message"' : 'synced · txid a1b2… ✓'}
-            </text>
-          </g>
-        )}
-        {/* failed packet bounces off the tape; label sits left so it stays clear of the cells */}
-        {failU > 0.02 && failOut > 0.05 && failU < 0.98 && (
-          <g>
-            <circle cx={failPos.x} cy={failPos.y} r={9} fill={colors.BG} stroke={colors.NEGATIVE} strokeWidth={2} />
-            {failOut > 0.95 && failBack < 0.4 && (
-              <text x={failPos.x - 16} y={failPos.y - 8} textAnchor="end" fill={colors.NEGATIVE} fontSize={13} fontWeight={700}>
-                ✗ PreconditionFailed
-              </text>
-            )}
-          </g>
-        )}
+      {/* the live query */}
+      {qOn > 0.01 && (
+        <g opacity={qOn}>
+          <path d={`M${(BIN.user.x0 + BIN.user.x1) / 2} ${BY1}C${(BIN.user.x0 + BIN.user.x1) / 2} ${QY0 - 4} 560 ${QY0 - 20} 600 ${QY0}`} fill="none" stroke={ENT.user} strokeWidth={4} opacity={0.75} />
+          <path d={`M${(BIN.message.x0 + BIN.message.x1) / 2} ${BY1}C${(BIN.message.x0 + BIN.message.x1) / 2} ${QY0 - 4} 720 ${QY0 - 20} 680 ${QY0}`} fill="none" stroke={ENT.message} strokeWidth={4} opacity={0.75} />
+          <rect x={QX0} y={QY0} width={QX1 - QX0} height={5 * ROWH + 52} rx={18} fill="#0c1420" fillOpacity={0.9} stroke="#e8eef8" strokeWidth={2.5} />
+          <text y={QY0 + 36} fontSize={24} fontWeight={800} fontFamily={UI} fill="#e8eef8">
+            <tspan x={QX0 + 20} fontSize={28}>
+              a live query
+            </tspan>
+            <tspan x={QX1 - 20} fontFamily={MONO} fontWeight={700} textAnchor="end" fill="#c9d6ea" fillOpacity={s.get(S.joinW)}>
+              messages ⋈ users
+            </tspan>
+          </text>
+        </g>
+      )}
+      {qRows}
+      <g opacity={qOn}>
+        <g opacity={1 - s.get(S.l4Out)}>
+          <Lines x={50} y={420} lines={['differential', 'dataflow']} anchor="start" opacity={s.get(S.dd)} />
+          <Lines x={50} y={500} lines={['updates', 'incrementally']} size={24} anchor="start" color={RIGHT} opacity={s.get(S.incr)} />
+        </g>
+      </g>
 
-        {/* ================= finale ================= */}
-        {quietU > 0.01 && (
-          <g opacity={quietU}>
-            <rect x={330} y={252} width={620} height={128} rx={16} fill={colors.BG} stroke={colors.GRID} />
-            <text x={640} y={302} textAnchor="middle" fill={colors.TEXT} fontSize={20} fontWeight={700}>
-              read = fold · write = append · react = loop
-            </text>
-            <text x={640} y={340} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-              createStreamDB · EventDispatcher · useLiveQuery · awaitTxId
-            </text>
+      {/* line 4 words */}
+      <g opacity={1 - s.get(S.l4Out)}>
+        <Txt x={headX + 30} y={TCY + 10} size={26} anchor="start" color="#e8eef8" opacity={s.get(S.oneIns)}>
+          one insert
+        </Txt>
+        <Lines x={QX1 + 20} y={ROW0 + 10} lines={['one row', 'changes']} anchor="start" color={RIGHT} opacity={s.get(S.oneRow)} />
+      </g>
+      {/* line 5 words */}
+      <g opacity={1 - s.get(S.l5Out)}>
+        <Txt x={QX1 + 20} y={QY0 + 36} size={24} anchor="start" color={BOOK} opacity={s.get(S.optW)}>
+          optimistic action
+        </Txt>
+        <Txt x={QX1 + 20} y={ROW0 + 10} size={26} anchor="start" color={BOOK} opacity={s.get(S.ghostW)}>
+          ghost row
+        </Txt>
+        <Lines x={QX1 + 20} y={ROW0 + 50} lines={['on screen,', 'not on the tape yet']} size={24} anchor="start" opacity={s.get(S.notYet)} />
+      </g>
+      {/* line 6: the write flies up to the tape */}
+      {fly > 0.01 && fly < 0.999 && <rect x={F1.x - 16} y={F1.y - 12} width={32} height={24} rx={6} fill={ENT.message} stroke={BOOK} strokeWidth={3} />}
+      {fly > 0.01 && (
+        <g opacity={1 - s.get(S.l6Out)}>
+          <path
+            d={`M${QX1} ${ROW0}H1195V${TCY}H${cellX(5) + CW / 2 + 70}`}
+            fill="none"
+            stroke={BOOK}
+            strokeWidth={3}
+            strokeDasharray="4 8"
+            pathLength={1}
+            style={{ strokeDasharray: `${fly} 1` }}
+            opacity={0.8 * (1 - s.get(S.pathOut))}
+          />
+          <Txt x={1180} y={312} size={24} anchor="end" color={BOOK} opacity={s.get(S.appW)}>
+            append to the tape
+          </Txt>
+          <Lines x={1100} y={TCY - 18} lines={['txid: a unique id', 'for this write']} size={22} color="#ffd27a" opacity={s.get(S.txid)} />
+        </g>
+      )}
+      <ExampleTag x={1100} y={TCY + 44} text="example id" opacity={vis(s.get(S.txid), s.get(S.l6Out))} />
+      {/* line 7 */}
+      <g opacity={1 - s.get(S.l7Out)}>
+        {s.get(S.match) > 0.01 && (
+          <g opacity={s.get(S.match)}>
+            <path
+              d={`M${binChip('message', 3).x + 84} ${binChip('message', 3).y + 18}C${binChip('message', 3).x + 84} ${ROW0 - 70} ${QX1 - 60} ${ROW0 - 70} ${QX1 - 103} ${ghostY - 16}`}
+              fill="none"
+              stroke={RIGHT}
+              strokeWidth={3}
+              strokeDasharray="5 6"
+            />
+            <Tick x={1060} y={ROW0 - 50} r={18} p={s.get(S.matchTick)} />
           </g>
         )}
-      </Camera>
-    </>
+        <Txt x={QX1 + 20} y={ROW0 + 10} size={26} anchor="start" color={RIGHT} opacity={s.get(S.matchTick) * (1 - harden)}>
+          txid matches
+        </Txt>
+        <Txt x={QX1 + 20} y={ROW0 + 10} size={26} anchor="start" color={RIGHT} opacity={harden}>
+          confirmed
+        </Txt>
+      </g>
+      {/* line 8: the failed write */}
+      {fly2 > 0.01 && (
+        <g opacity={1 - s.get(S.l8Out)}>
+          <path d={`M${QX1} ${ROW0}H1195V${F2.y}`} fill="none" stroke={TROUBLE} strokeWidth={3} strokeDasharray="4 8" opacity={0.8} />
+          {s.get(S.fail) < 0.5 && <rect x={F2.x - 16} y={F2.y - 12} width={32} height={24} rx={6} fill={ENT.message} stroke={TROUBLE} strokeWidth={3} />}
+          <Cross x={1195} y={F2.y} r={24} p={s.get(S.fail)} />
+          <Txt x={1170} y={F2.y - 40} size={24} anchor="end" color={TROUBLE} opacity={s.get(S.fail)}>
+            append failed
+          </Txt>
+          <Txt x={QX1 + 20} y={ROW0 + 10} size={26} anchor="start" color={TROUBLE} opacity={roll}>
+            rolled back
+          </Txt>
+          <Lines x={QX1 + 20} y={ROW0 + 60} lines={['confirmed once the', 'tape carries it back']} size={22} anchor="start" opacity={s.get(S.confW)} />
+        </g>
+      )}
+
+      {/* line 9 words */}
+      <Txt x={200} y={310} size={26} color={TAPE_LIT} opacity={s.get(S.readsW)}>
+        reads are folds
+      </Txt>
+      <Txt x={1100} y={310} size={26} color={TAPE_LIT} opacity={s.get(S.writesW)}>
+        writes are appends
+      </Txt>
+      {s.get(S.files) > 0.01 && (
+        <g opacity={s.get(S.files)} transform={`translate(${(1 - s.get(S.files)) * 30},0)`}>
+          <path d="M1060 440h34l9 9h52v50h-95z" fill="#132033" stroke={TAPE_LIT} strokeWidth={3} strokeLinejoin="round" />
+          <Txt x={1108} y={540} size={24} color={TAPE_LIT}>
+            next: files
+          </Txt>
+        </g>
+      )}
+    </Camera>
   );
 }
-
 export const vizScene = () => scene;

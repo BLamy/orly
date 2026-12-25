@@ -2,8 +2,9 @@
 //
 // The latest Claude Code CLI, through npx, signed in with the person's own plan (never an API key). No fallback model:
 // when a plan limit is reached the result says `limited` and nothing else is tried. The session sees user settings only,
-// no MCP servers and no subagents, so a run is the same wherever it is started from. The CLI's own transcript is off:
-// a session that looks at pages saves up to 90 MB of pictures, and `out` already has every word.
+// no MCP servers, no subagents and no memory, so a run is the same wherever it is started from: it doesn't read what an
+// earlier session noted about the project (a grader must not know what the author hopes for) and leaves no notes behind.
+// The CLI's own transcript is off: a session that looks at pages saves up to 90 MB of pictures, and `out` has every word.
 import { spawn } from 'node:child_process';
 import { appendFileSync, createWriteStream, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -16,22 +17,23 @@ const NOT_INHERITED = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_M
   'ANTHROPIC_DEFAULT_OPUS_MODEL', 'CLAUDE_CODE_SUBAGENT_MODEL', 'CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_EFFORT', 'NODE_OPTIONS'];
 
 /**
- * @param {{ model: string, prompt: string, out: string, effort?: string, tools?: string, turns?: number, label?: string }} options
- *   `out` keeps the whole conversation (private, git-ignored folders only); `tools` is the list the session may use unasked.
+ * @param {{ model: string, prompt: string, out: string, effort?: string, tools?: string, turns?: number, label?: string, web?: boolean }} options
+ *   `out` keeps the whole conversation (private, git-ignored folders only); `tools` is the list the session may use unasked;
+ *   `web` lets it search the web, for a job about published things only.
  * @returns {Promise<{ ok: boolean, limited: boolean, text: string, models: Record<string, number>, minutes: number, cost: number, week?: number }>}
  *   `models` is what the provider says it used, with the cost of each; `week` is the share of the weekly plan limit used.
  */
-export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,Glob', turns = 200, label = '' }) {
+export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,Glob', turns = 200, label = '', web = false }) {
   mkdirSync(dirname(out), { recursive: true });
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !NOT_INHERITED.includes(k)));
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !NOT_INHERITED.includes(k))), CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' };
   const args = ['--yes', '@anthropic-ai/claude-code@latest', '--print', '--verbose', '--model', model, '--no-session-persistence', '--setting-sources', 'user',
     '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--output-format', 'stream-json', '--max-turns', String(turns),
-    '--allowedTools', tools, '--disallowedTools', 'Agent,Task,Workflow,WebSearch,WebFetch,Skill', ...(effort ? ['--effort', effort] : [])];
+    '--allowedTools', tools, '--disallowedTools', `Agent,Task,Workflow,${web ? '' : 'WebSearch,'}WebFetch,Skill`, ...(effort ? ['--effort', effort] : [])];
   const started = Date.now();
   return new Promise((done) => {
     const child = spawn('npx', args, { cwd: ROOT, env, stdio: ['pipe', 'pipe', 'pipe'] });
     const file = createWriteStream(out, { mode: 0o600 });
-    let [buffer, err, result, usage] = ['', '', null, null];
+    let [buffer, err, result, usage, replies] = ['', '', null, null, []];
     child.stdout.on('data', (d) => {
       buffer += d;
       for (let i = buffer.indexOf('\n'); i >= 0; i = buffer.indexOf('\n')) {
@@ -41,7 +43,7 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
         file.write(`${line.replace(/"(data|base64)":"[A-Za-z0-9+/=]{4000,}"/g, '"$1":"(picture taken out)"')}\n`);
         try {
           const e = JSON.parse(line);
-          if (e.type === 'result') result = e;
+          if (e.type === 'result') [result, replies] = [e, [...replies, e.result ?? '']];
           if (e.type === 'rate_limit_event') usage = e.rate_limit_info ?? e;
         } catch { /* not a JSON line */ }
       }
@@ -68,7 +70,8 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
       const log = process.env.ORLY_SESSION_LOG ?? join(ROOT, '.orly-work', 'sessions.jsonl');
       mkdirSync(dirname(log), { recursive: true });
       appendFileSync(log, `${JSON.stringify(row)}\n`);
-      done({ ...row, text: result?.result ?? '', err: err.slice(-2000) });
+      // A session that started a search in the background answers twice: its answer, then a note once the search ends.
+      done({ ...row, text: replies.findLast((t) => jsonIn(t)) ?? result?.result ?? '', err: err.slice(-2000) });
     });
   });
 }

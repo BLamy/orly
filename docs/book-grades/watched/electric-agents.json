@@ -1,0 +1,427 @@
+{
+ "slug": "electric-agents",
+ "title": "Electric Agents",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "394fcc3d39e2f714",
+ "watchedAt": "2026-12-25T17:42:27.667Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 6.5,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.25,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines carry a quote that supports them, and the stage numbers match the narration (20 collections, offsets 12 to 13, ack 16). Held back by ch4 0:11, where 'a classic harness' keeps context in process memory and stops when killed, but the cited Claude Code doc only says transcripts are saved and can be resumed. Also held back by ch4 1:51, where 'the bet the whole platform makes' rests on Anthropic's post about Anthropic's own system. Smaller: ch1 0:35 'that is the database' is put in Kleppmann's mouth without a matching quote, and ch3 0:22 says seven wake triggers where the quoted sentence lists six.",
+  "depth": "Real mechanisms: the tool-call status lifecycle (ch2 0:55 to 1:19), coalescing three messages into one wake over offsets 13 to 16 (ch3 1:21 to 1:32), at-least-once delivery with idempotent writes, and replay rebuilding a half-finished call as 'executing' (ch4 1:14 to 1:24). Held back by the missing trade-offs and edge cases: no 'failed' status, no cost of replaying a long log, no case where idempotent keys go wrong. An expert would want at least one of these.",
+  "clarity": "The visual sequence is easy to follow, but the narration uses terms before defining them: 'durable stream', 'subscriber' and 'projection' (chapter 1, 0:47 to 1:57), and 'entity' and 'handler' (chapter 1, 1:09; chapter 3, 0:16). Chapter 3 at 1:32 packs 'idempotently', 'primary key' and 'dedup' into one sentence for a newcomer, and the 'doorbell pinned to the door' metaphor at 0:48 is opaque.",
+  "story": "The arc is clear: the trapped state, the inversion, projections, sleeping between wakes, then the crash. The chapters call back to each other: ch2's 'hold that thought' is cashed in by the replay in ch4, ch3's pending wake returns as 'delivered again' in ch4 (1:25 to 1:40), and the closing 'nothing in it must survive a crash' pays off the thesis from ch1 1:52.",
+  "visual": "The strongest frames carry the idea: the X-marked phone, colleague and supervisor under a locked 'trapped' laptop (ch1 0:12 to 0:24), the stream splitting into tables (ch2 0:36 to 0:50), and the runner-dies-with-stream-intact frame (ch4 0:53 to 1:02). Held back by the offset marker placed at the start of the stream (ch4 1:12), the idempotency card that shows a result and not the collapse (ch3 1:37 to 1:43), the abstract ring for 'the agent' (ch3), and the runner box covering the events it is about (ch4 0:02, 0:50).",
+  "sync": "Motion lands on the words. Labels appear about 0.2 to 0.3 s after they are spoken, nothing shows early, and the live picture stayed within 30 ms of the sound. The slips are small: the chapter 3 'delivered twice' beat at 1:35 shows only one delivery, and the chapter 1 checklist items 'share' and 'fork' are on screen for under a second.",
+  "sound": "Measured clean: 133 to 145 words a minute over each chapter, every word heard, no slips, longest pause 1.31 s, steady loudness at -17.4 LUFS, and identifiers spoken as words ('child status', 'tool calls'). Held back by dense lists read in one breath (ch3 0:22, seven triggers; ch2 1:42, twenty collections) and by seven lines that came out hurried and had to be time-stretched to 168 words a minute (three in ch3, four in ch4).",
+  "curiosity": "'The agent is the durable stream' and 'an agent that sleeps for a month and wakes at the saved offset' (ch3 2:00 to 2:03) leave sharp mental models to chew on, and 'the process was never the agent' reframes the familiar. Held back by the absence of any code or API shape: the book points to docs and never shows a line of what a viewer would type."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "The spoken and on-screen words 'that is the database' are attributed to Kleppmann, but they are not among the matched quotes for that line (the matched ones are 'durable, commit log' and 'rebuild it from the log at any time').",
+   "fix": "Quote the exact sentence from the essay, or paraphrase it without quotation marks and cite the essay.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "major",
+   "problem": "The camera pans left during the tool-call trace, so the runs table and the start of the stream are cut off at the left edge from about 0:57 to 1:19. The table the narration refers to is half off the stage for about 20 seconds.",
+   "fix": "Zoom out, or keep the collection column fixed and scroll only the stream, so the tables stay fully on stage.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "major",
+   "problem": "Idempotency is shown as a card reading 'reply-1 · 1 row' with no second delivery arriving. The viewer is told that the primary key dedups, but never sees two writes collapse into one.",
+   "fix": "Animate the same reply-1 write landing twice on one key, with the second write merging into the existing row.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "major",
+   "problem": "'It's at least once, so writes must be idempotent: key each write by something stable, and let the primary key dedup' packs three terms into one sentence, none of them defined for a newcomer.",
+   "fix": "Define the idea before the term: 'The same wake can arrive twice, so write each result under a stable key. A repeat then overwrites the row instead of adding a second one.' Put 'idempotent' after that.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The narration says the handler 'reads back from the stream collections', but the handler box stays empty and no arrow reaches the stream, so the picture does not show the claim.",
+   "fix": "Draw the handler reading rows back from the collection, with an arrow from the stream to the handler, while the narration says it.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "'In a classic harness, the context lived in process memory... Kill the process, and the run stops' is a generalization about other harnesses. The cited Claude Code sessions doc only says transcripts are saved and can be resumed; it says nothing about process memory or runs stopping.",
+   "fix": "Name the specific tool and quote what its docs say, or cut the claim down to what the source supports.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:51",
+   "severity": "major",
+   "problem": "'That is the bet the whole platform makes' is sourced to Anthropic's Managed Agents post, a quote about Anthropic's own system. The Electric claim has no Electric source behind it on the stage or in the sources list.",
+   "fix": "Cite an Electric source for the Electric claim, or say the principle comes from Anthropic's architecture.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The offset X flag sits at the very start of the stream (frames 72 to 74 s), so the new runner seems to re-read from offset zero. The narration says it asks for 'everything after the offset I last processed', which is near the crash point.",
+   "fix": "Put X on the last processed event just before the crash point, and gray out the events already processed.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:51",
+   "severity": "major",
+   "problem": "The closing line depends on 'harness', which is used as if known: first at 0:11 in 'a classic harness' and never defined. A newcomer cannot tell what is outside it.",
+   "fix": "Define 'harness' once, before 0:11 or at the first use, as the code that wraps the model and its tools, and show it on the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "Generalises about 'a classic harness' (context in process memory, run stops when the process is killed) and cites Claude Code docs that only state where transcripts are stored.",
+   "fix": "Attribute the claim to the systems it describes, or cite a source that supports 'context in process memory'. Show Claude Code's transcript file as an example, not as a rule for all harnesses.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:51",
+   "severity": "major",
+   "problem": "Calls resumable, replayable logs 'the bet the whole platform makes' but never states what the bet costs: replay time on long logs, storage, or the need for idempotent handlers.",
+   "fix": "Add one beat on the cost of replay and of keeping the whole log, and one on what breaks if a handler is not idempotent. Then the bet is a contested trade-off, not only a thesis.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "major",
+   "problem": "Says a classic harness keeps context in process memory and that killing the process stops the run. The only cited source (Claude Code sessions doc) says transcripts are saved continuously as you work and can be resumed after exit; nothing cited supports the process-memory claim.",
+   "fix": "Cite a source for how a classic harness holds state, or narrow the line to what the doc says: the transcript is saved to disk as you work and can be resumed.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The crash demo leaves the tool call at 'executing' and never says whether the new runner re-runs the web search, marks it failed or waits. That is the central question of crash recovery for a side-effecting tool call, and it is unanswered.",
+   "fix": "Add a beat, with a cited source, on what happens to an executing tool call on replay, such as re-run with an idempotency key, mark failed, or wait for a result.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'That is the database' is presented as Kleppmann's words, but the quoted lines from his essay ('a distributed, durable commit log', 'could rebuild it from the log at any time') do not contain it.",
+   "fix": "Quote his exact sentence, or paraphrase without quote marks.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'Entity' and 'entity path' appear at first use without a definition, and the term recurs in ch2 ('every entity') and ch3 ('entity handler').",
+   "fix": "Define an entity once, in a sentence, the first time it is used, such as 'an entity is one agent with its own stream'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The timer reads 4:30 for one frame and then jumps to 10:00, which contradicts 'It runs for ten minutes'.",
+   "fix": "Start the timer at 10:00, or make the 4:30 frame a deliberate count-up with a clear reason.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "'Share' and 'fork' appear only as ghosted labels that fade out. Fork is never pictured.",
+   "fix": "Give share and fork a short picture (a second reader joining, a branch off the tape), or drop them from the list.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The 'online' cloud label is dark grey on near-black and is almost invisible, although the narration names the word.",
+   "fix": "Raise the label's contrast or size.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The checklist fades out just as 'share, and fork' is spoken, so the last two items are on screen for under a second and are only text.",
+   "fix": "Hold each item until its phrase ends, and give each one a small picture (for example a crash icon) rather than a word.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The built-in count climbs 9, then 18, then 20 over about two seconds (103 to 105 s) while 'twenty' is spoken, so the stage shows wrong numbers while the narration says 'Twenty'.",
+   "fix": "Land on 20 as the word is said, or make the count-up finish before the word.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "About eight seconds pass with only a bare stream glowing under the caption before the first question mark or event appears.",
+   "fix": "Start the first event under the opening line, or add a visible beat so the stage does not sit still at the start.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The camera pan crops the runs and messages boxes off the left edge while the tool call is followed (frames 57 to 65 s), so those tables are cut off during the scene.",
+   "fix": "Pan less, or keep the tables fully inside the stage while the tool call moves.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The big number counts up from 17 while the narration says 'Twenty built-in collections', so the stage shows a different number for about two seconds.",
+   "fix": "Start the counter at 20, or hold the count until the narration reaches 'twenty'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The stream pans to follow the tool call and clips 'run', 'step' and the text deltas off the left edge.",
+   "fix": "Keep the earlier events visible, or pan less far, so the tool call stays in view without cutting off what came before.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The quoted sentence lists six wake triggers (message, child finishing, change in an observed stream, schedule, webhook, Postgres sync). The narration says seven by splitting 'observed entity' and 'shared state' apart, which the quoted text does not show.",
+   "fix": "Check the doc's own list. If it has seven, quote that list; if not, drop the count or say 'six or seven'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "'Delivery is at least once' is not in the quoted source; the quotes say a written wake will eventually be delivered and handlers must be safe to re-run.",
+   "fix": "Quote the at-least-once sentence from the doc, or write 'may arrive more than once'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:52",
+   "severity": "minor",
+   "problem": "'An agent that can sleep for a month' is a specific claim with no source.",
+   "fix": "Say 'for as long as nothing arrives', or cite a source for the duration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The 'delivered twice' card appears two to three seconds after the narration says 'can arrive twice'.",
+   "fix": "Bring the card forward to the word 'twice'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "Three messages coalescing into one wake is drawn as three dashed boxes with red X marks, which read as errors or rejections.",
+   "fix": "Draw the three messages merging into one bracket, with no red X.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The 'delivered twice' label appears, but only one delivery is drawn, so the idempotent-dedup point (same key, same row) is not shown.",
+   "fix": "Show the same wake arriving twice and both writes landing on reply-1, with the row count staying at 1.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 'doorbell note pinned to the door' metaphor is not shown: nothing on screen is labelled a doorbell or a door.",
+   "fix": "Label the wake entry as the doorbell on screen, or drop the metaphor.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:59",
+   "severity": "minor",
+   "problem": "'An agent that can sleep for a month' is a capability claim that none of the cited sources supports.",
+   "fix": "Cite a source for multi-week sleep, or say what the sources support, such as sleeping until the next wake arrives.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'Entity handler', 'entity stream', 'runner', 'harness' and 'ack' are used without definition, and 'agent' and 'entity' are used for the same thing.",
+   "fix": "Define each term once on screen (agent or entity, handler, runner, harness) and use one name consistently.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'The server keeps no per-client session state at all' is stronger than the source, which says the server 'doesn't need' per-client session state.",
+   "fix": "Use the source's wording: the server does not need per-client session state.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The stage is nearly blank for about two seconds (the caption and one faint runner) between the transcript beat and the tape-player beat.",
+   "fix": "Keep the transcript on screen until the runner enters, or start the runner's entrance under the transcript.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The runner box covers the stream's events in several beats (for example the tc_01 block at 0:02 and the events near 0:50), hiding the very events the narration names.",
+   "fix": "Move the runner above the stream or shrink it, so the events it is about stay visible.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:49",
+   "severity": "minor",
+   "problem": "An unlabeled laptop with a red bar appears by the phone at 109 to 111 s. Its meaning (the old machine?) is unclear.",
+   "fix": "Label it, for example 'old runner', or remove it.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The runner sprite sits on top of the stream and hides tool-call events and labels (the tc_01 block) for most of the chapter.",
+   "fix": "Move the runner above the stream, or shrink it, so the events it reads and writes stay visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Three lines in chapter 3 and four in chapter 4 were recorded too fast and had to be time-stretched to 168 wpm, which can sound processed.",
+   "fix": "Trim those lines so they fit their slot at a natural pace, then re-record them.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The new-runner sprite sits over the first stream chips (run, inbox) for several seconds while it reads back, so the chips it is describing are hidden.",
+   "fix": "Move the runner above the stream or offset it so the first chips stay visible.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Across the chapter the voice runs from 135 to 176 wpm, and four lines had to be slowed to 168 because they were rushed, so the delivery is uneven.",
+   "fix": "Shorten the rushed lines or give them more screen time, so the recording does not need stretching.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch4 at 0:53 to 1:02, 'Look at what survived: the whole stream.' The runner's dashed box goes to 'runner: gone' while the stream stays lit and reads 'the stream: intact'. It makes the thesis, that the log is outside the process, visible in one frame. Show it to a friend.",
+ "confidence": "High on what the stage shows and when: I read all 32 frame pages and 12 per-second sheets. Medium on sourcing: I judged quotes as the evidence reports them and did not check the live URLs or Kleppmann's essay. Sound is judged from the measurements; I could not hear the recording. I did not read the grader-1 and grader-2 transcripts in the folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 6.5,
+   "clarity": 6.5,
+   "story": 8,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines carry a quote that supports them, and the stage numbers match the narration (20 collections, offsets 12 to 13, ack 16). Held back by ch4 0:11, where 'a classic harness' keeps context in process memory and stops when killed, but the cited Claude Code doc only says transcripts are saved and can be resumed. Also held back by ch4 1:51, where 'the bet the whole platform makes' rests on Anthropic's post about Anthropic's own system. Smaller: ch1 0:35 'that is the database' is put in Kleppmann's mouth without a matching quote, and ch3 0:22 says seven wake triggers where the quoted sentence lists six.",
+   "depth": "Real mechanisms: the tool-call status lifecycle (ch2 0:55 to 1:19), coalescing three messages into one wake over offsets 13 to 16 (ch3 1:21 to 1:32), at-least-once delivery with idempotent writes, and replay rebuilding a half-finished call as 'executing' (ch4 1:14 to 1:24). Held back by the missing trade-offs and edge cases: no 'failed' status, no cost of replaying a long log, no case where idempotent keys go wrong. An expert would want at least one of these.",
+   "clarity": "One idea per beat, short lines that are easy to say aloud, and a clear definition of 'runner' as a tape player. Held back by terms the later beats depend on that are never defined: 'entity' (ch1 1:09 onward), 'harness' (ch4 0:11, then the closing line at 1:51), and 'monotonic' and 'idempotently' (ch4 0:34, ch3 1:32).",
+   "story": "The arc is clear: the trapped state, the inversion, projections, sleeping between wakes, then the crash. The chapters call back to each other: ch2's 'hold that thought' is cashed in by the replay in ch4, ch3's pending wake returns as 'delivered again' in ch4 (1:25 to 1:40), and the closing 'nothing in it must survive a crash' pays off the thesis from ch1 1:52.",
+   "visual": "The strongest frames carry the idea: the X-marked phone, colleague and supervisor under a locked 'trapped' laptop (ch1 0:12 to 0:24), the stream splitting into tables (ch2 0:36 to 0:50), and the runner-dies-with-stream-intact frame (ch4 0:53 to 1:02). Held back by the offset marker placed at the start of the stream (ch4 1:12), the idempotency card that shows a result and not the collapse (ch3 1:37 to 1:43), the abstract ring for 'the agent' (ch3), and the runner box covering the events it is about (ch4 0:02, 0:50).",
+   "sync": "Labels land about 0.2 to 0.3 s after the word, and motion follows the narration in every chapter. Two misses: the counter reads 9 and then 18 while 'twenty' is spoken (ch2 1:43 to 1:45), and the offset marker sits where the narration says the offset is not (ch4 1:12).",
+   "sound": "Measured clean: 133 to 145 words a minute over each chapter, every word heard, no slips, longest pause 1.31 s, steady loudness at -17.4 LUFS, and identifiers spoken as words ('child status', 'tool calls'). Held back by dense lists read in one breath (ch3 0:22, seven triggers; ch2 1:42, twenty collections) and by seven lines that came out hurried and had to be time-stretched to 168 words a minute (three in ch3, four in ch4).",
+   "curiosity": "'The agent is the durable stream' and 'an agent that sleeps for a month and wakes at the saved offset' (ch3 2:00 to 2:03) leave sharp mental models to chew on, and 'the process was never the agent' reframes the familiar. Held back by the absence of any code or API shape: the book points to docs and never shows a line of what a viewer would type."
+  },
+  {
+   "accuracy": "Most lines trace to a quote that supports them. Chapter 4 at 0:11 generalises: 'In a classic harness, the context lived in process memory… Kill the process, and the run stops' is cited to Claude Code docs that only say where transcripts are stored. Chapter 3 at 1:52 'sleep for a month' has no source, and chapter 2 at 0:42 orders the tool-call statuses from an enum (the order is inferred). On stage, a '17' shows while the narration says 'twenty' (chapter 2, 1:44).",
+   "depth": "The chapters explain the mechanisms at the level of the vendor's own pages: stream, projections, wake coalescing, offsets. Missing are what replaying a long log costs, how offsets and ordering behave across streams, what a non-idempotent handler does on redelivery, and any trade-off. The only numbers are illustrative (offset 12 to 13, ack 16, twenty collections).",
+   "clarity": "The visual sequence is easy to follow, but the narration uses terms before defining them: 'durable stream', 'subscriber' and 'projection' (chapter 1, 0:47 to 1:57), and 'entity' and 'handler' (chapter 1, 1:09; chapter 3, 0:16). Chapter 3 at 1:32 packs 'idempotently', 'primary key' and 'dedup' into one sentence for a newcomer, and the 'doorbell pinned to the door' metaphor at 0:48 is opaque.",
+   "story": "The arc is strong. Chapter 1 leaves 'the state is trapped' and the phone unresolved; chapter 2 ends 'Hold that thought — chapter four cashes it in'; chapter 4 pays that off with replay and 'same stream, new reader' for the phone. Chapter 3's wake mechanism sets up chapter 4's 'pending wake is delivered', and the closing line 'Nothing in it must survive a crash' is memorable.",
+   "visual": "Chapters 1, 2 and 4 carry their ideas in the picture: the phone and colleague crossed out, the locked stream, Stream DB routing a tool-call row, and the replay returning tc_01 to 'executing'. Chapter 3 is a ring with floating labels, and its handler box stays empty at 1:21 to 1:31 while the narration says it reads back from the stream. 'Share' and 'fork' in chapter 1 never get a picture, and the runner sprite in chapter 4 covers stream events.",
+   "sync": "Very tight. Chapter 1's 'trapped' lands at 0:21 and 'Kleppmann' at 0:36. Chapter 4's 'Look at what survived' at 0:55 coincides with 'the stream: intact', and 'runner dies' appears at 0:50 while the tool call is still executing. Labels trail their words by about 0.2 to 0.3 s (median). The small lags are chapter 3's 'asleep: nothing held' (about 2 s after 'no held resources') and 'delivered twice' (2 to 3 s after 'can arrive twice').",
+   "sound": "Every line falls at or near the 110 to 170 wpm band (chapter averages 133 to 145), with no slips and steady loudness at -17.4 LUFS. Four lines in chapter 4 and three in chapter 3 ran hurried and were time-stretched to 168 wpm, a sign the script is long for its slot. Dense lists such as 'every event carries a type and a key, and those two fields route it to a collection, and to a row' (chapter 2, 0:42) are hard to follow by ear.",
+   "curiosity": "'The agent is the durable stream' is a sharp mental model, and 'Hold that thought' sets up a real question. But the book never says where the design could cost something or fail, so no open question is left for a viewer to chase. It sends viewers to docs rather than showing the code."
+  },
+  {
+   "accuracy": "Most lines match their matched quotes, and the wake and Durable Streams claims are well sourced. Two claims are held back. Chapter 4 at 0:11 says a classic harness keeps context in process memory and stops when the process is killed; the one cited doc (Claude Code sessions) says transcripts are saved as you work, and nothing cited supports the process-memory claim. Chapter 1 at 0:39 puts 'that is the database' in Kleppmann's mouth, but that phrase is not among the matched quotes.",
+   "depth": "The mechanisms are real: offsets, typed events keyed to rows, the tool-call status lifecycle, coalesced wakes, at-least-once delivery with primary-key dedup, and replay. There are no numbers, trade-offs or edge cases. Chapter 4 at 1:21 rebuilds a tool call at 'executing' and never says whether the new runner re-runs the web search, marks it failed or leaves it, which is the central question of crash recovery.",
+   "clarity": "Chapter 1 and the chapter 2 hook are easy to follow, and most terms get an on-screen label. But the book uses agent, entity, handler, runner, harness and process for overlapping roles, and never defines harness or entity. 'Ack' and 'primary key' also go unexplained. The chapter 3 'doorbell' metaphor at 0:48 is not shown on screen.",
+   "story": "There is a clear arc. Chapter 1 states the thesis. Chapter 2 opens with 'What lands on the stream?' and says 'hold that thought'. Chapter 3 plants 'written = will be delivered', and chapter 4 pays off both the replay and the pending wake. The close, 'Nothing in it must survive a crash', is memorable.",
+   "visual": "Chapter 2 (the stream, the tables, the layers) and chapter 4 (crash and replay) carry their ideas in pictures. Chapter 1's checklist at 1:32 to 1:48 is text that repeats the narration, and chapter 3's ring is never explained. The chapter 2 camera pan at 0:57 crops the runs table for about 20 seconds, the new runner in chapter 4 covers stream chips, and the red X marks in chapter 3 read as errors.",
+   "sync": "Motion lands on the words. Labels appear about 0.2 to 0.3 s after they are spoken, nothing shows early, and the live picture stayed within 30 ms of the sound. The slips are small: the chapter 3 'delivered twice' beat at 1:35 shows only one delivery, and the chapter 1 checklist items 'share' and 'fork' are on screen for under a second.",
+   "sound": "The recording is clean. Every word was heard as written, there are no slips, the loudness and peaks are fine, pauses stay under 1.4 s, and there is no music to fight the voice. Chapter averages are 133 to 145 wpm, but line rates run from 117 to 178 wpm, and four lines in chapter 4 had to be slowed to 168 because they were rushed.",
+   "curiosity": "The unanswered question of what happens to an executing tool call after a crash is sharp, and 'the agent is the durable stream; everything else is a projection or a subscriber' is a usable mental model. The book does not point to code or to a specific doc for the replay step, so it does little to send the viewer to the source."
+  }
+ ]
+}

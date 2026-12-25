@@ -1,0 +1,918 @@
+{
+ "version": 1,
+ "slug": "electric-internals",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Tape",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Losing the connection loses the bytes that were still in flight.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Why durable streams",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "README.md",
+       "lines": "54",
+       "quote": "you either lose in-flight data or build a bespoke backend storage and client resume protocol on top."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Resuming a dropped model stream means re-running the request and paying the model again.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Streaming needs to be durable",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Resuming means re-running the request and re-billing the LLM."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A stream is an append-only, durable sequence of bytes at a URL.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Streams",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "URL-addressable, append-only, durable sequence of bytes"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Every position in a stream has an offset, and offsets are lexicographically sortable, so they order the stream.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Offsets",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "Every position in a stream is identified by an"
+      },
+      {
+       "label": "Offsets",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "127",
+       "quote": "Offsets are opaque to clients but are lexicographically sortable, allowing clients to determine ordering and resume from any point."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each read response gives the offset that the next read must use.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Offsets",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "1240",
+       "quote": "use the `Stream-Next-Offset` value returned in responses for subsequent read requests"
+      },
+      {
+       "label": "Streams",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "Store this value and use it for your next request to resume where you left off."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Producers and consumers are separate requests, so a reader that dies does not stop the producer's appends.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Streams",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "Producers append events; any number of consumers"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A reader that saved its offset resumes from that offset, then can follow the stream live.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Streams",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "Store this value and use it for your next request to resume where you left off."
+      },
+      {
+       "label": "Live modes",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "Once a consumer has caught up, it can subscribe to new data in real time using one of two live modes."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The offset -1 starts at the beginning of the stream; now starts at the tail and skips existing data.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Offsets",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "Beginning of the stream (equivalent to omitting the offset)"
+      },
+      {
+       "label": "Offsets",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "skip all existing data and read only new messages"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Streams are durable and ordered, resumable by offset, and work over plain HTTP.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Streams overview",
+       "url": "https://electric.ax/docs/streams.md",
+       "quote": "Streams are durable, ordered and CDN-cacheable"
+      },
+      {
+       "label": "It's just HTTP",
+       "url": "https://electric.ax/streams.md",
+       "quote": "If your runtime can speak HTTP, it can read and write an Electric Stream."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Durable Proxy",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "The client sends the real URL and method in headers, and relabels Authorization as Upstream-Authorization.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createDurableFetch, create path",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/client/durable-fetch.ts",
+       "lines": "157",
+       "quote": "\"Upstream-URL\": upstream,"
+      },
+      {
+       "label": "createDurableFetch, create path",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/client/durable-fetch.ts",
+       "lines": "164",
+       "quote": "// Relabel: user's Authorization -> Upstream-Authorization"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The proxy checks the upstream URL against its allowlist and returns 403 before it contacts the upstream.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleCreateStream, step 4",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "156",
+       "quote": "// Step 4: Validate upstream URL and check allowlist"
+      },
+      {
+       "label": "handleCreateStream, step 4",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "168",
+       "quote": "Upstream URL is not in allowlist"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "For an allowed upstream, the proxy creates a stream on the durable streams server and makes the upstream call itself.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleCreateStream, steps 7 and 9",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "194",
+       "quote": "upstreamResponse = await fetch(upstreamUrl, {"
+      },
+      {
+       "label": "handleCreateStream, step 9",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "252",
+       "quote": "// Create stream on underlying durable streams server"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The client gets a 201 with a Location header holding a signed URL that expires.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleCreateStream, step 10",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "283",
+       "quote": "// Step 10: Generate pre-signed URL and respond"
+      },
+      {
+       "label": "readFromStream",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/client/durable-fetch.ts",
+       "lines": "267",
+       "quote": "The pre-signed URL already contains expires/signature for auth."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "As bytes arrive, the proxy batches them. It flushes at four kilobytes, or when a chunk lands fifty milliseconds after the batch began, and appends each batch.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "pipeUpstreamBody, flush check",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/upstream.ts",
+       "lines": "228",
+       "quote": "// Flush on size or time threshold"
+      },
+      {
+       "label": "pipeUpstreamBody, flush check",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/upstream.ts",
+       "lines": "231",
+       "quote": "Date.now() - batchStartTime >= batchTimeThreshold"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The client reads the tape through its pre-signed URL and follows it live, not the upstream connection.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "readFromStream",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/client/durable-fetch.ts",
+       "lines": "276",
+       "quote": "const streamResponse = await stream({"
+      },
+      {
+       "label": "readFromStream",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/client/durable-fetch.ts",
+       "lines": "280",
+       "quote": "live: `sse`, // Follow until stream closes"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The upstream pipe runs in the background, so a client disconnect does not stop it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleCreateStream, step 11",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "302",
+       "quote": "// Step 11: Start background piping"
+      },
+      {
+       "label": "handleCreateStream, step 11",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "309",
+       "quote": "// Pipe in background (don't await)"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "When the client returns with the same request identifier, its saved ticket is still there. It reads the tape again from the start, catches up, and rides live.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "createDurableFetch, resume path",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/client/durable-fetch.ts",
+       "lines": "278",
+       "quote": "offset: credentials.offset === `-1` ? undefined : credentials.offset,"
+      },
+      {
+       "label": "createDurableFetch, create path",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/client/durable-fetch.ts",
+       "lines": "216",
+       "quote": "const credentials: StreamCredentials = {"
+      },
+      {
+       "label": "Client credentials",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/README.md",
+       "lines": "204",
+       "quote": "The client persists stream credentials (pre-signed URL, offset, content type)"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "When the upstream finishes, the proxy closes the stream. Any number of readers can replay the full response until its time-to-live runs out, a day by default.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handleCreateStream, step 9",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/create-stream.ts",
+       "lines": "261",
+       "quote": "\"Stream-TTL\": String(options.streamTtlSeconds ?? 86400)"
+      },
+      {
+       "label": "Server options",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/README.md",
+       "lines": "270",
+       "quote": "Stream expiration time (24 hours)"
+      },
+      {
+       "label": "Stream-TTL",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "252",
+       "quote": "The stream expires after being idle (no reads or writes) for this duration."
+      },
+      {
+       "label": "pipeUpstreamBody, end of body",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/upstream.ts",
+       "lines": "176",
+       "quote": "// Mark the stream as closed"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The proxy streams the response body of any allowed HTTP upstream onto a durable stream.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Module header",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/proxy/src/server/upstream.ts",
+       "lines": "5",
+       "quote": "their response bodies to durable storage with batching."
+      },
+      {
+       "label": "When to use it",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-proxy.md",
+       "lines": "69",
+       "quote": "Use the proxy when you already have an SSE or streaming AI endpoint"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Durable State",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "A state-protocol stream carries typed insert, update and delete events on JSON messages, not raw bytes.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Durable State",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "10",
+       "quote": "Instead of treating a stream as raw bytes, you work with typed"
+      },
+      {
+       "label": "3. Protocol Overview",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "72",
+       "quote": "The State Protocol operates on streams created with"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Each change message carries a type, a key, a value and an operation of insert, update or delete.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "4.1 Change Messages",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "91",
+       "quote": "Change messages represent state mutations."
+      },
+      {
+       "label": "4.1 Change Messages",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "111",
+       "quote": "`operation` (string): One of"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "One stream can hold several entity types, and a reader applies them in stream order.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "8.3 Multi-Type Streams",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "403",
+       "quote": "Chat rooms with users, messages, reactions, and receipts"
+      },
+      {
+       "label": "6. State Materialization",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "308",
+       "quote": "Process messages in the order they appear in the stream"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Materialized state maps each type and key to its latest value, built by applying events in order from an empty state.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "6. State Materialization",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "306",
+       "quote": "Clients materialize state by applying change messages sequentially in stream order."
+      },
+      {
+       "label": "MaterializedState",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/materialized-state.ts",
+       "lines": "6",
+       "quote": "It organizes data by type, where each type contains a map of key -> value."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "An insert adds an entry, an update overwrites it, and a delete removes it. Each reader rebuilds the map in memory from those events.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "MaterializedState class",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/materialized-state.ts",
+       "lines": "10",
+       "quote": "private data: Map<string, Map<string, unknown>>"
+      },
+      {
+       "label": "MaterializedState class",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/materialized-state.ts",
+       "lines": "4",
+       "quote": "MaterializedState maintains an in-memory view of state from change events."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Applying the same ordered events with the same apply step gives the same map for any reader.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "6. State Materialization",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "306",
+       "quote": "Clients materialize state by applying change messages sequentially in stream order."
+      },
+      {
+       "label": "MaterializedState.apply",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/materialized-state.ts",
+       "lines": "19",
+       "quote": "apply(event: ChangeEvent): void {"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Snapshot markers bracket a complete dump of current state, which a reader can use instead of replaying older changes.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Control messages",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "72",
+       "quote": "Marks the beginning of a snapshot -- a complete dump of current state"
+      },
+      {
+       "label": "4.2.1 Snapshot Boundaries",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "219",
+       "quote": "control messages delimit snapshot boundaries"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A reset tells readers to clear their state and restart; the stream stays the record and the map is derived from it.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "4.2.2 Reset Control",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "243",
+       "quote": "clear their materialized state and restart from the indicated offset"
+      },
+      {
+       "label": "Terminology",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "64",
+       "quote": "An in-memory or persistent view of state constructed by applying change events sequentially."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The state protocol gives database-style sync semantics over durable streams, with no database server.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/STATE-PROTOCOL.md",
+       "lines": "13",
+       "quote": "enabling database-style sync semantics over durable streams"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "StreamDB",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Each collection names an entity type, a schema and a primary key; the database routes each event to its collection by type.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Define a StandardSchema",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "26",
+       "quote": "Each collection maps an entity type to a"
+      },
+      {
+       "label": "EventDispatcher.dispatchChange",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/stream-db.ts",
+       "lines": "273",
+       "quote": "const handler = this.handlers.get(event.type)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Preload reads the stream from the beginning, applies events in order, and marks the database ready when the stream reports up to date.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Create a StreamDB",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "89",
+       "quote": "reads the stream from the beginning, materializes the current state"
+      },
+      {
+       "label": "EventDispatcher.dispatchChange",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/stream-db.ts",
+       "lines": "261",
+       "quote": "Writes are buffered until commit() is called via markUpToDate()."
+      },
+      {
+       "label": "createStreamDB, consumer",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/stream-db.ts",
+       "lines": "717",
+       "quote": "if (batch.upToDate || dispatcher.ready) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Differential dataflow updates only the output rows that a change touches.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Reactive queries",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "126",
+       "quote": "TanStack DB uses differential dataflow"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "An optimistic action applies the change to local state immediately, while the stream write happens later.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Optimistic actions",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "140",
+       "quote": "Actions update local state immediately while persisting changes to the stream asynchronously"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The write is appended to the stream with a transaction id.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Optimistic actions",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "152",
+       "quote": "const txid = crypto.randomUUID()"
+      },
+      {
+       "label": "Optimistic actions",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "155",
+       "quote": "schema.users.insert({ value: user, headers: { txid } })"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The transaction id is marked seen when its batch commits, and awaitTxId resolves then.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "EventDispatcher.markUpToDate",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/stream-db.ts",
+       "lines": "412",
+       "quote": "// Commit pending txids"
+      },
+      {
+       "label": "EventDispatcher.awaitTxId",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "packages/state/src/stream-db.ts",
+       "lines": "483",
+       "quote": "Wait for a specific txid to be seen in the stream"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "If the append fails, the ghost rolls back. The row counts as confirmed only once the tape carries it back.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Optimistic actions",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "167",
+       "quote": "If the server mutation fails, TanStack DB rolls back the optimistic update."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Queries read the folded state, writes are appended to the stream, and changes come back to readers through the stream.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Reactive queries",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "93",
+       "quote": "queries that update automatically when data changes"
+      },
+      {
+       "label": "Optimistic actions",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "140",
+       "quote": "Actions update local state immediately while persisting changes to the stream asynchronously"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "StreamFS & the Stack",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "StreamFS is a shared filesystem for AI agents built on Durable Streams, and it stores its state only in streams.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "StreamFS",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "10",
+       "quote": "StreamFS is a shared filesystem for AI agents built on Durable Streams."
+      },
+      {
+       "label": "Initialize a filesystem",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "33",
+       "quote": "StreamFS stores state in:"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "StreamFS keeps its state in one metadata stream and in content streams keyed by id.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Initialize a filesystem",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "36",
+       "quote": "content streams at `/_content/{id}`"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Creating a file writes its bytes to a content stream and records the path in the metadata stream, which replays into the directory tree.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Why it fits AI agents",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "87",
+       "quote": "Durable replay through metadata and content streams"
+      },
+      {
+       "label": "Initialize a filesystem",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "33",
+       "quote": "StreamFS stores state in:"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A write based on a stale version is rejected with PreconditionFailedError, so the writer must re-read and retry.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Why it fits AI agents",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "85",
+       "quote": "Stale-write detection via `PreconditionFailedError`"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "So the second agent isn't polling a disk. It replays the same tape, holds the same tree, and sees each change shortly after it lands.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Why it fits AI agents",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "84",
+       "quote": "Eventual consistency over durable streams"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "The proxy writes streams, the state protocol types them, StreamDB folds and queries them, and StreamFS builds trees from them.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Durable State",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "10",
+       "quote": "Durable State adds structured state changes on top of Durable Streams."
+      },
+      {
+       "label": "When to use it",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-proxy.md",
+       "lines": "69",
+       "quote": "Use the proxy when you already have an SSE or streaming AI endpoint"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Each of the four layers reads or writes a durable stream.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Durable State",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "10",
+       "quote": "Durable State adds structured state changes on top of Durable Streams."
+      },
+      {
+       "label": "Front matter",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-db.md",
+       "lines": "10",
+       "quote": "Type-safe reactive database in a durable stream."
+      },
+      {
+       "label": "Initialize a filesystem",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "33",
+       "quote": "StreamFS stores state in:"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

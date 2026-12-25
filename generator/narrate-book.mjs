@@ -20,7 +20,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canListen, hearLines } from './listen.mjs';
+import { canListen, hearLines, misheard } from './listen.mjs';
 import { sanitizeSpoken, synthesizeChapter } from './tts.mjs';
 import { speakabilityProblems, spokenForm } from './speakable.mjs';
 
@@ -135,6 +135,12 @@ const memo = async (file, make) => {
   return JSON.parse(readFileSync(file, 'utf8'));
 };
 
+/** A hearing kept from an earlier run, read again by today's listener. The words heard stay; a slip that today's listener
+ *  explains away (it has learned that "2x4s" is "two by fours") is no longer one. A line whose words today's listener
+ *  still finds wrong keeps what was found then. */
+export const readAgain = (heard, texts) =>
+  heard.map((h, i) => (h.differences.some((d) => d.slip) && !misheard(texts[i], h.words.map(([w]) => w).join(' ')).differences.some((d) => d.slip) ? { ...h, differences: h.differences.filter((d) => !d.slip) } : h));
+
 /** How slowly a line is read that has to be recorded again because the voice rushed it (1 is the voice's own pace). */
 const SLOWLY = 0.86;
 
@@ -151,7 +157,7 @@ async function recordLine({ spoken, i, voiceId, work, slowly = false }) {
     });
     const words = wordTimes([sanitizeSpoken(spoken[i])], alignment)[0];
     if (!canListen()) return { file: `${base}.mp3`, words };
-    const [again] = await memo(`${base}.heard.json`, () => hearLines(`${base}.mp3`, [{ text: spoken[i], at: words[0][1] }], words.at(-1)[2] + 0.25));
+    const [again] = readAgain(await memo(`${base}.heard.json`, () => hearLines(`${base}.mp3`, [{ text: spoken[i], at: words[0][1] }], words.at(-1)[2] + 0.25)), [spoken[i]]);
     if (!slips(again).length) return { file: `${base}.mp3`, words };
   }
   return null;
@@ -162,7 +168,7 @@ async function mend({ raw, said, spoken, voiceId, work, key }) {
   if (!canListen()) return { file: raw, said, notes: ['not listened to (set WHISPER_CLI and WHISPER_MODEL)'] };
   const notes = [];
   const lines = spoken.map((text, i) => ({ text, at: said[i][0][1] }));
-  const heard = await memo(join(work, `${key}.heard.json`), () => hearLines(raw, lines, said.at(-1).at(-1)[2] + 0.25));
+  const heard = readAgain(await memo(join(work, `${key}.heard.json`), () => hearLines(raw, lines, said.at(-1).at(-1)[2] + 0.25)), spoken);
   const patches = new Map();
   for (const [i, h] of heard.entries()) {
     if (!slips(h).length) continue;
@@ -180,9 +186,9 @@ async function mend({ raw, said, spoken, voiceId, work, key }) {
 
 /**
  * Which lines of a recorded chapter have to be recorded for it to say something new: for every new line, the old line
- * with the same words, in order. Null when the chapters are too different for the old take to be worth keeping.
+ * with the same words, in order. Null when more than `most` of the lines are new: then the old take isn't worth keeping.
  */
-export function reuse(before, after) {
+export function reuse(before, after, most = 0.6) {
   const best = Array.from({ length: before.length + 1 }, () => new Array(after.length + 1).fill(0));
   for (let i = before.length - 1; i >= 0; i--) for (let j = after.length - 1; j >= 0; j--) best[i][j] = before[i] === after[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
   const from = [];
@@ -192,7 +198,7 @@ export function reuse(before, after) {
     else { from.push(null); j++; }
   }
   const fresh = from.filter((i) => i === null).length;
-  return fresh <= after.length * 0.6 ? from : null;
+  return fresh <= after.length * most ? from : null;
 }
 
 /** Set a chapter together from the lines of an earlier take and lines recorded on their own. */
@@ -289,15 +295,16 @@ function splice({ raw, said, patches, out }) {
 
 async function record({ slug, n, chapter, voiceId, dryRun, again = [], closes = false }) {
   const spoken = chapter.lines.map((l) => spokenForm(l));
-  const bad = spoken.flatMap((s, i) => speakabilityProblems(s).map((p) => `line ${i}: ${p}: “${s}”`));
-  if (bad.length) throw new Error(`chapter ${n} can't be read aloud:\n  ${bad.join('\n  ')}`);
   const id = createHash('sha256').update(JSON.stringify([voiceId, spoken])).digest('hex').slice(0, 16);
   const work = join(ROOT, '.orly-work', 'voice', slug);
   const raw = join(work, `chapter-${n}-${id}.mp3`);
   const rawTimes = join(work, `chapter-${n}-${id}.json`);
   const characters = spoken.join('\n\n').length;
   const last = lastTake(work, n);
-  const from = last?.voiceId === voiceId ? reuse(last.spoken, spoken)?.map((i, k) => (again.includes(k) ? null : i)) : null;
+  const from = last?.voiceId === voiceId ? reuse(last.spoken, spoken, last.shelf ? 1 : undefined)?.map((i, k) => (again.includes(k) ? null : i)) : null;
+  // a line that has been recorded already was read aloud: only new ones have to pass
+  const bad = spoken.flatMap((s, i) => (from && from[i] !== null ? [] : speakabilityProblems(s).map((p) => `line ${i}: ${p}: “${s}”`)));
+  if (bad.length) throw new Error(`chapter ${n} can't be read aloud:\n  ${bad.join('\n  ')}`);
   if (again.length && !from) throw new Error(`chapter ${n}: only lines of a recorded chapter can be recorded again`);
   const fresh = again.length > 0 || !existsSync(raw) || !existsSync(rawTimes);
   let made;
@@ -328,7 +335,7 @@ async function record({ slug, n, chapter, voiceId, dryRun, again = [], closes = 
     made = await mend({ raw, said: wordTimes(spoken.map(sanitizeSpoken), alignment), spoken, voiceId, work, key: `chapter-${n}-${id}` });
   }
   const { file, said, notes } = made;
-  if (!dryRun) writeFileSync(join(work, `chapter-${n}.last.json`), JSON.stringify({ voiceId, spoken, file, said }));
+  if (!dryRun) writeFileSync(join(work, `chapter-${n}.last.json`), JSON.stringify({ voiceId, spoken, file, said, ...(last?.shelf ? { shelf: true } : {}) }));
 
   mkdirSync(dirname(audioPath(slug, n)), { recursive: true });
   mkdirSync(bookDir(slug), { recursive: true });

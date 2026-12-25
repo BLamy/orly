@@ -1,0 +1,826 @@
+{
+ "version": 1,
+ "slug": "key-value-store",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "One Big Hash Table: the first answer",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "The primer abstracts a key-value store as a hash table, and its solutions folder has a HashTable class with set and get.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Key-value store",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1005",
+       "quote": "Abstraction: hash table"
+      },
+      {
+       "label": "HashTable",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/object_oriented_design/hash_table/hash_map.py",
+       "lines": "8",
+       "quote": "class HashTable(object):"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The hash function turns a key into a bucket number: take the key, mod the table size. Our key, user forty-two, counts as the number forty-two here, and lands in bucket two of an eight-bucket table.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HashTable._hash_function",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/object_oriented_design/hash_table/hash_map.py",
+       "lines": "15",
+       "quote": "return key % self.size"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Reads retrace the same arithmetic. One hash finds the bucket, then a short search inside it: constant time on average.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "HashTable.get",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/object_oriented_design/hash_table/hash_map.py",
+       "lines": "27",
+       "quote": "for item in self.table[hash_index]:"
+      },
+      {
+       "label": "Key-value store",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1007",
+       "quote": "A key-value store generally allows for O(1) reads and writes"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The primer's key-value store is a hash table, often backed by memory, so an in-memory hash table on one machine is a key-value store.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Key-value store",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1007",
+       "quote": "is often backed by memory or SSD"
+      },
+      {
+       "label": "Key-value store",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1005",
+       "quote": "Abstraction: hash table"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "If one machine holds every key, all the keys must fit in its memory; that is why sharding gives each database only a subset of the data.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Sharding",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "903",
+       "quote": "Sharding distributes data across different databases such that each database can only manage a subset of the data"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A single machine is a single point of failure, and data not yet replicated to another node can be lost if that machine fails.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Load balancer",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "718",
+       "quote": "A single load balancer is a single point of failure"
+      },
+      {
+       "label": "Disadvantage(s): replication",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "863",
+       "quote": "There is a potential for loss of data if the master fails before any newly written data can be replicated to other nodes"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Sharding splits data across machines for scale, and replication is one of the two patterns for high availability, so one machine can vanish without the data being lost.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Availability patterns",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "501",
+       "quote": "There are two complementary patterns to support high availability"
+      },
+      {
+       "label": "Sharding",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "903",
+       "quote": "Sharding distributes data across different databases such that each database can only manage a subset of the data"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "With consistent hashing, a node joining or leaving affects only its immediate neighbours, so growth does not move every key.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.2",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "departure or arrival of a node only affects its immediate neighbors and other nodes remain unaffected"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Consistent Hashing: slicing the keyspace",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In a traditional hash table, a change in the number of slots remaps nearly all keys, because the key-to-slot mapping is a modular operation.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Consistent hashing, introduction",
+       "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+       "quote": "because the mapping between the keys and the slots is defined by a modular operation"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Then the cluster grows by one. N changes from 3 to 4, and redoing the arithmetic moves about three keys in four. Growth becomes a stampede.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Consistent hashing, introduction",
+       "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+       "quote": "a change in the number of array slots causes nearly all keys to be remapped"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Consistent hashing throws away N. Hash keys and nodes into one fixed space that never changes size: everything a hash function can output.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.2",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "the output range of a hash function is treated as a fixed circular space"
+      },
+      {
+       "label": "Dynamo §4.1",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "It applies a MD5 hash on the key to generate a 128-bit identifier"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The hash range wraps: the largest hash value is followed by the smallest, so the line is glued into a ring.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.2",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "the largest hash value wraps around to the smallest hash value"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Each key walks the ring clockwise and is owned by the first node whose position is larger than the key's position.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.2",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "walking the ring clockwise to find the first node with a position larger than the item's position"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "When a node joins, only the keys in the arc it takes over move; the other nodes are unaffected.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.2",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "departure or arrival of a node only affects its immediate neighbors and other nodes remain unaffected"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Count it: about one key in four moves, and the others never notice. Compare that with the stampede. This is the whole sales pitch.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Consistent hashing, introduction",
+       "url": "https://en.wikipedia.org/wiki/Consistent_hashing",
+       "quote": "only n / m keys need to be remapped on average where n is the number of keys and m is the number of slots"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Replication: three copies or it didn't happen",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Each key is assigned to exactly one coordinator node, which is its home.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.3",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "is assigned to a coordinator node"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Data not yet replicated elsewhere can be lost when the machine holding it fails.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Disadvantage(s): replication",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "863",
+       "quote": "There is a potential for loss of data if the master fails before any newly written data can be replicated to other nodes"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The coordinator stores the key and replicates it to the N-1 clockwise successors; with N = 3 that is B, C and D.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.3",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "the coordinator replicates these keys at the N-1 clockwise successor nodes in the ring"
+      },
+      {
+       "label": "Dynamo §4.3, Figure 2",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "node B replicates the key k at nodes C and D in addition to storing it locally"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "That clockwise order isn't decoration. Your home node and the next ones clockwise are the preference list. The first three on it, B, C and D, hold your replicas.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.3",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "The list of nodes that is responsible for storing a particular key is called the preference list"
+      },
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Typically, this is the first among the top N nodes in the preference list"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The primer's table gives 99.9% availability as 8h 45min 57s of downtime a year, which is almost nine hours.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "99.9% availability - three 9s",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "543",
+       "quote": "Downtime per year | 8h 45min 57s"
+      },
+      {
+       "label": "99.9% availability - three 9s",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "539",
+       "quote": "99.9% availability - three 9s"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Three independent 99.9% components in parallel give 1 - (1 - 0.999)^3 = 1 - 0.000000001, which is 99.9999999%: nine nines. The primer's formula has two components; the third extends it.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Availability in parallel",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "576",
+       "quote": "Availability (Total) = 1 - (1 - Availability (Foo)) * (1 - Availability (Bar))"
+      },
+      {
+       "label": "Availability in parallel",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "579",
+       "quote": "their total availability in parallel would be 99.9999%"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Reads go to the first N healthy nodes in the preference list, skipping any that are down, so they reach the surviving copies.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Read and write operations involve the first N healthy nodes in the preference list, skipping over those that are down or inaccessible"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Dynamo uses an anti-entropy protocol to keep replicas synchronized, so a node that was down catches up.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.7",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Dynamo implements an anti-entropy (replica synchronization) protocol to keep the replicas synchronized"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Quorums: two dials on the front panel",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Three replicas now hold our key. Usually the first of them, B, coordinates each request. Two dials set how many must answer: W and R.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Typically, this is the first among the top N nodes in the preference list"
+      },
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "This protocol has two key configurable values: R and W"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "W is the minimum number of nodes that must take part in a write, R is the minimum that must take part in a read, and a read returns after R responses.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "R is the minimum number of nodes that must participate in a successful read operation"
+      },
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "W is the minimum number of nodes that must participate in a successful write operation"
+      },
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "waits for R responses before returning the result to the client"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The coordinator writes locally and needs W-1 more confirmations, so W confirmations in all; the write itself goes to all N nodes.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "The coordinator then sends the new version (along with the new vector clock) to the N highest-ranked reachable nodes"
+      },
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "If at least W-1 nodes respond then the write is considered successful"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "B and C confirm, and done is declared. D has not confirmed, and nobody waited for it. That's a stale replica, and it's allowed.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "The coordinator then sends the new version (along with the new vector clock) to the N highest-ranked reachable nodes"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Now a read with R at two. The coordinator asks all three and answers once two reply. D says old, C says new. Their vector clocks show the new has seen all the old did: the old is an ancestor, so the new wins.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "waits for R responses before returning the result to the client"
+      },
+      {
+       "label": "Dynamo §4.4",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "the first is an ancestor of the second and can be forgotten"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Two of three replicas written and two read: the two sets must share a node, since 2 + 2 is more than 3, which is the rule R + W > N.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Setting R and W such that R + W > N yields a quorum-like system"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "With a strict quorum, that's the whole guarantee in one line: W plus R, greater than N.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "it does not enforce strict quorum membership"
+      },
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Setting R and W such that R + W > N yields a quorum-like system"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "With W at N, every write waits for the slowest of its replicas, so write latency is set by the slowest machine.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "the latency of a get (or put) operation is dictated by the slowest of the R (or W) replicas"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "With W at three, every replica has the write before success is declared, so R of one reads fresh data (1 + 3 > 3); the primer calls this strong consistency.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "If at least W-1 nodes respond then the write is considered successful"
+      },
+      {
+       "label": "Strong consistency",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "491",
+       "quote": "Data is replicated synchronously"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "With R = W = 1 and N = 3, the node written and the node read need not be the same, since 1 + 1 is not greater than 3.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Setting R and W such that R + W > N yields a quorum-like system"
+      },
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Applications that need the highest level of availability can set W to 1"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "After a write, reads will eventually see it, because updates reach all replicas eventually; Dynamo is designed to be eventually consistent.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Eventual consistency",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "485",
+       "quote": "After a write, reads will eventually see it (typically within milliseconds)"
+      },
+      {
+       "label": "Dynamo, introduction",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Dynamo is designed to be an eventually consistent data store; that is all updates reach all replicas eventually"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "If the network partitions, one has to choose between consistency and availability.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "CAP theorem",
+       "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+       "quote": "Thus, if there is a network partition, one has to choose between consistency or availability"
+      },
+      {
+       "label": "CAP theorem",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "454",
+       "quote": "You'll need to make a software tradeoff between consistency and availability"
+      }
+     ]
+    },
+    {
+     "id": "c4-12",
+     "claim": "Dynamo exposes N, R and W as knobs each application tunes to its needs, and (3,2,2) is the common setting.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dynamo, conclusion",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "provides the necessary knobs using the three parameters of (N,R,W) to tune"
+      },
+      {
+       "label": "Dynamo §6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "The common (N,R,W) configuration used by several instances"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Death Mid-Write: hinted handoff",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "The write goes to the preference list B, C and D; with W at three and the coordinator counting its own write, all three must confirm.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "If at least W-1 nodes respond then the write is considered successful"
+      },
+      {
+       "label": "Dynamo §4.3",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "The list of nodes that is responsible for storing a particular key is called the preference list"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Under a strict quorum a failed write is refused: consistency is kept and availability is lost.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "CAP theorem",
+       "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+       "quote": "cancel the operation and thus decrease the availability but ensure consistency"
+      },
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "If Dynamo used a traditional quorum approach it would be unavailable during server failures and network partitions"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The primer links the Dynamo paper, and Dynamo's sloppy quorum does not enforce strict quorum membership, so reads and writes need not land on the same nodes the rule names.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Design a key-value store like Redis",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1658",
+       "quote": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+      },
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "it does not enforce strict quorum membership"
+      },
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "all read and write operations are performed on the first N healthy"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "With C down, the first N healthy nodes of the list (B, D, E) take the write, so E is the next healthy node after D, which holds its own copy.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "which may not always be the first N nodes encountered while walking the consistent hashing ring"
+      },
+      {
+       "label": "Dynamo §4.3",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "preference list contains more than N nodes"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "The stand-in replica carries a hint naming its intended owner, and the hinted replica is kept in a separate local database.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "The replica sent to D will have a hint in its metadata that suggests which node was the intended recipient of the replica"
+      },
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Nodes that receive hinted replicas will keep them in a separate local database"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Hinted handoff ensures that writes are not failed due to temporary node or network failures.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "ensures that the read and write operations are not failed due to temporary node or network failures"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "C missed the write while it was down, so a read there can be stale; once C recovers, the hinted replica is delivered to it and the stand-in may delete its copy.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Upon detecting that A has recovered, D will attempt to deliver the replica to A"
+      },
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Once the transfer succeeds, D may delete the object from its local store"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Dynamo is designed so that all updates eventually reach all replicas, and hinted handoff is one way they do.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo, introduction",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Dynamo is designed to be an eventually consistent data store; that is all updates reach all replicas eventually"
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "A key is placed by consistent hashing on a ring; its replicas are the N-1 clockwise successors; R and W are the two configurable values.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.3",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "the coordinator replicates these keys at the N-1 clockwise successor nodes in the ring"
+      },
+      {
+       "label": "Dynamo §4.5",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "This protocol has two key configurable values: R and W"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "When a machine dies holding a write, a hint carries the write to a stand-in node and back to its owner after it recovers.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "Upon detecting that A has recovered, D will attempt to deliver the replica to A"
+      },
+      {
+       "label": "Dynamo §4.6",
+       "url": "https://www.allthingsdistributed.com/2007/10/amazons_dynamo.html",
+       "quote": "The replica sent to D will have a hint in its metadata"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -28,6 +28,8 @@ export function spellNumbers(text) {
 }
 
 const VALUE = new Map([...SMALL.map((w, i) => [w, i]), ...TENS.map((w, i) => [w, i * 10]).filter(([w]) => w)]);
+/** One number word as digits: "twelve" is "12". */
+export const inDigits = (w) => String(VALUE.get(w) ?? w);
 const POWER = new Map([['hundred', 100], ['thousand', 1e3], ['million', 1e6], ['billion', 1e9]]);
 const ARTICLE = new Set(['a', 'an']);
 /** "third", "tenths", "4th", "half": a place in a row or part of a whole, which can be written too many ways to compare. */
@@ -61,8 +63,9 @@ export function numberIn(words) {
       [group, open, any] = [1, true, true];
       return;
     }
-    // "Version two point oh" is written 2.0.
-    if (w === 'oh' && decimals) {
+    // "Version two point oh" is written 2.0, "twenty six oh seven" 2607.
+    if (w === 'oh' && (decimals || (i > 0 && isNumber(words[i - 1]) && isNumber(words[i + 1] ?? '')))) {
+      close();
       value += '0';
       return;
     }

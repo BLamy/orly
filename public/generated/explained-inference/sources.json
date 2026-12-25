@@ -1,0 +1,687 @@
+{
+ "version": 1,
+ "slug": "explained-inference",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "What Serving Actually Costs",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Seven billion parameters at 16 bits, which is 2 bytes each, is 14 billion bytes, and each decode step loads the weights once, so one token touches essentially all of them once.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Memory costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "These tensors need to be transferred from HBM to the compute cores of the chip once per forward pass"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Fourteen gigabytes at 2 terabytes per second takes 7 ms, so one stream decodes at most 1000 divided by 7, about 143 tokens per second.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "A100 80GB memory bandwidth",
+       "url": "https://www.nvidia.com/en-us/data-center/a100/",
+       "quote": "over 2 terabytes per second (TB/s)"
+      },
+      {
+       "label": "Memory costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "At small batch sizes and sequence lengths, the time to load weights dominates"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "At 2N = 14 GFLOPs per token, 312 TFLOP/s allows about 22,286 tokens per second, and 143 is under 0.7 percent of that, so one stream uses far less than one percent of the compute.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Ampere table, A100 40GB FP16 dense",
+       "url": "https://en.wikipedia.org/wiki/Ampere_(microarchitecture)",
+       "quote": "A100 40GB | 19.5 | 9.7 | 624 TOPS | 312 TFLOPS"
+      },
+      {
+       "label": "Compute costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "matmul FLOPs in the forward pass per token seen"
+      },
+      {
+       "label": "Memory costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "the computational core of the chip is essentially idle"
+      },
+      {
+       "label": "Analysis of decoder models",
+       "url": "https://arxiv.org/abs/2403.14123",
+       "quote": "the memory wall can become a major bottleneck for decoder models (at low batch sizes) and not compute"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Prefill runs the model over all prompt tokens in parallel in a single forward pass, while decode must run one step at a time over the generated tokens.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Inference setup",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "in parallel, in a single forwards pass"
+      },
+      {
+       "label": "Inference setup",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "but decode must run sequentially over"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "At the chip's peak speed, a two thousand token prompt takes about nine hundredths of a second. Compute does the work, the weights stream once. Prefill is compute bound.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Compute costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "matmul FLOPs in the forward pass per token seen"
+      },
+      {
+       "label": "Attention partitioning, prefill",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The memory load of the K and V tensors is amortized over all tokens in the Q tensor"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "2048 decode steps at 7 ms each take about 14.3 s, and 14.3 divided by 0.092 is about 156, so one hundred fifty times is a rounded figure for the ratio.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Inference setup",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "Each step consists of a single forwards pass through the model"
+      },
+      {
+       "label": "Inference setup",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "but decode must run sequentially over"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "So the bill for serving is really a bandwidth bill, and much of inference is one project: get more useful tokens out of every byte the chip reads.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Memory costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "At small batch sizes and sequence lengths, the time to load weights dominates. … the time to load the KV cache dominates."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Cache That Remembers",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Attention needs the keys and values of earlier tokens, which are stored for the whole decode, so the cache grows with the conversation.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Applications of attention in the model",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "attend to all positions in the decoder up to and including that position"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The attention key and value tensors of each layer … must also be stored in memory for the duration of decoding"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Attention matches a new token's query against each earlier token's key, and the output mixes the values.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Attention Is All You Need, Scaled dot-product attention",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "The output is computed as a weighted sum of the values, where the weight assigned to each value is computed by a compatibility function of the query with the corresponding key."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A token's key and value depend only on the tokens up to and including it, so once computed they never change as the conversation grows.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Applications of attention in the model",
+       "url": "https://arxiv.org/abs/1706.03762",
+       "quote": "We need to prevent leftward information flow in the decoder to preserve the auto-regressive property"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Without a cache each step recomputes the projections for every earlier token; averaged over 2048 steps that is (2048+1)/2, about 1,025 times one step's projection work, so the total grows as the square of the length instead of linearly.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Preemption by recomputation",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "their KV cache at all positions can be generated in one prompt phase iteration"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Two (keys and values) times 32 layers times width 4096 times 2 bytes is 524,288 bytes, which is 512 KiB per token.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Architecture table, 6.7B row",
+       "url": "https://arxiv.org/abs/2302.13971",
+       "quote": "6.7B | 4096 | 32 | 32"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The attention key and value tensors of each layer"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "4,096 tokens at 512 KiB each is 2 GiB, and 32 such caches are 64 GiB, which is over four times the 14 GB of weights.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "which is 3 times the size of the model"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The KV cache, not the weights, limits how many requests can be batched, because the weights are constant while the cache grows with each request.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Motivation",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the way the KV cache is managed is critical in determining the maximum batch size"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the key-value cache (KV cache) memory for each request is huge"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Grouped-query attention shares one key and value head among each group of query heads; with four query heads per group the cache is a quarter the size, 512 KiB to 128 KiB and 64 GB to 16 GB.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.2, grouped-query attention",
+       "url": "https://arxiv.org/abs/2305.13245",
+       "quote": "single key and value heads per subgroup of query heads"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The KV cache's size limits the batch size, and with it the throughput of serving.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Motivation",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the KV cache memory can significantly limit the batch size and consequently the throughput"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Seating Problem",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The memory wall had a loophole: one pass over the weights feeds many streams at once. Batch thirty two conversations and one fourteen gigabyte pass makes thirty two tokens, though every cache is still read.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Background, batching",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the overhead of moving weights is amortized across the requests in a batch"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "The on-chip memory needs to load this KV cache from off-chip memory once for every token generated"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Static batching holds new requests until the whole current batch has finished.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Orca abstract",
+       "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+       "quote": "newly arrived requests have to wait until the current batch completely finishes"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A batch of requests cannot change while it is processed, so requests that finish early are not replaced until the batch completely finishes.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Orca abstract",
+       "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+       "quote": "cannot change the current batch of requests being processed"
+      },
+      {
+       "label": "Orca abstract",
+       "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+       "quote": "newly arrived requests have to wait until the current batch completely finishes"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Iteration-level scheduling, called continuous batching in common usage, runs the scheduler once per model iteration, so a finished request's slot can be filled from the queue on the next step.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Orca abstract",
+       "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+       "quote": "schedules execution at the granularity of iteration (instead of request)"
+      },
+      {
+       "label": "Background, iteration-level scheduling",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "Unlike traditional methods that work at the request level, these techniques operate at the iteration level"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "With iteration-level scheduling a slot is refilled as soon as its request ends, so no slot waits for the other requests in the batch.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Orca abstract",
+       "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+       "quote": "run only a single iteration of the model on the batch"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "There is a trade. Bigger batches raise throughput, the total tokens per second, but each step takes longer as the batch grows. Throughput is bought in bulk; latency, the wait for each token, is paid alone.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 1 discussion",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "As we decrease the batch size, we improve the latency but incur higher cost per token"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Speculative decoding gets more than one token out of a single step.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "potentially generating several tokens concurrently"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Guess Four, Check Once",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Prefill can run in parallel over the prompt, but decode must run sequentially over the generated tokens, so checking tokens is much cheaper than producing them.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Inference setup",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "Since prefill can run in parallel over … but decode must run sequentially over"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A small drafter model guesses several tokens, and the big model then runs on those guesses in parallel to check them.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "by running them in parallel on the outputs of the approximation models"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Verification keeps the longest prefix the big model agrees with, throws the rest away, and adds one token of its own. Watch three rounds from a simulation where the drafter agrees seventy percent of the time.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "Algorithm 1 generalizes this idea to sample between 1 and … the number of tokens produced by a single run of Algorithm 1 is a capped geometric variable"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Per pass you never get less, but a slow drafter can make the whole run slower than plain decoding.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "Algorithm 1 generalizes this idea to sample between 1 and"
+      },
+      {
+       "label": "Section 3.3, Theorem 3.8 proof",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "the overall expected cost for producing a token with Algorithm 1 is"
+      },
+      {
+       "label": "Section 3.3, Theorem 3.8 proof",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "Since the cost of producing a single token with the standard decoding algorithm is"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The big model checks every kept token, so nothing changes. Greedy decoding, always taking the likeliest word, gives the very same words; sampling, drawing by the odds, gives the same odds.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "guaranteeing that the outputs from our system have the same distribution as those from the target model alone"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Run two thousand rounds and count how many guesses survive each pass. Misses on the first guess are common, but so are clean sweeps, and a sweep banks five tokens for one pass.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Algorithm 1",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "Algorithm 1 generalizes this idea to sample between 1 and … the number of tokens produced by a single run of Algorithm 1 is a capped geometric variable"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The closed form says two point seven seven tokens per pass at seventy percent agreement; the simulation measures two point seven four. Theory and the seeded run agree to within two percent.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Equation 1",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "\\frac{1-\\alpha^{\\gamma+1}}{1-\\alpha}"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "If each guess costs a tenth of a big-model step, a round costs 4 x 0.1 + 1 = 1.4 steps, so 2.77 tokens per round is about 1.98 times as fast, and 2.74 about 1.96.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.3, Theorem 3.8",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "The expected improvement factor in total walltime by Algorithm 1 is"
+      },
+      {
+       "label": "Section 3.3, cost coefficient",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "the cost coefficient"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "At seventy percent agreement, with four guesses and a guess costing a tenth of a big step, the expected speed-up is about 2x (1.98).",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Theorem 3.8, expected improvement factor",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "The expected improvement factor in total walltime by Algorithm 1 is $\\frac{1-\\alpha^{\\gamma+1}}{(1-\\alpha)({\\gamma}c+1)}$"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Shrink the Sweep Itself",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Every trick so far accepted the weights' full size and worked around it. The last lever is blunter: make the weights smaller, and every pass limited by reading them gets faster.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Memory costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "At small batch sizes and sequence lengths, the time to load weights dominates"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Quantization stores each weight in fewer bits. Here is a made-up slice of a weight profile at sixteen bit precision: a smooth curve of small numbers.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2210.17323",
+       "quote": "compress such models to 3 or 4 bits per parameter without significant loss of accuracy"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "Four bits give sixteen levels, and QLoRA quantizes 4-bit weights in blocks of 64, each block with its own constant.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Block-wise k-bit quantization",
+       "url": "https://arxiv.org/abs/2305.14314",
+       "quote": "We use a blocksize of 64 for"
+      },
+      {
+       "label": "Block-wise k-bit quantization",
+       "url": "https://arxiv.org/abs/2305.14314",
+       "quote": "using 32-bit constants and a blocksize of 64 for"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Published quantization work keeps accuracy at three or four bits per parameter.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "GPTQ, Introduction",
+       "url": "https://arxiv.org/abs/2210.17323",
+       "quote": "compress such models to 3 or 4 bits per parameter without significant loss of accuracy"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "If the weight bytes set the time per token, halving them doubles the decode rate: 2 TB/s divided by 14 GB is about 143 tokens per second at sixteen bits, and twice that at eight.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Memory costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "At small batch sizes and sequence lengths, the time to load weights dominates"
+      },
+      {
+       "label": "A100 80GB memory bandwidth",
+       "url": "https://www.nvidia.com/en-us/data-center/a100/",
+       "quote": "over 2 terabytes per second (TB/s)"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Eight bits: seven gigabytes, two hundred eighty six tokens per second. Four bits, with a scale per block: about three point nine gigabytes, five hundred eight tokens per second. More than three times the speed.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Block-wise k-bit quantization",
+       "url": "https://arxiv.org/abs/2305.14314",
+       "quote": "quantization constants add … bits per parameter on average"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Distillation trains a small student model to imitate a large one, so the served model is smaller.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/1503.02531",
+       "quote": "to a small model that is more suitable for deployment"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "A 1.5-billion-parameter model at 16 bits is 3 GB, and 2 TB/s divided by 3 GB is about 667 tokens per second.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Memory costs",
+       "url": "https://arxiv.org/abs/2211.05102",
+       "quote": "These tensors need to be transferred from HBM to the compute cores of the chip once per forward pass"
+      },
+      {
+       "label": "A100 80GB memory bandwidth",
+       "url": "https://www.nvidia.com/en-us/data-center/a100/",
+       "quote": "over 2 terabytes per second (TB/s)"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The cache avoids recomputing the past, batching shares one weight pass among several streams, speculation gets several tokens per pass, and compression shrinks the weight pass.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Background, batching",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "the overhead of moving weights is amortized across the requests in a batch"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2211.17192",
+       "quote": "potentially generating several tokens concurrently"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2210.17323",
+       "quote": "compress such models to 3 or 4 bits per parameter"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "Four attacks on seven milliseconds: that is the core of making decoding fast, and you have now seen each one run.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2309.06180",
+       "quote": "this memory can be significantly wasted by fragmentation and redundant duplication, limiting the batch size"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

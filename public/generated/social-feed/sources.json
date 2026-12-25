@@ -1,0 +1,689 @@
+{
+ "version": 1,
+ "slug": "social-feed",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Written Once, Read Relentlessly",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The README's example post is one tweet, hello world!, from one user (id 123), and the Write API stores it once in that user's timeline; the cache holds only ids.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Response to POST /api/v1/tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "147",
+       "quote": "hello world!"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "112",
+       "quote": "The Write API stores the tweet in the user's timeline on a SQL database"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "By the README's assumed figures there are 250 billion read requests a month and 15 billion tweets a month, so each tweet is read many times over.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "48",
+       "quote": "250 billion read requests per month"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "44",
+       "quote": "500 million tweets per day or 15 billion tweets per month"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "In 2013, Twitter reported about five hundred million new tweets a day — about six thousand writes every second.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Form 10-K 2013, Item 7, Overview",
+       "url": "https://www.sec.gov/Archives/edgar/data/1418091/000095012314003031/twtr-10k_20131231.htm",
+       "quote": "Our users create approximately 500 million Tweets every day."
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "78",
+       "quote": "6,000 tweets per second"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The design assumes 250 billion read requests a month, which the README works out to 100 thousand read requests per second.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "48",
+       "quote": "250 billion read requests per month"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "76",
+       "quote": "100 thousand read requests per second"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The README's assumed figures give 250 billion read requests against 15 billion tweets a month, which is 16.7 to one and rounds to seventeen.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "48",
+       "quote": "250 billion read requests per month"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "44",
+       "quote": "500 million tweets per day or 15 billion tweets per month"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The README describes accounts with millions of followers, and each follower can read the tweet, so one tweet can be read millions of times though it is written once.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "251",
+       "quote": "Twitter users with millions of followers could take several minutes to have their tweets go through the fanout process"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "112",
+       "quote": "The Write API stores the tweet in the user's timeline on a SQL database"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The README says Twitter is more read heavy than write heavy and that the design should optimise for fast reads of tweets, accepting fan-out work at write time.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Constraints and assumptions, Timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "54",
+       "quote": "Twitter is more read heavy than write heavy"
+      },
+      {
+       "label": "Constraints and assumptions, Timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "55",
+       "quote": "Optimize for fast reads of tweets"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "116",
+       "quote": "1,000 followers = 1,000 lookups and inserts"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Fan-out does the work once at write time, adding the tweet's id to each follower's cached timeline, so a timeline read is one constant-time lookup.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "161",
+       "quote": "containing tweet ids and user ids - O(1)"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "116",
+       "quote": "1,000 followers = 1,000 lookups and inserts"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Fan-Out on Write",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The client posts the tweet to the web server, a reverse proxy, which forwards it to the Write API.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "110",
+       "quote": "The Client posts a tweet to the Web Server"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "111",
+       "quote": "The Web Server forwards the request to the Write API server"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The Write API stores the tweet in the user's own timeline in a SQL database, as one row.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "112",
+       "quote": "The Write API stores the tweet in the user's timeline on a SQL database"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The Write API then contacts the Fan Out Service, which puts the tweet into the home timelines of the user's followers.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "113",
+       "quote": "The Write API contacts the Fan Out Service, which does the following"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "115",
+       "quote": "Stores the tweet in the home timeline of the user's followers in a Memory Cache"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The Fan Out Service queries the User Graph Service for the user's followers, which are stored in the memory cache.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "114",
+       "quote": "Queries the User Graph Service to find the user's followers stored in the Memory Cache"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The fan-out stores the tweet in each follower's home timeline in the memory cache, which the README sketches as a native Redis list.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "115",
+       "quote": "Stores the tweet in the home timeline of the user's followers in a Memory Cache"
+      },
+      {
+       "label": "Use case: user posts a tweet, Redis list",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "124",
+       "quote": "we could use a native Redis list with the following structure"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Zoom in. One possible layout makes each entry tiny — seventeen bytes: tweet id, author id, one byte of metadata. The text itself lives elsewhere, not in the list.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet, Redis list",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "128",
+       "quote": "8 bytes 8 bytes 1 byte"
+      },
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "162",
+       "quote": "to obtain additional info about the tweet ids - O(n)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The README says a thousand followers cost a thousand lookups and inserts, and that the Fanout Service is a potential bottleneck.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "116",
+       "quote": "1,000 followers = 1,000 lookups and inserts"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "251",
+       "quote": "The Fanout Service is a potential bottleneck"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The same write feeds the Search Index Service, stores media in the Object Store, and queues push notifications through the Notification Service.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "117",
+       "quote": "Stores the tweet in the Search Index Service to enable fast searching"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "118",
+       "quote": "Stores media in the Object Store"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "120",
+       "quote": "Uses a Queue (not pictured) to asynchronously send out notifications"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Step back and notice the state we're left in: every active follower's feed already contains this tweet, and nobody has read anything yet.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "258",
+       "quote": "Keep only active users' home timeline info in the Memory Cache"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "259",
+       "quote": "If a user was not previously active in the past 30 days, we could rebuild the timeline from the SQL Database"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Home-Timeline Cache",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Now the other side. You open the app and pull to refresh — and the design assumes a hundred thousand reads every second.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "76",
+       "quote": "100 thousand read requests per second"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "But the feed's skeleton already exists. Chapter two built it at write time, and the memory cache holds its list of tweet ids.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "161",
+       "quote": "Gets the timeline data stored in the Memory Cache, containing tweet ids and user ids - O(1)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The Read API contacts the Timeline Service, which reads the stored timeline of tweet ids and user ids from the memory cache in O(1).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "160",
+       "quote": "The Read API server contacts the Timeline Service, which does the following"
+      },
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "161",
+       "quote": "containing tweet ids and user ids - O(1)"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The cached list holds tweet ids and user ids; one multiget adds info about the tweets and another adds info about the users.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "161",
+       "quote": "containing tweet ids and user ids - O(1)"
+      },
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "162",
+       "quote": "to obtain additional info about the tweet ids - O(n)"
+      },
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "163",
+       "quote": "to obtain additional info about the user ids - O(n)"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "That's the trade, closed: writes did linear work so that the timeline lookup stays constant, and reads outnumber writes seventeen to one.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: user views the home timeline",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "162",
+       "quote": "to obtain additional info about the tweet ids - O(n)"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "116",
+       "quote": "1,000 followers = 1,000 lookups and inserts"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The cache stays lean: a few hundred entries per feed, active users only. Go quiet for a month and the design could have your list rebuilt from the database when you return.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "257",
+       "quote": "Keep only several hundred tweets for each home timeline in the Memory Cache"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "259",
+       "quote": "If a user was not previously active in the past 30 days, we could rebuild the timeline from the SQL Database"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "261",
+       "quote": "Get the tweets from the SQL Database and add them to the Memory Cache"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Celebrity Problem",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The README assumes an average fan-out of 10 deliveries per tweet, and says fan-out should be fast unless an account has millions of followers.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "45",
+       "quote": "Each tweet averages a fanout of 10 deliveries"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "42",
+       "quote": "Fanning out a tweet to all of your followers should be fast, unless you have millions of followers"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The README says users with millions of followers could take several minutes to have their tweets go through the fanout process.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "251",
+       "quote": "Twitter users with millions of followers could take several minutes to have their tweets go through the fanout process"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The README warns that a slow fan-out could lead to race conditions with @replies to the tweet, which it would mitigate by re-ordering at serve time.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "251",
+       "quote": "This could lead to race conditions with @replies to the tweet"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "251",
+       "quote": "which we could mitigate by re-ordering the tweets at serve time"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "One fix is a hybrid. Most accounts keep fanning out on write, exactly as before — their audiences are small enough.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "253",
+       "quote": "We could also avoid fanning out tweets from highly-followed users"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "42",
+       "quote": "should be fast, unless you have millions of followers"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "For highly-followed users the README would search for their tweets instead of fanning them out, and the search index already stores each tweet.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "253",
+       "quote": "Instead, we could search to find tweets for highly-followed users"
+      },
+      {
+       "label": "Use case: user posts a tweet",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "117",
+       "quote": "Stores the tweet in the Search Index Service to enable fast searching"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The README would merge search results for highly-followed users with the home timeline results, then re-order the tweets at serve time.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "253",
+       "quote": "merge the search results with the user's home timeline results, then re-order the tweets at serve time"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Tweets from highly followed accounts are found by search and merged into the home timeline at read time, which is extra read-time work.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "253",
+       "quote": "Instead, we could search to find tweets for highly-followed users, merge the search results with the user's home timeline results, then re-order the tweets at serve time."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "That's the social feed, as far as this design goes. Written once, read relentlessly: fan out to most accounts on write, cache active feeds, and merge in the few when someone looks.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Ongoing",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "333",
+       "quote": "Scaling is an iterative process"
+      },
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/twitter/README.md",
+       "lines": "258",
+       "quote": "Keep only active users' home timeline info in the Memory Cache"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

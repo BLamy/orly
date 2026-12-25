@@ -1,0 +1,453 @@
+{
+ "version": 1,
+ "slug": "electric-stream-protocol",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The stream is the product",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "Electric appends each change to a durable stream, at a known position called an offset. In a database app, the database write comes first. The stream then carries the result to clients.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Electric Streams: append at offset",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Every prompt, tool call, and generation is appended at a known"
+      },
+      {
+       "label": "What Durable Streams are: recommended pattern",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "backend systems (Kafka, databases, queues) → application server → Durable Streams → clients"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Each append returns the next offset, and an offset lets a client say where it has read to and ask for what comes after it.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How it works",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "Each append returns the next offset in a response header."
+      },
+      {
+       "label": "Section 2, Offset",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "78",
+       "quote": "Clients use offsets to resume reading from a specific previously reached point."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "That means one stream can feed many views. The first reader follows the live edge. A second reader can arrive later and replay the same events, without asking the writer to run again.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Reading a stream",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/concepts.md",
+       "lines": "128",
+       "quote": "To replay all existing data, start from offset"
+      },
+      {
+       "label": "When to use it",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/fork.md",
+       "lines": "113",
+       "quote": "run a new projection, a parallel consumer, or a deterministic replay against a fixed history"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The server keeps no per-reader state, so a reader leaving does not change the stream, and each reader's progress lives with the reader.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How it works",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "The server doesn't need per-client session state; the stream is durable, and progress is tracked client-side"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A reader that presents its saved offset gets the events after that offset, then tails the live edge; nothing already read is sent again.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How it works",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "everything after offset X"
+      },
+      {
+       "label": "Live modes",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/concepts.md",
+       "lines": "159",
+       "quote": "Once a consumer has caught up, it can subscribe to new data in real time using one of two live modes."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "This is why the stream matters. Every reader of one stream gets the same ordered history and can resume from any offset the stream still retains. In a database app, the database stays upstream of the stream.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, Ordering",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "121",
+       "quote": "Bytes are strictly ordered by offset"
+      },
+      {
+       "label": "What Electric is building",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "separating the foundational transport layer from the protocols built on top of it"
+      },
+      {
+       "label": "How it works",
+       "url": "https://electric-sql.com/blog/2025/12/09/announcing-durable-streams",
+       "quote": "backend systems (Kafka, databases, queues) → application server → Durable Streams → clients"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One event, many views",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "The server checks each append and rejects a mismatched or empty one, so a rejected append is refused before it is stored.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Content type",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/building-a-server.md",
+       "lines": "66",
+       "quote": "Appends with a mismatched content type are rejected with"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "After acceptance, the event is appended once per writer session. Its offset and bytes then become the durable record, and the rest of the system reads that record.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2.1, Idempotent Producers",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "363",
+       "quote": "Durable Streams supports Kafka-style idempotent producers for exactly-once write semantics."
+      },
+      {
+       "label": "Section 5.2.1, Atomicity Requirements",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "474",
+       "quote": "This trades \"exactly once within epoch\" for \"at least once across crashes\""
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Clients materialize state by applying a stream's events in order, so a fresh reader can rebuild a view from the log.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "21",
+       "quote": "Clients append these events to a stream and materialize state by applying them in order."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The views can look different, because they are disposable. If one is deleted, the stream still holds the events to rebuild it, unless retention or expiry has dropped them.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Offsets and retention",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/concepts.md",
+       "lines": "138",
+       "quote": "Servers may implement retention policies that drop data older than a certain threshold."
+      },
+      {
+       "label": "Complete Rebuild",
+       "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+       "quote": "rebuild it by re-running the events from the event log"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Clients rebuild state by applying events from the stream in order.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Introduction",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "21",
+       "quote": "Clients append these events to a stream and materialize state by applying them in order."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Convergence is visible",
+   "claims": [
+    {
+     "id": "c3-2",
+     "claim": "Every reader of one stream gets the same bytes in the same offset order.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, Ordering",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "121",
+       "quote": "Bytes are strictly ordered by offset"
+      },
+      {
+       "label": "Offsets",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/concepts.md",
+       "lines": "16",
+       "quote": "Streams are strictly ordered by offset"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Four of five are ready, and this commit needs a quorum of four: the fewest votes it must collect. The fifth client is offline, and the system says so.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Quorum (distributed computing)",
+       "url": "https://en.wikipedia.org/wiki/Quorum_(distributed_computing)",
+       "quote": "A quorum is the minimum number of votes that a distributed transaction has to obtain"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A client's position is its last offset, so a client that stops reading keeps that offset while the stream grows.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "127",
+       "quote": "Clients track their position in a stream using offsets."
+      },
+      {
+       "label": "Electric Streams: resume",
+       "url": "https://electric.ax/streams.md",
+       "quote": "Clients resume from the last offset they saw."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A reconnecting client presents its last offset and reads the stream from that position.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Electric Streams: reconnect",
+       "url": "https://electric.ax/streams.md",
+       "quote": "pick up exactly where you left off"
+      },
+      {
+       "label": "Section 5.4, Read Stream",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "582",
+       "quote": "This is used for catch-up reads when a client needs to replay stream content from a known position."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Branches are views, not copies",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A fork is a new stream that branches from a source stream at a specific offset.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fork",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/fork.md",
+       "lines": "11",
+       "quote": "Create a new stream that branches from a source stream at a specific offset"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A stream can be shown as a shared filesystem, or as a key-value store. Each is a view over the same ordered events, not a separate copy of the data.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/stream-fs.md",
+       "lines": "12",
+       "quote": "It provides filesystem semantics on top of durable streams"
+      },
+      {
+       "label": "MaterializedState",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/durable-state.md",
+       "lines": "89",
+       "quote": "is a simple in-memory key-value store that applies change events"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A fork shares its source's data up to a fork offset without copying it, and then has its own appends.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Fork",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/fork.md",
+       "lines": "11",
+       "quote": "inheriting its data without copying"
+      },
+      {
+       "label": "Section 4.2, Stream forking",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "86",
+       "quote": "The fork inherits data from the source up to the fork offset without copying it."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Appends to a fork go only to the fork, and the source stream is untouched.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Using HTTP",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/fork.md",
+       "lines": "44",
+       "quote": "Appends go only to the fork; the source is untouched."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A fork is an independent stream with its own URL and can outlive its source.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fork",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "docs/fork.md",
+       "lines": "17",
+       "quote": "it has its own URL, TTL, closure state, and deletion, and can outlive the source"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Clients that replay the same ordered bytes reach the same state, because bytes at an offset never change.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2, Immutability by Position",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "120",
+       "quote": "Bytes at a given offset never change; new data is only appended"
+      },
+      {
+       "label": "Section 2, Ordering",
+       "repo": "durable-streams/durable-streams@461b40267aabd644558f9b19dbb9507dd5f691cf",
+       "path": "PROTOCOL.md",
+       "lines": "121",
+       "quote": "Bytes are strictly ordered by offset"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Git at the edge",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "Git clone gives a working tree to start from.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "post-checkout",
+       "url": "https://git-scm.com/docs/githooks",
+       "quote": "It is also run after git-clone"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "Git's post-checkout hook also runs after a clone, but only if it is already installed locally.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "post-checkout",
+       "url": "https://git-scm.com/docs/githooks",
+       "quote": "It is also run after git-clone"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

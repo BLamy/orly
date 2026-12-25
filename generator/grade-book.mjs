@@ -324,7 +324,7 @@ function publish(date, note) {
         .map(({ chapter, severity, problem, fix, at }) => ({ chapter, severity, problem: at ? `${at}: ${problem}` : problem, fix })),
       bestMoment: g.bestMoment, confidence: g.confidence, fingerprint: g.fingerprint,
       gradedBy: gradedBy(g),
-      ...(g.rounds ? { rounds: g.rounds.map(({ round, mean, scores, by }) => ({ round, mean, scores, by })) } : {}) }));
+      ...(g.rounds ? { rounds: g.rounds.map(({ round, mean, scores, by, old }) => ({ round, mean, scores, by, ...(old ? { old } : {}) })) } : {}) }));
   const older = readdirSync(runs).filter((f) => f.endsWith('.json') && !f.endsWith('-watched.json')).sort().at(-1);
   const lastRun = older ? read(join(runs, older)) : { books: [] };
   const played = new Set(books.map((b) => b.slug));
