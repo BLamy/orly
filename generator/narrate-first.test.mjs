@@ -5,8 +5,8 @@ import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
 import { checkPlan, otherWords, plain, quoteFound } from './book-plan.mjs';
 import { gradedBy, respelled, roundsOf } from './grade-book.mjs';
-import { misheard } from './listen.mjs';
-import { CALM, captionWords, paced, planSplice, reuse, speed, tempoOf, wordTimes } from './narrate-book.mjs';
+import { misheard, placeOf, stillSo } from './listen.mjs';
+import { CALM, captionWords, paced, planSplice, readAgain, reuse, speed, tempoOf, wordTimes } from './narrate-book.mjs';
 import { numberIn, spellNumbers } from './numbers.mjs';
 import { lineOfNote, reworded } from './papers.mjs';
 import { speakabilityProblems, spokenForm } from './speakable.mjs';
@@ -248,6 +248,8 @@ test('the voice reads what a line says, never the labels drawn for it', () => {
   assert.equal(spokenForm({ say: 'It uses V-JEPA.', voice: 'It uses vee jeppa.', text: ['V-JEPA'] }), 'It uses vee jeppa.');
   assert.equal(spokenForm({ text: 'A caption in a scene.' }), 'A caption in a scene.');
   assert.deepEqual(speakabilityProblems(spokenForm({ say: 'Read run-001 aloud.', text: ['fine'] })), ['machine id (e.g. run-001)']);
+  assert.deepEqual(speakabilityProblems('Commit deadbeef1 is the one.'), ['hash/hex id']);
+  assert.deepEqual(speakabilityProblems('A decade ago it was only a facade.'), []);
 });
 
 test('a word the voice made up, repeated or dropped is a slip; another spelling is not', () => {
@@ -277,17 +279,21 @@ test('numbers go to the voice in words; years, names and compounds are left alon
 test('words that sound alike are not slips of the voice', () => {
   const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).length;
   assert.equal(slips('The write fans out to the cache.', 'The right fans out to the cash.'), 0);
+  assert.equal(slips('It shares the cores with the idle task.', 'It shares the cause with the idle task.'), 0);
   assert.equal(slips('The write fans out to the cache.', 'The light fans out to the cache.'), 1);
 });
 
 test('a number is compared by its value, however it is written', () => {
   const value = (s) => numberIn(s.split(' ')).value;
   for (const [a, b] of [['forty eight point seven', '48.7'], ['zero point nine one six', '0.916'], ['two hundred thousand', '200000'], ['500 thousand', '500000'],
-    ['a hundred', '100'], ['forty thousand three hundred seventy five', '40375'], ['nineteen eighty', '1980'], ['one point five million', '1.5 million'], ['48 point 7', '48.7'], ['two point oh', '2.0']]) {
+    ['a hundred', '100'], ['forty thousand three hundred seventy five', '40375'], ['nineteen eighty', '1980'], ['one point five million', '1.5 million'], ['48 point 7', '48.7'], ['two point oh', '2.0'],
+    ['twenty six oh seven point one three two eight five', '2607.13285'], ['nineteen oh five', '1905']]) {
     assert.equal(value(a), value(b), `${a} = ${b}`);
   }
   const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).length;
   assert.equal(slips('It climbs to zero point nine one six.', 'It climbs to 0.916.'), 0);
+  assert.equal(slips("That's the Harness Handbook, archive twenty-six oh seven, point one three two eight five.", "That's the Harness Handbook. Archive 2607.13285."), 0);
+  assert.equal(slips('Oh, seven of them.', 'Oh, 7 of them.'), 0);
   assert.equal(slips('It climbs to zero point nine one six.', 'It climbs to 0.9 or 6.'), 1);
   assert.equal(slips('The best agent averaged forty-eight point seven.', 'The best agent averaged 48 times 7.'), 1);
   assert.equal(slips('The best agent averaged forty-eight point seven.', 'The best agent averaged 487.'), 1);
@@ -388,4 +394,54 @@ test('a book keeps every grade it was given, and says who gave the last one', ()
   assert.equal(gradedBy(second), 'round 2: five returning m reviewers, one for each field, 2026-12-24');
   const third = { ...first, round: 3, rounds: [...rounds, { round: 3, mean: 7.9, scores, critical: 0, by: '3 graders who had never seen it' }] };
   assert.equal(gradedBy(third), 'median of 3 independent m graders who had never seen it, after 2 earlier rounds, 2026-12-24');
+});
+
+test('a name or a formula the transcriber writes in symbols was said right', () => {
+  const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).length;
+  assert.equal(slips("All fit in the core's own L two cache.", "All fit in the core's own L2 cache."), 0);
+  assert.equal(slips('F P eight and raw four bit want A V X five twelve.', 'FP8 and RAW 4, bit want AVX512.'), 0);
+  assert.equal(slips('A curve, S E C P two five six K one, y squared equals x cubed plus seven. We draw it.', 'A curve: SECP256K1 y^2 x^3 7 We draw it.'), 0);
+  assert.equal(slips('Zero point three in twenty twenty. One point four two years later.', '0.3 in 2020, 1.4 two years later.'), 0);
+  assert.equal(slips('Zero point three in twenty twenty. One point four two years later.', '0.3 in 2020, 1.5 two years later.'), 1);
+  assert.equal(slips('F P eight is enough.', 'FP16 is enough.'), 1);
+  assert.equal(slips('The L two cache is full.', 'The L3 cache is full.'), 1);
+});
+
+test('signs are read as the words they stand for', () => {
+  const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).length;
+  assert.equal(slips("That's the whole guarantee: W plus R, greater than N.", "That's the whole guarantee: W + R > N."), 0);
+  assert.equal(slips("That's the whole guarantee: W plus R, greater than N.", "That's the whole guarantee: W + R < N."), 1);
+  assert.equal(slips('It takes a two by four and a saw.', 'It takes a 2x4 and a saw.'), 0);
+  assert.equal(slips('On a one gigahertz machine it takes two microseconds.', 'On a 1 GHz machine it takes 2 microseconds.'), 0);
+  assert.equal(slips('A fourteen gigabyte model fits in sixteen gigabytes.', 'A 14GB model fits in 16 GB.'), 0);
+  assert.equal(slips('A fourteen gigabyte model.', 'A 40GB model.'), 1);
+  assert.equal(slips('One hundred forty three tokens per second, from two terabytes per second.', '143 tokens/s, from 2 TB/s.'), 0);
+  assert.equal(slips('One hundred forty three tokens per second.', '143 tokens.'), 1);
+  assert.equal(slips('Actual two-by-fours around the roof, caulked to seal the edges.', 'Actual 2x4s around the roof, corked to seal the edges.'), 0);
+  assert.equal(slips('Actual two-by-fours around the roof.', 'Actual 2x6s around the roof.'), 1);
+  assert.equal(slips('An eight-foot cube, about twelve hundred dollars, and a string of weekends.', 'An 8 foot cube, about $1,200 and a string of weekends.'), 0);
+  assert.equal(slips('It cost two point five million dollars.', 'It cost $2.5 million.'), 0);
+  assert.equal(slips('About twelve hundred dollars.', 'About $1,300.'), 1);
+});
+
+test('a hearing kept from an earlier run loses the slips today\'s listener explains away, and only those', () => {
+  const text = 'Archive twenty-six oh seven, point one three two eight five.';
+  const kept = (heard) => [{ words: heard.split(' ').map((w, i) => [w, i, i + 1]), differences: [{ at: 1, script: 'twenty six oh seven point one three two eight five', heard: '2607.13285', slip: true }] }];
+  assert.equal(readAgain(kept('Archive 2607.13285.'), [text])[0].differences.length, 0);
+  assert.equal(readAgain(kept('Archive 2617.13285.'), [text])[0].differences.length, 1);
+});
+
+test('a word that is only missing, or only added, is heard again in its own seconds', () => {
+  const heard = [['W', 72.3, 72.7], ['+', 72.7, 73.1], ['R', 73.2, 73.4], ['N.', 73.9, 74.8]];
+  const [lost] = misheard('W plus R, greater than N.', heard.map(([w]) => w).join(' ')).differences;
+  assert.deepEqual([lost.script, lost.heard, lost.slip], ['greater than', '', true]);
+  assert.deepEqual(placeOf(lost, heard, [72, 76]).map((x) => Number(x.toFixed(2))), [73.35, 74.95]);
+  assert.equal(stillSo(lost, 'Greater than n'), false);
+  assert.equal(stillSo(lost, 'N'), true);
+  // words made up in the silence after a line
+  const silence = [['It', 1, 1.2], ['goes', 1.2, 1.5], ['quiet.', 1.5, 2], ['Koi', 3, 3.4], ['koi', 3.4, 3.9]];
+  const [added] = misheard('It goes quiet.', silence.map(([w]) => w).join(' ')).differences;
+  assert.deepEqual(placeOf(added, silence, [0.9, 5]).map((x) => Number(x.toFixed(2))), [2.95, 4]);
+  assert.equal(stillSo(added, ''), false);
+  assert.equal(stillSo(added, 'Koi koi'), true);
 });

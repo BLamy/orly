@@ -1,0 +1,237 @@
+// The parts of renew-book.mjs that decide something: word times, evidence, what may change, where an article's clips move.
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { pageText } from './source-text.mjs';
+import { checkFacts, forbids, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, timedLines, withWindows } from './renew-book.mjs';
+import { says, waitsFor } from './stale-words.mjs';
+import { paced } from './narrate-book.mjs';
+
+const steady = (words, from, each = 0.3) => words.map((w, i) => [w, from + i * each, from + i * each + 0.1]);
+
+test('a line starts at its cue and ends where the voice stops', () => {
+  const heard = [...steady(['Koa', 'is', 'small.'], 0.2), ...steady(['It', 'wraps', 'Node.'], 2.1)];
+  const said = timedLines(['Koa is small.', 'It wraps Node.'], heard, { cues: [0, 2], quiet: [[1.15, 1.98], [3.1, 3.6]], duration: 3.6 });
+  assert.equal(said[1][0][1], 2);
+  assert.equal(said[0].at(-1)[2], 1.15);
+  assert.equal(said[1].at(-1)[2], 3.1);
+});
+
+test('a word filed under the wrong line is brought back into its own', () => {
+  // “Then” belongs to the second line but was heard a moment before its cue
+  const heard = [...steady(['A', 'server', 'starts.'], 0), ['Then', 1.9, 2], ['a', 2.3, 2.4], ['request', 2.5, 2.8]];
+  const [first, second] = timedLines(['A server starts.', 'Then a request'], heard, { cues: [0, 2], quiet: [[1, 1.95]], duration: 4 });
+  assert.deepEqual(first.map(([w]) => w), ['A', 'server', 'starts.']);
+  assert.equal(second[0][1], 2);
+});
+
+test('times never run backwards, so a line can be slowed', () => {
+  // three words the transcriber put on one spot, and one before the line began
+  const heard = [['one', 0.1, 0.2], ['two', 0.1, 0.2], ['three', 0.1, 0.2], ['four', 0.9, 1], ['five', 0.95, 1.05], ['six', 3, 3.1]];
+  const said = timedLines(['one two three', 'four five six'], heard, { cues: [0, 1.2], quiet: [], duration: 2.6 });
+  for (const line of said) for (let i = 1; i < line.length; i++) assert.ok(line[i][1] > line[i - 1][1], JSON.stringify(line));
+  assert.ok(said[0].at(-1)[2] <= said[1][0][1]);
+  assert.ok(said[1].at(-1)[2] <= 2.6);
+  const { cuts } = paced(said);
+  assert.ok(cuts.every((c) => c.to > c.from && c.lasts > 0));
+});
+
+const book = { slug: 'koa', title: 'Koa', chapters: [{ number: 1, title: 'One', blurb: 'b', lines: ['Koa answers four oh four on its own.', 'Every request runs the whole stack.', 'So what runs first?'] }] };
+
+function sourcesFolder(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'renew-'));
+  mkdirSync(join(dir, 'sources/koajs-koa/lib'), { recursive: true });
+  writeFileSync(join(dir, 'sources/index.json'), JSON.stringify([
+    { file: 'koajs-koa/', kind: 'repository', repo: `koajs/koa@${'a'.repeat(40)}`, title: 'koajs/koa' }, { file: 'docs.txt', kind: 'page', url: 'https://koajs.com/', title: 'Koa docs' }]));
+  for (const [name, body] of Object.entries(files)) writeFileSync(join(dir, 'sources', name), body);
+  return dir;
+}
+
+test('a quote is looked up, and gets its address: the file and lines, or the link', () => {
+  const dir = sourcesFolder({ 'koajs-koa/lib/application.js': 'const a = 1;\nfunction handle() {\n  res.statusCode = 404;\n}\n', 'docs.txt': 'Koa docs\n\nMiddleware runs in a stack-like manner.' });
+  try {
+    const { errors, chapters } = checkFacts({ chapters: [{ number: 1, lines: [
+      { line: 0, status: 'verified', claim: 'Koa sets the status code to 404 before any middleware runs.', sources: [{ file: 'koajs-koa/lib/application.js', quote: 'res.statusCode = 404;' }] },
+      { line: 1, status: 'paraphrase', claim: 'Middleware runs like a stack, down and back up.', sources: [{ file: 'sources/docs.txt', label: 'Cascading', quote: 'runs in a stack-like manner' }] },
+      { line: 2, status: 'none' }] }] }, book, dir);
+    assert.deepEqual(errors, []);
+    assert.deepEqual(chapters[0].lines[0].sources[0], { label: 'application.js', repo: `koajs/koa@${'a'.repeat(40)}`, path: 'lib/application.js', lines: '3', quote: 'res.statusCode = 404;' });
+    assert.equal(chapters[0].lines[1].sources[0].url, 'https://koajs.com/');
+    assert.equal(chapters[0].backed, 2);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('an invented quote, a source nobody fetched and a forgotten line are refused', () => {
+  const dir = sourcesFolder({ 'docs.txt': 'Koa docs. Middleware runs in a stack-like manner.' });
+  try {
+    const { errors } = checkFacts({ chapters: [{ number: 1, lines: [
+      { line: 0, status: 'verified', claim: 'Koa sets the status code to 404 first.', sources: [{ file: 'docs.txt', quote: 'the default status is 404' }] },
+      { line: 1, status: 'wrong', sources: [{ file: 'blog.txt', quote: 'something somebody said' }] }] }] }, book, dir);
+    assert.ok(errors.some((e) => /line 0: the quote isn't in docs.txt/.test(e)));
+    assert.ok(errors.some((e) => /isn't one of the sources/.test(e)));
+    assert.ok(errors.some((e) => /needs "problem" and "instead"/.test(e)));
+    assert.ok(errors.some((e) => /line 2: nothing is said about it/.test(e)));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+const facts = (...lines) => ({ chapters: [{ number: 1, lines }] });
+const fact = { status: 'verified', claim: 'Koa answers 404 by default, with no code from you.', sources: [{ label: 'a', url: 'https://koajs.com/', quote: 'default 404' }] };
+const show = (word) => `The large ring in the middle [${word}] and stays there until the line is over.`;
+const direct = (...lines) => ({ question: 'q', look: {}, chapters: [{ number: 1, picture: 'a ring', lines }] });
+
+test('a line that stays keeps its words and its evidence', () => {
+  const r = mergePlan(book, facts(fact, { status: 'none' }, { status: 'none' }), direct({ line: 0, show: show('answers') }, { line: 1, show: show('stack') }, { line: 2, show: show('first') }));
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.changed.length, 0);
+  assert.equal(r.plan.chapters[0].lines[0].say, book.chapters[0].lines[0]);
+  assert.equal(r.plan.chapters[0].lines[0].claim.sources.length, 1);
+});
+
+test('a wrong line has to change, and a new one needs its reason', () => {
+  const wrong = { status: 'wrong', problem: 'not every request', instead: 'Every request walks the stack until one layer stops it.', sources: fact.sources };
+  const kept = mergePlan(book, facts(fact, wrong, { status: 'none' }), direct({ line: 0, show: show('answers') }, { line: 1, show: show('stack') }, { line: 2, show: show('first') }));
+  assert.ok(kept.errors.some((e) => /the research calls this wrong/.test(e)));
+  const changed = mergePlan(book, facts(fact, wrong, { status: 'none' }), direct({ line: 0, show: show('answers') }, { line: 1, show: show('walks'), say: wrong.instead, why: 'it was wrong' }, { line: 2, show: show('first') }));
+  assert.deepEqual(changed.errors, []);
+  assert.deepEqual(changed.plan.chapters[0].lines[1].claim.sources, fact.sources);
+  assert.equal(changed.changed[0].was, book.chapters[0].lines[1]);
+});
+
+test('only so many lines may be bought again, but every wrong one', () => {
+  const again = (line, status) => [{ line, show: show('new'), say: `This is the new line number ${'abc'[line]}.`, why: 'clearer' }, { status, problem: 'p', instead: 'i', claim: 'c', sources: fact.sources }];
+  const lines = [0, 1, 2].map((i) => again(i, 'verified'));
+  assert.ok(mergePlan(book, facts(...lines.map((l) => l[1])), direct(...lines.map((l) => l[0])), { most: { lines: 2, characters: 900 } }).errors.some((e) => /3 lines change that the research doesn't call wrong; at most 2/.test(e)));
+  const wrong = [0, 1, 2].map((i) => again(i, 'wrong'));
+  assert.deepEqual(mergePlan(book, facts(...wrong.map((l) => l[1])), direct(...wrong.map((l) => l[0])), { most: { lines: 2, characters: 40 } }).errors, []);
+  const mixed = [again(0, 'wrong'), again(1, 'wrong'), again(2, 'overstated')];
+  const check = (most) => mergePlan(book, facts(...mixed.map((l) => l[1])), direct(...mixed.map((l) => l[0])), { most }).errors;
+  assert.deepEqual(check({ lines: 1, characters: 40 }), []);
+  assert.ok(check({ lines: 1, characters: 20 }).some((e) => /weren't wrong are \d+ characters; at most 20/.test(e)));
+});
+
+test('a line a check found fault with may change, however many others do', () => {
+  const again = (line) => [{ line, show: show('new'), say: `This is the new line number ${'abc'[line]}.`, why: 'clearer' }, { status: 'verified', claim: 'c', sources: fact.sources }];
+  const lines = [0, 1, 2].map(again);
+  lines[2][0].found = 'the audit';
+  assert.deepEqual(mergePlan(book, facts(...lines.map((l) => l[1])), direct(...lines.map((l) => l[0])), { most: { lines: 2, characters: 900 } }).errors, []);
+  delete lines[2][0].found;
+  assert.equal(mergePlan(book, facts(...lines.map((l) => l[1])), direct(...lines.map((l) => l[0])), { most: { lines: 2, characters: 900 } }).errors.length, 1);
+});
+
+test('a line that calls made-up numbers real is pointed out', () => {
+  assert.deepEqual(realAndMadeUp({ say: 'Here is a real slice of a weight profile.', text: ['a made-up curve, not real weights'], data: '' }), { real: 'real', made: 'made-up' });
+  assert.equal(realAndMadeUp({ say: 'Here is a slice of a weight profile.', text: ['a made-up curve'], data: '' }), null);
+  const pyramid = { say: 'Each floor is roughly ten times faster than the one below.', text: ['3.5× · 3.4× · 7× per floor'], data: "Write them as measured numbers, not as 'ten times'." };
+  assert.equal(forbids(pyramid), 'ten times');
+  assert.equal(forbids({ ...pyramid, say: 'Each floor is three to seven times faster than the one below.' }), null);
+  assert.equal(forbids({ say: 'The argument rests on counting.', show: "Label the stop 'the argument', not 'proof'.", text: [] }), null);
+  assert.equal(realAndMadeUp({ say: 'The measured result, on identical work.', text: [], data: 'These are simulated.' }).made, 'simulated');
+  const warned = mergePlan(book, facts(fact, { status: 'none' }, { status: 'none' }), direct({ line: 0, show: show('answers') }, { line: 1, show: show('stack'), data: 'a made-up stack' }, { line: 2, show: show('first') }));
+  assert.deepEqual(warned.warnings, []);
+});
+
+test('a scene is drawn only on lines the recording says in those words', () => {
+  const plan = { chapters: [{ lines: [{ say: 'One.' }, { say: 'Two, said again.' }] }, { lines: [{ say: 'Three.' }] }] };
+  const voice = { 1: { lines: [{ text: 'One.' }, { text: 'Two.' }] } };
+  assert.deepEqual(notRecorded(plan, (n) => voice[n]), ['1.1', '2.0']);
+});
+
+test('a scene that waits for a word its line no longer says is found before it plays', () => {
+  const recording = { lines: [{ words: [['Here', 0], ['is', 0.2], ['a', 0.3], ['made-up', 0.4], ['curve.', 0.8]] }] };
+  assert.equal(says(recording, 0, 'made up'), true);
+  assert.equal(says(recording, 0, 'real slice'), false);
+  assert.equal(says(recording, 0, 'is#2'), false);
+  assert.equal(says(recording, 3, 'Here'), false);
+  const scene = ["tl.at(voice.on(0, 'made up')).fade();", 'const t = voice.after(2, "it\'s");', 'voice.on(1, `${word}`);'].join('\n');
+  assert.deepEqual(waitsFor(scene), [{ line: 0, phrase: 'made up', at: 1 }, { line: 2, phrase: "it's", at: 2 }]);
+});
+
+test('a change on the stage has to land on a word the line says', () => {
+  const r = mergePlan(book, facts(fact, { status: 'none' }, { status: 'none' }), direct({ line: 0, show: show('explodes') }, { line: 1, show: 'too short' }, { line: 2, show: show('runs first') }));
+  assert.ok(r.errors.some((e) => /marks \[explodes\]/.test(e)));
+  assert.ok(r.errors.some((e) => /line 1: "show" is missing or too thin/.test(e)));
+});
+
+test("an article's clips move with the lines they show", () => {
+  const before = [{ number: 1, cues: [0, 10, 20], duration: 30 }];
+  const after = [{ number: 1, cues: [0, 12, 26], duration: 40 }];
+  const clip = (from, to) => `{% viz scene="books/koa/chapter-1" section="a" cue="1" from="${from}" to="${to}" title="100% of it" %}`;
+  assert.equal(retimeArticle(clip('10.000', '30.000'), before, after), clip('12.000', '40.000'));
+  assert.equal(retimeArticle(clip('5.000', '15.000'), before, after), clip('6.000', '19.000'));
+  // the first line starts late in both recordings, and an older window names no section
+  const late = [{ number: 1, cues: [0.6, 30], duration: 60.2 }];
+  const later = [{ number: 1, cues: [1.4, 50], duration: 100.108 }];
+  const old = '{% viz scene="books/esp/chapter-1" cue="0" from="0.000" to="60.200" title="A mutation" %}';
+  assert.equal(retimeArticle(old, late, later), '{% viz scene="books/esp/chapter-1" section="chapter-1" cue="0" from="0.000" to="100.108" title="A mutation" %}');
+  assert.equal(retimeArticle(old.replace('0.000', '0.300'), late, later).match(/from="([\d.]+)"/)[1], '0.700');
+});
+
+test('a mark follows the words of a corrected line', () => {
+  assert.equal(remark("the reads [don't grow] while [seventeen] arrive", 'The lookup does not grow, seventeen to one.'), "the reads don't [grow] while [seventeen] arrive");
+  assert.equal(remark('the bar [collapses]', 'The bar falls.'), 'the bar collapses');
+  assert.equal(remark('it lights [two percent.]', 'Only two percent, in all.'), 'it lights [two percent]');
+});
+
+test('a spoken number gets its share of the time up to the next word', () => {
+  // "to eighty-four percent of them": the number was heard as one word near its end
+  const heard = [['to', 1.0, 1.1], ['84%', 1.62, 1.72], ['of', 2.0, 2.1], ['them.', 2.1, 2.2]];
+  const [line] = timedLines(['to eighty-four percent of them.'], heard, { cues: [1.0], quiet: [[2.45, 3]], duration: 3 });
+  const at = Object.fromEntries(line.map(([w, from]) => [w, from]));
+  assert.ok(at['eighty-four'] < 1.3, String(at['eighty-four']));
+  assert.ok(at.percent > 1.5 && at.percent < 2, String(at.percent));
+  assert.equal(at.of, 2);
+});
+
+test('a power in a PDF stays a power', () => {
+  const at = (str, size, y, hasEOL = false) => ({ str, transform: [size, 0, 0, size, 0, y], height: size, hasEOL });
+  assert.equal(pageText([at('extending a 2', 10, 100), at('105', 7, 104), at(' chosen plaintext', 10, 100, true), at('and x', 10, 88), at('i', 7, 86.5), at('.', 10, 88)]), 'extending a 2^105 chosen plaintext\nand x_i.');
+});
+
+test('an article keeps its text and swaps the old stills for its chapters', () => {
+  const b = { slug: 'koa', chapters: [{ number: 1, title: 'The "onion"', blurb: 'Why it nests.', duration: 61.5 }, { number: 2, title: 'Back out', blurb: 'What unwinds.', duration: 40 }] };
+  const old = `# Koa
+
+Opening words.
+
+<figure><img src="/generated/koa/blog/chapter-1-0.png" alt="a"><figcaption>An onion.</figcaption></figure>
+
+About the first chapter.
+
+<figure><img src="/generated/koa/blog/chapter-1-1.png" alt="b"><figcaption>Its rings.</figcaption></figure>
+
+## The way back
+
+Before the second.
+
+![unwinding](/generated/koa/blog/chapter-2-3.png)
+
+After it.
+`;
+  assert.equal(withWindows(old, b), `# Koa
+
+Opening words.
+
+### The "onion"
+
+Why it nests.
+
+{% viz scene="books/koa/chapter-1" section="chapter-1" cue="0" from="0.000" to="61.500" title="The onion" %}
+{% endviz %}
+
+About the first chapter.
+
+### The way back
+
+Before the second.
+
+{% viz scene="books/koa/chapter-2" section="chapter-2" cue="0" from="0.000" to="40.000" title="Back out" %}
+{% endviz %}
+
+After it.
+`);
+  const live = '# Koa\n\n### In\n\nWords.\n\n{% viz scene="books/koa/chapter-1" section="a" cue="0" from="0.000" to="61.500" title="x" %}\n{% endviz %}\n';
+  assert.equal(withWindows(live, b), live);
+  assert.equal(withWindows(live.replace('Words.\n', 'Words.\n\n![still](/generated/koa/blog/onion.png)\n'), b), live);
+});

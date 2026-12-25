@@ -51,6 +51,8 @@ where nothing moves. If your chapter looks like a slide or an architecture diagr
   strength. Start a fade after the line's last word, not during it.
 - **Leave cleanly.** When something is finished, take it to opacity 0 (or shrink it into what replaces it) before the next
   thing needs the place. Never leave it faint in the background or half-faded under something new. Stop rendering it at 0.
+- **Never an empty stage.** The hero, or the beginning of it, is there within the first half second of a chapter, and what one
+  line leaves behind stays until the next thing takes its place. Three seconds of a dark stage is the worst fault there is.
 - **Nothing stands empty.** An axis, a column, a gauge or a frame arrives with the first thing that goes into it, at that
   thing's real height. Grey placeholders that wait ten seconds for their data are the first thing reviewers write down.
 - **Show it happening.** What the voice says slips, falls, breaks, spreads or turns is seen doing that, from before to
@@ -69,7 +71,10 @@ where nothing moves. If your chapter looks like a slide or an architecture diagr
   the last thing's number beside the new thing's name. A label that says "tilted" sits on a thing that is tilted.
 - Example data that isn't from the paper says so in words a viewer would say: "an example", "made-up names", "a sketch, not
   data". Never "illustration" or "names: illustration": that reads like a note somebody forgot to remove. One small,
-  readable label beside the thing, gone when the thing is gone.
+  readable label beside the thing, there for as long as any of its example values is on the stage, also when the next line
+  has begun.
+- A counter or a clock that stands for a rate the voice gives runs at that rate, steadily: 7 ms a token is 143 tokens a
+  second, from the first to the last.
 
 ## How a scene is written
 
@@ -150,8 +155,9 @@ export const vizScene = () => scene;
    anything left over, touching, cut off, or empty? Be hard on it. The first version is never good enough: expect to rework every chapter at
    least twice, and to throw a weak hero away.
 4. When the tool reports nothing and you'd be proud of every frame, go on to the next chapter. Keep the same cast.
+   What it reports is mended, not explained: “almost nothing on the stage” and “more than … words” are always real.
 5. At the end run `node generator/typecheck-book.mjs --slug {{SLUG}}` (not the whole project's `tsc`, which takes minutes),
-   watch all the chapters once more from the start, and stop.
+   watch all the chapters once more from the start, mend what the tool still reports, and stop.
 
 Finish with a short note: each chapter's hero object, anything in the plan you changed and why, and anything you are
 still unhappy with. Say plainly if something isn't done.

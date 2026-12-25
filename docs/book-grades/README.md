@@ -218,10 +218,10 @@ counts. After a fix, five reviewers come back with the last round's notes, one f
 its reviewer's own field. The rubric and the bar are the same as before.
 
 These scores are not comparable with the ones above. The graders now see faults that a transcript hides, so older books
-come out lower: 5 of the older books below had a grade before, 7.09 on average, and get 6.74 now.
+come out lower: 5 older books that had a grade before were played as they were, 7.09 on average before and 6.74 played.
 
-[2026-12-25-watched.json](2026-12-25-watched.json) holds 34 books that were played and 150 that keep their grade of 2026-10-15
-(marked as read, not played). **0 of the 34 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
+[2026-12-25-watched.json](2026-12-25-watched.json) holds 40 books that were played and 144 that keep their grade of 2026-10-15
+(marked as read, not played). **0 of the 40 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
 
 ### The 28 daily papers of August and December 2026
 
@@ -262,15 +262,45 @@ three graders who had never seen it. That last look is the grade that counts. On
 
 By dimension: accuracy 7.82, depth 7.52, clarity 7.73, story 8.29, visual 7.55, sync 8.25, sound 7.91, curiosity 8.04.
 
-### 6 older books, played for comparison
+**A flaw in these grades, and what it was worth.** The graders ran as Claude Code sessions with its automatic memory on, so
+they could read the author's notes on this project, one of which says that every grade should pass. Memory is off since
+December 25 (`claude-session.mjs`). Five of the books were graded again by graders who can't see any notes: 7.89 on
+average against the 7.91 published, no book more than 0.13 away. The published grades stand.
+
+| book | published | graders without notes |
+|---|---|---|
+| the-turn-that-mattered | 8.19 | 8.13 |
+| same-model-new-shell | 8.06 | 8.13 |
+| dropped-bottle | 7.88 | 7.75 |
+| the-work-map | 7.75 | 7.69 |
+| sealed-exam | 7.69 | 7.75 |
+
+### 10 older books, renewed
+
+Each was brought up to date with `renew-book.mjs` ([older-books.md](../older-books.md)): every line given its source, the lines
+that were wrong said again and recorded, every scene drawn again by Opus 5.5 on the recording's clock, then played and graded by
+three graders who had never seen it. The 4 that were also played before they were renewed went from 6.78 to 7.81. All 10 had an October grade, given from the transcript (6.81 on average, not comparable), and get 7.56 now. None passes. A critical fault is counted once for each grader who named it.
+
+| book | October, read | old book, played | renewed, played | below 8 | critical faults |
+|---|---|---|---|---|---|
+| deepseek-v41-kv-cache | 7.25 | 6.88 | **7.94** | accuracy 7.5, clarity 7.0, visual 7.5 | none |
+| explained-inference | 7.63 | 6.75 | **7.88** | accuracy 7.5, depth 7.5, sound 7.5 | none |
+| key-value-store | 6.81 | 6.88 | **7.81** | accuracy 7.0, depth 7.5, clarity 7.5, visual 7.5 | none |
+| world-model-rl | 6.63 | — | **7.69** | accuracy 7.5, depth 7.5, clarity 7.5, visual 7.5, sound 7.5 | none |
+| social-feed | 6.81 | 6.63 | **7.63** | accuracy 7.5, depth 6.5, visual 7.5, sound 7.5, curiosity 7.0 | none |
+| kt-first-token | 6.63 | — | **7.56** | accuracy 7.5, depth 6.5, clarity 7.5, story 7.5, visual 7.5 | none |
+| electric-internals | 6.69 | — | **7.44** | accuracy 7.0, depth 6.5, clarity 7.5, story 7.5, visual 7.5, sound 7.5, curiosity 7.5 | none |
+| nips-the-event | 6.63 | — | **7.44** | accuracy 7.0, depth 7.0, clarity 7.5, story 7.5, visual 7.0, curiosity 7.5 | none |
+| electric-agents | 6.69 | — | **7.25** | accuracy 7.0, depth 6.5, clarity 6.5, visual 7.0, sound 7.5, curiosity 7.5 | none |
+| electric-stream-protocol | 6.38 | — | **6.94** | accuracy 6.5, depth 6.0, clarity 7.0, story 7.0, visual 7.0, sync 7.5, sound 7.5, curiosity 7.0 | none |
+
+By dimension: accuracy 7.20, depth 7.00, clarity 7.40, story 7.90, visual 7.40, sync 8.15, sound 7.75, curiosity 7.65.
+
+### 2 older books, played for comparison
 
 | book | mean | below 8 |
 |---|---|---|
 | jeva-fresh-decisions | **7.50** | accuracy 7.5, clarity 7.0, story 7.5, visual 6.5, sync 7.5 |
-| deepseek-v41-kv-cache | **6.88** | accuracy 4.5, depth 7.5, clarity 6.5, visual 6.0, sync 7.0, curiosity 7.5 |
-| key-value-store | **6.88** | accuracy 5.5, depth 6.0, clarity 7.5, visual 7.0, sync 7.0, sound 7.0, curiosity 7.0 |
-| explained-inference | **6.75** | accuracy 5.5, depth 6.5, clarity 7.0, story 7.5, visual 6.5, sync 6.5, sound 7.5, curiosity 7.0 |
-| social-feed | **6.63** | accuracy 5.0, depth 6.0, clarity 7.0, story 7.5, visual 6.5, sync 7.0, sound 7.5, curiosity 6.5 |
 | react-server-components | **6.56** | accuracy 5.5, depth 7.0, clarity 6.5, story 7.5, visual 6.0, sync 6.5, sound 6.0, curiosity 7.5 |
 
 What holds the older books back, in the graders' words: claims without a source (no `sources.json`), labels of 9 to 12 pixels, crowded

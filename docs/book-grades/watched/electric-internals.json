@@ -1,0 +1,443 @@
+{
+ "slug": "electric-internals",
+ "title": "Electric Internals",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "1241568efe03bce3",
+ "watchedAt": "2026-12-25T18:00:08.289Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.44,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines rest on a quote that backs them, for example the offset rule (Ch1 0:36), the rollback on append failure (Ch4 1:20) and the 24-hour TTL (Ch2 1:29). Held back by Ch2 1:18, which says the returning client 'reads the tape again from the start', while Ch1 1:06 says it 'resumes exactly where it left off' and the quoted resume code uses the saved offset. Ch2 0:47 gives 4 KB and 50 ms, which no quoted line shows.",
+  "depth": "Mechanisms carry real numbers (4 KB and 50 ms flush at ch2 0:47, a 24-hour TTL, sortable offsets, txid acknowledgement, PreconditionFailedError), and failure cases are shown: reader gone, append failed, stale write. The missing parts are the trade-offs an expert would ask about: as the cited check reads, the 50 ms test runs when a chunk arrives, so a stalled upstream holds its batch; the TTL is idle-based, not counted from creation (ch2 1:29); and the proxy's own crash is never raised.",
+  "clarity": "Ch1 is the model for a newcomer: the wire, offset, bookmark and tape are each defined before use, and the picture carries most of it. Ch4 uses 'differential dataflow', 'txid' and 'optimistic' with little explanation (0:31, 0:54). Ch3 shows bare keys ('1', 'm1') on the tape while the map shows 'user/1', and the +, △, × glyphs appear at 0:17 before the narration names them.",
+  "story": "The arc holds: a wire that snaps (ch1 0:08) becomes a tape, the proxy and state layers stack on it, and the book closes on 'get the tape right, and the rest of the platform is composition' (ch5 1:38). The weakness is the recap: ch5 rebuilds the same stack three times from 1:07 to 1:45, and ch1's 'pay for all of it again' is answered only implicitly in ch2.",
+  "visual": "The style is consistent and legible, and the picture carries most ideas: the reader gone while the tape grows (Ch1 0:56-1:06), the two readers building identical maps (Ch3 1:07-1:14), and the ghost row hardening or rolling back (Ch4 0:54-1:28). Held back by Ch4 1:28-1:37, where the users and messages panes are left as empty chips while the query keeps its rows, and by Ch5 0:49-0:57, where agent C re-reads and retries after agent A's write was rejected.",
+  "sync": "Labels land about 0.5 s after the word, and the ch4 write path (0:54–1:28) follows the narration step by step: ghost row, txid match, confirmation, rollback. The ch3 reset (1:24) empties and rebuilds the map as the words say. The weak spot is short-lived cues: the allowlist rejection (ch2 0:26–0:28) lasts about two seconds and shows only on the small sheets.",
+  "sound": "Pace is in band overall (136–143 wpm; line-level 113–186, usually 153–168), loudness is steady near -17 LUFS, and no pause runs past 1.5 s. The one real fault is a garbled key term: at ch1 1:17 'minus one' is heard as '1', the special offset the line is about. Several lines were also sped up to reach the pace, so the delivery sounds hurried in places.",
+  "curiosity": "The tape model, the 'one fork' and 'get the tape right' endings, and the sources panel give the viewer something to take away and a route into the code. Chapter ends mostly land on a summary rather than a sharp open question; ch2 ends without saying what a reader does after the tape expires."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The measured slip: 'minus one' is heard as '1'. The line introduces the special offset, so a listener hears the wrong value; the caption is right.",
+   "fix": "Re-render the line so the sign is heard (for example 'negative one', or a clear pause), then check it with the speech-to-text pass.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "Line 8 defines the special offsets, but the voice drops 'minus' and says 'one means play me everything from the start'. The transcript heard '1'. A listener hears a false definition, and only the on-screen -1 flag corrects it.",
+   "fix": "Re-record or patch the line so 'minus one' is clearly spoken, and check it against the transcript.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:15",
+   "severity": "major",
+   "problem": "The planted cost, 'pay for all of it again' with 'paid twice' on screen at 0:24, is never paid off. Ch2 never says the provider is called once, so the viewer is left wondering whether the proxy stops the re-billing.",
+   "fix": "Add one Ch2 line, around 1:29 or in line 3, stating that the provider is called once and that a reconnect only reads the tape.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "On the recording, 'minus one' came out as '1' while the stage shows -1 at that moment. The sign is the point of the line.",
+   "fix": "Re-record the phrase so 'minus' is clearly voiced, or check the take.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "Narration says a returning client 'reads the tape again from the start' (label 'reads again from the start' at 1:25). This contradicts ch1 1:06 ('resumes exactly where it left off') and the cited resume code, which passes the saved offset through and maps only -1 to the start.",
+   "fix": "Say the reader resumes from the bookmark it saved, and move the reader to that offset on screen. Keep 'catches up and rides live'. If the player really saves -1, say so and fix the code path.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:40",
+   "severity": "major",
+   "problem": "'Any streaming endpoint becomes durable' overstates the claim. The proxy pipes only allowlisted HTTP upstreams, as its own source says ('any allowed HTTP upstream').",
+   "fix": "Say 'any streaming endpoint on an allowlisted host'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The TTL bar drains from about 97 s while readers are still reading (sheet 94–97 s). The narration implies the stream runs out a day after it starts. The cited protocol expires a stream after it is idle, with no reads or writes, so reads reset it.",
+   "fix": "Say the stream expires after a day with no reads or writes, and reset the bar on each read.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "Line 8 says the returning client 'reads the tape again from the start'. Ch1 1:06 says a returning reader 'resumes exactly where it left off', and the quoted resume code passes the saved offset (start only when it is -1). The book contradicts itself, and the cited code does not show a restart from the beginning.",
+   "fix": "Either explain why the durable fetch replays from the start (it rebuilds a complete response) and cite that, or change the line to 'resumes from its saved offset' so it matches Ch1.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "Says a returning client 'reads the tape again from the start', which contradicts chapter 1's resume-from-bookmark. The cited resume path starts at the beginning only when the saved offset is still '-1'.",
+   "fix": "Say the client resumes from its saved offset and reads from the start only if it never saved one, or show the bookmark resuming.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "'So it never recomputes from scratch' is absolute. The cited sources only say the library uses differential dataflow, and the first load still computes the join.",
+   "fix": "Say an update recomputes only the rows it touches, and drop 'never'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "In the final seconds (1:28-1:37) the users and messages panes are left as empty chips while the live query still shows its rows. The chapter's last frames look broken.",
+   "fix": "Keep the names and values in those panes through the end, or fade the panes out completely rather than leaving blank chips.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "major",
+   "problem": "'This one joins messages to their authors' is shown with no author field on any message chip or in the schema, so 'hi' is paired with Alice with no visible link. The line has no source.",
+   "fix": "Add an authorId to each message, draw that link on the stage, and cite the join key.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "From 1:29 to 1:37 the users and messages boxes are blank while the live query still lists its rows, so the data looks deleted.",
+   "fix": "Keep the names in the collection boxes and dim or outline them instead of blanking them.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:43",
+   "severity": "major",
+   "problem": "In the two-writer scene the red stale-write label sits on agent A's arrow, but the retry ('change (retry)', purple) is agent C's, so a viewer cannot tell which writer was rejected. 'Fresh copy' also collides with agent C's name at 0:52–0:56.",
+   "fix": "Give the rejected write its own label on that agent's arrow, move 'fresh copy' off agent C's name, and introduce agent C before it acts.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The narration says 'the loser re-reads and retries'. The stale writer, agent A, is rejected and never retries. The picture shows agent C, which was not rejected, re-reading and sending the 'change (retry)' event.",
+   "fix": "Have agent A, the rejected writer, do the re-read and the retry, and keep agent C out of the retry.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "'The only move is to start over' overstates the cited source, which says a resume means re-running the request and re-billing.",
+   "fix": "Change 'the only move' to 'the usual move'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Seven lines were delivered at up to 186 wpm, then time-stretched to 168 wpm so they fit their slots. The stretch changes the voice.",
+   "fix": "Trim those lines or split them over more time, so the voice is not sped up and then stretched.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The promise lists three things the tape can carry (a model response, a database, a shared filesystem), but the book has four blocks. Durable State is never promised.",
+   "fix": "Add 'typed state' to the list at 1:38.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Seven lines ran above 186 wpm and were time-stretched to 168. Chapter 4 (five lines) and chapter 5 (three lines) were stretched too.",
+   "fix": "Re-read those lines at a natural pace instead of stretching the recording.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Most model endpoints already stream' has no source.",
+   "fix": "Cite a source, or soften it to 'many model endpoints stream'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'Model provider' box slides partly off the right edge of the stage as the allowlist pill moves (visible at 20.1 s).",
+   "fix": "Keep the provider box in place and move only the pill.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The rejection the narration describes ('bounces before a single byte leaves') is a small pill reading 'not in allowlist' for about two seconds, and the large frames miss it.",
+   "fix": "Hold the rejected pill for three to four seconds, with a clear 403 at the gate.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The 4 KB and 50 ms thresholds are spoken as fact, but the quoted source shows only the time-check logic (batchTimeThreshold), not the values.",
+   "fix": "Cite the defaults that set 4 KB and 50 ms, or say 'the default thresholds' and quote where they are set.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The line says 'the real destination and method travel in headers'. The quote shows only the Upstream-URL header, not the method.",
+   "fix": "Quote the method header as well, or drop 'and method'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The 4 KB and 50 ms flush limits are not in the quoted lines, which show only the threshold comparison.",
+   "fix": "Quote the threshold defaults from the upstream code alongside the comparison.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Most model endpoints already stream' has no source line.",
+   "fix": "Cite a source or soften it to 'many model endpoints'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The durable-fetch panel covers the proxy and Client boxes for about eight seconds, and at 0:20 the Model provider box is clipped at the right edge of the stage.",
+   "fix": "Stagger the panels so none covers another, and keep the provider box inside the stage while it slides in.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 'late joiner skips history' label is faint and low-contrast on the arc, nearly invisible in the large frames at 1:21–1:23.",
+   "fix": "Raise its contrast and hold it for about three seconds.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The tape shows the +, △, × glyphs before insert, update and delete are named, and bare keys ('1', 'm1') where the map later shows 'user/1' and 'message/m1'.",
+   "fix": "Label the glyphs when they first appear, and use the same type/key form on the tape and in the map.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Every time, on any machine' is an inferred leap from applying events in stream order.",
+   "fix": "Say a reader that applies the same events in the same order builds the same map.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'Late joiner skips history' is small and faint on stage, so the point of the snapshot is easy to miss.",
+   "fix": "Enlarge the label and hold it for a beat.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The dotted loop from the tape to 'next: files' runs through the 'writes are appends' label.",
+   "fix": "Move the label above the loop, or route the loop around the text.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "'Differential dataflow' appears on screen and in the narration and is never explained for a newcomer.",
+   "fix": "Add a plain clause, such as 'an engine that updates a result only where a change touches it'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The tape event is labelled 'm3' while its content, 'and now?', appears only later in the messages pane, so the viewer cannot link the event to its value.",
+   "fix": "Show the message value on the tape event or in the flow arrow at the moment it lands.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'So it never recomputes from scratch' goes beyond the source, which only says the query uses differential dataflow.",
+   "fix": "Say it updates only the rows a change touches.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'The proxy pipes any streaming endpoint onto it' repeats the ch2 overclaim.",
+   "fix": "Say 'any allowlisted streaming endpoint'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "Agent B's icon turns into an unidentifiable outline at 0:58–1:00, while the crossed-out 'not polling' symbol is drawn over the tree, away from agent B.",
+   "fix": "Keep the agent icon, and place the crossed-out symbol beside agent B.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The recap rebuilds the same four-layer stack three times across about 40 seconds (1:07–1:45), which slows the close.",
+   "fix": "Cut the recap to one pass and keep the 'get the tape right' close.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "Agent B's feed shows an 'unlink' pill, and the narration promises unlink events, but no unlink is ever written to the metadata tape.",
+   "fix": "Add an unlink event to the tape, or remove unlink from the line and the feed.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The layers are called 'the state protocol', 'the database' and 'the filesystem' in line 7, then 'Durable State', 'StreamDB' and 'StreamFS' in line 8, with no bridge between the two sets of names.",
+   "fix": "Name each layer once with its product name in the narration, or say 'the state protocol, Durable State' at the first mention.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'Watching is free' and the add, change and unlink events have no source line.",
+   "fix": "Quote the metadata-stream subscription behavior the claim rests on.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The 'fresh copy' label overlaps the 'agent C' name.",
+   "fix": "Move the 'fresh copy' label above the agent.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "The stack labels change mid-chapter: 'the state protocol' and 'the proxy' become 'Durable State' and 'Durable Proxy'.",
+   "fix": "Use one name for each layer throughout the stack.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1, 0:56 to 1:16: the reader dies with its bookmark on c1, the tape keeps growing, and when the reader comes back it picks up at c1, catches up to f2 and rides the live edge. The whole primitive is in one picture, and the frames and the words agree at every step.",
+ "confidence": "medium: I read every frame page and per-second sheet, so the visual and sync reads are high-confidence. Accuracy is medium because the 4 KB, the 50 ms and the header detail are not in the quotes and I could not check the code. Sound is medium because I judged it from the measurements and transcript, not by hearing the recording. I did not open the grader-*.jsonl files in the watched folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 6,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most lines trace to quoted code or docs and hold up, notably the ch1 offsets and bookmarks and the ch3 fold. Three claims do not: ch2 1:18 says a returning client 'reads the tape again from the start', which contradicts ch1 1:06 and the cited resume code, which passes the saved offset through and maps only -1 to the start. Ch4 0:31 'never recomputes from scratch' is absolute and unsourced, and ch2 1:40 'any streaming endpoint' ignores the allowlist its own source names.",
+   "depth": "Mechanisms carry real numbers (4 KB and 50 ms flush at ch2 0:47, a 24-hour TTL, sortable offsets, txid acknowledgement, PreconditionFailedError), and failure cases are shown: reader gone, append failed, stale write. The missing parts are the trade-offs an expert would ask about: as the cited check reads, the 50 ms test runs when a chunk arrives, so a stalled upstream holds its batch; the TTL is idle-based, not counted from creation (ch2 1:29); and the proxy's own crash is never raised.",
+   "clarity": "Ch1 is the model for a newcomer: the wire, offset, bookmark and tape are each defined before use, and the picture carries most of it. Ch4 uses 'differential dataflow', 'txid' and 'optimistic' with little explanation (0:31, 0:54). Ch3 shows bare keys ('1', 'm1') on the tape while the map shows 'user/1', and the +, △, × glyphs appear at 0:17 before the narration names them.",
+   "story": "The arc holds: a wire that snaps (ch1 0:08) becomes a tape, the proxy and state layers stack on it, and the book closes on 'get the tape right, and the rest of the platform is composition' (ch5 1:38). The weakness is the recap: ch5 rebuilds the same stack three times from 1:07 to 1:45, and ch1's 'pay for all of it again' is answered only implicitly in ch2.",
+   "visual": "Frames are consistent, legible and restrained, and the tape carries each idea. The weakest scene is the two-writer sequence (ch5 0:43–0:56): the stale-write label sits on agent A's arrow while the retry comes from agent C, and 'fresh copy' collides with agent C's name. Smaller faults: the provider box slides off the stage edge at ch2 0:20, and a dotted loop cuts through a label at ch4 1:28.",
+   "sync": "Labels land about 0.5 s after the word, and the ch4 write path (0:54–1:28) follows the narration step by step: ghost row, txid match, confirmation, rollback. The ch3 reset (1:24) empties and rebuilds the map as the words say. The weak spot is short-lived cues: the allowlist rejection (ch2 0:26–0:28) lasts about two seconds and shows only on the small sheets.",
+   "sound": "Pace is in band overall (136–143 wpm; line-level 113–186, usually 153–168), loudness is steady near -17 LUFS, and no pause runs past 1.5 s. The one real fault is a garbled key term: at ch1 1:17 'minus one' is heard as '1', the special offset the line is about. Several lines were also sped up to reach the pace, so the delivery sounds hurried in places.",
+   "curiosity": "The tape model, the 'one fork' and 'get the tape right' endings, and the sources panel give the viewer something to take away and a route into the code. Chapter ends mostly land on a summary rather than a sharp open question; ch2 ends without saying what a reader does after the tape expires."
+  },
+  {
+   "accuracy": "Most lines rest on a quote that backs them, for example the offset rule (Ch1 0:36), the rollback on append failure (Ch4 1:20) and the 24-hour TTL (Ch2 1:29). Held back by Ch2 1:18, which says the returning client 'reads the tape again from the start', while Ch1 1:06 says it 'resumes exactly where it left off' and the quoted resume code uses the saved offset. Ch2 0:47 gives 4 KB and 50 ms, which no quoted line shows.",
+   "depth": "Real mechanisms are named: the allowlist gate before any byte leaves (Ch2 0:20), batching by size or time (Ch2 0:47), commit by txid (Ch4 1:07), and stale-write rejection (Ch5 0:43). Each is one beat, though, and no trade-off is named anywhere: the latency cost of batching, the cost of a reset to a reader, or what a 24-hour TTL means for a slow reader. The join in Ch4 0:31 gets a single sentence.",
+   "clarity": "Most terms are introduced before use (tape, offset, bookmark, ticket, fold, reset, snapshot), and the lines are short and speakable. Two terms appear on screen with no explanation: 'differential dataflow' (Ch4 0:38) and 'precondition failure' (Ch5 0:49). 'Pre-signed' is only half explained (Ch2 0:39).",
+   "story": "The arc runs clearly from a dropped wire (Ch1 0:08) to a four-layer stack (Ch5 1:11), and each chapter hands off to the next ('Next: making that fold reactive', Ch3 1:42; 'One more layer, and we've got files', Ch4 1:28). The planted cost, 'pay for all of it again' (Ch1 0:15, 'paid twice' at 0:24), is never closed: nothing in Ch2 says the provider is called once. The resume promise in Ch1 also disagrees with the 'from the start' replay in Ch2. The closing line, 'get the tape right', is memorable.",
+   "visual": "The style is consistent and legible, and the picture carries most ideas: the reader gone while the tape grows (Ch1 0:56-1:06), the two readers building identical maps (Ch3 1:07-1:14), and the ghost row hardening or rolling back (Ch4 0:54-1:28). Held back by Ch4 1:28-1:37, where the users and messages panes are left as empty chips while the query keeps its rows, and by Ch5 0:49-0:57, where agent C re-reads and retries after agent A's write was rejected.",
+   "sync": "Labels land 0.4-0.5 s after the word and none arrive early. The 4 KB and 50 ms bars fill as the lines are spoken (Ch2 0:47-0:57), the txid appears with its tape event (Ch4 1:07), and the 'nothing lost' stamp follows the kill (Ch2 1:16). The one mismatch is an 'unlink' pill in agent B's feed with no unlink ever written to the tape (Ch5 0:39-0:43).",
+   "sound": "Overall pace is 135-143 wpm, loudness -17.3 LUFS, peaks -1.4 to -1.7 dB, the longest pause 1.43 s, and there is no music to fight the voice. Held back by the Ch1 line 8 slip, where 'minus one' was heard as '1' (1:17), and by seven Ch1 lines that were hurried to 186 wpm and then time-stretched to 168.",
+   "curiosity": "The tape-plus-fold model is sharp and reusable, and the closing line raises the question of what else can sit on a tape. The sources link to the real files, which invites a look at the code. Held back by few open questions: nothing asks what the ticket guards against or what a reset costs a reader partway through the stream."
+  },
+  {
+   "accuracy": "Most claims carry a quote that supports them, and chapter 1's offset and bookmark claims are checked well. Chapter 2 at 1:18 says a returning client 'reads the tape again from the start', which contradicts chapter 1's resume-from-bookmark; the cited resume path starts at the beginning only when the saved offset is still '-1'. Chapter 2 at 0:47 gives 4 KB and 50 ms, but the quoted lines show only the threshold comparison, not the values. Chapter 4 at 0:31 says the query 'never recomputes from scratch', which goes beyond the source's mention of differential dataflow.",
+   "depth": "The named mechanisms are concrete and correct: offsets and bookmarks, 4 KB / 50 ms batching, the 24-hour TTL, pre-signed tickets, the allowlist gate, snapshot brackets and reset, txid-tagged optimistic writes with rollback, and PreconditionFailedError. An expert gets no trade-offs or edge cases, though. Nothing covers what happens when a ticket expires, when a reader falls behind the TTL, what an unflushed batch loses in a crash, or what a snapshot costs. The series stays at overview depth.",
+   "clarity": "Sentences are short and speakable, and each beat carries one idea. The tape, bookmark and fold build up well. Gaps: 'differential dataflow' (ch4 0:31) and 'durable fetch' (ch2 0:09) are never explained. Chapter 4 at 0:31 says messages join to their authors, but no author field appears on any message or in the schema, so the join's logic is invisible. Chapter 2 at 0:09 packs headers, relabeling and authorization into one sentence.",
+   "story": "A strong arc runs from a dropped wire to a full stack. Chapter 1's 'It doesn't sound like much' and 'what that one primitive can carry' are answered in chapters 2 to 5, and chapter 5's 'four blocks, one primitive' and 'get the tape right' close it. Each chapter hands the tape to the next, and the closing line 'the rest of the platform is composition' is one a viewer will remember.",
+   "visual": "The frames stay legible at the 22 px caption size, and the tape language is consistent. Chapter 1's bookmarks, the -1 and now markers, and the reader-gone sequence carry their ideas in the picture. Deductions: chapter 4 from 1:29 to 1:37 leaves the users and messages boxes blank while the live query still lists rows, so the data looks deleted. Chapter 2 from 0:11 has the durable-fetch panel covering the proxy and Client boxes, and at 0:20 the Model provider box is clipped at the right edge. Chapter 5 at 0:52 has 'fresh copy' overlapping 'agent C'. Chapter 3 at 1:21 has the 'late joiner skips history' label too small and faint to read.",
+   "sync": "Labels land about half a second after their words, and none is early. The chapter 2 rejection ('not in allowlist', 0:26 to 0:28) falls inside 'anything else bounces'. The -1 and now markers, the reset arrow, the txid hardening and the 'nothing lost' stamp all arrive on their words. Long stillness is rare; the one stretch is chapter 3 from 1:36 to 1:45, a near-static database-semantics frame for about ten seconds.",
+   "sound": "Pace sits in the band for every chapter (135 to 143 wpm overall), loudness is steady at about -17.4 LUFS, pauses stay under 1.5 s, and there is no music. Deductions: in chapter 1 at 1:17 'minus one' came out as '1' while the stage shows -1 at that moment. Seven lines in chapter 1 ran above 186 wpm and were time-stretched to 168, and five in chapter 4 and three in chapter 5 were stretched too, which can sound unnatural.",
+   "curiosity": "The model a viewer leaves with is simple and reusable: a tape, a bookmark, a fold, a ticket. The closing bet and the source links invite a look at the repo. But no sharp question is left open at the end, so the book informs more than it makes you want to dig further."
+  }
+ ]
+}

@@ -1,0 +1,475 @@
+{
+ "slug": "electric-stream-protocol",
+ "title": "Electric Stream Protocol",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "d1fe72293021c2b0",
+ "watchedAt": "2026-12-25T17:54:41.762Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 6,
+  "clarity": 7,
+  "story": 7,
+  "visual": 7,
+  "sync": 7.5,
+  "sound": 7.5,
+  "curiosity": 7
+ },
+ "mean": 6.94,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most numbers and names trace to a quote that supports them, and ch4's conflict is honestly marked as a design choice (ch4 0:45–0:55). Ch5 holds it down: the 'dispatch door' and 'bridge' are presented as the system at 0:23–1:23 without the 'our example design' tag that ch2 uses, and lines 2–6 of ch5 have no source at all. Ch2 at 0:25–0:34 says 'appended once per writer session' and drops the trade-off its own source states: 'exactly once within epoch' for 'at least once across crashes'.",
+  "depth": "The mechanisms are real: an offset as a bookmark, the writer separate from readers, a fork at an offset that inherits a prefix, and a conflict left to the application. But there are almost no numbers, failure paths or protocol details. The quorum is a made-up 4-of-5, retention shows only as cells fading (ch2 0:54–0:57), and ch5 never says how the bridge works. An expert would learn the shape, not the mechanism.",
+  "clarity": "The narration is speakable, with one idea per beat, and offsets and forks are defined before use. Gaps: 'live edge' and 'suffix' are used without definition (ch1 0:45–0:55). 'Digest' is used in ch3 at 0:55 and 1:02 and in the closing line at 1:25 without ever being explained. The Git-hook option in ch5 at 0:10–0:22 is also left unexplained.",
+  "story": "The arc holds: one stream (ch1), one event through many views (ch2), agreement on it (ch3), branching the same history (ch4), then meeting Git (ch5). Ch3's bookmark and ch4's fork reuse ch1's offsets. Ch1's promise that 'the important decision is where that mutation becomes real' is answered in ch2. Ch5 closes on a feature list ('live readers, resumable reads, replayable history', 1:18–1:23) rather than a line that pays that promise off.",
+  "visual": "In most chapters the picture carries the idea, not just the caption: ch1 at 1:06 shows 'a reader is a view, not the owner' while the writer keeps appending, and at 1:10–1:25 the returning reader replays only 0009–0011. Weaker frames: ch4 at 1:08–1:10, where main's cells 4–8 vanish for about two seconds; ch3 at 0:44–0:57, where 'offline' sits under cell 0038 rather than beside client 5; ch1 at 0:10, a bare '?' on the stream; ch2 at 0:36–0:46, where 'screen' is a blank bar.",
+  "sync": "Labels land 0.2–0.4 s after their word, and played live the picture stayed within 51 ms of the voice, so motion lands on words almost everywhere. The lapses: ch1 at 0:58, 'Now remove reader two' is said while reader 2 stays visible until about 1:01; and ch4 at 1:08–1:10, the cue for 'it can even outlive its source' shows the source disappearing and then returning within two seconds, so the picture contradicts the line.",
+  "sound": "The pace is 136 to 168 wpm, mostly 155 to 168: inside the band, but at its fast end. Several lines in ch 1, ch 4 and ch 5 were sped up after recording to reach 168, so they sound rushed. Loudness is even at -17 LUFS, pauses are reasonable (longest 1.45 s), there are no slips, and identifiers are spoken as words such as 'forty-three'.",
+  "curiosity": "The ch1 picture of the writer carrying on while reader two is away raises the question of how long a reader can stay away, which ch2 answers at 0:51 to 0:57 with retention. The ch4 conflict, where both versions are kept and the protocol 'doesn't do this for you', leaves a sharp design question. The book never names a file or function to open next, which weakens the pull toward the code."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "'Appended once per writer session' omits the trade-off the cited PROTOCOL section states: 'exactly once within epoch' in exchange for 'at least once across crashes'. A viewer would take the write as exactly-once.",
+   "fix": "Add the crash caveat, for example 'a crash can repeat the last append', or cite the trade-off explicitly.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "'Appended once per writer session' omits the qualifier in the cited PROTOCOL.md text: 'exactly once within epoch' traded for 'at least once across crashes'. A viewer comes away believing each event is written exactly once.",
+   "fix": "Say that an append is written once within a writer session, but may be retried after a crash, so readers must tolerate a repeat; cite the crash qualifier.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "'Appended once per writer session' drops the clause the cited source adds: 'at least once across crashes'. A viewer would learn exactly-once delivery in general.",
+   "fix": "Add the crash caveat, e.g. 'exactly once within a writer session; across a crash a retry can append again, so the guarantee is at least once.'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'Digest' is used in narration at 0:55 and 1:02 and in the closing line at 1:25, but it is never defined. The chapter's payoff depends on it, and a newcomer cannot follow.",
+   "fix": "Define it in one line (for example, 'a fingerprint of the state at an offset') and show a match tick between client 5 and the four connected clients.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "The readout still reads 'offline client 5' from 1:24 to 1:29, after client 5 has rejoined and all five flags sit at 0043 (about 1:17 to 1:22). The final frames contradict their own label.",
+   "fix": "Change the readout to 'client 5: caught up at 0043', or show quorum met and offline cleared.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "The red 'offline' label sits under stream cell 0038, not under client 5's grey flag. It reads as if the 0038 event is offline.",
+   "fix": "Put the label beside flag 5, and colour flag 5 and its label together.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'Quorum, offset, offline state, and digest are all part of the product state' has no source. Quorum and digest are invented in this chapter, and the line presents them as the product's state, which blurs the made-up-example boundary.",
+   "fix": "Say 'in a system like this' or 'the example's state', or drop 'the product'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "The state panel reads 'offline client 5' from 1:25 to 1:29, while the picture shows all five flags at 0043 (converged since about 1:17). Caption and picture disagree.",
+   "fix": "Change the panel to 'client 5 rejoined' after the rejoin, or remove the offline row once it reconnects.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "Main's cells 4–8 disappear for about two seconds while the narration says a fork 'can even outlive its source'. The source vanishes and then returns at 1:10, so the picture contradicts the line it is cueing.",
+   "fix": "Either keep the source gone with a clear 'source deleted' label while the fork remains, or hold the stage still. Do not flicker the source away and back.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The 'dispatch door' and the 'bridge' are shown as how Electric works, without the 'our example design' tag that ch2 uses. Lines 2–6 of ch5 carry no source at all, so an invented component is presented as fact.",
+   "fix": "Tag the door and bridge as an example design as ch2 does, and either cite Electric's real setup for lines 2–6 or mark those lines as illustration.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The 'Git hook' toggle is offered as a way to start the setup, but the book's own source note says a post-checkout hook runs after a clone only if it is already installed. The narration never says so, and both toggles switch on at 0:18–0:22, which implies both methods run.",
+   "fix": "State that the hook must already be installed before the clone, or drop the option. Show one method, not both.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:12",
+   "severity": "major",
+   "problem": "The setup panel offers 'Git hook' as a way for the clone to start the bridge. The cited post-checkout text says the hook runs after a clone only if it is already installed locally, so a clone cannot start setup by itself. The narration never says this.",
+   "fix": "State that the hook must already be installed, or present setup as a manual step, and put the caveat in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "Lines 2 to 6 have no sources. The bridge, the peers, 'same door for every writer' and the mirror/authority claims are shown as fact without an 'example design' label, although ch2 applied that label to the same dispatch door. If the bridge is not part of the shipped product, a viewer learns something false.",
+   "fix": "Label the bridge and peers as our example design, as ch2 does, and cite the Git-origin claims, or cut the claims that cannot be sourced.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:15",
+   "severity": "major",
+   "problem": "The bridge, the setup step that 'finds the stream's address', and the 'validated' Git-origin event (0:10 to 0:32) have no source. Only the git post-checkout hook line is cited. The dispatch door appears here without the 'our example design, not part of the protocol' label that ch 2 gave it.",
+   "fix": "Cite the bridge and validation design, or label them as an example design as ch 2 and ch 3 do. If no such bridge ships, raise this to critical.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "Says the stream keeps 'the evidence, and the convergence protocol'. That makes ch 3's invented coordinator look like an Electric feature, which contradicts ch 3's 'made-up example, not Electric's protocol' label.",
+   "fix": "Say the convergence is an example pattern built on the stream, or cut 'and the convergence protocol'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "Reader 2 is still on screen when the narration says 'Now remove reader two'. It disappears at about 1:01, a lag of two to three seconds.",
+   "fix": "Make the reader fade out on the word 'remove', or move the line about removing the reader to the start of the beat.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "A large '?' sits on the stream for about a second and is never explained.",
+   "fix": "Label it (for example, 'what if the response is lost?') or cut it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The claim that a conventional app treats the request as 'the moment of truth' and the connection 'disappears' has no source.",
+   "fix": "Cite a source for it, or soften it to 'many apps'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The closing 'same cells, same order' frames are two rows of green tiles marked only by bare circles '1' and '2'. A viewer cannot tell what the rows are or why they match.",
+   "fix": "Label each row 'reader 1' and 'reader 2' and show the offsets each one has read.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "Lines 0 and 1 carry no sources. The conventional-app claim is generic, but the chapter is supposed to be traceable line by line.",
+   "fix": "Cite a source for the request/response description, or mark it as a general illustration.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Several lines hurry past 170 words a minute and were slowed to 168 to be timed. The voice runs at the top of the band throughout, which is hard for a newcomer.",
+   "fix": "Re-record the fast lines at about 150 to 160 words a minute, keeping the same script.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The line cites live modes for the reader that catches up, but the narration only says it 'catches the live edge'. The mechanism is never named.",
+   "fix": "Name the live mode in one sentence, such as long-poll or server-sent events, and cite the concept doc.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "Line 1 ('a conventional app treats the request as the moment of truth') has no source; the source list starts at line 2.",
+   "fix": "Cite a source, or hedge it as 'many apps'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Suffix' (0:34) and 'live edge' (0:45) are used in the narration without a plain-words definition.",
+   "fix": "Define them in the line itself, e.g. 'the suffix, everything after that offset'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Four lines in ch 1, four in ch 4 and three in ch 5 were sped up after recording to reach 168 wpm, so they sound rushed.",
+   "fix": "Re-record those lines at about 150 wpm and trim words rather than speeding the audio.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'reject: wrong content type' label runs across the door's lintel, and a red strike crosses the 'evt-43' text on the rejected card, which hurts legibility.",
+   "fix": "Move the label clear of the door and strike the card's border rather than its text.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The example bytes '7b 22 74 65 78 74 22 7d' decode to {\"text\"}, which is not valid JSON, though the frame labels them as example values.",
+   "fix": "Use the bytes of a valid example event.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'screen' panel is a blank placeholder bar with a pill, so it does not show a screen.",
+   "fix": "Render one example row or label the panel as a schematic.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The run 1 and run 2 states show invented rows ('title: Draft, status: open, owner: Ana') that the stage never links to events 0041 to 0043. The 'same state' claim is shown but not explained.",
+   "fix": "Draw lines from the events to the fields they produce, or keep the rows plainly as a stand-in and say so in the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'reject: wrong content type' label runs across the door lintel, and a red stroke crosses 'evt-43' on the rejected card.",
+   "fix": "Move the label clear of the door and shorten the stroke so the card text stays legible.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:13",
+   "severity": "minor",
+   "problem": "The narration says the server rejects 'a mismatched or empty' append. The cited building-a-server text covers only mismatched content types, so 'empty' is unsourced.",
+   "fix": "Drop 'or empty', or add a source for it.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The example bytes 7b 22 74 65 78 74 22 7d decode to a brace-wrapped string with no colon, which is not valid JSON. The stage is labelled 'example values', but a careful viewer will notice.",
+   "fix": "Use bytes for a valid example, such as a JSON object with one text field.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The bytes shown, 7b 22 74 65 78 74 22 7d, decode to {\"text\"}, which is not valid JSON. An expert viewer would notice.",
+   "fix": "Use a valid example, e.g. 7b 22 74 65 78 74 22 3a 22 68 69 22 7d for {\"text\":\"hi\"}.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The stage empties to a bare stream for about two seconds (0:58 to 1:00) just as the replay line starts.",
+   "fix": "Keep the 'rebuilt' box on screen until the replay begins.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 'one magic machine' box holds only two sparkle glyphs, which is cryptic.",
+   "fix": "Replace the glyphs with a labelled icon or cut the box.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "The red 'offline' label sits under cell 0038, not beside client 5's grey flag, so it reads as a property of the stream.",
+   "fix": "Place the label next to flag 5.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The red X drawn over 'rebuild the transaction' obscures the word 'transaction'.",
+   "fix": "Move the X off the word or strike the whole box.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The red 'offline' tag sits under the 0038 cell, so it reads as the stream cell being offline, not client 5.",
+   "fix": "Attach the tag to the grey flag 5.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Compare the digest' is never explained. The on-screen 'example digest 7a19' is the only gloss.",
+   "fix": "Add a clause such as 'a digest, a short fingerprint of the state'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The box labelled 'one magic machine' holds only star marks. It is an empty placeholder for the idea.",
+   "fix": "Show the coordinator's role concretely, or cut the box.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The narration says a fork 'can even outlive its source', but the stage never removes the source. The claim is stated and not shown.",
+   "fix": "Show main ending while the feature stream continues at its own address.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "Main is labelled 'v3' after only 'server.ts → v1' has been shown, so the version numbers do not add up.",
+   "fix": "Label main's earlier writes, or use a neutral label on the conflicting event.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "The chapter closes on a feature list ('live readers, resumable reads, replayable history'). It does not answer ch1's promise about where the mutation becomes real.",
+   "fix": "End on a line that pays off ch1, such as: the append is where the change becomes real, and a Git snapshot is only a copy of it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The line 'git clone gives a working tree' is sourced to the post-checkout hook documentation, which supports only that the hook runs after clone.",
+   "fix": "Cite the git-clone documentation instead.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The 'same door for every writer' label overlaps the 'dispatch door' label, and the 'browser' and 'worker' labels are too small to read.",
+   "fix": "Stack the two labels apart and enlarge the browser and worker tags.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 'convergence' icon (a '>•' glyph) and the 'evidence' check have no legend, so a newcomer cannot parse them.",
+   "fix": "Give each icon a word label in the same style as 'history'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The closing is a list of three nouns ('live readers, resumable reads, replayable history') rather than a memorable line.",
+   "fix": "End on one sentence that states what the stream gives that a Git remote does not.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 1:06 to 1:16. Reader two is gone and the writer keeps appending 0009 to 0011 under the caption 'a reader is a view, not the owner'. When reader two returns, it presents its bookmark and only the three missing cells turn green. The picture shows offsets, resumption and no re-run in one sequence, and it is the clearest picture in the book.",
+ "confidence": "High on visual and sync: I read every page and per-second sheet of all five chapters and checked them against the on-stage text list. Medium on accuracy: I can check claims against the quotes, but I cannot verify whether the Git bridge, hook setup or peers exist in the product. Sound is judged from the measured figures only, since no audio was played. I did not open the grader-*.jsonl files in the watched folder, so this grade is independent of them.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 6,
+   "depth": 6,
+   "clarity": 7,
+   "story": 7,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 5.5,
+   "clarity": 7,
+   "story": 6,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers and names trace to a quote that supports them, and ch4's conflict is honestly marked as a design choice (ch4 0:45–0:55). Ch5 holds it down: the 'dispatch door' and 'bridge' are presented as the system at 0:23–1:23 without the 'our example design' tag that ch2 uses, and lines 2–6 of ch5 have no source at all. Ch2 at 0:25–0:34 says 'appended once per writer session' and drops the trade-off its own source states: 'exactly once within epoch' for 'at least once across crashes'.",
+   "depth": "The mechanisms are real: an offset as a bookmark, the writer separate from readers, a fork at an offset that inherits a prefix, and a conflict left to the application. But there are almost no numbers, failure paths or protocol details. The quorum is a made-up 4-of-5, retention shows only as cells fading (ch2 0:54–0:57), and ch5 never says how the bridge works. An expert would learn the shape, not the mechanism.",
+   "clarity": "The narration is speakable, with one idea per beat, and offsets and forks are defined before use. Gaps: 'live edge' and 'suffix' are used without definition (ch1 0:45–0:55). 'Digest' is used in ch3 at 0:55 and 1:02 and in the closing line at 1:25 without ever being explained. The Git-hook option in ch5 at 0:10–0:22 is also left unexplained.",
+   "story": "The arc holds: one stream (ch1), one event through many views (ch2), agreement on it (ch3), branching the same history (ch4), then meeting Git (ch5). Ch3's bookmark and ch4's fork reuse ch1's offsets. Ch1's promise that 'the important decision is where that mutation becomes real' is answered in ch2. Ch5 closes on a feature list ('live readers, resumable reads, replayable history', 1:18–1:23) rather than a line that pays that promise off.",
+   "visual": "In most chapters the picture carries the idea, not just the caption: ch1 at 1:06 shows 'a reader is a view, not the owner' while the writer keeps appending, and at 1:10–1:25 the returning reader replays only 0009–0011. Weaker frames: ch4 at 1:08–1:10, where main's cells 4–8 vanish for about two seconds; ch3 at 0:44–0:57, where 'offline' sits under cell 0038 rather than beside client 5; ch1 at 0:10, a bare '?' on the stream; ch2 at 0:36–0:46, where 'screen' is a blank bar.",
+   "sync": "Labels land 0.2–0.4 s after their word, and played live the picture stayed within 51 ms of the voice, so motion lands on words almost everywhere. The lapses: ch1 at 0:58, 'Now remove reader two' is said while reader 2 stays visible until about 1:01; and ch4 at 1:08–1:10, the cue for 'it can even outlive its source' shows the source disappearing and then returning within two seconds, so the picture contradicts the line.",
+   "sound": "Pace is 140–149 wpm per chapter, with every line between 136 and 168 wpm. The recording is even at about -17 LUFS, with no slips and no long pauses that break the rhythm. Four ch4 lines and three ch5 lines were hurried and then slowed to 168 wpm before timing, so they may sound stretched; I could not listen to check. 'Quorum' and 'digest' carry pronunciation risk that the script does not handle.",
+   "curiosity": "Ch1's 'a reader is a view, not the owner of history' is a sharp mental model, and the source links and ch4's 'Git, but online' send a viewer to the fork documentation. Ch5 leaves nothing sharp to look up: how the bridge installs and what happens when a Git snapshot and the stream disagree are both left open."
+  },
+  {
+   "accuracy": "Most lines match their quotes, but ch5 presents a Git bridge, a hook-based setup and peers A and B as fact with no 'example design' label. Ch5 lines 2 to 6 cite nothing, and at 0:12 the 'Git hook' option implies a clone starts setup, while the cited post-checkout text says the hook runs only if it is already installed. Ch2 at 0:26 says 'appended once per writer session' and drops the cited PROTOCOL.md qualifier 'at least once across crashes'. Ch3 is honestly marked as made up, but its readout at 1:24 still says 'offline client 5' after the picture has client 5 back at 0043.",
+   "depth": "Offsets, bookmarks, forks and replay are explained with the right mechanism, and the ch1 resume and ch4 fork-from-offset ideas are correct. Nothing is quantified: no offset format, no retention window, and the live modes that ch1 cites at 1:10 are never explained. The idempotent-producer nuance in ch2 is glossed, so an expert would find it respectable but shallow.",
+   "clarity": "Terms are defined before use: offset at 0:21 to 0:34, bookmark at 0:34, fork in ch4 at 0:00, quorum in ch3 at 0:33, and projection in ch2 at 0:35. Sentences are short and speakable. 'Bridge' (ch5 0:15) and 'dispatch door' (ch5 0:23) arrive without definition, and ch5 drops the 'our example design' tag that ch2 gave the same door.",
+   "story": "Each chapter hands on a question. Ch1's 'the important decision is where that mutation becomes real' (0:00) is answered in ch2 at 0:23 to 0:34 ('its offset and bytes become the durable record'), and ch5 returns to the Git framing opened in ch4. The closing line is a list ('live readers, resumable reads, and a replayable history') rather than a memorable line such as ch1's 'a reader is a view, not the owner of history' or ch2's 'evidence is not a screenshot'.",
+   "visual": "The style is clean and consistent, and the stream diagrams carry offsets, bookmarks and forks well in ch1 and ch4. The weak frames are ch1 1:28 to 1:39, two unmarked rows of green tiles under the bookmark; ch2 0:50 to 1:06, invented 'run 1 / run 2 state' rows that never visibly come from events 0041 to 0043; ch3 0:42, where 'offline' sits under stream cell 0038 instead of client 5's flag; and ch3 0:59, where a red X runs through the word 'transaction'.",
+   "sync": "Labels appear 0.2 to 0.4 s after their words, no number is early, and the motion follows the narration: 'fork at 4' at ch4 0:11, 'latest branch' struck through at ch5 0:37, and 0043 landing in the stream by ch3 0:24 to 0:26. The lapses are the ch3 readout that still says 'offline client 5' at 1:24 to 1:29 after rejoin, and the offline label placed on the wrong object.",
+   "sound": "Pace is 140 to 149 words a minute per chapter and 136 to 168 line by line, usually near 167. That is inside the band but at its ceiling: several lines hurried past 170 and were slowed to 168 to be timed, so the voice rushes. There are no slips, loudness is steady at -17.3 to -17.4 LUFS, and there is no music to compete with. Identifiers such as evt-43, server.ts and 0043 are kept off the voice, and 'offset forty-three' is spoken in ch3.",
+   "curiosity": "The ch1 picture of the writer carrying on while reader two is away raises the question of how long a reader can stay away, which ch2 answers at 0:51 to 0:57 with retention. The ch4 conflict, where both versions are kept and the protocol 'doesn't do this for you', leaves a sharp design question. The book never names a file or function to open next, which weakens the pull toward the code."
+  },
+  {
+   "accuracy": "Chapters 1 and 4 are well sourced: the quotes support the lines on offsets, replay, forks and immutability. Ch 2 at 0:23 says events are appended 'once per writer session', but the quote it cites ends 'at least once across crashes', so that trade-off is dropped. Ch 3 at 1:17 and ch 5 at 0:15 to 1:09 assert quorum, digest, a bridge, validation and a 'convergence protocol' as product features with no source, and ch 5 at 0:55 contradicts ch 3's 'not Electric's protocol' label.",
+   "depth": "The mechanisms are named (offset, append-only log, replay, fork at an offset, retention) but not explored. There are no real numbers beyond example offsets, no read API or live modes, and the crash caveat is never spoken. Ch 3 illustrates a generic commit pattern with an invented coordinator, and ch 5 describes a bridge with no mechanism. An expert would respect ch 1 and ch 4 but find ch 3 and ch 5 thin.",
+   "clarity": "The narration is short, speakable and mostly one idea per beat, and the labels track the words. Some terms are never defined in words: 'suffix' (ch 1, 0:34), 'live edge' (ch 1, 0:45), 'digest' (ch 3, 1:02) and 'bridge' (ch 5, 0:10). A newcomer has to infer these from the pictures.",
+   "story": "The arc is clear: one mutation, then views, then convergence, branches, and Git at the edge. The question planted in ch 1 ('where that mutation becomes real') is answered at the append in ch 2. Ch 3 is a detour into an invented coordinator, and ch 5 reuses its vocabulary without linking back. The closing line (ch 5, 1:21) is a three-item list, not a line worth remembering.",
+   "visual": "Ch 1 is the model: reader bookmarks, the live-edge marker and the resume flag carry the idea without the caption. The ch 2 projections and the ch 4 fork and conflict diagrams also work. Weak spots: the red 'offline' tag sits under cell 0038 in ch 3 (0:47 to 0:57), an empty box with star marks stands in for the 'one magic machine' idea (ch 3, 0:26), and the stage is nearly bare for about two seconds (ch 2, 0:58 to 1:00).",
+   "sync": "Motion lands on the words. Labels appear 0.2 to 0.4 s after the word, no number arrives early, and the live picture stayed within 51 ms of the sound. The one break is ch 3 at 1:25 to 1:29: the state panel still reads 'offline client 5' after the picture shows all five clients at 0043.",
+   "sound": "The pace is 136 to 168 wpm, mostly 155 to 168: inside the band, but at its fast end. Several lines in ch 1, ch 4 and ch 5 were sped up after recording to reach 168, so they sound rushed. Loudness is even at -17 LUFS, pauses are reasonable (longest 1.45 s), there are no slips, and identifiers are spoken as words such as 'forty-three'.",
+   "curiosity": "Ch 1's offsets and ch 4's 'design choice, not the protocol' line leave sharp questions, and the links go to the real PROTOCOL.md. But the invented coordinator in ch 3 and the unexplained bridge in ch 5 give little reason to open the code, and the ending does not pull the viewer forward."
+  }
+ ]
+}

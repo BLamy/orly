@@ -5,6 +5,35 @@
   "subtitle": "Durable Proxy, Durable State, StreamDB and StreamFS",
   "animal": "animal.webp",
   "accent": "#41607f",
+  "renewed": {
+    "on": "2026-12-25",
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,19 +43,19 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        6.513,
-        12.562,
-        21.142,
-        30.395,
-        37.976,
-        46.126,
-        55.228,
-        64.086,
-        73.351,
-        81.977,
-        90.081
+        8.599,
+        15.696,
+        25.534,
+        36.399,
+        46.517,
+        56.137,
+        66.559,
+        77.208,
+        88.599,
+        98.479,
+        107.889
       ],
-      "duration": 92.322
+      "duration": 111.568
     },
     {
       "number": 2,
@@ -36,18 +65,18 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.732,
-        17.346,
-        25.182,
-        31.835,
-        40.879,
-        51.978,
-        59.733,
-        69.834,
-        80.678,
-        89.536
+        9.363,
+        20.318,
+        29.183,
+        37.299,
+        47.134,
+        57.839,
+        67.009,
+        78.1,
+        89.605,
+        100.615
       ],
-      "duration": 94.784
+      "duration": 107.426
     },
     {
       "number": 3,
@@ -57,17 +86,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.533,
-        19.295,
-        29.385,
-        38.905,
-        48.924,
-        57.551,
-        66.688,
-        75.639,
-        85.414
+        9.637,
+        21.185,
+        32.1,
+        43.115,
+        54.116,
+        63.707,
+        73.744,
+        83.495,
+        94.444
       ],
-      "duration": 95.109
+      "duration": 105.867
     },
     {
       "number": 4,
@@ -77,17 +106,17 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        8.301,
-        19.11,
-        27.144,
-        36.862,
-        45.129,
-        54.486,
-        59.734,
-        69.928,
-        75.558
+        9.171,
+        21.521,
+        31.061,
+        41.89,
+        51.418,
+        62.013,
+        68.707,
+        80.264,
+        88.356
       ],
-      "duration": 82.942
+      "duration": 97.226
     },
     {
       "number": 5,
@@ -97,17 +126,18 @@
       "audio": "audio/chapter-5.mp3",
       "cues": [
         0,
-        9.497,
-        17.658,
-        28.456,
-        38.336,
-        50.631,
-        59.536,
-        62.357,
-        74.42,
-        86.506
+        10.816,
+        20.202,
+        32.27,
+        43.423,
+        57.203,
+        67.127,
+        71.24,
+        84.812,
+        98.234
       ],
-      "duration": 91.394
+      "duration": 106.092
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

@@ -2,482 +2,382 @@
  "slug": "social-feed",
  "title": "The Social Feed",
  "gradedAt": "2026-12-25",
- "fingerprint": "1faf89c18b99d112",
- "watchedAt": "2026-12-25T05:47:07.044Z",
+ "fingerprint": "1d80317857b23114",
+ "watchedAt": "2026-12-25T17:48:11.722Z",
  "model": "claude-haiku-5-5",
  "graders": 3,
+ "round": 3,
  "scores": {
-  "accuracy": 5,
-  "depth": 6,
-  "clarity": 7,
-  "story": 7.5,
-  "visual": 6.5,
-  "sync": 7,
+  "accuracy": 7.5,
+  "depth": 6.5,
+  "clarity": 8,
+  "story": 8.5,
+  "visual": 7.5,
+  "sync": 8.5,
   "sound": 7.5,
-  "curiosity": 6.5
+  "curiosity": 7
  },
- "mean": 6.63,
+ "mean": 7.63,
  "pass": false,
  "notes": {
-  "accuracy": "No chapter cites a source, so none of the numbers can be traced. The core architecture (fan-out on write, fan-out on read, a hybrid for celebrities) is sound. But ch4 0:00 states that an average tweet reaches about ten followers, which is unsourced and probably false because a tweet's reach is weighted by its author's audience. The 17-byte entry layout (ch2 0:35) and 'a few hundred entries' (ch3 1:00) are specifics stated as fact.",
-  "depth": "Each mechanism gets one line: fan-out on write (ch1 0:59, ch2), a per-follower cache (ch2 0:25), and merge at serve time (ch4 0:37). The numbers are arithmetic on invented inputs (seventeen bytes, 5,000,000 followers) rather than costs anyone measured. The hybrid's trade-offs are not raised: how 'highly followed' is chosen, what the read-time merge costs, and what a rebuild from the database costs.",
-  "clarity": "The narration is mostly speakable with one idea per beat; ch1 0:00-0:59 and ch3 0:00-0:14 are the clearest. Several terms are used without being defined first: 'home timeline' (ch2 0:25), 'precomputed' (ch4 0:37), 'skeleton' (ch3 0:39), and 'O(n)' / 'O(1)' on screen. ch2 says 'write service' while the box reads 'Write API'.",
-  "story": "The arc is clear: ch1 read-heavy problem, ch2 write-side fan-out, ch3 read-side cache, ch4 celebrity limit and hybrid. The planted 'it becomes a problem later' (ch2 0:45) is paid off in ch4, and the seventeen-to-one ratio from ch1 returns in ch3 0:50. The weak points are that ch4 0:37 never ties the read-time merge back to the reply race of ch4 0:13, and the close (ch4 0:57) says 'solved'.",
-  "visual": "The reply race (ch4 0:14 to 0:22) and the merged feed (ch4 0:38 to 0:56) carry their ideas in the picture, and the ch2 fan-out rows and the ch3 request path read clearly. Held back by ch1 0:46 to 0:59, where 13 seconds of a 'READ-HEAVY' box with a 15px pill repeat the narration instead of showing it. The ch4 closing card labels are under 10px, and many labels sit at 10 to 14px (ch3 'pull to refresh' 11px, 'Redis' 10px).",
-  "sync": "Most motion lands on the word: ch2 0:19 'who follows?' appears at the spoken step, the ch2 O(n) counter reaches 1,000 as 'thousand' is said (0:46-0:53), and ch3 0:36 'O(1)' appears at 'constant-time'. Long holds count against it: ch1 0:46-0:59 (13 s with one change), ch4 0:46-0:54 (feed unchanged for about 8 s), and ch3 0:50-0:59. The ch4 0:57 title card lands about 2.4 s after its word.",
-  "sound": "Measured pace is 158, 179, 168 and 166 wpm. Chapter 2 at 179 is above the 110-170 band; the other three are inside it. Loudness is steady (-22.5 to -22.8 LUFS, peaks -3.3 to -4.2 dB) and the longest pause is 1.49 s. The 'write' heard as 'right' is a homophone the recognizer got wrong, not a voice slip. Some sentences chain several clauses for the ear, such as ch4 0:37 ('your precomputed list, plus a live lookup of the stars you follow, re-ordered at serve time').",
-  "curiosity": "The book ends on a clear mental model (fan out to the many, merge in the few), and the dormant-user rebuild in ch3 0:58 raises a real question. But nothing points to the code or to a real system a viewer could look up, and 'solved' closes the question instead of opening one."
+  "accuracy": "Nearly every figure on the stage traces to a quote: 500 million tweets a day (2013 10-K), 6,000 writes a second, 250 billion reads a month and 100,000 a second (ch1 0:15–0:35), 17 bytes as 8+8+1 (ch2 0:46–0:57), O(1) (ch3 0:46), 10 deliveries (ch4 0:06), and the 30-day rebuild (ch3 1:12). The overreach is ch4 0:16, where 'minutes are enough to break conversations' states as fact what the README says 'could lead to race conditions'. Ch3 0:08–0:17 describes a naive plan that no source covers, and ch3 0:29 says the cache holds 'tweet ids' while the stage shows tweet and user ids.",
+  "depth": "This is a clean walk through one primer's design: fan-out on write, the O(1) timeline list, the 30-day rebuild and the celebrity hybrid. Each has a mechanism, a number and an edge case. It stops at the overview, though. The O(n) hydration cost on every read (ch3 0:50) is missing, and so is the merge cost of the hybrid beyond one sentence. An expert would want the read-side trade-off stated, not implied.",
+  "clarity": "The narration is short and speakable. Fan-out is defined where it is first named (ch1 1:06, 'copy to every follower's feed'), and the seesaw in ch1 0:50–1:08 makes 'read heavy' concrete before the sentence needs it. The 'home timeline' is shown as 'the feed you scroll' (ch2 0:21). It is held back a little by 'precomputed', 'serve time' and 'merge' (ch4 0:43–0:52), which a newcomer is never told the meaning of.",
+  "story": "The arc runs from one 'hello world!' (ch1 0:00) through the write path and the read path to the celebrity exception. The title 'Written once, read relentlessly' returns to close (ch4 1:09). The cost planted in ch2 1:04 ('remember this — it becomes a problem later') is paid off in ch4 0:10 with 5,000,000 followers. Each chapter hands the next one a question it answers.",
+  "visual": "Frames are clean and legible, nothing is clipped, and nothing overlaps the stage's own labels. The 17-byte bar (ch2 0:46–0:57) and the reply that 'arrives first' (ch4 0:20–0:26) carry their ideas without the caption. The weaker pictures are ch1 1:06, where fan-out is a purple block on a seesaw and the copying is only named until ch2, and ch3 0:17–0:29, where 'build on demand' is stacked bars with no visible build.",
+  "sync": "Labels appear 0.2–0.3 s after the words they show, none early. The numbers arrive in step: 6,000 at ch1 0:21, 17 reads at ch1 0:37, 1,000 followers at ch2 0:58. The picture does not lag the sound, and nothing is cut off at a chapter's end. The only quiet stretches are short holds on the finished frame.",
+  "sound": "Whole-chapter pace is 138–144 wpm, inside the band, with no slips, -17.4 LUFS and pauses of at most 1.2 s. Line by line it is less even: ch3 runs 130–176 wpm, and three hurried lines were time-stretched to 168 rather than re-read. In ch4 one or more lines reach 176 wpm, above the band. The script is written for the ear.",
+  "curiosity": "Ch2's planted cost and the ch4 hybrid give a clear new mental model, and the sources link the repository for anyone who wants more. The close, though, recaps the thesis without a question. The sources only say 'millions of followers' as the trigger for skipping fan-out, and the chapter never asks where 'highly followed' begins. A question there would send a viewer to the code."
  },
  "issues": [
   {
    "chapter": 1,
-   "at": "0:14",
-   "severity": "major",
-   "problem": "'Five hundred million tweets a day' and '250 billion timeline requests a month' (0:21) are unsourced, and the book has no sources file. The viewer is told these are Twitter's real numbers.",
-   "fix": "Add a source for each Twitter figure, or say they are illustrative round numbers. The 250 billion figure is the most doubtful.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:46",
-   "severity": "major",
-   "problem": "A 13-second hold on a text card ('READ-HEAVY', 'optimize for fast reads') repeats the narration. The key move, fan-out, is only a small pill, so the idea is never pictured.",
-   "fix": "Replace the card with a picture of the trade: one tweet fanning out to copies against one read. Otherwise cut the hold to about 4 s and make the fan-out pill legible.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:14",
-   "severity": "major",
-   "problem": "The traffic figures (500 million tweets a day at 0:14, 250 billion timeline requests a month at 0:21) have no source. The 500 million figure is a dated public number, and the book gives no year.",
-   "fix": "Cite each figure with its source and date, or say 'roughly, as of 2013' in the narration and on the stage.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:46",
-   "severity": "major",
-   "problem": "For about 13 seconds (0:46 to 0:59) the only picture is a 'READ-HEAVY' box, with 'writes may do extra work — once' at 14px and 'the move: fan-out' in a 15px pill. The chapter's key idea is a word in a box, not a picture.",
-   "fix": "Show the write-once, read-many path: one write fanning into cache slots, then read lookups hitting them. Let the caption be the explanation, not the picture.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:14",
-   "severity": "major",
-   "problem": "The Twitter-scale figures (500 million tweets a day, 250 billion timeline requests a month) are stated as fact with no source and no date. The 6,000 writes a second, the 100,000 reads a second and the 17 to 1 ratio all derive from them.",
-   "fix": "Source each figure with a dated reference, or label them as illustrative round numbers.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:46",
-   "severity": "major",
-   "problem": "The READ-HEAVY card holds the screen for 13 seconds as a text box that repeats the narration. The only motion is a pill appearing at 0:52.",
-   "fix": "Draw the trade: a cheap read path set against write-time work, using the reads and writes bars already built, in place of a text card.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:33",
-   "severity": "major",
-   "problem": "Each Redis entry is given as 'seventeen bytes' (tweet_id 8 B + user_id 8 B + meta 1 B) and stated as the system's real cost. It is an invented byte layout, and a viewer learns a false sizing.",
-   "fix": "Label it as an illustrative design budget, or cite a source for the layout and what Redis actually stores. Drop 'each entry is tiny, seventeen bytes' as a fact about Redis.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:35",
-   "severity": "major",
-   "problem": "The 17-byte entry layout (8 B tweet_id, 8 B user_id, 1 B meta) is presented as how a Redis list stores each entry. It is invented and unsourced; Redis list entries are not fixed binary records.",
-   "fix": "Label it as an illustrative model ('a simplified layout'), or cite how the real store encodes timeline entries.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:04",
-   "severity": "major",
-   "problem": "The tweet is 'stored once, as a row in a relational database' (0:04), then 'the text itself lives elsewhere, stored once' (0:35, with the Tweet Info Service on screen). A viewer cannot tell where the text lives.",
-   "fix": "Say which store holds what: the database row holds ids and metadata, and the Tweet Info Service holds the text. Use that split in both narration and stage.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
    "at": "0:00",
    "severity": "major",
-   "problem": "The narration runs at 179 words a minute, above the 170 ceiling, in the densest chapter (up to 83 words on screen at once).",
-   "fix": "Trim about a tenth of the words, or split the long lines at 0:25 and 0:53.",
+   "problem": "Across the chapters the narration runs at the top of the 110–170 wpm band: most lines in ch1–ch3 measure 166–168 wpm, some lines hurried and had to be slowed to 168 before timing, and ch4 reaches 176 wpm on some lines. The chapter averages (138–144) hide this.",
+   "fix": "Shorten the densest lines, split long sentences at their commas, and leave a beat after each number. Re-record lines above 170 wpm, aiming at about 140–155 wpm per line for a newcomer.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "The chapter says a thousand followers cost a thousand lookups and inserts, then 'remember this', but never turns that into the system's rate. The README's own figures (about 6,000 tweets/s × about 10 deliveries) give roughly 60,000 timeline inserts a second, which the book leaves out.",
+   "fix": "Add one line after 1:01 that multiplies the per-tweet cost by the write rate, and show the multiplication on stage. It turns 'remember this' into a figure the viewer can carry into chapter 4.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:47",
+   "at": "1:12",
    "severity": "major",
-   "problem": "The narration says a batched lookup 'swaps author ids for names', but the feed cards still show 'user 123', 'user 456' and 'user 789'. The picture contradicts the sentence it illustrates.",
-   "fix": "Show names (for example Ada, Lin) on the cards after the swap, or change the narration to describe a second lookup that fetches the author.",
+   "problem": "'A few hundred entries per feed' is never turned into a size. Chapter 2 gives 17 bytes per entry, but nothing multiplies them, so the viewer cannot see what the cache costs per feed or per active user. This is the main reason depth stays at 7.",
+   "fix": "Add one line: 17 bytes times about 300 entries is roughly 5 KB per feed, and that is per active user. Then say what that means across the active users.",
    "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:58",
-   "severity": "major",
-   "problem": "The closing claim, that a dormant user's list is rebuilt from the database, is never drawn. The SQL Database box appears with no connector to 'your list', and the 'rebuild' label listed on stage at 1:02-1:04 is not visible in any page.",
-   "fix": "Draw an arrow from the SQL Database into 'your list' and hold it on the word 'rebuilt'.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:39",
-   "severity": "major",
-   "problem": "The narration says one lookup 'swaps author ids for names', but the cards at 0:47 to 0:50 show 'user 123', 'user 456', 'user 789', which are still ids. The picture contradicts the sentence.",
-   "fix": "Show a name field (for example 'Ada Lin') in the User Info Service result, or change the narration to 'swaps author ids for profiles'.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "1:02",
-   "severity": "major",
-   "problem": "'Your list is rebuilt from the database when you return' is not drawn. The 'rebuild' label appears and the SQL Database box fades in, but the list stays full, with no arrow and no refill.",
-   "fix": "Empty the dormant list, then animate tiles filling from the database box when the user returns.",
-   "grader": 3
-  },
-  {
-   "chapter": 3,
-   "at": "0:39",
-   "severity": "major",
-   "problem": "'Swaps author ids for names' is not shown. The hydrated feed reads 'user 123', 'user 456', 'user 789', which are ids, so the reveal the line promises never appears.",
-   "fix": "Show real display names on the hydrated rows, or show the id-to-name lookup as a visible step.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "The chapter's premise, 'the average tweet reaches about ten followers', is unsourced and doubtful. Large accounts pull the mean far above ten, and the whole chapter depends on this claim.",
-   "fix": "Source the figure, or present ten followers as an example ('an ordinary account') as the stage already does.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "States as fact that the average tweet reaches about ten followers (the stage repeats it as 'average tweet reaches ≈ 10 followers'). It is unsourced and probably false, because a tweet's reach is weighted by its author's audience, so the average is far above ten. The whole hybrid argument rests on it.",
-   "fix": "Cite a measured distribution with its date and source, or reframe as 'most accounts have few followers' without a mean. Also make ch2 actually show the assumption it says it hid.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:07",
-   "severity": "major",
-   "problem": "The inserts counter runs at about 140,000 a second (96,769 at 7.4 s to 1,537,192 at 17.7 s), which would finish 5 million in about 36 s, not the 'minutes' the narration says. It freezes at 1,700,000 from 0:19 and disappears at 0:24 without reaching 5,000,000.",
-   "fix": "Make the counter's rate match the stated minutes, or drop the minutes claim. Let the counter finish or show a clear time label on the ring.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:57",
-   "severity": "major",
-   "problem": "'That's the social feed, solved' overclaims. Real feeds also need ranking, unfollows, deletes and handling of celebrity thresholds, none of which the book mentions.",
-   "fix": "Change the close to something the chapter can support, such as 'That's the core trade. Ranking, deletes and unfollows are where it gets hard next'.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:57",
-   "severity": "major",
-   "problem": "The closing card's labels ('reads > writes', 'fan out on write', 'merge at serve time') are under 10px on a 1,560px-wide frame and are not readable in the last frame.",
-   "fix": "Enlarge the three labels to at least 18px, or drop them and let the three icons carry the point.",
-   "grader": 2
-  },
-  {
-   "chapter": 4,
-   "at": "0:00",
-   "severity": "major",
-   "problem": "'The average tweet reaches about ten followers' is the premise of the whole chapter. It is unsourced and ambiguous: per account, or per tweet? A per-tweet average is pulled up by large accounts, so 'cheap' may not hold as stated.",
-   "fix": "Source it and define it, for example 'the median account has about N followers', and show the skew that makes the hybrid necessary.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:07",
-   "severity": "major",
-   "problem": "'One tweet can take minutes to finish delivering' is not shown. The on-screen counter climbs about 140,000 inserts a second through 0:17, so 5,000,000 would finish in under a minute at that pace. The counter slows, then the counter and spinner vanish at 0:23 at 1,700,000 with no ending.",
-   "fix": "Let the counter run to 5,000,000 at a rate that fits 'minutes', keep the spinner until the last insert, or change the narration to match what is drawn.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:46",
-   "severity": "major",
-   "problem": "'Reads stay near constant' and 'only the loudest voices cost a merge' hide the cost. Each followed star is a live lookup on every read, so a user following 20 stars pays 20 lookups per refresh.",
-   "fix": "Say that read cost grows with the number of stars you follow, and show a user with one star beside a user with twenty.",
-   "grader": 3
-  },
-  {
-   "chapter": 1,
-   "at": "0:02",
-   "severity": "minor",
-   "problem": "The 'write x1' label is partly hidden behind the tweet card in the 0:02-0:03 frames, so it reads 'write x'.",
-   "fix": "Move the card or the label so the label is clear of the card.",
-   "grader": 1
-  },
-  {
-   "chapter": 1,
-   "at": "0:52",
-   "severity": "minor",
-   "problem": "The 'the move: fan-out' pill appears at 0:52, 6.5 s before 'fan-out' is spoken at 0:59. The name sits on screen before the idea is explained.",
-   "fix": "Hold the pill until 'That move is called fan-out', then reveal it.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Loudness is about -22.5 LUFS, quiet next to typical online narration (about -16 LUFS). The level is consistent across chapters.",
-   "fix": "Raise the mix toward -16 LUFS, keeping peaks below -1 dB.",
-   "grader": 2
-  },
-  {
-   "chapter": 1,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Narration loudness is about -22.5 LUFS across the book, quiet next to the -14 to -16 LUFS of most online video, so a viewer will have to turn the volume up.",
-   "fix": "Normalize the narration to about -16 LUFS.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:25",
-   "severity": "minor",
-   "problem": "The thousand-follower picture shows eight timelines labelled 'follower 1' to 'follower 8'. The 'followers: 1,000' scale is only a pill, so the picture does not show the scale the narration describes.",
-   "fix": "Show an ellipsis row or a stack labelled '992 more', so the viewer sees that the rows stand for a thousand.",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "The recording runs at 179 wpm, above the 110-170 band. The other chapters are in the band.",
-   "fix": "Trim about 5% of the words in chapter 2, or split the longer lines (line 4 and line 5).",
-   "grader": 1
-  },
-  {
-   "chapter": 2,
-   "at": "0:26",
-   "severity": "minor",
-   "problem": "The stage shows 8 follower rows under 'followers: 1,000' with no marker that 992 are not drawn. A viewer may take eight as the count.",
-   "fix": "Add a '… 992 more' row or a dotted separator under follower 8.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:48",
-   "severity": "minor",
-   "problem": "O(n) and O(1) appear on screen (ch2 0:48, ch3 0:52) with no plain gloss beyond 'linear' and 'constant-time'.",
-   "fix": "Narrate 'O(n) means it grows with the followers' the first time it appears on screen.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:00",
-   "severity": "minor",
-   "problem": "Narration pace is 179 wpm, above the 170 ceiling. The other chapters sit at 158 to 168.",
-   "fix": "Cut about 8 percent of the words, or leave more pause after the longer lines.",
-   "grader": 2
-  },
-  {
-   "chapter": 2,
-   "at": "0:25",
-   "severity": "minor",
-   "problem": "Eight follower rows stand in for 1,000 followers. Only a small pill says 1,000, and nothing shows the other 992.",
-   "fix": "Add a '+ 992 more' row, or label the rows as a sample.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:04",
-   "severity": "minor",
-   "problem": "'That row is your own user timeline' calls a tweet's database row a timeline, when a timeline is a set of rows.",
-   "fix": "Say the tweet is stored as one row, and your timeline is the rows that carry your id.",
-   "grader": 3
-  },
-  {
-   "chapter": 2,
-   "at": "0:33",
-   "severity": "minor",
-   "problem": "'Each entry is seventeen bytes' is the payload (8 + 8 + 1), not what Redis stores. Redis adds per-entry overhead that an expert will notice.",
-   "fix": "Say the payload is 17 bytes and that the cache adds overhead on top.",
-   "grader": 3
   },
   {
    "chapter": 3,
    "at": "0:50",
-   "severity": "minor",
-   "problem": "The 'write O(n) to read O(1)' box holds static from 0:52 to 0:59. Frames at 52.1, 54.9 and 58.3 match except for the highlight.",
-   "fix": "Animate the trade: draw the one-to-many writes into the list, then a single read arrow.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "0:36",
-   "severity": "minor",
-   "problem": "'O(1)' labels reading the list, but a Redis list read is proportional to the number of entries returned. The lookup is constant in the number of follows, not in the size of the feed, and an expert would notice.",
-   "fix": "Label it 'independent of follows' or 'O(k) in feed size', or keep 'constant-time' in the narration and drop the 'O(1)' label.",
-   "grader": 1
-  },
-  {
-   "chapter": 3,
-   "at": "1:00",
-   "severity": "minor",
-   "problem": "'A few hundred entries per feed' is a specific number with no source.",
-   "fix": "Cite the figure or say 'a bounded number of recent entries', which the picture can show without a count.",
+   "severity": "major",
+   "problem": "The narration says one batched lookup swaps tweet ids for text and another swaps author ids for names. The cited README lines (162–163) give both as O(n). The stage shows only the list lookup as O(1), so the read trade-off is presented as constant when the source says it grows with the number of tweets and names. Ch4 1:01 repeats this with 'reads stay near constant'.",
+   "fix": "Say that the list lookup is constant and the hydration is linear in the number of tweets and names, batched into a single round trip. Qualify ch4 'reads stay near constant' to match.",
    "grader": 2
   },
   {
    "chapter": 3,
-   "at": "0:24",
-   "severity": "minor",
-   "problem": "'Timeline Service' and 'Memory Cache' appear at 0:24, eight seconds before the narration names the timeline service (0:32), and the request path only starts after that.",
-   "fix": "Bring the boxes in one at a time, each as it is named, or hold the chain until the narration reaches the timeline service.",
-   "grader": 2
-  },
-  {
-   "chapter": 3,
-   "at": "0:23",
-   "severity": "minor",
-   "problem": "During the fade-in, connector lines run through the labels of Web Server, Read API and Timeline Service.",
-   "fix": "Draw connectors beneath the boxes, or fade them together with the boxes.",
+   "at": "1:07",
+   "severity": "major",
+   "problem": "The chart's x-axis is labelled 'followers · people you follow'. The rising line is the write cost, which grows with the author's followers, and the flat line is the read lookup, which doesn't depend on how many people you follow. One axis for both mixes the two directions, so a newcomer can't tell what grows with what.",
+   "fix": "Label the axis 'followers (cost paid on write)' and show the read lookup as its own flat line with its own label, such as 'lookup stays flat as you follow more'.",
    "grader": 3
   },
   {
-   "chapter": 3,
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "major",
+   "problem": "The narration says 'Minutes are enough to break conversations' and that a reply 'can' overtake the original. The README says the slow fan-out 'could lead to race conditions' with @replies. The book states as fact a race the source only calls possible.",
+   "fix": "Say 'can break conversations' or 'could break', and keep the 'made-up example' label on the stage.",
+   "grader": 1
+  },
+  {
+   "chapter": 0,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The book never says that its components (fan-out service, user graph service, search index) come from a teaching design and are not how Twitter ran. A viewer could take 'Twitter reported' plus 'the design' as Twitter's architecture.",
+   "fix": "Add one line early on, such as 'This is a published teaching design, not Twitter's internals.'",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'Seventeen reads arrive for every write' compares request rates. Chapter 4 says each tweet averages about ten deliveries, and the scale in ch1 and ch3 1:03 treats one write as one unit of work, which understates the write side.",
+   "fix": "Say 'seventeen read requests for every tweet', and add that each write then fans out to about ten inserts.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "Fan-out, the chapter's central term, is shown as a purple block on a seesaw with the words 'copy to every follower's feed'. The copying itself is not drawn until chapter 2.",
+   "fix": "At 1:06 show one tweet being copied into several follower feeds, so the term has a picture as well as a caption.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "'In 2013, Twitter reported … about six thousand writes every second' attributes the derived per-second figure to Twitter. The 10-K reports 500 million tweets a day. The 6,000 a second is the README's arithmetic ('Calculate usage').",
+   "fix": "Keep 'Twitter reported 500 million a day' as the 2013 fact, then say 'that is about six thousand a second' as the book's own conversion.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Do the expensive part once, at write time' and the title 'Written once' suggest the write is paid once. Chapter 2 then shows the fan-out writing one copy per follower, so 'once' is contradicted two minutes later.",
+   "fix": "Say 'pay the delivery cost at write time' or 'the tweet is written once; its delivery is paid up front', so the single write isn't confused with the per-follower inserts.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "The label 'copy to every follower's feed' sits over a single purple block. The copying the label names is never drawn, so the central move of the chapter has no picture of its own.",
+   "fix": "Split the block into one copy per follower and animate the copies flowing into the stack of feeds while the words are spoken.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'Seventeen reads arrive for every write' divides read requests (each returns a page of tweets) by tweets written. Read as 'each tweet is read seventeen times', it misleads, and the 2,600,000-read example on screen makes that reading harder to avoid.",
+   "fix": "Say 'read requests' and 'tweets written' in the line, so the ratio is read as load on the system and not as reads per tweet.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The row '987 · 123' appears in the database before anything says what the two numbers are. Tweet id and author id are only named at 0:51.",
+   "fix": "Label the row 'tweet id · author id' on first appearance, or name the two numbers in the narration at 0:11.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
    "at": "0:58",
    "severity": "minor",
-   "problem": "The cap line 'keep several hundred, no more' sits halfway across eight slots, so the picture reads as an eight-entry cap.",
-   "fix": "Show a scale, such as eight of several hundred, with an ellipsis.",
+   "problem": "The zoom into the cache clips the 'memory cache' and 'a list per follower' headers at the top edge, and the caption sits over the zoomed panel.",
+   "fix": "Adjust the zoom so the header stays in frame, or move the caption clear of the cache while it zooms.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The label '1,000 followers' sits over about six drawn lists, with a 12 px 'made-up followers' tag. The number and the picture disagree, and the tag is too small to explain the gap.",
+   "fix": "Draw a denser grid, or state on screen that six of a thousand lists are shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Memory cache' is the first term that carries most of the chapter's meaning, and the narration never says what it is. The word 'cache' recurs in chapters 3 and 4 with the same gap.",
+   "fix": "Add one clause at first use, such as 'a memory cache: a store kept in RAM so reads are fast', and keep the term consistent afterwards.",
    "grader": 3
   },
   {
    "chapter": 3,
-   "at": "0:30",
+   "at": "0:29",
    "severity": "minor",
-   "problem": "'One constant-time lookup', labelled O(1), is loose. Reading a capped list costs time in the number of entries returned. It is constant only in the number of followers.",
-   "fix": "Say 'independent of how many people you follow', or name the cap.",
-   "grader": 3
+   "problem": "The narration says the memory cache 'holds its list of tweet ids'. The stage shows 'tweet id · user id' in the cache, and the README says 'tweet ids and user ids'.",
+   "fix": "Say 'tweet ids and user ids'. The stage already shows both.",
+   "grader": 1
   },
   {
    "chapter": 3,
-   "at": "0:24",
+   "at": "0:08",
    "severity": "minor",
-   "problem": "'Redis' appears on screen at 10 px and is never explained, while the narration says 'memory cache'.",
-   "fix": "Use one term on screen and in the narration, and name Redis once.",
+   "problem": "The 'naive plan' in lines 1 and 2 has no source. The README never describes it, so it reads as a claim about the design when it is a thought experiment.",
+   "fix": "Frame it on screen as a hypothetical ('a naive design would…') or cite a source for it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The green O(1) frame encloses all five rows of the memory cache, which suggests every user's list is read at once rather than one user's list.",
+   "fix": "Frame only the viewer's own row (987 · 123) and add a short arrow from it to the Timeline Service.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:57",
+   "at": "0:54",
    "severity": "minor",
-   "problem": "The title card 'The Social Feed, solved' overclaims for a hybrid design, and it appears about 2.4 s after the word 'solved' is spoken.",
-   "fix": "Use a less absolute title such as 'The hybrid, in three moves', and start the card on the word 'solved'.",
+   "problem": "'Everyone gets the part they need: writes stop waiting on the loudest accounts, reads stay near constant for most people, and only the loudest voices cost a merge at read time' is three clauses long, which is hard to follow by ear.",
+   "fix": "Split it into three short sentences, one per side of the trade, and keep the same words.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:37",
+   "at": "1:07",
    "severity": "minor",
-   "problem": "The reply race (0:13-0:21) is never tied to the fix. Nothing says that the merge sorts by time, so the celebrity original lands above the reply even though it was never fanned out.",
-   "fix": "Add one line after the merge: 'The merge sorts by time, so the original lands above the reply even though it was never fanned out.'",
+   "problem": "The close restates the thesis and asks nothing. It leaves no open question for the viewer.",
+   "fix": "End on a question the design leaves open, such as where 'highly followed' begins. The sources give only 'millions of followers' as the trigger.",
    "grader": 1
   },
   {
    "chapter": 4,
-   "at": "0:59",
+   "at": "0:16",
    "severity": "minor",
-   "problem": "The closing card's diagram labels ('reads > writes', 'fan out on write', 'merge at serve time') look very small in the frames, so the summary image is hard to read.",
-   "fix": "Enlarge the labels until they are legible at the video's size.",
-   "grader": 1
-  },
-  {
-   "chapter": 4,
-   "at": "0:57",
-   "severity": "minor",
-   "problem": "The title card lands 2.4 s after 'solved' is spoken, so the viewer hears the close before the picture confirms it.",
-   "fix": "Start the card on the word 'solved'.",
+   "problem": "'Minutes are enough to break conversations' is stated as fact. The README says a slow fan-out 'could lead to race conditions with @replies'.",
+   "fix": "Use the source's hedge: 'Minutes can break conversations: the README warns that a reply could land before its original.'",
    "grader": 2
   },
   {
    "chapter": 4,
-   "at": "0:57",
+   "at": "0:00",
    "severity": "minor",
-   "problem": "The closing card shows 'reads > writes' as bars where reads are about twice writes, while chapter 1 set the ratio at 17 to 1.",
-   "fix": "Draw the bars at 17 to 1, or remove them from the closing card.",
+   "problem": "'Chapter two hid an assumption' contradicts chapter two, which says the cost aloud ('Remember that — it becomes a problem later').",
+   "fix": "Change 'hid' to 'flagged' or 'left a note on'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The purple fan-out spokes cross the 'celebrity: no fan-out' pill while it fades in. The spokes read as fan-out lines still running.",
+   "fix": "Retract the spokes before the pill appears, or move the pill below the sphere.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "Chapter 4 runs as fast as 176 wpm on at least one line, above the 170 band. Chapter 3 has three lines that were hurried and then time-stretched to 168 instead of re-read.",
+   "fix": "Re-read the fast lines at about 150–165 wpm rather than stretching the audio, and check every line against the band.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The README says a slow fan-out 'could lead to race conditions with @replies'. The narration states it as fact: 'Minutes are enough to break conversations'.",
+   "fix": "Change it to 'Minutes can be enough to break conversations', which keeps the README's hedge and still lands the example.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:57",
+   "at": "0:34",
    "severity": "minor",
-   "problem": "'That's the social feed, solved' overclaims. The chapter has just listed the trade-offs of its own design.",
-   "fix": "Use a less absolute closing phrase, for example 'That's the core design'.",
+   "problem": "The line says highly followed accounts 'skip the fan-out entirely', but the picture first shows a starburst of spokes radiating outward, which is what a fan-out looks like. The 'celebrity: no fan-out' tag only fades in at 0:36.",
+   "fix": "Show the starburst struck through or absent, and bring in the 'no fan-out' tag before the word 'skip' is spoken.",
    "grader": 3
   },
   {
    "chapter": 4,
-   "at": "0:56",
+   "at": "1:17",
    "severity": "minor",
-   "problem": "The frame on 'solved' is near-black, and the title card lands a beat after the word.",
-   "fix": "Fade the title in before the word, so the spoken line and the card arrive together.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:23",
-   "severity": "minor",
-   "problem": "The star's gold copies cover the follower cloud at 0:22 and are grey by 0:25 with no cue. Their removal is never named.",
-   "fix": "Animate the copies being dropped and say so, or hold the cloud steady.",
-   "grader": 3
-  },
-  {
-   "chapter": 4,
-   "at": "0:24",
-   "severity": "minor",
-   "problem": "The premise label 'average tweet reaches ≈ 10 followers' is 13 px, the smallest text in the chapter, and it stays up for about 30 seconds.",
-   "fix": "Enlarge it to at least 18 px.",
+   "problem": "'Who does the work? both, split' poses a question and answers it with a phrase that doesn't say which side does which work, so the closing summary is less clear than the rest of the chapter.",
+   "fix": "Replace it with two short labels: 'write: fan out' and 'read: merge'.",
    "grader": 3
   }
  ],
- "bestMoment": "ch4 0:37-0:46, the merge. The cached list (09:41, 09:44, 09:47, 09:52) takes in the two star tweets (09:43, 09:50) in time order under 'your feed, merged at serve time'. Picture, labels and narration match, and the hybrid becomes a sorted merge a viewer can see, not just a sentence.",
- "confidence": "Medium-high. High confidence on visuals and sync: I read all 20 pages and checked them against the on-stage text list. Medium on accuracy: nothing is sourced, and I could not check the Twitter-scale figures. I could not listen to the audio, so the sound grade rests on the measurements. The 'write' heard as 'right' was treated as a recognizer error. The 'rebuild' label is on the stage list at 1:02-1:04 but I did not see it in any page, so I graded the rebuild as not shown.",
+ "bestMoment": "Chapter 4, 0:20 to 0:26. A reply, 'so true!', lands in a follower's feed while the original is still 'on its way', and then red 'no question' appears beside it. The race is pictured so a viewer can't misread it, and the counter behind it has reached 1.9 million inserts, which makes the cost concrete.",
+ "confidence": "High on the visuals, sync and on-stage text: I read all 16 frame pages and all 8 small-picture sheets. Medium on sound: I judged it from the measured figures, not by listening. I checked accuracy against the quotes in the brief, not against the README or the 10-K themselves. I skipped ch4-6.png, a leftover file the brief doesn't list, and did not open the grader or evidence.json files.",
  "each": [
   {
-   "accuracy": 4.5,
-   "depth": 6,
-   "clarity": 7,
-   "story": 7.5,
-   "visual": 7,
-   "sync": 7,
-   "sound": 7.5,
-   "curiosity": 6.5
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7
   },
   {
-   "accuracy": 5,
-   "depth": 6,
-   "clarity": 6.5,
-   "story": 7.5,
-   "visual": 6.5,
-   "sync": 7,
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8.5,
    "sound": 7.5,
-   "curiosity": 6.5
+   "curiosity": 7
   },
   {
-   "accuracy": 5,
-   "depth": 6,
+   "accuracy": 7.5,
+   "depth": 6.5,
    "clarity": 7,
-   "story": 8,
-   "visual": 6.5,
-   "sync": 7,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
    "sound": 7,
-   "curiosity": 6.5
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Nearly every figure on the stage traces to a quote: 500 million tweets a day (2013 10-K), 6,000 writes a second, 250 billion reads a month and 100,000 a second (ch1 0:15–0:35), 17 bytes as 8+8+1 (ch2 0:46–0:57), O(1) (ch3 0:46), 10 deliveries (ch4 0:06), and the 30-day rebuild (ch3 1:12). The overreach is ch4 0:16, where 'minutes are enough to break conversations' states as fact what the README says 'could lead to race conditions'. Ch3 0:08–0:17 describes a naive plan that no source covers, and ch3 0:29 says the cache holds 'tweet ids' while the stage shows tweet and user ids.",
+   "depth": "The mechanisms are real: the write path, one list per follower, batched lookups for ids and names, the constant-time timeline read, the read-time merge for celebrities, and the rebuild for quiet users. The numbers stop short of cost. Ch2 0:44 gives 17 bytes per entry and ch3 1:12 gives 'a few hundred entries per feed', but the book never multiplies them into a size per feed. The ch1 0:32 '17 reads per write' counts requests, while ch4 0:00 says fan-out makes each tweet about ten inserts, so the write side is understated. Consistency and failure are not touched.",
+   "clarity": "The narration is short and speakable. Fan-out is defined where it is first named (ch1 1:06, 'copy to every follower's feed'), and the seesaw in ch1 0:50–1:08 makes 'read heavy' concrete before the sentence needs it. The 'home timeline' is shown as 'the feed you scroll' (ch2 0:21). It is held back a little by 'precomputed', 'serve time' and 'merge' (ch4 0:43–0:52), which a newcomer is never told the meaning of.",
+   "story": "The arc runs from one 'hello world!' (ch1 0:00) through the write path and the read path to the celebrity exception. The title 'Written once, read relentlessly' returns to close (ch4 1:09). The cost planted in ch2 1:04 ('remember this — it becomes a problem later') is paid off in ch4 0:10 with 5,000,000 followers. Each chapter hands the next one a question it answers.",
+   "visual": "Frames are clean and legible, nothing is clipped, and nothing overlaps the stage's own labels. The 17-byte bar (ch2 0:46–0:57) and the reply that 'arrives first' (ch4 0:20–0:26) carry their ideas without the caption. The weaker pictures are ch1 1:06, where fan-out is a purple block on a seesaw and the copying is only named until ch2, and ch3 0:17–0:29, where 'build on demand' is stacked bars with no visible build.",
+   "sync": "Labels appear 0.2–0.3 s after the words they show, none early. The numbers arrive in step: 6,000 at ch1 0:21, 17 reads at ch1 0:37, 1,000 followers at ch2 0:58. The picture does not lag the sound, and nothing is cut off at a chapter's end. The only quiet stretches are short holds on the finished frame.",
+   "sound": "Most lines sit at 137–168 words a minute, inside the rubric band. A few lines in ch3 and ch4 measure up to 176, just above it. The recording has no slips, its loudness is even across chapters (-17.4 LUFS), no pause is longer than 1.2 s, and the numbers are spoken as words ('seventeen', 'two hundred fifty billion'). It is held back by dense three-clause sentences, such as ch4 0:54 and ch3 0:50.",
+   "curiosity": "Ch2's planted cost and the ch4 hybrid give a clear new mental model, and the sources link the repository for anyone who wants more. The close, though, recaps the thesis without a question. The sources only say 'millions of followers' as the trigger for skipping fan-out, and the chapter never asks where 'highly followed' begins. A question there would send a viewer to the code."
+  },
+  {
+   "accuracy": "Most claims trace to a quote, and the numbers hold: 500 million tweets a day (10-K), 250 billion reads a month, 17 bytes as 8+8+1, 1,000 followers as 1,000 lookups. Two points weaken it. Ch3 0:50 says the read side is 'one batched lookup' for tweets and names, but the README gives both hydration steps as O(n), and ch4 0:59 then promises reads 'stay near constant'. Ch4 0:16 states that minutes 'are enough to break conversations' where the README only says it 'could' cause race conditions. The naive-plan lines in ch3 0:08 and 0:17 have no source, though they are illustrative rather than factual.",
+   "depth": "This is a clean walk through one primer's design: fan-out on write, the O(1) timeline list, the 30-day rebuild and the celebrity hybrid. Each has a mechanism, a number and an edge case. It stops at the overview, though. The O(n) hydration cost on every read (ch3 0:50) is missing, and so is the merge cost of the hybrid beyond one sentence. An expert would want the read-side trade-off stated, not implied.",
+   "clarity": "Terms are defined before use: fan-out, the skeleton of tweet ids, the hybrid. Narration is speakable and the stage labels repeat it without copying it. One gap: ch2 0:11 shows the row '987 · 123' before any label says it is tweet id and author id; those words only appear at 0:51.",
+   "story": "This is the book's strongest dimension. The hello-world tweet carries through all four chapters. 'Remember that' at ch2 1:04 is paid off when the celebrity fan-out arrives in ch4. Ch3 1:03 'That's the trade, closed' follows the ch1 'one trade' frame. Ch4 ends on the ch1 title, 'Written once, read relentlessly', and on 'both, split' at 1:17. Only the framing of ch4 0:00 ('Chapter two hid an assumption') sits oddly with ch2 having said 'Remember that' out loud.",
+   "visual": "Almost every frame carries the idea: counters that climb with the words, the 17-stack against the single write, the seesaw, the O(1) ring, the phone showing 'so true!' above 'original: still on its way'. Last frames are clean. Weak spots are a ch2 zoom at 0:46–0:58 that clips the cache header at the top, and a ch4 0:35 frame where the 'celebrity: no fan-out' pill is crossed by the spokes. Neither is broken.",
+   "sync": "Labels appear with their words: the median lag is 0.2–0.3 s and nothing is early. 'O(1)' and 'constant time' land at ch3 0:46; the three ch4 'fan out / cache / merge' headers arrive at 1:11, 1:14 and 1:16. The 'quiet user' rebuild matches the 30-day line. Every second sheet shows motion in the places the narration names.",
+   "sound": "Whole-chapter pace is 138–144 wpm, inside the band, with no slips, -17.4 LUFS and pauses of at most 1.2 s. Line by line it is less even: ch3 runs 130–176 wpm, and three hurried lines were time-stretched to 168 rather than re-read. In ch4 one or more lines reach 176 wpm, above the band. The script is written for the ear.",
+   "curiosity": "The closing 'both, split' and the 'hybrid' framing leave a real question: where is the line between a fan-out celebrity and an ordinary account? The sources invite a look at the README. Nothing is posed as a sharp open question, though, and the cache-size and hydration questions go unraised."
+  },
+  {
+   "accuracy": "Nearly every number traces to a quoted line: 500M tweets/day (10-K), 6,000 writes/s, 250B reads/month, 100k reads/s, 10 deliveries per tweet, 17-byte entry, O(1) timeline read, several hundred entries, 30 days. The weak spots are wording, not numbers: ch1 0:16 'seventeen reads for every write' divides read requests by tweets written, and ch4 0:16 'minutes are enough to break conversations' hardens the README's 'could lead to race conditions'.",
+   "depth": "The book explains the mechanism (write-time fan-out, id-only lists, constant-time read, merge at read time) and names the trade-offs. It stops short of the numbers its own argument needs: ch2 1:01 says a thousand followers cost a thousand inserts, but the README figures give about 6,000 tweets/s × 10 deliveries ≈ 60,000 timeline inserts/s, which is never worked out. There is also no discussion of how the 'highly followed' threshold is chosen.",
+   "clarity": "Each chapter has one idea and the ch3 'That's the trade, closed' callback helps a newcomer. Two things slow them down: the ch3 1:07 chart labels its x-axis 'followers · people you follow', which mixes the write cost with the read cost, and 'memory cache' and 'cache' are used from ch2 0:25 onward without ever being defined. The ch4 1:17 'who does the work? both, split' is a question with an answer that doesn't say which side does what.",
+   "story": "This is the book's strongest dimension. Ch1 sets up the read/write imbalance and the 'one trade'; ch2 plants 'Remember that — it becomes a problem later' at 1:04; ch3 closes the trade; ch4 pays off the planted cost with the celebrity case and bookends with the ch1 title 'Written once, read relentlessly'. Its only tension is that the title is ironic after fan-out, which the closing line half-acknowledges.",
+   "visual": "The frames carry most of the argument: the 1-write vs 17-reads bars, the seesaw, the 17-byte bar, the O(1) cache, the 'so true!' reply arriving first, and the hybrid three-column summary, which is clean. Weak frames: ch1 0:49–1:08 shows fan-out as a plain purple block with the copying never drawn, ch4 0:34 shows a fan-out-style starburst while the narration says 'skip', and ch3 0:46 draws the O(1) frame around the whole cache rather than one user's list.",
+   "sync": "Labels land within about 0.2–0.3 s of the words they show, and no number appears early. Items that appear as the voice names them include 'fan-out' (ch1 1:06), 'User Graph Service' (ch2 0:27), 'Search index' and 'Queue' (ch2 1:09–1:13), 'celebrity: no fan-out' (ch4 0:36, just behind the word), and 'list dropped' with the 30-day rebuild (ch3 1:14–1:25). Nothing is cut off, and the still holds are short.",
+   "sound": "Loudness is steady across all four chapters (about -17.4 LUFS), pauses are about 1 s, no words are slipped, and the script avoids pronunciation traps: 'SQL' and 'Redis' are never spoken and 'O(1)' is spoken as 'constant time'. The pace is the problem: chapter averages sit at 138–144 wpm, but most lines in ch1–ch3 run 166–168 wpm, the top of the band, and chapter 4 reaches 176. A newcomer hears a hurried narrator throughout.",
+   "curiosity": "The race condition, the 'no question' reply and the 5,000,000-follower example leave a sharp mental model. The book ends on 'as far as this design goes', which invites a follow-up. It doesn't push you to the code: every claim points to a README, not to implementation detail a viewer could go and check."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 6.63,
+   "scores": {
+    "accuracy": 5,
+    "depth": 6,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 7,
+    "sound": 7.5,
+    "curiosity": 6.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it",
+   "old": true
+  },
+  {
+   "round": 2,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 6.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 7.5,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
   }
  ]
 }

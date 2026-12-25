@@ -1,127 +1,114 @@
-// Consistent Hashing: slicing the keyspace
-//
-// Grounding: README.md "Sharding" (#sharding): rebalancing is the pain, and
-// "a sharding function based on consistent hashing can reduce the amount of
-// transferred data"; the mod-N strawman is hash_map.py's `key % self.size`
-// applied to machines. The ring is the primer's cited fix (its consistent-
-// hashing source, paperplanes.de "The magic of consistent hashing").
-//
-// Centerpiece: the KEYSPACE ITSELF — a spectrum line from 0 to 2^32 that
-// visibly BENDS into the hash ring (every key and node rides the bend).
-// Ends by giving our key user:42 a home (node B) and pointing at the nodes
-// standing next in line — which chapter 3 harvests as the replica set.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  mulberry32,
-} from '../../core';
+// The Key-Value Store, chapter 2: the keyspace itself — twelve keys sorted by key % N into bins, a stampede when N
+// grows, then one fixed line of hash values that curls into the hash ring, where a new node takes only one arc.
+import type { ReactNode } from 'react';
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
+import {
+  BAD,
+  DIM,
+  FONT,
+  GOOD,
+  INK,
+  KEY,
+  KeyChip,
+  Label,
+  MONO,
+  NODE_COLOR,
+  NODE_LIGHT,
+  NODE_S,
+  NodeTile,
+  OUR_S,
+  Pool,
+  RINGC,
+  TAU,
+  backOut,
+  clamp,
+  depthScale,
+  lerp,
+  mix,
+  ramp,
+  smooth,
+  span,
+  win,
+} from './cast';
+import type { NodeId } from './cast';
 
-const TAU = Math.PI * 2;
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const win = (p: number, n: number, i: number, span: number): number =>
-  clamp01((p * (n + span) - i) / span);
+const voice = voiceTrack(recording);
+const D = voice.duration;
 
-// ---------------------------------------------------------------------------
-// Geometry — a line that curls into a circle. For bend u, the segment of
-// length L wraps onto a circle of radius L/(TAU*u); the midpoint stays glued.
-// Increasing keyspace fraction s runs left→right on the line and CLOCKWISE
-// on the ring (bottom → left → top → right), so "walk clockwise" is honest.
-// ---------------------------------------------------------------------------
-
-const LINE_Y = 168;
-const LINE_X0 = 59;
-const LINE_X1 = 1221;
-const L = LINE_X1 - LINE_X0;
-const R_FULL = L / TAU; // ≈ 185
-const RC = { x: 640, y: LINE_Y + R_FULL } as const; // ring center once bent
-
-function bendPoint(sFrac: number, u: number, radialOff = 0): { x: number; y: number } {
-  if (u < 0.001) return { x: LINE_X0 + sFrac * L, y: LINE_Y + radialOff };
-  const r = L / (TAU * u);
-  const psi = (sFrac - 0.5) * TAU * u;
-  const rr = r - radialOff; // negative offset = outside the curve
-  return { x: 640 + rr * Math.sin(psi), y: LINE_Y + r - rr * Math.cos(psi) };
-}
-
-/** Polyline `d` for the keyspace at bend u (the line/ring itself). */
-function keyspaceD(u: number, reveal: number): string {
-  const n = 140;
-  const upto = Math.max(2, Math.round(n * clamp01(reveal)));
-  const parts: string[] = [];
-  for (let i = 0; i <= upto; i++) {
-    const p = bendPoint(i / n, u);
-    parts.push(`${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
-  }
-  return parts.join('');
-}
-
-/** Polyline `d` along the ring from s1 clockwise to s2 (assumes bend done). */
-function walkD(s1: number, s2: number, t: number, radialOff: number): string {
-  const span = ((s2 - s1) % 1 + 1) % 1;
-  const n = 48;
-  const upto = Math.max(1, Math.round(n * clamp01(t)));
-  const parts: string[] = [];
-  for (let i = 0; i <= upto; i++) {
-    const p = bendPoint((s1 + span * (i / n)) % 1, 1, radialOff);
-    parts.push(`${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
-  }
-  return parts.join('');
-}
-
-// ---------------------------------------------------------------------------
-// Data — the strawman (mod N) and the ring population, all seeded.
-// ---------------------------------------------------------------------------
-
-const rand = mulberry32(4242);
-
-// strawman: 12 keys bucketed by mod 3, then mod 4
-const STRAW_H: number[] = Array.from({ length: 12 }, () => Math.floor(rand() * 0xffffffff));
-const STRAW_B3 = STRAW_H.map((h) => h % 3);
-const STRAW_B4 = STRAW_H.map((h) => h % 4);
-export const STRAW_MOVED = STRAW_B3.filter((b, i) => b !== STRAW_B4[i]).length;
-
-const CARD3_X = [430, 640, 850];
-const CARD4_X = [372, 551, 730, 909];
-const CARD_Y = 356;
-function strawSlot(xs: number[], bucket: number, slot: number): { x: number; y: number } {
-  return { x: xs[bucket] - 51 + (slot % 4) * 34, y: CARD_Y + 42 + Math.floor(slot / 4) * 26 };
-}
-const slots3 = (() => {
-  const fill = [0, 0, 0];
-  return STRAW_B3.map((b) => fill[b]++);
-})();
-const slots4 = (() => {
-  const fill = [0, 0, 0, 0];
-  return STRAW_B4.map((b) => fill[b]++);
-})();
-
-// the ring population
-type NodeId = 'A' | 'B' | 'C' | 'D';
-const NODE_S: Record<NodeId, number> = { A: 0.055, B: 0.35, C: 0.615, D: 0.845 };
-const NODE_COLOR: Record<NodeId, string> = {
-  A: colors.ACCENT,
-  B: colors.SECONDARY,
-  C: colors.POSITIVE,
-  D: colors.TEAL,
+const T = {
+  keyspace: voice.on(0, 'keyspace'),
+  arith: voice.on(0, 'arithmetic'),
+  hash: voice.on(0, 'hash the key'),
+  mod: voice.on(0, 'mod the number of nodes'),
+  e0: voice.end(0),
+  n34: voice.on(1, 'N changes from 3 to 4'),
+  redo: voice.on(1, 'redoing'),
+  three: voice.on(1, '3'),
+  four: voice.on(1, '4'),
+  threeIn4: voice.on(1, 'three keys in four'),
+  stampede: voice.on(1, 'stampede'),
+  e1: voice.end(1),
+  away: voice.on(2, 'throws away N'),
+  hashKeys: voice.on(2, 'Hash keys'),
+  nodes2: voice.on(2, 'nodes'),
+  fixed: voice.on(2, 'one fixed space'),
+  never: voice.on(2, 'never changes size'),
+  everything: voice.on(2, 'everything a hash function'),
+  e2: voice.end(2),
+  l3: voice.at(3),
+  ends: voice.on(3, 'two ends'),
+  wrap: voice.on(3, 'wrap around'),
+  glue: voice.on(3, 'glue the ends together'),
+  e3: voice.end(3),
+  ring: voice.on(4, 'hash ring'),
+  walks: voice.on(4, 'walks clockwise'),
+  first: voice.on(4, 'first node it meets'),
+  e4: voice.end(4),
+  l5: voice.at(5),
+  joins: voice.on(5, 'fourth node joins'),
+  arc: voice.on(5, 'one arc'),
+  only: voice.on(5, 'only the keys inside that arc move'),
+  e5: voice.end(5),
+  oneIn4: voice.on(6, 'about one key in four'),
+  compare: voice.on(6, 'Compare that with the stampede'),
+  pitch: voice.on(6, 'whole sales pitch'),
+  e6: voice.end(6),
+  l7: voice.at(7),
+  point: voice.on(7, 'hashes to a point'),
+  walk7: voice.on(7, 'walks clockwise'),
+  nodeB: voice.on(7, 'node B'),
+  e7: voice.end(7),
+  l8: voice.at(8),
+  nodeC: voice.on(8, 'node C'),
+  nodeD: voice.on(8, 'then node D'),
+  next: voice.on(8, 'Next in line'),
 };
-const NODES3: NodeId[] = ['A', 'B', 'C'];
-const NODES4: NodeId[] = ['A', 'B', 'C', 'D'];
 
-const KEY_S: number[] = Array.from({ length: 40 }, () => rand());
-export const OUR_S = 0.302; // user:42 — walks clockwise into B at 0.35
+// ───────────────────────── data ─────────────────────────
 
+/** Twelve example keys, 0 to 11: bin k % 3, then k % 4. Keys 0, 1 and 2 stay; the other nine move. */
+const KEYS = Array.from({ length: 12 }, (_, k) => k);
+const MOVES = KEYS.map((k) => k % 3 !== k % 4);
+const MOVED = MOVES.filter(Boolean).length; // 9
+
+/** Forty key positions on the ring, an example draw (seed 4242, jittered evenly); 9 fall in D's arc 0.615–0.845. */
+const KEY_S = [
+  0.013, 0.034, 0.07, 0.088, 0.115, 0.134, 0.158, 0.186, 0.21, 0.239, 0.267, 0.291, 0.314, 0.339, 0.361, 0.392, 0.419,
+  0.432, 0.465, 0.481, 0.507, 0.533, 0.556, 0.582, 0.604, 0.632, 0.662, 0.686, 0.714, 0.737, 0.77, 0.785, 0.806, 0.834,
+  0.856, 0.89, 0.916, 0.934, 0.969, 0.979,
+];
+/** Which of the forty dots the twelve keys become. */
+const KEY_DOT = KEYS.map((k) => 1 + k * 3 + (k > 8 ? 1 : 0));
+
+const N3: NodeId[] = ['A', 'B', 'C'];
+const N4: NodeId[] = ['A', 'B', 'C', 'D'];
 function ownerOf(s: number, nodes: NodeId[]): NodeId {
-  let best: NodeId = nodes[0];
+  let best = nodes[0];
   let bestD = Infinity;
   for (const n of nodes) {
-    const d = ((NODE_S[n] - s) % 1 + 1) % 1;
+    const d = (((NODE_S[n] - s) % 1) + 1) % 1;
     if (d < bestD) {
       bestD = d;
       best = n;
@@ -129,435 +116,607 @@ function ownerOf(s: number, nodes: NodeId[]): NodeId {
   }
   return best;
 }
+const OWN3 = KEY_S.map((s) => ownerOf(s, N3));
+const OWN4 = KEY_S.map((s) => ownerOf(s, N4));
+const IN_ARC = KEY_S.map((_, i) => OWN3[i] !== OWN4[i]);
+const RING_MOVED = IN_ARC.filter(Boolean).length; // 9 of 40
 
-const OWNER3 = KEY_S.map((s) => ownerOf(s, NODES3));
-const OWNER4 = KEY_S.map((s) => ownerOf(s, NODES4));
-export const MOVED_D = OWNER3.filter((o, i) => o !== OWNER4[i]).length;
-
-/** clockwise rank from s=0 — the ownership color wave sweeps in this order */
-const KEY_RANK: number[] = (() => {
-  const order = KEY_S.map((s, i) => ({ i, s })).sort((a, b) => a.s - b.s).map((o) => o.i);
-  const rank = new Array<number>(KEY_S.length).fill(0);
-  order.forEach((i, r) => (rank[i] = r));
-  return rank;
-})();
-
-/** three demo walks for the rule beat — SHORT hops read as "walk to the next
- *  node"; long ones wrap the ring and just look like a second circle. */
-const DEMO_KEYS: number[] = NODES3.map((nd) => {
+/** Three short demo walks: a dot a little before each node, walking to it. */
+const DEMO = N3.map((n) => {
   let best = 0;
-  let bestD = Infinity;
+  let bd = Infinity;
   KEY_S.forEach((s, i) => {
-    if (OWNER3[i] !== nd) return;
-    const g = ((NODE_S[nd] - s) % 1 + 1) % 1;
-    const d = Math.abs(g - 0.07); // aim for a legible ~25° walk
-    if (d < bestD) {
-      bestD = d;
+    if (OWN3[i] !== n) return;
+    const g = (((NODE_S[n] - s) % 1) + 1) % 1;
+    const d = Math.abs(g - 0.075);
+    if (d < bd) {
+      bd = d;
       best = i;
     }
   });
   return best;
 });
 
-// camera marks
-const CAM_STRAW: CameraState = { x: 640, y: 300, k: 1.18 };
-// full ring stays on stage (A's label and D clear the caption band), B and the
-// user:42 label stay in frame
-const CAM_OUR: CameraState = { x: 560, y: 352, k: 1.25 };
+// ───────────────────────── geometry ─────────────────────────
 
-// ---------------------------------------------------------------------------
-// Timeline (~68s, nine beats).
-// ---------------------------------------------------------------------------
+const ROW_Y = 140;
+const rowX = (k: number) => 640 + (k - 5.5) * 88;
+const BIN_BOTTOM = 486;
+const BIN3_X = [300, 520, 740];
+const BIN4_X = [270, 470, 670, 870];
+const BIN_W = 150;
+const BIN_TOP = 200;
+const slotY = (slot: number) => BIN_BOTTOM - 40 - slot * 66;
 
-export function buildScene() {
-  const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_STRAW, cameraInterp);
+const LINE_Y = 330;
+const LINE_L = 1040;
+const R0 = 200; // the circle the line curls into, before it tilts
+const CY = 290;
+const KX = 330 / R0;
+const KY = 178 / R0;
 
-  const strawU = tl.channel('strawU', 0); // strawman panel
-  const assignU = tl.channel('assignU', 0); // keys drop into mod-3 buckets
-  const add4U = tl.channel('add4U', 0); // 3-card → 4-card layout
-  const jumpU = tl.channel('jumpU', 0); // staggered rehash jumps
-  const cntU = tl.channel('cntU', 0); // "9 of 12 moved" chip
-
-  const lineU = tl.channel('lineU', 0); // spectrum line draw-on
-  const marksU = tl.channel('marksU', 0); // node marks drop
-  const keysU = tl.channel('keysU', 0); // 40 keys drop
-  const bendU = tl.channel('bendU', 0); // THE bend, 0..1
-  const ruleU = tl.channel('ruleU', 0); // demo walks: 0..1 draw, 1..2 fade
-  const waveU = tl.channel('waveU', 0); // ownership color wave
-  const dJoinU = tl.channel('dJoinU', 0); // node D pops in
-  const moveU = tl.channel('moveU', 0); // OWNER3 → OWNER4 blend + pulse
-  const cnt2U = tl.channel('cnt2U', 0); // moved-count chips
-  const ourU = tl.channel('ourU', 0); // our key: appear + walk to B
-  const nextU = tl.channel('nextU', 0); // C and D flagged "next in line"
-
-  // — beat 1 · the mod-N strawman —
-  tl.caption({
-    at: 0.5,
-    dur: 6.0,
-    text: 'How do you split the keyspace across machines? The obvious move is arithmetic again: hash the key, mod the number of nodes.',
-  });
-  tl.tween(strawU, 1, { at: 0.6, dur: 0.7, ease: ease.enter });
-  tl.tween(assignU, 1, { at: 1.6, dur: 2.6, ease: ease.linear });
-
-  // — beat 2 · N changes, keys stampede —
-  tl.caption({
-    at: 7.0,
-    dur: 6.4,
-    text: `Then the cluster grows by one. N changes from 3 to 4 — and redoing the arithmetic moves ${STRAW_MOVED} of 12 keys. Growth becomes a stampede.`,
-  });
-  tl.tween(add4U, 1, { at: 7.4, dur: 0.9, ease: ease.move });
-  tl.tween(jumpU, 1, { at: 8.6, dur: 2.6, ease: ease.linear });
-  tl.tween(cntU, 1, { at: 11.4, dur: 0.55, ease: ease.pop });
-
-  // — beat 3 · one fixed keyspace —
-  tl.caption({
-    at: 14.0,
-    dur: 6.6,
-    text: 'Consistent hashing throws away N. Hash keys and nodes into one fixed space that never changes size — zero to two to the thirty-second power.',
-  });
-  tl.tween(strawU, 0, { at: 14.2, dur: 0.8, ease: ease.enter });
-  tl.tween(cntU, 0, { at: 14.2, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAMERA_HOME, { at: 14.3, dur: 1.4, ease: ease.move });
-  tl.tween(lineU, 1, { at: 15.2, dur: 1.5, ease: ease.draw });
-  tl.tween(marksU, 1, { at: 17.0, dur: 1.4, ease: ease.linear });
-  tl.tween(keysU, 1, { at: 18.2, dur: 2.0, ease: ease.linear });
-
-  // — beat 4 · THE BEND —
-  tl.caption({
-    at: 21.6,
-    dur: 6.4,
-    text: 'Keys and nodes now live on the same line. But a line has two ends, and hash values wrap around — so glue the ends together.',
-  });
-  tl.tween(bendU, 1, { at: 23.2, dur: 3.2, ease: ease.move });
-  tl.hold(26.4, 1.0);
-
-  // — beat 5 · the clockwise rule —
-  tl.caption({
-    at: 28.6,
-    dur: 5.8,
-    text: 'This is the hash ring. Every key walks clockwise and belongs to the first node it meets.',
-  });
-  tl.tween(ruleU, 1, { at: 29.2, dur: 1.6, ease: ease.draw });
-  tl.tween(waveU, 1, { at: 31.4, dur: 2.2, ease: ease.linear });
-  tl.tween(ruleU, 2, { at: 33.4, dur: 0.7, ease: ease.linear });
-
-  // — beat 6 · a node joins: one arc moves —
-  tl.caption({
-    at: 35.2,
-    dur: 6.0,
-    text: 'Watch what growth costs now. A fourth node joins, claims one arc of the ring — and only the keys inside that arc move.',
-  });
-  tl.tween(dJoinU, 1, { at: 36.2, dur: 0.6, ease: ease.pop });
-  tl.tween(moveU, 1, { at: 37.2, dur: 1.4, ease: ease.move });
-
-  // — beat 7 · count it —
-  tl.caption({
-    at: 42.0,
-    dur: 6.2,
-    text: `Count it: ${MOVED_D} of 40 keys moved, and the other ${40 - MOVED_D} never noticed. Compare that with the stampede — this is the whole sales pitch.`,
-  });
-  tl.tween(cnt2U, 1, { at: 42.6, dur: 0.6, ease: ease.pop });
-  tl.hold(48.2, 0.6);
-
-  // — beat 8 · our key finds a home —
-  tl.caption({
-    at: 48.8,
-    dur: 6.2,
-    text: 'Now put our key back in the picture. User forty-two hashes to a point on the ring, walks clockwise — and finds its home: node B.',
-  });
-  tl.tween(cnt2U, 0, { at: 49.0, dur: 0.5, ease: ease.enter });
-  tl.tween(cam, CAM_OUR, { at: 49.2, dur: 1.5, ease: ease.move });
-  tl.tween(ourU, 1, { at: 50.4, dur: 1.8, ease: ease.move });
-
-  // — beat 9 · next in line —
-  tl.caption({
-    at: 55.8,
-    dur: 6.6,
-    text: "And notice who's standing just past B: node C, then node D. Next in line. Hold that thought — it is the whole next chapter.",
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 56.4, dur: 1.6, ease: ease.move });
-  tl.tween(nextU, 1, { at: 57.6, dur: 1.2, ease: ease.enter });
-  tl.hold(62.4, 1.6);
-
-  return {
-    tl,
-    cam,
-    strawU,
-    assignU,
-    add4U,
-    jumpU,
-    cntU,
-    lineU,
-    marksU,
-    keysU,
-    bendU,
-    ruleU,
-    waveU,
-    dJoinU,
-    moveU,
-    cnt2U,
-    ourU,
-    nextU,
-  };
+interface P {
+  x: number;
+  y: number;
+  depth: number;
+}
+/** Position s on the strip as it curls (b: 0 line → 1 circle) and tilts (u: 0 flat → 1 the ring). */
+function strip(s: number, b: number, u: number): P {
+  const L = lerp(LINE_L, TAU * R0, b);
+  let x: number;
+  let y: number;
+  if (b < 1e-4) {
+    x = 640 + L * (s - 0.5);
+    y = 0;
+  } else {
+    const phi = TAU * b * (s - 0.5);
+    const rho = L / (TAU * b);
+    x = 640 + rho * Math.sin(phi);
+    y = rho * (1 - Math.cos(phi));
+  }
+  y += lerp(LINE_Y, CY - R0, b);
+  return { x: 640 + (x - 640) * lerp(1, KX, u), y: CY + (y - CY) * lerp(1, KY, u), depth: u * b * Math.cos(TAU * s) };
 }
 
+// ───────────────────────── timeline ─────────────────────────
+
+function buildScene() {
+  const tl = new Timeline();
+  voice.captions(tl);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  tl.tween(cam, { x: 470, y: 320, k: 1.25 }, { at: T.l7 + 0.2, dur: 1.6, ease: ease.move });
+  tl.tween(cam, CAMERA_HOME, { at: T.l8, dur: 1.5, ease: ease.move });
+  return { tl, clock, cam };
+}
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+// ───────────────────────── pieces ─────────────────────────
 
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+function KeyTile({ x, y, k, moved, glow, scale = 1, opacity = 1 }: { x: number; y: number; k: number; moved: number; glow: number; scale?: number; opacity?: number }) {
+  if (opacity <= 0 || scale <= 0.01) return null;
+  const fill = mix('#253149', '#4a1f2b', moved);
+  const edge = mix(mix('#7f93b5', '#ffffff', glow), BAD, moved);
+  return (
+    <g transform={`translate(${x},${y}) scale(${scale})`} opacity={opacity}>
+      {glow > 0 && <rect x={-40} y={-36} width={80} height={72} rx={18} fill="#9fc4ff" opacity={0.18 * glow} />}
+      <rect x={-31} y={-27} width={62} height={54} rx={11} fill={fill} stroke={edge} strokeWidth={3} />
+      <rect x={-26} y={-23} width={52} height={14} rx={7} fill="#ffffff" opacity={0.08} />
+      <text y={11} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={30} fill={INK}>
+        {k}
+      </text>
+    </g>
+  );
+}
+
+// ───────────────────────── render ─────────────────────────
 
 export function Render({ s }: { s: SceneState }) {
+  const t = s.get(scene.clock);
   const cam = s.get(scene.cam);
-  const strawU = s.get(scene.strawU);
-  const assignU = s.get(scene.assignU);
-  const add4U = s.get(scene.add4U);
-  const jumpU = s.get(scene.jumpU);
-  const cntU = s.get(scene.cntU);
-  const lineU = s.get(scene.lineU);
-  const marksU = s.get(scene.marksU);
-  const keysU = s.get(scene.keysU);
-  const bendU = s.get(scene.bendU);
-  const ruleU = s.get(scene.ruleU);
-  const waveU = s.get(scene.waveU);
-  const dJoinU = s.get(scene.dJoinU);
-  const moveU = s.get(scene.moveU);
-  const cnt2U = s.get(scene.cnt2U);
-  const ourU = s.get(scene.ourU);
-  const nextU = s.get(scene.nextU);
+  const toScreen = (x: number, y: number) => ({ x: 640 + (x - cam.x) * cam.k, y: 360 + (y - cam.y) * cam.k });
 
-  const nodesShown: NodeId[] = dJoinU > 0.01 ? NODES4 : NODES3;
-  const ruleOp = ruleU <= 1 ? 1 : 1 - clamp01(ruleU - 1);
-  const ourWalk = clamp01(ourU * 1.6 - 0.6); // key appears, then walks
+  // ── phases
+  const rowIn = (k: number) => ramp(t, 0.2 + k * 0.1, 0.6, backOut);
+  const lit = (k: number) => Math.sin(Math.PI * span(t, T.hash + k * 0.08, T.hash + k * 0.08 + 0.7));
+  const fallIn = (k: number) => ramp(t, T.mod + k * 0.07, 0.8);
+  const binsIn = ramp(t, T.mod - 0.1, 0.6);
+  const respace = ramp(t, T.n34, 1.0);
+  const bin4In = ramp(t, T.n34 + 0.2, 0.8, backOut);
+  const jump = (k: number) => ramp(t, T.redo + k * 0.08, 0.9);
+  const binsAway = ramp(t, T.away, T.hashKeys + 0.9 - T.away, (u) => u * u);
+  const toLine = (k: number) => ramp(t, T.hashKeys + k * 0.05, 1.0);
+  const lineDraw = ramp(t, T.hashKeys, 0.9);
+  const nodesIn = (j: number) => ramp(t, T.nodes2 + j * 0.15, 0.6, backOut);
+  const extraIn = (i: number) => ramp(t, T.everything + (i % 28) * 0.04, 0.6, backOut);
+  const curl = smooth(ramp(t, T.glue, 1.8, (u) => u));
+  const tilt = ramp(t, T.ring, 1.2);
+  const sweep = ramp(t, T.first, 1.1, (u) => u);
+  const dJoin = ramp(t, T.joins, 0.7, backOut);
+  const arcGlow = ramp(t, T.arc, 0.6) * (1 - ramp(t, T.e6, 0.6));
+  const shift = ramp(t, T.only, 1.0);
+  const cmp = ramp(t, T.compare, 1.0) * (1 - ramp(t, T.e6 + 0.6, 1.0));
+  const card = ramp(t, T.compare + 0.9, 0.5) * (1 - ramp(t, T.e6 + 0.05, 0.5));
+
+  // ── the strip (line → ring) and its texture
+  const onStage = lineDraw > 0;
+  const P = (sv: number) => strip(sv, curl, tilt);
+  // the ring slides left and shrinks while the comparison card is up
+  const gk = lerp(1, 0.8, cmp);
+  const gx = lerp(0, -200, cmp);
+  const ringXf = `translate(${640 + gx},${CY}) scale(${gk}) translate(-640,${-CY})`;
+
+  const stripNodes: ReactNode[] = [];
+  if (onStage) {
+    const n = 120;
+    const visible = lineDraw;
+    let d = '';
+    let dHi = '';
+    for (let i = 0; i <= n; i++) {
+      const sv = (i / n) * visible;
+      const p = P(sv);
+      d += `${i ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      dHi += `${i ? 'L' : 'M'}${p.x.toFixed(1)},${(p.y - 3).toFixed(1)}`;
+    }
+    const depthOff = 8 * tilt;
+    let dSide = '';
+    for (let i = 0; i <= n; i++) {
+      const p = P((i / n) * visible);
+      dSide += `${i ? 'L' : 'M'}${p.x.toFixed(1)},${(p.y + depthOff).toFixed(1)}`;
+    }
+    stripNodes.push(
+      <path key="glow" d={d} fill="none" stroke={RINGC} strokeWidth={46} opacity={0.05 + 0.05 * (1 - tilt)} strokeLinecap="round" />,
+      <path key="side" d={dSide} fill="none" stroke={RINGC} strokeWidth={14} opacity={0.2 * tilt} strokeLinecap="round" />,
+      <path key="band" d={d} fill="none" stroke={RINGC} strokeWidth={14} opacity={0.35 + 0.25 * (1 - tilt)} strokeLinecap="round" />,
+      <path key="hi" d={dHi} fill="none" stroke="#dbe8ff" strokeWidth={1.6} opacity={0.55} />,
+    );
+    // ticks flowing along the strip
+    for (let i = 0; i < 96; i++) {
+      const sv = (i / 96 + (t * 0.004)) % 1;
+      if (sv > visible) continue;
+      const p = P(sv);
+      const q = P(Math.min(1, sv + 0.002));
+      const dx = q.x - p.x;
+      const dy = q.y - p.y;
+      const l = Math.hypot(dx, dy) || 1;
+      const nx = -dy / l;
+      const ny = dx / l;
+      const len = i % 8 === 0 ? 9 : 4;
+      stripNodes.push(<line key={`t${i}`} x1={p.x - nx * len} y1={p.y - ny * len} x2={p.x + nx * len} y2={p.y + ny * len} stroke={RINGC} strokeWidth={1.4} opacity={0.3 + 0.15 * p.depth} />);
+    }
+    // ownership tint on the band
+    const ownOp = sweep;
+    if (ownOp > 0) {
+      const nodes = dJoin > 0.5 ? N4 : N3;
+      const sorted = [...nodes].sort((a, b) => NODE_S[a] - NODE_S[b]);
+      sorted.forEach((nd, j) => {
+        const prev = sorted[(j - 1 + sorted.length) % sorted.length];
+        let s0 = NODE_S[prev];
+        const s1 = NODE_S[nd];
+        if (s0 > s1) s0 -= 1;
+        let path = '';
+        const steps = 40;
+        for (let k = 0; k <= steps; k++) {
+          let sv = lerp(s0, s1, k / steps);
+          if (sv < 0) sv += 1;
+          // the sweep reveals tint clockwise from the seam
+          const p = P(sv);
+          path += `${k ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+        }
+        stripNodes.push(<path key={`own${nd}`} d={path} fill="none" stroke={NODE_LIGHT[nd]} strokeWidth={8} opacity={0.42 * ownOp} />);
+      });
+    }
+    // D's new arc glowing
+    if (arcGlow > 0) {
+      let path = '';
+      for (let k = 0; k <= 40; k++) {
+        const p = P(lerp(NODE_S.C, NODE_S.D, k / 40));
+        path += `${k ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }
+      stripNodes.push(
+        <path key="arcG" d={path} fill="none" stroke={NODE_LIGHT.D} strokeWidth={34} opacity={0.16 * arcGlow} strokeLinecap="round" />,
+        <path key="arcL" d={path} fill="none" stroke={NODE_LIGHT.D} strokeWidth={8} opacity={0.9 * arcGlow} strokeLinecap="round" />,
+      );
+    }
+  }
+
+  // ── end caps of the line
+  const capOp = win(t, T.fixed, T.glue + 1.4, 0.5, 0.4);
+  const capPulse = Math.sin(Math.PI * span(t, T.ends, T.ends + 0.8));
+  const capL = P(0);
+  const capR = P(Math.min(1, lineDraw));
+
+  // ── dots
+  const dotNodes: ReactNode[] = [];
+  KEY_S.forEach((sv, i) => {
+    const keyIdx = KEY_DOT.indexOf(i);
+    let op: number;
+    if (keyIdx >= 0) op = clamp((toLine(keyIdx) - 0.6) / 0.4);
+    else op = extraIn(i);
+    if (op <= 0) return;
+    const p = P(sv);
+    const swept = sweep > 0 && (sv <= sweep || sweep >= 1) ? 1 : 0;
+    const owner = IN_ARC[i] ? (shift > 0 ? 'D' : OWN3[i]) : OWN3[i];
+    const ownCol = IN_ARC[i] ? mix(NODE_LIGHT[OWN3[i]], NODE_LIGHT.D, shift) : NODE_LIGHT[owner];
+    const col = swept ? ownCol : '#9aa6bb';
+    // keys in D's arc hop outward as they change hands, and pulse when counted
+    const hop = IN_ARC[i] ? Math.sin(Math.PI * shift) * 18 : 0;
+    const pulse = IN_ARC[i] ? Math.max(0, Math.sin(Math.PI * span(t, T.oneIn4, T.oneIn4 + 1.2))) : 0;
+    const cx = p.x;
+    const cy = p.y - hop * 0.6;
+    const r = (8 + pulse * 4) * depthScale(p.depth);
+    dotNodes.push(
+      <g key={i} opacity={op}>
+        {pulse > 0 && <circle cx={cx} cy={cy} r={r + 8} fill={NODE_LIGHT.D} opacity={0.25 * pulse} />}
+        <circle cx={cx} cy={cy} r={r} fill={col} stroke="#0a0d16" strokeWidth={1.5} />
+      </g>,
+    );
+  });
+
+  // ── nodes on the strip
+  const nodeOrder: NodeId[] = ['A', 'B', 'C', 'D'];
+  const nodeList: Array<{ depth: number; node: ReactNode }> = [];
+  nodeOrder.forEach((id, j) => {
+      const inK = id === 'D' ? dJoin : nodesIn(j);
+      if (inK <= 0) return;
+      const p = P(NODE_S[id]);
+      const size = 60 * depthScale(p.depth);
+      const homeLit = id === 'B' ? ramp(t, T.nodeB, 0.5) : 0;
+      const glowB = id === 'B' ? ramp(t, T.nodeB, 0.6) : 0;
+      const halo = id === 'C' ? ramp(t, T.nodeC, 0.5) : id === 'D' ? ramp(t, T.nodeD, 0.5) : 0;
+      const drop = (1 - inK) * -60;
+      nodeList.push({
+        depth: p.depth,
+        node: (
+          <g key={id}>
+            {halo > 0 && (
+              <circle cx={p.x} cy={p.y} r={52} fill="none" stroke={NODE_LIGHT[id]} strokeWidth={3} strokeDasharray="8 8" strokeDashoffset={-t * 12} opacity={halo} />
+            )}
+            <NodeTile id={id} x={p.x} y={p.y + drop} size={size * clamp(inK, 0, 1.2)} lit={homeLit} glow={glowB} opacity={clamp(inK * 2)} />
+          </g>
+        ),
+      });
+  });
+  const nodeNodes = nodeList.sort((a, b) => a.depth - b.depth).map((n) => n.node);
+
+  // ── demo walks
+  const walkNodes: ReactNode[] = [];
+  const walkP = ramp(t, T.walks, 1.3, (u) => u);
+  const walkOp = win(t, T.walks, T.e4 + 0.1, 0.2, 0.5);
+  const out = (p: P) => {
+    const dx = p.x - 640;
+    const dy = (p.y - CY) * 1.8;
+    const l = Math.hypot(dx, dy) || 1;
+    return { x: p.x + (dx / l) * 30, y: p.y + (dy / l) * 30 };
+  };
+  if (walkOp > 0)
+    DEMO.forEach((i, j) => {
+      const s0 = KEY_S[i];
+      let s1 = NODE_S[N3[j]];
+      if (s1 < s0) s1 += 1;
+      const end = lerp(s0, s1 - 0.025, walkP);
+      let path = '';
+      for (let k = 0; k <= 24; k++) {
+        const p = out(P(lerp(s0, end, k / 24) % 1));
+        path += `${k ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+      }
+      const tip = out(P(end % 1));
+      const pre = out(P((end - 0.004) % 1));
+      const ang = Math.atan2(tip.y - pre.y, tip.x - pre.x);
+      walkNodes.push(
+        <g key={j} opacity={walkOp}>
+          <path d={path} fill="none" stroke={INK} strokeWidth={4} strokeDasharray="4 8" strokeLinecap="round" />
+          <path d="M0,0 L-14,-8 L-14,8 Z" fill={INK} transform={`translate(${tip.x},${tip.y}) rotate(${(ang * 180) / Math.PI})`} />
+        </g>,
+      );
+    });
+
+  // ── user:42 on the ring
+  const ourIn = ramp(t, T.point, 0.6, backOut);
+  const ourWalk = ramp(t, T.walk7, 1.4);
+  const ourP = P(OUR_S);
+  const ourEnd = lerp(OUR_S, NODE_S.B - 0.02, ourWalk);
+  let ourPath = '';
+  for (let k = 0; k <= 16; k++) {
+    const p = P(lerp(OUR_S, ourEnd, k / 16));
+    ourPath += `${k ? 'L' : 'M'}${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+  }
+  const ourScreen = toScreen(ourP.x, ourP.y);
+
+  // ── the wrap-around arc over the line
+  const wrapOp = win(t, T.wrap, T.glue + 0.2, 0.4, 0.5);
+  const wrapDraw = ramp(t, T.wrap, 1.0);
+
+  // ── bins
+  const binX = (b: number, n: number) => (n === 3 ? BIN3_X[b] : BIN4_X[b]);
+  const binNodes: ReactNode[] = [];
+  if (binsIn > 0 && binsAway < 1) {
+    for (let b = 0; b < 4; b++) {
+      const x = b < 3 ? lerp(BIN3_X[b], BIN4_X[b], respace) : lerp(1180, BIN4_X[3], bin4In);
+      const op = (b < 3 ? binsIn : clamp(bin4In * 1.5)) * (1 - binsAway);
+      if (op <= 0) continue;
+      const y = binsAway * 320;
+      binNodes.push(
+        <g key={b} opacity={op} transform={`translate(0,${y})`}>
+          <rect x={x - BIN_W / 2} y={BIN_TOP} width={BIN_W} height={BIN_BOTTOM - BIN_TOP} rx={16} fill="#101828" stroke="#5d7396" strokeWidth={2.5} />
+          <rect x={x - BIN_W / 2 + 8} y={BIN_TOP + 6} width={BIN_W - 16} height={10} rx={5} fill="#ffffff" opacity={0.06} />
+          <circle cx={x} cy={BIN_TOP - 4} r={22} fill="#1a2438" stroke="#9fc4ff" strokeWidth={2.5} />
+          <text x={x} y={BIN_TOP + 6} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={26} fill={INK}>
+            {b}
+          </text>
+        </g>,
+      );
+    }
+  }
+
+  // ── key tiles (before they become dots)
+  const tileNodes: ReactNode[] = [];
+  KEYS.forEach((k) => {
+    const inK = rowIn(k);
+    if (inK <= 0) return;
+    const f = fallIn(k);
+    const j = jump(k);
+    const tl = toLine(k);
+    if (tl >= 1) return;
+    // row → bin (N=3)
+    const b3 = k % 3;
+    const s3 = Math.floor(k / 3);
+    const b4 = k % 4;
+    const s4 = Math.floor(k / 4);
+    const x3 = lerp(BIN3_X[b3], BIN4_X[b3], respace);
+    const rise = ramp(t, T.arith - 0.6, 1.0);
+    const rx = lerp(640 + (rowX(k) - 640) * 1.06, rowX(k), rise);
+    const ry = lerp(300, ROW_Y, rise);
+    let x = lerp(rx, x3, f);
+    let y = lerp(ry, slotY(s3), f) - Math.sin(Math.PI * f) * 40;
+    if (j > 0) {
+      x = lerp(x3, BIN4_X[b4], j);
+      y = lerp(slotY(s3), slotY(s4), j) - (MOVES[k] ? Math.sin(Math.PI * j) * 110 : 0);
+    }
+    // keys hover as the bins fall away, then fly onto the line
+    const bob = Math.sin(t * 1.4 + k) * 3 * (1 - f * 0.6);
+    if (tl > 0) {
+      const p = P(KEY_S[KEY_DOT[k]]);
+      x = lerp(x, p.x, tl);
+      y = lerp(y, p.y, tl);
+    }
+    const moved = MOVES[k] ? ramp(t, T.redo + k * 0.08, 0.5) * (1 - ramp(t, T.hashKeys, 0.6)) : 0;
+    tileNodes.push(
+      <KeyTile key={k} k={k} x={x} y={y + bob} moved={moved} glow={lit(k)} scale={lerp(1, 0.2, tl) * (0.6 + 0.4 * inK) * lerp(1.3, 1.1, ramp(t, T.arith - 0.6, 1.0))} opacity={clamp(inK) * (1 - clamp((tl - 0.6) / 0.4))} />,
+    );
+    if (MOVES[k] && j > 0 && j < 1) {
+      // the red arc of the jump
+      const xs = x3;
+      const xe = BIN4_X[b4];
+      const ys = slotY(s3);
+      const ye = slotY(s4);
+      const mx = (xs + xe) / 2;
+      const my = Math.min(ys, ye) - 150;
+      tileNodes.push(<path key={`a${k}`} d={`M${xs},${ys} Q${mx},${my} ${xe},${ye}`} fill="none" stroke={BAD} strokeWidth={3} strokeDasharray="6 8" opacity={0.7 * Math.sin(Math.PI * j)} />);
+    }
+  });
+
+  // ── right column: formula, N, and the count of moved keys
+  const formOp = ramp(t, T.arith, 0.5) * (1 - ramp(t, T.n34 - 0.1, 0.4));
+  const strike = ramp(t, T.away, 0.5);
+  const nOp = ramp(t, T.n34, 0.5) * (1 - ramp(t, T.hashKeys + 0.3, 0.6));
+  const barP = ramp(t, T.threeIn4, 1.0);
+  const barOp = win(t, T.threeIn4, T.hashKeys + 0.3, 0.4, 0.6);
+  const shake = T.stampede <= t && t < T.stampede + 0.8 ? Math.sin(t * 60) * 4 * (1 - span(t, T.stampede, T.stampede + 0.8)) : 0;
+
+  // ── labels on the ring
+  const ringName = win(t, T.ring, T.l5 + 1.5, 0.6, 0.5);
+  const ruleOp = win(t, T.first, T.l5 + 1.5, 0.5, 0.5);
+  const joinLbl = win(t, T.joins, T.e5 + 0.1, 0.4, 0.5);
+  const arcLbl = win(t, T.arc, T.e5 + 0.1, 0.4, 0.5);
+  const oneIn4Op = ramp(t, T.oneIn4, 0.4) * (1 - ramp(t, T.e6 + 0.05, 0.5));
+
+  // ring-space points shown on screen (labels live outside the camera so they keep their size)
+  const ringToScreen = (x: number, y: number) => {
+    const gx2 = 640 + gx + (x - 640) * gk;
+    const gy2 = CY + (y - CY) * gk;
+    return toScreen(gx2, gy2);
+  };
+  const dPt = ringToScreen(P(NODE_S.D).x, P(NODE_S.D).y);
+  const cPt = ringToScreen(P(NODE_S.C).x, P(NODE_S.C).y);
+  const bPt = ringToScreen(P(NODE_S.B).x, P(NODE_S.B).y);
+
+  // L6 card: ring vs mod N, to scale from zero
+  const BAR_X = 840;
+  const BAR_W = 360;
+  const ringBar = ramp(t, T.compare + 0.9, 0.9);
+  const modBar = ramp(t, T.compare + 1.2, 0.9);
+  // where "ring: about 1 in 4 move" sits: inside the ring, then on the card
+  const lblX = lerp(640, BAR_X, cmp);
+  const lblY = lerp(282, 232, cmp);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
+    <g>
       <Camera {...cam}>
-        {/* ---------------- strawman: hash(key) mod N ---------------- */}
-        {strawU > 0.01 && (
-          <g opacity={strawU}>
-            <text x={640} y={140} textAnchor="middle" fill={colors.TEXT} fontSize={20} fontFamily={MONO}>
-              node = hash(key) % N
-            </text>
-            {(add4U < 0.5 ? CARD3_X : CARD4_X).map((cx, b) => {
-              const x = CARD3_X[Math.min(b, 2)] + (CARD4_X[b] - CARD3_X[Math.min(b, 2)]) * add4U;
-              return (
-                <g key={b} opacity={b === 3 ? add4U : 1}>
-                  <rect x={x - 62} y={CARD_Y} width={124} height={96} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-                  <text x={x} y={CARD_Y + 22} textAnchor="middle" fill={colors.TEXT} fontSize={14}>
-                    node {b + 1}
-                  </text>
-                </g>
-              );
-            })}
-            {STRAW_H.map((h, i) => {
-              const from = { x: 240 + i * 68, y: 208 };
-              const at3raw = strawSlot(CARD3_X, STRAW_B3[i], slots3[i]);
-              // cards slide under the dots as the 4th arrives
-              const at3 = {
-                x: at3raw.x + (CARD4_X[STRAW_B3[i]] - CARD3_X[STRAW_B3[i]]) * add4U,
-                y: at3raw.y,
-              };
-              const at4 = strawSlot(CARD4_X, STRAW_B4[i], slots4[i]);
-              const drop = win(assignU, 12, i, 3);
-              const jump = win(jumpU, 12, i, 3);
-              const base = {
-                x: from.x + (at3.x - from.x) * drop,
-                y: from.y + (at3.y - from.y) * drop,
-              };
-              const p = {
-                x: base.x + (at4.x - base.x) * jump,
-                y: base.y + (at4.y - base.y) * jump - Math.sin(Math.PI * jump) * 92,
-              };
-              const moved = STRAW_B3[i] !== STRAW_B4[i];
-              return (
-                <circle
-                  key={i}
-                  cx={p.x}
-                  cy={p.y}
-                  r={7}
-                  fill={moved && jump > 0.5 ? colors.NEGATIVE : colors.ACCENT}
-                  opacity={0.92}
-                />
-              );
-            })}
-            <g opacity={cntU}>
-              <rect x={498} y={488} width={284} height={40} rx={10} fill={colors.BG} stroke={colors.NEGATIVE} />
-              <text x={640} y={514} textAnchor="middle" fill={colors.NEGATIVE} fontSize={16} fontWeight={600}>
-                {STRAW_MOVED} of 12 keys moved
-              </text>
+        <Pool x={640} y={300} rx={600} ry={300} opacity={1} />
+        <g transform={`translate(${shake},0)`}>
+          {binNodes}
+          {tileNodes}
+        </g>
+        <g transform={ringXf}>
+          {stripNodes}
+          {wrapOp > 0 && (
+            <g opacity={wrapOp}>
+              <path
+                d={`M${capR.x},${capR.y - 20} C${capR.x},${LINE_Y - 260} ${capL.x},${LINE_Y - 260} ${capL.x},${capL.y - 20}`}
+                fill="none"
+                stroke={INK}
+                strokeWidth={3}
+                strokeDasharray="10 10"
+                strokeDashoffset={-t * 20}
+                opacity={wrapDraw}
+              />
+              {wrapDraw > 0.95 && <path d="M0,0 L-9,-16 L9,-16 Z" fill={INK} transform={`translate(${capL.x},${capL.y - 18})`} />}
             </g>
-          </g>
-        )}
-
-        {/* ---------------- the keyspace: line → ring ---------------- */}
-        {lineU > 0.01 && (
-          <g>
-            <path d={keyspaceD(bendU, lineU)} fill="none" stroke={colors.GRID} strokeWidth={2.5} />
-            {/* endpoint labels ride the bend, then meet at the top */}
-            {/* both ends sit just inside the seam, one on each side, so the
-                camera's caption band never clips them */}
-            <text
-              x={bendPoint(0, bendU, 34).x - 22}
-              y={bendPoint(0, bendU, 34).y + 5}
-              textAnchor="middle"
-              fill={colors.TEXT}
-              fontSize={17}
-              fontFamily={MONO}
-              opacity={lineU * (1 - bendU * 0.25)}
-            >
-              0
-            </text>
-            <text
-              x={bendPoint(1, bendU, 34).x + 22}
-              y={bendPoint(1, bendU, 34).y + 5}
-              textAnchor="middle"
-              fill={colors.TEXT}
-              fontSize={17}
-              fontFamily={MONO}
-              opacity={lineU * (1 - bendU * 0.25)}
-            >
-              2³²
-            </text>
-            {/* before the bend, say what the line is: a fixed-size space */}
-            <text
-              x={640}
-              y={LINE_Y + 64}
-              textAnchor="middle"
-              fill={colors.TEXT}
-              fontSize={16}
-              opacity={lineU * clamp01(1 - bendU * 4)}
-            >
-              one fixed space: 2³² positions, never resized
-            </text>
-
-            {/* the 40 keys */}
-            {KEY_S.map((ks, i) => {
-              const u = win(keysU, KEY_S.length, i, 4);
-              if (u <= 0) return null;
-              const p = bendPoint(ks, bendU, 0);
-              const owned3 = NODE_COLOR[OWNER3[i]];
-              const owned4 = NODE_COLOR[OWNER4[i]];
-              const waved = waveU * KEY_S.length > KEY_RANK[i];
-              const changed = OWNER3[i] !== OWNER4[i];
-              const color = !waved ? colors.MUTED : moveU > 0.5 && changed ? owned4 : owned3;
-              const pulse = changed ? Math.abs(Math.sin(Math.PI * clamp01(moveU) * 3)) : 0;
-              return (
-                <circle
-                  key={i}
-                  cx={p.x}
-                  cy={p.y - 26 * (1 - u)}
-                  r={4.5 + 2.5 * pulse}
-                  fill={color}
-                  opacity={0.5 + 0.5 * u}
-                />
-              );
-            })}
-
-            {/* node marks */}
-            {nodesShown.map((nd, i) => {
-              const u = nd === 'D' ? dJoinU : win(marksU, 3, i, 1.6);
-              if (u <= 0) return null;
-              const p = bendPoint(NODE_S[nd], bendU, 0);
-              const lp = bendPoint(NODE_S[nd], bendU, -30);
-              const isNext = nd === 'C' || nd === 'D';
-              const homeGlow = nd === 'B' ? ourWalk : 0;
-              return (
-                <g key={nd} opacity={u}>
-                  {homeGlow > 0 && <circle cx={p.x} cy={p.y} r={20 + 5 * homeGlow} fill={NODE_COLOR.B} opacity={0.22 * homeGlow} />}
-                  <rect x={p.x - 13} y={p.y - 13} width={26} height={26} rx={7} fill={NODE_COLOR[nd]} stroke={colors.BG} strokeWidth={2} transform={`rotate(45 ${p.x} ${p.y})`} />
-                  <text x={lp.x} y={lp.y + 5} textAnchor="middle" fill={NODE_COLOR[nd]} fontSize={17} fontWeight={700}>
-                    {nd}
-                  </text>
-                  {isNext && nextU > 0 && (
-                    <g opacity={nextU}>
-                      <circle cx={p.x} cy={p.y} r={26} fill="none" stroke={NODE_COLOR[nd]} strokeWidth={1.5} strokeDasharray="3 4" />
-                      {/* inside the ring, clear of the node letter and the dashed ring */}
-                      <text
-                        x={bendPoint(NODE_S[nd], bendU, 46).x}
-                        y={bendPoint(NODE_S[nd], bendU, 46).y + 5}
-                        textAnchor="middle"
-                        fill={colors.TEXT}
-                        fontSize={14}
-                        fontStyle="italic"
-                      >
-                        next in line
-                      </text>
-                    </g>
-                  )}
-                </g>
-              );
-            })}
-
-            {/* rule demo walks */}
-            {ruleU > 0.01 && ruleOp > 0.01 && bendU > 0.99 && (
-              <g opacity={ruleOp}>
-                {DEMO_KEYS.map((ki, j) => {
-                  const t = clamp01(ruleU * 1.4 - j * 0.2);
-                  const nd = OWNER3[ki];
-                  return (
-                    <path
-                      key={j}
-                      d={walkD(KEY_S[ki], NODE_S[nd], t, -18)}
-                      fill="none"
-                      stroke={NODE_COLOR[nd]}
-                      strokeWidth={2}
-                      strokeDasharray="1 6"
-                      strokeLinecap="round"
-                    />
-                  );
-                })}
+          )}
+          {capOp > 0 &&
+            [capL, capR].map((p, k) => (
+              <g key={k} opacity={capOp}>
+                <circle cx={p.x} cy={p.y} r={14 + capPulse * 8} fill="none" stroke={INK} strokeWidth={3} opacity={0.6 + 0.4 * capPulse} />
+                <circle cx={p.x} cy={p.y} r={6} fill={INK} />
               </g>
-            )}
-
-            {/* moved-count comparison */}
-            <g opacity={cnt2U}>
-              <rect x={984} y={430} width={250} height={92} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-              <text x={1006} y={462} fill={colors.POSITIVE} fontSize={16} fontWeight={700}>
-                ring: {MOVED_D} of 40 moved
-              </text>
-              <text x={1006} y={496} fill={colors.NEGATIVE} fontSize={15}>
-                mod N: {STRAW_MOVED} of 12
-              </text>
+            ))}
+          {walkNodes}
+          {dotNodes}
+          {ourIn > 0 && (
+            <g opacity={ourIn}>
+              {ourWalk > 0 && <path d={ourPath} fill="none" stroke={KEY} strokeWidth={6} strokeLinecap="round" />}
+              <circle cx={ourP.x} cy={ourP.y} r={11} fill={KEY} stroke="#2a1606" strokeWidth={2} />
             </g>
-
-            {/* our key — user:42 walks home to B */}
-            {ourU > 0.01 && bendU > 0.99 && (
-              <g opacity={clamp01(ourU * 2)}>
-                {ourWalk > 0 && (
-                  <path d={walkD(OUR_S, NODE_S.B, ourWalk, -18)} fill="none" stroke={colors.WARM} strokeWidth={2.5} strokeLinecap="round" />
-                )}
-                <circle cx={bendPoint(OUR_S, 1).x} cy={bendPoint(OUR_S, 1).y} r={7.5} fill={colors.WARM} stroke={colors.BG} strokeWidth={1.5} />
-                <text
-                  x={bendPoint(OUR_S, 1, 46).x - 26}
-                  y={bendPoint(OUR_S, 1, 46).y + 4}
-                  textAnchor="end"
-                  fill={colors.WARM}
-                  fontSize={14}
-                  fontFamily={MONO}
-                >
-                  user:42
-                </text>
-                <text
-                  x={bendPoint(OUR_S, 1, 46).x - 26}
-                  y={bendPoint(OUR_S, 1, 46).y + 22}
-                  textAnchor="end"
-                  fill={colors.TEXT}
-                  fontSize={14}
-                  fontStyle="italic"
-                >
-                  home: B
-                </text>
-              </g>
-            )}
-          </g>
-        )}
+          )}
+          {nodeNodes}
+        </g>
       </Camera>
-    </>
+
+      {/* ── overlay words (screen space) ── */}
+      <Label x={640} y={72} size={26} color={DIM} opacity={win(t, 0.4, T.mod + 0.8, 0.5, 0.5)}>
+        keys 0 to 11: an example
+      </Label>
+      <Label x={1110} y={250} size={46} font={MONO} weight={700} opacity={formOp}>
+        key % N
+      </Label>
+      {nOp > 0 && (
+        <g opacity={nOp}>
+          <Label x={1110} y={262} size={46} weight={700}>
+            {t < T.four ? 'N = 3' : 'N: 3 → 4'}
+          </Label>
+          {strike > 0 && <line x1={1000} y1={246} x2={1000 + 220 * strike} y2={246} stroke={BAD} strokeWidth={7} strokeLinecap="round" />}
+        </g>
+      )}
+      {barOp > 0 && (
+        <g opacity={barOp}>
+          <rect x={1010} y={350} width={200} height={22} rx={11} fill="#1a2234" stroke="#4a5a78" strokeWidth={2} />
+          <rect x={1010} y={350} width={200 * 0.75 * barP} height={22} rx={11} fill={BAD} />
+          {/* the count and its name, one block */}
+          <text x={1110} y={428} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={56} fill={BAD}>
+            {`${MOVED} of 12`}
+            <tspan x={1110} dy={38} fontSize={28} fontWeight={600} fill={INK}>
+              keys moved
+            </tspan>
+          </text>
+        </g>
+      )}
+
+      {/* the line's ends */}
+      <Label x={100} y={LINE_Y + 56} anchor="start" size={28} color={DIM} opacity={win(t, T.fixed + 0.2, T.glue, 0.5, 0.4)}>
+        smallest hash
+      </Label>
+      <Label x={1180} y={LINE_Y + 56} anchor="end" size={28} color={DIM} opacity={win(t, T.fixed + 0.2, T.glue, 0.5, 0.4)}>
+        largest hash
+      </Label>
+      {(() => {
+        const op = win(t, T.never, T.glue, 0.5, 0.4);
+        if (op <= 0) return null;
+        return (
+          <g opacity={op}>
+            <line x1={120} y1={LINE_Y - 44} x2={1160} y2={LINE_Y - 44} stroke={DIM} strokeWidth={2} />
+            <line x1={120} y1={LINE_Y - 54} x2={120} y2={LINE_Y - 34} stroke={DIM} strokeWidth={2} />
+            <line x1={1160} y1={LINE_Y - 54} x2={1160} y2={LINE_Y - 34} stroke={DIM} strokeWidth={2} />
+            <Label x={640} y={LINE_Y - 60} size={30}>
+              same size, always
+            </Label>
+          </g>
+        );
+      })()}
+      <Label x={640} y={LINE_Y - 216} size={30} opacity={win(t, T.wrap + 0.3, T.glue + 0.3, 0.5, 0.4)}>
+        largest wraps to smallest
+      </Label>
+      {(() => {
+        const op = win(t, T.glue + 1.7, T.ring - 0.1, 0.5, 0.5);
+        if (op <= 0) return null;
+        return (
+          <g opacity={op}>
+            <Label x={640} y={410} size={28}>
+              largest wraps to smallest
+            </Label>
+            <path d="M640,424 L640,452" stroke={INK} strokeWidth={3} />
+            <path d="M632,446 L640,460 L648,446 Z" fill={INK} />
+          </g>
+        );
+      })()}
+
+      {/* ring words */}
+      <Label x={640} y={262} size={40} weight={800} opacity={ringName}>
+        hash ring
+      </Label>
+      <Label x={640} y={318} size={30} opacity={ruleOp}>
+        first node clockwise
+      </Label>
+      <Label x={640} y={356} size={22} color={DIM} opacity={ruleOp}>
+        node places: an example
+      </Label>
+      <Label x={dPt.x + 60} y={dPt.y + 70} size={28} opacity={joinLbl}>
+        node D joins
+      </Label>
+      <Label x={cPt.x - 40} y={(cPt.y + dPt.y) / 2 + 10} anchor="end" size={28} color={NODE_LIGHT.D} opacity={arcLbl}>
+        only this arc moves
+      </Label>
+
+      {/* L6: the count, then the comparison */}
+      {oneIn4Op > 0 && (
+        <g opacity={oneIn4Op}>
+          <Label x={lblX} y={lblY} anchor={cmp > 0.5 ? 'start' : 'middle'} size={30} weight={700} color={cmp > 0.5 ? INK : NODE_LIGHT.D}>
+            ring: about 1 in 4 move
+          </Label>
+          <Label x={lerp(640, BAR_X, cmp)} y={lblY + 34 + cmp * 58} anchor={cmp > 0.5 ? 'start' : 'middle'} size={22} color={DIM}>
+            {`an example draw: ${RING_MOVED} of 40`}
+          </Label>
+        </g>
+      )}
+      {card > 0 && (
+        <g opacity={card}>
+          <rect x={BAR_X} y={250} width={BAR_W * (RING_MOVED / 40) * ringBar} height={30} rx={8} fill={GOOD} />
+          <line x1={BAR_X} y1={240} x2={BAR_X} y2={444} stroke={DIM} strokeWidth={2} />
+          <Label x={BAR_X} y={386} anchor="start" size={30} weight={700}>
+            mod N: about 3 in 4 move
+          </Label>
+          <rect x={BAR_X} y={404} width={BAR_W * (MOVED / 12) * modBar} height={30} rx={8} fill={BAD} />
+          <Label x={BAR_X} y={470} anchor="start" size={22} color={DIM}>
+            {`${MOVED} of 12 keys`}
+          </Label>
+        </g>
+      )}
+
+      {/* L7–L8: user:42 and its home */}
+      {ourIn > 0 && (
+        <g opacity={ourIn}>
+          <line x1={ourScreen.x - 14} y1={ourScreen.y} x2={ourScreen.x - 70} y2={ourScreen.y + 4} stroke={KEY} strokeWidth={3} />
+          <KeyChip x={ourScreen.x - 130} y={ourScreen.y + 6} />
+        </g>
+      )}
+      <Label x={bPt.x} y={bPt.y - 56 * (cam.k > 1.1 ? 1.25 : 1)} size={32} weight={800} color={NODE_LIGHT.B} opacity={ramp(t, T.nodeB, 0.5)}>
+        home: B
+      </Label>
+      {(() => {
+        const a = ramp(t, T.next, 0.5, backOut);
+        if (a <= 0) return null;
+        const tags: Array<[number, number, string]> = [
+          [cPt.x + 46, cPt.y - 46, '1'],
+          [dPt.x + 50, dPt.y - 44, '2'],
+        ];
+        return (
+          <g>
+            {tags.map(([x, y, n]) => (
+              <g key={n} transform={`translate(${x},${y}) scale(${a})`}>
+                <circle r={20} fill="#0d1422" stroke={INK} strokeWidth={2.5} />
+                <text y={8} textAnchor="middle" fontFamily={FONT} fontWeight={800} fontSize={22} fill={INK}>
+                  {n}
+                </text>
+              </g>
+            ))}
+            <Label x={1105} y={290} size={30} weight={700} opacity={clamp(a)}>
+              next in line
+            </Label>
+          </g>
+        );
+      })()}
+    </g>
   );
 }
 

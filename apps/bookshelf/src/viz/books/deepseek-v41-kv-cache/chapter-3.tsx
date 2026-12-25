@@ -1,531 +1,616 @@
-// Search Once, Refine, Reuse
-//
-// Backing (checkout /tmp/deepseek-v41-flash-20260918-full @ dba1be0a40aa45a94ad051997016db3960a90277):
-//   S3 inference/model.py:488 Indexer (Indexer.forward: full einsum score tensor, then masked_fill).
-//   S4 inference/model.py:583 select_candidate_blocks (amax(dim=-1) block maxima, newest
-//      reachable block pinned via scores.masked_fill(..., torch.inf), boolean candidate mask).
-//   S5 is_kv_source / is_index_source membership; shared_attn.topk_idxs / shared_attn.candidates.
-//   S6 inference/config.json: candidate_topk_blocks = 2048, candidate_block_size = 8,
-//      index_topk = 512; layer schedule (zero-based): 0–1 SWA-only; 2, 8, 14, 20 Full;
-//      24, 28, 32, 36 Reindex; all other backbone layers Reuse (draft layers excluded).
-//   P2–P3 paper §§2.3–2.3.2, §4.2.1.
-//
-// Illustrative inputs: a 32-position domain (128…159), four blocks of eight, toy budget of
-// two blocks and Top-4, and two untied toy score arrays — NOT checkpoint inference and NOT
-// the released budgets. Evidence boundary: bounded later searches are the paper's deployment
-// algorithm; the reference Indexer scores everything and then masks.
-//
-// Machine: the decoder memory rail becomes a score comb; block handles rise on maxima, a
-// candidate stencil locks, and later query combs choose different teeth through it.
+// A Token to Remember, chapter 3: one row of positions (a made-up toy, 120 to 151) is searched by layer 20, re-asked
+// by layer 24, reused by layer 25, grouped into blocks of eight, pinned and pooled; later layers pick inside the pool.
+import type { ReactNode } from 'react';
+import { CanvasLayer, Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { ChannelRef, SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  MathLabel,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  AMBER_LIT,
+  Bracket,
+  CastDefs,
+  Glow,
+  INDIGO,
+  INDIGO_LIT,
+  INK,
+  Label,
+  PINK,
+  PINK_LIT,
+  Query,
+  RIGHT,
+  Ring,
+  SOFT,
+  StageLight,
+  TOKEN_LIT,
+  TROUBLE,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  smooth,
+  vis,
+  wave,
+} from './cast';
+import recording from './chapter-3.voice.json';
 
-const { ACCENT, SECONDARY, POSITIVE, WARM, MUTED, TEXT, PANEL, TEAL, font } = colors;
+const voice = voiceTrack(recording);
+const UID = 'deepseek-v41-kv-cache-3';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+// ── the toy (made-up scores, from the plan) ──
+const P0 = 120;
+const CELLS = 32; // positions 120 … 151
+const VISIBLE = 27; // the query is at 146, so 120 … 146 can be seen
+const OUR = 143;
+const QPOS = 146;
+const L20: Record<number, number> = { 143: 9.7, 127: 9.5, 142: 9.3, 126: 9.1, 139: 8.9 };
+const score20 = (p: number) => L20[p] ?? 0.01 * (p - P0);
+const PICKS20 = [126, 127, 142, 143];
+const PICKS24 = [121, 139, 143, 145];
+const PICKS28 = [124, 137, 141, 144];
+const PICKS32 = [123, 138, 143, 146];
+const BLOCKS = [0, 1, 2, 3].map((b) => {
+  let m = -1;
+  for (let c = b * 8; c < Math.min(b * 8 + 8, VISIBLE); c++) m = Math.max(m, score20(P0 + c));
+  return m;
+}); // 9.5, 0.15, 9.7, 0.26
+const KEPT = [0, 2, 3]; // toy budget of 3 blocks; block 3 is pinned
+const MASKED = 130;
+const INDEXERS = [2, 8, 14, 20, 24, 28, 32, 36]; // index_source_layers
+const fmt = (v: number) => (v >= 1 ? v.toFixed(1) : v.toFixed(2));
 
-export const CAPTIONS = [
-  "A smaller memory can still be costly to search. Our next query needs a useful selection from the token's growing history.",
-  'A full layer creates the global memory and runs the indexer to choose entries for attention.',
-  'A reindexing layer keeps that memory, but asks its own question and chooses a fresh selection.',
-  'A reuse layer keeps both the memory and the latest selection. Its attention query and local window are still its own.',
-  "The decoder's first full layer also scores blocks of eight positions, using each block's highest score.",
-  'The reference implementation always keeps the newest reachable block, even when older blocks score higher.',
-  'The published configuration keeps up to sixteen thousand three hundred eighty-four candidate positions. Later indexers choose five hundred twelve entries within that pool.',
-  'The pool stays fixed for this query, while later reindexing layers can choose different entries from it.',
-  "This bounds later searches in the paper's deployment design. The first search still scans the visible history; the reference scores everything before masking.",
-  'Our token remains available through shared memory and reusable selections. What happens when a returning conversation has lost its local window?',
-] as const;
+// ── layout ──
+const X0 = 180;
+const PITCH = 31;
+const CW = 27;
+const GAP = 16;
+const ROWY = 424;
+const BASE = 416;
+const U = 16; // px per score point
+const cx0 = (c: number) => X0 + c * PITCH + (c >> 3) * GAP;
+const ccx = (c: number) => cx0(c) + CW / 2;
+const blockX0 = (b: number) => cx0(b * 8);
+const blockX1 = (b: number) => cx0(b * 8 + 7) + CW;
+const QX = ccx(QPOS - P0);
+const QY = 172;
+const RX = (i: number) => 300 + i * 20; // the 40-layer ruler
 
-// ---------------------------------------------------------------------------
-// Module-scope data — toy scores, real selection logic.
-// ---------------------------------------------------------------------------
+// ── the published pool: 2,048 blocks of 8 = 16,384 positions, as a 128 × 128 field ──
+const GRID = 128;
+const GP = 2.8;
+const GX = 130;
+const GY = 132;
+const gx = (col: number) => GX + col * GP + (col >> 3) * 2.4;
+const POOL_PICKS: number[] = (() => {
+  const rand = mulberry32(31);
+  const set = new Set<number>();
+  while (set.size < 512) set.add(Math.floor(rand() * GRID * GRID));
+  return [...set];
+})();
 
-const N = 32;
-const BASE = 128;
-const BLOCK = 8;
-const N_BLOCKS = N / BLOCK;
-const TOY_BLOCK_BUDGET = 2;
-const TOY_TOPK = 4;
-export const TOKEN = 143;
-
-const withOverrides = (o: Record<number, number>) =>
-  Array.from({ length: N }, (_, j) => (j in o ? o[j] : 0.01 * j));
-export const SCORES_1 = withOverrides({ 15: 9.7, 7: 9.5, 14: 9.3, 6: 9.1, 23: 8.9 });
-export const SCORES_2 = withOverrides({ 15: 10, 26: 9, 13: 8, 28: 7 });
-
-const topK = (scores: number[], k: number, allowed?: boolean[]) =>
-  scores
-    .map((v, j) => ({ v: allowed && !allowed[j] ? -Infinity : v, j }))
-    .sort((a, b) => b.v - a.v)
-    .slice(0, k)
-    .map((e) => e.j)
-    .sort((a, b) => a - b);
-
-/** first Full layer: its own Top-4 over everything visible — [134,135,142,143] */
-export const TOPK_1 = topK(SCORES_1, TOY_TOPK);
-/** block maxima (amax), newest reachable block pinned with +inf, budget of two blocks */
-export const BLOCK_MAX = Array.from({ length: N_BLOCKS }, (_, b) =>
-  Math.max(...SCORES_1.slice(b * BLOCK, (b + 1) * BLOCK)),
-);
-const NEWEST = N_BLOCKS - 1;
-export const CAND_BLOCKS = BLOCK_MAX.map((v, b) => ({ v: b === NEWEST ? Infinity : v, b }))
-  .sort((a, b) => b.v - a.v)
-  .slice(0, TOY_BLOCK_BUDGET)
-  .map((e) => e.b)
-  .sort((a, b) => a - b); // [1, 3]
-export const CANDIDATE = Array.from({ length: N }, (_, j) => CAND_BLOCKS.includes(Math.floor(j / BLOCK)));
-/** Reindex layer: masked outside the fixed pool, then Top-4 — [141,143,154,156] */
-export const TOPK_2 = topK(SCORES_2, TOY_TOPK, CANDIDATE);
-
-const N_LAYERS = 40;
-type Mode = 'SWA-only' | 'Full' | 'Reindex' | 'Reuse';
-export const MODES: Mode[] = Array.from({ length: N_LAYERS }, (_, i) =>
-  i < 2 ? 'SWA-only' : [2, 8, 14, 20].includes(i) ? 'Full' : [24, 28, 32, 36].includes(i) ? 'Reindex' : 'Reuse',
-);
-// Reuse shares the pink of its query colour (beat 4) so the ruler, card and query agree.
-const MODE_COLOR: Record<Mode, string> = { 'SWA-only': MUTED, Full: SECONDARY, Reindex: POSITIVE, Reuse: '#f0abfc' };
-
-const PUBLISHED_POOL = 2048 * 8; // 16384
-
-// ---------------------------------------------------------------------------
-// Layout. Captions own y ≥ 633.
-// ---------------------------------------------------------------------------
-
-const COMB = { x: 190, dx: 28, w: 24, y: 430, h: 16, unit: 15, stub: 10 };
-const cx = (j: number) => COMB.x + COMB.dx * j + COMB.w / 2;
-const blockX0 = (b: number) => COMB.x + COMB.dx * BLOCK * b;
-const BLOCK_W = COMB.dx * BLOCK - (COMB.dx - COMB.w);
-const RULER = { x: 170, dx: 20, y: 486 };
-const layerX = (i: number) => RULER.x + RULER.dx * i;
-const Q_HOME = { x: cx(31), y: 205 };
-const Q_NEAR = { x: 640, y: 215 };
-// Focus for the layer beats (2, 5, 8): keeps the whole 32-position comb (screen x ≈ 136–1206)
-// and the mode cards on the 1280×720 stage, unlike the old push that cropped the right end.
-const FOCUS = { x: 610, y: 330, k: 1.2 };
-const EMPTY_RING = { x: 640, y: 300, r: 86 };
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const n = (k: string, v = 0) => tl.channel(k, v);
-  const to = (ch: ChannelRef<number>, v: number, at: number, dur = 0.6, e = ease.enter) =>
-    tl.tween(ch, v, { at, dur, ease: e });
-  const B = (i: number) => 0.5 + 8 * (i - 1);
+  voice.captions(tl);
+  const D = voice.duration;
+  const life = tl.channel('life', 0);
+  tl.tween(life, D, { at: 0, dur: D, ease: ease.linear });
 
-  const railO = n('railO');
-  const combU = n('combU');
-  const combO = n('combO', 1);
-  const queryO = n('queryO');
-  const queryNear = n('queryNear');
-  const qColor = tl.channel<string>('qColor', ACCENT);
-  const rulerO = n('rulerO');
-  const layerPos = n('layerPos', 20);
-  const stampU = n('stampU');
-  const selO = n('selO');
-  const selMix = n('selMix');
-  const modeFull = n('modeFull');
-  const modeRe = n('modeRe');
-  const modeReuse = n('modeReuse');
-  const scanU = n('scanU');
-  const handleU = n('handleU');
-  const handleO = n('handleO', 1);
-  const blockLbl = n('blockLbl');
-  const pinU = n('pinU');
-  const candU = n('candU');
-  const pubO = n('pubO');
-  const chipPub = n('chipPub');
-  const scoreMix = n('scoreMix');
-  const poolLbl = n('poolLbl');
-  const workO = n('workO');
-  const ctxU = n('ctxU');
-  const chipPaper = n('chipPaper');
-  const ringO = n('ringO');
-  const takeO = n('takeO');
+  // line 0: the row, the query, a scan of every position
+  const row = tl.channel('row', 0);
+  tl.tween(row, 1, { at: 0, dur: 1.4, ease: ease.move });
+  const toyLbl = vis(tl, 'toyLbl', voice.on(0, 'smaller'), voice.at(1) - 0.2, 0.5, 0.4);
+  const q = tl.channel('q', 0);
+  tl.tween(q, 1, { at: 0.5, dur: 0.6, ease: ease.enter });
+  tl.tween(q, 0.0, { at: voice.at(4) - 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(q, 1, { at: voice.on(8, 'first') - 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(q, 0, { at: voice.end(8) + 0.2, dur: 0.5, ease: ease.move });
+  const scan = tl.channel('scan', 0);
+  tl.tween(scan, 1, { at: voice.on(0, 'costly'), dur: 2.4, ease: ease.linear });
+  const scanOut = tl.channel('scanOut', 1);
+  tl.tween(scanOut, 0, { at: voice.at(1) - 0.2, dur: 0.4, ease: ease.move });
+  const ask = tl.channel('ask', 0);
+  tl.tween(ask, 1, { at: voice.on(0, 'useful'), dur: 0.4, ease: ease.enter });
+  tl.tween(ask, 0, { at: voice.on(1, 'runs'), dur: 0.3, ease: ease.move });
+  tl.tween(ask, 1, { at: voice.on(2, 'asks'), dur: 0.4, ease: ease.enter });
+  tl.tween(ask, 0, { at: voice.on(2, 'fresh'), dur: 0.3, ease: ease.move });
 
-  // Keep each line active through the player's post-seek settle window. The
-  // narration cues are continuous, so a caption should not disappear in the
-  // short authored hold before the next eight-second beat.
-  CAPTIONS.forEach((text, i) => tl.caption({ at: B(i + 1), dur: 7.8, text }));
+  // ruler cells and the label of the mode being shown
+  const r20 = tl.channel('r20', 0);
+  tl.tween(r20, 1, { at: voice.on(1, 'full'), dur: 0.5, ease: ease.pop });
+  tl.tween(r20, 0.25, { at: voice.on(2, 'reindexing'), dur: 0.4, ease: ease.move });
+  tl.tween(r20, 1, { at: voice.on(4, 'first'), dur: 0.5, ease: ease.pop });
+  tl.tween(r20, 0.25, { at: voice.at(6) - 0.3, dur: 0.4, ease: ease.move });
+  const r24 = tl.channel('r24', 0);
+  tl.tween(r24, 1, { at: voice.on(2, 'reindexing'), dur: 0.5, ease: ease.pop });
+  tl.tween(r24, 0.25, { at: voice.on(3, 'reuse'), dur: 0.4, ease: ease.move });
+  tl.tween(r24, 1, { at: voice.on(7, 'reindexing'), dur: 0.5, ease: ease.pop });
+  tl.tween(r24, 0.25, { at: voice.end(7) + 0.3, dur: 0.4, ease: ease.move });
+  const r25 = tl.channel('r25', 0);
+  tl.tween(r25, 1, { at: voice.on(3, 'reuse'), dur: 0.5, ease: ease.pop });
+  tl.tween(r25, 0.25, { at: voice.at(4) - 0.3, dur: 0.4, ease: ease.move });
+  const r2832 = tl.channel('r2832', 0);
+  tl.tween(r2832, 1, { at: voice.on(7, 'layers'), dur: 0.6, ease: ease.pop });
+  tl.tween(r2832, 0.25, { at: voice.end(7) + 0.3, dur: 0.4, ease: ease.move });
+  const ruler = vis(tl, 'ruler', voice.on(1, 'full'), voice.at(6) - 0.3, 0.6, 0.4);
+  tl.tween(ruler, 1, { at: voice.at(7) - 0.3, dur: 0.5, ease: ease.enter });
+  const m20 = vis(tl, 'm20', voice.on(1, 'full'), voice.on(2, 'reindexing') - 0.1, 0.5, 0.3);
+  const m24 = vis(tl, 'm24', voice.on(2, 'reindexing'), voice.on(3, 'reuse') - 0.1, 0.5, 0.3);
+  const m25 = vis(tl, 'm25', voice.on(3, 'reuse'), voice.at(4) - 0.2, 0.5, 0.3);
+  const m20b = vis(tl, 'm20b', voice.on(4, 'first'), voice.at(6) - 0.3, 0.5, 0.4);
 
-  // 1 — rail lifts into a (still unscored) comb
-  to(railO, 1, 0.5);
-  to(combU, 1, 1.6, 1.2, ease.move);
-  to(queryO, 1, 3.0);
-  tl.hold(B(1) + 6.8, 1.2);
+  // line 1: layer 20 writes the row, scores it, picks four
+  const write = tl.channel('write', 0);
+  tl.tween(write, 1, { at: voice.on(1, 'creates'), dur: 1.0, ease: ease.linear });
+  const bars = tl.channel('bars', 0);
+  tl.tween(bars, 1, { at: voice.on(1, 'runs'), dur: 1.0, ease: ease.move });
+  tl.tween(bars, 0, { at: voice.on(2, 'keeps'), dur: 0.7, ease: ease.move });
+  tl.tween(bars, 1, { at: voice.on(4, 'first'), dur: 0.9, ease: ease.move });
+  tl.tween(bars, 0, { at: voice.at(6) - 0.3, dur: 0.5, ease: ease.move });
+  const p20 = tl.channel('p20', 0);
+  tl.tween(p20, 1, { at: voice.on(1, 'choose'), dur: 0.6, ease: ease.pop });
+  tl.tween(p20, 0, { at: voice.on(2, 'keeps'), dur: 0.5, ease: ease.move });
+  const pickLbl = vis(tl, 'pickLbl', voice.on(1, 'choose'), voice.on(2, 'keeps') - 0.1, 0.5, 0.3);
 
-  // 2 — Full: layer 20 stamps memory and selection
-  tl.tween(cam, FOCUS, { at: B(2), dur: 1.2, ease: ease.move });
-  to(queryNear, 1, B(2), 1.2, ease.move);
-  to(rulerO, 1, B(2) + 0.8);
-  to(modeFull, 1, B(2) + 1.6);
-  to(stampU, 1, B(2) + 2.2, 0.5, ease.pop);
-  to(stampU, 0, B(2) + 3.2, 0.8, ease.move);
-  to(selO, 1, B(2) + 3.0);
-  tl.hold(B(2) + 6.8, 1.2);
+  // line 2: layer 24 keeps the row, asks again, picks four others
+  const keepGlow = tl.channel('keepGlow', 0);
+  tl.tween(keepGlow, 1, { at: voice.on(2, 'keeps'), dur: 1.2, ease: ease.linear });
+  const p24 = tl.channel('p24', 0);
+  tl.tween(p24, 1, { at: voice.on(2, 'fresh'), dur: 0.6, ease: ease.pop });
+  tl.tween(p24, 0, { at: voice.at(4) - 0.4, dur: 0.5, ease: ease.move });
+  const newLbl = vis(tl, 'newLbl', voice.on(2, 'fresh'), voice.at(4) - 0.4, 0.5, 0.4);
+  const ringFlash = tl.channel('ringFlash', 0);
+  tl.tween(ringFlash, 1, { at: voice.on(2, 'asks'), dur: 1.0, ease: ease.linear });
 
-  // 3 — Reindex: layer 24 keeps memory, new query, fresh selection
-  to(modeFull, 0, B(3));
-  to(layerPos, 24, B(3) + 0.4, 1.0, ease.move);
-  tl.tween(qColor, TEAL, { at: B(3) + 0.4, dur: 1.0, ease: ease.move });
-  to(modeRe, 1, B(3) + 1.4);
-  to(selMix, 1, B(3) + 2.2, 1.2, ease.move);
-  tl.hold(B(3) + 6.8, 1.2);
+  // line 3: layer 25 reuses the selection; its own query and window
+  const reusePulse = tl.channel('reusePulse', 0);
+  tl.tween(reusePulse, 1, { at: voice.on(3, 'latest'), dur: 1.0, ease: ease.linear });
+  const own = vis(tl, 'own', voice.on(3, 'attention'), voice.at(4) - 0.3, 0.6, 0.4);
 
-  // 4 — Reuse: layer 25 inherits the selection; query + local window are its own
-  to(modeRe, 0, B(4));
-  to(layerPos, 25, B(4) + 0.4, 0.8, ease.move);
-  tl.tween(qColor, '#f0abfc', { at: B(4) + 0.4, dur: 0.8, ease: ease.move });
-  to(modeReuse, 1, B(4) + 1.4);
-  tl.hold(B(4) + 6.8, 1.2);
+  // line 4: blocks of eight; each block's best score
+  const brackets = tl.channel('brackets', 0);
+  tl.tween(brackets, 1, { at: voice.on(4, 'blocks'), dur: 0.9, ease: ease.linear });
+  const eightLbl = vis(tl, 'eightLbl', voice.on(4, 'eight'), voice.at(5) - 0.2, 0.5, 0.4);
+  const blk = tl.channel('blk', 0);
+  tl.tween(blk, 1, { at: voice.on(4, 'highest'), dur: 1.0, ease: ease.move });
+  const bestLbl = vis(tl, 'bestLbl', voice.on(4, 'highest'), voice.at(6) - 0.3, 0.5, 0.4);
+  const madeLbl = vis(tl, 'madeLbl', voice.on(4, 'highest'), voice.at(6) - 0.3, 0.5, 0.4);
 
-  // 5 — back to layer 20: first scores, four block maxima
-  tl.tween(cam, FOCUS, { at: B(5), dur: 1.2, ease: ease.move });
-  to(modeReuse, 0, B(5));
-  to(layerPos, 20, B(5), 1.0, ease.move);
-  tl.tween(qColor, ACCENT, { at: B(5), dur: 1.0, ease: ease.move });
-  to(queryNear, 0, B(5), 1.2, ease.move);
-  to(selMix, 0, B(5), 1.0, ease.move);
-  to(selO, 0.15, B(5));
-  to(scanU, 1, B(5) + 1.3, 2.4, ease.linear);
-  to(handleU, 1, B(5) + 3.8, 0.8);
-  to(blockLbl, 1, B(5) + 4.4);
-  tl.hold(B(5) + 6.8, 1.2);
+  // line 5: the newest block is pinned; block 128–135 loses out
+  const pin = tl.channel('pin', 0);
+  tl.tween(pin, 1, { at: voice.on(5, 'keeps'), dur: 1.0, ease: ease.move });
+  const newestLbl = vis(tl, 'newestLbl', voice.on(5, 'newest'), voice.at(6) - 0.3, 0.5, 0.4);
+  const realLbl = vis(tl, 'realLbl', voice.on(5, 'newest') + 0.3, voice.at(6) - 0.3, 0.5, 0.4);
+  const older = tl.channel('older', 0);
+  tl.tween(older, 1, { at: voice.on(5, 'older'), dur: 0.6, ease: ease.move });
+  const lose = tl.channel('lose', 0);
+  tl.tween(lose, 1, { at: voice.on(5, 'score'), dur: 0.8, ease: ease.move });
 
-  // 6 — newest reachable block is pinned, then the budget is filled
-  to(blockLbl, 0, B(6));
-  to(pinU, 1, B(6) + 0.8, 1.0, ease.move);
-  to(candU, 1, B(6) + 3.2, 1.2, ease.draw);
-  tl.hold(B(6) + 6.8, 1.2);
+  // line 6: zoom out to the published pool
+  const toyOut = tl.channel('toyOut', 1);
+  tl.tween(toyOut, 0, { at: voice.at(6) - 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(toyOut, 1, { at: voice.at(7) - 0.35, dur: 0.6, ease: ease.move });
+  const field = tl.channel('field', 0);
+  tl.tween(field, 1, { at: voice.on(6, 'published'), dur: 2.2, ease: ease.linear });
+  const fieldOut = tl.channel('fieldOut', 1);
+  tl.tween(fieldOut, 0, { at: voice.at(7) - 0.95, dur: 0.5, ease: ease.move });
+  const n16 = vis(tl, 'n16', voice.on(6, 'sixteen'), voice.at(7) - 0.95, 0.5, 0.4);
+  const mult = vis(tl, 'mult', voice.on(6, 'sixteen') + 0.4, voice.at(7) - 0.95, 0.5, 0.4);
+  const sel = tl.channel('sel', 0);
+  tl.tween(sel, 1, { at: voice.on(6, 'five'), dur: 0.9, ease: ease.linear });
+  const n512 = vis(tl, 'n512', voice.on(6, 'five'), voice.at(7) - 0.95, 0.5, 0.4);
 
-  // 7 — published sizes, kept apart from the toy stencil
-  tl.tween(cam, CAMERA_HOME, { at: B(7), dur: 1.2, ease: ease.move });
-  to(handleO, 0, B(7));
-  to(pubO, 1, B(7) + 1.4);
-  to(chipPub, 1, B(7) + 1.4);
-  tl.hold(B(7) + 6.8, 1.2);
+  // line 7: the pool is fixed; layers 24, 28, 32 pick their own; 130 is masked
+  const pool = vis(tl, 'pool', voice.on(7, 'pool'), voice.end(8) + 0.4, 0.6, 0.5);
+  const poolLbl = vis(tl, 'poolLbl', voice.on(7, 'pool'), voice.end(7) + 0.3, 0.5, 0.4);
+  const scan2 = tl.channel('scan2', 0);
+  tl.tween(scan2, 1, { at: voice.on(8, 'scans'), dur: 1.4, ease: ease.linear });
+  const mask = tl.channel('mask', 0);
+  tl.tween(mask, 1, { at: voice.on(7, 'this'), dur: 0.8, ease: ease.move });
+  const maskLbl = vis(tl, 'maskLbl', voice.on(7, 'this'), voice.end(7) + 0.3, 0.5, 0.4);
+  const rows3 = tl.channel('rows3', 0);
+  tl.tween(rows3, 1, { at: voice.on(7, 'reindexing'), dur: 2.4, ease: ease.linear });
+  const rows3Out = tl.channel('rows3Out', 1);
+  tl.tween(rows3Out, 0, { at: voice.end(7) + 0.3, dur: 0.5, ease: ease.move });
+  const eachLbl = vis(tl, 'eachLbl', voice.on(7, 'different'), voice.end(7) + 0.3, 0.5, 0.4);
 
-  // 8 — same pool, second scores, different teeth
-  tl.tween(cam, FOCUS, { at: B(8), dur: 1.2, ease: ease.move });
-  to(pubO, 0, B(8));
-  to(handleO, 0, B(8));
-  to(layerPos, 24, B(8) + 0.4, 1.0, ease.move);
-  tl.tween(qColor, TEAL, { at: B(8) + 0.4, dur: 1.0, ease: ease.move });
-  to(scoreMix, 1, B(8) + 1.6, 1.4, ease.move);
-  to(selO, 1, B(8) + 1.6);
-  to(selMix, 1, B(8) + 3.0, 1.2, ease.move);
-  to(poolLbl, 1, B(8) + 3.4);
-  tl.hold(B(8) + 6.8, 1.2);
+  // line 8: later searches are bounded; the first still scans; the reference scores all, then masks
+  const gB = tl.channel('gB', 0);
+  tl.tween(gB, 1, { at: voice.on(8, 'bounds'), dur: 1.2, ease: ease.move });
+  const gA = tl.channel('gA', 0);
+  tl.tween(gA, 1, { at: voice.on(8, 'first'), dur: 1.6, ease: ease.move });
+  tl.tween(gA, 1.25, { at: voice.on(8, 'first') + 1.6, dur: voice.end(8) - voice.on(8, 'first') - 1.4, ease: ease.linear });
+  const gaugeOut = tl.channel('gaugeOut', 1);
+  tl.tween(gaugeOut, 0, { at: voice.end(8) + 0.3, dur: 0.5, ease: ease.move });
+  const scoreAll = tl.channel('scoreAll', 0);
+  tl.tween(scoreAll, 1, { at: voice.on(8, 'scores'), dur: 0.9, ease: ease.linear });
+  const maskAll = tl.channel('maskAll', 0);
+  tl.tween(maskAll, 1, { at: voice.on(8, 'masking'), dur: 0.5, ease: ease.move });
+  const refLbl = vis(tl, 'refLbl', voice.on(8, 'reference'), voice.end(8) + 0.3, 0.5, 0.4);
+  const rAll = tl.channel('rAll', 0);
+  tl.tween(rAll, 1, { at: voice.on(8, 'every'), dur: 0.6, ease: ease.pop });
+  tl.tween(rAll, 0, { at: voice.end(8) + 0.3, dur: 0.4, ease: ease.move });
 
-  // 9 — work rulers: paper deployment algorithm vs the reference
-  tl.tween(cam, CAMERA_HOME, { at: B(9), dur: 1.2, ease: ease.move });
-  to(combO, 0, B(9));
-  to(poolLbl, 0, B(9));
-  to(queryO, 0, B(9));
-  to(rulerO, 0, B(9));
-  to(workO, 1, B(9) + 1.0);
-  to(chipPaper, 1, B(9) + 1.0);
-  to(ctxU, 1, B(9) + 1.6, 3.4, ease.linear);
-  tl.hold(B(9) + 6.8, 1.2);
-
-  // 10 — comb lies flat; the local ring is empty
-  to(workO, 0, B(10));
-  to(chipPaper, 0, B(10));
-  to(chipPub, 0, B(10));
-  to(candU, 0, B(10));
-  to(handleU, 0, B(10));
-  to(combO, 1, B(10) + 0.4);
-  to(combU, 0, B(10) + 0.4, 1.2, ease.move);
-  to(ringO, 1, B(10) + 1.8);
-  to(takeO, 1, B(10) + 2.6);
-  tl.hold(B(10) + 6.8, 1.2);
-  tl.hold(80.5, 1.5);
+  // line 9: our token in the pool, the picks, and a window that empties
+  const final = vis(tl, 'final', voice.on(9, 'token'), undefined, 0.6);
+  const reusable = tl.channel('reusable', 0);
+  tl.tween(reusable, 1, { at: voice.on(9, 'reusable'), dur: 0.6, ease: ease.pop });
+  const winRing = vis(tl, 'winRing', voice.on(9, 'What'), undefined, 0.6);
+  const drain = tl.channel('drain', 0);
+  tl.tween(drain, 1, { at: voice.on(9, 'lost'), dur: 1.1, ease: ease.linear });
+  const missLbl = vis(tl, 'missLbl', voice.on(9, 'local'), undefined, 0.4);
 
   return {
-    tl, cam, railO, combU, combO, queryO, queryNear, qColor, rulerO, layerPos, stampU, selO, selMix,
-    modeFull, modeRe, modeReuse, scanU, handleU, handleO, blockLbl, pinU, candU, pubO, chipPub,
-    scoreMix, poolLbl, workO, ctxU, chipPaper, ringO, takeO,
+    tl, life, row, toyLbl, q, scan, scanOut, ask, r20, r24, r25, r2832, ruler, m20, m24, m25, m20b, write, bars, p20,
+    pickLbl, keepGlow, p24, newLbl, ringFlash, reusePulse, own, brackets, eightLbl, blk, bestLbl, madeLbl, pin, newestLbl,
+    realLbl, older, lose, toyOut, field, fieldOut, n16, mult, sel, n512, pool, mask, maskLbl, rows3, rows3Out, eachLbl,
+    poolLbl, scan2, gB, gA, gaugeOut, scoreAll, maskAll, refLbl, rAll, final, reusable, winRing, drain, missLbl,
   };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Local SVG helpers
-// ---------------------------------------------------------------------------
+const inKept = (c: number) => KEPT.includes(c >> 3);
+/** a flash that runs along the row and is over for every cell when p reaches 1 */
+const flash = (p: number, c: number) => bump(clamp01((p * 1.4 - c / CELLS) / 0.4));
 
-type TextP = {
-  x: number; y: number; text: string; o?: number; color?: string; size?: number;
-  anchor?: 'start' | 'middle' | 'end';
-};
-function Code({ x, y, text, o = 1, color = TEXT, size = 13, anchor = 'start' }: TextP) {
-  if (o <= 0) return null;
-  return (
-    <text x={x} y={y} fill={color} opacity={o} fontFamily={font.mono} fontSize={size} textAnchor={anchor}>{text}</text>
-  );
-}
-function Note({ x, y, text, o = 1, color = MUTED, size = 13, anchor = 'start' }: TextP) {
-  if (o <= 0) return null;
-  return (
-    <text x={x} y={y} fill={color} opacity={o} fontFamily={font.ui} fontSize={size} textAnchor={anchor}>{text}</text>
-  );
-}
-function Chip({ x, y = 88, text, o, color = MUTED }: { x: number; y?: number; text: string; o: number; color?: string }) {
-  if (o <= 0) return null;
-  const w = text.length * 6.7 + 18;
-  return (
-    <g opacity={o}>
-      <rect x={x} y={y} width={w} height={24} rx={12} fill={PANEL} stroke={color} strokeOpacity={0.6} />
-      <text x={x + w / 2} y={y + 16} fill={color} fontFamily={font.mono} fontSize={11} textAnchor="middle">{text}</text>
-    </g>
-  );
-}
-function Takeaway({ text, o }: { text: string; o: number }) {
-  if (o <= 0) return null;
-  return (
-    <g opacity={o}>
-      <rect x={340} y={541} width={600} height={48} rx={10} fill={PANEL} stroke={WARM} strokeOpacity={0.7} />
-      <text x={640} y={571} fill={TEXT} fontFamily={font.ui} fontSize={20} fontWeight={600} textAnchor="middle">{text}</text>
-    </g>
-  );
-}
-function ModeCard({ o, mode, lines }: { o: number; mode: Mode; lines: string[] }) {
-  if (o <= 0) return null;
-  return (
-    <g opacity={o}>
-      <rect x={120} y={186} width={250} height={28 + 18 * lines.length} rx={8} fill={PANEL} stroke={MODE_COLOR[mode]} strokeOpacity={0.8} />
-      <text x={134} y={207} fill={MODE_COLOR[mode]} fontFamily={font.ui} fontSize={15} fontWeight={700}>{mode}</text>
-      {lines.map((l, i) => (
-        <text key={l} x={134} y={226 + 18 * i} fill={TEXT} fontFamily={font.mono} fontSize={12}>{l}</text>
-      ))}
-    </g>
-  );
+function drawField(ctx: CanvasRenderingContext2D, s: SceneState) {
+  const f = s.get(scene.field);
+  const out = s.get(scene.fieldOut);
+  const sel = s.get(scene.sel);
+  if (f <= 0.001 || out <= 0.001) return;
+  ctx.globalAlpha = out;
+  const rowsShown = f * GRID;
+  for (let r = 0; r < GRID; r++) {
+    const a = clamp01(rowsShown - r);
+    if (a <= 0) break;
+    ctx.fillStyle = `rgba(91,110,225,${0.55 * a})`;
+    for (let c = 0; c < GRID; c++) ctx.fillRect(gx(c), GY + r * GP, GP - 0.5, GP - 0.7);
+  }
+  if (sel > 0.001) {
+    const n = Math.floor(sel * POOL_PICKS.length);
+    ctx.fillStyle = '#ff8fcf';
+    for (let k = 0; k < n; k++) {
+      const idx = POOL_PICKS[k];
+      const r = Math.floor(idx / GRID);
+      const c = idx % GRID;
+      ctx.fillRect(gx(c) - 0.9, GY + r * GP - 0.9, GP + 1.2, GP + 1.2);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 export function Render({ s }: { s: SceneState }) {
-  const g = <T,>(ch: ChannelRef<T>) => s.get(ch);
-  const comb = g(scene.combU);
-  const scan = g(scene.scanU);
-  const mix = g(scene.scoreMix);
-  const selO = g(scene.selO);
-  const selMix = g(scene.selMix);
-  const cand = g(scene.candU);
-  const pin = g(scene.pinU);
-  const near = g(scene.queryNear);
-  const qColor = g(scene.qColor);
-  const layerPos = g(scene.layerPos);
-  const stamp = g(scene.stampU);
-  const ctx = g(scene.ctxU);
+  const g = <T,>(c: ChannelRef<T>): T => s.get(c);
+  const S = scene;
+  const life = g(S.life);
+  const out: ReactNode[] = [];
+  const bob = Math.sin(life * 1.6) * 2.5;
 
-  const q = { x: lerp(Q_HOME.x, Q_NEAR.x, near), y: lerp(Q_HOME.y, Q_NEAR.y, near) };
-  const barH = (j: number) => {
-    const scored = clamp01(scan * (N + 2) - j);
-    const v = lerp(SCORES_1[j], SCORES_2[j], mix);
-    return comb * lerp(COMB.stub, Math.max(COMB.stub * 0.4, v * COMB.unit), scored);
+  const row = g(S.row);
+  const toyOut = g(S.toyOut);
+  const write = g(S.write);
+  const keepGlow = g(S.keepGlow);
+  const scan = g(S.scan);
+  const scanOut = g(S.scanOut);
+  const bars = g(S.bars);
+  const blk = smooth(g(S.blk));
+  const pin = g(S.pin);
+  const older = g(S.older);
+  const lose = g(S.lose);
+  const pool = g(S.pool);
+  const mask = g(S.mask);
+  const scoreAll = g(S.scoreAll);
+  const maskAll = g(S.maskAll);
+  const final = g(S.final);
+  const reusable = g(S.reusable);
+
+  // which cells are lifted as picks, and how far
+  const liftOf = (p: number) => {
+    let l = 0;
+    if (PICKS20.includes(p)) l = Math.max(l, g(S.p20));
+    if (PICKS24.includes(p)) l = Math.max(l, g(S.p24), final * smooth(reusable));
+    return l;
   };
-  const w1 = 120 + 620 * ctx;
-  const w2 = Math.min(w1, 330);
+  const reusePulse = g(S.reusePulse);
+
+  // the scan beam position (146 → 120)
+  const scan2 = g(S.scan2);
+  const scanning2 = scan2 > 0.001 && scan2 < 1;
+  const scanC = scanning2 ? (VISIBLE - 1) - scan2 * (VISIBLE - 1) : (VISIBLE - 1) - scan * (VISIBLE - 1);
+  const scanLive = scanning2 ? 1 : scanOut;
+
+  if (toyOut > 0.01 && row > 0.01) {
+    const toy: ReactNode[] = [];
+    // ── score bars (layer 20), merging into block bars ──
+    if (bars > 0.01) {
+      for (let c = 0; c < VISIBLE; c++) {
+        const p = P0 + c;
+        const b = c >> 3;
+        const sc = score20(p);
+        const a = smooth(wave(bars, c, VISIBLE, 0.4));
+        if (a <= 0.01) continue;
+        const lift = liftOf(p) * 16;
+        const isPick = PICKS20.includes(p) && g(S.p20) > 0.01;
+        // per position → per block
+        const bx = lerp(cx0(c) + 3, blockX0(b), blk);
+        const bw = lerp(CW - 6, (b === 3 ? cx0(26) + CW : blockX1(b)) - blockX0(b), blk);
+        let h = lerp(sc, BLOCKS[b], blk) * U * a;
+        let col = isPick ? PINK : INDIGO_LIT;
+        let op = blk > 0 ? lerp(1, sc === BLOCKS[b] ? 1 : 0, blk) : 1;
+        if (b === 3 && pin > 0) {
+          h = lerp(h, 230, smooth(pin));
+          col = mix(INDIGO_LIT, PINK_LIT, pin);
+          if (blk > 0.99) {
+            const full = blockX1(3) - blockX0(3);
+            const w0 = cx0(26) + CW - blockX0(3);
+            if (sc === BLOCKS[3]) toy.push(<rect key="pinw" x={blockX0(3)} y={BASE - h} width={lerp(w0, full, smooth(pin))} height={h} rx={3} fill={col} />);
+            continue;
+          }
+          col = mix(INDIGO_LIT, PINK_LIT, pin);
+        }
+        if (b === 1) {
+          op *= 1 - 0.85 * lose;
+          col = mix(col, TROUBLE, lose * 0.8);
+        }
+        if ((b === 0 || b === 2) && older > 0) col = mix(col, '#c9d0ff', older * 0.5);
+        if (op > 0.01) toy.push(<rect key={`b${c}`} x={bx} y={BASE - h - lift} width={bw} height={Math.max(1.5, h)} rx={3} fill={col} opacity={op} />);
+      }
+      // block values
+      if (blk > 0.01) {
+        BLOCKS.forEach((v, b) => {
+          const x = (blockX0(b) + (b === 3 ? cx0(26) + CW : blockX1(b))) / 2;
+          const pinned = b === 3 ? smooth(pin) : 0;
+          const op = blk * (b === 1 ? 1 - 0.7 * lose : 1) * (1 - pinned);
+          toy.push(<Label key={`v${b}`} x={x} y={BASE - v * U - 22} text={fmt(v)} size={28} weight={700} opacity={op} />);
+        });
+        if (pin > 0.01) {
+          const x = (blockX0(3) + blockX1(3)) / 2;
+          toy.push(
+            <Label key="inf" x={x} y={BASE - 230 - 26} text="+∞" size={40} weight={700} color={PINK_LIT} opacity={smooth(pin)} />,
+            <Label key="real" x={x} y={BASE - 30} text="without the pin: 0.26" size={22} color="#3a0d2a" weight={700} opacity={g(S.realLbl)} />,
+          );
+        }
+      }
+    }
+    // ── the cells ──
+    for (let c = 0; c < CELLS; c++) {
+      const p = P0 + c;
+      const appear = smooth(wave(row, c, CELLS, 0.3));
+      if (appear <= 0.01) continue;
+      const x = cx0(c);
+      const future = c >= VISIBLE;
+      const lift = liftOf(p);
+      const y = ROWY - lift * 16 + (1 - appear) * 20;
+      let fill: string = INDIGO;
+      let fo = 0.85;
+      // flash as layer 20 writes the row, glow as layer 24 keeps it
+      const wflash = flash(write, c);
+      const kflash = flash(keepGlow, c) * 0.6;
+      const scanned = scanOut > 0.01 && !future && c >= scanC - 0.01;
+      const scanHot = (scanning2 || scanOut > 0.01) && !future ? Math.max(0, 1 - Math.abs(c - scanC) / 1.2) * scanLive : 0;
+      const outOfPool = !inKept(c);
+      const poolDim = outOfPool ? Math.max(pool * 0.75, older > 0 ? lose * 0.75 : 0, final * 0.75) : 0;
+      fo = fo * (1 - poolDim);
+      if (p === OUR) fill = mix(INDIGO, TOKEN_LIT, 0.55);
+      const hot = Math.max(wflash, kflash, scanHot);
+      if (future) {
+        toy.push(
+          <rect key={`c${c}`} x={x} y={y} width={CW} height={CW} rx={5} fill="none" stroke={SOFT} strokeOpacity={0.4 * appear} strokeWidth={1.5} strokeDasharray="4 4" />,
+        );
+        continue;
+      }
+      toy.push(
+        <g key={`c${c}`} opacity={appear}>
+          {lift > 0.01 ? <Glow uid={UID} kind="gPink" x={x + CW / 2} y={y + CW / 2} r={34} opacity={lift} /> : null}
+          <rect x={x} y={y} width={CW} height={CW} rx={5} fill={`url(#${UID}-entry)`} opacity={fo} />
+          {p === OUR ? <rect x={x} y={y} width={CW} height={CW} rx={5} fill={TOKEN_LIT} opacity={0.45 + 0.35 * final} /> : null}
+          {hot > 0.01 ? <rect x={x} y={y} width={CW} height={CW} rx={5} fill="#eef0ff" opacity={0.7 * hot} /> : null}
+          {scanned ? <circle cx={x + CW / 2} cy={y - 9} r={3} fill={PINK_LIT} opacity={scanOut} /> : null}
+          {lift > 0.01 ? <rect x={x - 2.5} y={y - 2.5} width={CW + 5} height={CW + 5} rx={7} fill="none" stroke={PINK_LIT} strokeWidth={3} opacity={lift * (1 - 0.4 * bump(reusePulse))} /> : null}
+          {flash(scoreAll, c) > 0.01 ? <rect x={x} y={y} width={CW} height={CW} rx={5} fill={PINK_LIT} opacity={0.6 * flash(scoreAll, c)} /> : null}
+        </g>,
+      );
+      // masked: an X over every cell outside the pool (line 8), or over 130 (line 7)
+      const xOp = outOfPool ? Math.max(maskAll * g(S.refLbl), 0) : 0;
+      if (xOp > 0.01) {
+        toy.push(
+          <path key={`x${c}`} d={`M${x + 6},${y + 6} L${x + CW - 6},${y + CW - 6} M${x + CW - 6},${y + 6} L${x + 6},${y + CW - 6}`} stroke={TROUBLE} strokeWidth={3} strokeLinecap="round" opacity={xOp} />,
+        );
+      }
+    }
+    // position marks under the row
+    const marks: [number, string, string][] = [
+      [120, '120', SOFT],
+      [128, '128', SOFT],
+      [136, '136', SOFT],
+      [OUR, '143', TOKEN_LIT],
+    ];
+    marks.forEach(([p, t, c]) => toy.push(<Label key={`m${p}`} x={ccx(p - P0)} y={ROWY + CW + 24} text={t} size={22} color={c} family={mono} opacity={row} weight={600} />));
+    toy.push(<Label key="m146" x={ccx(QPOS - P0) + 6} y={ROWY + CW + 24} text="146" size={22} color={PINK_LIT} family={mono} opacity={row * (1 - g(S.brackets)) * 1} weight={600} />);
+
+    // block brackets (line 4)
+    const br = g(S.brackets);
+    if (br > 0.01) {
+      for (let b = 0; b < 4; b++) {
+        const u = clamp01(br * 4 - b);
+        toy.push(<Bracket key={`br${b}`} x0={blockX0(b)} x1={blockX0(b) + (blockX1(b) - blockX0(b)) * u} y={ROWY + CW + 10} dir={1} color={SOFT} opacity={u * (1 - pool * 0)} tick={8} />);
+      }
+    }
+    // the pool (line 7 on): an outline around each kept block
+    if (pool > 0.01 || final > 0.01) {
+      const po = Math.max(pool, final);
+      KEPT.forEach((b) => {
+        const x0 = blockX0(b) - 6;
+        const x1 = blockX1(b) + 6;
+        toy.push(<rect key={`pl${b}`} x={x0} y={ROWY - 30} width={x1 - x0} height={CW + 42} rx={10} fill="none" stroke={RIGHT} strokeOpacity={0.85} strokeWidth={2.5} opacity={po} />);
+      });
+    }
+    // line 7: the masked position 130
+    if (mask > 0.01) {
+      const c = MASKED - P0;
+      const x = ccx(c);
+      const h = 9.8 * U * smooth(clamp01(mask * 2));
+      const cross = smooth(clamp01(mask * 2 - 1));
+      const mo = g(S.maskLbl);
+      toy.push(
+        <g key="mask" opacity={mo}>
+          <rect x={x - 10} y={BASE - h} width={20} height={h} rx={3} fill={INDIGO_LIT} opacity={0.8} />
+          <path d={`M${x - 22},${BASE - h / 2 - 22} L${x + 22},${BASE - h / 2 + 22} M${x + 22},${BASE - h / 2 - 22} L${x - 22},${BASE - h / 2 + 22}`} stroke={TROUBLE} strokeWidth={6} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - cross} />
+        </g>,
+        <Label key="maskL" x={x + 34} y={366} text="outside the pool: masked" size={26} anchor="start" color={TROUBLE} opacity={mo * cross} />,
+      );
+    }
+    // line 7: three later layers, each with its own four picks
+    const rows3 = g(S.rows3);
+    const rows3Out = g(S.rows3Out);
+    if (rows3 > 0.01 && rows3Out > 0.01) {
+      const sets: [string, number[]][] = [
+        ['layer 24', PICKS24],
+        ['layer 28', PICKS28],
+        ['layer 32', PICKS32],
+      ];
+      sets.forEach(([name, ps], k) => {
+        const u = smooth(clamp01(rows3 * 3.2 - k * 1.05));
+        if (u <= 0.01) return;
+        const y = 232 + k * 40;
+        toy.push(
+          <Label key={`rn${k}`} x={X0 - 16} y={y} text={name} size={24} anchor="end" color={RIGHT} opacity={u * rows3Out} />,
+          <line key={`rl${k}`} x1={X0} x2={cx0(26) + CW} y1={y} y2={y} stroke={RIGHT} strokeOpacity={0.18 * u * rows3Out} strokeWidth={1.5} />,
+        );
+        ps.forEach((p) => {
+          const c = p - P0;
+          toy.push(<circle key={`rp${k}${p}`} cx={ccx(c)} cy={y} r={10 * u} fill={PINK} opacity={rows3Out} />);
+        });
+      });
+    }
+    out.push(<g key="toy" opacity={toyOut}>{toy}</g>);
+
+    // scan beam (line 0)
+    if ((scanOut > 0.01 && scan > 0.001 && scan < 1) || scanning2) {
+      const c = Math.round(scanC);
+      const x = cx0(c);
+      out.push(<path key="beam" d={`M${QX - 8},${QY + 30} L${x},${ROWY} L${x + CW},${ROWY} L${QX + 8},${QY + 30} Z`} fill={PINK} opacity={0.22 * scanLive} />);
+    }
+  }
+
+  // labels for the toy
+  const scored = Math.min(VISIBLE, Math.floor(scan * VISIBLE + 0.0001));
+  out.push(
+    <Label key="toyL" x={X0} y={110} text="toy: 27 positions (made up)" size={28} anchor="start" color={INK} opacity={g(S.toyLbl)} />,
+    <Label key="cnt" x={QX - 50} y={QY + 4} text={`scored so far: ${scored}`} size={28} anchor="end" color={PINK_LIT} opacity={g(S.toyLbl) * clamp01(scan * 10)} />,
+    <Label key="pk" x={X0} y={170} text="4 picks (made up)" size={28} anchor="start" color={PINK_LIT} opacity={g(S.pickLbl)} />,
+    <Label key="np" x={X0} y={170} text="new picks" size={28} anchor="start" color={PINK_LIT} opacity={g(S.newLbl)} />,
+    <Label key="eight" x={X0} y={150} text="8 positions per block" size={28} anchor="start" opacity={g(S.eightLbl)} />,
+    <Label key="made" x={(blockX0(1) + blockX1(1)) / 2} y={300} text="made-up scores" size={24} color={SOFT} weight={500} opacity={g(S.madeLbl)} />,
+    <Label key="best" x={X0} y={190} text="block score = best position inside" size={28} anchor="start" opacity={g(S.bestLbl)} />,
+    <Label key="newest" x={1225} y={120} text="newest block: always kept" size={28} anchor="end" color={PINK_LIT} opacity={g(S.newestLbl)} />,
+    <Label key="poolL" x={1225} y={150} text="pool fixed for this query" size={28} anchor="end" color={RIGHT} opacity={g(S.poolLbl)} />,
+    <Label key="each" x={1225} y={190} text="each layer picks its own" size={28} anchor="end" color={RIGHT} opacity={g(S.eachLbl)} />,
+  );
+
+  // ── the 40-layer ruler ──
+  const ruler = g(S.ruler);
+  if (ruler > 0.01) {
+    const cells: ReactNode[] = [];
+    const lit: Record<number, [number, string]> = {
+      20: [g(S.r20), INDIGO_LIT],
+      24: [g(S.r24), RIGHT],
+      25: [g(S.r25), '#e6ebf5'],
+      28: [g(S.r2832), RIGHT],
+      32: [g(S.r2832), RIGHT],
+    };
+    const rAll = g(S.rAll);
+    for (let i = 0; i < 40; i++) {
+      let L = lit[i];
+      if (rAll > 0.01 && INDEXERS.includes(i)) L = [Math.max(L ? L[0] : 0, rAll), mix(L ? L[1] : '#3a4260', PINK_LIT, rAll)];
+      const l = L ? L[0] : 0;
+      const col = L ? L[1] : '#3a4260';
+      cells.push(<rect key={i} x={RX(i)} y={50 - 6 * l} width={15} height={22 + 12 * l} rx={3} fill={l > 0.01 ? mix('#3a4260', col, l) : '#2b3150'} />);
+    }
+    out.push(
+      <g key="ruler" opacity={ruler * (1 - 0.0)}>
+        {cells}
+      </g>,
+      <Label key="rl" x={RX(0) - 14} y={61} text="layers" size={24} anchor="end" color={SOFT} opacity={ruler} />,
+      <Label key="m20" x={RX(20) + 8} y={104} text="full layer 20: builds and searches" size={28} color={INDIGO_LIT} opacity={g(S.m20)} />,
+      <Label key="m24" x={RX(24) + 8} y={104} text="reindex layer 24: new question" size={28} color={RIGHT} opacity={g(S.m24)} />,
+      <Label key="m25" x={RX(25) + 8} y={104} text="reuse layer 25: no search at all" size={28} color={'#e6ebf5'} opacity={g(S.m25)} />,
+      <Label key="m20b" x={RX(20) + 8} y={104} text="full layer 20" size={28} color={INDIGO_LIT} opacity={g(S.m20b)} />,
+    );
+  }
+
+  // ── the query ──
+  const q = g(S.q);
+  if (q > 0.01) {
+    const rf = g(S.ringFlash);
+    out.push(<Query key="q" uid={UID} x={QX} y={QY + bob} r={26} opacity={q} ask={g(S.ask)} dir={90} glow={1 + bump(rf)} />);
+    if (rf > 0.01 && rf < 1) out.push(<circle key="rf" cx={QX} cy={QY + bob} r={26 + 40 * rf} fill="none" stroke={RIGHT} strokeWidth={3} opacity={(1 - rf) * q} />);
+  }
+  out.push(<Label key="qL" x={QX + 44} y={QY + 4} text="query" size={28} anchor="start" color={PINK_LIT} opacity={q * g(S.toyLbl)} />);
+
+  // line 3: its own attention query and window
+  const own = g(S.own);
+  if (own > 0.01) {
+    out.push(
+      <Ring key="ownR" uid={UID} cx={QX + 110} cy={QY} r={30} w={10} n={32} lit={() => 1} opacity={own} glow={0.6} />,
+      <Label key="ownL" x={1230} y={QY + 66} text="still its own query and window" size={28} anchor="end" opacity={own} />,
+    );
+  }
+
+  // ── line 6: the published pool ──
+  out.push(<CanvasLayer key="field" state={s} draw={drawField} />);
+  const fo = g(S.fieldOut);
+  out.push(
+    <Label key="n16" x={880} y={210} text="16,384" size={112} weight={700} opacity={g(S.n16) * fo} />,
+    <Label key="mult" x={880} y={292} text="2,048 blocks × 8 = 16,384" size={30} color={SOFT} opacity={g(S.mult) * fo} />,
+    <Label key="n512" x={880} y={392} text="512" size={96} weight={700} color={PINK_LIT} opacity={g(S.n512) * fo} />,
+    <Label key="p512" x={880} y={464} text="later indexers pick 512" size={30} color={PINK_LIT} opacity={g(S.n512) * fo} />,
+  );
+  if (g(S.field) > 0.01 && fo > 0.01) {
+    out.push(<Label key="fl" x={GX + (GRID * GP + 15 * 2.4) / 2} y={GY - 30} text="candidate pool" size={28} color={INDIGO_LIT} opacity={fo * clamp01(g(S.field) * 4)} />);
+  }
+
+  // ── line 8: two gauges ──
+  const gB = g(S.gB);
+  const gA = g(S.gA);
+  const gaugeOut = g(S.gaugeOut);
+  if ((gA > 0.01 || gB > 0.01) && gaugeOut > 0.01) {
+    const poolLen = (8 + 8 + 3) * PITCH;
+    const visLen = VISIBLE * PITCH;
+    const wA = visLen * gA;
+    const wB = poolLen * smooth(gB);
+    out.push(
+      <g key="gauges" opacity={gaugeOut}>
+        {gA > 0.01 ? <rect x={X0} y={246} width={wA} height={24} rx={12} fill={PINK} opacity={0.85} /> : null}
+        {gB > 0.01 ? <rect x={X0} y={330} width={wB} height={24} rx={12} fill={RIGHT} opacity={0.85} /> : null}
+        {gB > 0.98 ? <line x1={X0 + poolLen + 8} x2={X0 + poolLen + 8} y1={320} y2={364} stroke={INK} strokeWidth={4} strokeLinecap="round" /> : null}
+      </g>,
+      <Label key="gAl" x={X0} y={226} text="first search: all visible history" size={28} anchor="start" color={PINK_LIT} opacity={gaugeOut * clamp01(gA * 5)} />,
+      <Label key="gBl" x={X0} y={310} text="paper: later searches bounded" size={28} anchor="start" color={RIGHT} opacity={gaugeOut * clamp01(gB * 5)} />,
+      <Label key="ref" x={RX(20)} y={112} text="reference: all indexers score, then mask" size={28} color={PINK_LIT} opacity={g(S.refLbl)} />,
+    );
+  }
+
+  // ── line 9: a window that empties ──
+  const winRing = g(S.winRing);
+  if (winRing > 0.01) {
+    const drain = g(S.drain);
+    const WX = 1085;
+    const WY = 210;
+    out.push(
+      <Ring key="win" uid={UID} cx={WX} cy={WY} r={74} w={16} n={32} lit={(i) => (drain * 32 > 31 - i ? 0 : 1)} track={1} opacity={winRing} glow={1 - 0.7 * drain} />,
+      <Label key="wq" x={WX} y={WY + 2} text="?" size={64} weight={800} color={AMBER_LIT} opacity={clamp01((drain - 0.8) * 5)} />,
+      <Label key="wl" x={WX} y={WY - 112} text="window" size={28} color={AMBER_LIT} opacity={winRing * (1 - g(S.missLbl))} />,
+      <Label key="miss" x={1230} y={WY + 112} text="window missing: what now?" size={28} anchor="end" color={AMBER_LIT} opacity={g(S.missLbl)} />,
+    );
+  }
+  if (final > 0.01) {
+    out.push(<Label key="ours" x={ccx(OUR - P0)} y={ROWY - 64} text="our token" size={26} color={TOKEN_LIT} opacity={final * (1 - smooth(reusable))} />);
+  }
 
   return (
     <g>
-      <Camera {...g(scene.cam)}>
-        <g opacity={g(scene.combO)}>
-          {/* candidate stencil — eligibility, dashed */}
-          {cand > 0 &&
-            CAND_BLOCKS.map((b) => (
-              <rect key={b} x={blockX0(b) - 5} y={262} width={BLOCK_W + 10} height={COMB.y + COMB.h + 6 - 262} rx={8}
-                fill={ACCENT} fillOpacity={0.05} stroke={ACCENT} strokeWidth={1.5} strokeDasharray="7 5"
-                opacity={clamp01(cand * 1.5)} />
-            ))}
-
-          {/* rail cells + comb teeth */}
-          <g opacity={g(scene.railO)}>
-            {Array.from({ length: N }, (_, j) => {
-              const pos = BASE + j;
-              const masked = CANDIDATE[j] ? 0 : cand;
-              const h = barH(j);
-              return (
-                <g key={j} opacity={1 - 0.7 * masked}>
-                  <rect x={COMB.x + COMB.dx * j} y={COMB.y} width={COMB.w} height={COMB.h} rx={3} fill={SECONDARY}
-                    fillOpacity={0.2 + 0.5 * stamp} stroke={pos === TOKEN ? WARM : SECONDARY}
-                    strokeWidth={pos === TOKEN ? 2.5 : 1} strokeOpacity={0.85} />
-                  {h > 0 && (
-                    <rect x={cx(j) - 5} y={COMB.y - 3 - h} width={10} height={h} rx={2}
-                      fill={masked > 0.5 ? MUTED : SECONDARY} fillOpacity={0.55} />
-                  )}
-                </g>
-              );
-            })}
-            <Note x={COMB.x} y={COMB.y + 32} text={`${BASE}`} size={12} />
-            <Note x={cx(15)} y={COMB.y + 32} text={`${TOKEN}`} size={12} color={WARM} anchor="middle" />
-            <Note x={COMB.x + COMB.dx * N - 4} y={COMB.y + 32} text={`${BASE + N - 1}`} size={12} anchor="end" />
-          </g>
-
-          {/* beat 1 label: the history the comb is searching */}
-          <Note x={COMB.x} y={COMB.y - 22} size={14} color={TEXT}
-            o={g(scene.railO) * (1 - g(scene.rulerO)) * (1 - g(scene.ringO))}
-            text="visible history: every token so far" />
-
-          {/* selected reads — solid outlines + teeth to the query */}
-          {selO > 0 &&
-            [
-              { set: TOPK_1, o: 1 - selMix },
-              { set: TOPK_2, o: selMix },
-            ].map(({ set, o }, k) =>
-              o <= 0 ? null : (
-                <g key={k} opacity={selO * o}>
-                  {set.map((j) => (
-                    <g key={j}>
-                      <rect x={COMB.x + COMB.dx * j - 3} y={COMB.y - 3} width={COMB.w + 6} height={COMB.h + 6} rx={5}
-                        fill="none" stroke={POSITIVE} strokeWidth={2.5} />
-                      <line x1={cx(j)} y1={COMB.y - 6 - barH(j)} x2={q.x} y2={q.y + 12} stroke={POSITIVE}
-                        strokeOpacity={0.55 * g(scene.queryO)} />
-                    </g>
-                  ))}
-                </g>
-              ),
-            )}
-          {selO > 0.5 && (
-            <g opacity={g(scene.railO)}>
-              <Code x={cx(17)} y={COMB.y + 32} size={13} color={POSITIVE} o={selO * (1 - selMix)}
-                text={`topk_idxs = [${TOPK_1.map((j) => BASE + j).join(', ')}]`} />
-              <Code x={cx(17)} y={COMB.y + 32} size={13} color={POSITIVE} o={selO * selMix}
-                text={`topk_idxs = [${TOPK_2.map((j) => BASE + j).join(', ')}]`} />
-            </g>
-          )}
-
-          {/* block handles */}
-          {g(scene.handleU) > 0 && (
-            <g opacity={g(scene.handleU) * g(scene.handleO)}>
-              {BLOCK_MAX.map((m, b) => {
-                const natural = COMB.y - 3 - m * COMB.unit - 14;
-                const y = b === NEWEST ? lerp(natural, 232, pin) : natural;
-                const chosen = CAND_BLOCKS.includes(b);
-                const color = b === NEWEST && pin > 0 ? ACCENT : chosen && cand > 0 ? ACCENT : MUTED;
-                return (
-                  <g key={b}>
-                    <path d={`M${blockX0(b)},${y + 8} v-8 h${BLOCK_W} v8`} fill="none" stroke={color} strokeWidth={2} />
-                    {b === NEWEST ? (
-                      <>
-                        <Code x={blockX0(b) + BLOCK_W / 2} y={y - 8} text={m.toFixed(2)} size={14} color={TEXT} anchor="middle" o={1 - pin} />
-                        <MathLabel tex={'+\\infty'} x={blockX0(b) + BLOCK_W / 2} y={y - 14} fontSize={16} color={ACCENT} opacity={pin} />
-                      </>
-                    ) : (
-                      <Code x={blockX0(b) + BLOCK_W / 2} y={y - 8} text={m.toFixed(1)} size={14} color={chosen ? color : TEXT} anchor="middle" />
-                    )}
-                  </g>
-                );
-              })}
-              <g opacity={g(scene.blockLbl)}>
-                <Code x={COMB.x} y={196} text="select_candidate_blocks" color={TEXT} />
-                <Code x={COMB.x} y={214} text="amax(dim=-1)" color={TEXT} size={13} />
-              </g>
-              <g opacity={pin}>
-                <Code x={COMB.x} y={196} text="scores.masked_fill(..., torch.inf)" color={ACCENT} />
-                <Note x={COMB.x} y={214} text="newest reachable block: always kept" size={12} />
-              </g>
-            </g>
-          )}
-          <g opacity={g(scene.poolLbl)}>
-            <Code x={blockX0(1)} y={252} text="shared_attn.candidates" size={12} color={ACCENT} />
-            <Code x={COMB.x} y={196} text="shared_attn.topk_idxs" color={POSITIVE} />
-            <Note x={COMB.x} y={214} text="fixed pool · fresh Top-4 inside it" size={12} />
-          </g>
-        </g>
-
-        {/* published sizes (beat 7) */}
-        <g opacity={g(scene.pubO)}>
-          <rect x={330} y={150} width={620} height={100} rx={10} fill={PANEL} stroke={MUTED} strokeOpacity={0.4} />
-          <text x={640} y={186} fill={TEXT} fontFamily={font.mono} fontSize={24} textAnchor="middle">{`2048 × 8 = ${PUBLISHED_POOL}`}</text>
-          <Code x={640} y={222} anchor="middle" size={12}
-            text="candidate_topk_blocks = 2048 · candidate_block_size = 8 · index_topk = 512" />
-          <Note x={640} y={240} text="published configuration — the comb below is a toy" size={12} anchor="middle" />
-        </g>
-
-        {/* the query */}
-        {g(scene.queryO) > 0 && (
-          <g opacity={g(scene.queryO)}>
-            <circle cx={q.x} cy={q.y} r={12} fill={PANEL} stroke={qColor} strokeWidth={2.5} />
-            <text x={q.x} y={q.y + 4} fill={qColor} fontFamily={font.mono} fontSize={11} textAnchor="middle">q</text>
-            <Note x={q.x} y={q.y - 20} text={`query @ 159 · layer ${Math.round(layerPos)}`} size={12} color={qColor} anchor="middle" />
-            <g opacity={g(scene.modeReuse)}>
-              <circle cx={q.x + 58} cy={q.y} r={11} fill="none" stroke={qColor} strokeWidth={3} strokeDasharray="3 2" />
-              <Code x={q.x + 76} y={q.y + 4} text="window_kv_cache" size={12} color={qColor} />
-            </g>
-          </g>
-        )}
-
-        {/* mode cards (beats 2–4) */}
-        <ModeCard o={g(scene.modeFull)} mode="Full" lines={['is_kv_source', 'is_index_source']} />
-        <ModeCard o={g(scene.modeRe)} mode="Reindex" lines={['Indexer.forward', 'memory: unchanged']} />
-        <ModeCard o={g(scene.modeReuse)} mode="Reuse" lines={['shared_attn.topk_idxs', 'selection: unchanged']} />
-
-        {/* 40-layer mode ruler */}
-        {g(scene.rulerO) > 0 && (
-          <g opacity={g(scene.rulerO)}>
-            {MODES.map((m, i) => (
-              <rect key={i} x={layerX(i) - 3} y={RULER.y - (m === 'Reuse' ? 5 : 8)} width={6} height={m === 'Reuse' ? 10 : 16}
-                rx={2} fill={MODE_COLOR[m]} />
-            ))}
-            <path d={`M${layerX(layerPos) - 7},${RULER.y + 22} l7,-10 l7,10 z`} fill={TEXT} />
-            <Note x={layerX(layerPos)} y={RULER.y + 36} text={`layer ${Math.round(layerPos)}`} size={13} color={TEXT} anchor="middle" />
-            <Note x={layerX(0) - 6} y={RULER.y + 4} text="layer 0" size={12} anchor="end" />
-            <Note x={layerX(39) + 8} y={RULER.y + 4} text="layer 39" size={12} />
-          </g>
-        )}
-
-        {/* work rulers (beat 9) */}
-        {g(scene.workO) > 0 && (
-          <g opacity={g(scene.workO)}>
-            <Note x={290} y={235} text="first search" anchor="end" color={TEXT} />
-            <rect x={300} y={220} width={w1} height={20} rx={4} fill={SECONDARY} fillOpacity={0.45} stroke={SECONDARY} />
-            <Note x={310 + w1} y={235} text="grows with visible history" size={12} />
-            <Note x={290} y={295} text="later searches" anchor="end" color={TEXT} />
-            <rect x={300} y={280} width={w2} height={20} rx={4} fill={ACCENT} fillOpacity={0.35} stroke={ACCENT} />
-            <line x1={630} y1={270} x2={630} y2={310} stroke={ACCENT} strokeDasharray="4 3" opacity={w1 > 330 ? 1 : 0.3} />
-            <Note x={640} y={295} text="plateaus at the candidate-pool bound" size={12} />
-            <Note x={300} y={200} text="context length →" size={12} />
-            <Chip x={300} y={330} text="einsum → masked_fill" o={1} color={WARM} />
-            <Note x={470} y={346} text="reference Indexer.forward: scores everything, then masks" size={13} color={TEXT} />
-          </g>
-        )}
-
-        {/* the local ring, empty (beat 10) */}
-        {g(scene.ringO) > 0 && (
-          <g opacity={g(scene.ringO)}>
-            <circle cx={EMPTY_RING.x} cy={EMPTY_RING.y} r={EMPTY_RING.r} fill="none" stroke={ACCENT} strokeWidth={2} strokeDasharray="4 7" strokeOpacity={0.8} />
-            <Note x={EMPTY_RING.x} y={EMPTY_RING.y + 4} text="local window: empty" size={14} color={ACCENT} anchor="middle" />
-          </g>
-        )}
-      </Camera>
-
-      {/* HUD — outside the camera transform */}
-      <text x={48} y={64} fill={TEXT} fontFamily={font.ui} fontSize={24} fontWeight={600}>Search Once, Refine, Reuse</text>
-      <Chip x={48} text="Illustrative domain: 32 positions; toy budget 2 blocks / Top-4" o={g(scene.railO) * (1 - g(scene.takeO))} color={WARM} />
-      <Chip x={500} text="2048 blocks × 8 = 16384 candidates; index_topk = 512" o={g(scene.chipPub)} />
-      <Chip x={882} text="Paper deployment algorithm" o={g(scene.chipPaper)} color={SECONDARY} />
-      <Takeaway text="Shared memory; refreshed or reused indices" o={g(scene.takeO)} />
-      {/* layer key for the 40-layer ruler (beats 2–9) */}
-      <g opacity={g(scene.rulerO)}>
-        <rect x={960} y={118} width={280} height={28} rx={8} fill={PANEL} stroke={MUTED} strokeOpacity={0.4} />
-        {(['Full', 'Reindex', 'Reuse'] as const).map((m, i) => (
-          <g key={m}>
-            <rect x={976 + 90 * i} y={127} width={8} height={12} rx={2} fill={MODE_COLOR[m]} />
-            <text x={990 + 90 * i} y={138} fill={TEXT} fontFamily={font.ui} fontSize={13}>{m}</text>
-          </g>
-        ))}
-      </g>
+      <CastDefs uid={UID} />
+      <StageLight uid={UID} x={640} y={330} rx={660} ry={320} />
+      {out}
     </g>
   );
 }
-
 export const vizScene = () => scene;

@@ -1,0 +1,674 @@
+{
+ "version": 1,
+ "slug": "kt-first-token",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Model That Doesn't Fit",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "DeepSeek-V3 has 671 billion parameters in total.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "with 671B total parameters with 37B activated for each token"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The example graphics card is an NVIDIA RTX 4090 with 24 GB of memory.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Requirements",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "25",
+       "quote": "NVIDIA RTX 4090 24 GB"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "At one byte per parameter, 671 billion parameters take about 671 GB (about 335 GB even at 4 bits), far more than 24 GB. Arithmetic: 671e9 x 1 byte = 671 GB.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "with 671B total parameters with 37B activated for each token"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "For each token, the router activates 8 of the 256 routed experts in a layer.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Model architecture",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "Among the routed experts, 8 experts will be activated for each token"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "For one token in one layer, 8 of the 256 routed experts run, so 256 - 8 = 248 routed experts sit idle for that token.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Model architecture",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "Among the routed experts, 8 experts will be activated for each token"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "KTransformers keeps 'hot' experts on the GPU and runs 'cold' experts on the CPU; attention also runs on the GPU in these deployments.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Integration with SGLang",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "281",
+       "quote": "\"hot\" experts run on GPU and \"cold\" experts run on CPU"
+      },
+      {
+       "label": "Hardware requirements",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/deepseek-v3.2-sglang-tutorial.md",
+       "lines": "117",
+       "quote": "(for 1 GPU expert per layer + attention)"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "How many experts stay on the card is a setting, and the tutorial's example keeps one expert per layer plus attention on the GPU.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Launch parameters",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "345",
+       "quote": "- `--kt-num-gpu-experts`: Number of experts to keep on GPU"
+      },
+      {
+       "label": "Hardware requirements",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/deepseek-v3.2-sglang-tutorial.md",
+       "lines": "117",
+       "quote": "- **GPU VRAM:** ~27GB (for 1 GPU expert per layer + attention)"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The kernel library sets up its thread pools per memory domain (NUMA node), not per memory channel.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Launch parameters",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "552",
+       "quote": "It represents memory domains, which may be divided within a single CPU or across multiple CPUs"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The project reports 418 tokens/s end-to-end throughput for DeepSeek-V3 on one Xeon4 CPU with one RTX 4090.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "AMX kernel section, item 4",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "127",
+       "quote": "For DeepSeek-V3, pairing a Xeon4 CPU with a single RTX 4090 GPU achieves 418 tokens/s end-to-end throughput"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "kt run",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The launch is two words and a nickname: kt run with a model alias such as m2.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "run() docstring",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "114",
+       "quote": "Examples: kt run deepseek-v3 | kt run m2"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The tool keeps a built-in model registry: each model has aliases, a Hugging Face source, and default launch parameters.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "ModelInfo",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/utils/model_registry.py",
+       "lines": "23",
+       "quote": "aliases: list[str] = field(default_factory=list)"
+      },
+      {
+       "label": "ModelInfo",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/utils/model_registry.py",
+       "lines": "19",
+       "quote": "Information about a supported model."
+      },
+      {
+       "label": "ModelInfo",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/utils/model_registry.py",
+       "lines": "27",
+       "quote": "default_params: dict = field(default_factory=dict)"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The alias m2 maps to MiniMax-M2, whose source is MiniMaxAI/MiniMax-M2 and whose defaults are listed in its registry entry.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BUILTIN_MODELS, MiniMax-M2",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/utils/model_registry.py",
+       "lines": "127",
+       "quote": "aliases=[\"minimax-m2\", \"m2\"],"
+      },
+      {
+       "label": "BUILTIN_MODELS, MiniMax-M2",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/utils/model_registry.py",
+       "lines": "126",
+       "quote": "hf_repo=\"MiniMaxAI/MiniMax-M2\","
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "kt run assembles the SGLang launch command, which starts sglang.launch_server.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_build_sglang_command",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "632",
+       "quote": "Build the SGLang launch command."
+      },
+      {
+       "label": "_build_sglang_command",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "636",
+       "quote": "\"sglang.launch_server\","
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Notice what it filled in: CPU threads at eighty percent of your logical threads, thread pools matched to your memory domains, and a default number of experts for the card.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4, CPU threads",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "432",
+       "quote": "# Use logical threads instead of physical cores"
+      },
+      {
+       "label": "Step 4, CPU threads",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "433",
+       "quote": "int(total_threads * 0.8)"
+      },
+      {
+       "label": "Step 4, NUMA nodes",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "434",
+       "quote": "final_numa_nodes = resolve(None, \"inference.numa_nodes\", cpu.numa_nodes)"
+      },
+      {
+       "label": "Step 4, GPU experts",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "443",
+       "quote": "resolve(gpu_experts, \"inference.gpu_experts\", 1)"
+      },
+      {
+       "label": "configure_gpu_experts",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/utils/run_interactive.py",
+       "lines": "586",
+       "quote": "default_experts = min(8, num_experts)"
+      },
+      {
+       "label": "configure_numa_and_cpu",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/utils/run_interactive.py",
+       "lines": "545",
+       "quote": "default_threads = int(max_cores * 0.8)"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "There is nothing magic here. Type the flags yourself and you get nearly the same server. The tool just adds a few flags of its own.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_build_sglang_command",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "678",
+       "quote": "\"--kt-enable-dynamic-expert-update\","
+      },
+      {
+       "label": "_build_sglang_command",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "689",
+       "quote": "\"--trust-remote-code\","
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The server listens on port 30000 by default, and the weights are split across card and memory by the kt-num-gpu-experts setting.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4, port",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "424",
+       "quote": "final_port = resolve(port, \"server.port\", 30000)"
+      },
+      {
+       "label": "_build_sglang_command",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "672",
+       "quote": "\"--kt-num-gpu-experts\","
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "kt chat opens an interactive chat with the running model, and kt doctor diagnoses the environment, including CUDA, CPU instruction sets and the kt-kernel install.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Commands table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/kt-cli.md",
+       "lines": "36",
+       "quote": "Interactive chat with running model"
+      },
+      {
+       "label": "Commands table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/kt-cli.md",
+       "lines": "40",
+       "quote": "Diagnose environment issues"
+      },
+      {
+       "label": "doctor()",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/doctor.py",
+       "lines": "118",
+       "quote": "# 2. CUDA availability"
+      },
+      {
+       "label": "doctor()",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/doctor.py",
+       "lines": "163",
+       "quote": "# 5. CPU instruction sets (critical for kt-kernel)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "One Token's Journey",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "Attention runs on the GPU in these deployments.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hardware requirements",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/deepseek-v3.2-sglang-tutorial.md",
+       "lines": "117",
+       "quote": "(for 1 GPU expert per layer + attention)"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "DeepSeek-V3 sends each token to 8 routed experts per layer; how many of them sit on the card is set by --kt-num-gpu-experts, not by the token.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Model architecture",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "Among the routed experts, 8 experts will be activated for each token"
+      },
+      {
+       "label": "Launch parameters",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "345",
+       "quote": "Number of experts to keep on GPU"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A token's activations are 7168 numbers, about fourteen kilobytes if each is 16 bits (7168 x 2 bytes).",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Model architecture",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "We set the number of Transformer layers to 61 and the hidden dimension to 7168."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The wrapper fans the work across thread pools, one per NUMA node (a memory domain). On a dual-socket box that is one per socket; the README notes a NUMA node can also sit inside a single CPU.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "KTMoEWrapper.__new__ docstring",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts.py",
+       "lines": "180",
+       "quote": "threadpool_count: Number of NUMA subpools (TP count)"
+      },
+      {
+       "label": "Launch parameters",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "552",
+       "quote": "It represents memory domains, which may be divided within a single CPU or across multiple CPUs"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "And here is the trick: both neighborhoods compute at once. The card hands the cold experts to the processor, keeps working, then waits for the result.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "submit_forward",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "800",
+       "quote": "Submit forward inference task to CPU (non-blocking)."
+      },
+      {
+       "label": "sync_forward",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "939",
+       "quote": "self.cpu_infer.sync_with_cuda_stream(cuda_stream, allow_pending)"
+      },
+      {
+       "label": "sync_forward",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "899",
+       "quote": "Synchronize and retrieve forward inference results."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The processor weights each cold expert's answer by the router's score and adds them up. The card gets back that one summed result.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "_prepare_forward_cpu_buffers",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "584",
+       "quote": "weights_cpu[current_slot].copy_(topk_weights, non_blocking=True)"
+      },
+      {
+       "label": "moe_torch reference",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/test/per_commit/test_moe_amx_accuracy_int8.py",
+       "lines": "83",
+       "quote": ".mul_(weights.unsqueeze(dim=-1))"
+      },
+      {
+       "label": "moe_torch reference",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/test/per_commit/test_moe_amx_accuracy_int8.py",
+       "lines": "81",
+       "quote": "new_x.view(*expert_ids.shape, -1)"
+      },
+      {
+       "label": "copy_forward_output_to_device",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "882",
+       "quote": "Copy pinned CPU output to the device tensor (CPU work already finished)."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "One flag, off by default, lets a couple of expert answers arrive a step late, so the pipeline stalls less. That gamble gets a chapter of its own in the next book.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BaseMoEWrapper.__init__ docstring",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "425",
+       "quote": "Defaults to 0 (no defer)."
+      },
+      {
+       "label": "kt-max-deferred-experts-per-token",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "387",
+       "quote": "allows CPU to process next batch while GPU completes current batch"
+      },
+      {
+       "label": "kt-max-deferred-experts-per-token",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "563",
+       "quote": "Highest latency reduction but may introduce noticeable accuracy loss; use with care"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Now stack the layers: sixty one in all, and fifty eight of them run that circuit with routed experts. The token that falls out the bottom is your next word.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Model architecture",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "We set the number of Transformer layers to 61 and the hidden dimension to 7168."
+      },
+      {
+       "label": "Model architecture",
+       "url": "https://arxiv.org/abs/2412.19437",
+       "quote": "We substitute all FFNs except for the first three layers with MoE layers."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Familiar Door",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The server listens on port 30000 by default, with the API under /v1.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4, port",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/run.py",
+       "lines": "424",
+       "quote": "final_port = resolve(port, \"server.port\", 30000)"
+      },
+      {
+       "label": "Send Inference Requests",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "211",
+       "quote": "(default: `http://localhost:30000`)"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The server exposes an OpenAI-compatible API at localhost port 30000 under /v1.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Option B: OpenAI-Compatible API",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "223",
+       "quote": "The server exposes an OpenAI-compatible API at `http://localhost:30000/v1`."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The curl example POSTs to /v1/chat/completions with a messages list and streaming turned on.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "curl example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "232",
+       "quote": "\"messages\": [{\"role\": \"user\", \"content\": \"Hello! What can you help me with?\"}]"
+      },
+      {
+       "label": "curl example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "233",
+       "quote": "\"stream\": true"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "kt chat and the Python client both use the same /v1 base address on the server.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "chat command",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/cli/commands/chat.py",
+       "lines": "112",
+       "quote": "base_url = f\"http://{final_host}:{final_port}/v1\""
+      },
+      {
+       "label": "Python example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "242",
+       "quote": "client = OpenAI(base_url=\"http://localhost:30000/v1\", api_key=\"none\")"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "That boredom is the point. An app that talks to a hosted model this way can swap one base address and a model name, and talk to your basement server instead — no rewrite.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Python example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "245",
+       "quote": "model=\"MODEL_NAME\","
+      },
+      {
+       "label": "Python example",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/Native-Precision-Tutorial.md",
+       "lines": "242",
+       "quote": "client = OpenAI(base_url=\"http://localhost:30000/v1\", api_key=\"none\")"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

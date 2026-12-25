@@ -1,533 +1,809 @@
-// One Stream, Twenty Projections
-//
-// Backing files: docs/agents/reference/built-in-collections.md (the 20
-// runtime-managed collections, event types run/step/text_delta/tool_call/
-// inbox/state:{name}, ToolCall status lifecycle started → args_complete →
-// executing → completed, `key` as primary key), docs/streams/durable-state.md
-// (typed change events routed by type + key), and the 0.6 blog's stack
-// section (Durable Streams → StreamDB → TanStack DB, "each layer is a view
-// of the one below it").
-//
-// Centerpiece: the projection rake. Typed events land on the tape in order;
-// StreamDB rakes them into typed tables below. One tool call's FOUR events
-// (same key, rising offsets) land on the SAME row, flipping its status cell
-// in place. Finale: wipe every table, sweep a replay head down the tape, and
-// watch the rows rebuild — the tables never held the truth.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// Electric Agents, chapter 2: typed events land on the tape, Stream DB routes each one by type and
+// key into a table row, and every row can be wiped and replayed back from the tape.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, ChannelRef, SceneState } from '../../core';
+import recording from './chapter-2.voice.json';
+import {
+  Block,
+  Bracket,
+  DIM,
+  EV,
+  INK,
+  MONO,
+  Pill,
+  RED,
+  RED_LIT,
+  RIGHT,
+  TABLE,
+  TablePanel,
+  Tape,
+  TapeDefs,
+  Txt,
+  clamp,
+  lerp,
+  smooth,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-// a row fades in only after its empty-state hint has gone, so the two never overlap
-const rowIn = (filled: number): number => clamp01((filled - 0.3) / 0.7);
-const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'electric-agents-2';
 
 // ---------------------------------------------------------------------------
-// The tape and its events — real event types from entity-schema.ts.
+// The tape and its events
 // ---------------------------------------------------------------------------
+const TY = 190;
+const TH = 96;
+const TX0 = 50;
+const TX1 = 1215;
+const BY = TY - 6;
+const BH = 60;
 
-const TAPE = { y: 200, x0: 130, x1: 1150 } as const;
-const SLOT = (i: number): number => 180 + i * 72;
-
-type Fam = 'run' | 'step' | 'text_delta' | 'tool_call' | 'inbox' | 'state';
-const FAM_COLOR: Record<Fam, string> = {
-  run: colors.SECONDARY,
-  step: colors.SECONDARY,
-  text_delta: colors.ACCENT,
-  tool_call: colors.WARM,
-  inbox: colors.POSITIVE,
-  state: '#f472b6',
+type Kind = 'run' | 'step' | 'text' | 'tool' | 'inbox' | 'state';
+const WIDTH: Record<Kind, number> = { run: 84, step: 84, text: 24, tool: 116, inbox: 84, state: 84 };
+const LABEL: Record<Kind, string | undefined> = {
+  run: 'run',
+  step: 'step',
+  text: undefined,
+  tool: 'tool_call',
+  inbox: 'inbox',
+  state: 'state',
 };
-
-// tcStage: which of the four tool_call lifecycle events this tick is (0..3)
-const EVENTS: { fam: Fam; label?: string; tcStage?: number }[] = [
-  { fam: 'run', label: 'run' },
-  { fam: 'step', label: 'step' },
-  { fam: 'text_delta', label: 'text_delta' },
-  { fam: 'text_delta' },
-  { fam: 'tool_call', label: 'tool_call', tcStage: 0 },
-  { fam: 'tool_call', tcStage: 1 },
-  { fam: 'inbox', label: 'inbox' },
-  { fam: 'tool_call', tcStage: 2 },
-  { fam: 'state', label: 'state:notes' },
-  { fam: 'tool_call', tcStage: 3 },
-  { fam: 'text_delta' },
-  { fam: 'run' },
+// in the order they land
+const KINDS: Kind[] = [
+  'run', 'step', 'text', 'text', 'text', 'text', // 0-5, line 1
+  'tool', 'text', 'inbox', 'text', 'state', 'text', 'text', // 6-12, line 2
+  'text', // 13, line 3
+  'tool', 'tool', 'tool', // 14-16, line 6: the same tool call, three more times
 ];
-
-const TC_SLOTS = [4, 5, 7, 9]; // tape indices of the four tool_call events
-const TC_STATUS = ['started', 'args_complete', 'executing', 'completed'] as const;
-
-// ---- the three projection tables ----
-// Tables sit inside the x-span the tool-focus camera can show without cropping.
-const T_TOOL = { x: 130, y: 400, w: 410, h: 148 } as const;
-const T_MSG = { x: 566, y: 400, w: 260, h: 148 } as const;
-const T_NOTE = { x: 852, y: 400, w: 220, h: 148 } as const;
-
-// the 20 built-in collections, verbatim from the reference
-const TWENTY = [
-  'runs', 'steps', 'texts', 'textDeltas', 'toolCalls',
-  'reasoning', 'reasoningDeltas', 'errors', 'inbox', 'wakes',
-  'entityCreated', 'entityStopped', 'signals', 'childStatus', 'tags',
-  'slashCommands', 'manifests', 'contextInserted', 'contextRemoved', 'replayWatermarks',
-] as const;
-
-// camera marks
-const CAM_TAPE: CameraState = { x: 640, y: 200, k: 1.2 };
-const CAM_TOOL: CameraState = { x: 640, y: 380, k: 1.2 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  tapeU: ChannelRef<number>;
-  landU: ChannelRef<number>;
-  tablesU: ChannelRef<number>;
-  rakeU: ChannelRef<number>;
-  tcU: ChannelRef<number>;
-  msgU: ChannelRef<number>;
-  noteU: ChannelRef<number>;
-  gridU: ChannelRef<number>;
-  stackU: ChannelRef<number>;
-  uiU: ChannelRef<number>;
-  wipeU: ChannelRef<number>;
-  replayU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
+const GAP = 5;
+const BX: number[] = [];
+{
+  let x = 62;
+  for (const k of KINDS) {
+    BX.push(x);
+    x += WIDTH[k] + GAP;
+  }
 }
+const bcx = (i: number): number => BX[i] + WIDTH[KINDS[i]] / 2;
+const TOOL_IDX = [6, 14, 15, 16];
+const RUN_IDX = 0;
+const INBOX_IDX = 8;
+const STATE_IDX = 10;
+const STATUS = ['started', 'args_complete', 'executing', 'completed'];
 
-export function buildScene(): Scene {
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+const TB_Y = 300;
+const TB_H = 170;
+const TABLES = {
+  runs: { x: 60, w: 240, title: 'runs' },
+  messages: { x: 320, w: 240, title: 'messages' },
+  tools: { x: 580, w: 380, title: 'tool calls' },
+  notes: { x: 980, w: 240, title: 'notes' },
+} as const;
+const SHIFT0 = 130; // three tables, centred, before the fourth arrives
+const ROW_Y = TB_Y + 92; // centre of the first row
+
+// ---------------------------------------------------------------------------
+// The twenty built-in collections: the eight that are named aloud first
+// ---------------------------------------------------------------------------
+const NAMED = ['runs', 'steps', 'texts', 'toolCalls', 'errors', 'wakes', 'signals', 'childStatus'];
+const SAID = ['runs', 'steps', 'texts', 'tool calls', 'errors', 'wakes', 'signals', 'child status'];
+const GRID = { x: 430, y: 270, cw: 188, ch: 40, gx: 10, gy: 7, cols: 4 };
+const cell = (i: number) => ({
+  x: GRID.x + (i % GRID.cols) * (GRID.cw + GRID.gx),
+  y: GRID.y + Math.floor(i / GRID.cols) * (GRID.ch + GRID.gy),
+});
+
+// ---------------------------------------------------------------------------
+// The stack of layers
+// ---------------------------------------------------------------------------
+const SLAB = { x: 400, w: 760, depth: 60, thick: 38, skew: 70 };
+const SLAB_Y = [396, 286, 176]; // top face y: stream, collections, live queries
+
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_TAPE, cameraInterp);
-  const tapeU = tl.channel('tapeU', 0);
-  const landU = tl.channel('landU', 0);
-  const tablesU = tl.channel('tablesU', 0);
-  const rakeU = tl.channel('rakeU', 0);
-  const tcU = tl.channel('tcU', 0);
-  const msgU = tl.channel('msgU', 0);
-  const noteU = tl.channel('noteU', 0);
-  const gridU = tl.channel('gridU', 0);
-  const stackU = tl.channel('stackU', 0);
-  const uiU = tl.channel('uiU', 0);
-  const wipeU = tl.channel('wipeU', 0);
-  const replayU = tl.channel('replayU', 0);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const ch = (name: string, v = 0) => tl.channel(name, v);
+  const up = (c: ChannelRef<number>, at: number, dur = 0.5, e = ease.enter) => tl.tween(c, 1, { at, dur, ease: e });
+  const down = (c: ChannelRef<number>, at: number, dur = 0.45) => tl.tween(c, 0, { at, dur, ease: ease.move });
 
-  // — Beat 1 · what lands on the tape —
-  tl.caption({
-    at: 0.5,
-    dur: 6,
-    text: 'Chapter one made a promise: everything the agent is lives on one stream. So what actually lands there while an agent works?',
+  const clock = ch('clock');
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
+
+  // line 0: the tape draws itself; a question at its tip
+  const draw = ch('draw');
+  tl.tween(draw, 1, { at: 0, dur: 1.6, ease: ease.draw });
+  const ask = ch('ask');
+  up(ask, voice.on(0, 'what') - 0.1, 0.6);
+  down(ask, voice.at(1) + 0.6, 0.5);
+
+  // events land
+  const b = KINDS.map((_, i) => ch(`b${i}`));
+  const land: number[] = [
+    voice.on(1, 'run opens'),
+    voice.on(1, 'step'),
+    voice.on(1, 'text'),
+    voice.on(1, 'streams'),
+    voice.on(1, 'delta'),
+    voice.on(1, 'by delta') + 0.2,
+    voice.on(2, 'tool'),
+    voice.on(2, 'joins'),
+    voice.on(2, 'message'),
+    voice.on(2, 'inbox'),
+    voice.on(2, 'custom'),
+    voice.on(2, 'ordinary'),
+    voice.on(2, 'same'),
+    voice.on(3, 'raw'),
+    voice.on(6, 'Arguments'),
+    voice.on(6, 'execution'),
+    voice.on(6, 'result'),
+  ];
+  b.forEach((c, i) => tl.tween(c, 1, { at: land[i] - 0.1, dur: 0.55, ease: ease.pop }));
+  const deltaLabel = ch('deltaLabel');
+  up(deltaLabel, voice.on(1, 'text'));
+  down(deltaLabel, voice.end(2) + 0.3);
+  const ownState = ch('ownState');
+  up(ownState, voice.on(2, 'custom'));
+  down(ownState, voice.end(2) + 0.3);
+
+  // line 3: a magnifier gives up; three empty tables
+  const lens = ch('lens');
+  tl.tween(lens, 1, { at: voice.on(3, 'scan') - 0.8, dur: 1.4, ease: ease.move });
+  const giveUp = ch('giveUp');
+  tl.tween(giveUp, 1, { at: voice.after(3, 'events'), dur: 0.7, ease: ease.move });
+  const tb = { runs: ch('tRuns'), messages: ch('tMsgs'), tools: ch('tTools'), notes: ch('tNotes') };
+  up(tb.runs, voice.on(3, 'runs') - 0.15, 0.55);
+  up(tb.messages, voice.on(3, 'messages') - 0.15, 0.55);
+  up(tb.tools, voice.on(3, 'tool') - 0.15, 0.55);
+  const tqc = ch('tqc');
+  up(tqc, voice.on(3, 'Typed'));
+  down(tqc, voice.end(3) + 0.3);
+
+  // line 4: Stream DB; type and key; routes
+  const sdb = ch('sdb');
+  tl.tween(sdb, 1, { at: voice.on(4, 'Stream') - 0.1, dur: 0.7, ease: ease.move });
+  const typeTag = ch('typeTag');
+  up(typeTag, voice.on(4, 'type') - 0.1);
+  const keyTag = ch('keyTag');
+  up(keyTag, voice.on(4, 'key') - 0.1);
+  const routeT = ch('routeT');
+  tl.tween(routeT, 1, { at: voice.on(4, 'route'), dur: 0.9, ease: ease.draw });
+  const routeK = ch('routeK');
+  tl.tween(routeK, 1, { at: voice.on(4, 'row'), dur: 0.6, ease: ease.draw });
+  [typeTag, routeT, routeK].forEach((c) => down(c, voice.end(4) + 0.35));
+  const keysOn = ch('keysOn');
+  up(keysOn, voice.on(4, 'key') - 0.1);
+  down(keysOn, voice.end(7) + 0.4, 0.6);
+
+  // line 5: one tool call: started
+  tl.tween(cam, { x: 780, y: 290, k: 1.3 }, { at: voice.at(5), dur: 1.3, ease: ease.move });
+  const fly0 = ch('fly0');
+  tl.tween(fly0, 1, { at: voice.on(5, 'starts'), dur: 1.1, ease: ease.move });
+  const pill0 = ch('pill0');
+  tl.tween(pill0, 1, { at: voice.on(5, 'status'), dur: 0.45, ease: ease.pop });
+
+  // line 6: three more with the same key flip the same row
+  const fly = [ch('fly1'), ch('fly2'), ch('fly3')];
+  const flips = [ch('flip1'), ch('flip2'), ch('flip3')];
+  const flipWords = ['finish', 'begins', 'returns'];
+  fly.forEach((c, i) => {
+    tl.tween(c, 1, { at: land[14 + i] + 0.15, dur: 0.75, ease: ease.move });
+    tl.tween(flips[i], 1, { at: voice.on(6, flipWords[i]), dur: 0.5, ease: ease.move });
   });
-  tl.tween(tapeU, 1, { at: 0.6, dur: 1.4, ease: ease.draw });
+  const sameRow = ch('sameRow');
+  up(sameRow, voice.on(6, 'same key') - 0.1);
+  down(sameRow, voice.end(6) + 0.35);
+  down(sdb, voice.end(6) + 0.3, 0.6);
+  down(keyTag, voice.end(5) + 0.3, 0.6);
 
-  // — Beat 2 · the run appends —
-  tl.caption({
-    at: 6.9,
-    dur: 6.8,
-    text: 'Watch one run. The runtime appends typed events as the agent operates: a run opens, a step calls the model, and text streams out, delta by delta.',
-  });
-  tl.tween(landU, 0.5, { at: 7.4, dur: 4.6, ease: ease.linear });
+  // line 7: both sides at once
+  tl.tween(cam, CAMERA_HOME, { at: voice.at(7) - 0.3, dur: 1.3, ease: ease.move });
+  const runFly = ch('runFly');
+  tl.tween(runFly, 1, { at: voice.on(7, 'everywhere'), dur: 1.0, ease: ease.move });
+  const logCount = ch('logCount');
+  up(logCount, voice.on(7, 'log') - 0.1);
+  const tabCount = ch('tabCount');
+  up(tabCount, voice.on(7, 'table') - 0.1);
+  const ampGlow = ch('ampGlow');
+  tl.tween(ampGlow, 1, { at: voice.on(7, 'append-only'), dur: 0.4, ease: ease.enter });
+  tl.tween(ampGlow, 0, { at: voice.end(7) + 0.2, dur: 0.6, ease: ease.move });
+  const rowGlow = ch('rowGlow');
+  tl.tween(rowGlow, 1, { at: voice.on(7, 'current'), dur: 0.4, ease: ease.enter });
+  tl.tween(rowGlow, 0, { at: voice.end(7) + 0.4, dur: 0.6, ease: ease.move });
+  [logCount, tabCount].forEach((c) => down(c, voice.end(7) + 0.35));
 
-  // — Beat 3 · tools, messages, state — same tape —
-  tl.caption({
-    at: 14.1,
-    dur: 6.8,
-    text: "A tool call joins them, a message arrives in the inbox, and the entity's own custom state rides along — ordinary events on the very same tape.",
-  });
-  tl.tween(landU, 1, { at: 14.5, dur: 4.8, ease: ease.linear });
-  tl.hold(21.1, 0.5);
+  // line 8: messages and your own state
+  const msgFly = ch('msgFly');
+  tl.tween(msgFly, 1, { at: voice.on(8, 'inbox') - 0.1, dur: 1.0, ease: ease.move });
+  const msgCount = ch('msgCount');
+  up(msgCount, voice.on(8, 'message row') - 0.1);
+  const shift = ch('shift', SHIFT0);
+  tl.tween(shift, 0, { at: voice.on(8, 'Your own') - 0.1, dur: 0.9, ease: ease.move });
+  up(tb.notes, voice.on(8, 'Your own') + 0.2, 0.6);
+  const ownTag = ch('ownTag');
+  up(ownTag, voice.on(8, 'Your own') + 0.2);
+  const stFly = ch('stFly');
+  tl.tween(stFly, 1, { at: voice.on(8, 'become') - 0.3, dur: 1.0, ease: ease.move });
+  [msgCount, ownTag].forEach((c) => down(c, voice.end(8) + 0.3));
 
-  // — Beat 4 · raw logs aren't ergonomic —
-  tl.caption({
-    at: 21.6,
-    dur: 6,
-    text: "But a raw log isn't ergonomic. You don't want to scan events — you want tables. The runs. The messages. The tool calls. Typed, current, queryable.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 21.8, dur: 1.5, ease: ease.move });
-  tl.tween(tablesU, 1, { at: 22.6, dur: 1.4, ease: ease.enter });
+  // line 9: twenty collections
+  const toGrid = ch('toGrid');
+  tl.tween(toGrid, 1, { at: voice.at(9) - 0.05, dur: 1.0, ease: ease.move });
+  const count = ch('count');
+  tl.tween(count, 20, { at: voice.at(9), dur: 2.2, ease: ease.linear });
+  const named = NAMED.map((_, i) => ch(`n${i}`));
+  SAID.forEach((w, i) => up(named[i], voice.on(9, w) - 0.1, 0.4));
+  const more = ch('more');
+  up(more, voice.on(9, 'and more') - 0.1);
 
-  // — Beat 5 · StreamDB routes by type and key —
-  tl.caption({
-    at: 28.0,
-    dur: 6.6,
-    text: 'That is Stream DB. It projects collections over the stream: every event carries a type and a key, and those two fields route it to a collection, and to a row.',
-  });
-  tl.tween(rakeU, 1, { at: 28.6, dur: 2.4, ease: ease.move });
-  tl.hold(35.0, 0.5);
+  // line 10: fold into three floors
+  const fold = ch('fold');
+  tl.tween(fold, 1, { at: voice.at(10) - 0.1, dur: 1.0, ease: ease.move });
+  const slabs = [ch('s0'), ch('s1'), ch('s2')];
+  up(slabs[0], voice.on(10, 'the durable') - 0.1, 1.2, ease.move);
+  up(slabs[1], voice.on(10, 'typed') - 0.1, 0.7, ease.move);
+  up(slabs[2], voice.on(10, 'live') - 0.1, 0.7, ease.move);
+  const outI = ch('outI');
+  tl.tween(outI, 1, { at: voice.on(10, 'interfaces') - 0.1, dur: 0.7, ease: ease.draw });
+  const outA = ch('outA');
+  tl.tween(outA, 1, { at: voice.on(10, 'agent context') - 0.1, dur: 0.7, ease: ease.draw });
+  const viewNote = ch('viewNote');
+  up(viewNote, voice.on(10, 'Each layer') - 0.1, 0.6);
 
-  // — Beat 6 · one tool call, event one —
-  tl.caption({
-    at: 35.5,
-    dur: 6,
-    text: 'Follow one tool call through. The model starts a web search — the first event inserts a row, with status started.',
-  });
-  tl.tween(cam, CAM_TOOL, { at: 35.7, dur: 1.5, ease: ease.move });
-  tl.tween(tcU, 1, { at: 36.5, dur: 1.6, ease: ease.move });
+  // line 11: open back out; wipe; replay; back
+  const unfold = ch('unfold');
+  tl.tween(unfold, 1, { at: voice.at(11) - 0.2, dur: 1.1, ease: ease.move });
+  tl.tween(shift, SHIFT0, { at: voice.at(11) - 0.2, dur: 1.1, ease: ease.move });
+  const wipe = ch('wipe');
+  tl.tween(wipe, 1, { at: voice.on(11, 'Wipe'), dur: 0.6, ease: ease.move });
+  const head = ch('head');
+  tl.tween(head, 1, { at: voice.on(11, 'replay'), dur: 3.2, ease: ease.linear });
+  const headOn = ch('headOn');
+  up(headOn, voice.on(11, 'replay') - 0.1, 0.3);
+  down(headOn, voice.on(11, 'replay') + 3.3, 0.5);
+  const close1 = ch('close1');
+  up(close1, voice.on(11, 'Hold') - 0.1, 0.6);
+  const close2 = ch('close2');
+  up(close2, voice.on(11, 'chapter') - 0.1, 0.6);
 
-  // — Beat 7 · three more events, same key —
-  tl.caption({
-    at: 41.9,
-    dur: 7,
-    text: 'Arguments finish streaming, execution begins, the result returns. Three more events with the same key — so they land on the same row, flipping its status each time.',
-  });
-  tl.tween(tcU, 2, { at: 42.3, dur: 1.4, ease: ease.move });
-  tl.tween(tcU, 3, { at: 44.3, dur: 1.4, ease: ease.move });
-  tl.tween(tcU, 4, { at: 46.3, dur: 1.6, ease: ease.move });
-  tl.hold(49.4, 0.5);
-
-  // — Beat 8 · the trick generalizes —
-  tl.caption({
-    at: 49.9,
-    dur: 5.8,
-    text: 'That is the trick everywhere: a lifecycle on the stream becomes a row that updates in place. The log stays append-only; the table stays current.',
-  });
-
-  // — Beat 9 · messages and state too —
-  tl.caption({
-    at: 56.2,
-    dur: 6.6,
-    text: 'Messages and state work identically. An inbox event becomes a message row. Your own collections, declared on the entity definition, become state rows.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 56.4, dur: 1.5, ease: ease.move });
-  tl.tween(msgU, 1, { at: 57.0, dur: 1.4, ease: ease.move });
-  tl.tween(noteU, 1, { at: 59.0, dur: 1.4, ease: ease.move });
-  tl.hold(63.3, 0.5);
-
-  // — Beat 10 · twenty for free —
-  tl.caption({
-    at: 63.8,
-    dur: 6.2,
-    text: 'Twenty built-in collections come free with every entity: runs, steps, texts, tool calls, errors, wakes, signals, child status, and more.',
-  });
-  tl.tween(gridU, 1, { at: 64.4, dur: 2.8, ease: ease.move });
-  tl.hold(70.5, 0.5);
-
-  // — Beat 11 · the layer stack —
-  tl.caption({
-    at: 71.0,
-    dur: 7,
-    text: 'Stack the layers: the durable stream at the base, typed collections over it, and live queries on top, feeding interfaces and agent context. Each layer is a view of the one below.',
-  });
-  tl.tween(gridU, 0, { at: 71.2, dur: 0.8, ease: ease.move });
-  tl.tween(stackU, 1, { at: 71.8, dur: 1.8, ease: ease.move });
-  tl.tween(uiU, 1, { at: 73.6, dur: 1.4, ease: ease.enter });
-  tl.hold(78.5, 0.5);
-
-  // — Beat 12 · the replay payoff —
-  tl.caption({
-    at: 79.0,
-    dur: 8.4,
-    text: 'And none of those tables hold the truth. Wipe them all, replay the stream, and every row comes back. Hold that thought — chapter four cashes it in.',
-  });
-  tl.tween(wipeU, 1, { at: 79.6, dur: 1.0, ease: ease.move });
-  tl.tween(replayU, 1, { at: 81.2, dur: 3.6, ease: ease.linear });
-  tl.tween(closeU, 1, { at: 85.4, dur: 0.8, ease: ease.enter });
-  tl.hold(88.4, 1.4);
-
-  return { tl, cam, tapeU, landU, tablesU, rakeU, tcU, msgU, noteU, gridU, stackU, uiU, wipeU, replayU, closeU };
+  return {
+    tl, cam, clock, draw, ask, b, deltaLabel, ownState, lens, giveUp, tb, tqc, sdb, typeTag, keyTag, routeT, routeK,
+    keysOn, fly0, pill0, fly, flips, sameRow, runFly, logCount, tabCount, ampGlow, rowGlow, msgFly, msgCount, shift,
+    ownTag, stFly, toGrid, count, named, more, fold, slabs, outI, outA, viewNote, unfold, wipe, head, headOn, close1,
+    close2,
+  };
 }
-
 const scene = buildScene();
 
 // ---------------------------------------------------------------------------
-// Render helpers — every panel is a pure function of the sampled channels.
+// Pieces
 // ---------------------------------------------------------------------------
-
-// `filled` (0..1) is how much of the table's row has landed; the empty-state
-// hint fades out as it does, so an empty card reads as "waiting", not "broken".
-function TablePanel({ box, title, u, filled }: {
-  box: { x: number; y: number; w: number; h: number };
-  title: string;
-  u: number;
-  filled: number;
-}) {
-  if (u <= 0) return null;
+/** A copy of a block flying from the tape down to a row. */
+function Flight({ i, p, tx, ty }: { i: number; p: number; tx: number; ty: number }) {
+  if (p <= 0.001 || p >= 0.999) return null;
+  const k = KINDS[i];
+  const sx = bcx(i);
+  const sy = BY;
+  const u = p;
+  const x = lerp(sx, tx, u);
+  const y = lerp(sy, ty, u) - Math.sin(u * Math.PI) * 40;
+  const w = lerp(WIDTH[k], 60, u);
   return (
-    <g opacity={u}>
-      <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={10} fill={colors.PANEL} stroke={colors.GRID} />
-      <text x={box.x + 14} y={box.y + 24} fill={colors.TEXT} fontSize={13} fontFamily={mono} fontWeight={700}>
-        {title}
-      </text>
-      <line x1={box.x + 10} y1={box.y + 34} x2={box.x + box.w - 10} y2={box.y + 34} stroke={colors.GRID} strokeWidth={1} />
-      <text x={box.x + box.w / 2} y={box.y + 84} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontStyle="italic" opacity={0.85 * clamp01(1 - filled * 3)}>
-        no rows yet
-      </text>
+    <g opacity={1 - clamp((u - 0.85) / 0.15)}>
+      <rect x={x - w / 2 - 6} y={y - 24} width={w + 12} height={48} rx={10} fill={EV[k]} opacity={0.3} />
+      <rect x={x - w / 2} y={y - 18} width={w} height={36} rx={7} fill={EV[k]} />
     </g>
   );
 }
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const tapeU = s.get(scene.tapeU);
-  const landU = s.get(scene.landU);
-  const tablesU = s.get(scene.tablesU);
-  const rakeU = s.get(scene.rakeU);
-  const tcU = s.get(scene.tcU);
-  const msgU = s.get(scene.msgU);
-  const noteU = s.get(scene.noteU);
-  const gridU = s.get(scene.gridU);
-  const stackU = s.get(scene.stackU);
-  const uiU = s.get(scene.uiU);
-  const wipeU = s.get(scene.wipeU);
-  const replayU = s.get(scene.replayU);
-  const closeU = s.get(scene.closeU);
+function Slab({
+  y,
+  color,
+  top,
+  label,
+  op,
+  labelColor = INK,
+}: {
+  y: number;
+  color: string;
+  top: string;
+  label: string;
+  op: number;
+  labelColor?: string;
+}) {
+  if (op <= 0.01) return null;
+  const { x, w, depth, thick, skew } = SLAB;
+  const yy = y + (1 - op) * 30;
+  return (
+    <g opacity={op}>
+      <path d={`M${x} ${yy + depth}h${w}v${thick}h${-w}z`} fill={color} />
+      <path d={`M${x + w} ${yy + depth}l${skew} ${-depth}v${thick}l${-skew} ${depth}z`} fill={color} opacity={0.7} />
+      <path d={`M${x} ${yy + depth}l${skew} ${-depth}h${w}l${-skew} ${depth}z`} fill={top} />
+      <path d={`M${x} ${yy + depth}l${skew} ${-depth}h${w}l${-skew} ${depth}z`} fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={2} />
+      <Txt x={x + skew / 2 + w / 2} y={yy + depth / 2 + 9} size={26} color={labelColor} halo={false} weight={800}>
+        {label}
+      </Txt>
+    </g>
+  );
+}
 
-  // rows survive the wipe only once the replay head has passed their source
-  const replayX = TAPE.x0 + (TAPE.x1 - TAPE.x0) * replayU;
-  const alive = (slotIdx: number): number => {
-    const base = 1 - wipeU;
-    const rebuilt = replayU > 0 ? clamp01((replayX - SLOT(slotIdx)) / 40) : 0;
-    return Math.max(base, rebuilt);
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+export function Render({ s }: { s: SceneState }) {
+  const g = <T,>(c: ChannelRef<T>): T => s.get(c);
+  const t = g(scene.clock);
+  const draw = g(scene.draw);
+  const toGrid = g(scene.toGrid);
+  const fold = g(scene.fold);
+  const unfold = g(scene.unfold);
+  const shift = g(scene.shift);
+  const wipe = g(scene.wipe);
+  const head = g(scene.head);
+  const headX = lerp(TX0 + 10, TX1 - 10, head);
+  const replayed = wipe > 0.99;
+  const passed = (i: number) => (replayed ? (headX > bcx(i) ? 1 : 0) : 1);
+
+  // grid/stack phases: 0 = tables, 1 = grid, 2 = stack, back to tables at unfold
+  const tablesOp = (1 - smooth(toGrid)) + smooth(unfold) * smooth(toGrid);
+  const s0 = g(scene.slabs[0]);
+  const s1 = g(scene.slabs[1]);
+  const gridOp = smooth(toGrid) * (1 - smooth(s1));
+  // the tape sinks into the base slab and comes back
+  const sink = smooth(s0) * (1 - smooth(unfold));
+  const tapeOp = 1 - smooth(clamp(sink * 2.5 - 1.5));
+
+  const tableX = (k: keyof typeof TABLES) => TABLES[k].x + shift;
+
+  // tool row status
+  let toolState = g(scene.pill0) > 0.01 ? 0 : -1;
+  let flipScale = 1;
+  scene.flips.forEach((c, i) => {
+    const f = g(c);
+    if (f >= 0.5) toolState = i + 1;
+    if (f > 0 && f < 1) flipScale = Math.abs(Math.cos(f * Math.PI));
+  });
+  if (replayed) {
+    const n = TOOL_IDX.filter((i) => headX > bcx(i)).length;
+    toolState = n - 1;
+    flipScale = 1;
+  }
+  const rowBase = 1 - (wipe < 0.99 ? wipe : 0);
+
+  // which rows exist
+  const toolRowOp = (g(scene.fly0) >= 0.95 ? 1 : 0) * (replayed ? passed(TOOL_IDX[0]) : rowBase);
+  const runRowOp = (g(scene.runFly) >= 0.95 ? 1 : 0) * (replayed ? passed(RUN_IDX) : rowBase);
+  const msgRowOp = (g(scene.msgFly) >= 0.95 ? 1 : 0) * (replayed ? passed(INBOX_IDX) : rowBase);
+  const noteRowOp = g(scene.stFly) >= 0.95 ? 1 : 0;
+
+  const rowGlow = g(scene.rowGlow);
+  const ampGlow = g(scene.ampGlow);
+
+  // a table rectangle, morphing into its grid cell
+  const morph = (k: keyof typeof TABLES, cellIdx: number) => {
+    const u = smooth(toGrid) * (1 - smooth(unfold));
+    const c = cell(cellIdx);
+    return {
+      x: lerp(tableX(k), c.x, u),
+      y: lerp(TB_Y, c.y, u),
+      w: lerp(TABLES[k].w, GRID.cw, u),
+      h: lerp(TB_H, GRID.ch, u),
+      u,
+    };
   };
 
-  // tool-call row state, driven by tcU (0..4) and the replay
-  const tcStage = Math.min(4, Math.floor(tcU + 0.2)); // 0 = no row yet
-  const statusIdx = wipeU > 0.5 && replayU > 0
-    ? Math.max(0, Math.min(3, TC_SLOTS.filter((sl) => replayX > SLOT(sl)).length - 1))
-    : tcStage - 1;
+  const tbOp = (k: keyof typeof TABLES) => g(scene.tb[k]) * (k === 'notes' ? 1 - smooth(toGrid) : 1);
+  const inner = (u: number) => 1 - clamp(u * 3);
 
-  // how much of each table's row is present (drives the empty-state hints)
-  const toolFilled = clamp01(tcU) * alive(TC_SLOTS[0]);
-  const msgFilled = msgU * alive(6);
-  const noteFilled = noteU * alive(8);
+  // the base slab is where the tape goes
+  const tapeY = lerp(TY, SLAB_Y[0] + SLAB.depth + SLAB.thick / 2, sink);
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ---- the tape ---- */}
-        <line x1={TAPE.x0} y1={TAPE.y} x2={TAPE.x0 + (TAPE.x1 - TAPE.x0) * tapeU} y2={TAPE.y} stroke={colors.GRID} strokeWidth={2} />
-        <text x={TAPE.x0} y={TAPE.y - 46} fill={colors.MUTED} fontSize={12} opacity={tapeU}>
-          the entity&apos;s durable stream
-        </text>
-        {tapeU > 0.95 && (
-          <text x={TAPE.x1 - 40} y={TAPE.y + 24} textAnchor="end" fill={colors.MUTED} fontSize={12}>
-            offsets →
-          </text>
-        )}
+    <Camera {...g(scene.cam)}>
+      <TapeDefs id={ID} />
 
-        {/* events land in order — one landU channel drives every entrance */}
-        {EVENTS.map((e, i) => {
-          const u = clamp01(landU * 13 - i);
-          if (u <= 0) return null;
-          const x = SLOT(i);
-          const y = TAPE.y - 26 + 26 * u;
-          return (
-            <g key={i} opacity={u}>
-              <rect x={x - 9} y={y - 12} width={18} height={24} rx={3} fill={FAM_COLOR[e.fam]} opacity={0.55 + 0.45 * u} />
-              {e.label && (
-                <text x={x} y={TAPE.y - 22} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontFamily={mono}>
-                  {e.label}
-                </text>
-              )}
-            </g>
-          );
-        })}
-
-        {/* rake lines: type+key routing, from event families to their tables */}
-        {rakeU > 0 && (
-          <g opacity={rakeU * 0.75 * (1 - stackU * 0.85) * (1 - gridU * 0.9)}>
-            {[
-              { from: SLOT(4), to: T_TOOL.x + T_TOOL.w / 2, c: FAM_COLOR.tool_call },
-              { from: SLOT(6), to: T_MSG.x + T_MSG.w / 2, c: FAM_COLOR.inbox },
-              { from: SLOT(8), to: T_NOTE.x + T_NOTE.w / 2, c: FAM_COLOR.state },
-            ].map((r, k) => (
-              <path
-                key={k}
-                d={`M ${r.from} ${TAPE.y + 14} C ${r.from} ${TAPE.y + 90}, ${r.to} ${T_TOOL.y - 70}, ${r.to} ${T_TOOL.y - 6}`}
-                fill="none"
-                stroke={r.c}
-                strokeWidth={1.4}
-                strokeDasharray="4 5"
-                opacity={0.8}
-              />
-            ))}
-            <text x={640} y={330} textAnchor="middle" fill={colors.MUTED} fontSize={12} fontStyle="italic">
-              routed by event type + key
-            </text>
-          </g>
-        )}
-
-        {/* ---- projection tables ---- */}
-        <TablePanel box={T_TOOL} title="toolCalls" u={tablesU} filled={toolFilled} />
-        <TablePanel box={T_MSG} title="inbox" u={tablesU} filled={msgFilled} />
-        <TablePanel box={T_NOTE} title="state: notes" u={tablesU} filled={noteFilled} />
-
-        {/* toolCalls — the one row, updated in place */}
-        {tablesU > 0 && (tcStage > 0 || (wipeU > 0 && replayU > 0)) && (() => {
-          const rowU = toolFilled;
-          if (rowU <= 0 || statusIdx < 0) return null;
-          const st = TC_STATUS[Math.min(statusIdx, 3)];
-          const stColor = st === 'completed' ? colors.POSITIVE : colors.WARM;
-          return (
-            <g opacity={rowU}>
-              <rect x={T_TOOL.x + 10} y={T_TOOL.y + 46} width={T_TOOL.w - 20} height={30} rx={5} fill={colors.BG} stroke={colors.GRID} />
-              <text x={T_TOOL.x + 20} y={T_TOOL.y + 66} fill={colors.MUTED} fontSize={12} fontFamily={mono}>
-                key tc_01
-              </text>
-              <text x={T_TOOL.x + 110} y={T_TOOL.y + 66} fill={colors.TEXT} fontSize={12} fontFamily={mono}>
-                web_search
-              </text>
-              <rect x={T_TOOL.x + 218} y={T_TOOL.y + 50} width={124} height={21} rx={10} fill={colors.BG} stroke={stColor} strokeWidth={1.2} />
-              <text x={T_TOOL.x + 280} y={T_TOOL.y + 65} textAnchor="middle" fill={stColor} fontSize={12} fontFamily={mono}>
-                {st}
-              </text>
-              <text x={T_TOOL.x + T_TOOL.w - 18} y={T_TOOL.y + 66} textAnchor="end" fill={colors.MUTED} fontSize={12} fontFamily={mono} opacity={st === 'completed' ? 1 : 0.25}>
-                {st === 'completed' ? '1.2 s' : '…'}
-              </text>
-              {/* column hint */}
-              <text x={T_TOOL.x + 14} y={T_TOOL.y + 100} fill={colors.MUTED} fontSize={12} opacity={0.9}>
-                four events · same key · one row
-              </text>
-            </g>
-          );
-        })()}
-
-        {/* the flying tool_call events (copies drop from tape to the row) */}
-        {TC_SLOTS.map((slotIdx, k) => {
-          const u = clamp01(tcU - k);
-          if (u <= 0 || u >= 1) return null;
-          const x0 = SLOT(slotIdx);
-          const y0 = TAPE.y;
-          const x1 = T_TOOL.x + 280;
-          const y1 = T_TOOL.y + 60;
-          const x = x0 + (x1 - x0) * u;
-          const y = y0 + (y1 - y0) * (u * u * (3 - 2 * u));
-          // the copy dissolves into the row as it arrives, so it never sits on the status text
-          const fade = clamp01((1 - u) / 0.45);
-          return <rect key={k} x={x - 8} y={y - 10} width={16} height={20} rx={3} fill={FAM_COLOR.tool_call} opacity={0.9 * fade} />;
-        })}
-
-        {/* inbox row */}
-        {(() => {
-          const u = msgU * alive(6);
-          if (u <= 0) return null;
-          return (
-            <g opacity={rowIn(u)}>
-              <rect x={T_MSG.x + 10} y={T_MSG.y + 46} width={T_MSG.w - 20} height={30} rx={5} fill={colors.BG} stroke={colors.GRID} />
-              <text x={T_MSG.x + 20} y={T_MSG.y + 66} fill={FAM_COLOR.inbox} fontSize={12} fontFamily={mono}>
-                from /horton/main
-              </text>
-              <text x={T_MSG.x + 14} y={T_MSG.y + 100} fill={colors.MUTED} fontSize={12} opacity={0.9}>
-                one inbox event → one message row
-              </text>
-            </g>
-          );
-        })()}
-
-        {/* custom state row */}
-        {(() => {
-          const u = noteU * alive(8);
-          if (u <= 0) return null;
-          return (
-            <g opacity={rowIn(u)}>
-              <rect x={T_NOTE.x + 10} y={T_NOTE.y + 46} width={T_NOTE.w - 20} height={30} rx={5} fill={colors.BG} stroke={colors.GRID} />
-              <text x={T_NOTE.x + 20} y={T_NOTE.y + 66} fill={FAM_COLOR.state} fontSize={12} fontFamily={mono}>
-                notes · plan v2
-              </text>
-              <text x={T_NOTE.x + 14} y={T_NOTE.y + 100} fill={colors.MUTED} fontSize={12} opacity={0.9}>
-                declared in state
-              </text>
-            </g>
-          );
-        })()}
-
-        {/* ---- the entity / collection definition, under the tables ---- */}
-        {rakeU > 0 && (
-          <text x={130} y={578} fill={colors.MUTED} fontSize={13} opacity={rakeU * (1 - stackU) * (1 - gridU) * (1 - closeU) * 0.9}>
-            entity = one agent&apos;s stream · collection = a typed table projected from it
-          </text>
-        )}
-
-        {/* ---- the twenty-collection grid ---- */}
-        {gridU > 0 && (
-          <g opacity={gridU}>
-            <rect x={200} y={252} width={880} height={124} rx={12} fill={colors.BG} stroke={colors.GRID} opacity={0.92} />
-            {TWENTY.map((name, i) => {
-              const u = clamp01(gridU * 24 - i);
-              const col = i % 5;
-              const row = Math.floor(i / 5);
-              return (
-                <text
-                  key={name}
-                  x={250 + col * 172}
-                  y={282 + row * 26}
-                  fill={i === 4 || i === 8 || i === 0 ? colors.WARM : colors.MUTED}
-                  fontSize={12.5}
-                  fontFamily={mono}
-                  opacity={u}
-                >
-                  {name}
-                </text>
-              );
-            })}
-          </g>
-        )}
-
-        {/* ---- the layer stack ---- */}
-        {stackU > 0 && (
-          <g opacity={stackU}>
-            {[
-              { label: 'live queries — TanStack DB', y: 268, c: colors.POSITIVE },
-              { label: 'typed collections — StreamDB', y: 306, c: colors.WARM },
-              { label: 'the durable stream', y: 344, c: colors.ACCENT },
-            ].map((l, i) => (
-              <g key={l.label} opacity={clamp01(stackU * 3 - (2 - i))}>
-                <rect x={420} y={l.y} width={440} height={30} rx={6} fill={colors.PANEL} stroke={l.c} strokeWidth={1.2} />
-                <text x={640} y={l.y + 20} textAnchor="middle" fill={l.c} fontSize={13}>
-                  {l.label}
-                </text>
+      {/* ---- the stack of layers ---- */}
+      {fold > 0.01 && (
+        <g opacity={1 - smooth(unfold)}>
+          <Slab y={SLAB_Y[0]} color="#8f141c" top={RED} label="the durable stream" op={clamp(s0 * 2.5 - 1.5)} />
+          <Slab y={SLAB_Y[1]} color="#3b4a63" top="#5b6f91" label="typed collections (StreamDB)" op={g(scene.slabs[1])} />
+          <Slab y={SLAB_Y[2]} color="#4b3d7a" top="#7c6bc4" label="live queries (TanStack DB)" op={g(scene.slabs[2])} />
+          {[
+            { p: g(scene.outI), x: 560, label: 'interfaces' },
+            { p: g(scene.outA), x: 990, label: 'agent context' },
+          ].map((o, k) =>
+            o.p > 0.01 ? (
+              <g key={k}>
+                <line
+                  x1={o.x}
+                  y1={SLAB_Y[2] - 4}
+                  x2={o.x}
+                  y2={lerp(SLAB_Y[2] - 4, 128, o.p)}
+                  stroke="#c4b5fd"
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                />
+                <path d={`M${o.x - 10} ${lerp(SLAB_Y[2] - 4, 128, o.p) + 12}l10 -14l10 14`} fill="none" stroke="#c4b5fd" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+                <g opacity={clamp(o.p * 2 - 1)}>
+                  <rect x={o.x - 120} y={64} width={240} height={58} rx={12} fill="#1b2433" stroke="#c4b5fd" strokeWidth={2.5} />
+                  <Txt x={o.x} y={103} size={28} halo={false}>
+                    {o.label}
+                  </Txt>
+                </g>
               </g>
-            ))}
-            <text x={408} y={330} textAnchor="end" fill={colors.MUTED} fontSize={12} fontStyle="italic" opacity={clamp01(stackU * 2 - 1)}>
-              each layer: a view of the one below
-            </text>
-          </g>
-        )}
-
-        {/* mini timeline UI fed by the top layer */}
-        {uiU > 0 && (
-          <g opacity={uiU * (1 - wipeU * 0.9 + (replayU > 0.96 ? 1 : 0))}>
-            <rect x={905} y={252} width={236} height={124} rx={10} fill={colors.PANEL} stroke={colors.GRID} />
-            <text x={919} y={274} fill={colors.MUTED} fontSize={12}>
-              the chat timeline — a query
-            </text>
-            {[0, 1, 2].map((r) => (
-              <rect key={r} x={919} y={286 + r * 26} width={r === 1 ? 130 : 200} height={16} rx={8} fill={r === 1 ? colors.ACCENT : colors.GRID} opacity={r === 1 ? 0.5 : 0.6} />
-            ))}
-          </g>
-        )}
-
-        {/* ---- the replay head ---- */}
-        {replayU > 0 && replayU < 1 && (
-          <g>
-            <line x1={replayX} y1={TAPE.y - 40} x2={replayX} y2={TAPE.y + 40} stroke={colors.TEAL} strokeWidth={2.5} />
-            <path d={`M ${replayX - 8} ${TAPE.y - 48} L ${replayX + 8} ${TAPE.y - 48} L ${replayX} ${TAPE.y - 36} Z`} fill={colors.TEAL} />
-            <text x={replayX} y={TAPE.y - 58} textAnchor="middle" fill={colors.TEAL} fontSize={12}>
-              replay
-            </text>
-          </g>
-        )}
-      </Camera>
-
-      {/* closing chip */}
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={390} y={566} width={500} height={44} rx={22} fill={colors.PANEL} stroke={colors.TEAL} strokeWidth={1.4} />
-          <text x={640} y={594} textAnchor="middle" fill={colors.TEXT} fontSize={16}>
-            wipe the tables · replay the stream · they come back
-          </text>
+            ) : null,
+          )}
+          {g(scene.viewNote) > 0.01 && (
+            <g opacity={g(scene.viewNote)}>
+              <path d={`M390 ${SLAB_Y[2] + 30}h-16V${SLAB_Y[0] + 70}h16`} fill="none" stroke={DIM} strokeWidth={3} />
+              <Txt x={356} y={SLAB_Y[1] + 14} size={28} anchor="end">
+                each layer is
+              </Txt>
+              <Txt x={356} y={SLAB_Y[1] + 50} size={28} anchor="end">
+                a view of
+              </Txt>
+              <Txt x={356} y={SLAB_Y[1] + 86} size={28} anchor="end">
+                the one below
+              </Txt>
+            </g>
+          )}
         </g>
       )}
-    </>
+
+      {/* ---- line 9: the grid of twenty ---- */}
+      {gridOp > 0.01 && (() => {
+        const n = g(scene.count);
+        const fu = smooth(fold);
+        return (
+          <g opacity={gridOp}>
+            {Array.from({ length: 20 }, (_, i) => {
+              if (i === 0 || i === 3 || i === 11) {
+                // those three are the tables, already morphing into their cells
+                if (toGrid > 0.98) {
+                  /* fall through: drawn as a regular cell once the morph is done */
+                } else return null;
+              }
+              const vis = clamp(n - i);
+              if (vis <= 0) return null;
+              const c = cell(i);
+              const isNamed = i < 8;
+              const lit = isNamed ? g(scene.named[i]) : 0;
+              const cy = lerp(c.y, SLAB_Y[1] + 6, fu);
+              const cx = lerp(c.x, SLAB.x + SLAB.skew / 2 + 10 + i * 35, fu);
+              const cw = lerp(GRID.cw, 30, fu);
+              return (
+                <g key={i} opacity={vis}>
+                  <rect
+                    x={cx}
+                    y={cy}
+                    width={cw}
+                    height={GRID.ch}
+                    rx={10}
+                    fill={isNamed ? (lit > 0.5 ? '#2b3a55' : '#1b2433') : '#151c28'}
+                    stroke={isNamed ? TABLE : '#475569'}
+                    strokeOpacity={isNamed ? 0.35 + lit * 0.5 : 0.8}
+                    strokeWidth={2}
+                  />
+                  {isNamed && fu < 0.3 && (
+                    <text
+                      x={c.x + GRID.cw / 2}
+                      y={cy + 28}
+                      fontSize={22}
+                      fontWeight={700}
+                      fontFamily="inherit"
+                      fill={lit > 0.01 ? '#ffffff' : DIM}
+                      opacity={1 - fu / 0.3}
+                      textAnchor="middle"
+                    >
+                      {NAMED[i]}
+                    </text>
+                  )}
+                  {!isNamed && fu < 0.3 && <rect x={cx + 30} y={cy + 15} width={GRID.cw - 60} height={10} rx={5} fill="#475569" />}
+                </g>
+              );
+            })}
+            <g opacity={1 - fu}>
+            <Txt x={230} y={385} size={130} weight={800} color={INK}>
+              {Math.round(n)}
+            </Txt>
+            <Txt x={230} y={432} size={28} color={DIM}>
+              built-in collections
+            </Txt>
+            <Txt x={230} y={474} size={28} color={DIM} opacity={g(scene.more)}>
+              + 12 more
+            </Txt>
+            </g>
+          </g>
+        );
+      })()}
+
+      {/* ---- the tape ---- */}
+      {tapeOp > 0.01 && (
+        <g opacity={tapeOp}>
+          <Tape
+            id={ID}
+            x0={TX0}
+            x1={lerp(TX0 + 4, TX1, draw)}
+            y={tapeY}
+            h={TH}
+            shimmer={t * 0.08}
+            tip={0.75 + 0.25 * Math.sin(t * 2.1)}
+            glow={g(scene.headOn) * 0.6}
+          />
+          {scene.b.map((c, i) => {
+            const p = g(c);
+            if (p <= 0.01) return null;
+            const k = KINDS[i];
+            const isTool = TOOL_IDX.includes(i);
+            const dy = -100 * (1 - clamp(p * 1.25)) + (tapeY - TY);
+            const lit = headX > bcx(i) && g(scene.headOn) > 0.01 && headX - bcx(i) < 90 ? 1 : 0;
+            return (
+              <g key={i}>
+                <Block
+                  id={ID}
+                  x={BX[i]}
+                  y={BY}
+                  w={WIDTH[k]}
+                  h={BH}
+                  color={EV[k]}
+                  label={isTool && i !== TOOL_IDX[0] ? undefined : LABEL[k]}
+                  size={20}
+                  dy={dy}
+                  opacity={clamp(p * 3)}
+                  glow={Math.max(1 - p, isTool ? ampGlow : 0, lit)}
+                />
+                {isTool && g(scene.keysOn) > 0.01 && (i === 6 || p > 0.6) && (
+                  <text
+                    x={bcx(i)}
+                    y={TY + 42 + (tapeY - TY)}
+                    fontSize={20}
+                    fontFamily={MONO}
+                    fontWeight={700}
+                    fill="#ffe1e3"
+                    textAnchor="middle"
+                    opacity={g(scene.keysOn) * (1 - smooth(clamp(sink * 3)))}
+                  >
+                    tc_01
+                  </text>
+                )}
+              </g>
+            );
+          })}
+          {/* the replay head */}
+          {g(scene.headOn) > 0.01 && (
+            <g opacity={g(scene.headOn)}>
+              <rect x={headX - 3} y={TY - TH / 2 - 16} width={6} height={TH + 32} rx={3} fill="#fff" />
+              <circle cx={headX} cy={TY} r={TH * 0.75} fill="#fff" opacity={0.12} />
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* line 0: the question */}
+      {g(scene.ask) > 0.01 && (
+        <g opacity={g(scene.ask)}>
+          <Txt x={TX1 - 30} y={118} size={96} weight={800} color={RED_LIT}>
+            ?
+          </Txt>
+          <Txt x={640} y={340} size={40}>
+            What lands on the stream?
+          </Txt>
+        </g>
+      )}
+
+      {/* line 1-2 names */}
+      {g(scene.deltaLabel) > 0.01 && (
+        <g opacity={g(scene.deltaLabel)}>
+          <Bracket x0={BX[2]} x1={BX[5] + WIDTH.text} y={TY + TH / 2 + 10} color={EV.text} />
+          <Txt x={(BX[2] + BX[5] + WIDTH.text) / 2} y={TY + TH / 2 + 52} size={26} mono color={EV.text}>
+            text_delta
+          </Txt>
+        </g>
+      )}
+      <Txt x={bcx(STATE_IDX)} y={TY + TH / 2 + 52} size={26} color={EV.state} opacity={g(scene.ownState)}>
+        your own state
+      </Txt>
+
+      {/* line 3: the magnifier */}
+      {g(scene.lens) > 0.01 && g(scene.giveUp) < 0.99 && (() => {
+        const l = g(scene.lens);
+        const gu = g(scene.giveUp);
+        const x = lerp(120, 760, smooth(l)) + gu * 60;
+        const y = TY - 10 + gu * 160;
+        return (
+          <g opacity={1 - gu} transform={`rotate(${gu * 50} ${x} ${y})`}>
+            <circle cx={x} cy={y} r={56} fill="#fff" opacity={0.08} />
+            <circle cx={x} cy={y} r={56} fill="none" stroke="#e2e8f0" strokeWidth={7} />
+            <line x1={x + 40} y1={y + 40} x2={x + 86} y2={y + 86} stroke="#e2e8f0" strokeWidth={13} strokeLinecap="round" />
+          </g>
+        );
+      })()}
+      <Txt x={640} y={276} size={28} color={DIM} opacity={g(scene.tqc)}>
+        typed · current · queryable
+      </Txt>
+
+      {/* ---- line 4: Stream DB ---- */}
+      {g(scene.sdb) > 0.01 && (() => {
+        const p = g(scene.sdb);
+        const y = lerp(TY, 262, smooth(p));
+        let teeth = '';
+        for (let x = 80; x < 1200; x += 28) teeth += `M${x} ${y + 12}v10`;
+        return (
+          <g opacity={clamp(p * 2)}>
+            <rect x={60} y={y - 14} width={1160} height={26} rx={8} fill="#cbd5e1" />
+            <path d={teeth} stroke="#cbd5e1" strokeWidth={5} strokeLinecap="round" />
+            <text x={74} y={y + 7} fontSize={20} fontWeight={800} fill="#0b1020" fontFamily="inherit">
+              Stream DB
+            </text>
+          </g>
+        );
+      })()}
+      {/* type and key tags over the first tool call */}
+      {g(scene.typeTag) > 0.01 && (
+        <g opacity={g(scene.typeTag)}>
+          <Txt x={BX[6]} y={70} size={28} mono anchor="start">
+            type: tool_call → which table
+          </Txt>
+        </g>
+      )}
+      {g(scene.keyTag) > 0.01 && (
+        <g opacity={g(scene.keyTag)}>
+          <Txt x={BX[6]} y={114} size={28} mono anchor="start">
+            key: tc_01 → which row
+          </Txt>
+          <Txt x={BX[6] + 420} y={114} size={22} color={DIM} anchor="start">
+            an example key
+          </Txt>
+        </g>
+      )}
+      {g(scene.routeT) > 0.01 && (() => {
+        const x0 = bcx(6);
+        const tx = tableX('tools') + 60;
+        const d = `M${x0} ${TY + TH / 2}C${x0} 280 ${tx} 250 ${tx} ${TB_Y - 4}`;
+        return (
+          <path d={d} fill="none" stroke={EV.tool} strokeWidth={4} pathLength={1} strokeDasharray={`${g(scene.routeT)} 1`} opacity={0.9} />
+        );
+      })()}
+      {g(scene.routeK) > 0.01 && (
+        <rect
+          x={tableX('tools') + 14}
+          y={ROW_Y - 34}
+          width={TABLES.tools.w - 28}
+          height={70}
+          rx={10}
+          fill="none"
+          stroke={EV.tool}
+          strokeWidth={3}
+          strokeDasharray="8 7"
+          opacity={g(scene.routeK) * (1 - toolRowOp)}
+        />
+      )}
+
+      {/* ---- tables ---- */}
+      {tablesOp > 0.01 && (
+        <g opacity={tablesOp}>
+          {(['runs', 'messages', 'tools', 'notes'] as const).map((k) => {
+            const op = tbOp(k);
+            if (op <= 0.01) return null;
+            const cellIdx = k === 'runs' ? 0 : k === 'tools' ? 3 : k === 'messages' ? 11 : 0;
+            const r = morph(k, cellIdx);
+            const x = r.x;
+            const inOp = inner(r.u);
+            const rowX = x + 18;
+            const enter = (1 - g(scene.tb[k])) * 30;
+            return (
+              <g key={k} transform={`translate(0 ${enter})`}>
+                <TablePanel
+                  x={x}
+                  y={r.y}
+                  w={r.w}
+                  h={r.h}
+                  title={inOp > 0.5 ? TABLES[k].title : undefined}
+                  opacity={op}
+                  glow={k === 'tools' ? rowGlow : 0}
+                >
+                  {inOp > 0.01 && k === 'tools' && toolRowOp > 0.01 && toolState >= 0 && (
+                    <g opacity={toolRowOp * inOp}>
+                      <rect x={rowX - 6} y={ROW_Y - 34} width={r.w - 24} height={70} rx={10} fill={EV.tool} opacity={0.1 + rowGlow * 0.25} />
+                      <text x={rowX + 6} y={ROW_Y - 6} fontSize={24} fontFamily={MONO} fontWeight={700} fill={INK}>
+                        tc_01
+                      </text>
+                      <text x={rowX + 100} y={ROW_Y - 6} fontSize={24} fontFamily={MONO} fill={INK}>
+                        web_search
+                      </text>
+                      <Pill
+                        x={rowX + 6}
+                        y={ROW_Y + 20}
+                        text={STATUS[toolState]}
+                        color={toolState === 3 ? RIGHT : EV.tool}
+                        size={20}
+                        scaleY={flipScale}
+                        opacity={toolState > 0 || replayed ? 1 : g(scene.pill0)}
+                      />
+                    </g>
+                  )}
+                  {inOp > 0.01 && k === 'runs' && runRowOp > 0.01 && (
+                    <g opacity={runRowOp * inOp}>
+                      <rect x={rowX} y={ROW_Y - 18} width={64} height={34} rx={7} fill={EV.run} />
+                      <text x={rowX + 32} y={ROW_Y + 6} fontSize={20} fontWeight={800} fill="#0b1020" textAnchor="middle" fontFamily="inherit">
+                        run
+                      </text>
+                      <rect x={rowX + 78} y={ROW_Y - 7} width={110} height={14} rx={7} fill={TABLE} opacity={0.35} />
+                    </g>
+                  )}
+                  {inOp > 0.01 && k === 'messages' && msgRowOp > 0.01 && (
+                    <g opacity={msgRowOp * inOp}>
+                      <rect x={rowX} y={ROW_Y - 18} width={64} height={34} rx={7} fill={EV.inbox} />
+                      <rect x={rowX + 78} y={ROW_Y - 7} width={120} height={14} rx={7} fill={TABLE} opacity={0.35} />
+                    </g>
+                  )}
+                  {inOp > 0.01 && k === 'notes' && noteRowOp > 0.01 && (
+                    <g opacity={noteRowOp * inOp}>
+                      <rect x={rowX} y={ROW_Y - 18} width={64} height={34} rx={7} fill={EV.state} />
+                      <rect x={rowX + 78} y={ROW_Y - 7} width={110} height={14} rx={7} fill={TABLE} opacity={0.35} />
+                    </g>
+                  )}
+                  {/* names that stay inside the panel while it is a grid cell */}
+                  {r.u > 0.5 && (
+                    <Txt x={x + r.w / 2} y={r.y + 28} size={22} halo={false} opacity={clamp(r.u * 2 - 1)}>
+                      {k === 'runs' ? 'runs' : k === 'tools' ? 'toolCalls' : ''}
+                    </Txt>
+                  )}
+                </TablePanel>
+              </g>
+            );
+          })}
+        </g>
+      )}
+
+      {/* flights from tape to rows */}
+      <Flight i={TOOL_IDX[0]} p={g(scene.fly0)} tx={tableX('tools') + 50} ty={ROW_Y} />
+      {scene.fly.map((c, k) => (
+        <Flight key={k} i={TOOL_IDX[k + 1]} p={g(c)} tx={tableX('tools') + 50} ty={ROW_Y} />
+      ))}
+      <Flight i={RUN_IDX} p={g(scene.runFly)} tx={tableX('runs') + 50} ty={ROW_Y} />
+      <Flight i={INBOX_IDX} p={g(scene.msgFly)} tx={tableX('messages') + 50} ty={ROW_Y} />
+      <Flight i={STATE_IDX} p={g(scene.stFly)} tx={tableX('notes') + 50} ty={ROW_Y} />
+
+      {/* line 6-8 labels */}
+      <Txt x={tableX('tools') + TABLES.tools.w / 2} y={TB_Y + TB_H - 22} size={26} color={EV.tool} opacity={g(scene.sameRow)}>
+        same key → same row
+      </Txt>
+      <Txt x={(bcx(6) + bcx(16)) / 2} y={96} size={30} opacity={g(scene.logCount)}>
+        the log: 4 events, only grows
+      </Txt>
+      <Txt x={tableX('tools') + TABLES.tools.w / 2} y={TB_Y - 16} size={28} opacity={g(scene.tabCount)}>
+        the table: 1 row, always current
+      </Txt>
+      {g(scene.logCount) > 0.01 &&
+        TOOL_IDX.map((i) => (
+          <line key={i} x1={bcx(i)} y1={112} x2={bcx(i)} y2={TY - TH / 2 - 4} stroke={EV.tool} strokeWidth={3} strokeDasharray="4 5" opacity={g(scene.logCount) * 0.8} />
+        ))}
+      <Txt x={tableX('messages') + TABLES.messages.w / 2} y={TB_Y - 16} size={28} color={EV.inbox} opacity={g(scene.msgCount)}>
+        messages: 1 row
+      </Txt>
+      {g(scene.ownTag) > 0.01 && (
+        <g opacity={g(scene.ownTag)}>
+          <Txt x={tableX('notes') + TABLES.notes.w / 2} y={TB_Y - 16} size={28} color={EV.state}>
+            your own: notes
+          </Txt>
+          <Txt x={tableX('notes') + TABLES.notes.w / 2} y={TB_Y + TB_H + 36} size={22} color={DIM}>
+            an example
+          </Txt>
+        </g>
+      )}
+
+      {/* ---- line 11: the closing words ---- */}
+      <Txt x={640} y={84} size={38} opacity={g(scene.close1)}>
+        Wipe. Replay. It all comes back.
+      </Txt>
+      <Txt x={640} y={TB_Y + TB_H + 44} size={26} color={DIM} opacity={g(scene.close2)}>
+        chapter four picks this up
+      </Txt>
+    </Camera>
   );
 }
 

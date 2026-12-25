@@ -1,0 +1,486 @@
+{
+ "slug": "kt-first-token",
+ "title": "KTransformers",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "c62314f9b648f8b8",
+ "watchedAt": "2026-12-25T17:42:07.177Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims are traceable to the quoted lines and the numbers check out: 671B and 24 GB, 8 of 256 routed experts with 248 idle, 61 layers of which 58 are MoE, 7,168 numbers, port 30000, and 80% of logical threads. The headline '418 tokens/s' (ch1 1:34) is held back: it has no batch size, prompt length or decode-versus-end-to-end note, so a viewer will read it as single-user speed. Unsourced or loose: routers moving onto the card (ch1 1:07), '44 MB' per expert (ch3 0:36), and 'a couple' of deferred answers (ch3 1:10), where the flag is a user-set maximum.",
+  "depth": "The mechanism is real: the router sends 8 experts, small activations cross the bus instead of 44 MB of weights, the processor weights and sums the answers, submit and sync overlap the two sides, and deferred experts trade accuracy for latency (ch3 0:19 to 1:22). An expert would still ask what the 418 figure measures, how hot experts are chosen, and what the bus costs. AMX, AVX-512 and NUMA are named but not explained, so the book stops short of the 'why' an expert wants.",
+  "clarity": "Terms arrive one at a time and the sentences speak well: 'token, a word-sized piece of text' (ch1 0:32), hot and cold experts (ch1 0:53, ch3 0:06), the registry (ch2 0:08). 'Attention' and 'router' are never defined, and NUMA is never named, only 'memory domain'. Ch3's four card slots also clash with ch2's default of one, which blurs what a newcomer should take away.",
+  "story": "The arc holds: it does not fit (ch1 0:20), the split (ch1 0:53), boot with two words (ch2), one token's trip (ch3), a request through the door (ch4). The card-and-door motif carries across chapters, and ch3's close ('we knock on this server's front door') pays off in ch4. The 418 figure raised at ch1 1:31 is never revisited, and the deferred-expert flag is called 'a chapter later' in ch2 (1:32) but 'the next book' in ch3 (1:10).",
+  "visual": "The ch3 card-and-processor diagram with its busy-bar timeline, the ch1 hot/cold split and the '28 cards' worth' grid carry their ideas without the caption. Weaker are ch2, which is mostly terminal text, and the chat stretch, which shows a prompt with no reply (ch2 1:15-1:22). Empty stretches include the first ~6 seconds of ch3 with unlabeled boxes and about 3 seconds of blank terminal at ch2 1:12. Frames are clean and nothing is clipped at the last frame.",
+  "sync": "Labels land 0.2 to 0.5 s after the word, none early or cut off, and the overlap timeline appears with 'both neighborhoods compute at once' (ch3 0:53). It is held back by about six seconds of empty boxes at the start of ch3, a near-blank stretch at ch3 1:25 to 1:28, and a summed result (ch3 1:04 to 1:10) that never visibly reaches the card.",
+  "sound": "Every chapter's overall pace is 144 to 147 wpm, with lines mostly inside the 110 to 170 band (ch2 reaches 172 in places). There are no slips, loudness is steady at about -17 LUFS, and there is no music competing with the voice. Identifiers are written for the ear ('Deepseek V three', 'Open A I', 'K Transformers'), and the chapters are paced for listening.",
+  "curiosity": "The chapters leave sharp questions: which experts earn a seat on the card (ch4 1:25), and whether a deferred answer is worth its accuracy cost (ch3 1:10). The hot/cold overlap is a model a viewer can reuse, and the sources name real files (run.py, experts_base.py), so the viewer knows where to look."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "major",
+   "problem": "The card is an empty blue bar through the whole 'hot on the card' beat (0:53 to 1:18). No expert ever sits on it, so 'keep the always-hot path on the card' and 'a few experts you pick move onto the card' are carried by captions alone.",
+   "fix": "Fill the card's hot slots with expert blocks and show the cold blocks moving to the memory strip, so the card visibly holds something from 0:58 to 1:18.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "418 tokens/s is the closing headline with no workload, batch size, quantization or phase (prefill or decode) stated. The cited sentence, as quoted, gives none of these, so a viewer will read it as ordinary single-stream generation speed.",
+   "fix": "Say what the figure measures, or say the project does not state its workload, before or with the number. Keep 'reported by the project'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "The headline 418 tokens/s is quoted as 'end-to-end throughput' with no batch size, prompt length or decode-only note. A viewer will read it as single-user speed, which the source does not say.",
+   "fix": "Add the benchmark conditions from the AMX doc (batch, prompt length, decode versus end-to-end), or say plainly that it is an aggregate throughput figure. Then return to it in ch3 or ch4.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "'Hot' and 'cold' experts are never defined. 'Most of the wall is cold storage' rests on 8 of 256 experts being idle for one token. The source defines hot as GPU placement set by --kt-num-gpu-experts, not per-token idleness.",
+   "fix": "Define hot as the experts kept on the card by a setting, and present per-token idleness as a separate fact.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "major",
+   "problem": "The stage states 'experts on card: 1 by default'. run.py:443 supports 1, but the same narration line also cites run_interactive.py:586, which defaults to min(8, num_experts). The book does not say which path gives 1.",
+   "fix": "Name the path that gives 1 (the non-interactive launch), or state the interactive default too.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "The chapter draws four hot-expert slots on the card and says two of the eight experts are hot. Chapter 2 says the default is one expert on the card per layer ('experts on card: 1 by default', ch2 0:50), so a viewer gets two different card capacities.",
+   "fix": "Label the four slots as an example configuration, or match the default of one and show a one-of-eight example.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The narration says the deferred flag lets expert answers arrive late so the pipeline stalls less, and leaves out the cost. The source says it 'may introduce noticeable accuracy loss; use with care'. Only a small red caption says 'trades accuracy for latency'.",
+   "fix": "Say the cost in the voice, for example: 'at a price in accuracy that the project calls noticeable'.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "The one command on screen is not something a viewer could run. '-d messages: [...]' is not JSON, the body has no model field, and 'stream: true' flashes for about a second. The cited source sends a JSON body containing messages and stream true.",
+   "fix": "Show the request body as the source gives it, as valid JSON in single quotes, and hold it on screen long enough to read (at least 3 seconds).",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The on-screen command reads '-d messages: [{ role: \"user\", content: ... }]'. That is not a runnable curl: it has a colon where a JSON body should be. The source quotes a JSON body with messages and \"stream\": true.",
+   "fix": "Show the tutorial's exact curl command with its full JSON body (model, messages, stream true).",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The claim that routers move onto the card is labeled as verified, but the cited source only places attention on the GPU.",
+   "fix": "Cite the router placement or soften it to 'in these deployments'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The '1 shared expert' bar appears in every layer diagram, but the narration never mentions it. A viewer will not know what it is or that it is always active.",
+   "fix": "Add one clause on the shared expert that is always active, or drop the bar from the diagram.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'A dedicated kernel library' is used without a gloss, and 'memory domain' is used without a definition.",
+   "fix": "Add a short gloss at first use: a kernel is the compiled routine that does the math; a memory domain is a NUMA node.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "418 tokens/s is shown with no batch size, context length or concurrency, so a viewer may read it as single-user speed.",
+   "fix": "Add the configuration the project reports alongside the figure.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The 'cheap memory' bar slides in clipped at the right edge of the stage around 0:55-0:57.",
+   "fix": "Let the bar enter fully on stage, or enter from the left.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "'One thread pool per memory domain' is on stage for about 1 s, while narration line 7 runs about 12 s.",
+   "fix": "Hold the label for the length of the sentence that names it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The narration says the tool adds 'a few flags of its own', and four appear on screen. The sources cover two (--kt-enable-dynamic-expert-update and --trust-remote-code). --enable-mixed-chunk and --enable-p2p-check have no cited source.",
+   "fix": "Cite the two missing flags, or remove them from the list on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The registry's launch-defaults column reads 'AMXINT4 …' and 'FP8 …', so the defaults the narration describes never appear in full.",
+   "fix": "Show the m2 defaults in full in the table (kt-method FP8, attention-backend flashinfer) instead of truncating them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "Chapter 2 calls the deferred-expert flag 'a chapter later in this series', and chapter 3 at 1:10 calls it 'a chapter of its own in the next book'.",
+   "fix": "Use one phrase in both chapters.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'A default number of experts for the card' is shown as 1, which matches run.py's resolve default. The cited run_interactive.py defaults to min(8, experts). The book does not say which path it describes, so a viewer who runs the wizard will see 8.",
+   "fix": "Say which path produces 1, or note that the interactive setup suggests 8.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "ch2 says the flags are 'each: a later chapter', while ch3 says the deferred-experts gamble gets 'a chapter of its own in the next book'. The series structure is inconsistent.",
+   "fix": "Use one unit throughout, chapter or book, and match the series plan.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The chat section shows the user's prompt '> hello' with no reply, so the first conversation the chapter promises is never shown.",
+   "fix": "Show the reply streaming in, for example the first few tokens.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "After 'kt run m2' the terminal is blank for about 3 seconds before 'kt chat' is typed, which is dead air.",
+   "fix": "Start typing 'kt chat' immediately, or fill the gap with a line of narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The chat example types '> hello' but never shows a reply, so the chat is never seen answering.",
+   "fix": "Show a short reply under the prompt.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "Ch2 says each flag is 'a chapter later in this series'. Ch3 says the deferred-experts gamble gets 'a chapter of its own in the next book'.",
+   "fix": "Make the two promises match.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'So every socket chews on its own slice' sits badly beside chapter 1's single server processor. The source ties thread pools to NUMA nodes (memory domains), which are not the same as sockets.",
+   "fix": "Say 'every memory domain, a NUMA node, gets its own pool', as the README does.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The summed result never visibly reaches the card. The stacked bar at 1:01 to 1:03 disappears, and 'one summed result to the card' appears at 1:09 with nothing crossing the bus.",
+   "fix": "Animate one packet crossing the bus into the card's side between 1:04 and 1:10.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first six seconds show empty boxes before the card and processor labels arrive at about 0:07. A near-blank frame (only a line) from 1:25 to 1:28 covers 'Now stack the layers'.",
+   "fix": "Bring the labels in with the first line, and start the layer stack on its cue rather than after a blank beat.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'About 44 MB at 1 byte per weight' per expert is not in any listed source. Only the 7,168 hidden size is cited.",
+   "fix": "Cite the expert's intermediate size that produces 44 MB, or show the arithmetic on screen.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'The card gets back that one summed result' is spoken, but the summed block never travels back across the bus into the card. It just disappears while the label 'one summed result to the card' appears.",
+   "fix": "Animate the block crossing the bus and entering the card box, timed to 'the card gets back'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first ~6 seconds show two empty rounded boxes with no labels, while the narrator names the card and the processor. The labels arrive 1-2 seconds after the words.",
+   "fix": "Label each box as its noun is spoken, or fade the boxes in with their names.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'The card ... keeps working' during the overlap, but the book never says what the card computes while it waits. The key idea of the overlap is left unnamed.",
+   "fix": "Name the work (for example the shared expert, if that is what the source supports) or say explicitly that it is the rest of the layer.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'A couple of expert answers arrive a step late' gives a specific count that no cited source supports. The flag is a user-set maximum.",
+   "fix": "Say 'up to the number you set' instead of 'a couple'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'One expert: about 44 MB at 1 byte per weight' is a computed figure with no cited source and no arithmetic on screen.",
+   "fix": "Show the arithmetic (3 x 7168 x 2048 is about 44 million weights) or cite the config.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The narration says 'so every socket chews on its own slice', but the diagram draws one processor with four pools.",
+   "fix": "Draw two sockets, or change the word to 'every memory domain'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'One expert: about 44 MB at 1 byte per weight' is on screen, but no cited source supports it. Only the hidden size 7168 is cited.",
+   "fix": "Cite the expert's matrix shapes, or drop the figure.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'Adds them up' is not in the quoted source. The quote shows the weighting (mul_ by the router weights), not the summation.",
+   "fix": "Quote the summation line, or soften to 'weights each expert's answer by the router's score'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'Attention runs where it always runs' generalizes from one deployment note about 1 GPU expert plus attention.",
+   "fix": "Say 'in this setup' or 'in these deployments'.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The cross-section panels stay empty for about 6 s while the narration describes them. The 'card' label appears at 0:06 and 'processor' at 0:08, after the words are spoken.",
+   "fix": "Draw each panel and its label as the narration names it.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Some lines hurry to 172-175 wpm, and four lines in this chapter (and in ch1 and ch4) were time-stretched to 168, which makes the speech sound rushed.",
+   "fix": "Re-record the hurried lines at a slower pace, or shorten their text, instead of stretching the audio.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "'model: your model's name' never says what value to use, so a viewer who has just booted the server has nothing to put there.",
+   "fix": "Show the model name the booted server answers to, in the same frame as the base_url.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Talk to your basement server instead, no rewrite' is broader than the sources, which cover only the chat-completions route. Other API features are not covered.",
+   "fix": "Narrow the claim to plain chat requests.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The curl request is drawn as using base_url 'http://localhost:30000/v1', but the curl example uses the full /v1/chat/completions path.",
+   "fix": "Label curl with its full URL, and keep the base_url label for the Python client and kt chat.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The recap says 'booted with two words', but ch2 said 'two words and a nickname'.",
+   "fix": "Make the recap say 'two words and a nickname'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Swap one base address and a model name, no rewrite' leaves out the API key. The source example sets api_key to 'none'.",
+   "fix": "Name the API key among the things to swap.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch3 0:51-1:01: the card-busy and processor-busy bars start together, the submit mark lands on 'hands the cold experts', and the sync mark lands on 'waits for the result'. The overlap the chapter argues for is drawn, not just stated, which makes this the one moment that shows why the design works.",
+ "confidence": "High on visuals and sync: I read all 26 frame pages and the 9 seconds sheets. Medium on accuracy: I checked the quoted source lines against the claims but did not open the repository, so I could not verify the 418 tokens/s conditions or the expert defaults. Sound was judged from the measured figures, not by listening.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most numbers check against their quotes and the arithmetic: 671 GB is about 28 cards of 24 GB (ch1 0:26), 8 of 256 experts wake (ch1 0:38), 7,168 values at 16 bits is about 14 KB (ch3 0:29), 61 layers with 3 dense (ch3 1:27), 64 × 0.8 = 51 threads (ch2 0:44), port 30000 (ch2 1:09). It is held back by the 418 tokens/s headline with no stated workload (ch1 1:31), by ch3's four card slots per layer against ch2's default of one expert on the card (ch3 0:19 vs ch2 0:50), and by the curl line on screen, which is not the cited request (ch4 0:35).",
+   "depth": "The mechanism is real: the router sends 8 experts, small activations cross the bus instead of 44 MB of weights, the processor weights and sums the answers, submit and sync overlap the two sides, and deferred experts trade accuracy for latency (ch3 0:19 to 1:22). An expert would still ask what the 418 figure measures, how hot experts are chosen, and what the bus costs. AMX, AVX-512 and NUMA are named but not explained, so the book stops short of the 'why' an expert wants.",
+   "clarity": "Terms arrive one at a time and the sentences speak well: 'token, a word-sized piece of text' (ch1 0:32), hot and cold experts (ch1 0:53, ch3 0:06), the registry (ch2 0:08). 'Attention' and 'router' are never defined, and NUMA is never named, only 'memory domain'. Ch3's four card slots also clash with ch2's default of one, which blurs what a newcomer should take away.",
+   "story": "The arc holds: it does not fit (ch1 0:20), the split (ch1 0:53), boot with two words (ch2), one token's trip (ch3), a request through the door (ch4). The card-and-door motif carries across chapters, and ch3's close ('we knock on this server's front door') pays off in ch4. The 418 figure raised at ch1 1:31 is never revisited, and the deferred-expert flag is called 'a chapter later' in ch2 (1:32) but 'the next book' in ch3 (1:10).",
+   "visual": "The strongest pictures carry the idea: the 671 GB grid of about 28 cards (ch1 0:26 to 0:32), 8 of 256 experts lighting up (ch1 0:38 to 0:46), the card-busy and processor-busy overlap (ch3 0:53 to 1:01), and the 61-layer stack (ch3 1:23 to 1:36). The weakest is the card in ch1 0:53 to 1:18, an empty blue bar, so 'hot on the card' is only a caption. Ch2 is mostly terminal text, and its registry shows '…' where the launch defaults should be (ch2 0:28).",
+   "sync": "Labels land 0.2 to 0.5 s after the word, none early or cut off, and the overlap timeline appears with 'both neighborhoods compute at once' (ch3 0:53). It is held back by about six seconds of empty boxes at the start of ch3, a near-blank stretch at ch3 1:25 to 1:28, and a summed result (ch3 1:04 to 1:10) that never visibly reaches the card.",
+   "sound": "Every chapter's overall pace is 144 to 147 wpm, with lines mostly inside the 110 to 170 band (ch2 reaches 172 in places). There are no slips, loudness is steady at about -17 LUFS, and there is no music competing with the voice. Identifiers are written for the ear ('Deepseek V three', 'Open A I', 'K Transformers'), and the chapters are paced for listening.",
+   "curiosity": "The chapters leave sharp questions: which experts earn a seat on the card (ch4 1:25), and whether a deferred answer is worth its accuracy cost (ch3 1:10). The hot/cold overlap is a model a viewer can reuse, and the sources name real files (run.py, experts_base.py), so the viewer knows where to look."
+  },
+  {
+   "accuracy": "Most claims are traceable to the quoted lines and the numbers check out: 671B and 24 GB, 8 of 256 routed experts with 248 idle, 61 layers of which 58 are MoE, 7,168 numbers, port 30000, and 80% of logical threads. The headline '418 tokens/s' (ch1 1:34) is held back: it has no batch size, prompt length or decode-versus-end-to-end note, so a viewer will read it as single-user speed. Unsourced or loose: routers moving onto the card (ch1 1:07), '44 MB' per expert (ch3 0:36), and 'a couple' of deferred answers (ch3 1:10), where the flag is a user-set maximum.",
+   "depth": "The core split is well explained: weights stay home while about 14 KB of activations travel, not 44 MB of expert weights (ch3 0:29-0:39), and the overlap is drawn as a timeline (ch3 0:51-1:01). It stops short of the real trade-off: why the cold experts run on the processor is never tied to memory bandwidth, and the book never says what the card computes while it waits (ch3 0:55). The flags in ch2 are named but barely explained, so 'expert counts' and 'deferred experts' stay thin.",
+   "clarity": "Pacing is steady and each chapter builds one idea per beat, from the wall of weights to the door. Several terms reach a newcomer undefined: attention, activations, kernel, memory domain, thread pool and logical threads (ch1 0:53-1:18, ch2 0:40, ch3 0:29-0:51). Some sentences pack two ideas, such as ch3 0:39 'one thread pool per memory domain ... every socket', and the ch2 flag table is dense.",
+   "story": "The arc is clean: a model too big for the card (ch1), a boot with two words (ch2), one token's trip (ch3), and a request through the familiar door (ch4). The closing line 'booted with two words, answering on a door every client already knows' lands, and the last frame poses a real question: which experts earn a seat on the card. Held back by the 418 tokens/s claim, which ch1 sets up and nothing returns to, and by ch2 calling the next part 'a later chapter' while ch3 calls it 'the next book'.",
+   "visual": "The ch3 card-and-processor diagram with its busy-bar timeline, the ch1 hot/cold split and the '28 cards' worth' grid carry their ideas without the caption. Weaker are ch2, which is mostly terminal text, and the chat stretch, which shows a prompt with no reply (ch2 1:15-1:22). Empty stretches include the first ~6 seconds of ch3 with unlabeled boxes and about 3 seconds of blank terminal at ch2 1:12. Frames are clean and nothing is clipped at the last frame.",
+   "sync": "Labels land within a fraction of a second of the words: hot/cold at ch1 0:57-1:00, AVX-512 and AMX at ch1 1:24-1:25, the submit and sync marks at ch3 0:56 and 1:00, '248' at ch1 0:48, and the four ch4 clients as they are named. Misses: the summed result 'to the card' never visibly arrives at the card (ch3 1:04-1:10), and the port 30000 pill appears about a second after 'thirty thousand' (ch2 1:07-1:09).",
+   "sound": "Measured pace is 144-147 wpm per chapter, and line by line it is mostly within 110-170. ch3 has one line at 175, and four lines were sped up to 168 before timing. Pronunciation is handled on purpose ('Deepseek V three', 'Open A I', 'S G Lang', 'em two'). Loudness is even at about -17 LUFS, with no slips and pauses under 1.7 s.",
+   "curiosity": "The model 'weights stay home, activations travel' is one a viewer will keep. The hooks are sharp: which experts earn a seat on the card, and what the deferred flag buys at the cost of accuracy (ch3 1:17). The most obvious question, why the 418 tokens/s is possible, is left unanswered."
+  },
+  {
+   "accuracy": "Nearly every claim traces to its quote: 671B parameters, 8 of 256 experts, 61 layers, a 7168-wide token, port 30000, and the m2 registry entry all match (ch1 0:00-1:41, ch2 0:08-1:02, ch3 0:29-1:35). It is held back by three things: ch2 0:50 says '1 by default' for experts on the card, but the same line also cites an interactive default of min(8, experts); ch3 1:10 leaves the deferred flag's 'noticeable accuracy loss' out of the voice, so the caveat appears only in a small red caption; and ch4 0:33 shows a curl command that cannot be run.",
+   "depth": "The mechanisms are real: the card/processor split, submit-without-blocking and sync, the per-layer expert count, the 14 KB activation against a 44 MB expert, and the deferred flag's trade-off (ch1 0:36-0:53, ch3 0:51-1:22). It is held back by the 418 tokens/s figure, which arrives with no batch size, context or concurrency (ch1 1:30), by no account of how hot experts are chosen (ch1 0:53-1:13), and by ch2 being mostly a list of flags.",
+   "clarity": "The narration is short and spoken, with one idea per beat, and names are written for the ear ('Deepseek V three', 'S G Lang', 'em two'). It is held back by 'hot' and 'cold' experts never being defined (ch1 0:53-1:18), and by 'activations', 'thread pool' and 'kernel' arriving without a gloss.",
+   "story": "The arc is clear: the problem (ch1 0:00-0:20), two words to boot it (ch2), one token's trip (ch3), then the door (ch4). Promises pay off: 'the wall splits' is answered in ch3, and the flag column from ch2 returns in ch3 at 1:10. It is held back by ch2 1:32 promising 'a later chapter' where ch3 says 'the next book', and by ch4's close, which ends on a list of teasers rather than a line worth keeping.",
+   "visual": "The concept pictures carry the idea: 671 GB as about 28 cards (ch1 0:26-0:32), the 8-of-256 expert bar (ch1 0:36-0:53), the card/processor timeline (ch3 0:51-1:01), the 61-layer stack (ch3 1:25-1:36) and the doors (ch4 1:25-1:34). It is held back by ch3 showing empty panels for about 6 s (0:00-0:06), the 'cheap memory' bar clipped at the stage edge (ch1 0:56), and ch2 being a terminal from start to finish with its 'by hand' text too small to read at this size.",
+   "sync": "Labels land about 0.2 s after their word, and no number arrives early. The timeline's 'submit: does not block' and 'sync: waits for the result' fall on the words (ch3 0:55-1:01). The picture stays within about 40 ms of the sound. It is held back only by small things: ch3's 'card' label arrives after its word, and ch1's 'one thread pool per memory domain' is on stage for about 1 s against a line of about 12 s.",
+   "sound": "Pace runs 142-147 wpm across each chapter and 163-168 on most lines, inside the 110-170 band. Names are handled well and there are no slips. It is held back by some lines hurrying to 172-175 wpm, and by four lines per chapter being time-stretched to fit, which makes parts of the speech sound rushed.",
+   "curiosity": "The chapters end on sharp hooks: 418 tokens/s on one consumer card, a flag that trades accuracy for latency, and a closing set of questions (which experts get a seat, what precision buys). The sources are named, so a viewer can look up the code themselves (ch1 1:30, ch3 1:10, ch4 1:25-1:34)."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

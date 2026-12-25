@@ -1,10 +1,15 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Chapter5 } from './chapter-5';
+import { Player } from '../../core';
+import { Render, vizScene } from './chapter-5';
 
-const meta: Meta<typeof Chapter5> = {
-  title: 'Books/The Event/Chapter 5',
-  component: Chapter5,
-};
+function Chapter() {
+  return (
+    <div style={{ padding: '4vh 4vw' }}>
+      <Player timeline={vizScene().tl} loop>{(s) => <Render s={s} />}</Player>
+    </div>
+  );
+}
+
+const meta: Meta<typeof Chapter> = { title: "Books/The Event/Chapter 5", component: Chapter };
 export default meta;
-
-export const KindRanges: StoryObj<typeof Chapter5> = {};
+export const Scene: StoryObj<typeof Chapter> = {};

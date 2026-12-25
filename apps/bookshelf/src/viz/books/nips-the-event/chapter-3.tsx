@@ -1,404 +1,504 @@
-// The Event (NIPs series №1), chapter 3 — the wire protocol.
-// One websocket between a client and a relay; every message is a JSON array.
-// Grounded in NIP-01: client sends ["EVENT",…] ["REQ",…] ["CLOSE",…]; relay
-// answers ["EVENT",…] ["OK",…] ["EOSE",…] ["CLOSED",…] ["NOTICE",…]; OK/CLOSED
-// carry machine-readable prefixes (duplicate|pow|blocked|rate-limited|invalid|
-// restricted|mute|error). The persistent object is the wire itself: frames
-// travel it, and the subscription lives on the relay until closed.
+// The Event, chapter 3: one glowing wire between a client and a relay; every message is a short plain-text frame
+// that rides it — publish, OK, rejection, REQ, the stored events, EOSE, a live push, and the three ways to end.
+import { Camera, CAMERA_HOME, Player, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-3.voice.json';
 import {
-  CAMERA_HOME, Camera, Player, STAGE_H, STAGE_W, Timeline,
-  cameraInterp, colors, ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState, TimelineOverrides } from '../../core';
-import { ServiceNode } from '../../primitives';
-import overrides from './chapter-3.overrides.json';
+  AMBER, Check, DIM, GREEN, INK, Label, MONO, NodeBox, RED, SKY, VIOLET, WireFrame, breathe, clamp, frameWidth,
+  lerp, mix, smooth,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const on = voice.on;
 
-// ---------------------------------------------------------------------------
-// Layout — client left, relay right, one wire between them.
-// ---------------------------------------------------------------------------
-const CLIENT = { x: 200, y: 330 };
-const RELAY = { x: 1060, y: 330 };
-const WIRE_Y = 330;
-const WIRE_X0 = CLIENT.x + 90;
-const WIRE_X1 = RELAY.x - 90;
-const DB = { x: RELAY.x, y: 500 };
+// ───────────────────────── geometry ─────────────────────────
 
-// Frames sit between the two service boxes: each one starts and lands just
-// outside a node's edge, so it never sits on top of a label.
-const NODE_HALF = 84; // ServiceNode is 168 wide
-const NODE_GAP = 10;
-const FRAME_FONT = 14;
-const CHAR_W = 8.4; // monospace advance at FRAME_FONT
+const CLIENT = { x: 50, y: 206, w: 210, h: 100 };
+const RELAY = { x: 1020, y: 206, w: 210, h: 100 };
+const WIRE_Y = 256;
+const UP_Y = 226;
+const DOWN_Y = 288;
+const WIRE_L = CLIENT.x + CLIENT.w;
+const WIRE_R = RELAY.x;
 
-interface FrameSpec {
+const UP_WORDS = ['EVENT', 'REQ', 'CLOSE'];
+const DOWN_WORDS = ['EVENT', 'OK', 'EOSE', 'CLOSED', 'NOTICE'];
+const UP_STACK = UP_WORDS.map((w, i) => ({ w, x: CLIENT.x + CLIENT.w / 2, y: 112 + i * 30 }));
+const DOWN_STACK = DOWN_WORDS.map((w, i) => ({ w, x: RELAY.x + RELAY.w / 2, y: 82 + i * 28 }));
+
+const GREY = '#94a3b8';
+const SEPIA = '#b59a72';
+
+// ───────────────────────── the frames that ride the wire ─────────────────────────
+
+interface Frame {
   text: string;
   color: string;
-  dir: 1 | -1;
-  /** vertical lane offset so replies pass under requests */
-  lane: number;
-  w: number;
+  dir: 'up' | 'down';
+  y?: number;
+  size?: number;
+  at: number;
+  dur: number;
+  /** when it fades away */
+  out: number;
+  /** highlights over time: [from time, start char, end char, colour] */
+  hi?: [number, number, number, string][];
+  /** dim everything but the highlight from this time */
+  dimAt?: number;
+  /** stop short of the far end, as a fraction of the run (feed items land in the client's feed) */
 }
 
-const frame = (text: string, color: string, dir: 1 | -1, lane: number): FrameSpec => ({
-  text, color, dir, lane, w: Math.ceil(text.length * CHAR_W + 24),
-});
+const sub = (text: string) => [text.indexOf('sub1'), text.indexOf('sub1') + 4] as const;
 
-// a frame's x centre along the wire; dir +1 = client→relay
-const frameX = (u: number, spec: FrameSpec) => {
-  const half = spec.w / 2;
-  const left = CLIENT.x + NODE_HALF + NODE_GAP + half;
-  const right = RELAY.x - NODE_HALF - NODE_GAP - half;
-  const [from, to] = spec.dir > 0 ? [left, right] : [right, left];
-  return from + (to - from) * u;
+const E1 = '["EVENT", {…}]';
+const OK1 = '["OK", "a9f8…", true, ""]';
+const E2 = '["EVENT", {…}]';
+const OK2 = '["OK", "7c2d…", false, "invalid: bad signature"]';
+const REQ = '["REQ", "sub1", {"kinds":[1],"limit":3}]';
+const STORED = ['3f1a…', '9be0…', 'd52c…'];
+const evFrame = (id: string) => `["EVENT", "sub1", {"id":"${id}"}]`;
+const EOSE = '["EOSE", "sub1"]';
+const LIVE = '["EVENT", "sub1", {…}]';
+const CLOSE = '["CLOSE", "sub1"]';
+const CLOSED = '["CLOSED", "sub1", "error: shutting down idle subscription"]';
+const NOTICE = '["NOTICE", "a message for people"]';
+
+const FRAMES: Frame[] = [
+  // line 0: a frame of plain text ticks along
+  { text: '["…", "…"]', color: GREY, dir: 'up', at: on(0, 'plain') - 0.4, dur: 1.6, out: on(0, 'The') },
+  // line 1: publish and OK
+  { text: E1, color: SKY, dir: 'up', at: on(1, 'event') - 0.1, dur: 1.4, out: voice.end(1) + 0.1 },
+  {
+    text: OK1, color: GREEN, dir: 'down', at: on(1, 'OK') - 0.1, dur: 1.1, out: voice.end(1) + 0.1,
+    hi: [[on(1, 'naming'), OK1.indexOf('"a9f8'), OK1.indexOf('"a9f8') + 7, GREEN]],
+  },
+  // line 2: rejected
+  { text: E2, color: SKY, dir: 'up', at: on(2, 'Rejections') - 0.1, dur: 1.0, out: voice.end(2) + 0.1 },
+  {
+    text: OK2, color: RED, dir: 'down', size: 24, at: on(2, 'false') - 0.3, dur: 1.0, out: voice.end(2) + 0.1,
+    hi: [
+      [on(2, 'false'), OK2.indexOf('false'), OK2.indexOf('false') + 5, RED],
+      [on(2, 'machine'), OK2.indexOf('invalid:'), OK2.indexOf('invalid:') + 8, RED],
+    ],
+    dimAt: on(2, 'without'),
+  },
+  // line 3: the request
+  {
+    text: REQ, color: AMBER, dir: 'up', at: on(3, 'request') - 0.15, dur: 1.4, out: voice.end(3) + 0.1,
+    hi: [
+      [on(3, 'subscription'), sub(REQ)[0] - 1, sub(REQ)[1] + 1, AMBER],
+      [on(3, 'filter'), REQ.indexOf('{'), REQ.length - 1, AMBER],
+    ],
+  },
+  // line 4: stored events stream back, newest first
+  ...STORED.map((id, i): Frame => ({
+    text: evFrame(id), color: SKY, dir: 'down', at: on(4, 'stream') + i * 1.2, dur: 0.8, out: i < 2 ? on(4, 'stream') + (i + 1) * 1.2 - 0.4 : voice.end(4) + 0.1,
+    hi: i === 2 ? [[on(4, 'subscription'), sub(evFrame(id))[0] - 1, sub(evFrame(id))[1] + 1, AMBER]] : undefined,
+  })),
+  // line 5: end of stored events
+  { text: EOSE, color: GREY, dir: 'down', at: on(5, 'marker') - 0.1, dur: 1.2, out: voice.end(5) + 0.1 },
+  // line 6: a live push
+  { text: LIVE, color: SKY, dir: 'down', at: on(6, 'down') - 0.1, dur: 0.9, out: voice.end(6) + 0.1, hi: [[on(6, 'down') + 0.8, sub(LIVE)[0] - 1, sub(LIVE)[1] + 1, AMBER]] },
+  // line 7: three endings
+  { text: CLOSE, color: GREY, dir: 'up', at: on(7, 'close') - 0.1, dur: 1.0, out: voice.end(7) + 0.1 },
+  {
+    text: CLOSED, color: VIOLET, dir: 'down', size: 20, at: on(7, 'closed') - 0.1, dur: 0.9, out: voice.end(7) + 0.1,
+    hi: [[on(7, 'machine'), CLOSED.indexOf('error:'), CLOSED.indexOf('error:') + 6, RED]],
+  },
+  { text: NOTICE, color: INK, dir: 'down', y: DOWN_Y + 58, at: on(7, 'notice') - 0.1, dur: 0.9, out: voice.end(7) + 0.1 },
+];
+
+/** where a frame sits: it leaves its sender and comes to rest against the receiver */
+const framePos = (f: Frame, u: number) => {
+  const w = frameWidth(f.text, f.size ?? 26);
+  const lo = WIRE_L + 14 + w / 2;
+  const hi = WIRE_R - 14 - w / 2;
+  const [a, b] = f.dir === 'up' ? [Math.min(lo - 120, hi - 60), Math.max(hi, lo)] : [Math.max(hi + 120, lo + 60), Math.min(lo, hi)];
+  return lerp(a, b, u);
 };
 
-const F_EVENT = frame('["EVENT", {…}]', colors.ACCENT, 1, -26);
-const F_OK = frame('["OK", "a9f8…", true, ""]', colors.POSITIVE, -1, 26);
-const F_BAD = frame('["EVENT", {…}]', colors.ACCENT, 1, -26);
-const F_BADOK = frame('["OK", "7c2d…", false, "invalid: bad signature"]', colors.NEGATIVE, -1, 26);
-const F_REQ = frame('["REQ", "sub1", {"kinds":[1],"limit":3}]', colors.WARM, 1, -26);
-const F_EOSE = frame('["EOSE", "sub1"]', colors.MUTED, -1, 26);
-const F_CLOSE = frame('["CLOSE", "sub1"]', colors.MUTED, 1, -26);
-const F_LIVE = frame('["EVENT", "sub1", {…}]', colors.SECONDARY, -1, 26);
-// three stored events, newest first; each one leaves the store in turn
-const STORED_IDS = ['3f1a…', '9be0…', 'd52c…'];
-const STREAM: FrameSpec[] = STORED_IDS.map((id) => frame(`["EVENT", "sub1", {"id":"${id}"}]`, colors.SECONDARY, -1, 26));
-const SUB_W = 224; // the subscription chip sits just left of the relay, above the wire
-const CHIP_W = 124;
-const CHIP_H = 22;
-const CHIP_X = DB.x - 90 - CHIP_W;
+// ───────────────────────── the client's feed and the relay's shelf ─────────────────────────
 
-// a superseded frame fades from its resting opacity to nothing, so the next beat's frames read clearly
-const fadeOut = (from: number, to: number, u: number) => from + (to - from) * clamp01(u);
+const FEED_X = CLIENT.x + 10;
+const FEED_Y = (i: number) => 352 + i * 32;
+const SHELF_Y = (i: number) => 352 + i * 30;
 
-const CAM_WIRE: CameraState = { x: 630, y: 330, k: 1.12 };
+// ───────────────────────── timeline ─────────────────────────
 
-interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  stageU: ChannelRef<number>;
-  evtU: ChannelRef<number>;
-  storeU: ChannelRef<number>;
-  okU: ChannelRef<number>;
-  badU: ChannelRef<number>;
-  badOkU: ChannelRef<number>;
-  reqU: ChannelRef<number>;
-  subU: ChannelRef<number>;
-  streamU: ChannelRef<number>;
-  eoseU: ChannelRef<number>;
-  liveU: ChannelRef<number>;
-  closeReqU: ChannelRef<number>;
-  dimU: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const D = voice.duration;
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const stageU = tl.channel('stageU', 0);
-  const evtU = tl.channel('evtU', 0);
-  const storeU = tl.channel('storeU', 0);
-  const okU = tl.channel('okU', 0);
-  const badU = tl.channel('badU', 0);
-  const badOkU = tl.channel('badOkU', 0);
-  const reqU = tl.channel('reqU', 0);
-  const subU = tl.channel('subU', 0);
-  const streamU = tl.channel('streamU', 0);
-  const eoseU = tl.channel('eoseU', 0);
-  const liveU = tl.channel('liveU', 0);
-  const closeReqU = tl.channel('closeReqU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // Beat 1 — the whole vocabulary fits on one wire.
-  tl.caption({
-    at: 0.5,
-    dur: 5.8,
-    text: 'A client and a relay share one websocket, and everything they ever say is a short list of plain text. The client has three words. The relay has five. That is the entire wire protocol.',
-  });
-  tl.tween(stageU, 1, { at: 0.7, dur: 1.6, ease: ease.enter });
-  tl.tween(cam, CAM_WIRE, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.hold(6.3, 0.7);
-
-  // Beat 2 — publish.
-  tl.caption({
-    at: 7.0,
-    dur: 6.2,
-    text: 'Publishing is the first word — event — carrying the signed object from last chapter. The relay checks the signature, files the event away, and answers with an OK naming the id it accepted.',
-  });
-  tl.tween(evtU, 1, { at: 7.4, dur: 1.6, ease: ease.linear });
-  tl.tween(storeU, 1, { at: 9.2, dur: 0.7, ease: ease.pop });
-  tl.tween(okU, 1, { at: 10.0, dur: 1.6, ease: ease.linear });
-  tl.hold(13.4, 0.7);
-
-  // Beat 3 — rejection speaks a machine-readable dialect.
-  tl.caption({
-    at: 14.1,
-    dur: 6.2,
-    text: 'Rejections use the same word with false — and a reason that starts with a machine-readable prefix. Invalid, blocked, rate-limited, pow, duplicate: the client can react without parsing prose.',
-  });
-  tl.tween(badU, 1, { at: 14.5, dur: 1.4, ease: ease.linear });
-  tl.tween(badOkU, 1, { at: 16.2, dur: 1.8, ease: ease.linear });
-  tl.hold(20.3, 0.7);
-
-  // Beat 4 — subscribe.
-  tl.caption({
-    at: 21.0,
-    dur: 5.8,
-    text: 'The second word is the request — spelled R E Q on the wire: a subscription id the client invents, plus a filter. This one asks for the three newest text notes. The relay pins the subscription open on its side of the wire.',
-  });
-  tl.tween(reqU, 1, { at: 21.6, dur: 1.8, ease: ease.linear });
-  tl.tween(subU, 1, { at: 23.6, dur: 0.7, ease: ease.enter });
-  tl.hold(26.8, 0.7);
-
-  // Beat 5 — stored events stream back.
-  tl.caption({
-    at: 27.5,
-    dur: 5.6,
-    text: 'Stored events matching the filter stream back one by one, newest first, each tagged with the subscription id that asked for them.',
-  });
-  tl.tween(streamU, 1, { at: 27.9, dur: 3.6, ease: ease.linear });
-  tl.hold(33.1, 0.7);
-
-  // Beat 6 — EOSE, the line between past and present.
-  tl.caption({
-    at: 33.8,
-    dur: 5.6,
-    text: 'Then a small but important marker: end of stored events. Everything before this frame was history. Everything after it is live.',
-  });
-  tl.tween(eoseU, 1, { at: 34.2, dur: 1.6, ease: ease.linear });
-  tl.hold(39.4, 0.7);
-
-  // Beat 7 — live push.
-  tl.caption({
-    at: 40.1,
-    dur: 5.8,
-    text: 'Because the subscription stays open, when someone else publishes a matching note, the relay pushes it down the same wire immediately. No polling — the request is a standing question.',
-  });
-  tl.tween(liveU, 1, { at: 40.7, dur: 2.6, ease: ease.linear });
-  tl.hold(45.9, 0.7);
-
-  // Beat 8 — CLOSE (and CLOSED).
-  tl.caption({
-    at: 46.6,
-    dur: 5.8,
-    text: 'The client’s third word is close, ending the subscription by id. A relay can end it too — closed, with the same machine-readable prefixes — and a notice carries anything meant for human eyes.',
-  });
-  tl.tween(closeReqU, 1, { at: 47.2, dur: 1.6, ease: ease.linear });
-  tl.tween(subU, 0, { at: 49.0, dur: 0.7, ease: ease.move });
-  tl.hold(52.4, 0.7);
-
-  // Beat 9 — close.
-  tl.caption({
-    at: 53.1,
-    dur: 5.6,
-    text: 'Three words up, five words down, plain text all the way. Next: the filter object inside that request — the little query language that decides what flows back.',
-  });
-  tl.tween(dimU, 1, { at: 53.5, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 54.5, dur: 1.0, ease: ease.enter });
-  tl.hold(58.7, 1.2);
-
-  return {
-    tl, cam, stageU, evtU, storeU, okU, badU, badOkU, reqU, subU,
-    streamU, eoseU, liveU, closeReqU, dimU, closeU,
-  };
+  tl.tween(cam, { x: 640, y: 330, k: 1.04 }, { at: voice.at(8), dur: 9, ease: ease.move });
+  return { tl, clock, cam };
 }
-
 const scene = buildScene();
-scene.tl.applyOverrides(overrides as TimelineOverrides);
-const MOTION = {
-  file: 'src/viz/books/nips-the-event/chapter-3.overrides.json',
-  slug: 'books/nips-the-event/chapter-3',
-};
 
-function Frame_({ spec, u, hold = true, rest = 0.35 }: { spec: FrameSpec; u: number; hold?: boolean; rest?: number }) {
-  const t = clamp01(u);
-  if (t <= 0) return null;
-  if (t >= 1 && !hold) return null;
-  const x = frameX(t, spec);
-  const fade = t >= 1 ? rest : 1;
+// ───────────────────────── drawing ─────────────────────────
+
+/** 0 before `at`, 1 after `at + dur`, eased */
+const win = (t: number, at: number, dur: number, e: (u: number) => number = ease.move) => e(clamp((t - at) / dur));
+const flash = (t: number, at: number, dur = 0.8) => (t < at || t > at + dur ? 0 : Math.sin(((t - at) / dur) * Math.PI));
+
+function Chip({ x, y, text, color, opacity = 1, pulse = 0 }: { x: number; y: number; text: string; color: string; opacity?: number; pulse?: number }) {
+  if (opacity < 0.01) return null;
+  const w = text.length * 13.2 + 22;
   return (
-    <g opacity={fade}>
-      <rect x={x - spec.w / 2} y={WIRE_Y + spec.lane - 15} width={spec.w} height={30} rx={7}
-        fill={colors.PANEL} stroke={spec.color} strokeWidth={1.5} />
-      <text x={x} y={WIRE_Y + spec.lane + 5} textAnchor="middle" fill={spec.color}
-        fontSize={FRAME_FONT} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
-        {spec.text}
+    <g opacity={opacity}>
+      {pulse > 0.01 && <rect x={x - w / 2 - 10 * pulse} y={y - 17 - 10 * pulse} width={w + 20 * pulse} height={34 + 20 * pulse} rx={17 + 10 * pulse} fill="none" stroke={color} strokeWidth={2} opacity={1 - pulse * 0.6} />}
+      <rect x={x - w / 2} y={y - 17} width={w} height={34} rx={17} fill={mix('#0b1220', color, 0.3)} stroke={color} strokeWidth={2} />
+      <text x={x} y={y + 7} textAnchor="middle" fontFamily={MONO} fontSize={22} fontWeight={700} fill={color}>
+        {text}
       </text>
     </g>
   );
 }
 
-function Render_({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const stageU = s.get(scene.stageU);
-  const evtU = s.get(scene.evtU);
-  const storeU = s.get(scene.storeU);
-  const okU = s.get(scene.okU);
-  const badU = s.get(scene.badU);
-  const badOkU = s.get(scene.badOkU);
-  const reqU = s.get(scene.reqU);
-  const subU = s.get(scene.subU);
-  const streamU = s.get(scene.streamU);
-  const eoseU = s.get(scene.eoseU);
-  const liveU = s.get(scene.liveU);
-  const closeReqU = s.get(scene.closeReqU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+function MiniCard({ x, y, k = 1, opacity = 1, check = 0 }: { x: number; y: number; k?: number; opacity?: number; check?: number }) {
+  if (opacity < 0.01) return null;
+  return (
+    <g transform={`translate(${x},${y}) scale(${k})`} opacity={opacity}>
+      <rect x={-34} y={-42} width={68} height={84} rx={8} fill="#122136" stroke={SKY} strokeWidth={2} />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <rect key={i} x={-24} y={-32 + i * 10.5} width={i === 6 ? 30 : 46} height={4} rx={2} fill={i === 6 ? AMBER : SKY} opacity={0.75} />
+      ))}
+      <Check x={30} y={30} r={14} u={check} />
+    </g>
+  );
+}
 
-  const mainOp = 1 - dimU;
+export function Render({ s }: { s: SceneState }) {
+  const t = s.get(scene.clock);
+
+  // ── arrivals ──
+  const clientIn = win(t, 0.1, 0.7, ease.enter);
+  const relayIn = win(t, on(0, 'relay') - 0.1, 0.7, ease.enter);
+  const wire = win(t, on(0, 'one') - 0.1, 1.1, ease.draw);
+  const upWords = (i: number) => win(t, on(0, 'three') + i * 0.15, 0.45, ease.enter);
+  const downWords = (i: number) => win(t, on(0, 'five') - 0.1 + i * 0.12, 0.45, ease.enter);
+  const nip = win(t, on(0, 'entire'), 0.5, ease.enter) * (1 - win(t, voice.at(1) - 0.3, 0.5));
+
+  // ── the ending: words line up along the wire ──
+  const fin = win(t, on(8, 'Three') - 0.1, 1.2);
+  const fin2 = win(t, on(8, 'five') - 0.1, 1.2);
+  const dimRest = Math.max(fin, 0);
+  const filterIn = win(t, on(8, 'Next') - 0.05, 0.6, ease.enter);
+  const filterArrow = win(t, on(8, 'little') - 0.1, 0.7, ease.draw);
+
+  // which word is in use, for lighting the stacks
+  const litUp = [
+    Math.max(flash(t, on(1, 'event') - 0.1, 2.2), flash(t, on(2, 'Rejections') - 0.1, 1.6)),
+    flash(t, on(3, 'request') - 0.15, 2.4),
+    flash(t, on(7, 'close') - 0.1, 2),
+  ];
+  const litDown = [
+    Math.max(...STORED.map((_, i) => flash(t, on(4, 'stream') + i * 1.2, 1.4)), flash(t, on(6, 'down') - 0.1, 1.6)),
+    Math.max(flash(t, on(1, 'OK') - 0.1, 2), flash(t, on(2, 'false') - 0.3, 2)),
+    flash(t, on(5, 'marker') - 0.1, 2.2),
+    flash(t, on(7, 'closed') - 0.1, 2),
+    flash(t, on(7, 'notice') - 0.1, 2),
+  ];
+
+  // ── line 1: the card rides along, is checked, is filed ──
+  const e1 = FRAMES[1];
+  const e1u = win(t, e1.at, e1.dur);
+  const cardChecked = win(t, on(1, 'checks'), 0.6, ease.pop);
+  const cardFiled = win(t, on(1, 'files') - 0.05, 0.8);
+  const cardOn = t > e1.at && cardFiled < 1;
+
+  // ── the relay's shelf ──
+  const shelfOp = relayIn * (1 - dimRest);
+  const shelfItems = [{ id: 'a9f8…', at: on(1, 'files') + 0.7 }, ...STORED.map((id) => ({ id, at: -1 }))];
+
+  // ── the feed ──
+  const feedArrive = (i: number) => win(t, on(4, 'stream') + i * 1.2 + 0.9, 0.4, ease.enter);
+  const eose = win(t, on(5, 'end') - 0.1, 0.7);
+  const history = win(t, on(5, 'history'), 0.6);
+  const live = win(t, on(5, 'live'), 0.6);
+  const liveItem = win(t, on(6, 'down') + 0.7, 0.5, ease.enter);
+  const feedOp = 1 - dimRest;
+
+  // ── the pinned subscription ──
+  const pin = win(t, on(3, 'pins') - 0.05, 0.9);
+  const unpin = win(t, on(7, 'subscription') - 0.1, 0.8);
+  const chipPulse = Math.max(flash(t, on(6, 'matching') - 0.1, 0.9), flash(t, on(6, 'standing') - 0.1, 1.1), flash(t, on(6, 'question'), 1.0));
+
+  // ── line 6: someone else ──
+  const other = win(t, on(6, 'someone') - 0.2, 0.6, ease.enter) * (1 - win(t, voice.end(6) + 0.1, 0.6));
+  const otherPub = win(t, on(6, 'publishes') - 0.1, 0.9);
+
+  // ── labels under the wire ──
+  const under = (at: number, until: number) => win(t, at, 0.45, ease.enter) * (1 - win(t, until, 0.5));
+  const L_ = [
+    { text: 'prefix first, then the reason', at: on(2, 'machine'), until: voice.end(2) + 0.1, color: INK, row: 0 },
+    { text: 'sub1 = an id the client invents', at: on(3, 'invents') - 0.2, until: voice.end(3) + 0.1, color: AMBER, row: 0 },
+    { text: 'kinds [1] = text notes · limit 3', at: on(3, 'three'), until: voice.end(3) + 0.1, color: INK, row: 1 },
+    { text: 'EOSE: end of stored events', at: on(5, 'end'), until: voice.end(5) + 0.1, color: INK, row: 0 },
+    { text: 'pushed at once, no polling', at: on(6, 'No'), until: voice.end(6) + 0.1, color: INK, row: 0 },
+    { text: 'CLOSE: client ends it', at: on(7, 'close'), until: voice.end(7) + 0.1, color: INK, row: 4 },
+    { text: 'CLOSED: relay ends it', at: on(7, 'closed'), until: voice.end(7) + 0.1, color: INK, row: 5 },
+    { text: 'NOTICE: words for humans', at: on(7, 'notice'), until: voice.end(7) + 0.1, color: INK, row: 6 },
+  ];
+  const ROW_Y = [348, 384, 0, 0, 404, 440, 476];
+
+  // ── prefix tags ──
+  const PREFIX = [
+    { w: 'invalid', at: on(2, 'Invalid'), c: RED },
+    { w: 'blocked', at: on(2, 'blocked'), c: RED },
+    { w: 'rate-limited', at: on(2, 'rate'), c: RED },
+    { w: 'pow', at: on(2, 'pow'), c: INK },
+    { w: 'duplicate', at: on(2, 'duplicate'), c: INK },
+  ];
+  const prefW = PREFIX.map((p) => p.w.length * 15.6 + 26);
+  const prefTotal = prefW.reduce((a, b) => a + b, 0) + 16 * (PREFIX.length - 1);
+  const prefOut = win(t, voice.end(2) + 0.1, 0.5);
+  const reads = win(t, on(2, 'react') - 0.1, 0.7, ease.draw) * (1 - prefOut);
+
+  const flow = (t * 60) % 40;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
+    <Camera {...s.get(scene.cam)}>
+      {/* the wire */}
+      {wire > 0.01 && (
+        <g>
+          <line x1={WIRE_L} x2={lerp(WIRE_L, WIRE_R, wire)} y1={WIRE_Y} y2={WIRE_Y} stroke={SKY} strokeWidth={18} strokeOpacity={0.08} strokeLinecap="round" />
+          <line x1={WIRE_L} x2={lerp(WIRE_L, WIRE_R, wire)} y1={WIRE_Y} y2={WIRE_Y} stroke="#cbd5e1" strokeWidth={4} strokeLinecap="round" opacity={0.75} />
+          <line x1={WIRE_L} x2={lerp(WIRE_L, WIRE_R, wire)} y1={WIRE_Y} y2={WIRE_Y} stroke="#ffffff" strokeWidth={2} strokeDasharray="3 37" strokeDashoffset={-flow} opacity={0.8} />
+          <Label x={640} y={WIRE_Y + 74} text="NIP-01 · one websocket" size={24} color={DIM} weight={500} opacity={nip} />
+        </g>
+      )}
 
-      <g opacity={mainOp}>
-        <Camera {...cam}>
-          {stageU > 0 && (
-            <g opacity={stageU}>
-              <ServiceNode x={CLIENT.x} y={CLIENT.y} kind="client" label="client" sublabel="any app" u={stageU} />
-              <ServiceNode x={RELAY.x} y={RELAY.y} kind="server" label="relay" sublabel="websocket" u={stageU} />
-              <line x1={WIRE_X0} y1={WIRE_Y} x2={WIRE_X0 + (WIRE_X1 - WIRE_X0) * stageU} y2={WIRE_Y}
-                stroke={colors.GRID} strokeWidth={2} strokeDasharray="2 6" opacity={0.8} />
-              {/* the vocabulary each side speaks: three words client, five relay */}
-              <text x={CLIENT.x} y={CLIENT.y + 58} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={0.85}>
-                three words
-              </text>
-              <text x={CLIENT.x} y={CLIENT.y + 80} textAnchor="middle" fill={colors.ACCENT} fontSize={14} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
-                EVENT · REQ · CLOSE
-              </text>
-              <text x={RELAY.x} y={RELAY.y + 58} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={0.85}>
-                five words
-              </text>
-              <text x={RELAY.x} y={RELAY.y + 80} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
-                EVENT · OK · EOSE
-              </text>
-              <text x={RELAY.x} y={RELAY.y + 100} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
-                CLOSED · NOTICE
-              </text>
-              {/* the relay's storage */}
-              <g opacity={stageU}>
-                <ellipse cx={DB.x} cy={DB.y - 26} rx={44} ry={12} fill={colors.PANEL} stroke={colors.MUTED} strokeWidth={1.5} />
-                <path d={`M${DB.x - 44},${DB.y - 26} v40 a44,12 0 0 0 88,0 v-40`} fill={colors.PANEL} stroke={colors.MUTED} strokeWidth={1.5} />
-                <text x={DB.x} y={DB.y + 44} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={0.85}>
-                  stored events
-                </text>
-              </g>
-            </g>
-          )}
+      {/* frames */}
+      {FRAMES.map((f, i) => {
+        const u = win(t, f.at, f.dur);
+        if (t < f.at) return null;
+        const op = clamp((t - f.at) / 0.25) * (1 - win(t, f.out, 0.45));
+        if (op < 0.01) return null;
+        let hi: [number, number] | undefined;
+        let hiColor: string | undefined;
+        let hiAmt = 0;
+        for (const h of f.hi ?? []) {
+          if (t >= h[0]) {
+            hi = [h[1], h[2]];
+            hiColor = h[3];
+            hiAmt = clamp((t - h[0]) / 0.3);
+          }
+        }
+        const y = f.y ?? (f.dir === 'up' ? UP_Y : DOWN_Y);
+        return (
+          <WireFrame
+            key={i}
+            x={framePos(f, u)}
+            y={y}
+            text={f.text}
+            color={f.color}
+            size={f.size ?? 26}
+            opacity={op}
+            hi={hi}
+            hiColor={hiColor}
+            hiAmt={hiAmt}
+            dimRest={f.dimAt ? win(t, f.dimAt, 0.6) : 0}
+          />
+        );
+      })}
 
-          {/* beat 5: the stored events leave the store one by one, as their frames go out */}
-          {streamU > 0 && STORED_IDS.map((id, i) => {
-            const leave = clamp01(streamU * 3 - i * 0.75);
-            const y = DB.y - 30 + i * 28;
+      {/* the card from last chapter rides the first EVENT */}
+      {cardOn && (
+        <MiniCard
+          x={lerp(framePos(e1, e1u) - frameWidth(E1, 26) / 2 + 40, RELAY.x + RELAY.w / 2, cardFiled)}
+          y={lerp(UP_Y - 70, SHELF_Y(0), cardFiled)}
+          k={lerp(1, 0.4, cardFiled)}
+          check={cardChecked}
+          opacity={1 - cardFiled * 0.6}
+        />
+      )}
+
+      {/* the pinned sub1 chip on the relay's side of the wire */}
+      {(() => {
+        const req = FRAMES[5];
+        if (t < on(3, 'pins') - 0.1) return null;
+        const from = { x: framePos(req, 1) - frameWidth(REQ, 26) / 2 + 14 + sub(REQ)[0] * 15.6 + 31, y: UP_Y };
+        const to = { x: RELAY.x - 44, y: WIRE_Y };
+        const p = smooth(pin);
+        const op = (1 - unpin) * (1 - dimRest);
+        return <Chip x={lerp(from.x, to.x, p)} y={lerp(from.y, to.y, p) - Math.sin(p * Math.PI) * 30} text="sub1" color={AMBER} opacity={op} pulse={chipPulse} />;
+      })()}
+      {unpin > 0.01 && unpin < 1 && (
+        <g opacity={1 - unpin}>
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <circle key={i} cx={RELAY.x - 44 + Math.cos(i) * 40 * unpin} cy={WIRE_Y + Math.sin(i * 1.7) * 30 * unpin} r={4} fill={AMBER} />
+          ))}
+        </g>
+      )}
+
+      {/* boxes */}
+      <NodeBox {...CLIENT} label="client" color={SKY} opacity={clientIn} size={34} lit={Math.max(reads, litUp.reduce((a, b) => Math.max(a, b), 0) * 0.6)} />
+      <NodeBox {...RELAY} label="relay" color={VIOLET} opacity={relayIn} size={34} lit={Math.max(cardChecked * (1 - cardFiled), chipPulse)} />
+      <Check x={RELAY.x + RELAY.w - 6} y={RELAY.y + 6} r={18} u={cardChecked * (1 - win(t, voice.end(1), 0.5))} />
+
+      {/* word stacks */}
+      {UP_STACK.map((w, i) => {
+        const a = upWords(i);
+        if (a < 0.01) return null;
+        const x = lerp(w.x, 380 + i * 150, fin);
+        const y = lerp(w.y, WIRE_Y - 52, fin);
+        const lit = litUp[i];
+        return (
+          <text key={w.w} x={x} y={y} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={lerp(24, 30, fin)} fill={mix('#7dd3fc', '#ffffff', lit)} opacity={a * (0.8 + 0.2 * Math.max(lit, fin))}>
+            {w.w}
+          </text>
+        );
+      })}
+      {DOWN_STACK.map((w, i) => {
+        const a = downWords(i);
+        if (a < 0.01) return null;
+        const x = lerp(w.x, 330 + i * 150, fin2);
+        const y = lerp(w.y, WIRE_Y + 74, fin2);
+        const lit = litDown[i];
+        return (
+          <text key={w.w + i} x={x} y={y} textAnchor="middle" fontFamily={MONO} fontWeight={700} fontSize={lerp(24, 30, fin2)} fill={mix('#c4b5fd', '#ffffff', lit)} opacity={a * (0.8 + 0.2 * Math.max(lit, fin2))}>
+            {w.w}
+          </text>
+        );
+      })}
+      <Label x={CLIENT.x + CLIENT.w + 26} y={150} text="3 words" size={30} color={SKY} anchor="start" opacity={upWords(0) * (1 - win(t, voice.at(1) - 0.2, 0.6))} />
+      <Label x={RELAY.x - 26} y={150} text="5 words" size={30} color={VIOLET} anchor="end" opacity={downWords(0) * (1 - win(t, voice.at(1) - 0.2, 0.6))} />
+      {/* the ending's arrows */}
+      {fin > 0.01 && (
+        <g opacity={fin}>
+          <Label x={640} y={WIRE_Y - 112} text="3 up · 5 down" size={34} color={INK} weight={700} />
+          <path d={`M${WIRE_L + 20},${WIRE_Y - 34} H${WIRE_R - 30} l-12,-8 m12,8 l-12,8`} fill="none" stroke={SKY} strokeWidth={2.5} opacity={0.7} />
+        </g>
+      )}
+      {fin2 > 0.01 && <path d={`M${WIRE_R - 20},${WIRE_Y + 34} H${WIRE_L + 30} l12,-8 m-12,8 l12,8`} fill="none" stroke={VIOLET} strokeWidth={2.5} opacity={0.7 * fin2} />}
+
+      {/* the relay's shelf of stored events */}
+      {shelfOp > 0.01 && (
+        <g opacity={shelfOp}>
+          <line x1={RELAY.x + 8} x2={RELAY.x + RELAY.w - 8} y1={SHELF_Y(0) - 24} y2={SHELF_Y(0) - 24} stroke={VIOLET} strokeWidth={3} opacity={0.6} />
+          {shelfItems.map((it, i) => {
+            const a = it.at < 0 ? 1 : win(t, it.at, 0.4, ease.enter);
+            const row = it.at < 0 ? i - 1 + win(t, on(1, 'files') + 0.5, 0.5) : 0;
+            if (a < 0.01) return null;
+            const sending = i > 0 ? flash(t, on(4, 'stream') + (i - 1) * 1.2 - 0.1, 0.7) : 0;
             return (
-              <g key={id} opacity={clamp01(streamU * 8) * (1 - 0.65 * leave)}>
-                <rect x={CHIP_X} y={y} width={CHIP_W} height={CHIP_H} rx={6}
-                  fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-                <text x={CHIP_X + CHIP_W / 2} y={y + 15} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
-                  {`${id} kind 1`}
+              <g key={it.id} opacity={a}>
+                <rect x={RELAY.x + 20} y={SHELF_Y(row) - 13} width={170} height={26} rx={6} fill={mix('#151a2e', SKY, 0.12 + 0.4 * sending)} stroke={VIOLET} strokeOpacity={0.6} />
+                <text x={RELAY.x + 34} y={SHELF_Y(row) + 7} fontFamily={MONO} fontSize={20} fill={INK}>
+                  {it.id}
                 </text>
               </g>
             );
           })}
+          <Label x={RELAY.x + RELAY.w / 2} y={SHELF_Y(4) + 14} text="stored" size={22} color={VIOLET} weight={600} opacity={win(t, on(1, 'files'), 0.5)} />
+        </g>
+      )}
 
-          {/* beat 2: EVENT → store → OK */}
-          <Frame_ spec={F_EVENT} u={evtU} hold={false} />
-          {storeU > 0 && (
-            <g opacity={storeU}>
-              <circle cx={DB.x} cy={DB.y - 4 - 10 * storeU} r={5} fill={colors.ACCENT} />
-              <circle cx={RELAY.x + 62} cy={RELAY.y - 24} r={11} fill="none" stroke={colors.POSITIVE} strokeWidth={2} />
-              <path d={`M${RELAY.x + 56} ${RELAY.y - 24} l4 4 l8 -9`} fill="none" stroke={colors.POSITIVE} strokeWidth={2} strokeLinecap="round" />
-            </g>
+      {/* the client's feed */}
+      {feedOp > 0.01 && (
+        <g opacity={feedOp}>
+          {STORED.map((id, i) => {
+            const a = feedArrive(i);
+            if (a < 0.01) return null;
+            const col = mix(INK, SEPIA, history);
+            return (
+              <g key={id} opacity={a} transform={`translate(${(1 - a) * 30},0)`}>
+                <rect x={FEED_X} y={FEED_Y(i) - 14} width={190} height={28} rx={6} fill={mix('#122136', '#2a2216', history)} stroke={mix(SKY, SEPIA, history)} strokeOpacity={0.7} />
+                <text x={FEED_X + 12} y={FEED_Y(i) + 7} fontFamily={MONO} fontSize={20} fill={col}>
+                  {id}
+                </text>
+                <text x={FEED_X + 178} y={FEED_Y(i) + 7} textAnchor="end" fontFamily={MONO} fontSize={20} fontWeight={700} fill={AMBER} opacity={0.9}>
+                  sub1
+                </text>
+              </g>
+            );
+          })}
+          <Label x={FEED_X + 210} y={FEED_Y(0) + 8} text="newest first" size={24} color={INK} anchor="start" weight={600} opacity={win(t, on(4, 'newest'), 0.4, ease.enter) * (1 - history)} />
+          <Label x={FEED_X + 210} y={FEED_Y(1) + 8} text="example ids" size={20} color={DIM} anchor="start" weight={500} opacity={feedArrive(0) * (1 - history)} />
+          {eose > 0.01 && (
+            <line x1={FEED_X - 6} x2={lerp(FEED_X - 6, FEED_X + 196, eose)} y1={FEED_Y(3) - 12} y2={FEED_Y(3) - 12} stroke={INK} strokeWidth={3} strokeLinecap="round" />
           )}
-          {/* the OK from beat 2 steps back once the rejection starts */}
-          <Frame_ spec={F_OK} u={okU} rest={fadeOut(0.35, 0, badU)} />
-
-          {/* beat 3: rejected EVENT; its OK replaces the earlier one at the same spot */}
-          <Frame_ spec={F_BAD} u={badU} hold={false} />
-          <Frame_ spec={F_BADOK} u={badOkU} rest={fadeOut(0.35, 0, reqU)} />
-          {badOkU >= 1 && (
-            <text x={640} y={WIRE_Y + 66} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14} fontFamily="monospace" opacity={0.9 * (1 - reqU)}>
-              prefix: invalid | blocked | rate-limited | pow | duplicate | …
-            </text>
-          )}
-
-          {/* beat 4: REQ + subscription chip */}
-          <Frame_ spec={F_REQ} u={reqU} hold={false} />
-          {subU > 0 && (
-            <g opacity={subU}>
-              <rect x={RELAY.x - 96 - SUB_W} y={RELAY.y - 100} width={SUB_W} height={34} rx={8}
-                fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.5} />
-              <text x={RELAY.x - 96 - SUB_W / 2} y={RELAY.y - 78} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
-                sub1: kinds [1] · limit 3
+          <Label x={FEED_X + 210} y={FEED_Y(1) + 8} text="history" size={26} color={SEPIA} anchor="start" opacity={history} />
+          <Label x={FEED_X + 210} y={FEED_Y(3) + 18} text="live" size={26} color={GREEN} anchor="start" opacity={live} />
+          {live > 0.01 && <rect x={FEED_X - 6} y={FEED_Y(3) - 6} width={202} height={36} rx={8} fill={GREEN} opacity={0.06 + 0.06 * breathe(t, 1.8)} />}
+          {liveItem > 0.01 && (
+            <g opacity={liveItem}>
+              <rect x={FEED_X} y={FEED_Y(3)} width={190} height={28} rx={6} fill={mix('#122136', GREEN, 0.15 + 0.5 * flash(t, on(6, 'down') + 0.7, 1.2))} stroke={GREEN} />
+              <text x={FEED_X + 12} y={FEED_Y(3) + 21} fontFamily={MONO} fontSize={20} fill={INK}>
+                new note
               </text>
             </g>
           )}
-
-          {/* beat 5: the stored stream */}
-          {STREAM.map((spec, i) => (
-            <Frame_ key={i} spec={spec} u={clamp01(streamU * 3 - i * 0.75)} hold={false} />
-          ))}
-
-          {/* beat 6: EOSE */}
-          <Frame_ spec={F_EOSE} u={eoseU} rest={fadeOut(0.6, 0, liveU)} />
-          {eoseU >= 1 && liveU < 1 && (
-            <text x={640} y={WIRE_Y + 66} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={0.75}>
-              ← history · live →
-            </text>
-          )}
-
-          {/* beat 7: someone else publishes; relay pushes live. The author sits above the relay, clear of the chip */}
-          {liveU > 0 && (
-            <g>
-              <g opacity={Math.min(1, liveU * 3) * subU}>
-                <circle cx={RELAY.x} cy={RELAY.y - 150} r={16} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.5} />
-                <circle cx={RELAY.x} cy={RELAY.y - 150} r={5} fill={colors.SECONDARY} />
-                <text x={RELAY.x + 26} y={RELAY.y - 145} fill={colors.SECONDARY} fontSize={14}>another app</text>
-                <line x1={RELAY.x} y1={RELAY.y - 134} x2={RELAY.x} y2={RELAY.y - 30} stroke={colors.SECONDARY} strokeWidth={1.5} strokeDasharray="3 4"
-                  strokeDashoffset={-liveU * 12} />
-              </g>
-              <Frame_ spec={F_LIVE} u={clamp01(liveU * 2 - 1)} />
-            </g>
-          )}
-
-          {/* beat 8: CLOSE */}
-          <Frame_ spec={F_CLOSE} u={closeReqU} rest={0.7} />
-        </Camera>
-      </g>
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={108} y={218} width={1064} height={214} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={278} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            Three words up, five words down
-          </text>
-          <text x={640} y={324} textAnchor="middle" fill={colors.ACCENT} fontSize={15} fontFamily="monospace">
-            client: EVENT · REQ · CLOSE
-          </text>
-          <text x={640} y={352} textAnchor="middle" fill={colors.SECONDARY} fontSize={15} fontFamily="monospace">
-            relay: EVENT · OK · EOSE · CLOSED · NOTICE
-          </text>
-          <text x={640} y={396} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontFamily="monospace" opacity={0.8}>
-            NIP-01 — every frame a JSON array on one websocket
-          </text>
         </g>
       )}
-    </>
+
+      {/* someone else publishes */}
+      {other > 0.01 && (
+        <g opacity={other}>
+          <NodeBox x={560} y={58} w={180} h={56} label="someone else" color={SKY} size={22} />
+          <Label x={650} y={146} text="a new note arrives" size={24} color={INK} weight={500} opacity={win(t, on(6, 'publishes'), 0.4, ease.enter)} />
+          {otherPub > 0.01 && otherPub < 1 && (
+            <g>
+              <circle cx={lerp(740, RELAY.x + 20, otherPub)} cy={lerp(86, RELAY.y + 8, otherPub)} r={9} fill={SKY} />
+              <circle cx={lerp(740, RELAY.x + 20, otherPub)} cy={lerp(86, RELAY.y + 8, otherPub)} r={20} fill={SKY} opacity={0.2} />
+            </g>
+          )}
+          <path d={`M740,86 Q${900},${100} ${RELAY.x + 20},${RELAY.y + 8}`} fill="none" stroke={SKY} strokeWidth={2} strokeDasharray="5 7" opacity={0.5 * otherPub} />
+        </g>
+      )}
+
+      {/* prefix tags */}
+      {PREFIX.map((p, i) => {
+        const a = win(t, p.at - 0.05, 0.4, ease.enter) * (1 - prefOut);
+        if (a < 0.01) return null;
+        const x = 640 - prefTotal / 2 + prefW.slice(0, i).reduce((m, v) => m + v + 16, 0);
+        return (
+          <g key={p.w} opacity={a} transform={`translate(0,${(1 - a) * 12})`}>
+            <rect x={x} y={402} width={prefW[i]} height={40} rx={10} fill={mix('#0b1220', p.c, 0.16)} stroke={p.c} strokeWidth={2} />
+            <text x={x + prefW[i] / 2} y={430} textAnchor="middle" fontFamily={MONO} fontSize={26} fontWeight={700} fill={p.c}>
+              {p.w}
+            </text>
+          </g>
+        );
+      })}
+      {/* the client reads only the prefix */}
+      {reads > 0.01 && (() => {
+        const f = FRAMES[4];
+        const x0 = framePos(f, 1) - frameWidth(f.text, 24) / 2 + 14 + OK2.indexOf('invalid:') * 14.4 + 50;
+        return <path d={`M${x0},${DOWN_Y + 22} Q${x0 - 120},${DOWN_Y + 90} ${CLIENT.x + CLIENT.w - 10},${CLIENT.y + CLIENT.h - 10}`} fill="none" stroke={RED} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - reads} />;
+      })()}
+
+      {/* labels under the wire */}
+      {L_.map((l) => (
+        <Label key={l.text} x={640} y={ROW_Y[l.row]} text={l.text} size={26} color={l.color} weight={600} opacity={under(l.at, l.until)} />
+      ))}
+
+      {/* next: the filter */}
+      {filterIn > 0.01 && (
+        <g opacity={filterIn}>
+          <rect x={860} y={402} width={370} height={54} rx={12} fill="#2a2108" stroke={AMBER} strokeWidth={2.5} />
+          <text x={880} y={437} fontFamily={MONO} fontSize={24} fill={INK}>
+            {'{"kinds":[1],"limit":3}'}
+          </text>
+          <Label x={1045} y={490} text="next: the filter" size={28} color={AMBER} />
+          {filterArrow > 0.01 && <path d={`M760,${470} Q800,${430} ${852},${429}`} fill="none" stroke={AMBER} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - filterArrow} />}
+          {filterArrow > 0.99 && <path d="M852,429 l-14,-8 l2,15 Z" fill={AMBER} />}
+        </g>
+      )}
+    </Camera>
   );
 }
 
 export function Chapter3() {
   return (
     <div style={{ padding: '4vh 4vw' }}>
-      <Player timeline={scene.tl} loop motion={MOTION}>
-        {(s) => <Render_ s={s} />}
+      <Player timeline={scene.tl} loop>
+        {(s) => <Render s={s} />}
       </Player>
     </div>
   );
 }
-
-export { Render_ as Render };
 export const vizScene = () => scene;

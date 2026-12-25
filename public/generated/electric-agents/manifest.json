@@ -5,6 +5,35 @@
   "subtitle": "An agent is a log",
   "animal": "animal.webp",
   "accent": "#d6202b",
+  "renewed": {
+    "on": "2026-12-25",
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -14,18 +43,18 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.776,
-        18.135,
-        29.269,
-        40.217,
-        48.17,
-        58.434,
-        67.234,
-        76.197,
-        84.916,
-        94.541
+        10.802,
+        21.073,
+        33.136,
+        47.896,
+        57.436,
+        69.083,
+        78.501,
+        88.677,
+        98.359,
+        109.24
       ],
-      "duration": 102.447
+      "duration": 119.617
     },
     {
       "number": 2,
@@ -35,19 +64,19 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.407,
-        17.949,
-        26.54,
-        36.896,
-        48.494,
-        57.294,
-        69.311,
-        79.075,
-        89.756,
-        99.926,
-        111.443
+        8.886,
+        20.671,
+        30.93,
+        42.155,
+        55.993,
+        65.621,
+        79.088,
+        90.011,
+        102.077,
+        113.277,
+        126.43
       ],
-      "duration": 122.414
+      "duration": 140.217
     },
     {
       "number": 3,
@@ -57,18 +86,18 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        11.877,
-        20.457,
-        33.866,
-        43.654,
-        53.778,
-        64.958,
-        73.096,
-        82.512,
-        92.81,
-        99.707
+        12.231,
+        22.007,
+        36.907,
+        48.118,
+        59.287,
+        71.807,
+        81.697,
+        92.426,
+        104.11,
+        112.222
       ],
-      "duration": 108.855
+      "duration": 124.027
     },
     {
       "number": 4,
@@ -78,19 +107,20 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        8.382,
-        19.621,
-        28.235,
-        38.986,
-        45.035,
-        52.465,
-        62.333,
-        72.26,
-        82.489,
-        92.752,
-        100.275
+        11.002,
+        24.994,
+        34.713,
+        46.844,
+        53.741,
+        62.914,
+        74.157,
+        85.33,
+        95.264,
+        102.682,
+        111.552
       ],
-      "duration": 106.997
+      "duration": 122.203
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

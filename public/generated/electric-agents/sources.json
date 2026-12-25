@@ -1,0 +1,824 @@
+{
+ "version": 1,
+ "slug": "electric-agents",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Turning the Agent Inside Out",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "You start an agent on your laptop. It runs for ten minutes. Then you close the lid to go to a meeting, and the session stays on this laptop.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sessions: saved continuously, returned to after exiting",
+       "url": "https://code.claude.com/docs/en/sessions.md",
+       "quote": "as you work, so you can return to one after exiting"
+      },
+      {
+       "label": "Guarding the log",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "You can't check on it from your phone."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The live session can't be checked from a phone, shared with a colleague, or given to a supervisor agent.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Guarding the log",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "You can't check on it from your phone. You can't share the live session with a colleague. You can't point a supervisor agent at it."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The missing features share one cause: the session log sits in a hidden file or behind an interface, so it isn't addressable.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Guarding the log",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "These feel like missing features, but they're all symptoms of the same thing."
+      },
+      {
+       "label": "Guarding the log",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "It's dumped into a hidden file on your computer somewhere"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Kleppmann's essay puts a commit log at the core of the database, with indexes, caches and materialized views derived from it, and a view can be rebuilt from the log at any time.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Turning the database inside-out (2015)",
+       "url": "https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html",
+       "quote": "At its core is a distributed, durable commit log"
+      },
+      {
+       "label": "Turning the database inside-out (2015)",
+       "url": "https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html",
+       "quote": "could rebuild it from the log at any time"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The agent is turned inside out: its hidden log is exposed as a Durable Stream.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Guarding the log",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "turn the agent inside out and just expose the log, on the outside"
+      },
+      {
+       "label": "Guarding the log",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "In a data primitive like a Durable Stream"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Messages, model calls and tool calls are typed events on one addressable, append-only stream that lives online.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "LLM call step lifecycle"
+      },
+      {
+       "label": "Announcing Durable Streams",
+       "url": "https://electric.ax/blog/2025/12/09/announcing-durable-streams",
+       "quote": "Each stream is an addressable, append-only log that clients can read from any position"
+      },
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "It's where the agent lives"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Spawning a coder entity gives it a stable URL that can be observed or prompted again.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Shared coding sessions",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "The coder now has a stable URL that can be observed or prompted again."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The model is the current subscriber, and the agent persists when the model is swapped mid-session.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "Swap models or tools mid-session and the agent persists."
+      },
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "The model is just the current subscriber doing the thinking."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Other readers, such as a phone, a teammate or a supervisor agent, can join a session, and each one tracks its own position.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Shared coding sessions",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "have other agents subscribe to the same session"
+      },
+      {
+       "label": "How It Works",
+       "url": "https://electric.ax/blog/2025/12/09/announcing-durable-streams",
+       "quote": "progress is tracked client-side"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The inversion gives sessions that survive crashes, observation from anywhere, resumption from any point, sharing and forking.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Inverting the paradigm",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "sessions survive crashes and disconnects"
+      },
+      {
+       "label": "Inverting the paradigm",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "monitor agents from anywhere"
+      },
+      {
+       "label": "Inverting the paradigm",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "connect to and resume sessions from any point"
+      },
+      {
+       "label": "Inverting the paradigm",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "share sessions with users, devices and other agents"
+      },
+      {
+       "label": "Inverting the paradigm",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "for concurrency and exploration"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "The thesis: the agent is the durable stream, and everything else is a projection or a subscriber.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "The agent is the durable stream."
+      },
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "Everything else is a projection or a subscriber."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Stream, Twenty Projections",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "As the agent operates, the runtime appends run events (a run opens), step events (each an LLM call), and text delta events that stream the text out.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "populated by the runtime as the agent operates"
+      },
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "Agent run lifecycle"
+      },
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "Incremental text content"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Tool calls, inbox messages and an entity's custom state are all events on the same stream.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "Tool call lifecycle"
+      },
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "Inbound messages"
+      },
+      {
+       "label": "Managing state",
+       "url": "https://electric.ax/docs/agents/usage/managing-state.md",
+       "quote": "State is backed by the entity's durable stream."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A raw log of events is hard to query; typed projections of runs, messages and tool calls, updated live as events land, are what you want.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "Raw logs aren't ergonomic"
+      },
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "You want typed projections"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "StreamDB routes each event by its type to a collection, and by its key to a row within it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Durable State: change events",
+       "url": "https://electric.ax/docs/streams/durable-state.md",
+       "quote": "routes events to the correct collection"
+      },
+      {
+       "label": "Durable State: change events",
+       "url": "https://electric.ax/docs/streams/durable-state.md",
+       "quote": "Unique identifier for the entity within its type"
+      },
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "projects those collections over the stream"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A tool call's first event has status started and inserts its row; the statuses run started, args_complete, executing, completed or failed, in that order.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Built-in collections: ToolCall status",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "\"started\" | \"args_complete\" | \"executing\" | \"completed\" | \"failed\""
+      },
+      {
+       "label": "Durable State: change events",
+       "url": "https://electric.ax/docs/streams/durable-state.md",
+       "quote": "materialize state by applying them in order"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A tool call's later events carry the same key, and its status moves through args_complete and executing to completed or failed, on one row.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Built-in collections: ToolCall status",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "\"started\" | \"args_complete\" | \"executing\" | \"completed\" | \"failed\""
+      },
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "All collections use `key` as the primary key"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Each change is applied in order to the row with the same type and key, so the latest value replaces the old one in place, while the stream itself stays append-only.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Durable State: MaterializedState",
+       "url": "https://electric.ax/docs/streams/durable-state.md",
+       "quote": "materialize state by applying them in order"
+      },
+      {
+       "label": "What are Durable Streams?",
+       "url": "https://electric.ax/blog/2025/12/09/announcing-durable-streams",
+       "quote": "Each stream is an addressable, append-only log"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Inbox events become message rows, and custom collections declared on the entity become state rows.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Managing state",
+       "url": "https://electric.ax/docs/agents/usage/managing-state.md",
+       "quote": "Entities can declare custom persistent collections."
+      },
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "Inbound messages"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Every entity has twenty built-in collections, including runs, steps, texts, tool calls, errors, wakes, signals and child status.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "Every entity automatically has these 20 collections"
+      },
+      {
+       "label": "Built-in collections",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "Wake delivery records"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The stack has three layers: Durable Streams at the base, typed collections over it, and live queries on top; each layer is a view of the one below.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "Durable Streams at the base"
+      },
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "Each layer is a view of the one below it"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "Each table is derived from the stream, so replaying the stream from the start rebuilds every row.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "replay the projection to recover"
+      },
+      {
+       "label": "Turning the database inside-out (2015)",
+       "url": "https://martin.kleppmann.com/2015/03/04/turning-the-database-inside-out.html",
+       "quote": "could rebuild it from the log at any time"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Asleep Between Wakes",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Here is the strangest thing about an Electric agent. Between actions, no process runs for it. No loop spinning, no memory held. Just its stream, at rest.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "no process, no memory, no running handler"
+      },
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "The entity persists."
+      },
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "It's where the agent lives"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A wake is a single handler invocation triggered by something outside the handler.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "A wake is a single handler invocation triggered by something outside the handler"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Seven things can wake an entity: a message, a child finishing, an observed entity or shared state changing, a schedule, a webhook, or a Postgres sync source.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "There are seven things that can wake an entity"
+      },
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "a new message, a child finishing, a change in an observed stream, a schedule, a webhook source, or a Postgres sync source"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The runtime persists a wake entry to the entity's stream before the handler runs, and that write is the durability guarantee.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "to the entity's stream. This is the durability guarantee"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A written wake is eventually delivered, through process restarts, network blips and crashes.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "A wake that was written will eventually be delivered to a handler."
+      },
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "wakes survive process restarts, network blips, and crashes"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The WakeEvent gives the source stream, the wake type, the range of new offsets, and how many events arrived; it can also carry a payload.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "WakeEvent",
+       "url": "https://electric.ax/docs/agents/reference/wake-event.md",
+       "quote": "URL or identifier of the stream that triggered the wake"
+      },
+      {
+       "label": "WakeEvent",
+       "url": "https://electric.ax/docs/agents/reference/wake-event.md",
+       "quote": "Start offset of new events in the source stream"
+      },
+      {
+       "label": "WakeEvent",
+       "url": "https://electric.ax/docs/agents/reference/wake-event.md",
+       "quote": "Number of new events in this wake"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The handler is called fresh on every wake, and it reads its state back from collections rather than from memory.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "the same handler function is called fresh on every wake"
+      },
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "to carry state across wakes"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Events that arrive while an entity is busy or between acks coalesce into one wake, which covers a contiguous range of offsets.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities: coalescing",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "Multiple external events that arrive while an entity is busy (or between acks) are coalesced into a single wake"
+      },
+      {
+       "label": "Waking entities: coalescing",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "A wake covers a contiguous range of offsets in the source stream"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Delivery is at least once, so a handler must be safe to re-run, and keying each write by a stable value lets the primary key deduplicate it.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities: coalescing and idempotency",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "Handlers must be safe to re-run with the same input"
+      },
+      {
+       "label": "Waking entities: coalescing and idempotency",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "let the collection's primary key do the dedup"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "When the handler is done it sleeps; the runtime persists the ack offset so the next wake starts in the right place, and the entity returns to idle.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities: sleeping between wakes",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "The runtime persists the ack offset so the next wake starts from the right place"
+      },
+      {
+       "label": "Waking entities: sleeping between wakes",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "the entity returns to idle"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "Between wakes an entity runs no process and holds no memory, and its state stays in the stream and in its collections, so a later wake can carry on where it left off.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "no process, no memory, no running handler"
+      },
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "Wakes are how agents scale to zero"
+      },
+      {
+       "label": "Managing state",
+       "url": "https://electric.ax/docs/agents/usage/managing-state.md",
+       "quote": "Values survive process restarts and are available on every handler invocation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Crash That Didn't Matter",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "In a classic harness, the context lived in process memory and the transcript in a file on the laptop. Kill the process, and the run stops. The saved transcript can be resumed where that file lives.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sessions: where transcripts are stored",
+       "url": "https://code.claude.com/docs/en/sessions.md",
+       "quote": "By default, Claude Code stores transcripts as JSONL at"
+      },
+      {
+       "label": "Sessions: resuming",
+       "url": "https://code.claude.com/docs/en/sessions.md",
+       "quote": "the resumed session restores the conversation"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The runner does the compute: it reads the stream, runs the model and appends events. The agent is the stream, and the model is a subscriber.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "Because coordination and compute are separate"
+      },
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "The model is just the current subscriber doing the thinking."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Every position in a stream has an opaque, monotonic offset; each reader keeps its own position, and the server needs no per-client session state.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "What are Durable Streams?",
+       "url": "https://electric.ax/blog/2025/12/09/announcing-durable-streams",
+       "quote": "Every position in a stream has an opaque, monotonic offset"
+      },
+      {
+       "label": "What are Durable Streams?",
+       "url": "https://electric.ax/blog/2025/12/09/announcing-durable-streams",
+       "quote": "The server doesn't need per-client session state"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Look at what survived: the whole stream. It was never in the process. The tape doesn't care what happened to the tape player.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Anthropic: Scaling Managed Agents",
+       "url": "https://anthropic.com/engineering/managed-agents",
+       "quote": "Because the session log sits outside the harness, nothing in the harness needs to survive a crash"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Any runner that can reach the stream can ask it for everything after its last offset, on any machine.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "What are Durable Streams?",
+       "url": "https://electric.ax/blog/2025/12/09/announcing-durable-streams",
+       "quote": "everything after offset X"
+      },
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "A runner can live on your laptop, in your infrastructure, in CI, or anywhere you control"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Replaying the events in order rebuilds each table, and a tool call that had reached executing comes back with that status.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Durable State: MaterializedState",
+       "url": "https://electric.ax/docs/streams/durable-state.md",
+       "quote": "materialize state by applying them in order"
+      },
+      {
+       "label": "Built-in collections: ToolCall status",
+       "url": "https://electric.ax/docs/agents/reference/built-in-collections.md",
+       "quote": "\"started\" | \"args_complete\" | \"executing\" | \"completed\" | \"failed\""
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Replaying the projection is how recovery works. The log is re-read, and a pending wake is delivered again, so writes must be safe to repeat.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "The agent is the durable stream",
+       "url": "https://electric.ax/blog/2026/04/29/introducing-electric-agents",
+       "quote": "replay the projection to recover"
+      },
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "Handlers must be safe to re-run with the same input"
+      },
+      {
+       "label": "Waking entities: sleeping between wakes",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "The runtime persists the ack offset so the next wake starts from the right place"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "A wake that was written will eventually be delivered, so a pending wake is not lost.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Waking entities",
+       "url": "https://electric.ax/docs/agents/usage/waking-entities.md",
+       "quote": "A wake that was written will eventually be delivered to a handler."
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Any reader, including a phone, resumes a session by reading the stream from its last saved offset.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "What are Durable Streams?",
+       "url": "https://electric.ax/blog/2025/12/09/announcing-durable-streams",
+       "quote": "If a connection drops, reconnect using the last saved offset"
+      },
+      {
+       "label": "Electric Agents 0.6",
+       "url": "https://electric.ax/blog/2026/06/16/electric-agents-0-6-from-runtime-to-app.md",
+       "quote": "open the same session from your phone"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "The session log sits outside the harness, so nothing in the harness needs to survive a crash.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Anthropic: Scaling Managed Agents",
+       "url": "https://anthropic.com/engineering/managed-agents",
+       "quote": "Because the session log sits outside the harness, nothing in the harness needs to survive a crash"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
