@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { contactPages, momentsOf } from './scene-watch.mjs';
+import { contactPages, momentsOf, secondsPages } from './scene-watch.mjs';
 import { fingerprint } from './grade-book.mjs';
 import { hearLines } from './listen.mjs';
 import { captionWords, loudness } from './narrate-book.mjs';
@@ -154,10 +154,17 @@ async function watchChapter(browser, { base, slug, chapter, dir, keep }) {
 
     const step = 0.5;
     const samples = [];
+    const tmp = mkdtempSync(join(tmpdir(), 'orly-frames-'));
+    const stage = page.locator('.bp-stagewrap');
+    const seconds = [];
     for (let t = 0.02; t < last; t += step) {
       alive();
       await goTo(t);
       samples.push({ t: round(t), ...(await page.evaluate(measureStage, { selector: '.bp-stage', limits: LIMITS })) });
+      if (samples.length % 2 === 0) continue;
+      const file = join(tmp, `s${String(samples.length).padStart(4, '0')}.jpg`);
+      await stage.screenshot({ path: file, type: 'jpeg', quality: 75 });
+      seconds.push({ t, file, line: Math.max(0, lines.findLastIndex((l) => l.at <= t)) });
     }
 
     await stillHere(samples.at(-1).t);
@@ -196,9 +203,7 @@ async function watchChapter(browser, { base, slug, chapter, dir, keep }) {
     const timed = recorded ? lines.map((l, i) => ({ ...l, words: recorded.lines[i]?.words })) : audio?.words ? wordsPerLine(lines, audio.words) : lines;
     if (audio) delete audio.words;
 
-    const tmp = mkdtempSync(join(tmpdir(), 'orly-frames-'));
     const frames = [];
-    const stage = page.locator('.bp-stagewrap');
     for (const [i, t] of [...momentsOf(timed, duration).map((x) => Math.min(x, last)), last].entries()) {
       await goTo(t);
       await stillHere(t);
@@ -208,6 +213,7 @@ async function watchChapter(browser, { base, slug, chapter, dir, keep }) {
       frames.push({ t, file });
     }
     const pages = await contactPages(browser, frames, timed, { out: dir, name: `ch${chapter.number}`, title: `chapter ${chapter.number}: ${chapter.title}` });
+    const everySecond = await secondsPages(browser, seconds, { out: dir, name: `ch${chapter.number}`, title: `chapter ${chapter.number}` });
     if (!keep) rmSync(tmp, { recursive: true, force: true });
     const still = stills(samples);
     const labels = labelTimes(samples, step);
@@ -227,6 +233,7 @@ async function watchChapter(browser, { base, slug, chapter, dir, keep }) {
         moves: samples.some((s, k) => k > 0 && s.t > l.at && s.t < l.end && (s.canvas || s.hash !== samples[k - 1].hash)),
       })),
       pages,
+      seconds: everySecond,
       measured: {
         problems: summarise(samples, step).map((p) => `${p.label}: ${p.what ?? ''} ${p.from.toFixed(1)}s to ${p.to.toFixed(1)}s`),
         still: still.map((s) => `nothing moves from ${s.from.toFixed(1)}s for ${s.length.toFixed(1)}s`),

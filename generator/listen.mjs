@@ -49,6 +49,10 @@ const UNITS = { mm: 'millimeters', cm: 'centimeters', km: 'kilometers', kg: 'kil
 export const soundWords = (s) =>
   s.replace(/%/g, ' percent ').replace(/&/g, ' and ').replace(/(\d)\s?(mm|cm|km|kg|ms|x)\b/g, (_, digit, unit) => `${digit} ${UNITS[unit]}`).split(/[\s\u2010-\u2015/-]+/).map(bare).filter(Boolean);
 
+/** Signs that stand after a number. Once a line has spoken of percent, the transcriber writes "30.6%" where the voice said
+ *  only "thirty point six": it copies the number before, and a voice doesn't add a unit it wasn't given. */
+const SIGNS = new Set(['percent', ...Object.values(UNITS)]);
+
 /** Words that sound exactly alike. The transcriber picks one of them by its own guess, so either is right. */
 const ALIKE = new Map(['write right rite', 'writes rights', 'wait weight', 'waits weights', 'cache cash', 'whole hole', 'cite site sight',
   'piece peace', 'break brake', 'their there theyre', 'new knew', 'know no', 'scene seen', 'hour our', 'through threw', 'past passed',
@@ -73,8 +77,10 @@ function distance(a, b) {
  * nothing like the script's.
  */
 export function misheard(script, heard) {
+  // "3.01 out of five" sometimes comes back as "3.01/5"
+  const written = /\bout of\b/.test(script) ? heard.replace(/(\d)\s?\/\s?(?=\d)/g, '$1 out of ') : heard;
   const a = soundWords(script).map(asHeard);
-  const b = soundWords(heard).map(asHeard);
+  const b = soundWords(written).map(asHeard);
   const best = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i][j] = a[i] === b[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
   const differences = [];
@@ -99,8 +105,9 @@ export function misheard(script, heard) {
     if (p.value === q.value && !p.others.length && !q.others.length && (p.value || p.vague)) continue;
     missed += Math.max(said.length, got.length);
     const alike = 1 - distance(x, y) / Math.max(x.length, y.length);
+    const habit = !said.length && got.length === 1 && SIGNS.has(got[0]) && /\d/.test(b[j0 - 1] ?? '');
     // A short word the transcriber tidied away ("a", "the") isn't the voice's fault.
-    const slip = (p.value || p.vague) && (q.value || q.vague) ? extra || (!p.vague && !q.vague && p.value !== q.value)
+    const slip = habit ? false : (p.value || p.vague) && (q.value || q.vague) ? extra || (!p.vague && !q.vague && p.value !== q.value)
       : !said.length ? y.length > 3 : !got.length ? x.length > 3 : alike < 0.3 && Math.max(x.length, y.length) > 3;
     differences.push({ at: i0, script: said.join(' '), heard: got.join(' '), slip });
   }

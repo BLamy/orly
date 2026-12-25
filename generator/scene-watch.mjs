@@ -11,7 +11,7 @@
 // frames is still caught.
 //
 // --lines looks closer at a few lines (six frames each). --times takes exact seconds.
-import { mkdirSync, mkdtempSync, existsSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -53,10 +53,34 @@ export async function contactPages(browser, frames, lines, { out, name, title = 
       .map((f) => `<figure style="margin:0"><img src="${pathToFileURL(f.file)}"><p><em>${f.t.toFixed(1)}s</em>${spokenStrip(lines, f.t)}</p></figure>`)
       .join('')}</main>`;
     const holder = join(dirname(some[0].file), `page-${p}.html`);
-    (await import('node:fs')).writeFileSync(holder, html);
+    writeFileSync(holder, html);
     await page.goto(pathToFileURL(holder).href);
     const file = join(out, `${name}-${p + 1}.png`);
     await page.screenshot({ path: file, fullPage: true });
+    files.push(file);
+  }
+  await page.close();
+  return files;
+}
+
+/** The whole chapter in small pictures, one for every second: what moves, when it starts and how far it gets. The big
+ *  pages show three or four moments of a line, and a quick change can happen between two of them. */
+export async function secondsPages(browser, frames, { out, name, title = '', perPage = 54 }) {
+  const page = await browser.newPage({ viewport: { width: 1560, height: 1000 } });
+  const files = [];
+  for (let p = 0; p * perPage < frames.length; p++) {
+    const some = frames.slice(p * perPage, (p + 1) * perPage);
+    const holder = join(dirname(some[0].file), `seconds-${p}.html`);
+    writeFileSync(holder, `<!doctype html><meta charset="utf-8"><style>
+      body{margin:0;background:#000;color:#9fb0c8;font:600 13px/16px system-ui,sans-serif;width:1560px}
+      h1{font-size:15px;line-height:20px;margin:0;padding:4px 10px;color:#64748b;font-weight:600}
+      main{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:0 4px 6px}
+      img{width:255px;height:143px;display:block;background:#0a0e1a} figure{margin:0} b{color:#fff}
+    </style><h1>${escape(title)}: every second, ${some[0].t.toFixed(0)} s to ${some.at(-1).t.toFixed(0)} s</h1><main>${some
+      .map((f) => `<figure><img src="${pathToFileURL(f.file)}"><b>${f.t.toFixed(0)}s</b> line ${f.line}</figure>`).join('')}</main>`);
+    await page.goto(pathToFileURL(holder).href);
+    const file = join(out, `${name}-seconds-${p + 1}.jpg`);
+    await page.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 82 });
     files.push(file);
   }
   await page.close();

@@ -7,12 +7,17 @@ the grade a careful, well-read viewer would give after watching it twice.
 
 ## The evidence
 
-- **Pages of frames** (listed below). Six frames to a page, in order, three or four for every spoken line. Under each
-  frame are its time and the caption on screen then, with the words being spoken at that moment marked. **Read every
-  page.** A frame is one moment: something in it may be half-way through growing or moving. The last frame of each line is
-  taken just before the next line starts, when things have settled; check it before you say that a picture is wrong.
-  The pages are reduced: a frame is 776 px wide here, and the stage it shows is 1280 px wide. So a size you measure on a
-  page is about 0.6 of the real one: text that is 11 px high here is 18 px on the stage. The captions are 22 px there.
+- **Pages of frames** (listed below). Six frames to a page, in order, three or four for every spoken line. The white
+  caption at the bottom **inside** a frame is the player's, and the only one a viewer sees. The time and the bold line
+  **under** a frame are printed there for you, with the words being spoken at that moment marked; they are not on the
+  screen, so they repeat nothing. **Read every page.** A frame is one moment: something in it may be half-way through
+  growing or moving. The last frame of each line is taken just before the next line starts, when things have settled;
+  check it before you say that a picture is wrong. The pages are reduced: a frame is 776 px wide here, and the stage it
+  shows is 1280 px wide. So a size you measure on a page is about 0.6 of the real one: text that is 11 px high here is
+  18 px on the stage. The captions are 22 px there.
+- **Every second in small pictures**: one or two more sheets for each chapter. A viewer sees everything that happens between
+  the frames above; here you see it too. Look at them before you say that nothing moves, that something happens too late, or
+  that a change isn't shown. They are too small to read or to judge a layout by: use the big pages for that.
 - **Text on the stage, and when**: every word and number drawn on the stage, sampled twice a second through the whole
   chapter. The pages show moments a few seconds apart, so check this list before you say that something is never shown,
   or appears late.

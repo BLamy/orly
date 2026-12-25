@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { upsertBook } from './library.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SERIES = 'Daily Papers by Hugging Face';
@@ -119,9 +120,13 @@ function main() {
 
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'sources.json'), `${JSON.stringify(sources(plan), null, 1)}\n`);
+  const shelf = join(ROOT, 'public/generated/library.json');
+  const added = read(shelf).books.find((b) => b.slug === slug)?.createdAt;
   run('generator/video.mjs', '--slug', slug, '--title', plan.title, '--subtitle', plan.subtitle, '--accent', plan.accent,
     '--chapter-titles', plan.chapters.map((c) => c.title).join('|'), '--blurbs', plan.chapters.map((c) => c.blurb).join('|'),
     '--no-cover', '--series', SERIES, '--paper-date', paper.selectedForDate);
+  // A revised book isn't a new one: it keeps the date it was first added, and so its place under Recently Added.
+  if (added) upsertBook(shelf, { slug, createdAt: added });
 
   const file = join(out, 'manifest.json');
   const { chapters, ...rest } = read(file);

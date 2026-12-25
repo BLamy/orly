@@ -20,7 +20,7 @@ const from = argv.includes('--from')
 const run = JSON.parse(readFileSync(from, 'utf8'));
 // the run before this one (by file name), for before/after deltas in the tab. Grades of books that were played
 // (generator/grade-book.mjs) are not comparable with the older ones, which were given from transcripts: there "before" is
-// the same book's previous round.
+// the same book's last earlier round given the same way, by graders who had never seen it or by reviewers who came back.
 const older = run.evidence ? null : readdirSync(runsDir).filter((f) => f.endsWith('.json') && join(runsDir, f) < from).sort().at(-1);
 const prevRun = older ? JSON.parse(readFileSync(join(runsDir, older), 'utf8')) : null;
 const PREV = new Map((prevRun?.books || []).map((g) => [g.slug, g]));
@@ -28,6 +28,7 @@ const lib = JSON.parse(readFileSync(join(ROOT, 'public', 'generated', 'library.j
 const meta = new Map(lib.map((b) => [b.slug, b]));
 const DIMS = ['accuracy', 'depth', 'clarity', 'story', 'visual', 'sync', 'sound', 'curiosity'];
 const round2 = (x) => Math.round(x * 100) / 100;
+const before = (rounds = []) => rounds.slice(0, -1).findLast((r) => r.by === rounds.at(-1).by) ?? rounds.at(-2);
 
 const films = lib
   .filter((b) => b.kind === 'film' && existsSync(join(ROOT, 'public', 'generated', b.slug, 'review.json')))
@@ -70,7 +71,7 @@ const books = run.books
       confidence: g.confidence,
       gradedBy: g.gradedBy,
       ...(g.evidence ? { evidence: g.evidence } : {}),
-      ...(g.rounds?.length > 1 ? { prev: { mean: g.rounds.at(-2).mean, scores: g.rounds.at(-2).scores } } : {}),
+      ...(before(g.rounds) ? { prev: { mean: before(g.rounds).mean, scores: before(g.rounds).scores } } : {}),
       ...(PREV.has(g.slug) ? { prev: { mean: round2(DIMS.reduce((n, k) => n + PREV.get(g.slug).scores[k], 0) / DIMS.length), scores: PREV.get(g.slug).scores } } : {}),
     };
   })

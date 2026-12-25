@@ -28,15 +28,17 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const VOICE_DEFAULT = 'Fahco4VZzobUeiPqni1S';
 /** How often a line the voice got wrong is recorded again before a person has to look at it. */
 const TAKES = 3;
-/** Quiet after the last word, so the closing picture is seen before the chapter ends. */
+/** Quiet after the last word, so the closing picture is seen before the chapter ends. The plan's `hold` on the last line
+ *  makes it longer; the last line of a book gets `CLOSING` more seconds when the plan doesn't say. */
 const TAIL = 1.1;
+const CLOSING = 1.4;
 /** The voice reads quickly, about 180 words a minute. A book is played a little slower than it was recorded, with a longer
- *  rest after every line for the picture to land: about 160. */
+ *  rest after every line for the picture to land: about 150, rests included. */
 export const PACE = { tempo: 0.91, rest: 0.4 };
-/** Now and then it hurries through a whole line. A line that would still run faster than this, in words a minute or in
- *  syllables a second, is slowed by itself, down to `most` times slower than the others. Beyond that it sounds dragged:
- *  such a line needs another take, which the program says. */
-export const CALM = { words: 182, syllables: 4.5, most: 1.18 };
+/** The rubric allows 110 to 170 words a minute, and no line should run faster than that between its own first and last word.
+ *  A line that would, in words a minute or in syllables a second, is slowed by itself, down to `most` times slower than the
+ *  others. Beyond that it sounds dragged: such a line needs another take, which the program says. */
+export const CALM = { words: 168, syllables: 4.2, most: 1.22 };
 /** Loudness every recording is brought to (LUFS), and the peak it may reach (dBTP). */
 export const LOUDNESS = { integrated: -17, peak: -1.5 };
 
@@ -285,7 +287,7 @@ function splice({ raw, said, patches, out }) {
   return { file: out, said: times };
 }
 
-async function record({ slug, n, chapter, voiceId, dryRun, again = [] }) {
+async function record({ slug, n, chapter, voiceId, dryRun, again = [], closes = false }) {
   const spoken = chapter.lines.map((l) => spokenForm(l));
   const bad = spoken.flatMap((s, i) => speakabilityProblems(s).map((p) => `line ${i}: ${p}: “${s}”`));
   if (bad.length) throw new Error(`chapter ${n} can't be read aloud:\n  ${bad.join('\n  ')}`);
@@ -330,7 +332,8 @@ async function record({ slug, n, chapter, voiceId, dryRun, again = [] }) {
 
   mkdirSync(dirname(audioPath(slug, n)), { recursive: true });
   mkdirSync(bookDir(slug), { recursive: true });
-  const { cuts, times } = paced(said, { holds: chapter.lines.map((l) => l.hold ?? 0) });
+  const holds = chapter.lines.map((l, i) => l.hold ?? (closes && i === chapter.lines.length - 1 ? CLOSING : 0));
+  const { cuts, times } = paced(said, { holds });
   finish(file, audioPath(slug, n), cuts);
   const rushed = times.flatMap((words, i) => (speed(words).words > CALM.words * 1.12 && words.length > 6 ? [`line ${i}: still hurried at ${Math.round(speed(words).words)} words a minute; --again ${n}.${i} records it once more`] : []));
 
@@ -338,7 +341,7 @@ async function record({ slug, n, chapter, voiceId, dryRun, again = [] }) {
     const words = captionWords(l.say, times[i]);
     return { text: l.say, at: i === 0 ? 0 : words[0][1], end: times[i].at(-1)[2], words };
   });
-  const voice = { duration: round(lines.at(-1).end + TAIL), lines };
+  const voice = { duration: round(lines.at(-1).end + TAIL + holds.at(-1)), lines };
   const body = `{\n  "duration": ${voice.duration},\n  "lines": [\n${lines.map((l) => `    ${JSON.stringify(l)}`).join(',\n')}\n  ]\n}\n`;
   writeFileSync(voicePath(slug, n), body);
   return { n, characters, recorded: true, duration: voice.duration, notes: [...notes, ...rushed] };
@@ -354,7 +357,7 @@ export function loudness(file, filters = '') {
 }
 
 /** Syllables in a word as it is spoken, near enough to compare one line with another. */
-const syllables = (word) => Math.max(1, (letters(word).replace(/(?<=[a-z]{2})e(s|d)?$/, '').match(/[aeiouy]+/g) ?? []).length);
+export const syllables = (word) => Math.max(1, (letters(word).replace(/(?<=[a-z]{2})e(s|d)?$/, '').match(/[aeiouy]+/g) ?? []).length);
 
 /** How fast a line is said, from its first word to its last. */
 export function speed(words) {
@@ -385,7 +388,7 @@ export function paced(said, { tempo = PACE.tempo, rest = PACE.rest, holds = [], 
     const own = calm ? tempoOf(words, tempo) : tempo;
     const to = last ? words.at(-1)[2] + 0.12 * own : middle(i);
     const lasts = (to - from) / own;
-    cuts.push({ from, to, tempo: own, lasts, rest: last ? 0 : rest + (holds[i] ?? 0) });
+    cuts.push({ from, to, tempo: own, lasts, rest: (last ? 0 : rest) + (holds[i] ?? 0) });
     times.push(words.map(([w, a, b]) => [w, round(t + (a - from) / own), round(t + (b - from) / own)]));
     t += lasts + cuts[i].rest;
   });
@@ -402,7 +405,7 @@ function finish(raw, out, cuts) {
     const fade = i === last ? 0.12 : 0.02;
     // a slowed piece can come out a few milliseconds long or short: give it exactly the length the word times count on
     return `[s${i}]atrim=${from.toFixed(3)}:${to.toFixed(3)},asetpts=PTS-STARTPTS,atempo=${tempo},apad=pad_dur=0.2,atrim=0:${lasts.toFixed(3)},asetpts=PTS-STARTPTS${i ? ',afade=t=in:d=0.02' : ''}`
-      + `,afade=t=out:st=${(lasts - fade).toFixed(3)}:d=${fade},apad=pad_dur=${(i === last ? TAIL - 0.12 : rest).toFixed(3)}[l${i}]`;
+      + `,afade=t=out:st=${(lasts - fade).toFixed(3)}:d=${fade},apad=pad_dur=${(i === last ? TAIL - 0.12 + rest : rest).toFixed(3)}[l${i}]`;
   });
   execFileSync('ffmpeg', [
     '-v', 'error', '-y', '-i', raw, '-filter_complex',
@@ -426,7 +429,7 @@ async function main() {
   const only = opt('chapter');
   const again = opt('again', '').split(',').filter(Boolean).map((x) => x.split('.').map(Number));
   const jobs = plan.chapters
-    .map((chapter, i) => ({ slug, n: i + 1, chapter, voiceId: opt('voice', VOICE_DEFAULT), dryRun: argv.includes('--dry-run'), again: again.filter(([n]) => n === i + 1).map(([, line]) => line) }))
+    .map((chapter, i) => ({ slug, n: i + 1, chapter, voiceId: opt('voice', VOICE_DEFAULT), dryRun: argv.includes('--dry-run'), closes: i === plan.chapters.length - 1, again: again.filter(([n]) => n === i + 1).map(([, line]) => line) }))
     .filter((j) => (!only || j.n === Number(only)) && (!again.length || j.again.length));
   // ElevenLabs allows five requests at once on this plan; leave room for others.
   const results = [];
