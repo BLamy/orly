@@ -17,7 +17,7 @@
     "publish:packages": "nx run viz-engine:publish",
     "preview": "npm run preview --workspace @orly/bookshelf",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build",
+    "build-storybook": "NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=8192\" storybook build",
     "explain": "node generator/cli.mjs",
     "viz:narrate": "node generator/viz-narrate.mjs",
     "sync-books": "node generator/sync-issue-books.mjs",
