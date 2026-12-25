@@ -1,0 +1,822 @@
+{
+ "version": 1,
+ "slug": "tilted-room",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Window That Smears",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "A full panorama records every viewing direction, and it is unwrapped onto a flat equirectangular grid.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "A panorama records all viewing directions"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "When unwrapped onto a 2D equirectangular projection (ERP)"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A camera rotation neither reveals unseen surfaces nor removes existing rays; every direction keeps its identity.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "a 3D camera rotation"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "neither reveals unseen surfaces nor removes existing rays; every viewing direction retains its physical identity"
+      },
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "whereas $90^{\\circ}$ tilts about the two horizontal axes—which warp equatorial content into polar latitudes"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Under tilt, the flat map stretches content from the equator into distorted polar regions.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "stretches equatorial structures into distorted polar regions under tilt"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Ordinary planar image encoders lose accuracy when the camera orientation departs from upright, because the same content is projected differently and its features drift.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "planar encoders degrade substantially when camera orientation departs from an upright horizon"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "When unwrapped onto a 2D equirectangular projection (ERP), however, that same rotation translates content across the longitudinal seam under yaw and stretches equatorial structures into distorted polar regions under tilt"
+      },
+      {
+       "label": "Section 3, Predicting visible and unseen rays",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "predicting visible rays across frames directly penalizes projection-induced feature drift"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Unadapted V-JEPA 2.1-L, a video encoder run through its single-image interface, scores 43.26 upright and 28.88 rotated segmentation mIoU, an overlap score (intersection over union per class), on 373 Stanford2D3D test panoramas.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "V-JEPA 2.1-L (unadapted) | 43.26 | 28.88 | 33.24"
+      },
+      {
+       "label": "Appendix A, Semantic segmentation",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "For each orientation, accumulate the confusion matrix across test images before computing class IoU."
+      },
+      {
+       "label": "Appendix A, Table 13",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Stanford2D3D Area 5 ( $373$ panos)"
+      },
+      {
+       "label": "Appendix A",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "For an image evaluated with a video encoder we use its single-image interface"
+      },
+      {
+       "label": "Appendix A, Table 13, Track 1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Panoramic semantic segmentation"
+      },
+      {
+       "label": "Appendix A, Semantic segmentation",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Score the upright view and average the rotated evaluation over the same three banks of ten bounded rotations across encoders."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Unadapted V-JEPA 2.1-L has a polar score of 3.66.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "V-JEPA 2.1-L (unadapted) | 43.26 | 28.88 | 33.24 | 3.66"
+      },
+      {
+       "label": "Appendix A, Spherical understanding (tracks 11–14)",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "pool confusion counts over positive and negative $90^{\\circ}$ tilts about the two horizontal axes for directions moving from $|\\phi| 60^{\\circ}$"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "As $|\\phi_{S}|\\to\\pi/2$ under camera tilt, $\\cos\\phi_{S}\\to 0$ and $\\kappa_{\\mathrm{shape}}$ grows sharply"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Replacing the planar transformer grid with spherical operators gives up direct initialization from large pretrained models.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "replacing the planar Vision Transformer (ViT) grid forfeits direct initialization from modern web-scale foundation models"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Pseudo-labeling from specialist models across perspective views is expensive and inherits the teachers' upright bias.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "multi-task pseudo-labeling incurs high preprocessing and training costs, and inherits the upright orientation bias of its perspective teachers"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "distills multi-task pseudo-labels rendered across perspective tangent views from external semantic, depth, and normal specialists"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "After a rotation, each viewing direction keeps its physical identity even though its position on the flat grid changes.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "every viewing direction retains its physical identity and solid angle"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "every viewing direction retains its physical identity while undergoing nonlinear deformation on the 2D equirectangular grid"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Ask an Upright Teacher",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "For rotations of a full panorama, every ray in one view has a match in the other, exact up to pixel sampling, and finding it needs no depth, motion or correspondence estimation.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Geometric supervision",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "ray correspondence between rotated panoramas is exact and requires no depth, motion, or correspondence estimation"
+      },
+      {
+       "label": "Section 7, Limitations",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "exact, occlusion-free ray bijection induced by 3D camera rotations about a fixed optical center"
+      },
+      {
+       "label": "Section 3, Geometric supervision without architectural constraints",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Up to discrete raster sampling and interpolation, ray correspondence between rotated panoramas is exact"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The code rotates every pixel's viewing direction by a rotation matrix to find where it lands in the other frame.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "pano_jepa/geometry.py, warp",
+       "repo": "DeepCybo-PhysAI/360-JEPA@af95f98c8347b56466fa90742b88426cc5fbc611",
+       "path": "pano_jepa/geometry.py",
+       "lines": "18-26",
+       "quote": "v = torch.einsum(\"bij,hwj->bhwi\", rotation, rays)"
+      },
+      {
+       "label": "Section 3, Geometric supervision without architectural constraints",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "is exact and requires no depth, motion, or correspondence estimation"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The teacher gets the unmasked panorama in an upright frame, while the student gets a rotated panorama with half its patches visible.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Target frames",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "The teacher remains in a canonical upright frame while the student is rotated"
+      },
+      {
+       "label": "Section 5.1, Setup",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "four-block quadrant masking leaving half"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "the teacher encoder $f_{\\xi}$ processes the unmasked panorama"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The teacher produces a dense representation of the complete panorama, patch by patch; the student encodes only its visible patches.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "the teacher encoder $f_{\\xi}$ processes the unmasked panorama"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "estimates the dense representation of the complete panorama"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "The student encoder $f_{\\theta}$ processes only $C$"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The objective predicts the teacher's representations along aligned physical rays, with the error measured in representation space rather than pixel space.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "predicting momentum-teacher representations along aligned physical rays"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "which define prediction error in representation space rather than pixel space"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The teacher's weights are an exponential moving average of the student's weights.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "its outputs are detached and"
+      },
+      {
+       "label": "Section 4.1, Architecture",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "is updated as an exponential moving average of"
+      },
+      {
+       "label": "train.py, teacher update",
+       "repo": "DeepCybo-PhysAI/360-JEPA@af95f98c8347b56466fa90742b88426cc5fbc611",
+       "path": "train.py",
+       "lines": "258-260",
+       "quote": "list(teacher.parameters()), list(student.parameters()), 1 - cfg[\"ema\"]"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The code draws a random rotation axis and a random angle up to a quarter turn (pi over 2) for each student image.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "train.py, rotation sampling",
+       "repo": "DeepCybo-PhysAI/360-JEPA@af95f98c8347b56466fa90742b88426cc5fbc611",
+       "path": "train.py",
+       "lines": "177",
+       "quote": "rotations.append(axes * rgen.uniform(0, np.pi / 2, (8, 1)))"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The method adapts unmodified pretrained encoders to panoramas without annotations; the labels some source datasets come with are not used.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "adapts unmodified visual encoders to unlabeled panoramas"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "One pass over 85k panoramas"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Predictions are supervised at both the masked (hidden) and the visible patches of the student.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, Objectives",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "our objective supervises both masked and visible patches"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Grade the Part You Can See",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A target ray outside the visible context has to be inferred from the surrounding context.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Predicting visible and unseen rays",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "its representation must be inferred from surrounding context"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Even where the student can see a patch, the teacher's description differs because it sees the whole room and the grid is warped by the rotation.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Predicting visible and unseen rays",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "incorporates global context unavailable to the masked student"
+      },
+      {
+       "label": "Section 3, Predicting visible and unseen rays",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "undergoes nonlinear 2D warping between the student’s rotated ERP grid and the teacher’s canonical grid"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Predicting visible rays across frames directly penalizes projection-induced feature drift.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, Predicting visible and unseen rays",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "predicting visible rays across frames directly penalizes projection-induced feature drift"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "On V-JEPA 2.1-L, averaged over three seeds, the shared-rotation baseline (teacher rotated together with the student) scores 33.04 rotated mIoU.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Across V-JEPA 2.1-L seeds 42, 43, and 44, rotating both student and teacher together"
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Shared rotation | Same | Same | 44.55 | 33.04 | 71.65"
+      },
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "V-JEPA 2.1-L (unadapted) | 43.26 | 28.88 | 33.24"
+      },
+      {
+       "label": "Table 5 caption",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "ablations on V-JEPA 2.1-L (means over seeds 42, 43, 44)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Transporting only the masked targets to the upright teacher frame raises the rotated score above the shared-rotation baseline (42.03 against 33.04).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Masked cross-rotation | Cross | Same | 46.81 | 42.03 | 75.10"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Transporting only the visible targets to the upright teacher frame gives 46.10 rotated score, more than the masked-only 42.03.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Visible cross-rotation | Same | Cross | 47.90 | 46.10 | 76.06"
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Masked cross-rotation | Cross | Same | 46.81 | 42.03 | 75.10"
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Shared rotation | Same | Same | 44.55 | 33.04 | 71.65"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Dense supervision (both halves) reaches 46.69 rotated score; once visible targets are transported, also transporting masked targets adds only +0.59 ± 0.38 points (three runs).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Dense cross-rotation (ours) | Cross | Cross | 48.18 | 46.69 | 74.40"
+      },
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "also transporting masked targets adds only $+0.59\\pm 0.38$ points"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Yaw rotations add about 3.5 points over the shared-rotation baseline while pure quarter-turn tilts about horizontal axes add about 34 points, because tilts warp equatorial content into polar latitudes.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "yaw adds $+3.49$ points, whereas $90^{\\circ}$ tilts about the two horizontal axes"
+      },
+      {
+       "label": "Section 5.3.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "add $+33.95$ and $+34.57$ points"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "translates content across the longitudinal seam under yaw"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "stretches equatorial structures into distorted polar regions under tilt"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The authors conclude that cross-frame prediction at already visible rays is the primary driver of tilt robustness.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8, Conclusion",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "cross-frame prediction at already visible rays is the primary driver of tilt robustness"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What One Pass Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "For V-JEPA 2.1-L, the orientation drop falls from 33.24% to 3.09% after adaptation.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "V-JEPA 2.1-L (unadapted) | 43.26 | 28.88 | 33.24"
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Dense cross-rotation (ours) | Cross | Cross | 48.18 | 46.69 | 74.40"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "cutting orientation drop from $33.24\\%$ to $3.09\\%$"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "V-JEPA 2.1-L's rotated score rises from 28.88 to 46.69 when both halves are graded against the upright teacher. The input panoramas are the same rotated maps; the encoder's weights are what was adapted.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "lifts V-JEPA 2.1-L rotated mIoU by $+17.81$ points over initialization ( $28.88\\to 46.69$"
+      },
+      {
+       "label": "Table 5",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Dense cross-rotation (ours) | Cross | Cross | 48.18 | 46.69 | 74.40"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "adapts unmodified visual encoders to unlabeled panoramas"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Polar score for V-JEPA 2.1-L rises from 3.66 to 38.65.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "jumps polar mIoU more than $10\\times$ ( $3.66\\to 38.65$ )"
+      },
+      {
+       "label": "Appendix A, Spherical understanding (tracks 11–14)",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "pool confusion counts over positive and negative $90^{\\circ}$ tilts about the two horizontal axes for directions moving from $|\\phi| 60^{\\circ}$"
+      },
+      {
+       "label": "Section 4.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "As $|\\phi_{S}|\\to\\pi/2$ under camera tilt, $\\cos\\phi_{S}\\to 0$ and $\\kappa_{\\mathrm{shape}}$ grows sharply"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "One pass over 85k panoramas takes about 0.411 GPU-hours, 24.6 minutes, on a single RTX PRO 6000.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "or $0.411$ GPU-hours ( $24.6\\,\\mathrm{min}$ , $10.09\\,\\mathrm{GiB}$ VRAM) on a single RTX PRO 6000 GPU"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "One pass over 85k panoramas"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "adapts unmodified visual encoders to unlabeled panoramas"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "After adaptation, the predictor and teacher are discarded, so deployment cost is unchanged.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "discarding the lightweight predictor and teacher leaves the unmodified student ViT at its exact original deployment cost"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Applying the same one-pass recipe to sixteen pretrained backbones improves rotated segmentation on fifteen of them.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 10",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "V-JEPA 2.1-L | 43.26 | 47.85 | 28.88 | 46.13 | +17.25"
+      },
+      {
+       "label": "Table 10",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "DINOv3-L | 51.00 | 51.80 | 46.08 | 50.07 | +3.99"
+      },
+      {
+       "label": "Section 5.4.1, Generality",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "rotated segmentation improves in $15$ of $16$ backbones"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Depth Anything 3 Large 1.1 is the one backbone where rotated score fell (by 1.58); its upright score fell from 31.73 to 21.40 and its depth accuracy from 44.48 to 26.95.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 10",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "DA3-Large 1.1 | 31.73 | 21.40 | 17.55 | 15.96 | $-1.58$ | 44.48 | 26.95 | $-17.53$"
+      },
+      {
+       "label": "Section 5.4.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "3D geometric and segmentation models (Depth Anything 3"
+      },
+      {
+       "label": "Table 10 caption",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Positive gains in rotated segmentation ( $15/16$ )"
+      },
+      {
+       "label": "Section 5.4.1",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "rotated segmentation improves in $15$ of $16$ backbones"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The method relies on the exact ray correspondence of rotations about a fixed optical center; once the camera translates, relating views depends on depth, and extending to translation, parallax and moving scenes is left as a next step.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, Limitations",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Our formulation exploits the exact, occlusion-free ray bijection induced by 3D camera rotations about a fixed optical center"
+      },
+      {
+       "label": "Section 7, Limitations",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "camera translation, depth-dependent parallax, and dynamic scene motion is a natural next step"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Unlike perspective video or multi-view imagery, where relating views depends on scene depth, camera translation, and disocclusions"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "On DINOv3-L, ten passes over the indoor-heavy 85k pool at default settings cost 9.76 points on the zero-shot DensePASS street test (100 images); a lower learning rate or a slower teacher limited the loss to under one point.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix K.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "To examine outdoor transfer when adapting on our indoor-heavy 85k pool"
+      },
+      {
+       "label": "Appendix K.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "100 zero-shot DensePASS images"
+      },
+      {
+       "label": "Appendix K.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "either lowering the encoder learning rate to $2\\times 10^{-6}$ or raising teacher momentum to $0.9999$ shrinks that ten-pass DensePASS shift to $0.63$ and $0.79$ points"
+      },
+      {
+       "label": "Table 86 caption",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Street-scene segmentation mIoU (%) across one- and ten-pass adaptation schedules"
+      },
+      {
+       "label": "Appendix K.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Thus, outdoor degradation stems from fast indoor-corpus drift rather than the ray-aligned predictive objective itself."
+      },
+      {
+       "label": "Section 7, Limitations",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "multi-pass continuation on indoor-heavy corpora requires conservative update schedules to prevent outdoor domain drift"
+      },
+      {
+       "label": "Appendix K.3",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "the default configuration ( $\\mathrm{LR}=2\\times 10^{-5}$ , $\\mathrm{EMA}=0.996$ ) loses $9.76$ DensePASS points relative to the locally re-evaluated initialization ( $38.75\\to 28.99$ )"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "On V-JEPA 2.1-L, one unlabeled pass with an upright teacher cut the relative drop between upright and rotated scores from 33.24% to 3.09%. That is the one model's result; the method relies on a camera that rotates about a fixed center.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "lifts V-JEPA 2.1-L rotated mIoU by $+17.81$ points over initialization ( $28.88\\to 46.69$ , cutting orientation drop from $33.24\\%$ to $3.09\\%$"
+      },
+      {
+       "label": "Section 8, Conclusion",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "ray-aligned latent prediction alone suffices to adapt plain pretrained visual encoders into rotation-resilient"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "adapts unmodified visual encoders to unlabeled panoramas"
+      },
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "The teacher remains in a canonical upright frame while the student is rotated"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "cutting orientation drop from $33.24\\%$ to $3.09\\%$"
+      },
+      {
+       "label": "Section 7, Limitations",
+       "url": "https://arxiv.org/abs/2612.22573v2",
+       "quote": "Our formulation exploits the exact, occlusion-free ray bijection induced by 3D camera rotations about a fixed optical center"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

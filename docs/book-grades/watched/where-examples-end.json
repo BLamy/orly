@@ -1,0 +1,1806 @@
+{
+ "slug": "where-examples-end",
+ "title": "Where Examples End",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "35edeea4c2480e32",
+ "watchedAt": "2026-12-25T06:40:12.012Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.79,
+  "depth": 7.96,
+  "clarity": 7.54,
+  "story": 8.04,
+  "visual": 7.67,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 8.04
+ },
+ "mean": 7.82,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most of round 2's accuracy faults are gone. The 11x now shows its basis: $0.040 is struck and $0.008 'after the 80% cut, worked out' appears (ch4 0:28–0:40), and the July 30 cut is quoted. The '12 / 40' figure is now quoted (ch4 1:26). The empty dotted box is removed and marked 'not drawn here' (ch4 0:46–0:52). The nesting card is attributed to the authors (ch3 1:40). What holds accuracy under 8 is a denominator the book never reconciles. The 5-frame test shows 29 / 36 (ch3 0:29, '36 tests'), then the rerun is called 'the same tests' (ch3 1:02) and labelled 'the same 24' while showing 19 / 24 (ch3 1:17–1:25). Three lines also go a little past their sources (ch1 0:26, ch1 1:17, ch4 1:40).",
+  "depth": "The controlled test is still the strongest part: byte-identical test inputs, one matched example, and first-try and two-try results on one screen (ch3 1:21 to 1:33). The marker family now draws two outputs with two arrows (ch4 1:07 to 1:10), and ConceptARC gets a one-puzzle sketch with two right tests and one wrong (ch4 0:58 to 1:05), so the 'some right, not all' edge case is shown. Held back by two things: the cost figure $0.00070 is named as hardware time, but its arithmetic (0.85 GPU-seconds at $3 an hour) is never shown (ch4 0:18 to 0:29); and BDH-CQ's step stays a black box, which the book says openly (ch2 0:10 to 0:23).",
+  "clarity": "Chapters 1 and 2 are easy to follow: the chain of words is tagged 'an example of written thinking', the memory moves on 'reads' (ch2 0:04 to 0:10), and the word chips that contradicted 'no words' are gone. It is held under 8 by two things. 'Two tries' appears on stage at ch3 0:45 and in the chapter's claim at ch3 1:25, but it is only defined in ch4 0:04 to 0:09. The count ruler (ch4 1:18 to 1:29) has a 'between shown values' bracket that runs from tick 5 to tick 8, past the highest shown value, and tick 5 is red with no label.",
+  "story": "The arc holds and the chapters connect. The question is planted (ch1 1:08–1:17), restated as 'harder than any example' (ch2 1:32–1:41), turned into a fork (ch3 1:04–1:14), answered by 'So, back to the question' (ch4 1:31), and closed by a card that lands (ch4 1:53). The ch3 closing card now reads 'the authors' reading, with two tries: largely the examples', with the first try beside it. Held at 8, not higher, because chapter 4 spends about 52 s on score and cost (ch4 0:00–0:52) before it returns to the question, and the closing 'fixed' drops the qualifier the chapter 3 card kept.",
+  "visual": "Up from 7.5. The fixes now show the claims directly: test boards read 'test' (ch3 0:01 to 1:46), the count ruler has numbers and a name, the memory column moves on 'reads' (ch2 0:04 to 0:10), the price is struck with its basis beside it (ch4 0:31 to 0:40), and the 'one puzzle, three tests' sketch gives the wall a readable case (ch4 0:58 to 1:05). It is held back by the marker family, which still draws one purple marker for two rules (ch4 1:07 to 1:17), by the propagation board tagged 'an example' over its tested cells (ch4 1:31 to 1:40), and by example thumbnails of about 25 to 30 px in ch3 (0:17, 0:39, 1:02).",
+  "sync": "Most labels now land within about half a second of their word: '19 / 24' (ch3 1:25), 'two tries' (ch3 1:28), 'right size' (ch3 0:57), '150M' (ch2 1:12), 'list of numbers' (ch2 0:44), and 'same rule' (ch4 1:14). The misses are small: the 'one word, one choice' gloss appears about 2 s before 'single choice' (ch2 1:07), and the memory caption changes on a word it does not match (ch2 0:27 to 0:32).",
+  "sound": "Pace, loudness and evenness are good: 143-160 wpm, -17.3 to -17.4 LUFS, no pause over 1.21 s, and no slips in any chapter. The one recorded line that changed reads well ('At July's prices it is dozens of times cheaper', ch4 0:27). Held at 7.5 by ARC, which is never expanded and whose spoken form is not in the voice files (ch1 0:29), and by ch3 0:56, where 'every nesting answer is,' leaves the sentence open for the ear.",
+  "curiosity": "The question a viewer will want to test is the matched-example result: the same 24 inputs, one added example, and a first try that barely moves (ch3 1:14–1:33). Chapter 2 leaves a real open door, because the paper keeps the update rule private (ch2 0:10–0:21). The dashed 'examples reach here' boundary (ch4 1:42–1:49) gives a usable model of when a rule travels. Held at 8 because the chapter 4 cost chart gives no route to check its claim (ch4 0:42–0:52)."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "'ARC' is never expanded, and the voice file holds it as typed, not as a spoken form. Its word timing (0.47 s) suggests it was read as one word, which is probably right, but the book does not show that. The makers cite a 'voice spelling' that is not in the repo; it may be applied at synthesis, which I could not hear.",
+   "fix": "Expand it once with the name the paper gives, if a source supports one. Otherwise put the spoken form into the voice text, then check the recording by ear.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The rerun is called 'the same tests' (narration at 1:02), and the stage shows '29 / 36' and '36 tests' for depth-five nesting at 0:29. The rerun then shows 19 / 24 → 24 / 24 labelled 'the same 24'. The paper's 36 depth-five outputs and its 24-output matched-support set are different counts, and the book never says whether the 24 are part of the 36. A viewer cannot tell which test set the 19 / 24 belongs to.",
+   "fix": "Say which set the rerun uses: 'the 24 depth-five outputs of the matched-support test' (or drop 'the same tests' for 'the same inputs'), and mark the 29 / 36 as a separate set, or cite the source line that links them.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'Two tries' first appears on stage under the sorting chips (0:45 to 0:48) and in the narration at 1:25 ('counting two tries'). It is defined only in ch4 (0:04 to 0:09, 'Either one right counts'). The chapter's closing claim rests on a term the viewer has not been given.",
+   "fix": "Define 'two tries' where it is first used in ch3 (for example, 'two tries: either candidate may be right'), or move the ch4 definition ahead of ch3's chip and claim.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "On the count ruler, tick 5 is red with no label, and the bracket '0 / 40 between shown values' runs from tick 5 to tick 8. Tick 8 is past the highest shown value (6), so the bracket does not show values 'between shown ones'. This is the only picture of the interpolation claim.",
+   "fix": "Give a key (grey = shown in examples, hollow = not shown). Label the red tick 5. Draw one bracket for each gap between shown values (3 and 5), each with its count, and leave 7 and 8 outside the brackets.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "major",
+   "problem": "The count ruler (1:19–1:29) draws red ticks at 5 and 8, but only 8 is labelled 'needed value'. The bracket '0 / 40 between shown values' runs from tick 5 past shown tick 6 to tick 8, so the value between two shown ones has no visible pair.",
+   "fix": "Draw the 0 / 40 bracket between the two shown ticks it refers to, label each red tick with its value, and put 'needed value' on every red tick.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "The marker family still draws one purple marker, with both output tiles hanging from it (1:07 to 1:17). The two marker values that choose the two rules never appear, so the 56.7% and 40 / 40 bars show results with no visible mechanism.",
+   "fix": "Draw both marker values, each with its own arrow to its own output. For the control, show both marker values pointing to the same output.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "The propagation board carries the tag 'an example' from 1:31 to 1:40, while its cells 4 to 8 are the tested cells ('tested: 8 cells', '48 / 48 tests right'). This is the same test-labelled-as-example fault the last round flagged in ch3.",
+   "fix": "Keep 'an example' on the seed and the three example cells only. Label the tested cells 'test' or 'tested', and move the example tag onto the example bracket.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "The marker family still draws one purple marker, and both output tiles hang from it. The two marker values that select the two rules are never shown, and the 56.7% and 40 / 40 bars have no visible control in which both markers point to one output.",
+   "fix": "Draw both marker positions, each with its own arrow to its own output. For the control, show both markers pointing to the same output.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The count ruler is the hardest idea in the chapter and is only partly explained. Its tag 'made-up scale, an example' reads as a second worked example. Nothing on screen says what a 'value' is in these puzzles or links the spoken 'value' to the 'marker count' the ruler measures.",
+   "fix": "Name what the ruler counts in the narration or on the caption, tag the scale only 'made-up scale', and say in one line what a value is in these puzzles.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'The only way to learn it is from the examples' goes beyond the cited line, which says only that ARC specifies each task through sparse demonstrations. The editor's reason (Section 2, 'the demonstrations constitute the task specification') does not say 'the only way to learn'.",
+   "fix": "Say 'the examples are how each puzzle gives you its rule', or cite a line that says examples are the only route.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'For that to work, the model has to carry what the examples teach it, because nothing inside it gets retrained' is stated as a necessity. The source marks 'that the model therefore has to carry it' as the book's own inference, and the stage does not say so.",
+   "fix": "Mark it as the book's reasoning in the narration ('we think the model has to carry…'), or add 'our inference' on screen.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'ARC' is shown as a large label and called 'a real set of public puzzles', but it is never expanded or explained. A newcomer learns only what it is, not what the name means.",
+   "fix": "Say what the letters stand for once, as the paper's introduction does. Check the paper's wording before adding it, since it is not in the evidence reviewed here.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'The only way to learn it is from the examples' is stronger than the cited line, which says the demonstrations are the task specification.",
+   "fix": "Say 'the examples are how the puzzle gives you the rule', or cite a line that says examples are the only route.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The grey placeholder chip row sits over the 'an example' tag at 0:59.",
+   "fix": "Move the chip row or the tag so they do not overlap.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "The same input board is tagged 'an example' with its teal answer at 1:08, then 'question' with a '?' output at 1:14. A viewer may read these as one puzzle with the answer hidden, or as two different puzzles.",
+   "fix": "Use a separate puzzle for the question, or say on screen that the answer is hidden for the question.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The grey placeholder chip row still sits over the 'an example of written thinking' tag at 0:59 to 1:00, so part of the tag is covered.",
+   "fix": "Move the chip row or the tag so they do not overlap.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'The only way to learn it is from the examples' is stronger than the cited line, which says only that ARC gives sparse demonstrations. The reply that Section 2 says the same thing cites a different sentence.",
+   "fix": "Soften to 'the examples are how the puzzle gives you the rule', or cite a line that says examples are the only route.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The grey placeholder chip row still sits over the 'an example' tag at 59.0 s.",
+   "fix": "Move the chip row or the tag so they do not overlap.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'It turns the grid into a long list of numbers' describes an encoding step that no quoted source states. The sources say 'a structured latent workspace' and 'a high-dimensional latent space'. The list is a plain-words picture, but the sentence reads as a fact about the mechanism.",
+   "fix": "Say the model's working state is 'a long list of numbers', and cite the abstract's 'high-dimensional latent space' line beside it, or mark the picture as an illustration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The new grid the model must solve is tagged 'an example' (0:36 to 0:39), and the query input is tagged 'an example' again at 0:57 to 1:01. The narration calls it 'the new grid'. ch1 tags the same kind of puzzle as 'question', so the viewer is told a query is an example.",
+   "fix": "Tag the query 'question' or 'new grid', as ch1 does at 1:12.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The memory column's caption changes from 'memory' to 'BDH-CQ's memory:' (0:28), to 'BDH-CQ's memory: same size' (0:32), and back to 'memory' (0:34). One object carries three labels in about seven seconds.",
+   "fix": "Keep one label on the column, 'memory'. Put the size comparison on the chatbot side only.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'The authors argue a list of numbers can hold several half-built guesses' is shown as three bar rows labelled only 'the authors' idea, not a measurement'. Nothing marks the rows as candidate guesses or transformations, so the picture shows three bar patterns, not several guesses.",
+   "fix": "Label each row as a candidate (for example 'guess 1 / 2 / 3'), or give each one a small grid of the transformation it stands for.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The memory column's label changes: 'memory', then 'BDH-CQ's memory:' (0:28), 'BDH-CQ's memory: same size' (0:32), then 'memory' (0:34). One object carries three labels in about six seconds.",
+   "fix": "Keep one label, 'memory', and put the size comparison on the chatbot side only.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The new grid the narrator calls 'the new grid' is tagged 'an example' at 0:34 to 0:38 (empty output), and again at 0:57 to 1:01 with its answer. The picture calls the query an example, which blurs the example/test line the book depends on.",
+   "fix": "Tag the query 'question' or 'test', as ch1 does for its '?' puzzle.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The memory column's caption reads 'memory' (0:00 to 0:26), then 'BDH-CQ's memory:' (0:27 to 0:32), then 'memory' again (0:33). One object carries three labels in about seven seconds.",
+   "fix": "Keep one label, 'memory', and put the size comparison on the chatbot side only.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The 'one word, one choice (our gloss)' label appears at 1:07, on 'Think of a word, by contrast', about 2 s before the narrator says 'single choice'.",
+   "fix": "Reveal the label on 'single choice'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The memory column is captioned 'memory', then \"BDH-CQ's memory:\", then \"BDH-CQ's memory: same size\", then 'memory' again, all within about eight seconds.",
+   "fix": "Keep one caption, 'memory', and put the size comparison on the chatbot side only.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "'So, counting two tries, the nesting cliff was largely the examples running out' is narrated as the book's own conclusion. The card at 1:40 correctly attributes it to the authors, but the narration does not.",
+   "fix": "Narrate it as attributed: 'The authors read the nesting cliff as largely the examples running out.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'An inside-or-outside call' is never defined. The narration (0:58) and the card ('5 frames · one call wrong', 1:01 to 1:04) use the phrase, but the picture fills the whole centre red, so the viewer cannot see which decision was wrong.",
+   "fix": "Say in plain words what the call is (one cell counted as inside a frame when it is outside, or the reverse), and outline that cell rather than the whole centre.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The example thumbnails in the examples column are about 28 to 55 px. The narration says 'the examples show one to three frames' and 'two to four bars', but these counts cannot be read in the column. The single large pair (0:14 to 0:21) shows three frames, but it is only one pair.",
+   "fix": "Show each example pair at a readable size one at a time, with its frame or bar count, or show the three pairs as the narration counts them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The narration says 'So, counting two tries, the nesting cliff was largely the examples running out' as the book's own finding. The authors' attribution appears only on the card from 1:43.",
+   "fix": "Open the line with 'The authors read the cliff as largely the examples running out.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The examples-column thumbnails are about 28 px from 0:17 to 0:32, so depth 1 to 3 cannot be counted at stage size.",
+   "fix": "Enlarge the examples column, or show the three example pairs one at a time at a readable size.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The first 2.5 s show only the word 'test' and a small square.",
+   "fix": "Open on the nesting example already on stage.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'5 frames · one call wrong' marks the whole red 3 × 3 centre, while the source describes a single inside-or-outside decision.",
+   "fix": "Outline the one cell or decision that is wrong, so the 'one call' is visible.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The tool still measures the teal 'right size' label 2.8 s after its word, and 'test inputs: identical · the same 24' 5.3 s before its word (1:21).",
+   "fix": "Retime each label to the word it names, or check the tool's word match against the frames.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'5 frames · one call wrong' reddens the whole inner 3 by 3 block, so the viewer cannot see which inside-or-outside call is wrong.",
+   "fix": "Outline the single cell or decision that is wrong, so the 'one call' is visible.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The example thumbnails in the nesting and sorting columns are about 25 to 30 px tall (0:17 to 0:32, 0:39 to 0:48, 1:02 to 1:14). The narration says 'one to three frames' and 'two to four bars', which the viewer cannot count at that size.",
+   "fix": "Show one example pair per beat at a readable size, or enlarge the examples column.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'two tries' appears under the sorting counts at 0:44 to 0:48, before the narration explains it and before ch4 defines pass@2. The term is used on screen without a definition.",
+   "fix": "Hold the label until 'two tries' is explained, or drop it from this beat.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "During the change from 'sorting bars' to '8 bars', the chart shows ghosted duplicate bars and a faded second header for about half a second. Low confidence: I could not zoom the frame.",
+   "fix": "Finish the cross-fade before the new header and counts appear, or cut instead of overlapping.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'At five frames every nesting answer is, and a wrong one usually misses one inside-or-outside call' ends its clause on 'is'. The predicate ('right size') lives only on the screen, so the ear hears an open sentence.",
+   "fix": "Say 'is the right size' in the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:38",
+   "severity": "minor",
+   "problem": "The narration states the authors' reading as the book's own finding: 'So, counting two tries, the nesting cliff was largely the examples running out.' The card at 1:41 now attributes it, but the spoken line does not.",
+   "fix": "Say 'The authors read the nesting cliff as largely the examples running out.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'5 frames · one call wrong' colours the whole centre block red (61.8 s and 67.2 s). That reads as the whole centre being wrong, while the narration says one call.",
+   "fix": "Outline the single cell or decision that is wrong.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The example pairs in the examples column are about 25 to 28 px tall (17.7-20.9 s, and again at 1:02). The '1 to 3 frames' and '2 to 4 bars' the narration relies on cannot be counted in the frame.",
+   "fix": "Show the example pairs one at a time at the size of the test board.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "'Counting two tries, one more example fixed nesting' generalises from depth-five nesting. The source says the matched example eliminates 'the observed depth-five nesting failures'. Other nesting depths were not tested.",
+   "fix": "Say 'fixed the depth-five nesting failures', so the line matches the family that was tested.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'Computed from the hardware time it used' is never made concrete. The $0.00070 figure appears with no derivation, although the source gives 0.85 H200 GPU-seconds at $3 per H200-hour. 'July's prices' is also never identified as ARC Prize's July 2026 cost table.",
+   "fix": "Show the derivation once on screen or in the narration (0.85 GPU-seconds at $3 an hour gives $0.00070). Say 'ARC Prize's July 2026 prices' the first time.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The marker family draws two arrows from one marker square to two output tiles. The two marker values are never drawn, and the 'same rule' control (40 / 40) appears only as a bar, with no board where both values point to one output. The 56.7% bar therefore still shows a result without the control that explains it.",
+   "fix": "Draw the marker in both of its values, each with its own arrow to its own output. Add the control board, where both values point to one output, beside the 40 / 40 bar.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "'So, back to the question' is narrated at 1:31, but the question ('how far past those examples can it carry that rule?') has not been on screen since ch1 (1:06 to 1:26). ch4 does not restate it, so the viewer must recall it from ch1.",
+   "fix": "Put a one-line on-screen restatement of the question at the start of the 'back to the question' beat (1:31).",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The cost plot has two points, no scale on either axis, and the caption 'only these two systems are drawn'. 'Cheaper' and 'scores higher' are shown only by position, so the size of the gap cannot be read. The statement 'none scores this high at this cost' is pictured only through the 'Not drawn here' caption.",
+   "fix": "Add a scale or tick values to both axes, or show a crop of the paper's Figure 2 in place of the two-point redraw.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The closing narration and card say 'Counting two tries, one more example fixed nesting', ending on 'fixed'. The one-try figure (15 → 16 of 24) that chapter 3 kept beside this claim is off screen by then, and the 'largely' from the ch3 card is gone.",
+   "fix": "Keep 'largely' or 'at two tries' on the closing card, or show the first-try pair beside it.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The marker family draws two output tiles on separate purple arrows, but neither arrow is labelled with its marker value. The 'same rule' control is a 40 / 40 bar, not a picture of two marker values pointing at one output.",
+   "fix": "Label each arrow with its marker value, and draw the control as one output fed by both marker values.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The cost chart plots two points on unscaled axes, and no 57x or 11x ratio is drawn, so a viewer reading distance on it gets no ratio.",
+   "fix": "Label the axes with the costs, or drop the chart and keep the attributed sentence.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Score and cost run from 0:00 to 0:52 before 'So, back to the question' at 1:31. The callback at 1:31 signposts the return but does not tie the price section to the question.",
+   "fix": "Open chapter 4 with a one-line callback to 'how far past those examples', so the price section reads as part of the test.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The 160 ConceptARC tiles are thin three-cell strips, so the wall still reads as a barcode. The labelled sketch beside it is generic, so the 52 cannot be traced to a real task.",
+   "fix": "Make each tile a full grid, or show one real task from the paper enlarged beside the wall.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The '0 / 40 between shown values' bracket appears to run from red tick 5 to red tick 8, not only across tick 5, which sits between the shown values 4 and 6. Medium confidence: I could not zoom the frame.",
+   "fix": "Draw the bracket over tick 5 alone, or label the interval 4 to 6 as the shown values it lies between.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The cost chart plots two points on unscaled axes. The caption 'Not drawn here' is dim grey on near-black and is hard to read.",
+   "fix": "Raise the caption's contrast, and show the paper's Figure 2 crop or a labelled scale.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "Luna's price is drawn as stacked tiles (about 50 at 0:29, about 11 at 0:33) with no count and no scale, so the 57x and 11x comparison has no visible unit.",
+   "fix": "Label the tile stack with its unit, for example one tile per cent of Luna's price, or drop the tiles and keep the ratio.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "Three results leave out the noun the ear needs: 'It solved none of 120', 'solved a little over half' and 'it solved all'.",
+   "fix": "Say 'none of its 120 tasks', 'a little over half of its 120 tasks' and 'all 40'.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 3, 1:14–1:33: the controlled test. The same 24 test inputs sit beside one added example at the hard size, and nesting goes from 19/24 to 24/24 at two tries, with the first-try pair (15/24 → 16/24) kept on screen under it. A single cause changes, the picture makes it checkable, and the qualifier stays in view.",
+ "confidence": "High on the pages and stage labels, which I read frame by frame. Medium on timing: frames are sampled about every 3 s, so offsets under about 1 s are not judged. Low on sound, which I judged from the measured figures and transcript, not by listening.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 7.75,
+   "depth": 7.75,
+   "clarity": 7.75,
+   "story": 8.25,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 7.5,
+   "curiosity": 8.25
+  },
+  "sound": {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Most of round 2's accuracy faults are gone. The 11x now shows its basis: $0.040 is struck and $0.008 'after the 80% cut, worked out' appears (ch4 0:28–0:40), and the July 30 cut is quoted. The '12 / 40' figure is now quoted (ch4 1:26). The empty dotted box is removed and marked 'not drawn here' (ch4 0:46–0:52). The nesting card is attributed to the authors (ch3 1:40). What holds accuracy under 8 is a denominator the book never reconciles. The 5-frame test shows 29 / 36 (ch3 0:29, '36 tests'), then the rerun is called 'the same tests' (ch3 1:02) and labelled 'the same 24' while showing 19 / 24 (ch3 1:17–1:25). Three lines also go a little past their sources (ch1 0:26, ch1 1:17, ch4 1:40).",
+   "depth": "The controlled rerun is the strongest part (ch3 1:14–1:38): one matched example, identical inputs, and two-try and first-try numbers at the same scale. The cost comparison names its basis, hardware time against API price (ch4 0:18–0:40). The ConceptARC and marker families now carry their numbers (ch4 0:52–1:29). BDH-CQ's update rule is not explained, but the book says it is proprietary (ch2 0:10), which is honest. The count ruler is tagged 'made-up scale, an example', so it shows only what the source gives.",
+   "clarity": "The test and example figures are now kept apart (ch3 0:01, 1:33), and 'our gloss' is on screen at ch2 1:07. 'Not drawn here' explains the cost chart (ch4 0:48). It is held under 8 by the 29 / 36 and 19 / 24 figures, which a newcomer cannot reconcile at ch3 0:29 and 1:25. 'A list of numbers' also does two jobs: it stands for the grid's encoding (ch2 0:42) and for hidden states generally.",
+   "story": "The question planted at ch1 1:06 returns at ch2 1:30 and ch4 1:29 ('back to the question'), and the closing card at ch4 1:50 pays it off. Examples deciding extrapolation links chapters 3 and 4. The weakness is still the opening of chapter 4, where score and cost run for about 50 s before the question comes back (ch4 0:00–0:50).",
+   "visual": "Most round-2 picture faults are fixed. The word chips are gone (ch2 0:36–0:42), the test boards read 'test' (ch3 0:01–0:14), and the count ruler has numbered ticks and a caption (ch4 1:18–1:29). What is left is the ConceptARC wall at ch4 0:55–1:05, which reads as 160 thin strips, and the red 'one call wrong' block at ch3 1:02, which covers the whole centre rather than one decision.",
+   "sync": "I scored from the frames and the measured lists, without re-timing. The labels I checked mostly land on their words. The measured list still shows 'right size' 2.8 s after its word at ch3 0:56 and 'test inputs: identical · the same 24' 5.3 s before its word at ch3 1:21.",
+   "sound": "The measured recording is 143–160 wpm at -17.3 to -17.4 LUFS, with no slips and pauses under 1.25 s, which is within the rubric. The rewritten price line (ch4 0:27) now reads cleanly. I did not hear the audio, so I cannot judge how ARC and BDH-CQ are said.",
+   "curiosity": "The matched-example rerun, with identical inputs and a first try that barely moves, leaves a question a viewer will want to test. The propagation strip (48 / 48 out to eight cells, ch4 1:29–1:40) and the dashed 'examples reach here' boundary give a usable model of what gets extrapolated."
+  },
+  "teacher": {
+   "accuracy": "Not my field; judged from the pages. The claims that carried numbers now show their basis: the 11x is worked out on screen from $0.040 less the 80% cut (ch4 0:29 to 0:40), and the ch3 closing card at 1:40 is attributed as 'the authors' reading'. The 12/40 and 30% figures are now quoted in the sources. The other reviewers should weigh what remains.",
+   "depth": "The controlled test is still the strongest part: byte-identical test inputs, one matched example, and first-try and two-try results on one screen (ch3 1:21 to 1:33). The marker family now draws two outputs with two arrows (ch4 1:07 to 1:10), and ConceptARC gets a one-puzzle sketch with two right tests and one wrong (ch4 0:58 to 1:05), so the 'some right, not all' edge case is shown. Held back by two things: the cost figure $0.00070 is named as hardware time, but its arithmetic (0.85 GPU-seconds at $3 an hour) is never shown (ch4 0:18 to 0:29); and BDH-CQ's step stays a black box, which the book says openly (ch2 0:10 to 0:23).",
+   "clarity": "Chapters 1 and 2 are easy to follow: the chain of words is tagged 'an example of written thinking', the memory moves on 'reads' (ch2 0:04 to 0:10), and the word chips that contradicted 'no words' are gone. It is held under 8 by two things. 'Two tries' appears on stage at ch3 0:45 and in the chapter's claim at ch3 1:25, but it is only defined in ch4 0:04 to 0:09. The count ruler (ch4 1:18 to 1:29) has a 'between shown values' bracket that runs from tick 5 to tick 8, past the highest shown value, and tick 5 is red with no label.",
+   "story": "The question planted in ch1 (1:06 to 1:26) returns as ch2's 'harder than any example' (1:39), becomes the two-stories fork in ch3 (1:02), and is answered in ch4 ('So, back to the question', 1:31), with the closing card 'Where examples end, a rule can end.' It is held back slightly because the question is not on screen between ch1 and ch4, and the ch4 price section still separates the question from its answer.",
+   "visual": "The test-board tags, the memory column, the nesting input-to-answer pair, the ConceptARC sketch and the marker arrows now show the claims directly. Held at 7.5 by four things: the query grids in ch2 are tagged 'an example' (ch2 0:36 and 0:57); the ch1 chip row still overlaps the example tag (ch1 0:59); the ch3 example thumbnails are too small to count frames (ch3 0:17 to 0:32); and the ruler ticks in ch4 read as a row of marks until the viewer works out the key.",
+   "sync": "Most labels now land on their words: 'test' tags, '19 / 24' at ch3 1:25, 'two tries' at 1:28, 'list of numbers' on 'list' (ch2 0:44), and the memory fills on 'reads'. The misses are small: the 'two tries' chip at ch3 0:45 appears about 40 s before the word is spoken, and '0 / 24' appears at ch3 1:34, about two seconds before 'none' at 1:36.",
+   "sound": "Not judged by ear; the measured figures are 143 to 160 wpm, -17.3 to -17.4 LUFS, no slips, and pauses of 1.21 s at most. It is held at 7.5 because ARC is never expanded on screen or in the narration, and BDH-CQ is spelled as letters, so a listener gets no sense of how it sounds. No music is reported, so it cannot be judged.",
+   "curiosity": "The matched-example test, with identical inputs and a first try that barely moves, is a sharp question a viewer will want to test. The dashed 'examples reach here' boundary (ch4 1:42 to 1:52) gives a usable model: coverage in the examples decides what extrapolates. The private update rule still leaves a question the viewer will want to chase."
+  },
+  "story": {
+   "accuracy": "Every figure now has a quote behind it. The 57x and 11x show their basis, the July 30 cut and the $0.008 worked out (ch4 0:30–0:40), and 12/40 is quoted and shown (ch4 1:29). The ch3 card carries 'the authors' reading' (ch3 1:43). Held back by ch1 0:26, 'the only way to learn it is from the examples', which the cited line ('task specification') does not say, and by the ch3 1:40 narration, which states the 'largely the examples' reading without attribution.",
+   "depth": "The matched-example test is the strongest part: identical inputs, one added example, pass@2 beside pass@1, and sorting going from 0/24 to 13/24 (ch3 1:14–1:37). The counting families now say what varies ('marker count: sets how far the shape shifts down', ch4 1:19). BDH-CQ's mechanism is still absent, but the book says the update rule is proprietary (ch2 0:10–0:21), which is honest. Held back by the count ruler (ch4 1:19–1:29), the only picture of the between-values edge case, which does not read.",
+   "clarity": "Chapter 1 now reads cleanly: the 'colored in both' label is gone by 0:26, and the unknown puzzle is tagged 'question' (ch1 1:14). Held at 7.5 by the count ruler (ch4 1:19–1:29). Its red bracket, '0 / 40 between shown values', runs from tick 5 past shown tick 6 to tick 8, so a viewer cannot see the value that sits between two shown ones. The closing card's 'fixed' (ch4 1:42) also drops the one-try qualifier that chapter 3 kept on screen.",
+   "story": "The arc holds and the chapters connect. The question is planted (ch1 1:08–1:17), restated as 'harder than any example' (ch2 1:32–1:41), turned into a fork (ch3 1:04–1:14), answered by 'So, back to the question' (ch4 1:31), and closed by a card that lands (ch4 1:53). The ch3 closing card now reads 'the authors' reading, with two tries: largely the examples', with the first try beside it. Held at 8, not higher, because chapter 4 spends about 52 s on score and cost (ch4 0:00–0:52) before it returns to the question, and the closing 'fixed' drops the qualifier the chapter 3 card kept.",
+   "visual": "Most of last round's visual faults are gone. 'test' now tags every test board (ch3 0:01–1:46, ch4 1:40), the word chips and the empty cost box are removed (ch2 0:36; ch4 0:48), and the zigzags are deleted (ch4 1:19–1:29). Held at 7.5 by the count ruler, which still does not read as a chart (ch4 1:19–1:29), by the roughly 28 px example column (ch3 0:17–0:32), and by the 160-tile ConceptARC wall, which still reads as a barcode next to its labelled sketch (ch4 0:54–1:05).",
+   "sync": "Most labels land on their words. '29 / 36' appears on 'to 29 right' (ch3 0:32), the two-tries card with the 19/24 result sits on its line (ch3 1:26–1:33), and the 'largely' card arrives on its line (ch3 1:43). The tool still measures the teal 'right size' label 2.8 s after its word (ch3 0:56) and 'test inputs: identical · the same 24' 5.3 s early (ch3 1:21). The frames put that second label near 'identical', so the early figure may be a word-match artefact. Held at 7.5 for those two measured misses.",
+   "sound": "The recording figures are within the brief: 143–160 wpm, -17.3 to -17.4 LUFS, no slips, and no pause longer than 1.21 s in any chapter. The awkward July line is rewritten and reads cleanly ('At July's prices it is dozens of times cheaper', ch4 0:27). Held at 7.5 because ARC is shown unexpanded on screen (ch1 0:29), and no music is reported, so it cannot be judged. I judged this from the measured figures and the transcript, not by listening.",
+   "curiosity": "The question a viewer will want to test is the matched-example result: the same 24 inputs, one added example, and a first try that barely moves (ch3 1:14–1:33). Chapter 2 leaves a real open door, because the paper keeps the update rule private (ch2 0:10–0:21). The dashed 'examples reach here' boundary (ch4 1:42–1:49) gives a usable model of when a rule travels. Held at 8 because the chapter 4 cost chart gives no route to check its claim (ch4 0:42–0:52)."
+  },
+  "picture": {
+   "accuracy": "On the picture alone the price chain holds: 0.040 over 0.00070 is about 57, and 0.008 over 0.00070 is about 11, with the 80% cut written beside the struck price (ch4 0:31 to 0:40). The cost chart now says 'Not drawn here' (ch4 0:48) instead of showing an empty region as a finding. The sources themselves are outside what I can check from the pages, so this stays where it was.",
+   "depth": "The matched-example test is still the strongest passage: identical test boards, one matched example, and the two-try and first-try numbers on screen together (ch3 1:21 to 1:33). The marker family (ch4 1:07 to 1:17) still shows results without a mechanism, and the BDH-CQ step is honestly described as private (ch2 0:10 to 0:23).",
+   "clarity": "Most labels now carry the chapter. 'Test' and 'example' are used consistently in ch3, and the count ruler is named and numbered (ch4 1:18 to 1:29). It is held back by the 'BDH-CQ's memory:' caption swap (ch2 0:27 to 0:32), by 'two tries' appearing in ch3 at 0:44 before ch4 defines it, and by the query board tagged 'an example' in ch2 (0:34, 0:57).",
+   "story": "The arc is intact. The question from ch1 returns at ch4 1:29, and the closing card 'Where examples end, a rule can end' lands on a clean last frame (ch4 1:50). The ch3 card now attributes the reading to the authors (ch3 1:41), which keeps it honest without losing the turn.",
+   "visual": "Up from 7.5. The fixes now show the claims directly: test boards read 'test' (ch3 0:01 to 1:46), the count ruler has numbers and a name, the memory column moves on 'reads' (ch2 0:04 to 0:10), the price is struck with its basis beside it (ch4 0:31 to 0:40), and the 'one puzzle, three tests' sketch gives the wall a readable case (ch4 0:58 to 1:05). It is held back by the marker family, which still draws one purple marker for two rules (ch4 1:07 to 1:17), by the propagation board tagged 'an example' over its tested cells (ch4 1:31 to 1:40), and by example thumbnails of about 25 to 30 px in ch3 (0:17, 0:39, 1:02).",
+   "sync": "Most labels now land within about half a second of their word: '19 / 24' (ch3 1:25), 'two tries' (ch3 1:28), 'right size' (ch3 0:57), '150M' (ch2 1:12), 'list of numbers' (ch2 0:44), and 'same rule' (ch4 1:14). The misses are small: the 'one word, one choice' gloss appears about 2 s before 'single choice' (ch2 1:07), and the memory caption changes on a word it does not match (ch2 0:27 to 0:32).",
+   "sound": "Not my field, and I have no new evidence to move it. The recording stays inside the measured ranges (143 to 160 wpm, no slips, longest pause 1.21 s). It is held at 7.5 on the identifiers the sound reviewer raised, which I cannot judge from the pages.",
+   "curiosity": "The matched-example test is still the sharpest hook (ch3 1:21 to 1:33). The dashed 'examples reach here' boundary moving outward to the whole board (ch4 1:40 to 1:52) gives a usable model, and the propagation strip makes a viewer want to test the claim."
+  },
+  "sound": {
+   "accuracy": "The open numbers are now sourced and shown: the 11x basis is quoted and worked on screen ($0.008 after the 80% cut, ch4 0:31), 12/40 carries its quote (ch4 1:26), and the closing card attributes the nesting reading to the authors (ch3 1:41). Held just short of 8.5 by ch1 0:26, 'the only way to learn it is from the examples', which is stronger than the cited line, and by ch3 1:38, where the spoken 'the nesting cliff was largely the examples running out' is still the book's own voice.",
+   "depth": "The matched-example test is the strongest content: identical inputs, 19/24 to 24/24 at two tries, and 15/24 to 16/24 at one try, all on one stage (ch3 1:21-1:36). The cost comparison names its basis, hardware time against an API price (ch4 0:18-0:37), and the propagation result states its tested range, 48/48 out to eight cells, rather than a general claim (ch4 1:29-1:40). BDH-CQ's mechanism is still not explained, and the book says so openly (ch2 0:10).",
+   "clarity": "Chapters 2 and 3 now work for a newcomer: the word chips are gone, the 'several guesses' picture is readable, and '(our gloss)' is on screen (ch2 1:07-1:10). What holds it at 7.5 is the count ruler in ch4 1:16-1:36. Its tag 'made-up scale, an example' reads as one more worked example, and nothing on screen says what a 'value' is in these puzzles, so the spoken 'value', the ruler and the 0 / 120 result are hard to connect.",
+   "story": "The question from ch1 (1:07) is restated as the 'harder than any example' hook in ch2 (1:31), taken up as the two-stories fork in ch3 (1:02), answered by the matched-example test, and closed by 'Where examples end, a rule can end' (ch4 1:40-1:52). The ch4 opening still spends about 50 s on score and cost before the callback at 1:29, which is slow but not broken.",
+   "visual": "Most of the round-two picture faults are fixed: the test boards read 'test' from ch3 0:01, the chips are gone (ch2 0:36), the memory column moves on 'reads' (ch2 0:04), the count ruler is numbered, and the ConceptARC wall has a sketch of one puzzle with three tests (ch4 0:58). Held at 7.5 by the marker family (ch4 1:05-1:12), which still draws one marker and never shows the two marker values that select the rules.",
+   "sync": "Labels now land on their words: 'two tries' and the arrow to '24 / 24' (ch3 1:27-1:28), '36 tests' under 29 / 36 (ch3 0:30), '11x' on 'eleven' (ch4 0:33), and 'needed value' within about half a second of 'value' (ch4 1:19). The 'right size' label now lands on 'every nesting answer' (ch3 0:56), and the ch4 wall is fully drawn by its numbers. I found no major sync miss.",
+   "sound": "Pace, loudness and evenness are good: 143-160 wpm, -17.3 to -17.4 LUFS, no pause over 1.21 s, and no slips in any chapter. The one recorded line that changed reads well ('At July's prices it is dozens of times cheaper', ch4 0:27). Held at 7.5 by ARC, which is never expanded and whose spoken form is not in the voice files (ch1 0:29), and by ch3 0:56, where 'every nesting answer is,' leaves the sentence open for the ear.",
+   "curiosity": "The matched-example test with identical inputs, and a first-try number that barely moves, is a sharp question a viewer will want to test (ch3 1:21-1:36). The dashed 'examples reach here' boundary gives a usable model: what the examples cover is what extrapolates (ch4 1:40-1:52). The paper's private update rule leaves a question to chase."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "No 'The / left / half' word chips appear at ch2 0:36–0:42; the frames show only the example and the blank grid.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "The nesting test board reads 'test' from ch3 0:01, and the nested test at ch4 1:40 is tagged 'test', not 'an example'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Test figures read 'test: 4 frames' (0:22), '5 frames' (0:28), and 'test' on the sorting chart (0:45–0:50, 1:33). 'An example' sits only on the example pairs (0:14–0:21).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "The card at 1:40 reads 'the authors' reading, with two tries: largely the examples', and 'first try: 15 / 24 → 16 / 24' stays on screen from 1:31 to the end.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The ruler has ticks 1–8, the caption 'marker count: sets how far the shape shifts down', the tag 'made-up scale, an example', and 'needed value' and '0 / 40 between shown values' labels (ch4 1:18–1:29).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The dotted box is gone from the cost chart; ch4 0:46–0:52 reads 'only these two systems are drawn' and 'the paper's chart says no system sits above and left of this dot. Not drawn here.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The pink zigzags are removed from the marker-count puzzle (ch4 1:18–1:29).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "'The only way to learn it is from the examples' is still the line at ch1 0:26. The editor's reason does not establish 'the only way'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "The 'colored in both' label is still up at ch1 22.4 s and is gone by 26.3 s. From stills I cannot tell whether it has faded before 'says so' is spoken.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "The puzzle whose output is the '?' is tagged 'question' (ch1 1:14–1:26), not 'an example'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "The narration still says 'It turns the grid into a long list of numbers' (ch2 0:42). The sources describe a latent workspace, not an encoding step. The editor's gloss reason is defensible, but the verb still makes the claim.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "'(our gloss)' appears on screen with 'one word, one choice' at ch2 1:07–1:10.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "The card at ch3 1:40 is attributed to the authors, but the narration at 1:38 still states 'the nesting cliff was largely the examples running out' as the book's own conclusion.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "'36 tests' (0:30) and 'the same 24' (1:17) are labelled, but the book does not say whether the 24 are a subset of the 36, and the narration at 1:02 still says 'the same tests'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "The 11x now shows '$0.008 after the 80% cut, worked out' (ch4 0:31–0:40), and the July 30 cut is quoted in the claim.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "The box is removed, and the sentence is attributed to the paper's chart with 'Not drawn here' on screen (ch4 0:48–0:52).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "'The model solves 12/40 tasks' is now quoted in the source. 12 / 40 is 30%, matching the demonstrated-value condition (ch4 1:26).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The struck $0.040 is now followed by '$0.008 after the 80% cut, worked out' and '11x' (ch4 0:31–0:40).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "The line now reads 'At July's prices it is dozens of times cheaper', followed by 'After Luna's price cut, about eleven times' (ch4 0:27–0:33).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:36 to 0:42: the word chips and their wipe are gone; the frame shows only the example and an empty answer.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 0:01 to 0:14: the nesting test board is tagged 'test'; ch3 1:34 the sorting chart is titled 'test · 8 bars'; 'an example' now sits only on example pairs.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:22 to 1:46: every test figure reads 'test'; ch4 1:42 the nested test board is tagged 'test'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 1:40 to 1:46: the card reads 'the authors' reading, with two tries: largely the examples', and 'first try: 15 / 24 → 16 / 24' stays on screen under 19 / 24 → 24 / 24 from 1:31.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "ch4 1:18 to 1:29: ticks are numbered 1 to 8, the caption names the marker count, and 'needed value' labels tick 8. But tick 5 is red and unlabelled, and the 'between shown values' bracket runs from 5 to 8.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch4 1:07 to 1:10: two purple arrows reach two output tiles. The two marker values are not drawn, and the 'same rule' control (1:16) is still a bar, not a board.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:39 to 0:52: the dotted box is gone; the caption reads 'the paper's chart says no system sits above and left of this dot. Not drawn here.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 1:18 to 1:29: the pink zigzags are gone and ticks are labelled; the bracket and the unlabelled red tick 5 (note 5) remain.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "the note was wrong",
+   "why": "ch1 0:22 to 0:26: 'colored in both' is the book's own gloss on the rule, not something the puzzle states, and it leaves the frame as 'says so' lands.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "the note was wrong",
+   "why": "The same label as note 10 (ch1 0:22 to 0:26). It names what the arrows show, and the editor's reason holds.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 1:12 to 1:23: the question puzzle is tagged 'question', not 'an example'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "not fixed",
+   "why": "ch1 0:59: the chip row still sits over part of the 'an example' tag. Declined as a two-second overlap; it is visible in the frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "The voice spelling handles the sound (sound field). The page still never expands ARC (ch1 0:29 to 0:36), which is a clarity point the editor did not address.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 1:07 to 1:10: '(our gloss)' is on screen under 'one word, one choice'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch2 0:36 to 0:42: no word chips in the chapter.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 0:04 to 0:10: the first example lifts at about 4.6 s and the memory fills by 10.6 s.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch2 0:36 to 0:42: the chips are gone; 'no words' is shown with no words on stage.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:04 to 0:10: the memory begins to fill on 'reads'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch2 0:04 to 0:10: the first example moves into the memory, not into an empty slot.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "ch2 0:26 to 0:33: the column still switches 'memory' → 'BDH-CQ's memory:' → 'BDH-CQ's memory: same size' → 'memory'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch2 1:01 to 1:10: three full-colour bar rows in a framed slot under the 'authors' idea' tag.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch2 0:36 to 0:42: no chips appear over the 'no words' line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch2 0:44: 'list of numbers' appears on 'list'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch2 0:04 to 0:10: the first example's move into memory starts with the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 1:01 to 1:10: the outlines are full colour and stacked, not pale and small.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch3 1:40 to 1:46: 'the authors' reading' is on the card, and the first-try pair is on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:30: '36 tests' sits under 29 / 36; ch3 1:17 'test inputs: identical · the same 24' labels the 19 / 24 set.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "ch3 0:17 to 0:32: the example thumbnails are still about 28 to 55 px. The reason holds for the rule, which the single large pair shows, but not for the spoken frame counts.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch3 1:01 to 1:04: the whole centre is still red for 'one call wrong', and 'inside-or-outside call' is still undefined.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch3 1:25 to 1:31: '19 / 24' lands at 1:25, 'two tries' at 1:28, and 'first try' at 1:31.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch3 1:25 to 1:31: the '19 / 24' and 'two tries' labels now come on their words, and the arrow lands on '24 / 24'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 0:42: the fifth bar enters as the tallest at the right end, as the editor described.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "ch3 0:57: the teal 'right size' label now appears on 'every nesting answer is', not on 'right size'. The editor's choice is reasonable because the phrase is the claim.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch3 1:34 to 1:46: the chart has the title 'test · 8 bars' above it and its count (0 / 24, 13 / 24) beneath.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch3 0:44 to 0:48: the counts appear on the chips (29 / 36, 8 / 24, 1 / 24) but are not spoken, and the narration still reads 'holds through five, then drops' as a cliff at six. Declined, on the reason that the chips show the counts.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "ch3 0:00 to 0:02: the stage still holds only a 'test' square for the first 2.5 s. Declined as the opening beat.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 0:29 to 0:40: $0.040 is struck through and '$0.008 after the 80% cut, worked out' sits beside 11x.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "ch4 0:39 to 0:52: the box is gone and captioned 'not drawn here', but the two-point plot is still unscaled.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 0:30 to 0:40: the post-cut price $0.008 is shown beside the struck $0.040, with 'after the 80% cut, worked out'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 0:27 narration was re-recorded: 'At July's prices it is dozens of times cheaper.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 0:51 to 0:55: the 160-tile wall is up on 'Now the limits'; the stage is not blank.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "ch4 1:18 to 1:29: the zigzags are deleted.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "ch4 0:58 to 1:05: 'a sketch: one puzzle, three tests' shows two right tests and one wrong beside the wall.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch4 0:00 to 0:50: no callback to the question before the price section; the question returns on screen only at ch4 1:31 or later. Declined as re-recording the opening.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "ch4 0:33 to 0:40: the struck figure has its replacement $0.008, and 'API price?' is readable in the same colour as the other labels.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 52,
+   "now": "fixed",
+   "why": "ch4 0:51 to 0:55: the stage is not empty at 'Now the limits'; the wall and the sketch carry it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "ch4 0:58 to 1:05: the sketch sits beside the wall, so the 'some right, not all' tile can be read.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:36–0:42: no word chips over the example; a 'no words' label replaces them.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 0:01 onward: board tags read 'test'; 'an example' stays only on the example pairs (ch3 0:18–0:21).",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:23 'test: 4 frames', 0:28 '5 frames', 0:45 'test · 8 bars'; ch4 1:40 nested board is tagged 'test'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 1:43 card reads 'the authors' reading, with two tries: largely the examples'; 'first try: 15/24 → 16/24' stays beneath 19/24 → 24/24 to the end.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "ch4 1:19–1:29: ticks numbered 1–8, 'needed value' and the 'marker count' caption are present; the 0 / 40 bracket still runs past shown tick 6 (issue 1).",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch4 1:07–1:16: two outputs now hang from separate purple arrows, but the arrows and the 'same rule' control are still unlabelled pictures.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:48–0:52: the dotted box is gone; the caption reads 'Not drawn here'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 1:19–1:29: the pink zigzags are gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch1 0:26: 'the only way to learn it is from the examples' is still the narration (issue 4).",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:22–0:26: 'colored in both' is gone by 0:26, after 'says so' has begun.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch1 0:22–0:26: same as note 10; the label is off the stage before 'Nothing in the puzzle says so' ends.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 1:14–1:17: the unknown-output puzzle is tagged 'question', not 'an example'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "not fixed",
+   "why": "ch1 0:59: the grey chip row still covers the 'an example' tag (issue 6).",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch2 0:36–0:42: the 'The / left / half' chips are removed.",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "ch2 0:04–0:10: the first pair lifts into memory at 0:04–0:06 and memory fills from 0:07; the first 4 s are still static.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "ch2 0:28–0:34: the column's label changes 'memory' → 'BDH-CQ's memory:' → 'same size' → 'memory' (issue 5).",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch2 0:44: 'list of numbers' appears on the word 'list'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 1:08–1:10: three full-colour bar rows replace the faint outlines.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "ch3 1:43: the card attributes the reading to the authors; the narration at 1:40 still states it without attribution (issue 3).",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 1:17–1:46: the rerun is labelled 'test inputs: identical · the same 24'; 29 / 36 is labelled '36 tests'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch3 1:02–1:10: the whole red centre still marks 'one call wrong' (issue 13).",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch3 1:34: the sorting chart carries the title 'test · 8 bars'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "ch3 0:44–0:48: the stage shows 6 bars 29/36, 7 bars 8/24, 8 bars 1/24; the narration still does not say the counts.",
+   "reviewer": "story"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "ch3 0:00–0:02: the opening still shows only 'test' and a small square (issue 12).",
+   "reviewer": "story"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 0:33–0:40: '$0.008 after the 80% cut, worked out' sits beside 11x; the quoted source names the July 30 cut.",
+   "reviewer": "story"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 1:29: 'shown value: 12 / 40' is on stage, and the quoted source states 'the model solves 12/40 tasks'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 0:27–0:33: the line now reads 'At July's prices it is dozens of times cheaper.'",
+   "reviewer": "story"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 0:54: the wall's grid is on stage from 'Now the limits'; no blank gap.",
+   "reviewer": "story"
+  },
+  {
+   "note": 49,
+   "now": "partly fixed",
+   "why": "ch4 1:01–1:05: a labelled sketch of one puzzle with three tests sits beside the wall; the 160 tiles are still thin strips (issue 11).",
+   "reviewer": "story"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch4 0:00–0:52: score and cost still come before 'back to the question' at 1:31; the callback there is the only tie.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The chips and wipe are gone; ch2 0:36 to 0:42 shows only the 'no words' label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "The nesting test board reads 'test' from 0:01; the sorting board reads 'test' from 0:33 to 0:50 and from 1:17 to 1:46.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The ch3 test figures and the ch4 nest (1:40) are tagged 'test'. The ch4 propagation board at 1:31 is a new instance (see issues).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "The card reads 'the authors' reading, with two tries: largely the examples' (ch3 1:41), and 'first try: 15 / 24 → 16 / 24' stays on screen to the end.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The ruler has ticks 1 to 8, the name 'marker count: sets how far the shape shifts down', the tag 'made-up scale, an example', a red 'needed value' and '0 / 120 value not shown' (ch4 1:18 to 1:29).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "not fixed",
+   "why": "Declined by the makers. The purple marker is still one shape, with both output tiles hanging from it (ch4 1:07 to 1:16).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The dotted box is gone; the 0:48 caption says 'only these two systems are drawn' and 'Not drawn here'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The ticks are numbered and the zigzags are gone. The 'between shown values' bracket is still questionable (see issues).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "'colored in both' is gone by the frame at 0:26, when 'says so' is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Same as note 10; the label is off the stage before 'says so'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "The '?' puzzle is tagged 'question' from 1:14.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "not fixed",
+   "why": "Declined by the makers. At 0:59 the grey chip row still covers the 'an example' tag.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "'(our gloss)' sits beside 'one word, one choice' from 1:07 to 1:10.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "The chips are removed from ch2 (see note 1).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "The first example highlights on 'reads' at 0:04.6 and the memory has dots by 0:10.6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "No chips appear over 'in numbers, not words' (ch2 0:36 to 0:42).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The first example moves on 'reads' (0:04.6), not at 7.5 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "The first example moves into the memory itself (0:04 to 0:10).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "The caption still changes from 'memory' to 'BDH-CQ's memory:' (0:27 to 0:32) and back to 'memory' (0:33).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "The three 'authors' idea' bar rows are full colour, framed and labelled (ch2 1:04 to 1:10).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "The chips are gone from ch2 (see note 1).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "'list of numbers' appears at 0:44, on the word 'list'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "The memory fills from about 4.6 s to 10.6 s, and the first example moves on 'reads'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "The bar rows are larger and stacked, not pale outlines.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "The card attributes the reading and keeps the first-try pair (ch3 1:41). The narration at 1:38 to 1:46 still states 'the nesting cliff was largely the examples running out' without attribution.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "'36 tests' sits under 29 / 36 (0:30), and 'test inputs: identical · the same 24' sits under the 19 / 24 test (1:17).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "Example thumbnails are still about 25 to 30 px (ch3 0:17, 0:39, 1:02).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "The whole inner block is still red at ch3 1:02 to 1:14.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "'two tries' appears at 0:90.3 on 'counting two tries'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "'19 / 24' appears at 1:25.6 on '19', and the arrow to '24 / 24' lands on 'to all 24'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "At 0:42.6 the fifth bar is still a sliver growing in at the right end; the chart is complete by 0:45.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "The teal 'right size' under the nesting board appears at 0:57.8, on 'is', as the narration says 'every nesting answer is'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "The 'test · 8 bars' title sits above the chart from 1:34.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "The chips '6 bars: 29 / 36', '7 bars: 8 / 24' and '8 bars: 1 / 24' are on screen (ch3 0:44 to 0:48), but the narration never says the counts.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "Same as note 36.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "'two tries' appears on 'counting two tries' (see note 32).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "Declined; the first 2.5 s still hold only the word 'test' and a small square.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "The struck '$0.040' sits beside '57x July prices', and '$0.008 after the 80% cut, worked out' with '11x' shows the basis (ch4 0:31 to 0:40).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "The dotted box is removed; the caption says the paper's claim is 'Not drawn here'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "the note was wrong",
+   "why": "The Appendix A.3 quote 'the model solves 12/40 tasks' is now in the sources, so the denominator is quoted, and 'shown value: 12 / 40' is supported (ch4 1:26).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The post-cut price '$0.008' and the 11x ratio now sit beside the struck price (ch4 0:31 to 0:40).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "The cost chart holds, the wall fades in on 'Now the limits' (0:51) and is full by 0:57.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "The zigzags are removed (ch4 1:18 to 1:29).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 49,
+   "now": "partly fixed",
+   "why": "'a sketch: one puzzle, three tests' (right, right, wrong) appears beside the wall at 0:58. The 160-strip wall itself still reads as a barcode.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "'API price?' sits on Luna's tag and is readable at 0:39.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 52,
+   "now": "partly fixed",
+   "why": "The wall fades in on 'Now the limits', and the sketch gives one puzzle with its three tests; the wall is still thin strips.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 53,
+   "now": "fixed",
+   "why": "Same as note 43.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 55,
+   "now": "partly fixed",
+   "why": "Same as note 49: the sketch of one puzzle adds a readable case, while the wall tiles stay thin.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:36: the 'The / left / half' chips are gone; the frame at 36.7 s shows only the example and the blank answer.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 0:01 onward the test boards read 'test'; 'an example' sits only on the example pairs (ch3 0:14-0:21).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:22-0:59 the 4- and 5-frame boards read 'test'; ch4 1:40 the nested board reads 'test'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch3 1:41: the card reads 'the authors' reading, with two tries: largely the examples' and the first-try pair stays on screen from 1:31. The narration at 1:38 still states the reading as the book's own.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 1:16-1:29: ticks 1-8, the 'marker count' caption, 'needed value' and '0 / 40 between shown values' are all labelled. Its clarity is still an open issue.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch4 1:05-1:12: one purple marker now branches to two output tiles, but the two marker values are still not drawn, and the same-rule control has no picture.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:46-0:52: the dotted box is gone; the caption reads 'Not drawn here' and the attributed sentence stands.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 1:16-1:29: the zigzags are gone and the ticks carry numbers and labels.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch1 0:26 still says 'the only way to learn it is from the examples'. The reply cites Section 2's 'the demonstrations constitute the task specification', which is a different claim.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:21-0:26: the 'colored in both' label is gone by 26.3 s, just after 'says so' (25.5 s).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Same as note 10: the label is gone before the narration moves on.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 1:14-1:26: the puzzle with the '?' is tagged 'question'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "not fixed",
+   "why": "ch1 0:59: the grey chip row still sits over the 'an example' tag.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "The voice files hold 'ARC' and 'BDH-CQ' as typed, not the 'Arc' and 'B D H C Q' the makers cite. ch2 0:00 'BDH-CQ.' runs 2.2 s, which fits letter-by-letter speech, but ARC is never expanded (ch1 0:29).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 1:07-1:10: the 'one word, one choice' card carries '(our gloss)' on screen.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch2 0:36: the word chips are gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "ch2 0:00-0:04: the first example lifts at about 4.5 s and the memory fills from about 10.6 s. The opening 4.5 s are still static, though the mechanism now starts within the first line.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch2 0:36-0:40: the chips are gone; the stage shows only the bars and the example.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "Same as note 18: the first movement is at about 4.5 s, not at 0:00.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "partly fixed",
+   "why": "Same as note 18: the first example moves into the memory, but only after about 4.5 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "ch2 0:26-0:34: the column reads 'memory', then \"BDH-CQ's memory:\", then \"BDH-CQ's memory: same size\", then 'memory'. The editor's reason (each names a comparison) is fair, but the caption still changes three times.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch2 1:02-1:10: three full-colour bar rows stack in one frame under 'the authors' idea'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch2 0:36-0:38: the chips are gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch2 0:44: 'list of numbers' appears on the word 'list'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "Same as note 18: the first movement starts at about 4.5 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Same as note 23: the outlines are full colour and readable.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "Same as note 4: the card is attributed and the first-try pair is on screen; the narration still states the reading flatly.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch3 0:30 '36 tests' sits under 29 / 36; ch3 1:21 'test inputs: identical · the same 24' labels the rerun set.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "ch3 0:17-0:21 and 1:02: the example rows are still about 25-28 px. The editor's reason (enlarging moves the boards) is fair, but the counts cannot be read in the frame.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch3 1:02 (61.8 s and 67.2 s): the whole centre is still red. The editor's reason (the paper says only 'a single containment decision') is fair.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch3 1:30: 'two tries' appears as the narration says 'counting two tries'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch3 1:27: the arrow and '24 / 24' land on 'to all 24'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch3 0:56: the 'right size' label now lands on 'every nesting answer', not on the earlier 'right size' phrase.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch3 1:33: the chart has the title 'test · 8 bars' with 0 / 24 and 13 / 24 beneath it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch3 0:44-0:48: the three chips show 29 / 36, 8 / 24 and 1 / 24 on the stage.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "ch3 0:00-0:02.5 still shows only 'test' and a small square; the editor kept it as the opening beat.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 0:27-0:33: the 80% cut is quoted in the claim, and $0.008 is labelled 'after the 80% cut, worked out'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "ch4 0:46-0:52: the dotted box is gone and the sentence is attributed to the paper.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 1:26: 'shown value: 12 / 40' is now sourced to 'the model solves 12/40 tasks'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 0:31-0:40: $0.040 is struck beside $0.008, labelled 'after the 80% cut, worked out'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 0:27: the line reads 'At July's prices it is dozens of times cheaper.' in the voice text.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 0:51-0:57: the wall fades in on 'Now the limits' and is fully drawn by 57.5 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "ch4 0:58-1:05: a sketch of one puzzle with three test boards, two right and one wrong, sits beside the wall.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch4 0:00-0:50 still opens on score and cost; the callback to the question is at 1:29.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "ch4 0:31-0:39: the struck figure is captioned, and 'API price?' sits on Luna's tag.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 53,
+   "now": "fixed",
+   "why": "Same as note 43: the box is gone and the attributed sentence stands.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 54,
+   "now": "fixed",
+   "why": "Same as note 46: the awkward 'that is' is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "Same as note 49: the sketch shows what 'some right, not all' looks like.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.76,
+   "scores": {
+    "accuracy": 7.75,
+    "depth": 7.75,
+    "clarity": 7.5,
+    "story": 8.17,
+    "visual": 7.5,
+    "sync": 7.75,
+    "sound": 7.5,
+    "curiosity": 8.17
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.82,
+   "scores": {
+    "accuracy": 7.79,
+    "depth": 7.96,
+    "clarity": 7.54,
+    "story": 8.04,
+    "visual": 7.67,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8.04
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

@@ -1,0 +1,805 @@
+{
+ "version": 1,
+ "slug": "seats-stay-taken",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Copy That Forgets",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The agent explores the reference site through a browser and has no access to its source code; Fandango, a cinema site, is the paper's own task example.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "has no access to its source code"
+      },
+      {
+       "label": "Section 3.2, corpus",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "As a concrete task example, Fandango requires an agent to discover movie listings, showtimes, seat selection, checkout confirmation, and ticket history"
+      },
+      {
+       "label": "Section 3.2, corpus composition",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Fandango requires an agent to discover movie listings, showtimes, seat selection, checkout confirmation, and ticket history through browser exploration alone."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Each task gives the agent 16 hours to explore the reference site through a browser and build an offline replica matching its appearance and behavior.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "an agent has 16 hours to explore a reference website through a browser and build an offline replica that matches its appearance and behavior"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "In the paper's Fandango example a user selects seats E2 to E4 and reviews a calculated total that includes fees and tax.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, corpus",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "reviews the calculated total ($67.87 including fees and tax)"
+      },
+      {
+       "label": "Fandango task instructions",
+       "repo": "TIGER-AI-Lab/WebsiteBench@7f571f71c28369da9b58bd541257443a070053c4",
+       "path": "tasks/fandango/instruction.md",
+       "lines": "24",
+       "quote": "it calculates ticket price, convenience fees and tax, and creates a local confirmation"
+      },
+      {
+       "label": "Appendix F.1, Fandango case study",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "The reference confirmed seats E2–E4 for $67.87."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Confirmed seats become shared inventory that other accounts cannot buy and that persists across restarts, until the owner cancels or moves the reservation.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fandango task instructions",
+       "repo": "TIGER-AI-Lab/WebsiteBench@7f571f71c28369da9b58bd541257443a070053c4",
+       "path": "tasks/fandango/instruction.md",
+       "lines": "22",
+       "quote": "another account cannot buy them until the owner cancels or moves its reservation"
+      },
+      {
+       "label": "Fandango task instructions",
+       "repo": "TIGER-AI-Lab/WebsiteBench@7f571f71c28369da9b58bd541257443a070053c4",
+       "path": "tasks/fandango/instruction.md",
+       "lines": "20",
+       "quote": "must survive logout/login, a new browser context and a restart with the same data directory"
+      },
+      {
+       "label": "Section 3.2, corpus",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "persist the booked seats as shared inventory across accounts and restarts"
+      },
+      {
+       "label": "Fandango task instructions",
+       "repo": "TIGER-AI-Lab/WebsiteBench@7f571f71c28369da9b58bd541257443a070053c4",
+       "path": "tasks/fandango/instruction.md",
+       "lines": "22",
+       "quote": "Confirmed seats are shared inventory for that screening"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "One failure the paper's tests are built to catch in a record-saving workflow is state that survives navigation but is lost when the process restarts, so a copy that looks the same can still fail.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 3, test decomposition",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "State survives navigation but is lost on process restart."
+      },
+      {
+       "label": "Section 6.1, requirement-level audit and concrete logic failures",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Concrete case studies in Appendix F illustrate how surface plausibility masks broken underlying logic"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A hidden test books the seats, restarts the application with the same data, and reads the record again; it can check that the seats remain occupied.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.3, stateful behavior",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "after a page revisit or application restart, the test reads that record"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "a test may verify that the booked seats (E2–E4) remain occupied across restarts"
+      },
+      {
+       "label": "Appendix A.3, Table 3",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Restart with the same data, reopen the record, and read its contents."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "WebsiteBench is a benchmark of 70 full-stack websites with 46,916 hidden tests.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "a benchmark of 70 full-stack websites built and reviewed by experts"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "We evaluate reconstructions using 46,916 hidden tests"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Across eight models the overall pass rate ranged from 7.3% to 26.1%.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, overall performance",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "overall test-pooled pass rates span 7.3% (Qwen3.8-Max) to 26.1% (Claude Opus 5.5)"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Across eight frontier models, overall test pass rates range from 7.3% to 26.1%."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "For the best model (Claude Opus 5.5), the tests that fetch pages directly (Request tier) pass at 71.2% and the end-to-end workflow tests run in a real browser (Browser tier) pass at 21.8%.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "evaluates localized, unit-level behaviors via direct HTTP requests"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "executes end-to-end interactive workflows through two fixed executors, Playwright and Browser Use"
+      },
+      {
+       "label": "Section 5.1, overall performance",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "even Claude Opus 5.5 achieves a Browser pass rate less than one-third of its Request pass rate (21.8% vs. 71.2%)"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "passes 71.2% of tests for individual page responses but only 21.8% of tests for interactive workflows"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Site You Learn by Pressing",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The agent can navigate, interact with controls, and inspect viewport screenshots through the browser gateway.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, task definition",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "the agent can navigate, interact with controls, retrieve permitted media (images and fonts), and inspect viewport screenshots, page metadata, and indexed interactive elements"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The gateway blocks JavaScript, CSS, HTML exports, API responses and server-side source code.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, task definition",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "JavaScript, CSS, HTML exports, API responses, and server-side source code remain blocked"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A website's visual interface is observable, but its underlying behavior only comes out through interaction.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "while their visual interfaces are directly observable, uncovering their underlying behavior requires active interaction"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A registration form shows its fields and buttons, but only interaction reveals which inputs are valid or whether the created account persists.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "a registration form exposes its input fields and buttons, yet only interaction reveals which inputs are valid or whether the created account persists"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A site's underlying behavior is uncovered only through active interaction, because a form submission can update a record, change another page, and affect what a different user sees.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "uncovering their underlying behavior requires active interaction"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "a form submission may update a record, change another page, and affect what a different user sees"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The agent must choose which paths and states to inspect without knowing in advance what it has missed.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "An agent must choose which paths and states to inspect without knowing in advance what it has missed"
+      },
+      {
+       "label": "Section 2, Website generation and reconstruction benchmarks",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "No inventory lists the pages, workflows, or stored records that the agent must rebuild."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The agent can revisit the reference at any point while hidden tests and evaluator feedback stay withheld until the submission is frozen.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, task definition",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "revisit the reference at any point, while hidden tests and evaluator feedback remain withheld"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Without intermediate feedback, hidden tests score the frozen submission"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The hidden tests have three tiers: direct page requests, end-to-end browser workflows, and system checks such as restart handling.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "evaluates localized, unit-level behaviors via direct HTTP requests"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "executes end-to-end interactive workflows through two fixed executors, Playwright and Browser Use"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "verifies system-level runtime and operational requirements, including offline compilation, restart handling, process health, and security checks"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "About a quarter of the Browser tests (24.6%) also include visual checkpoints comparing designated screenshot regions against the reference; if any checkpoint falls below the threshold the test receives zero credit even when its functional checks pass.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Of the 39,765 Browser tests, 9,792 (24.6%) also include visual checkpoints"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "compare designated unmasked screenshot regions against the reference"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "the test receives zero credit even when its functional checks pass"
+      },
+      {
+       "label": "Section 7, limitations",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "are sensitive to minor rendering shifts"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "If any visual checkpoint falls below the threshold"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Browser tests, which run end-to-end interactive workflows, are 84.8% of the hidden suite (39,765 of 46,916).",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1, overall performance",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "constitute 84.8% of the hidden suite (39,765 of 46,916 tests)"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "executes end-to-end interactive workflows through two fixed executors, Playwright and Browser Use"
+      },
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Of the 39,765 Browser tests, 9,792 (24.6%) also include visual checkpoints"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Seen, Not Built",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The manual audit covered 20 Grok 4.6 trajectories, 17 of which reached a first implementation edit (the other 3 never edited source code).",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, analysis",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "A fine-grained manual audit of 20 independent Grok 4.6 trajectories"
+      },
+      {
+       "label": "Section 6.1, analysis",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Among the 17 trajectories that reached a first implementation edit (the remaining 3 never edited source code)"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Before the first code edit, the 17 audited runs had visited 124 of 127 core page families (97.6%) and attempted 121 of 122 core workflows (99.2%).",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, analysis",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "agents had already visited 124 of 127 core page families (97.6%) and attempted 121 of 122 core workflows (99.2%)"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "In the 17 audited Grok 4.6 runs, only 4 of the 122 core workflows (3.3%) had reached a terminal outcome before the first code edit.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, analysis",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "reached a terminal outcome in only 4 workflows (3.3%) before editing"
+      },
+      {
+       "label": "Appendix E.3, exploration coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "reached terminal outcomes for only 4 of the 122 workflows"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "89.7% of stateful workflows (multi-step interactions that mutate or persist state) that agents interacted with on the reference site failed in submitted codebases, across all eight models.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, analysis",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "89.7% (6,028/6,723) of stateful workflows that agents interacted with on the reference site failed in submitted codebases"
+      },
+      {
+       "label": "Section 5.2, trajectory analysis",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "multi-step interactions that mutate or persist state, such as submitting forms, updating records, or triggering cross-page changes"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "On Fandango, the same E2 to E4 booking an agent made passed its isolated local API check (the booking was stored), but the hidden evaluation got 404 responses for ticket submission and the seat-selection route.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix F.1, Fandango case study",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "The booking was stored, the selection was cleared, and the stored booking was checked."
+      },
+      {
+       "label": "Appendix F.1, Fandango case study",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Book three seats, E2–E4, for Mutiny at"
+      },
+      {
+       "label": "Section 6.1, concrete failures",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "an isolated local API check of /api/checkout/confirm succeeded (HTTP 201, $67.87), yet hidden evaluation returned 404 responses for both ticket submission and the seat-selection route"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "On AMC Theatres the agent built client-side tab switching, but loading a URL with the tab parameter failed to activate the requested tab.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, concrete failures",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "the agent implemented client-side tab switching ... loading a URL with the tab query parameter failed to activate the requested tab"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "To separate the difficulty of discovering hidden workflows from the difficulty of reconstructing their logic, the authors gave Grok 4.6 an expert trace in paired runs on 18 of the 20 audited websites.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "To separate the difficulty of discovering hidden workflows from the difficulty of reconstructing their underlying logic, we tested whether supplying an expert human exploration trace closes the performance gap"
+      },
+      {
+       "label": "Section 6.2, human exploration traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "We ran paired comparisons on 18 of the 20 websites from Section 6.1 using Grok 4.6 under the same 16-hour budget."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "In trace-assisted runs the agent received a read-only trace recorded by an expert, logging browser actions, page titles and extracted text.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "it also received a read-only trace recorded by an expert aiming to cover the site thoroughly, logging browser actions, page titles, and extracted text"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Expert sessions lasted a median of just over 5 minutes, whereas independent Grok 4.6 runs took 1.5 to 2.5 hours.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "expert sessions lasted a median of just over 5 minutes"
+      },
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "independent Grok 4.6 runs took 1.5–2.5 hours"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Across 18 paired sites, the site-median share of stateful workflows whose final page URL appears before the first code edit rose from 40.0% without a trace to 77.8% with one; this URL proxy is coarser than the audited terminal-outcome rate, so it counts visits, not finished workflows.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "whether a stateful workflow’s final page URL appears before the first code edit, which is coarser than the 3.3% audited terminal-outcome rate"
+      },
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "site-median workflow coverage rose from 40.0% without a trace to 77.8% with one"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Look, Then Prove It",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Human traces raised Grok 4.6's average per-site score (the share of a site's hidden tests passed, each test counting equally) across 18 paired websites from 2.8% to 9.8%.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fandango task instructions, how a run is scored",
+       "repo": "TIGER-AI-Lab/WebsiteBench@7f571f71c28369da9b58bd541257443a070053c4",
+       "path": "tasks/fandango/instruction.md",
+       "lines": "26",
+       "quote": "Every hidden test case counts equally: the reward is the fraction of cases that pass"
+      },
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Human traces raised the unweighted site-mean reconstruction score across the 18 paired runs from 2.8% to 9.8%"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Across 18 paired sites, most of the lift came from zero-score failures: on 7 of the 10 improved sites, the independent run failed to launch and scored zero.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Most of this lift came from zero-score failures: nonzero runs increased from 6 of 18 independently to 12 of 18 with trace assistance, and on 7 of the 10 improved sites"
+      },
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "the independent run failed to produce a launchable site and scored zero"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Even with human traces, gains come mostly from getting a site to launch rather than recovering its interactive and persistent behavior.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8, conclusion",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Even with human exploration traces, gains come mostly from getting a site to launch rather than recovering its interactive and persistent behavior."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Most models end their run themselves well before the 16-hour budget even though many tests still fail.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Most models terminate well before the 16-hour budget despite low completion"
+      },
+      {
+       "label": "Table 14 caption, Appendix E.1",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "self-ended denotes runs terminating on the agent’s own stop signal within the 16-hour budget."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "In a single-task case study the authors used Claude Code's /goal workflow and an exit hook; the hook rejected the agent's first exit attempt and sent it back to run persistence checks.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "using Claude Code’s /goal workflow and exit hook with Grok 4.6"
+      },
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "The hook rejected this exit, prompting an additional 0.65 hours (19 tool calls) of explicit post-restart persistence checks"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The extra checks covered cart, order, account and session states after restart, and the hook accepted the second exit request.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "explicit post-restart persistence checks across cart, order, account, and session states"
+      },
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "the hook accepted a second exit request"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "With /goal enabled on one Lowe's task, runtime rose from 1.0 to 10.9 hours and the hidden-test score from 0% to 31.2%. The gain belongs to the whole /goal run, not to the hook alone.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "runtime increased from 1.0 to 10.9 hours"
+      },
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "the hidden-test score increased from 0% to 31.2%"
+      },
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "prompting an additional 0.65 hours (19 tool calls)"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "In the single-task case study the hook added 0.65 hours of checks to a run driven mostly by the /goal prompt; the paper reports no comparison that isolates how much the checks contributed, and calls the study suggestive.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "prompting an additional 0.65 hours (19 tool calls)"
+      },
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "a single-task case study"
+      },
+      {
+       "label": "Section 6.3, early stopping",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "This case study suggests that"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Test coverage is bounded by predefined workflows (written by the task's reviewing expert), outcomes capture fidelity rather than root causes, and trajectory logs give correlational rather than causal evidence.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, corpus composition",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "a second expert independently reviews it for functional bugs and workflow coverage before authoring the hidden tests"
+      },
+      {
+       "label": "Section 7, limitations",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "outcomes capture behavioral fidelity rather than root causes"
+      },
+      {
+       "label": "Section 7, limitations",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "Test coverage is bounded by predefined workflows"
+      },
+      {
+       "label": "Section 7, limitations",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "offer correlational rather than causal evidence"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "In these tests the observable page was not the hard part: uncovering and implementing the hidden rules behind it was, and even with an expert trace the gains came mostly from getting a site to launch, not from recovering its interactive and persistent behavior.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "while their visual interfaces are directly observable, uncovering their underlying behavior requires active interaction"
+      },
+      {
+       "label": "Section 6.2, human traces",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "inferring and implementing the hidden rules behind those states remains an unsolved bottleneck"
+      },
+      {
+       "label": "Section 8, conclusion",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "gains come mostly from getting a site to launch rather than recovering its interactive and persistent behavior"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "One of the hidden tests books the seats and checks that they are still occupied after a restart.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.3, test coverage",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "a test may verify that the booked seats (E2–E4) remain occupied across restarts"
+      },
+      {
+       "label": "Section 3.2, corpus",
+       "url": "https://arxiv.org/abs/2612.39766v1",
+       "quote": "persist the booked seats as shared inventory across accounts and restarts"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

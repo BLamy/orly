@@ -1,0 +1,395 @@
+{
+ "slug": "jeva-fresh-decisions",
+ "title": "Jeva: Fresh Decisions",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "274e782ac1f11803",
+ "watchedAt": "2026-12-25T05:45:49.818Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 8,
+  "clarity": 7,
+  "story": 7.5,
+  "visual": 6.5,
+  "sync": 7.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.5,
+ "pass": false,
+ "notes": {
+  "accuracy": "Chapter 1 and 3 claims hold up against the frames. The paper example recomputes: the tie at 0.8, the z1 shift of about 0.039 right and 0.005 up, and the 0.0056 margin. The cache trace, LRU eviction order and decision sums also check out. Chapter 2 opens at 0:00 by calling a 0.80 favorite 'a poor answer', annotated 'best available ≠ an available answer'. Once b_cov 0.50 appears, the same 0.80 reads coverage ρ 0.881 at 0:25–0:35, so the book's own threshold says it is available. Chapter 1 at 0:27 calls the example 'exact' while its banner says 'illustrative parameters'. I did not open the source files.",
+  "depth": "Ch1 0:28–0:51 has real mechanism: the tie, the reflection, and the weights moving with a reordered set. Ch2 0:43–1:00 gives the null-mass arithmetic and the fixed-score caveat at expert level. Ch3 is the thinnest: the cache rules are shown, but the cost of a miss is never quantified (its trace says 'no timings, no token counts'), and the ordered-tuple key is not explained.",
+  "clarity": "Sentences are short and ch1 keeps one idea per beat. In ch2, 'closed choice' and 'open choice' (1:08) are never defined, and 'relative' and 'conditional' probabilities are used for the same q. Ch3 uses 'tuple' and 'hybrid caching' without defining them. The Boolean and score readouts at 1:16 arrive with no lead-in.",
+  "story": "The threads connect. Chapter 1 asks 'whether any option belongs at all' and chapter 2 answers it with coverage. Chapter 1's 'the options are reusable' pays off in chapter 3. The book closes on a memorable line, 'Shared memory never means a cached answer', over the card 'Reuse memory. Recompute judgment.' It is held back because chapter 3 turns to cache engineering and returns only loosely to the judgment question, and the chapter 2 opener undercuts itself.",
+  "visual": "The 2D stage in chapter 1 at 0:28–0:51 carries the idea: the state arrow swings and the winner flips. The coverage meter and the p_null bar in chapter 2 do similar work. It is held back by 12–16 px labels across the stage, the chapter 2 inset at 1:00–1:08 that cannot be read, the chapter 3 trace table at 0:15–0:30, and crowded frames in chapter 2 at 0:43–1:00 and chapter 3 at 0:15. Three static text cards hold for five to six seconds each, at the end of each chapter.",
+  "sync": "Most motion lands on its word: the reflection at 0:44, the eviction at 0:47–0:57 and the cache hit and miss tags all match. The live check measured the picture within 31 ms of the sound. It is held back because the reorder at ch1 0:59 starts about two seconds after 'Now reorder' is spoken, and because 24% of chapter 1 and 28% of chapter 2 are still.",
+  "sound": "Pace is 159, 145 and 158 wpm, inside the 110-170 range. Loudness is steady at -22.5 to -23.2 LUFS, with no slips and a longest pause of 1.22 s. Held back slightly by the opening line, which runs at roughly 190 wpm by its word highlights (0:00 to 0:05), above the ceiling.",
+  "curiosity": "The which-versus-any split and the 'C changes → winner flips · A and B never moved' tag give a sharp new model. File and line chips on the stage point straight at the code. It is held back because no real model output is shown, so the viewer has nothing empirical to chase."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "About 14 seconds are mostly still: the tie frame holds to 1:17, then the 'Fixed option memory · ? · null · does any option belong?' card runs to the end. The card repeats the narration and does not show the set-aware idea.",
+   "fix": "Replace the card with a picture of the next idea: add a fourth option that visibly changes which option wins, or hand over to ch2's coverage bar. Otherwise cut the card and shorten the beat.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The point that an independent scorer cannot reverse A versus B, the chapter's core argument, is a card with equations at about 9–10px over a faded diagram. Nothing on the plot shows an independent scorer.",
+   "fix": "Plot s_A − s_B against C's position, from C+ through C− beside the state. Show it flat for an independent scorer and moving for the set-based decision, so the claim is drawn rather than written.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "'The upper option now wins' is ambiguous. The third option above the axis, C+, is the upper option, and it does not win (0.627 against A's 0.834). The winner is A, the upper of the tied pair, which the viewer has to work out from the arrow.",
+   "fix": "Say 'Option A, the upper of the tied pair, now wins.' Highlight A's bar and label when it wins, and keep C+ visibly lower than A's score line.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "The claim that independent scoring cannot reverse A against B is shown only as a dim formula card for about 7 s. It uses undefined symbols (g, x, z1(O)), so there is no picture of independent scores and nothing for a newcomer to follow.",
+   "fix": "Draw two independent scorers as fixed bars for A and B, then add C and show that A and B's bars do not move and their order cannot change. Define g and x in one line of narration, or drop the symbols.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The opener calls a favorite 'a poor answer' and the stage labels the 0.80 score 'best available ≠ an available answer' (0:04–0:08). Once b_cov 0.50 appears, the same 0.80 reads coverage ρ 0.881 (0:25–0:35), so the book's own threshold says it is an available answer.",
+   "fix": "Start with scores below b_cov, or drop 'poor' and the annotation. Introduce the 0.50 threshold alongside the first scores.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The inset that explains why adding an option changes the scores is placed over the dimmed coverage chart, and its labels are too small to read at frame size. The mechanism the line names is not legible.",
+   "fix": "Enlarge the inset and move it off the chart. Show the z1 arrow moving beside the score list it changes, with the new numbers.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The scores drop by 0.5 at 0:16 ('Lower both scores'), then snap back to 0.6/0.8 at 0:25 while coverage is introduced, with no line explaining the reset. They drop again at 0:35. The viewer sees the scores go down, up and down again.",
+   "fix": "Keep the lowered scores on screen through the coverage introduction, or animate the reset with a narration line such as 'restore the original scores'. Then the coverage example starts from the state the viewer was just shown.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "'That fixed score condition matters' is the chapter's key claim, and it is carried by a 10px inset ('the set refines z1 first') that is faded in several frames. The score change itself is the only evidence, and it is small.",
+   "fix": "Show the z1 shift on the main score line itself, larger, with A and B moving and a clear before/after. Drop the inset or enlarge it to a full beat.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "'Closed choice' and 'open choice' are used without being defined anywhere in the chapter. A newcomer can't tell what 'open' adds, or why null wins only on an exact tie.",
+   "fix": "Define them at 0:41 where open choice is first used: 'an open choice may have no right answer; a closed choice must pick one of its options.' Then the 1:08 line reads as a consequence.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "major",
+   "problem": "The card headline 'Noul' is unexplained and sits beside 'not a null probability', so it reads as 'null'. The narration never mentions it. A viewer will find the card confusing at the moment the Boolean interface is explained.",
+   "fix": "Rename the label to a plain phrase such as 'probability of the true candidate', and remove the 'not a null probability' wording next to it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The inset that explains why the fixed-score condition matters ('z1 = z0 + α Σ aᵢuᵢ' and the 'A and B scores shift' chain) is set in small type over the faded coverage chart. The key reason is hard to read at normal size.",
+   "fix": "Make the inset full-size and step it: add C, then z1 moves, then A and B scores shift, then ρ and q change, each on a separate beat with the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "major",
+   "problem": "The cache trace table (req, tuple, _sets, _options hits, encoded) is the only place hit and miss counts appear. It is set in 8–12 px text under the bank (0:15–0:30), so 'encodes only the newcomer' and 'encoded 0' cannot be read.",
+   "fix": "Make the trace a full-size panel, or add one caption per request such as 'MISS · 2 of 3 hit · 1 encoded', and speak the counts.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The hit/miss trace, which is the chapter's proof of what is cached, is about 12px, with a 9px footer ('illustrative cache trace · no timings, no token counts'). At normal viewing size it cannot be read.",
+   "fix": "Give the trace its own beat at a readable size, or reduce it to large hit/miss badges per request and a short line of text.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The arrow 'weights changed → BoundedCache.clear()' shows the runtime clearing memory by itself when weights change. The small caption beneath says the runtime does not detect the change and clearing is the caller's job. A viewer learns the wrong responsibility for a stale-memory risk.",
+   "fix": "Remove the automatic arrow, or relabel it 'caller must call clear()'. Put 'the runtime does not detect this' in the same size as the main label, and narrate it: 'so the caller must clear old memory; Jeva will not notice on its own.'",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The cache trace table (request, tuple, _sets, _options hits, encoded) is set at about 12px in the lower-left, along with other small panels. The table carries the proof that the second request is a hit, and most viewers cannot read it.",
+   "fix": "Make the trace table the largest element in the frame while it is on screen, at 18px or more, and drop the simultaneous panels that compete with it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The narration calls the example 'exact', while the banner reads 'paper construction · illustrative parameters' (τ=3/20, α=1/20).",
+   "fix": "Say 'the paper's construction, with illustrative parameters'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The state moves about 0.039 right and 0.005 up, too little for the full circle to show. Only the ±0.03 inset shows it, and the narration never says it is magnified.",
+   "fix": "Say in the line that the shift is too small for the full circle and the inset magnifies it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The rows reorder about two seconds after 'Now reorder the same options' is spoken; the swap only shows at about 63 s on the stage.",
+   "fix": "Start the swap on the word 'reorder', or add a short beat before it.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "A six-second placeholder card ('Fixed option memory. Set-aware judgment.', '? → null') holds with nothing moving while the set-awareness point is made.",
+   "fix": "Show the set changing, with an option added and the bars moving, or shorten the hold.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The narration calls the example 'the paper's exact two dimensional example', but the on-stage box reads 'paper construction · illustrative parameters'. A careful viewer will ask whether these are the paper's numbers.",
+   "fix": "Change the narration to 'the paper's own example numbers', or the label to match the narration. Use one word for both.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Narration is quiet, at about −22.5 LUFS (peak −2.6 dB), which is low for spoken online video. Listeners may need to turn the volume up.",
+   "fix": "Normalise the narration to about −16 LUFS, keeping the peak below −1 dB.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The closing card holds for about 6 s with nothing moving. It introduces 'null' with a question mark before the term is explained.",
+   "fix": "Shorten the card to 2 s, or animate the question mark into the null choice, and add one clause in the narration defining null.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The narration calls the example 'the paper's exact two dimensional example', but the badge on the same frames says 'paper construction · illustrative parameters'. The viewer gets two different claims about what the numbers are.",
+   "fix": "Say 'the paper's construction, with illustrative numbers' and make the badge match.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The repository-hash banner appears on every frame at about 15px. It takes space from the picture and cannot be read.",
+   "fix": "Move the source reference to the caption area or the sources panel, where it can be read at normal size.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening line runs at about 190 wpm by its word highlights (words 4 to 17 in about 4 s), above the 170 ceiling, while the chapter average is 159.",
+   "fix": "Leave an extra half-second after the first sentence, or split it into two lines.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The p_C and p_null labels sit on top of each other under the bar (about 54–60 s), and the coverage-meter labels are small.",
+   "fix": "Stack the p labels in one column beside the bar.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "With allow_null=False the bar still shows a thin red null sliver (about 1%) beside C, though a closed choice has no null.",
+   "fix": "Remove the null segment when allow_null is False.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The Boolean readout reads 'Noul' on screen, and the score box says 'independent illustrative q', while the narration says 'Boolean interface' and 'conditional probabilities'.",
+   "fix": "Use the narration's term on screen, or correct 'Noul' if it is a typo, and call q the conditional probabilities.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "The 73.1% / 26.9% bar appears about four seconds before the narration introduces relative probability at 0:07.",
+   "fix": "Fade the bar in at 0:07 with the narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The stage labels the null term 'Noul' ('Noul · the probability of the positive Boolean candidate'; 'noul = q[1]'), while the rest of the chapter says 'null'. The narration never mentions it, and the example's q is labelled 'independent illustrative q', not the conditional probabilities the narration names.",
+   "fix": "Use 'null' in the readout (or define 'Noul' if it is a code name). Label the example's q as 'conditional' or say that it is only an example.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "The sigmoid coverage chart's axis labels and title are very small, so the curve's meaning is hard to read even though the chart is the picture for the idea.",
+   "fix": "Enlarge the chart axes and label the threshold b_cov directly on the curve.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'a favorite among poor options' before any threshold is drawn. The b_cov line that makes the options 'poor' does not appear until about 0:20.",
+   "fix": "Draw the 0.50 threshold early, at about 0:05, so the word 'poor' has a visible reference.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "The p_C and p_null labels collide in the bottom-right of the frame when the weaker candidate is added.",
+   "fix": "Stack the probability labels in a fixed column with spacing.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "'Hybrid caching' is never defined. The stage explains it only in small text.",
+   "fix": "Define it in the line itself, for example: 'keep the options already in the bank and encode only the new one'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The narration says old memory 'must be cleared', but the stage says the runtime does not detect a stale entry and clearing is the caller's job. The narration drops that.",
+   "fix": "Add: 'the caller must clear it; the runtime will not notice the change'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The 'head work per request' bar has no scale or units and fills completely at K=8, so it looks like a measurement it is not.",
+   "fix": "Label the bar with units or drop it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The LRU example is labelled capacity 3, but the bank behind it still shows four options (A to D). The narration says the bank is bounded by 'entries and tensor bytes', but no bytes are drawn.",
+   "fix": "Make the example and the bank agree on capacity, and add a bytes gauge if bytes are claimed.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The 'head work per request' bar grows from K=3 to K=8 with no axis or units, so it cannot show how much more work there is.",
+   "fix": "Label the bar with the cost in relative units, or replace it with the numbers at K=3 and K=8.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "Ch1 says reordering the same options leaves the judgment unchanged, but the cache keys on the ordered tuple, so the same options in another order are a miss. The book never says so, and a viewer who learned 'order doesn't matter' will be confused.",
+   "fix": "Add one line at 0:23: 'the same options in another order are a new key, though the judgment is the same.'",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening six seconds are mostly empty wireframes with ghosted labels, and the two example requests ('which team?', 'is it urgent?') are small dots at about 15px.",
+   "fix": "Open on the actual request as a readable card, and show the options being attached to it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The set key is ordered, as the stage shows, so the same options in a different order miss the set cache. The book never states this, and it is the main edge case of the key design.",
+   "fix": "Add one line after the cache-identity beat: 'the same options in another order are a different key.'",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 1 at 0:44–0:51, from 'Replace only the third option with its reflection' to 'the lower option wins instead'. The state arrow swings below the axis, the bar flips to B, and the on-screen tag 'C changes → winner flips · A and B never moved' makes the point: the winner changes though neither original option moved. It is the book's core claim, shown with geometry rather than asserted.",
+ "confidence": "High on visuals, sync and numbers. I read all 18 frame pages and recomputed the coverage, softmax, p_i and decision-sum values from the labels, and they match. Medium on accuracy: I did not open the cited source files or the paper, and I relied on the evidence's program-verified quote matches. I could not judge the audio beyond the measurements, since I did not listen to it. I deliberately did not read the grader-*.jsonl files in the watched folder, so the grade rests only on the frames and the evidence in this prompt. The 'Noul' spelling is read from a downscaled frame and should be checked at full resolution.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 6.5,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 7.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 8.5,
+   "depth": 8,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 7,
+   "story": 7.5,
+   "visual": 6.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ]
+}

@@ -1,0 +1,216 @@
+{
+  "format": 3,
+  "slug": "two-models-one-log",
+  "title": "Two Models, One Log",
+  "subtitle": "A desktop agent sends easy turns to your laptop and hard ones to the cloud",
+  "animal": "animal.webp",
+  "accent": "#f5b942",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "WorkX: A Privacy-first and Cost-efficient AI Assistant",
+    "authors": [
+      "DreamX Team : Yong Wang",
+      "Xiangxiang Chu",
+      "Ziyu Ma",
+      "Bin He",
+      "Xuecai Hu",
+      "Renda Li",
+      "Yiming Hu",
+      "Hailang Huang",
+      "Fei Wei",
+      "Guangchao Guo",
+      "Zhihao Chen",
+      "Yongjia Yu",
+      "Tongwen Huang"
+    ],
+    "publishedDate": "2026-12-22",
+    "selectedForDate": "2026-12-23",
+    "stableId": "arXiv:2612.36899",
+    "arxivBaseId": "2612.36899",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.36899",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.36899",
+    "canonicalUrl": "https://arxiv.org/abs/2612.36899",
+    "pdfUrl": "https://arxiv.org/pdf/2612.36899",
+    "projectUrl": "https://workx-app.pages.dev",
+    "officialCodeUrl": "https://github.com/AMAP-ML/WorkX",
+    "officialCodeCommit": "13d397b4ef7cce91f8f0f3789693df0b7a11896a",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 100 visible upvotes on the Hugging Face page for 2026-12-23; the next two papers showed 91 and 60 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Everything Goes to the Cloud",
+      "blurb": "A long task is made of very different turns, and the usual setup sends all of them away.",
+      "scene": "books/two-models-one-log/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        8.873,
+        18.726,
+        29.146,
+        37.967,
+        51.165,
+        59.043,
+        68.591,
+        76.009,
+        84.907
+      ],
+      "duration": 94.758
+    },
+    {
+      "number": 2,
+      "title": "A Router for Every Turn",
+      "blurb": "How the system guesses which model a request deserves.",
+      "scene": "books/two-models-one-log/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.434,
+        20.198,
+        25.548,
+        37.908,
+        47.125,
+        54.442,
+        63.063,
+        71.412,
+        84.652
+      ],
+      "duration": 96.532
+    },
+    {
+      "number": 3,
+      "title": "What the Laptop Gets to Read",
+      "blurb": "One shared log, two models, and a rule about what each one is shown.",
+      "scene": "books/two-models-one-log/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        8.438,
+        16.533,
+        28.429,
+        37.544,
+        45.753,
+        55.824,
+        64.353,
+        73.964,
+        86.858
+      ],
+      "duration": 97.298
+    },
+    {
+      "number": 4,
+      "title": "What It Saves, What It Loses",
+      "blurb": "The estimated cloud cost, the quality score, and the case where the thread broke.",
+      "scene": "books/two-models-one-log/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        13.695,
+        24.047,
+        30.764,
+        44.245,
+        53.309,
+        64.414,
+        72.703,
+        85.901,
+        99.226
+      ],
+      "duration": 106.91
+    }
+  ]
+}

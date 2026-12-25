@@ -1,0 +1,217 @@
+{
+  "format": 3,
+  "slug": "tilted-room",
+  "title": "The Tilted Room",
+  "subtitle": "Teaching an image model that a tilted 360-degree room is still the same room",
+  "animal": "animal.webp",
+  "accent": "#ffb454",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "360°-JEPA: Latent Prediction Is All You Need",
+    "authors": [
+      "Yao Zhang",
+      "Shijie Lian",
+      "Bin Yu",
+      "Haishan Liu",
+      "Changti Wu",
+      "Hang Phung",
+      "Zheng Hu",
+      "Ruoqi Yang",
+      "Tao Luo",
+      "Kai Hu",
+      "Yichao Du",
+      "Zhirui Zhang",
+      "Zhaoyang Zeng",
+      "Yu Wu",
+      "Kai Chen"
+    ],
+    "publishedDate": "2026-12-14",
+    "selectedForDate": "2026-12-16",
+    "stableId": "arXiv:2612.22573",
+    "arxivBaseId": "2612.22573",
+    "version": "v2",
+    "doi": "10.48550/arXiv.2612.22573",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.22573",
+    "canonicalUrl": "https://arxiv.org/abs/2612.22573",
+    "pdfUrl": "https://arxiv.org/pdf/2612.22573",
+    "projectUrl": "https://deepcybo-physai.github.io/360-JEPA/",
+    "officialCodeUrl": "https://github.com/DeepCybo-PhysAI/360-JEPA",
+    "officialCodeCommit": "af95f98c8347b56466fa90742b88426cc5fbc611",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 289 visible upvotes on the Hugging Face page for 2026-12-16; the next two papers showed 75 and 41 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Window That Smears",
+      "blurb": "Tilt a 360-degree camera and the room stays put, but the flat picture of it falls apart.",
+      "scene": "books/tilted-room/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        9.491,
+        19.187,
+        27.473,
+        36.664,
+        52.43,
+        61.102,
+        69.943,
+        81.223,
+        88.301
+      ],
+      "duration": 97.819
+    },
+    {
+      "number": 2,
+      "title": "Ask an Upright Teacher",
+      "blurb": "A student looking at the tilted map learns to describe each direction the way an upright copy does.",
+      "scene": "books/tilted-room/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.578,
+        19.025,
+        29.556,
+        37.577,
+        46.449,
+        57.465,
+        66.732,
+        75.209
+      ],
+      "duration": 86.847
+    },
+    {
+      "number": 3,
+      "title": "Grade the Part You Can See",
+      "blurb": "Most of the gain comes from the patches the student can already see, not the ones hidden from it.",
+      "scene": "books/tilted-room/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        8.068,
+        19.916,
+        30.008,
+        42.941,
+        53.986,
+        63.57,
+        74.051,
+        87.219
+      ],
+      "duration": 99.018
+    },
+    {
+      "number": 4,
+      "title": "What One Pass Buys",
+      "blurb": "The tilt gap nearly closes after one unlabeled pass, about 25 minutes on a single graphics card. Here is where it stops.",
+      "scene": "books/tilted-room/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.392,
+        23.641,
+        31.046,
+        41.357,
+        48.116,
+        55.459,
+        70.034,
+        79.991,
+        89.374,
+        99.882
+      ],
+      "duration": 104.984
+    }
+  ]
+}

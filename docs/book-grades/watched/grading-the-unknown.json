@@ -1,0 +1,1578 @@
+{
+ "slug": "grading-the-unknown",
+ "title": "Grading the Unknown",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "cd86ff672c4f4bb9",
+ "watchedAt": "2026-12-25T06:36:38.324Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.42,
+  "depth": 7.5,
+  "clarity": 7.46,
+  "story": 8,
+  "visual": 7.88,
+  "sync": 8.5,
+  "sound": 8.25,
+  "curiosity": 8.17
+ },
+ "mean": 7.9,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most of last round's overreach is gone: ch1 0:23 is now dated, and ch4 1:21 says 'if a program can check the work' rather than giving a general method. Two majors hold it. ch4 0:37 says 'the rest had no re-check' against ch1 1:12 'every submitted result is checked again', and its seven is 45 minus 38, while the only no-re-check count in the quoted sources is nine. ch3 0:00 says 'quantum particles, one at each spot' where the source's object is one fermionic mode per site.",
+  "depth": "The code is now named with its size (ch1 0:12, '360 qubits, 12 protected'), a 24-dot error pattern is drawn beside four certificates (ch2 1:02 to 1:12), and the cap bracket sits over four qubits while a seven-or-eight-qubit interaction runs past it (ch3 0:52 to 1:00). Held back: the gauge's red column climbs to 16 with no statement of what it counts or what the 16 line promises (ch1 0:19 to 0:31), and the 20 and 100 score anchors arrive with no reason (ch2 1:21 to 1:29).",
+  "clarity": "Terms are defined before use: qubit (ch3 0:08), verifier and certificate (ch2 0:09 and 0:33), agent (ch1 0:31). Held back by 'reference', which names a locked box across 16 to 24 (ch2 0:08 to 0:21) and then a single 20-point line (ch2 1:21 to 1:38), so one word covers two objects. 'Top score' (ch3 0:34) is never tied to the 100 target, and 'balance points' (ch4 0:53) is never defined.",
+  "story": "The arc still holds: the 16-to-24 question (ch1 0:00), with 'when the task was set' beneath both numbers on every frame to 1:22, pays off at 'exactly twenty-four' (ch2 1:02), and the certificate on the 24 gauge closes the book (ch4 1:31). The rule-exclusion step is now visible (ch2 0:32 to 0:33, the run struck and labelled 'excluded'). Held back: ch3 ends on a process fact (1:28 to 1:35) and never returns to the open 'below two' question it raised at 1:01, and at ch3 1:15 the three testing failures hang from the rule's beam, so the point that testing missed the rule defect is drawn as the rule's failure.",
+  "visual": "Most round-2 picture faults are gone: the ch1 data box flips from 1011 to 0110 under red error beads with a grey 'no alarm' bell (ch1 0:20-0:23), the ch2 run card is struck with 'excluded' beside it (ch2 0:31-0:33), and the ch4 four-charge badge is grey 'not new' from its first frame with the stamp below the cluster (ch4 1:04-1:10). It stays at 8 because the reference is a box rather than a line (ch2 0:08-0:21), the ch4 0:53-1:10 beat is crowded, and the narration is printed twice in every ch1 frame.",
+  "sync": "Labels now land on the words that name them: 'excluded' (ch2 0:31-0:33), 'at least 18' on 'eighteen or more' (ch4 0:57), 'hand-picked' above the box at 1:13, and 'not new' from the first frame (ch4 1:04). The remaining misses are labels with no spoken word, not late labels: 'claim' (ch1 0:59-1:02), 'balance points' (ch4 0:53), and 'certificate' (ch4 1:34), which the closing line never says.",
+  "sound": "This is the book's strongest field. Pace is 158, 154, 151 and 144 words a minute, inside 110 to 170 in every chapter. Loudness holds at -17.4 LUFS with peaks at -1.6 to -1.8 dB, the longest pause is 1.2 s, and no slip was heard. Numbers and names are written for the ear ('fifty-one', 'two and a half', 'seven or eight'), and the rewritten lines (ch1 0:23, ch3 1:00, ch4 1:21) are clean to say. Held back by sentences a voice cannot hold in one breath, and one garden path: ch3 0:00 (38 words), ch4 0:26 (29 words, 'attempts' twice), ch3 1:14, and ch4 0:59 ('had guessed sixteen was the most').",
+  "curiosity": "The hooks land: the open 16-to-24 range (ch1 0:00) closes at 24 (ch2 1:02); the gap in a rule that scored the work (ch3 0:36 to 0:58) is a real surprise; five balance points at least 18 against Maxwell's 16 (ch4 0:53 to 1:00) gives a sharp number; and the withdrawn four-charge claim (ch4 1:03 to 1:09) is a second honesty beat. The flipped 0110 with 'no alarm' gives the distance a picture a viewer can carry away. Held back: there is no pointer to the code beyond the sources list, and the 'below two' plateau is raised and then dropped."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:19",
+   "severity": "major",
+   "problem": "The red column labelled 'errors' climbs the gauge to the 16 line and stops there, but nothing says what it counts or why it stops at 16. The ring's example (1011 flipped to 0110, 0:20 to 0:23) is never tied to the column. The viewer hears 'how many small errors it takes' without learning that fewer than 16 errors can never corrupt the data, which is the certified part of the bound.",
+   "fix": "Show and say the bound. In the 0:24 to 0:30 stretch, label the region below 16 'no pattern this small corrupts' and the 24 line 'one does'. Alternatively add one line to ch1 line 1: 'fewer than sixteen errors never corrupt it; some pattern of twenty-four does'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "The 16-to-24 band is a locked box labelled 'reference', while the score's reference at 1:21 is a single locked line at 20 points. The narration calls the reference 'that frozen line', so a viewer meets one word for two objects and cannot tell which one a later 'reference' means.",
+   "fix": "Keep 'reference' for the single locked line. Label the band 'established range, 16 to 24' in a different style, or say in line 0 what the reference is for this code (the 16-to-24 result), so the box and the line are visibly the same idea.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "major",
+   "problem": "'Reference' is drawn as a locked 16-to-24 box with the word beside it from 0:08 to 0:33 (frames 6.8s and 9.7s), and the narration calls it 'a frozen line'. From 1:21 the same word labels a single line at 20 points. A viewer is told one thing is the reference and then sees two different things under that name.",
+   "fix": "Label the 16-to-24 box 'frozen bounds', keep 'reference' for the single 20-point line, and say in the narration that the reference scores 20.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'represent a grid of quantum particles, one at each spot' (0:00 to 0:14). The source's object is 'one fermionic mode per site', which is a slot that can be empty or full, not a particle. 'One at each spot' tells the viewer that every site holds a particle, which is false of the encoding.",
+   "fix": "Say 'represent a grid of fermion slots, one per site, using qubits'. The stage label 'a sketch, not data' stays as it is.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "'Separate AI agents rebuilt the results ... confirmed thirty-eight of forty-five. The rest had no re-check.' (stage: '7 not re-checked', 0:45 to 0:51). ch1 1:12 says 'Every submitted result is checked again in a clean setup', so the same words now mean two different checks and a viewer can read the book as contradicting itself. The count is 45 minus 38; the only no-re-check figure in the quoted sources is 'Official-run objects without independent re-check (x9)', so seven cannot be traced to a source.",
+   "fix": "Use the source's term for the AI rebuild: 'Separate AI agents rebuilt 38 of the 45 documented results from scratch. Seven were not rebuilt.' Check the seven against Appendix E Tables 6 and 7. If the source gives nine, change the number on the stage and in the narration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Every frame of the chapter prints the narration in small type inside the picture, and the player's caption repeats it below. The viewer reads the same line twice. The maker says the caption belongs to the shared player layer, which cannot be checked from the pages.",
+   "fix": "Keep one caption. If the in-picture line belongs to the player, ask for it to be turned off for this book.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "Every frame carries the narration in small type inside the picture, above the caption the player draws below. The viewer reads the same line twice on every frame of the chapter.",
+   "fix": "Turn off the in-picture line for this book's stage, or drop the player caption while the stage carries its own. If the player draws it, that is a change in the player, not the book.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The line says every submitted result is 'checked again in a clean setup', and ch4 0:37 says seven of 45 had 'no re-check'. These are two different checks, and nothing on screen names them as different, so the two read as contradictory.",
+   "fix": "In ch1 say 'scored again by the original verifier in a clean setup'; in ch4 say 'seven had no AI rebuild'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "Every ch1 frame prints the narration in small type inside the picture, above the player's caption, which repeats it. The repeat adds clutter and no information (frames 1.7s to 82.1s).",
+   "fix": "Remove one of the two captions. If the in-picture line comes from the player's shared caption layer it is outside this book, so the artist should confirm that before the next round.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "On the cross-fade into the 50-tile grid, the old gauge, '24', 'unknown', 'when the task was set' and 'errors' ghost over the new tiles for about a second.",
+   "fix": "Remove the old labels before the grid appears, or finish the gauge fade first.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "'claim' appears under the question bubble at 1:01-1:02, but no line says 'claim'. The narration says 'what an agent hands back'.",
+   "fix": "Say 'claim' in the line, or label the bubble 'what it hands back'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Every chapter 1 frame prints the narration line inside the picture, above the caption below it, so a viewer reads the same sentence twice.",
+   "fix": "If the player draws the in-picture line, it is outside the book; confirm that. Otherwise keep one caption.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The reference is drawn as a locked box across 16 and 24 (0:08 to 0:21), while the narration calls it 'that frozen line'. At 1:21 the same word is a 20-point line. The narration never says which established result is the reference for this code, so the viewer cannot tell what the 16-to-24 box is the reference for.",
+   "fix": "Draw the reference as one locked line and show 16 to 24 as 'unknown' in a different style. Add one clause naming the result the code's reference rests on.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'16 to 23 ruled out' appears with the line 'the top of the old range', but the narration never says the proofs raised the lower bound from 16 or that 24 was the old upper bound. The range closes on screen without the viewer hearing why.",
+   "fix": "Add one clause at line 6: 'twenty-four was the old upper bound, and the proofs rule out every value from sixteen to twenty-three'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 20-point and 100-point anchors are given with no reason, so the scale is a bare fact a viewer cannot reconstruct.",
+   "fix": "Add one clause: 'twenty is a match for the published result, and one hundred is the target set before the work began'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'Reference' is drawn as a locked box across 16 and 24 on the distance gauge (0:08-0:21), while the narration calls it 'that frozen line'. The same word later labels a single line at 20 points on a points gauge (1:21-1:38). One name, two pictures.",
+   "fix": "Draw the reference as one locked line at its value. Show the 16-to-24 range as unknown in a different style, labelled 'unknown'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "On the certificate cover, 'or' is still smaller than 'proof' and 'calculation' (visible at 0:41 and 0:44).",
+   "fix": "Set 'or' at the same size as the words around it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'top score' appears on the stage and in the narration as the milestone for five runs. It is never tied to the 100-point target set in ch2 1:26, and a viewer cannot tell that they are the same thing.",
+   "fix": "Write 'top score, the 100-point target' at first use, or add it to the stage label.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "A grey 'invalid' dot is on the stage with '20 of 24 runs'. The source says 'and one is invalid' and does not say what invalid means. The narration does not mention it.",
+   "fix": "Add one clause to the narration that says what an invalid run is, or remove the dot.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The 'cap: 4' label and 'version 1' are faint and sit behind the lattice at 0:22 (frame 22.5 s), just after 'four' is spoken. The rule's name is hard to read at the moment the rule is named.",
+   "fix": "Draw the cap label at full contrast while 'four' is spoken, and hold it until 'at once' ends.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Top score' is the reward for five runs, but ch2 sets the 100-point target and never links the two names. A viewer cannot tell whether 'top score' is 100.",
+   "fix": "At 0:34 say 'the top score, one hundred points', or tie it on stage by putting 'top score = 100' beside the gold rings.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'A grid of quantum particles' is a loose gloss for one fermionic mode per site, and the lattice rotates loose for the first seconds (0:02 to 0:09) before it reads as a grid. The word 'particles' sits where a newcomer will look for the object.",
+   "fix": "Say 'a grid of fermions, particles like electrons, one per spot' so the word is glossed where it is used, and start the rotation from the cubic grid.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'20 of 24 runs' is on stage with three blue dots above the 2 line and a grey 'invalid' dot. The legend names the invalid dot, but the three dots above the line are never labelled, so the viewer counts 24 and can account for only 21.",
+   "fix": "Label the three dots 'above two' on stage, or say 'three above two, one invalid' in the 1:07 line.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'cap: 4' is bright when the piece lifts out, but by 0:22 it has faded to dark grey on the lattice. The rule's name is shown in the moment it is introduced and then lost before the gap section returns it at 0:51.",
+   "fix": "Hold 'cap: 4' at full contrast until the piece has landed, and keep it on screen to 0:24.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The three wrong passes hang from the same verifier beam that carries the 'rule' label (1:27). The picture links them to the weight rule the narration calls a separate case.",
+   "fix": "Give the three their own stage or beam, labelled 'other tasks' at the same size as 'rule'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The three testing failures hang from the verifier's beam beside the rule (frames 80.0s to 87.3s). The point that testing caught them while the rule defect was invisible to testing is drawn as if the rule had those failures. 'Other tasks' is small grey type.",
+   "fix": "Move the three onto a separate stage or hook, and label them at the same size as 'rule'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The chapter ends on a process fact ('every task received a written review') and never returns to the open question it raised at 1:01 ('below two is where the open part of the problem begins'). The last line is the weakest in a chapter that builds toward it.",
+   "fix": "Move the expert-review sentence earlier and end on the open plateau question.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "'cap: 4' and 'version 1' are dim and nearly invisible in the 0:22 frame, and no frame shows the bracket at full contrast. The rule's name is hard to read at the moment it is introduced.",
+   "fix": "Draw the cap bracket on the four-qubit piece at full contrast, and hold 'cap: 4' for about 1.5 s.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'20 of 24 runs' is on stage, but the 24 cannot be counted on the gauge. Three blue dots above the 2 line are unlabelled, and the grey 'invalid' dot appears only in the legend, not on the gauge.",
+   "fix": "Label the dots above the line (for example 'three above two'). Draw the invalid run as a grey dot on the gauge.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The first seconds of the lattice show nodes at uneven depths and sizes, so the grid is hard to read as a regular lattice of spots.",
+   "fix": "Draw a regular cubic grid from the first frame, with one node per spot.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Testing with deliberately bad submissions, across the benchmark, had caught three that wrongly passed, each fixed.' Two inset phrases and a trailing participle make the core claim hard to hold in one breath.",
+   "fix": "Split it: 'Testing with deliberately bad submissions had caught three that wrongly passed. Each was fixed.' Re-record the line.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening sentence runs 38 words, with the definition of a qubit wedged between the object and its constraint: 'The task: represent a grid of quantum particles, one at each spot, using qubits, the quantum version of bits, with as few qubits per spot as possible.'",
+   "fix": "Split it: 'The task is to represent a grid, one piece at each spot, using qubits. A qubit is the quantum version of a bit. Use as few qubits per spot as possible.' Re-record the line.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The stage shows '20 of 24 runs', but the narration says only 'Twenty runs reached two qubits per spot'. The listener hears twenty, the eye reads twenty-four, and the 24 is never said.",
+   "fix": "Say the whole count: 'Twenty of twenty-four runs reached two qubits per spot, and none went lower.' Re-record the line.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The win rates show calculations at 58% and new arrangements at 37%, but drop the proof rate of 54.0% that is in the same source line. The claim that the wins were uneven still holds, but the chart keeps the two extremes and removes the category nearest the top.",
+   "fix": "Add the proof bar at 54%, or say 'proofs, fifty-four percent' in the narration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'Maxwell had guessed sixteen was the most' does not say the most of what. The picture shows balance points, so a viewer may infer it, but the sentence leaves the claim open.",
+   "fix": "Say 'Maxwell had conjectured that five charges have at most sixteen balance points', which matches the source's 'conjectured bound of 16'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The five-charge panel with its 'new' tag, the 18 gauge with its 16 tick, and the four-charge cluster with its 'not new' badge share one frame from about 1:02 to 1:09. The sentence about the four charges has to be read against four panels at once.",
+   "fix": "Fade the five-charge panel out before the four-charge cluster arrives, or move the 18 gauge out of the shot for that beat.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "From 0:10 to 1:10 the chapter gives about ten figures in a row: 30 of 41, about 51, 58%, 37%, 38 of 45, 7 not re-checked, 35 new, at least 18, 16, four charges. Each has a picture, but the viewer must hold the sequence in order, and the five-charge result against Maxwell arrives after six of them.",
+   "fix": "Drop one figure from the run (the 58%/37% pair, or the 'about 51' average) so the five-charge result against 16 follows fewer numbers.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The narration says five charges 'cancel at eighteen or more points', while this chapter counts score points on its gauge from 0:00 to 0:37. The stage does say 'balance points', but the spoken word is the one the viewer just heard for score.",
+   "fix": "Say 'eighteen or more balance points' in the narration.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "From 0:53 to 1:10 the 38-tile grid beside the balance gauge is unlabelled. The five-charge cluster is still on stage when the four-charge cluster arrives at about 1:04, so a viewer scans five panels to follow one sentence.",
+   "fix": "Label the grid (for example '35 new of 38') or drop it. Clear the five-charge cluster before the four-charge beat starts.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "'20 agents' labels 20 model-plus-harness configurations. Chapter 1 defines an agent as one chatbot run, so the label contradicts that definition.",
+   "fix": "Label the dot row '20 configurations' and keep 'agent' for a single run.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "One 29-word sentence joins two percentages and says 'attempts' twice: 'Agents beat the record in fifty-eight percent of attempts at checked calculations, and thirty-seven percent of attempts that meant building a new arrangement.' A voice cannot hold it in one breath, and the picture matching the two numbers does not change that.",
+   "fix": "Split it: 'Agents beat the record in fifty-eight percent of checked calculations. On attempts to build a new arrangement, they beat it thirty-seven percent of the time.' Re-record the line.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'The physicist Maxwell had guessed sixteen was the most' parses as a garden path when heard, so the listener stumbles before 'was'. The sentence is not false, but it is hard to hear as written.",
+   "fix": "'The physicist Maxwell had guessed that sixteen was the most.' Re-record the line.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch3 0:47 to 0:58: 'Those real interactions touched seven or eight qubits at once.' A chain of seven or eight qubits runs past the four-qubit cap bracket, and a gap mark sits on the bracket. A rule checked on small pieces missed the sum, and the picture shows that failure in one glance. It is a clean idea a friend could repeat.",
+ "confidence": "High on story and curiosity: all 26 pages were read in full and the old notes were checked against them. Medium on sound: judged from the measured recording figures without hearing the audio, and music under the voice is not reported. Medium on sync and visual, because the 0.5 s sampled labels can miss short ones. The 1.5 s hold of the 'excluded' strike is inferred from the frame at 33.2s and the sampled list, not from a continuous sequence.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.25,
+   "story": 8,
+   "visual": 7.75,
+   "sync": 8.5,
+   "sound": 8.25,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.25,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Most of last round's overreach is gone: ch1 0:23 is now dated, and ch4 1:21 says 'if a program can check the work' rather than giving a general method. Two majors hold it. ch4 0:37 says 'the rest had no re-check' against ch1 1:12 'every submitted result is checked again', and its seven is 45 minus 38, while the only no-re-check count in the quoted sources is nine. ch3 0:00 says 'quantum particles, one at each spot' where the source's object is one fermionic mode per site.",
+   "depth": "Mechanisms now show: the bit flip from 1011 to 0110 with 'no alarm' (ch1 0:20 to 0:23), the cap bracket with the seven-or-eight-qubit chain (ch3 0:47 to 0:58), and 'at least 18' against Maxwell's 16 (ch4 0:51 to 1:04). The code's parameters now appear on its label (ch1 0:11). Held back: the 54% proof rate is left out of the win rates (ch4 0:26), and the 20-point standard is given with no reason (ch2 1:19).",
+   "clarity": "Three terms still drift. 'Top score' (ch3 0:35) is never tied to the 100-point target in ch2 1:26. 'Invalid' (ch3 1:07) is never explained. 'Re-check' means a verifier rerun in ch1 1:12 and an AI rebuild in ch4 0:37. The 'reference' is a 16-to-24 band at ch2 0:08 and a 20-point line at ch2 1:21, and the narration never says which result is the code's reference.",
+   "story": "The arc holds: 'When this task was set' (ch1 0:00 to 0:23), 'exactly twenty-four' (ch2 1:02), the gap in the rule (ch3 0:35 to 0:58), and the closer 'It gets them for what it can show' (ch4 1:33), which returns to the certificate. The weakest stretch is still ch4 0:00 to 1:10, a run of figures a viewer has to hold in order.",
+   "visual": "The error chain now has a picture: the data box stays on stage and flips 1011 to 0110 on 'corrupt' (ch1 0:14 to 0:23). The excluded run is struck through (ch2 0:33). The four-charge badge reads 'not new' from its first frame (ch4 1:03). Held back: every frame of ch1 prints the narration twice, once in the picture and once below it, and the three wrong passes still hang from the verifier beam (ch3 1:07 to 1:14).",
+   "sync": "Labels land on their words: 'excluded' with the strike (ch2 0:32 to 0:33), 'at least 18' on 'eighteen' (ch4 0:57), 'hand-picked' centred over its box (ch4 1:13), and 'not new' on the four-charge cluster (ch4 1:03). One label is still faint when its word is spoken: 'cap: 4' is dim behind the lattice at ch3 0:22, just after 'four' (0:20).",
+   "sound": "Recorded figures hold: 144 to 165 words a minute, -17.4 LUFS, longest pause 1.2 s, and no slips. The rewritten lines are speakable: 'An unsolved question can still be graded if a program can check the work' (ch4 1:21) and 'every model-and-tool combination' (ch3 1:00). Held back by lines that were not recorded again: ch4 0:59 'had guessed sixteen' is missing 'that', and ch4 0:26 is still a thirty-word sentence. Music is not reported.",
+   "curiosity": "The hooks land: the open 16-to-24 range (ch1 0:00) closes at 24 (ch2 1:02); the gap in a rule that scored the work (ch3 0:35 to 0:58) is a real surprise; five equal charges reach 18 against Maxwell's 16 (ch4 0:51 to 1:04); and the withdrawn four-charge claim (ch4 1:02 to 1:09) is a second honesty beat. The book gives no route to the code beyond the source list, so a curious viewer cannot check the 360-qubit code from it."
+  },
+  "teacher": {
+   "accuracy": "Dated and conditional now: ch1 0:24 ('there was no key, because nobody had a proven answer') and ch4 1:21 ('if a program can check the work'). The 24-run denominator traces to Table 2 and is on stage at ch3 1:06, and 'at least 18' matches the source at ch4 0:57. Held back by ch1 1:12 ('checked again in a clean setup') and ch4 0:37 ('a re-check'), which name different checks with the same word; the pictures do not separate them.",
+   "depth": "The code is now named with its size (ch1 0:12, '360 qubits, 12 protected'), a 24-dot error pattern is drawn beside four certificates (ch2 1:02 to 1:12), and the cap bracket sits over four qubits while a seven-or-eight-qubit interaction runs past it (ch3 0:52 to 1:00). Held back: the gauge's red column climbs to 16 with no statement of what it counts or what the 16 line promises (ch1 0:19 to 0:31), and the 20 and 100 score anchors arrive with no reason (ch2 1:21 to 1:29).",
+   "clarity": "Terms are defined before use: qubit (ch3 0:08), verifier and certificate (ch2 0:09 and 0:33), agent (ch1 0:31). Held back by 'reference', which names a locked box across 16 to 24 (ch2 0:08 to 0:21) and then a single 20-point line (ch2 1:21 to 1:38), so one word covers two objects. 'Top score' (ch3 0:34) is never tied to the 100 target, and 'balance points' (ch4 0:53) is never defined.",
+   "story": "The question at ch1 0:00 is answered at ch2 1:02 with four certificates and closed on the 24 gauge at ch4 1:33. Ch3 turns on a gap the score missed. The four-charge withdrawal (ch4 1:03 to 1:09) is a second honesty beat. The closer, 'It gets them for what it can show', lands on the certificate.",
+   "visual": "The new frames carry the idea: the struck run with 'excluded' (ch2 0:32 to 0:33), the cap bracket with its gap (ch3 0:51 to 0:58), and 'at least 18' on the gauge (ch4 0:57). Held back by the in-picture caption that repeats the narration in every chapter 1 frame, by 'cap: 4' fading to dark grey at ch3 0:22, and by the three wrong passes hanging from the verifier that carries the 'rule' label (ch3 1:14 to 1:27).",
+   "sync": "Labels land on their words: 'excluded' on the strike (ch2 0:32), 'Maxwell' on 'Maxwell' (ch4 1:00), 'at least 18' on 'eighteen' (ch4 0:57), and '16 to 23 ruled out' as 'the top of the old range' is spoken (ch2 1:08). The only soft spot is 'cap: 4', still faint on its last sample (ch3 0:22).",
+   "sound": "Judged only from the recording: 144 to 158 words a minute is inside 110 to 170 in every chapter. The script lines flagged last round are unchanged (ch4 0:27, ch4 0:59, ch3 1:11), so the score holds.",
+   "curiosity": "The open range at ch1 0:00 closes at 24 (ch2 1:02), the gap in a rule that scored the work (ch3 0:52) is a real surprise, and five charges reaching 18 against Maxwell's 16 (ch4 0:57 to 1:03) gives a picture a viewer will repeat. No pointer to the code beyond the sources list."
+  },
+  "story": {
+   "accuracy": "Ch1 0:23 is now dated ('When this task was set, there was no key'), which removes the contradiction with ch2 1:02. Ch4 1:21 is narrowed to 'if a program can check the work' and names a frozen reference, so the method claim carries its condition. Still held: ch1 1:12 says every result is 'checked again', while ch4 0:37 reports 7 of 45 'not re-checked', which the viewer can read as a contradiction. Ch1 0:00 still says 'best published results' for both bounds, though 24 was only numerical at the freeze.",
+   "depth": "The mechanism now shows on stage. Ch1 0:19 to 0:23: the ring's data box flips from 1011 to 0110 with the alarm dark, while the red column labelled 'errors' climbs toward 16. Ch3 0:47 to 0:58: a seven-or-eight-qubit chain runs past the four-qubit cap bracket, with a gap mark. Held back: the code appears only as '360 qubits, 12 protected' with no [[360,12]] notation, the '24 errors' is a label rather than an error pattern, and the 20-point anchor still has no stated reason (ch2 1:19 to 1:29).",
+   "clarity": "Term drift still holds this back. 'Reference' names a 16-to-24 box from ch2 0:08 to 0:33 (frames 6.8s and 9.7s), then a single line at 20 from 1:21. 'Points' means score in ch4 0:00 to 0:37 and balance points at ch4 0:53. 'Top score' (ch3 0:34) is not tied to the 100-point target in ch2 1:26. The fixes that landed are real: 'Lean' is gone, the list is 'proof steps' throughout ch2 0:51 to 1:19, and 'at least 18' matches its narration.",
+   "story": "The arc still holds: the 16-to-24 question (ch1 0:00), with 'when the task was set' beneath both numbers on every frame to 1:22, pays off at 'exactly twenty-four' (ch2 1:02), and the certificate on the 24 gauge closes the book (ch4 1:31). The rule-exclusion step is now visible (ch2 0:32 to 0:33, the run struck and labelled 'excluded'). Held back: ch3 ends on a process fact (1:28 to 1:35) and never returns to the open 'below two' question it raised at 1:01, and at ch3 1:15 the three testing failures hang from the rule's beam, so the point that testing missed the rule defect is drawn as the rule's failure.",
+   "visual": "Most of the picture now carries the idea: the data box flips with no alarm (ch1 0:21 to 0:23), the claim-withdrawn stamp sits clear of the four charges (ch4 1:09), and the two bars match the two numbers spoken (ch4 0:26 to 0:37). Held back: every ch1 frame repeats the narration in small type inside the picture above the player's caption (1.7s to 82.1s); the three wrong passes hang on the verifier beam (ch3 1:15 to 1:27); and 'cap: 4' is faded at 22.5s, so the rule's name is legible only for about two seconds.",
+   "sync": "Labels now land on the words they name: 'errors' and 'no alarm' come with the narration (ch1 0:19 to 0:23), the run card is struck as 'excluded' is said (ch2 0:32 to 0:33), 'gap' appears on the gap (ch3 0:57), and 'at least 18' is on 'eighteen' (ch4 0:57). Held back: the 'excluded' label is on stage for about one second in the sampled list, and 'cap: 4' is on stage from 0:20 to 0:22 and absent until 0:51.",
+   "sound": "Pace is 144 to 165 words a minute, loudness is steady at -17.4 LUFS, the longest pause is 1.2 s, and there were no slips. Held back by lines that were not changed: ch4 0:51 still reads 'had guessed sixteen was the most' with 'that' missing; ch4 0:26 is a thirty-word sentence on two percentages; ch3 1:14 still packs three wrong passes into one breath. The rewritten ch3 1:00 line ('every model-and-tool combination') is clumsy to say aloud. Music is not reported, so its level is unjudged.",
+   "curiosity": "The hooks land: the open 16-to-24 range (ch1 0:00) closes at 24 (ch2 1:02); the gap in a rule that scored the work (ch3 0:36 to 0:58) is a real surprise; five balance points at least 18 against Maxwell's 16 (ch4 0:53 to 1:00) gives a sharp number; and the withdrawn four-charge claim (ch4 1:03 to 1:09) is a second honesty beat. The flipped 0110 with 'no alarm' gives the distance a picture a viewer can carry away. Held back: there is no pointer to the code beyond the sources list, and the 'below two' plateau is raised and then dropped."
+  },
+  "picture": {
+   "accuracy": "Ch1 0:23 is now dated and ch4 1:21 is narrowed, so the two round-2 majors are fixed in the words. The picture still strains two claims: the reference is drawn as a 16-to-24 box at ch2 0:08-0:21 although the narration calls it a frozen line, and 20 configurations are labelled '20 agents' at ch4 0:02-0:08. Ch1 0:56 'when nobody has the right answer' is still present tense.",
+   "depth": "The mechanism now shows: the 'cap: 4' bracket with the 7-or-8 chain running past it (ch3 0:52-0:58), and five charges at 'at least 18' against Maxwell's 16 (ch4 0:57-1:10). Held back by the distance picture, which is still a count of red beads on a column (ch1 0:17-0:23), and by the code appearing only as '360 qubits, 12 protected' with no notation (ch1 0:11).",
+   "clarity": "'Proof steps' and 'proof checker' now use one name (ch2 1:12-1:19), and 'Lean' is no longer on screen. Two terms still drift: 'reference' is a box on the distance gauge at ch2 0:08-0:21 and a line at 20 points at ch2 1:21, and 'balance points' at ch4 0:53 is never said in the narration, where 'points' means the score on the other gauge.",
+   "story": "The picture carries the arc to the close: the 16-to-24 gauge (ch1 0:00) becomes a line at 24 with the certificate (ch4 1:31-1:39), and the empty answer-key card (ch1 0:24-0:27) sets up 'no key'. The 'claim' bubble at ch1 1:01 is the one visual beat with no line behind it.",
+   "visual": "Most round-2 picture faults are gone: the ch1 data box flips from 1011 to 0110 under red error beads with a grey 'no alarm' bell (ch1 0:20-0:23), the ch2 run card is struck with 'excluded' beside it (ch2 0:31-0:33), and the ch4 four-charge badge is grey 'not new' from its first frame with the stamp below the cluster (ch4 1:04-1:10). It stays at 8 because the reference is a box rather than a line (ch2 0:08-0:21), the ch4 0:53-1:10 beat is crowded, and the narration is printed twice in every ch1 frame.",
+   "sync": "Labels now land on the words that name them: 'excluded' (ch2 0:31-0:33), 'at least 18' on 'eighteen or more' (ch4 0:57), 'hand-picked' above the box at 1:13, and 'not new' from the first frame (ch4 1:04). The remaining misses are labels with no spoken word, not late labels: 'claim' (ch1 0:59-1:02), 'balance points' (ch4 0:53), and 'certificate' (ch4 1:34), which the closing line never says.",
+   "sound": "Not judged from pages. The measured pace (144-165 wpm) is inside 110-170. The on-screen ch4 0:59 line still reads 'Maxwell had guessed sixteen was the most' with 'that' missing. Music is not reported.",
+   "curiosity": "The hooks still land on the picture: the 24 at the close with its certificate (ch4 1:31-1:39), the withdrawn four-charge claim with its stamp (ch4 1:04-1:10), and the bit flip that changes the data with no alarm (ch1 0:20-0:23). The picture gives no pointer to the code beyond the sources list."
+  },
+  "sound": {
+   "accuracy": "Both major faults from last round are gone. Ch1 0:23 is now dated ('When this task was set, there was no key'), and ch4 1:21 is narrowed to checkable problems. The '20 of 24 runs' on the ch3 1:02 stage now traces to the Table 2 quote, and 'at least 18' (ch4 0:57) matches the source. Still held back: ch3 0:00 calls the lattice sites 'quantum particles', and ch4 1:21 still says 'an unsolved question can still be graded' as a general rule. The 'if a program can check the work' qualifier only partly closes that.",
+   "depth": "The code now shows what distance means: in ch1 0:19 to 0:23 the data box flips from 1011 to 0110 with 'no alarm' beside it, and the code's label reads '360 qubits, 12 protected' (ch1 0:11). In ch3 0:47 to 0:58 the cap bracket sits over four qubits while a seven-or-eight-qubit interaction runs past it. Still held back: the 20- and 100-point anchors come with no reason (ch2 1:19 to 1:29), and the five-charge 18 is not set against what the 16 bound is.",
+   "clarity": "'Lean' is gone from the stage: the plate now reads 'proof checker' (ch2 1:13). The list is 'proof steps' at both 0:51 and 1:12, and ch3 1:00 says 'model-and-tool combination' where 'agent' stood. Still unfixed: 'top score' appears in ch3 0:35 with no link to the 100-point target in ch2 1:26, and 'agent' still names the twenty configurations in ch4 0:02 and 'the top agent' in ch4 0:18.",
+   "story": "The arc holds. The open range (ch1 0:00) closes at 24 (ch2 1:02), the gap in the rule turns the book (ch3 0:36 to 0:58), and ch4 returns to the 24 gauge and its certificate (ch4 1:33). The new closer, 'It gets them for what it can show', lands cleanly. The weak stretch is still the run of figures in ch4 0:00 to 1:10, and 'That evidence closed our range' (ch4 1:21 to 1:33) says less clearly which range than the old line did.",
+   "visual": "The picture carries more than last round. The data box flips to 0110 with an alarm that stays dark (ch1 0:20 to 0:23), 'excluded' sits beside a struck run (ch2 0:33), 'at least 18' is on the gauge (ch4 0:57), and the four-charge stamp now clears the charges (ch4 1:10). Held back: every ch1 frame still prints the narration in small type inside the picture, above the player's caption, and the three wrong passes still hang from the verifier beam (ch3 1:14 to 1:27).",
+   "sync": "The labels land on their words: 'errors' on the column (ch1 0:17 to 0:19), 'no alarm' on 'without anyone noticing' (ch1 0:21 to 0:23), 'excluded' on its word (ch2 0:32), the cap bracket on 'four' (ch3 0:20), and 'at least 18' on the gauge (ch4 0:57). There is no long stillness. The one miss is the 24 on the ch3 1:02 stage, which the narration never says.",
+   "sound": "This is the book's strongest field. Pace is 158, 154, 151 and 144 words a minute, inside 110 to 170 in every chapter. Loudness holds at -17.4 LUFS with peaks at -1.6 to -1.8 dB, the longest pause is 1.2 s, and no slip was heard. Numbers and names are written for the ear ('fifty-one', 'two and a half', 'seven or eight'), and the rewritten lines (ch1 0:23, ch3 1:00, ch4 1:21) are clean to say. Held back by sentences a voice cannot hold in one breath, and one garden path: ch3 0:00 (38 words), ch4 0:26 (29 words, 'attempts' twice), ch3 1:14, and ch4 0:59 ('had guessed sixteen was the most').",
+   "curiosity": "The hooks still land: the open range (ch1 0:00) closes at 24 (ch2 1:02), the gap in a rule that scored the work (ch3 0:36 to 0:58) is a real surprise, five equal charges reach 18 against Maxwell's 16 (ch4 0:53 to 1:10), and the withdrawn four-charge claim (ch4 1:03 to 1:10) is a second honesty beat. The book still gives no pointer to the code beyond the sources list."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:23 (frames 24.8 s to 31.1 s) now reads 'When this task was set, there was no key, because nobody had a proven answer.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same line and frames as note 1; the present tense is gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The 0:23 line is dated. The 0:56 question 'when nobody has the right answer' is a general framing that the source also gives in general terms, and it stays on stage under 'when the task was set'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "The red column is labelled 'errors' (ch1 0:19), and the ring with 'data 1011' stays on stage through 0:23.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The data ring stays on stage to 0:23 and flips to '0110' on 'corrupt' (ch1 0:20).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "'errors' and 'no alarm' are on screen at 0:19 to 0:23 (frames 19.1 s and 22.9 s).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Same as note 1; the 'nobody has the right answer' question is generic, as in note 3.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The run card is struck with 'found in an audit / excluded' beside it at ch2 0:33 (frame 33.2 s).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "'excluded' now shows from 0:32 to about 0:33 with the strike, and the card leaves at about 0:33.4.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The struck run is held while 'excluded' is spoken, as in note 9.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch3 1:07 sources now quote 'twenty runs' and 'Table 2: 24 runs of 20 configurations'; the 24 is traceable. 'Invalid' is still unexplained (see issues).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch4 1:21 now reads 'An unsolved question can still be graded if a program can check the work'. The frozen reference is no longer called an answer key.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "The stage shows 'at least 18' from ch4 0:57 to 1:10.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "'That evidence closed our range' replaces 'That closed the range', and the certificates, not the expert review, are credited (ch4 1:21 to 1:24).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "The overreaching 'grade without an answer key' is gone (ch4 1:21).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "ch4 0:37 now names 'Separate AI agents', but still says 'had no re-check' and the stage still says '7 not re-checked', against ch1 1:12 'checked again'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch1 line 4 sources quote 'filled: 41 open; outlined: nine reproduction', so the nine are cited.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 18,
+   "now": "the note was wrong",
+   "why": "ch1 0:00 says 'the best published results could only place it somewhere between sixteen and twenty-four' and never calls 24 certified at the freeze. The claim is true.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The code's label reads '360 qubits, 12 protected' (ch1 0:11 to 0:23).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "Every ch1 frame still shows the narration in the picture and again below it. The 'shared player layer' reason cannot be checked from the pages.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 17: the source now quotes 'nine reproduction'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "The duplicate caption is still in every frame. Whether the player draws it cannot be checked from the pages.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "Same duplicate caption as notes 21 and 23.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The red column is labelled 'errors' at ch1 0:19 (frame 19.1 s).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "Same duplicate caption as notes 21 and 23.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "The ch2 1:12 plate is captioned 'an example' under 'proof steps' (frame 79.3 s).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "The callout reads 'proof checker'. Lean is no longer named, so there is nothing unexplained on screen.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "'16 to 23 ruled out' now appears at ch2 1:08 on the stage, but the narration still does not say the proofs raised the lower bound.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "The reference is still a locked 16-to-24 box at ch2 0:08 to 0:21, against a 20-point line at 1:21. The editor declined this.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "The list is 'proof steps' at both 0:51 and 1:12.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 28; the callout is 'proof checker' with 'an example' below.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "'or' on the certificate cover is the same size as the words around it (ch2 0:40 to 0:46).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Same as note 34.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Lean is not on screen now, and the list is 'proof steps' throughout.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch3 1:00 now reads 'every model-and-tool combination', and the source's 'configuration' is respected.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch3 0:00 still says 'quantum particles, one at each spot'. The source says 'one fermionic mode per site'. The editor declined.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "The ch3 'agent' wording is now 'model-and-tool combination' (ch3 1:00).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "Same as note 38; the first line still says 'quantum particles'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "'top score' (ch3 0:35) is still not tied to the 100-point target. The editor's reason, that the anchors vary by task, is fair, but the viewer still cannot connect the two.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "Same as note 38.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Same as note 37.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 47,
+   "now": "partly fixed",
+   "why": "The bracket is now drawn in front, but 'cap: 4' is still dim behind the lattice at ch3 0:22 (frame 22.5 s).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "The three wrong passes still hang from the verifier beam at ch3 1:07 to 1:14. The editor declined.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "Same as note 37.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 52,
+   "now": "the note was wrong",
+   "why": "ch1 defines an agent as a chatbot that runs code and searches, which is a model plus its tools, the same thing as a configuration. 'Twenty agents' in ch4 0:02 is consistent with that definition.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 54,
+   "now": "fixed",
+   "why": "Only 58% and 37% are drawn (ch4 0:26 to 0:37), so 37.5% no longer sits beside 37%.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "The two bars are named 'calculation' and 'new arrangement', and the two unnamed bars are gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 56,
+   "now": "fixed",
+   "why": "The four-charge badge reads 'not new' from its first frame (ch4 1:03, frame 64.5 s).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 57,
+   "now": "not fixed",
+   "why": "The label now reads '20 points = reference' from 0:00, but '20 agents' is unchanged. The editor's reason in note 52 applies.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 59,
+   "now": "fixed",
+   "why": "'hand-picked' is centred above the dashed box with clear space (ch4 1:13).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 60,
+   "now": "fixed",
+   "why": "The 'claim withdrawn' stamp sits below the four-charge cluster, with all four charges clear (ch4 1:10).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 61,
+   "now": "fixed",
+   "why": "Same as note 59.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 64,
+   "now": "fixed",
+   "why": "Same as note 55: the two bars shown are named in the narration and on the stage.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 65,
+   "now": "not fixed",
+   "why": "'the top agent' is unchanged. The reason in note 52 applies.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 66,
+   "now": "fixed",
+   "why": "The badge switches to 'not new' before the claim is made (ch4 1:03), and the stamp is clear of the markers.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 67,
+   "now": "fixed",
+   "why": "Same as note 59.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:24 to 0:31: the line reads 'When this task was set, there was no key, because nobody had a proven answer.' Notes 2 and the dated part of 7 are the same change.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "The 0:23 line is dated. The question at ch1 0:56, 'when nobody has the right answer', keeps the present tense. As a question about the 41 open problems it can stand, but it is not dated like the 0:23 line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch1 0:19 onward: red beads and an 'errors' label now sit on the gauge and the ring, so the 'small errors' sentence has a picture. What the column counts, and why it stops at 16, is still not said (issue 1).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch1 0:20 to 0:23: the data box stays on stage and flips from 1011 to 0110 on 'corrupt', with no alarm.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch1 0:19 'errors' and 0:21 to 0:23 'no alarm' render on the pages.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch2 0:31 to 0:33: the run card is struck through and 'excluded' sits beside it at 33.2, before the card leaves. Notes 9, 10 and 30 are the same change; the label is on stage for about a second.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "ch3 1:06 to 1:14: the denominator of 24 now has its quote in the sources, and the 'one dot = one run' and 'invalid' legend are on stage. The three blue dots above the 2 line are still unlabelled (note 46).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch4 0:57 to 1:11: the tick reads 'at least 18'. The panel clutter in note 58 is separate.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch4 1:21: the closing line is conditional ('if a program can check the work'). Notes 15 and 53 are the same change.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch1 0:12 to 0:19: the code's label reads 'bivariate bicycle code' with '360 qubits, 12 protected'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "ch1 0:00 to 1:22: every frame still prints the narration in small type inside the picture, above the caption the player draws. Notes 24 and 26 are the same. The makers say the player draws it; the viewer still sees the repeat.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "ch1 0:19 onward: the red column is now labelled 'errors'. What it measures is still not stated.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 1:11 to 1:19: the plate reads 'proof checker' with 'an example' under it and makes no claim about Lean. Notes 28, 33 and 36 are the same change.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "ch2 1:08: '16 to 23 ruled out' appears with the 'top of the old range' line, but the narration still never says the proofs raised the lower bound.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch2 0:08 to 0:21: the 16-to-24 box is still labelled 'reference'. At ch2 1:21 'reference' names a single line at 20 points.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch2 0:51 and 1:12: both lists are called 'proof steps'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch2 0:40 to 0:46: 'or' sits at the same size as 'proof' and 'exact calculation'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch3 1:00 to 1:14: the narration and the caption say 'every model-and-tool combination'. Notes 40, 45 and 51 are the same change.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch3 0:00: 'a grid of quantum particles' is kept, and the lattice still rotates loose in the first seconds. Notes 42 and 44 are the same.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "ch3 0:34: 'top score' is still never tied to the 100 target set at ch2 1:26.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "partly fixed",
+   "why": "ch3 0:20: the 'cap: 4' bracket lifts out with the piece, but by 0:22 the label has faded to dark grey.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "ch3 1:14 to 1:27: the three wrong passes still hang from the verifier, which carries the 'rule' label at 1:27.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 52,
+   "now": "the note was wrong",
+   "why": "ch1 0:31 defines an agent as a chatbot that runs code and searches, which is a model with its tools. A model-and-harness configuration fits that, so '20 agents' at ch4 0:02 is consistent. The ch3 'every agent' wording was a real mismatch, and it is fixed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 54,
+   "now": "fixed",
+   "why": "ch4 0:31 to 0:37: only the 58% and 37% bars are drawn, so the near-identical 37.5 figure is gone. Notes 55 and 64 are the same change: the two bars are named 'calculation' and 'new arrangement'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 56,
+   "now": "fixed",
+   "why": "ch4 1:03: the four-charge cluster arrives with a grey 'not new' badge and never shows green. The 'claim withdrawn' stamp at 1:09 sits below the cluster (note 60).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 57,
+   "now": "fixed",
+   "why": "ch4 0:00 to 0:09: '20 points = reference' is labelled at the line, apart from the agent dots.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 58,
+   "now": "partly fixed",
+   "why": "ch4 0:53 to 1:09: the 35-sheet grid is gone, but the five-charge 'new' panel, the 18 gauge and the four-charge panel still share one frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 59,
+   "now": "fixed",
+   "why": "ch4 1:09 to 1:13: 'hand-picked' sits centred above the dashed box, clear of the frame edge. Notes 61 and 67 are the same change.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 0:23 now reads 'When this task was set, there was no key, because nobody had a proven answer' (frame 24.8s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same line, ch1 0:24 (frames 24.8s to 31.1s); the present tense is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch1 0:23 is dated. From 0:52 to 1:22 the frames label 16 and 24 'when the task was set', so the 0:55 question reads as the state at set time.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch1 0:19 red column is labelled 'errors'; the ring and data box stay on stage through 0:23 (frames 19.1s and 22.9s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The data box stays on stage through 0:23 and flips from 1011 to 0110 while the error column climbs toward 16 (frames 19.1s to 24.8s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The labels 'errors' and 'no alarm' render (frame 22.9s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The present-tense lines at ch1 0:24 and 0:52 are dated or framed as set-time; see notes 1 and 3.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch2 0:33 (frame 33.2s): the run card is struck in red with 'found in an audit' and 'excluded' beside it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch2 0:31 to 0:33: 'excluded' is on stage with the struck card in the sampled list and in frame 33.2s.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The struck run and 'excluded' share the stage for about one second in the sampled list (0:32 to 0:33). The artist's 1.5 s hold is not confirmed by the samples.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Ch4 1:21 is now 'An unsolved question can still be graded if a program can check the work', with a frozen reference named and the 1:10 limits beat kept.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Ch4 0:57 gauge reads 'at least 18' with 'at least' beside it (frames 59.4s to 64.5s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Ch4 1:21 credits 'That evidence' (the certificates) for closing the range; expert review is not credited with it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "The generalisation is conditional on a program checking the work, and the reference is named (ch4 1:21).",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "Ch1 1:12 still says 'checked again in a clean setup' (frames 74.0s to 82.1s), and ch4 0:37 still shows '7 not re-checked' (frames 42.5s to 51.4s). The maker chose not to change either.",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "The flip from 1011 to 0110 with 'no alarm' shows corruption without a warning, and the column is labelled 'errors' (ch1 0:19 to 0:23).",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The red fill on the gauge is labelled 'errors' (ch1 0:19 and 0:22, frames 19.1s and 22.9s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "Same as note 8: the struck run is labelled 'excluded' on stage at ch2 0:33 (frame 33.2s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Ch2 0:08 to 0:21 still labels a 16-to-24 box 'reference' (frames 6.8s and 9.7s); at ch2 1:21 'reference' labels a single 20-point line (frame 81.1s). The maker declined.",
+   "reviewer": "story"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "Ch3 0:34 'top score' (frames 33.1s to 36.3s) is still not tied to the 100-point target set in ch2 1:26. The maker declined.",
+   "reviewer": "story"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "Ch3 1:15 to 1:27 (frames 80.0s to 87.3s): the three wrong passes still hang from the verifier beam beside the rule, with 'other tasks' in small grey type.",
+   "reviewer": "story"
+  },
+  {
+   "note": 53,
+   "now": "fixed",
+   "why": "Same as notes 12 and 15: ch4 1:21 is conditional and names the reference.",
+   "reviewer": "story"
+  },
+  {
+   "note": 56,
+   "now": "fixed",
+   "why": "The four-charge badge reads 'not new' in grey from the first frame (ch4 1:04, frame 64.5s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 58,
+   "now": "partly fixed",
+   "why": "The 35-sheet grid is gone and the four-charge cluster arrives on its own line (1:04), but the gauge, the five-charge diagram and the four-charge diagram still share a frame (frame 64.5s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 60,
+   "now": "fixed",
+   "why": "The 'claim withdrawn' stamp sits below the four-charge cluster, clear of every marker (ch4 1:09, frame 70.6s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 66,
+   "now": "fixed",
+   "why": "The badge reads 'not new' from 1:04 and the stamp is clear of the markers (frames 64.5s and 70.6s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The ch1 0:23 line is now dated, and the empty answer-key card is on screen as it is said (ch1 0:24-0:27).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "The 0:23 line is dated, but ch1 0:56 'when nobody has the right answer' is still present tense. The reason given, that it is a general question about the open problems, holds.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Red error beads sit on the ring and the column is labelled 'errors' (ch1 0:19-0:23).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The data ring stays on stage through 0:23, and the box flips from 1011 to 0110 on 'corrupt' (ch1 0:20-0:23).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The 'no alarm' bell and the 'errors' labels render (ch1 0:21-0:23).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The run card is struck through with 'excluded' beside it (ch2 0:31-0:33).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same frames as note 8: the struck card and the word are on stage together (ch2 0:33).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "'excluded' is on stage for about 1.5 s with the struck card (ch2 0:31-0:33).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "The 24 is now sourced to Table 2. On the gauge, three blue dots above the 2 line are unlabelled and the invalid dot appears only in the legend (ch3 1:06-1:35).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "The words are narrowed to 'if a program can check the work', and the picture shows freeze, check and test the checker (ch4 1:21-1:33). The opening 'An unsolved question can still be graded' still reads as general.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "The stage reads 'at least 18' beside the gauge (ch4 0:57-1:10).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "The source now quotes the figure caption, and nine outlined tiles are on screen (ch1 0:48-0:51).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "The red column is labelled 'errors' and the ring shows the error beads (ch1 0:19-0:23).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The ring label now reads '360 qubits, 12 protected' (ch1 0:11-0:23). The [[360,12]] notation itself is still absent.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "The in-picture caption still appears in every chapter 1 frame (ch1 0:00-1:22). If the player draws it, that is outside the book.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "The figure caption is quoted in the sources, and the nine outlined tiles match (ch1 0:48).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "Same frames as note 21; the caption is still printed inside each picture.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "Same as note 21: the narration appears twice in each ch1 frame.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The red column is labelled 'errors' from 0:19 (ch1 0:19-0:23).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "Same as note 21: the in-picture line is still on every ch1 frame.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "The Lean callout is gone. The plate reads 'proof checker' with 'an example' beneath it (ch2 1:12-1:19).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Lean no longer appears on screen, so the unnamed checker is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "'excluded' is held with the struck card (ch2 0:31-0:33).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "The reference is still a box across 16 and 24 at ch2 0:08-0:21, while the narration says 'frozen line'. The reason given does not hold, because the narration names it a line.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "Both lists are called 'proof steps' (ch2 0:51 and 1:12). The item counts still differ, 7 and then 5.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "One name, 'proof steps', and 'proof checker' on the callout (ch2 0:51-1:19).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "'or' on the certificate cover is closer to the words beside it, but it is still smaller than 'proof' (ch2 0:41 and 0:44).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "Same as note 34: the 'or' is larger than before but still visibly smaller than 'proof'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Lean is no longer on the stage, so the unexplained name is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "The first seconds of the lattice still read as a loose cloud of nodes (ch3 0:02), and the artist chose not to redraw it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "partly fixed",
+   "why": "'cap: 4' is now lifted out into the open space, but it is still dim and nearly invisible at 0:22, and no frame shows the bracket at full contrast.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "The three passes still hang from the verifier beam (ch3 1:14-1:27). The note was partly wrong: they did pass the verifier, so the hang is accurate. The 'other tasks' label is still small grey type.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "No single node stays lit. Node brightness varies across the whole lattice in every frame of chapter 3.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 52,
+   "now": "not fixed",
+   "why": "'20 agents' still labels the dot row at ch4 0:02-0:08. The reason given, that chapter 1 defines an agent, does not fit a row of 20 configurations.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 54,
+   "now": "fixed",
+   "why": "The 37.5% and 54% bars are gone, leaving 58% and 37% only (ch4 0:27-0:37).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "Both remaining bars are named, 'calculation' and 'new arrangement' (ch4 0:32-0:37).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 56,
+   "now": "fixed",
+   "why": "The four-charge badge is grey 'not new' from its first frame (ch4 1:04).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 57,
+   "now": "partly fixed",
+   "why": "The gauge label now reads '20 points = reference' from 0:00, but the dot row is still '20 agents' at 0:02.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 58,
+   "now": "partly fixed",
+   "why": "The four-charge cluster now enters with its own line, but the five-charge cluster and an unlabelled grid stay on stage through 1:10.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 59,
+   "now": "fixed",
+   "why": "'hand-picked' sits centred above the dashed box, inside the frame (ch4 1:13-1:22).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 60,
+   "now": "fixed",
+   "why": "The 'claim withdrawn' stamp sits below the four-charge cluster and covers no marker (ch4 1:09-1:11).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 64,
+   "now": "fixed",
+   "why": "The unnamed proof and optimization bars are removed, so every bar on stage is named.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 66,
+   "now": "fixed",
+   "why": "The badge reads 'not new' from the start, and the stamp no longer covers a marker.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 0:24 now reads 'When this task was set, there was no key, because nobody had a proven answer', which matches the ch2 1:02 certificate, so the contradiction is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "The 0:24 line is dated, but the question at ch1 0:56 still says 'when nobody has the right answer' in the present tense. It is a question rather than a claim, so the contradiction is weaker.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch1 0:19 to 0:23: the red column is labelled 'errors', the box flips from 1011 to 0110 on 'corrupt', and 'no alarm' sits beside it on 'without anyone noticing'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch1 0:11 onward: the code's label reads '360 qubits, 12 protected' beneath 'bivariate bicycle code'. The notation [[360,12]] is still not shown.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch2 0:29 to 0:33: the run card sits beyond the dashed 'eligible literature only' line, gets a red strike and 'found in an audit / excluded' beside it on 'excluded', and is removed as line 3 starts.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Ch4 0:57 onward: the gauge reads 'at least 18', so the count no longer reads as exact.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "Ch4 0:26 to 0:37: only the 'calculation' and 'new arrangement' bars are drawn, and both are named on the words they show.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "Ch2 0:51 and 1:12: the list is called 'proof steps' in both places.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Ch2 1:12 to 1:19: the callout reads 'proof checker', and 'Lean' appears in no ch2 frame. The unnamed-checker problem is gone because the name is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Ch3 1:00: 'reran every model-and-tool combination' replaces 'agent'. The wording is not 'configuration', but the paper's unit is now described correctly.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "Ch3 1:14 to 1:27: the same single sentence about the three bad submissions, with the same embedded phrases. The reason given, that sound is already above 8, does not address whether the line can be said in one breath.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 62,
+   "now": "not fixed",
+   "why": "Ch4 0:59: 'The physicist Maxwell had guessed sixteen was the most' is unchanged. The reason given, that the line is not false, does not answer the spoken garden path.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 63,
+   "now": "not fixed",
+   "why": "Ch4 0:26: the 29-word sentence on two percentages is unchanged. The stage now matches the numbers, but the sentence is still one breath too long.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "partly fixed",
+   "why": "Ch3 0:20 to 0:22: 'cap: 4' is dim behind the lattice as it is named. By 0:51 it is bright brass and readable on the bracket.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "Ch3 1:14 to 1:27: the three wrong passes still hang from the same verifier beam as the weight rule, and 'other tasks' is still small grey type.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "Ch3 0:35: 'top score' appears with no link to the 100-point target set in ch2 1:26. The reason given, that tying them would be an invention, is only partly right; a qualified link would be accurate.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "Ch4 1:21 now says 'An unsolved question can still be graded if a program can check the work', which is narrower. It still states the method as general, while the source limits it to checkable problems.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "Ch1 0:00 to 1:22: every frame still prints the narration in small type inside the picture, above the player's caption, so the viewer sees the same line twice.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 66,
+   "now": "fixed",
+   "why": "Ch4 1:03 to 1:10: the four-charge cluster arrives already marked 'not new', and the 'claim withdrawn' stamp sits below the cluster, clear of all four charges.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Ch2 0:40 to 0:44: 'or' on the certificate cover is now the same size as 'proof' and 'exact calculation'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 59,
+   "now": "fixed",
+   "why": "Ch4 1:12 to 1:21: 'hand-picked' sits above the dashed box, well inside the frame margin, and no longer clips the left edge.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 8,
+    "visual": 6.5,
+    "sync": 7.5,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 7.25,
+    "depth": 7.33,
+    "clarity": 7.33,
+    "story": 8.08,
+    "visual": 7.5,
+    "sync": 8.25,
+    "sound": 8.25,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.9,
+   "scores": {
+    "accuracy": 7.42,
+    "depth": 7.5,
+    "clarity": 7.46,
+    "story": 8,
+    "visual": 7.88,
+    "sync": 8.5,
+    "sound": 8.25,
+    "curiosity": 8.17
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

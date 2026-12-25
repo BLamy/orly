@@ -18,6 +18,7 @@ export interface BookMeta {
   seriesOrder?: number; // order within the series
   chapters?: { number?: number; title: string; duration?: number }[];
   createdAt?: string; // ISO timestamp, used for the "Recently Added" shelf
+  paperDate?: string; // Daily Papers: the day it was the paper of the day (YYYY-MM-DD)
   hidden?: boolean; // unlisted: absent from every shelf surface, URL-only
   kind?: 'book' | 'film'; // films are VHS tapes on the shelf (library/vhs.ts), not O'RLY books
   vhs?: VhsSpec; // film sleeve details (subject banner, theme, clip-art)

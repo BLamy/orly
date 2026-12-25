@@ -49,6 +49,7 @@ interface SeriesBookMeta {
   series?: string;
   seriesOrder?: number;
   createdAt?: string;
+  paperDate?: string;
 }
 
 /** One book's worth of chapters, flattened into the cross-book sidebar. */

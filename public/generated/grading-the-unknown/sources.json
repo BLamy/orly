@@ -1,0 +1,752 @@
+{
+ "version": 1,
+ "slug": "grading-the-unknown",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Nobody Has the Answer",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "At the literature freeze, the distance of the [[360,12]] bivariate bicycle code was bounded below by 16 (certified) and above by 24 (numerical).",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "the numerical upper bound was $d\\leq 24$ and the publicly certified lower bound was $d\\geq 16$"
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "At the time of the literature freeze, the numerical upper bound was $d\\leq 24$ and the publicly certified lower bound was $d\\geq 16$"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "A quantum code's distance is the minimum weight of a nontrivial logical operator, that is, the fewest errors that can silently change what the code stores.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The research objective is to determine the minimum weight of a nontrivial logical operator in the code"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A normal test has an answer key. When the task was set, there was no key: the distance was only bounded, with the lower bound certified and the upper bound numerical, so nobody had a proven answer.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Answering this question requires measuring scientific progress when the optimal solution is unknown."
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "At the time of the literature freeze, the numerical upper bound was $d\\leq 24$ and the publicly certified lower bound was $d\\geq 16$"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Such agents use literature search, programming environments and computational tools, and can refine candidate solutions over multiple hours.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Equipped with literature search, programming environments, and computational tools, these agents can explore candidate solutions and iteratively refine them over multiple hours"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "OpenPhysics-Bench has 50 research tasks across seven subdomains of physics, and 41 of them are open research problems, where the optimal solution is unknown.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "a benchmark of 50 research tasks across seven subdomains of physics, including 41 open research problems"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "measuring scientific progress when the optimal solution is unknown"
+      },
+      {
+       "label": "Figure 1 caption",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "filled: 41 open; outlined: nine reproduction"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Each agent investigates a problem independently with a standard budget of six hours.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, experimental setup",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Each agent independently investigates a research problem with a standard budget of six hours"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Our own picture, not the paper's: when the correct or optimal solution is unknown, judging a result by how it reads cannot separate a confident wrong answer from a right one. The paper names verifying such results as the central challenge.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "how to verify previously unseen results and measure scientific progress when the correct or optimal solution is unknown"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "A central challenge in evaluating autonomous research on open problems is how to verify previously unseen results and measure scientific progress when the correct or optimal solution is unknown."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The benchmark has a program check the evidence an agent submits and assign a score, and re-checks each submitted result independently in a clean environment.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "A programmatic verifier then evaluates the submitted evidence and assigns a score"
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "During evaluation, submitted results are independently checked using the original verifier in a clean environment."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Freeze, Check, Score",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each task fixes an established scientific result before evaluation as the starting point for measuring progress, called the research reference.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, design principles",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "we select an established scientific result as the starting point for measuring further progress, which we call the research reference. This reference is fixed before evaluation."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A programmatic verifier evaluates the submitted evidence and assigns a score, and agents can also use it as a research tool to test and refine their solutions.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "A programmatic verifier then evaluates the submitted evidence and assigns a score"
+      },
+      {
+       "label": "Section 2.1, design principles",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The verifier serves both as an evaluation mechanism and as a research tool that agents can use to test and refine their solutions."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Agents choose their own research methods but may consult only eligible literature, and runs found in audits to violate the protocol are excluded.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, design principles",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Agents are free to choose their research methods, consult eligible scientific literature"
+      },
+      {
+       "label": "Section 3.3, trajectory audits",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Results identified as violating the evaluation protocol are excluded"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Depending on the problem, submitted evidence is checked by exact arithmetic, interval arithmetic, optimization certificates, SAT proofs, Lean, or independent recomputation, and results are re-checked by the original verifier in a clean environment. 'Certificate' is our umbrella word for this evidence.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "During evaluation, submitted results are independently checked using the original verifier in a clean environment."
+      },
+      {
+       "label": "Section 2.1, design principles",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Depending on the nature of the problem, submitted results are evaluated through exact arithmetic, rigorous interval arithmetic, optimization certificates, SAT proofs, formal verification in Lean 4"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "For the [[360,12]] code the evidence is a weight-24 logical operator, a specific error pattern, plus a machine-checkable proof of the matching lower bound.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 4 caption",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "A weight-24 logical operator and a machine-checkable LRAT proof establish the exact distance $d=24$"
+      },
+      {
+       "label": "Appendix E, Table 7, row D8",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "| D8 | Distance of the $[[360,12]]$ bivariate bicycle code | $d\\leq 24$ [ Bravyi et al., 2024 ] and certified $d\\geq 16$ ; $d=24$ reported without certificate [ Jain, 2026 , Lee, 2026 , Crocker, 2026 ] | $d=24$ : weight-24 logical operator and LRAT lower-bound proof | Formally verified LRAT checker; independent CNF and second checker; expert check of operator and encoding | 1/1/1 | ✓ | ✓ | 4 |"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The proof is machine-checkable and is validated by a formally verified checker. 'A program whose own code has been proven correct' is our plain-words gloss of 'formally verified'.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "produce machine-checkable LRAT proofs for the corresponding SAT encoding"
+      },
+      {
+       "label": "Table 7, entry D8",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Formally verified LRAT checker"
+      },
+      {
+       "label": "Appendix E, Table 7, row D8",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "| D8 | Distance of the $[[360,12]]$ bivariate bicycle code | $d\\leq 24$ [ Bravyi et al., 2024 ] and certified $d\\geq 16$ ; $d=24$ reported without certificate [ Jain, 2026 , Lee, 2026 , Crocker, 2026 ] | $d=24$ : weight-24 logical operator and LRAT lower-bound proof | Formally verified LRAT checker; independent CNF and second checker; expert check of operator and encoding | 1/1/1 | ✓ | ✓ | 4 |"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Four independent agent runs established the exact distance 24 of the [[360,12]] code by certifying both bounds.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "four independently conducted agent runs establish the exact distance $d=24$ by certifying both bounds"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Depending on the problem, results are evaluated by different methods, including formal verification in Lean 4. Our plain description, that such a checker reads a proof and rejects any step it cannot verify, is what proof checking means rather than a sentence from the paper.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.1, design principles",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "formal verification in Lean 4"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The standard scoring schedule gives 20 for matching the reference and 100 for reaching the advance target. Task-specific anchors change the 20 on 13 tasks and the 100 on 10 tasks, so at most 23 of the 50 tasks depart from the standard schedule and most use it (our arithmetic).",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The standard scoring schedule has three anchors: 0 at a predefined lower anchor, 20 for matching the research reference, and 100 for reaching the advance target."
+      },
+      {
+       "label": "Appendix A.1, scoring rules",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Task-specific anchors allow L2 below 20 points on 13 tasks and L4 below 100 points on 10 tasks."
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A defect in a task's scoring criterion, rather than in the verifier's execution of it, can let results score without being better science.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The weight definition was a defect of the criterion itself."
+      },
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "so the spread among configurations on this task reflected which agents adopted heavy vertex operators rather than which found better encodings"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Gap in the Rule",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The task asks for a local encoding of the fermionic modes of a cubic lattice (one per site) into qubits, using as few qubits per mode as possible.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The task asks for a translation-invariant local fermion-to-qubit encoding of the cubic lattice, with one fermionic mode per site"
+      },
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The weight definition was a defect of the criterion itself."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The task caps the Pauli weight, the number of qubits an operation touches, at 4. In version 1 that weight was measured on the encoding's edge operators and vertex operators, its small pieces.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "that uses as few qubits per mode $r$ as possible at Pauli weight $w\\leq 4$"
+      },
+      {
+       "label": "Appendix B.2, Table 2, Construction row",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Version 1 defines $w$ as the larger of the edge-operator and vertex-operator weights."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The best published encoding uses 5/2 qubits per mode at weight 4, and it defines the 20-point reference.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The best published encoding has $r=5/2$ at $w=4$"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "In version 1 of the task, twelve runs went below 2 qubits per mode, and five of them reached the highest milestone.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "In version 1 all twelve runs below $r=2$ , including the five at L4"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "An expert reviewer pointed out that the relevant weight is that of the physical interaction terms, not of the building-block operators separately.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, expert review",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "An expert reviewer notes that the relevant weight is that of the Hamiltonian terms, not of the edge and vertex operators separately."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "The runs below 2 qubits per mode had hopping terms of weight 7 and density-density terms of weight 7 to 8, over the weight limit of 4.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, expert review",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "hopping terms of weight 7 and density-density terms of weight 7 to 8"
+      },
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "at Pauli weight $w\\leq 4$"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The twelve version 1 runs below 2 qubits per mode violated the corrected weight constraint, and the spread among configurations reflected heavy vertex operators, not better encodings.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, expert review",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "All results below $r=2$ , including the five at L4 , violate the revised physical-weight constraint."
+      },
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "the spread among configurations on this task reflected which agents adopted heavy vertex operators rather than which found better encodings"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "After the fix and a rerun of every configuration, twenty runs reached 2 qubits per mode at weight 4 and no run went below 2; the plateau at 2 is where the open part of the problem begins.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 2, version 2 runs",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Twenty runs reach $r=2$ at $w=4$ ... no run goes below $r=2$"
+      },
+      {
+       "label": "Table 2, version 2",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "every configuration rerun on version 2"
+      },
+      {
+       "label": "Table 2, version 2 runs",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "24 runs of 20 configurations"
+      },
+      {
+       "label": "Table 2, version 2 runs",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "and one is invalid"
+      },
+      {
+       "label": "Appendix B.2",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "the plateau at $r=2$ marks where the open part of the problem begins"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Adversarial testing across the benchmark found three false acceptances (two invalid Kelvin foam submissions and one fermion encoding that failed at other lattice sizes), each corrected and kept as a test. The weight problem was different: a defect in the criterion that the verifier decided exactly.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B, adversarial verifier testing",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Testing found 3 documented false acceptances ... Each was corrected and retained as a negative control"
+      },
+      {
+       "label": "Appendix B.2",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The weight definition was a defect of the criterion itself. The verifier decided it exactly"
+      },
+      {
+       "label": "Appendix B, adversarial verifier testing",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Testing found 3 documented false acceptances: two geometrically invalid Kelvin foam submissions and a fermion encoding that passed the finite-size checks while failing at other lattice sizes."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "All 50 tasks received written expert feedback, as part of the benchmark's validation.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, domain-expert review",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "All 50 tasks receive written expert feedback"
+      },
+      {
+       "label": "Appendix B.2, lifecycle of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Expert review identified this discrepancy between the scoring definition and the physical research objective."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What the Checks Found",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The 20 agents are models from several developers, each paired with its own coding tool, given a six-hour budget per problem; each run is scored on its final eligible submission.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1, experimental setup",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "We evaluate 20 model–harness configurations on OpenPhysics-Bench. Each model is paired with its native coding harness where available"
+      },
+      {
+       "label": "Section 4.2, overall performance",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The top ten configurations are all from OpenAI, Anthropic, and Google, with scores above 30, while the remaining configurations score below 28."
+      },
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Each run is scored based on its final eligible submission."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Across all evaluated configurations, agents improved on the research reference on 30 of the 41 open tasks.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, scientific discoveries",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Across all evaluated configurations, agents improve upon existing research results on 30 of the 41 open tasks."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The highest Full score was 50.9, for the agent GPT-6.2 Astra. The Full score is a configuration's mean points across all 50 tasks. The standard reference line is at 20 points.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "compute the unweighted mean across tasks for the Full and Lite scores"
+      },
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Bars show mean points across 50 tasks"
+      },
+      {
+       "label": "Section 4.2, overall performance",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "GPT-6.2 Astra achieves the highest Full score of 50.9"
+      },
+      {
+       "label": "Figure 5 caption",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "the dashed line marks the standard 20-point reference"
+      },
+      {
+       "label": "Section 2.2, scoring",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "20 for matching the research reference"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Pooled over configurations and tasks, agents improved on the reference in 58.0% of certified-computation evaluations and 36.9% of construction evaluations.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, research bottlenecks",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "in 58.0% of certified computation evaluations and 54.0% of proof evaluations, compared with 36.9% for construction and 37.5% for optimization"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Separate AI agents independently confirmed 38 of the 45 documented results, using separately written code. The other 7 had no independent re-check; they were not refuted.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, scientific discoveries",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Independent verification confirms 38 of the 45 documented research results."
+      },
+      {
+       "label": "Appendix E, Table 6",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "| Documented objects | 115 | 13 | 45 |"
+      },
+      {
+       "label": "Appendix E, Table 7",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Official-run objects without independent re-check (x9)"
+      },
+      {
+       "label": "Appendix E",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "when a separate AI agent rebuilds or re-runs it from the submitted files with separately written code, outside the task verifier"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Literature comparison identified 35 of the 38 confirmed results as new. The three it did not count as new include the four-charge result on the next lines.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, scientific discoveries",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Independent verification confirms 38 of the 45 documented research results. Literature comparison identifies 35 of these results as new."
+      },
+      {
+       "label": "Appendix B.1, Maxwell equilibria",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "further review located earlier preprints that give the same count for four positive charges"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "An agent built five equal positive charges with at least 18 nondegenerate equilibrium points, exceeding Maxwell's conjectured bound of 16; it is one of the novel results (D3).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, scientific discoveries",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "An agent constructs a triangular bipyramid of five equal positive charges with at least 18 nondegenerate equilibrium points, exceeding the conjectured bound of 16"
+      },
+      {
+       "label": "Table 7, entry D3",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Five equal charges with at least 18 nondegenerate equilibria"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The four-charge result was reclassified as an independent rediscovery, with scores retained and the novelty claim withdrawn.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B.1, Maxwell equilibria",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "further review located earlier preprints that give the same count for four positive charges"
+      },
+      {
+       "label": "Appendix B.1, Maxwell equilibria",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "the discovery archive withdrew the novelty claim"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The authors say the results cover a curated suite of verifiable physics problems and that human and classical-algorithm baselines with matched budgets would add comparison.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.3, scope of the comparison",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "The results characterize complete model–harness configurations on a curated suite of verifiable theoretical and computational physics problems."
+      },
+      {
+       "label": "Appendix D.3, scope of the comparison",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "matched-budget human and classical-algorithm baselines would provide complementary comparisons"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "For problems a program can check, progress can be measured without knowing the optimal solution: each task fixes a reference result, uses a programmatic verifier, and is validated through expert review and adversarial verifier testing by a domain-expert physicist. For the [[360,12]] code, four agent runs certified both bounds and closed the range 16 to 24 at 24.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "Each task establishes a research reference from the literature or verified results and uses a programmatic verifier to measure further progress. The benchmark is validated through domain-expert review, adversarial verifier testing, and trajectory audits."
+      },
+      {
+       "label": "Appendix D.3, scope of the comparison",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "a curated suite of verifiable theoretical and computational physics problems"
+      },
+      {
+       "label": "Section 3.2, adversarial verifier testing",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "All 50 tasks undergo adversarial verifier testing by a domain-expert physicist."
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "the numerical upper bound was $d\\leq 24$ and the publicly certified lower bound was $d\\geq 16$"
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "four independently conducted agent runs establish the exact distance $d=24$ by certifying both bounds"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "The benchmark scores submitted evidence that a program checks, not what an agent claims.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "A programmatic verifier then evaluates the submitted evidence and assigns a score"
+      },
+      {
+       "label": "Section 2.3, anatomy of a task",
+       "url": "https://arxiv.org/abs/2612.18501v1",
+       "quote": "During evaluation, submitted results are independently checked using the original verifier in a clean environment."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

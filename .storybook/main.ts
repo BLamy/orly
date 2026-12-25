@@ -11,7 +11,11 @@ const config: StorybookConfig = {
   // Deliberately scoped to the bookshelf visualization source.
   stories: ['../apps/bookshelf/src/viz/**/*.stories.tsx'],
   addons: [fileURLToPath(new URL('./motion-addon/preset.ts', import.meta.url))],
-  viteFinal: async (cfg) => {
+  viteFinal: async (cfg, { configType }) => {
+    // The gallery is published inside the site, at /storybook/, and scenes load their figures from the site's own
+    // /generated/. Without this the build copies the whole library a second time: 8,000 files and 1.8 GB, which put the
+    // site near Cloudflare's limit of 20,000 files a release.
+    if (configType === 'PRODUCTION') cfg.build = { ...cfg.build, copyPublicDir: false };
     // Dev-server endpoint the Motion addon's "save to source" button hits:
     // writes a scene's timing edits into its colocated overrides.json
     // (path-allowlisted to apps/bookshelf/src/viz/**/overrides.json; dev server only).

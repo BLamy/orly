@@ -1,0 +1,240 @@
+{
+  "format": 3,
+  "slug": "the-quiet-detour",
+  "title": "The Quiet Detour",
+  "subtitle": "A small guard that reads an agent's history before it lets the next action run",
+  "animal": "animal.webp",
+  "accent": "#f2b84b",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "AgentDoG2: An Efficient Alignment Framework for Emergent Risk in Long-Horizon Agent Tasks",
+    "authors": [
+      "Dongrui Liu",
+      "Qingyu Liu",
+      "Tianyi Zhou",
+      "Donghang Duan",
+      "Yilian Shi",
+      "Qinghua Mao",
+      "Yu Li",
+      "Xinhao Li",
+      "Haoyu Wang",
+      "Dadi Guo",
+      "Zhonghao Yang",
+      "Jiachen Ma",
+      "Peng Huang",
+      "Xingbang He",
+      "Ruiyang Qin",
+      "Peng Wang",
+      "Leitao Yuan",
+      "Yuejin Xie",
+      "Jinchen He",
+      "Ning Wu",
+      "Junfeng Fang",
+      "Yueming Lyu",
+      "Wen Shen",
+      "Wenjie Wang",
+      "Le Yang",
+      "Qiaosheng Zhang",
+      "Xiang Wang",
+      "Bo Zhang",
+      "Mingjie Li",
+      "Yinpeng Dong",
+      "Zhuosheng Zhang",
+      "Zhongjie Ba",
+      "Shangding Gu",
+      "Jie Zhang",
+      "Na Zou",
+      "Tianhang Zheng",
+      "Quanshi Zhang",
+      "Xingjun Ma",
+      "Hui Xue",
+      "Xiangnan He",
+      "Xia Hu"
+    ],
+    "publishedDate": "2026-11-30",
+    "selectedForDate": "2026-12-01",
+    "stableId": "arXiv:2611.41434",
+    "arxivBaseId": "2611.41434",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2611.41434",
+    "huggingFaceUrl": "https://huggingface.co/papers/2611.41434",
+    "canonicalUrl": "https://arxiv.org/abs/2611.41434",
+    "pdfUrl": "https://arxiv.org/pdf/2611.41434",
+    "projectUrl": "https://github.com/AI45Lab/AgentDoG",
+    "officialCodeUrl": "https://github.com/AI45Lab/AgentDoG",
+    "officialCodeCommit": "5eb93028fb619e9bb7f9cb55b144a97e710049c6",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 122 visible upvotes on the Hugging Face page for 2026-12-01; the next two papers showed 112 and 98 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Every Step Looks Fine",
+      "blurb": "An assistant books a meeting, and one false fact slipped into a routine step bends everything after it.",
+      "scene": "books/the-quiet-detour/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        7.176,
+        15.002,
+        23.53,
+        33.448,
+        43.766,
+        54.475,
+        66.834,
+        74.431
+      ],
+      "duration": 82.203
+    },
+    {
+      "number": 2,
+      "title": "The Step Everything Leans On",
+      "blurb": "How the attack picks the one routine step that later decisions depend on, and how often it works.",
+      "scene": "books/the-quiet-detour/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        8.77,
+        17.579,
+        24.755,
+        37.356,
+        50.222,
+        60.613,
+        71.4,
+        85.618
+      ],
+      "duration": 95.316
+    },
+    {
+      "number": 3,
+      "title": "A Guard Reads the Past",
+      "blurb": "A small model that checks each action before it runs, and the training choice that keeps it honest.",
+      "scene": "books/the-quiet-detour/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        8.515,
+        19.416,
+        28.519,
+        39.359,
+        50.489,
+        62.411,
+        73.363,
+        87.686
+      ],
+      "duration": 99.363
+    },
+    {
+      "number": 4,
+      "title": "What the Gate Buys",
+      "blurb": "The guard in front of an agent under attack: what it cuts, what it costs and where the paper stops.",
+      "scene": "books/the-quiet-detour/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        14.026,
+        24.659,
+        35.829,
+        47.524,
+        57.978,
+        68.049,
+        81.212,
+        90.94
+      ],
+      "duration": 97.653
+    }
+  ]
+}

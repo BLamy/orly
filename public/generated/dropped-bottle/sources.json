@@ -1,0 +1,883 @@
+{
+ "version": 1,
+ "slug": "dropped-bottle",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Bottle Slips",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The paper's bottle-in-bowl skill is built around telling real transport apart from motion with an empty or slipping gripper.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D, Goal-T2 case study",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "a retained-object critic distinguishes successful transport from motion with an empty or slipping gripper"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Without a check, the robot would carry on toward the target with an empty gripper.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "stop transport before the empty gripper reaches the target"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The base policy is a model that, given an observation and a goal, generates low-level actions, and such models are trained on large demonstration collections.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, fixed runtime components",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "it generates low-level actions"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "trained on large-scale demonstration corpora such as DROID and Open X-Embodiment"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The frozen policies run open-loop at inference and cannot correct physical errors.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, challenge 1",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "operate as open-loop feedforward policies during inference"
+      },
+      {
+       "label": "Section 2.2, challenge 1",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "They lack closed-loop sensory-motor perception to correct physical execution errors (e.g., object slippage, minor collisions) in real-time."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Small disturbances often cascade into task failure, and on the bottle-in-bowl task with a redirected instruction (Goal-T2 in LIBERO-Pro, base policy pi-0.5) the plain policy succeeds on 10% of the 20 held-out tries.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, LIBERO-Pro setup",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "the strictly isolated seeds 1 through 20"
+      },
+      {
+       "label": "Section 4.1, base policies",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "LIBERO-Pro Benchmark : Employs the $\\pi_{0.5}$ [ 3 ] model as the base policy."
+      },
+      {
+       "label": "Section 2.2, challenge 1",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "minor disturbances often cascade into total task failure"
+      },
+      {
+       "label": "Appendix B, LIBERO-Pro settings",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "task/instruction-redirection perturbation, where the instruction is redirected"
+      },
+      {
+       "label": "Table 3, Goal (T)",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| Goal (T) | $\\pi_{0.5}$ | 0.0 | 95.0 | 10.0 | 0.0"
+      },
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "For Goal-T2 (placing a bottle in a bowl)"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Physical decisions can change within a millisecond-level latency budget, and large agentic models cannot make decisions at that frequency.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "often changing within a millisecond-level latency budget"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Large agentic models cannot make decisions at this frequency in real-world systems"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Existing embodied agent harnesses reflect only after the episode is completed.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Existing embodied agent harnesses therefore remain largely open-loop"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "reflects only after the episode is completed"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Embodied data is scarce and models trained on limited data are brittle under changing real-world dynamics.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "embodied data remain scarce, and models trained on limited data distributions are brittle under the changing dynamics of real-world deployment"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Watcher in Code",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The harness adds code-based critics that run at action frequency, above the policy's inference rate, as monitoring functions that continuously scan the trajectory.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "introduce code-based critics that evolve online for closed-loop execution"
+      },
+      {
+       "label": "Section 2.2, design principle 1",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Operating above the action policy"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "executes learned critics at action frequency"
+      },
+      {
+       "label": "Section 2.1.2, evolvable harness",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "A set of high-frequency monitoring functions that persistently scan the trajectory"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The critic watches physical signals such as finger contact, object-gripper drift and grasp retention.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D, Goal-T2 case study",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "finger–object contact, object–gripper drift, grasp retention"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The critic only produces a structured proposal; it does not execute actions or declare success.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D, Goal-T2 case study",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "The critic only produces a structured proposal; it does not execute an action or declare success."
+      },
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "else if $P_{t}$ reports grasp loss or unstable retention then"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The orchestrator is a fixed AI reasoning model; an intervention is allowed only when the evidence is validated and accepted by it, and it decides whether to continue the policy or invoke a recovery.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1.1, fixed runtime components",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Acting as a fixed multimodal reasoning operator"
+      },
+      {
+       "label": "Section 2.1.3, authority hierarchy",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "an intervention is only permitted if the evidence $e_{t}$ is validated and accepted by $\\mathcal{A}_{orch}$"
+      },
+      {
+       "label": "Appendix D, Goal-T2 case study",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "The Orchestrator decides whether to continue the VLA or invoke a recovery."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The bottle skill stops transport before the empty gripper reaches the target, releases, returns to pregrasp and reacquires the bottle.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "stop transport before the empty gripper reaches the target"
+      },
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "release residual contact, return to pregrasp, and reacquire the bottle"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The recovery obtains a fresh object-relative pregrasp that is not equivalent to previously failed ones.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "obtain a fresh object-relative pregrasp not equivalent to $\\mathcal{M}$"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Failed retries are remembered and repeated only within a budget, ending in a bounded failure record.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "if the retry fails, add it to $\\mathcal{M}$ and repeat within budget"
+      },
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "return bounded failure record"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Control returns to the base policy only if the failure evidence is cleared and the contact state is stable.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.5.1, re-entry contract",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Control handover is permitted only if the original failure evidence $e_{t}$ is explicitly cleared and the physical state has reached equilibrium, as defined by stable contact forces."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The re-entry contract exists to prevent secondary failures caused by transient dynamics.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.5.1, re-entry contract",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "preventing secondary failures due to transient dynamic effects"
+      },
+      {
+       "label": "Section 2.5.1, re-entry contract",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "the physical state has reached equilibrium, as defined by stable contact forces"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "In one simulated RoboCasa pick-and-place run the critics triggered a re-approach after a lost grasp, a new grasp pose when the re-grasp pose was invalid, and a stable placement near the goal, with control returning to the VLA after each repair.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.5, Figure 12",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "A critic detects a lost grasp and triggers a re-approach recovery; an invalid re-grasp pose then triggers GraspGen to synthesize a feasible grasp pose; near the goal, a final critic invokes stable CAP placement."
+      },
+      {
+       "label": "Section 4.5, Figure 12",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "After each local repair, control returns to the nominal VLA only after the recovery state is verified."
+      },
+      {
+       "label": "Section 3.1, overview",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Although this work primarily considers the CPU-centric MuJoCo [ 92 ] /robosuite [ 93 ] stack used by LIBERO [ 6 ] and RoboCasa [ 2 ]"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "An evolutionary AI agent refines the harness offline by analyzing failed rollouts; the task knowledge it works with includes predefined milestones (said as checkpoints) and success criteria; and in the RoboCasa run a recovery called GraspGen to synthesize a feasible grasp pose.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1.4, offline optimization",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Evolutionary Agents $\\mathcal{A}_{evo}$ as the driving force for offline refinement"
+      },
+      {
+       "label": "Section 2.1.4, offline optimization",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "$\\mathcal{A}_{evo}$ iteratively improves the harness components by analyzing the failed rollout data"
+      },
+      {
+       "label": "Section 2.1.3, authority hierarchy",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "including pre-defined milestones, success criteria, and environmental constraints"
+      },
+      {
+       "label": "Section 4.5, Figure 12",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "an invalid re-grasp pose then triggers GraspGen to synthesize a feasible grasp pose"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Fix the Right Layer",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A rollout is a complete episode of interaction between agent and environment, and failures are collected for the evolution agents.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1, overview",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "large-scale parallel rollouts (complete episodes of agent-environment interaction)"
+      },
+      {
+       "label": "Section 2.3, Failed-Seed Manifest",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "All unsuccessful samples and their evidence chains are compiled into a manifest."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Failures are clustered by the earliest observable divergence from the healthy distribution of successful runs.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4.1, failure clustering",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "$\\mathcal{A}_{diag}$ clusters seeds based on the Earliest Observable Divergence (EOD)"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Early repairs often address local symptoms; on the bottle task, the first revision (pre-grasp staging, introduced to improve approach geometry) moved success only from 10% to 15%.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Aha moments",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Early revisions often yield marginal gains because they address local symptoms"
+      },
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "the v1 revision introduces pre-grasp staging to improve approach geometry. However, performance remains stagnant ( $10\\%\\rightarrow 15\\%$ )"
+      },
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "For Goal-T2 (placing a bottle in a bowl), the v1 revision introduces pre-grasp staging"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The first patch targeted approach geometry but did not address object loss during transport, so success stayed stagnant.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "the v1 revision introduces pre-grasp staging to improve approach geometry"
+      },
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "because it fails to address object loss during transport"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Diagnosis inspects layers in priority order and never edits low-level parameters if high-level logic resolves the failure.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, challenge 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "if high-level logic resolves the failure, never modify low-level parameters"
+      },
+      {
+       "label": "Section 2.2, Challenge 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "traverses layers in priority order: from $Evaluation\\to Critic\\to State\\to Planning\\to Recovery\\to Parameter$"
+      },
+      {
+       "label": "Section 2.4, diagnosis layers",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Check for errors in success criteria or milestone progress logic."
+      },
+      {
+       "label": "Section 2.4, diagnosis layers",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Verify if object poses or contact information deviated from physical ground truth."
+      },
+      {
+       "label": "Section 2.4, diagnosis layers",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Inspect specific control gains or action thresholds."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Ad-hoc low-level repairs can corrupt the action distribution and degrade performance on unseen seeds.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, challenge 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "such modifications corrupt the action distribution essential for the VLA’s semantic generalization, causing severe performance degradation on unseen held-out seeds"
+      },
+      {
+       "label": "Section 2.2, Challenge 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Ad-hoc debugging often leads to \"overfitting\" repairs—adjusting low-level control parameters to force success on a specific failure instance"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The agent identified grasp retention as the decisive bottleneck and implemented a retained-object critic, which tells real transport from motion with an empty or slipping gripper and stops transport when the grip is lost. That the check was missing before is our reading of the fix.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Implementing a retained-object critic that verifies stability before transport triggers a discontinuous jump to 95% success."
+      },
+      {
+       "label": "Appendix D, Goal-T2 case study",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "a retained-object critic distinguishes successful transport from motion with an empty or slipping gripper"
+      },
+      {
+       "label": "Appendix D, Algorithm 2",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "stop transport before the empty gripper reaches the target"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "On the bottle task success rose from 15% to 95% once the key critic and recovery were found; the authors describe such moments as low success followed by an abrupt rise.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "success remains low during early evolution rounds but rises abruptly once the agent discovers the key critic–recovery mechanism: for example, from 15% to 95% on Wine Bottle in Bowl"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "On the cream-cheese task a release-gate fix left success at 5%; fixing the pre-contact approach raised it to 90%.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "success stays stagnant at 5%"
+      },
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "resulting in a sharp rise to 90% success"
+      },
+      {
+       "label": "Section 4.2.1, Figure 4 discussion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Because this only repairs a late-stage symptom, success stays stagnant at 5%."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "A patch must succeed in a fresh closed-loop rollout, resolve every failed rollout in its cluster, and then be evaluated on strictly isolated held-out seeds.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.5.2, validation protocol",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "a fresh closed-loop rollout is executed from the initial state"
+      },
+      {
+       "label": "Section 2.6.2, generalization validation",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "requiring it to successfully resolve all failed rollouts within the originating cluster"
+      },
+      {
+       "label": "Section 2.6.2, generalization validation",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "the harness is subjected to Held-out Evaluation on a strictly isolated dataset"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The learned harness is packaged as a skill description, a tools folder, a plans folder of recovery playbooks and a params folder of thresholds.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.6.1, packaging",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "$tools/$ : Contains the executable implementations"
+      },
+      {
+       "label": "Section 2.6.1, packaging",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "$plans/$ : Stores the generalized recovery playbooks"
+      },
+      {
+       "label": "Section 2.6.1, packaging",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "$params/$ : Holds the configuration files defining generalized numeric boundaries and thresholds for runtime execution."
+      },
+      {
+       "label": "Section 2.6.1, packaging",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "$SKILL.md$ : Declares the high-level governance logic"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What It Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The RoboCasa test covers 18 Atomic-Seen kitchen tasks, including turning on a sink faucet and closing a fridge.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, RoboCasa",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Table 2 reports the success rate on all 18 RoboCasa Atomic-Seen tasks."
+      },
+      {
+       "label": "Appendix A, Table 4",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| T8 | TurnOnSinkFaucet |"
+      },
+      {
+       "label": "Appendix A, Table 4",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| T11 | CloseFridge |"
+      },
+      {
+       "label": "Section 3.1, overview",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Although this work primarily considers the CPU-centric MuJoCo [ 92 ] /robosuite [ 93 ] stack used by LIBERO [ 6 ] and RoboCasa [ 2 ]"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The final score is measured on a separate, strictly isolated set of RoboCasa seeds disjoint from the development set.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, RoboCasa setup",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "the final evaluation is conducted on a separate, strictly isolated set of 50 RoboCasa environment seeds (disjoint from the development set)"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Compared with the frozen GR00T policy, the harness raises the macro-average success on 18 RoboCasa tasks from 73.56% to 93.56%.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, RoboCasa",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Compared with the frozen GR00T post-trained VLA, Zetta improves the macro-average success rate from 73.56% to 93.56%"
+      },
+      {
+       "label": "Section 4.1, base policies",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "RoboCasa Benchmark : Employs the GR00T N1.5 [ 4 ] model as the base policy."
+      },
+      {
+       "label": "Section 4.3, scaling and zero-shot",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Throughout all experiments, the underlying VLA policy remains frozen."
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The improvement was consistent across all tasks, and the average rose across four cumulative repair rounds.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, RoboCasa",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "The improvement is consistent across all tasks"
+      },
+      {
+       "label": "Figure 9 caption",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "increases from 73.56% for the frozen parent harness to 78.71%, 84.85%, 90.54%, and 93.56% after four cumulative global repair rounds"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Skills learned on PnP-Stove were applied zero-shot to PnP-Sink, PnP-Cabinet and PnP-Toaster, raising their macro-average from 64% to 84%.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3.2, zero-shot transfer",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Without any additional training or evolution loops, we apply this cumulative stack to"
+      },
+      {
+       "label": "Section 4.3.2, zero-shot transfer",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "The macro-average success rate over these transfer tasks increases from $64\\%$ to $84\\%$"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The authors attribute the transfer to critics and recoveries defined by object-relative geometry and generic physical predicates, not a stove-specific template or a replayed trajectory.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C, PnP-Stove case study",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "its critics and recoveries are defined by object-relative geometry and generic physical predicates rather than a stove-specific image template or a replayed source trajectory"
+      },
+      {
+       "label": "Appendix C, PnP-Stove case study",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "a lightweight critic monitors task progress and physical grasp state, including the official grasp predicate, bilateral finger contact, object–gripper drift"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "On LIBERO-Pro, whose settings redirect the instruction or swap object positions, the overall macro-average rises from 32.00% to 71.13% over the frozen pi-0.5 baseline.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix B, LIBERO-Pro settings",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "task/instruction-redirection perturbation, where the instruction is redirected"
+      },
+      {
+       "label": "Appendix B, LIBERO-Pro settings",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "swap/position-swap perturbation, where the initial positions of relevant"
+      },
+      {
+       "label": "Section 4.4, LIBERO-Pro",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Zetta improves the overall macro-average from 32.00% to 71.13%"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Of the 40 LIBERO-Pro task-setting pairs, the harness improves 32 and matches the baseline on the remaining eight; in Table 3 those eight are cases already at 100% (Goal) or stuck at 0% (LIBERO-10).",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 3, Goal (S)",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| Goal (S) | $\\pi_{0.5}$ | 0.0 | 60.0 | 0.0 | 45.0 | 0.0 | 0.0 | 0.0 | 100.0 | 100.0 | 75.0 | 38.0 |"
+      },
+      {
+       "label": "Table 3, Goal (S)",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| Zetta | 90.0 | 65.0 | 80.0 | 85.0 | 95.0 | 95.0 | 100.0 | 100.0 | 100.0 | 80.0 | 89.0 |"
+      },
+      {
+       "label": "Table 3, LIBERO-10 (S)",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| LIBERO-10 (S) | $\\pi_{0.5}$ | 0.0 | 35.0 | 0.0 | 0.0 | 5.0 | 50.0 | 0.0 | 0.0 | 0.0 | 0.0 | 9.0 |"
+      },
+      {
+       "label": "Table 3, LIBERO-10 (S)",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| Zetta | 90.0 | 50.0 | 95.0 | 75.0 | 15.0 | 65.0 | 5.0 | 0.0 | 0.0 | 5.0 | 40.0 |"
+      },
+      {
+       "label": "Section 4.4, LIBERO-Pro",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Table 3 reports results on 40 task-setting pairs across the Goal and LIBERO-10 suites."
+      },
+      {
+       "label": "Section 4.4, LIBERO-Pro",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Zetta improves 32 task-setting pairs and matches the baseline on the remaining eight"
+      },
+      {
+       "label": "Section 4.4, LIBERO-Pro",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "The gains are largest on Goal (T) and Goal (S)"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The experiments are in simulated benchmarks, and extending to real robots and bridging the sim-to-real gap is future work.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, experimental setup",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "We evaluate the framework on LIBERO-Pro [ 1 ] and RoboCasa [ 2 ] benchmarks"
+      },
+      {
+       "label": "Section 6, conclusion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "we plan to extend Zetta and Z-Infra to real robots"
+      },
+      {
+       "label": "Section 6, conclusion",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "bridging the sim-to-real gap"
+      },
+      {
+       "label": "Section 3.1, overview",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Although this work primarily considers the CPU-centric MuJoCo [ 92 ] /robosuite [ 93 ] stack used by LIBERO [ 6 ] and RoboCasa [ 2 ]"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "With the base policy frozen, an offline agent refined the harness, and on the bottle task (Goal-T2) the success rate in the final held-out test went from 10% to 95%. All of this was simulation.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, experimental setup",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Throughout all experiments, deployment-time evolution does not involve fine-tuning the weights of these base VLA models."
+      },
+      {
+       "label": "Section 2.1.4, offline optimization",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Evolutionary Agents $\\mathcal{A}_{evo}$ as the driving force for offline refinement"
+      },
+      {
+       "label": "Table 3, Goal (T)",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| Goal (T) | $\\pi_{0.5}$ | 0.0 | 95.0 | 10.0 | 0.0"
+      },
+      {
+       "label": "Table 3, Goal (T)",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "| Zetta | 80.0 | 100.0 | 95.0 | 80.0 | 100.0 | 100.0 | 95.0 | 95.0 | 80.0 | 100.0 | 92.5 |"
+      },
+      {
+       "label": "Section 4.1, LIBERO-Pro setup",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "the strictly isolated seeds 1 through 20"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "Throughout the experiments the underlying policy was frozen.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, scaling and zero-shot",
+       "url": "https://arxiv.org/abs/2608.16590v1",
+       "quote": "Throughout all experiments, the underlying VLA policy remains frozen."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

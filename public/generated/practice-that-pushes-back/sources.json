@@ -1,0 +1,669 @@
+{
+ "version": 1,
+ "slug": "practice-that-pushes-back",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A List That Runs Dry",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Fixed tasks and fixed feedback are the survey's standard example of a static learning context that limits a self-improving system.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "single-entity self-evolution is often bounded by a static learning context, such as fixed tasks and feedback"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A fixed environment limits the new experiences and pressures that agents can encounter, so self-improvement against fixed external conditions stays bounded.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "it can remain bounded by fixed external conditions"
+      },
+      {
+       "label": "Section 2.3, stage 2",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "When the environment remains fixed, it limits the new experiences and pressures that the agents can encounter."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A jailbreak is a prompt an attacker agent writes so that a defender agent has to learn to refuse it; a list that holds only jailbreaks already written is the book's own picture of the survey's point that a fixed environment limits the new experiences agents meet.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "an attacker agent generates jailbreak prompts and a defender agent learns to refuse them"
+      },
+      {
+       "label": "Section 2.3, stage 2",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "When the environment remains fixed, it limits the new experiences and pressures that the agents can encounter."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The survey ties the limit of one-sided improvement to the Red Queen effect: sustained progress needs mutual adaptation.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "sustained progress requires mutual adaptation rather than adaptation on only one side"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The survey defines an agent as a model backbone plus a harness such as memory, tools, skills, prompts or workflows.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, what is an agentic system",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "a model backbone … and a harness … such as memory, tools, skills, prompts, or workflows"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The survey's taxonomy is organized by how much of the system is allowed to evolve.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "structured by the expanding scope of what a system is allowed to evolve"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "we propose a progressive three-stage taxonomy structured by the expanding scope of what a system is allowed to evolve"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Co-evolution begins when an agent stops learning against a static counterpart.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, stage 1",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Co-evolution begins when an agent no longer learns against a static counterpart."
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "captures mutual adaptation among evolving peers within a fixed environment"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "An Opponent That Learns",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In adversarial co-evolution each side is rewarded for defeating the other.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1, adversarial agents",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "each side is rewarded for defeating the other"
+      },
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "an attacker agent generates jailbreak prompts and a defender agent learns to refuse them"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "In adversarial co-evolution one agent's progress directly makes its opponent's task harder.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, adversarial agents",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "one agent’s progress directly raises the difficulty its opponent faces"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Attacker and defender each drive the other to improve.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "each driving the other to improve"
+      },
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "makes already-found attacks stop working, so the attacker keeps discovering new attack types instead of collapsing to a few modes"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The adversarial idea traces back to the GAN, where a generator makes fake images and a discriminator learns to tell them from real ones.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "a generator produces fake images and a discriminator learns to tell them from real ones, each improving with the other"
+      },
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "can trace back to the GAN ( Goodfellow et al., 2014 )"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "RARL trains a control policy against an adversary that adds destabilizing forces, aiming at robustness to real disturbances rather than a fixed noise pattern.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "trains a control policy against an adversary that adds destabilizing forces, making it robust to real disturbances rather than a fixed noise pattern"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The survey defines co-evolution as at least two evolving units that jointly adapt and reshape each other's further evolution.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, what is co-evolution",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "at least two evolving units jointly adapt and continually reshape each other’s further evolution, rather than merely exchanging information or interacting"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Interaction counts as co-evolution only if it produces persistent updates to multiple agents.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A, multi-agent interaction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Interaction becomes co-evolution only when it produces persistent updates to multiple agents"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "In collaborative co-evolution, one agent's improvement forces its partners to adjust.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, collaborative agents",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "one agent’s improvement forces its partners to adjust what they coordinate with and build on"
+      },
+      {
+       "label": "Section 3.2, collaborative agents",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "collaborative agents co-evolve through shared goals"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Stage one is mutual adaptation among evolving peers inside a fixed environment.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "mutual adaptation among evolving peers within a fixed environment"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "In stage one the environment is fixed, and a fixed environment limits the new experiences and pressures that agents can meet; stage two therefore extends the process to the environment. The same tasks and judge are the book's words for fixed tasks and feedback.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.3, stage 2",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "When the environment remains fixed, it limits the new experiences and pressures that the agents can encounter."
+      },
+      {
+       "label": "Section 4, agent-environment co-evolution",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "the environment reshapes the tasks they face, the feedback on their outputs, or the worlds they act in"
+      },
+      {
+       "label": "Section 2.3, stage 2",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Stage 2 therefore extends the process to the environment itself"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Environment Moves",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "In stage two the environment reshapes the tasks agents face, the feedback on their outputs, or the worlds they act in.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, agent-environment co-evolution",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "the environment reshapes the tasks they face, the feedback on their outputs, or the worlds they act in"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Task generators (the book's task writers) calibrate difficulty to the solver’s success rate and place new tasks near the agent’s competence frontier.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.1.2, adaptive task generation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "generators calibrate task difficulty to the solver’s success rate"
+      },
+      {
+       "label": "Section 4.1.2, adaptive task generation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "placing them near the agent’s current competence frontier"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Some task generators convert the solver's failed rollouts into new tasks.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1.2, adaptive task generation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "convert its failed rollouts into new tasks"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A task produced by an agent still counts as environment evolution, because that agent is not a peer competing or collaborating in the same task.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1.2, adaptive task generation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Even when a task is produced by an agent, it belongs to environment evolution, because that agent is not a peer competing or collaborating within the same task."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Feedback co-evolution can be driven by an evolving reward model that learns from preference comparisons between pairs of trajectories, with the preference marked by a scripted teacher rather than a human.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.1, preference-driven feedback",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Feedback co-evolution may be driven by an evolving reward model that learns from preference comparisons"
+      },
+      {
+       "label": "Section 4.2.1, preference-driven feedback",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "over trajectory pairs, scored by a scripted teacher rather than a human"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "CURE and CoEvoSkills evolve their unit tests or surrogate verifiers from execution failures.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2.2, outcome-driven feedback",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "evolve their unit tests or surrogate verifiers from execution failures"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Recent work replaces real environments with world models that co-evolve with agents.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3.2, model-based world construction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Recent work replaces real environments with world models that co-evolve with agents."
+      },
+      {
+       "label": "Section 4.3.2, model-based world construction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "In embodied and visual domains, world models reduce costly real-world interaction."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The survey lists evaluator exploitation, partner overfitting and diversity collapse as ways co-evolving systems may fail.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6, dynamic evaluation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "such systems may fail through evaluator exploitation, partner overfitting, or diversity collapse"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Higher task success can hide exploitative behavior, and gains must be checked on unseen partners and environments.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6, dynamic evaluation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Since higher task success can hide exploitative behavior"
+      },
+      {
+       "label": "Section 6, dynamic evaluation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "whether their gains transfer to unseen partners and environments"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "Diversity collapse is an attacker settling into a few attack modes; making already-found attacks stop working pushes it to keep discovering new attack types.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1.1, pairwise adversarial pressure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "makes already-found attacks stop working, so the attacker keeps discovering new attack types instead of collapsing to a few modes"
+      },
+      {
+       "label": "Section 6, dynamic evaluation",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "such systems may fail through evaluator exploitation, partner overfitting, or diversity collapse"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "In stage two the evolution mechanism is still human-designed, so the system changes contents but not how they change.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, stage 3",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "In Stage 2, the evolution mechanism remains human-designed, so the system can change its contents but not how they change."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Changing the Rule",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The survey only includes a paper if it reports both a frozen counterpart and an evolving one under the same backbone and evaluation setting.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C, matched comparisons",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "We include a paper only when it reports a static or frozen counterpart and an evolving counterpart under the same backbone and evaluation setting."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Figure 4 summarizes results reported by prior work, not new experiments; comparisons and aggregations are first made within each paper, and raw scores are not pooled across papers.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C, cross-paper evidence figure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Figure 4 summarizes results reported by prior work rather than results from new experiments."
+      },
+      {
+       "label": "Appendix C, cross-paper evidence figure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "we do not directly pool their raw scores"
+      },
+      {
+       "label": "Appendix C, construction of the cross-paper evidence figure",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Because the included papers use different models, benchmarks, and evaluation metrics, we do not directly pool their raw scores. Instead, all comparisons and aggregations are first performed within each paper."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Stages one and two improve performance across most settings, but the gains get smaller as evolution approaches a plateau.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, toward open-endedness",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Stage 1 and Stage 2 improve performance across most settings, but the gains become smaller as evolution approaches a plateau"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The survey suggests that letting the evolution mechanism change may move past the plateau bottleneck; in stage two the mechanism is still human-designed. That the hand-written rule is what holds systems back is the survey's suggestion, not a measured result.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 5.1, toward open-endedness",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "By allowing the evolution mechanism to change, meta co-evolution may move beyond this bottleneck"
+      },
+      {
+       "label": "Section 2.3, stage 3",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "the evolution mechanism remains human-designed"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The evolution mechanism takes the current system and its trajectory (the record of what the agents did) and gives the next system; in meta co-evolution a self-generated revision process takes the system, the mechanism and the trajectory and gives a new mechanism, which decides what, when, how and where to evolve and how to evaluate.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.2, what is co-evolution",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Let $\\Omega$ be the evolution mechanism driving state transitions, written as $S^{t+1}=\\Omega(S^{t},\\tau^{t})$"
+      },
+      {
+       "label": "Section 2.1, what is an agentic system",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "records the sequence of thought–action–observation cycles"
+      },
+      {
+       "label": "Section 2.3, stage 3",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "further revises its evolution mechanism through a self-generated revision process"
+      },
+      {
+       "label": "Section 2.3, stage 3",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "$\\Omega^{t+1}$ $=\\Gamma^{t}(S^{t},\\;\\Omega^{t},\\;\\tau^{t}),$"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "revise what, when, how, and where to evolve, as well as how to evaluate"
+      },
+      {
+       "label": "Section 5.1, toward open-endedness",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "The mechanism revision must be induced by the joint trajectory of a lower-level co-evolving ecosystem and must then alter that ecosystem’s subsequent evolutionary conditions."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "RQGM co-evolves task agents and evaluators, and its meta-agent uses joint feedback to guide later evolution.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2, from precursors",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "goes beyond by co-evolving task agents and evaluators, while its meta-agent uses joint feedback to guide later evolution"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Only limited work currently meets the survey's definition of stage three, so much of the discussion draws on single-entity precursors.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Only limited work currently meets our definition of Stage 3."
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Meta co-evolution is still at an early stage."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The survey treats safety only as desiderata and develops no concrete safeguards or protocols, while warning that evolving agents may develop organizational behaviors (among other behaviors) that exceed human understanding.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "we only treat these at the level of desiderata, and do not develop concrete safeguards or protocols for them"
+      },
+      {
+       "label": "Section 6, safety and governance",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Evolving agents may develop attack strategies"
+      },
+      {
+       "label": "Section 6, safety and governance",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "organizational behaviors that exceed human understanding"
+      },
+      {
+       "label": "Section 6, safety and governance",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "including sandboxed deployment, continuous monitoring, rollback to verified states, and human intervention points"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The survey concludes that future progress lies in agents that keep improving through co-evolution rather than in stronger static agents.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 7, conclusion",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "future progress lies not in stronger static agents but in agents that continually improve through co-evolution"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "expands evolutionary freedom from agents alone, to agents and environments, and ultimately to the rules governing their evolution"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "In the survey's cross-paper evidence, stages one and two (counterparts that adapt, instead of a fixed one) improve performance across most settings, but the gains get smaller near a plateau. 'A fixed list runs dry' is the book's example of the fixed-environment limit.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1, toward open-endedness",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "Stage 1 and Stage 2 improve performance across most settings, but the gains become smaller as evolution approaches a plateau"
+      },
+      {
+       "label": "Section 2.3, stage 2",
+       "url": "https://arxiv.org/abs/2608.10299v1",
+       "quote": "When the environment remains fixed, it limits the new experiences and pressures that the agents can encounter."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

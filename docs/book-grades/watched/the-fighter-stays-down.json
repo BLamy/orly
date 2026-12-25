@@ -1,0 +1,1930 @@
+{
+ "slug": "the-fighter-stays-down",
+ "title": "The Fighter Stays Down",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "c54b371ed2e8cbc0",
+ "watchedAt": "2026-12-25T06:43:21.222Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.88,
+  "clarity": 7.92,
+  "story": 8.5,
+  "visual": 7.63,
+  "sync": 8.17,
+  "sound": 8.5,
+  "curiosity": 8.58
+ },
+ "mean": 8.09,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most round-2 faults are gone. The 89% stand-in bar now sits beside a 100% bar (ch4 0:28 to 0:39), the LingBot failure thumbnail is removed (ch4 0:00 to 0:26), and the timing bars carry 'same 5 rounds' and 'on longer' brackets (ch3 0:50 to 0:57), so every number on stage matches its quote. One unsupported comparison holds this under 8: 'A fairer test' at ch4 0:26 is the book's judgement, not the paper's 'telling comparison', and it follows a bias caveat on the other benchmark. Smaller overreaches remain in the ladder (ch2 0:55), 'a few dozen clips' for 50 (ch4 0:16) and 'short chunks' (ch3 0:58).",
+  "depth": "The confound is now stated: ch3 0:50 says the always-on run was 'on longer', its bar carries that tag, and the 'same 5 rounds, different time' bracket isolates timing. Ch4 0:49 now says what the twelve checks ask, which round 2 asked for. The one thing holding this back is ch2 0:22, which still explains how the boxes condition the model with 'the model reads it as it paints'; the film strip at 0:25 to 0:34 shows frames but not the mechanism. Ch4 0:00 gives 98 percent without saying what is counted, a smaller gap.",
+  "clarity": "The A/B link that held round 2 back is fixed: tag A takes a red edge at about ch2 0:12 with 'A for red', and keeps it through 'A: standing' and 'A: down'. Lines are short and speakable throughout. Held back by terms a newcomer will trip on and that are never defined: 'mood shot' and 'the split' (ch4 1:11, 1:21), 'shot' (ch4 0:39), 'look reference' (ch3 0:34), and 'the second trap' (ch3 0:58), where no first trap is named. The step strips left the ch3 chart, so 'late only' is now explained nowhere.",
+  "story": "The question planted at ch1 1:02 ('who should decide that red stays down') is answered at ch2 0:46 ('Boxes decide that red falls, when, and where') and called back at ch4 1:35. There the red fighter stands at 1:37 and is down by 1:40, so the payoff is drawn as it is said. The threads carry across chapters: 'stands back up' (ch1 0:27) returns as the ghost that pulls a fallen fighter up (ch3 1:09 to 1:18), and that becomes 'destroyed, but remembered' (ch4 1:08). Held back by the closing, which states the division twice (ch4 1:35 and 1:43), and by four caveat lines in a row over about 45 s (ch4 0:49 to 1:21).",
+  "visual": "Up from 7.42 on the big fixes. The 1-in-7 block is a headline band above the stage, with seven tiles and one green (ch4 0:57 to 1:00). The two-bar ProxyGenBench chart is drawn (ch4 0:37 to 0:39), the cracks are gone (ch4 0:50 to 0:58), and the crate breaks into wreckage with a dotted link (ch4 1:08 to 1:12). Held at 7.5 by two majors. The 're-roll' dice that the ch2 1:27 line contrasts with are absent from the frames at 88.5 s and 92.2 s, and the ch1 0:40 'copied background' is a grey ellipse that reads as a spotlight. The last frame of each chapter is clean.",
+  "sync": "Down slightly from 8.17 on the frames, though the bars now land. The 74 and 81 bars finish on their numbers (ch3 0:54 to 0:58), and the ProxyGenBench bars land on '89' and 'perfect' (ch4 0:37 to 0:39). Still late: the 'memory decides how it looks' label arrives about 2.5 s after 'memory' (ch3 1:25 to 1:28), and the video-model orb arrives about 2 s after 'video model' (ch4 1:45). In ch1 0:25 no sampled frame catches the red fall or the rise that the line names.",
+  "sound": "Measured: 158, 160, 150 and 144 wpm, all in band; -17.3 to -17.4 LUFS; peaks -1.6 to -1.8 dB; longest pause 1.6 s (ch4); no slips. The ch2 0:10 'A for red, B for blue' is speakable and was heard as written. Held back by ch4 0:00, a 14-word opener with an appositive between the name and its verb; ch4 0:16 'It came from'; and 'Wizard' never being spoken (ch3 1:27). The makers say ch4 lines 0 and 4 still carry the old takes, but the recording report says every word was heard as written. Both cannot be right, so I hold sound at 8.5 until that is settled.",
+  "curiosity": "Two sharp hooks: 'destroyed, but remembered' (ch4 1:08) and 'will it last?', where 'not so far' and then 'open' sit against the three conditions (ch4 1:22 to 1:35). The benchmark is now on the stage (CombatStateBench, ch4 0:00), and the leading models are named (Seedance 2.5 and Kling 4.0, ch4 0:55), so a viewer has names to search. Held back: the paper is never named on screen, and World Narrative Model is never named, so the film gives names but no single source to look up."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The copied background is a grey ellipse and a band across the back wall. It reads as a spotlight, and no copied pose is drawn for 'copies each portrait's pose and background too'.",
+   "fix": "Show the portrait's backdrop as a tinted copy on the stage with the label 'copied background', and copy the portrait's pose onto the fighter.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:22",
+   "severity": "major",
+   "problem": "'The model reads it as it paints' is still the only account of how the boxes reach the video model. The film strip at 0:25 to 0:34 shows one picture per frame, but nothing says the model is conditioned on those pictures. The 'proxy' tag is on no page frame, so the term is heard once and never shown.",
+   "fix": "Say the mechanism: 'Each frame of the shot gets a picture of those boxes, and the model paints the frame while reading it.' Hold the proxy tag on the strip while the word is said.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The 're-roll' dice that the line contrasts with 'rolling the dice a second time' are not in the frames at 88.5 s or 92.2 s. The artist's report says they appear from 87.2 s, but the left of the stage shows only the 'same fight, one change' title. The contrast the line draws has no picture.",
+   "fix": "Draw the two dice on the left from 'instead', grey them out and cross them on 'dice', and hold the 're-roll' tag for the whole phrase. Check a frame between 89 and 91 s.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "'A fairer test keeps the model fixed' calls the 89-to-perfect ProxyGenBench comparison fairer than the CombatStateBench result. The paper calls the holds-the-model-fixed comparison 'the telling comparison' and says nothing that makes ProxyGenBench less biased. The film has just said the first benchmark favours the renderer route, so a viewer will take the second as the trustworthy one.",
+   "fix": "Use the paper's words: 'The telling comparison holds the model fixed and adds only the stand-in.' Drop 'fairer', or state any bias the paper reports for ProxyGenBench.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The makers say ch4 lines 0 and 4 still carry the old takes, so the voice may say 'a fighting test, Programmable World Model, which follows an engine's state' (and 'twelve' at 0:49) while the captions read 'CombatStateBench … engine-driven' and 'Twelve checks'. The recording report says every word was heard as written, which cannot hold for old audio against new text. I cannot tell from the evidence which audio plays.",
+   "fix": "Check which audio is in the render for lines 0 and 4. If it is the old take, re-record both and rerun the speech check against the new text before release.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'In all three versions the video model may override the prompt, the portraits and the clip.' The quoted 'may override' covers prompts and reference bundles. The single portrait is quoted as being copied, not overridden.",
+   "fix": "Name the prompt and the clip as the overridable inputs, or say 'reference portraits and a clip' so the bundle quote applies.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'Copies each portrait's pose and background too' has no picture of the pose. The grey ellipse over the back wall reads as a spotlight.",
+   "fix": "Show a tinted copy of the portrait's backdrop on the stage, with a short label such as 'copied background'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "For about four seconds the left half of the stage is empty while the narration says 'an artist or a game engine builds the scene first'. The boxes first appear at about 1:17.",
+   "fix": "Start drawing the boxes on the word 'artist'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "In the frame at about 0:53, red sits tipped at roughly 45 degrees with no label, neither standing nor down, during the 'may override' line.",
+   "fix": "Label it as a take the video model produced, or tip the figure clearly into the fall.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The trap's second half is never drawn falling. At 0:25, on 'or', red is still standing while blue lies down. The viewer gets red's fall only as a faded ghost by 0:28, which is the picture the later 'pull back to his feet' payoff depends on.",
+   "fix": "Animate red going down on 'the right one falls', before 'stands back up', so the ghost is the trace of a fall the viewer has already seen.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "After the question and the 'Who decides?' title, the left half of the stage is empty from about 1:12 to 1:17 while 'an artist or a game engine' is said. The answer's setup goes quiet.",
+   "fix": "Start drawing the boxes on the word 'artist'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The copied background is a grey ellipse over the back of the stage, which reads as a spotlight. The sentence says the model copies each portrait's background, but nothing shows a background being copied.",
+   "fix": "Show a tinted copy of the portrait's backdrop on the stage, with a short label such as 'copied background'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "No sampled frame shows red going down or getting up. At 25.4 s red still stands while blue falls, and at 28.6 s red stands beside a faded ghost under 'stands back up'. The artist's report puts red's drop at 25.2 s, which the 25.4 s frame does not show. The rise is inferred from the ghost.",
+   "fix": "Hold a visible red fall on 'right one falls' and a visible rise on 'stands back up', or keep the ghost and label the sequence 'fell, then up'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "For about 5 s (1:12 to 1:17) the left half of the stage is empty while 'an artist or a game engine builds the scene first' is said. The engine boxes first appear at 1:17.",
+   "fix": "Start drawing the engine boxes on the word 'artist'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The copied background is a grey ellipse over the back wall, which reads as a spotlight. The copied pose is not drawn at all.",
+   "fix": "Draw the portrait's backdrop as a tinted copy on the stage, labelled 'copied background'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "The left half of the stage is empty from about 1:11 to 1:17, while the narration says 'an artist or a game engine builds the scene first'. The boxes arrive about 3 s after 'artist'.",
+   "fix": "Start drawing the boxes on the word 'artist'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The ladder is narrower than the sources. Tier 2 is 'combinations of images, clips, audio, and timed text', but the rung is labelled 'clips'. Tier 3 is externally constructed structure from an artist, program, engine or simulator, but the narration says 'a scene built by an engine', which contradicts chapter 1's 'an artist or a game engine'. 'One survey of this field' appears in no quoted sentence.",
+   "fix": "Say: 'The paper sorts methods into a ladder. Each rung adds more: words, then portraits, then combined clips and timed text. The top rung is structure built upstream by an artist, program, engine or simulator.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'It is handed the scene': the model is handed the frame-by-frame proxy pictures that the film itself describes at 0:22, not the scene.",
+   "fix": "'It is handed the proxy pictures, and it makes up the surfaces, the cloth and the light.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The contrast the line depends on is the dice and the 're-roll' tag. The sampled text has 're-roll' on stage from 1:29 to 1:32, but neither the dice nor the tag appears in the frames at 1:28.5 or 1:32.2, so the contrast cannot be seen on those pages.",
+   "fix": "Draw the dice on the word 'dice' and keep 're-roll' on screen for the phrase. Check that the dice draw at all.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The line's point is the contrast with rolling the dice. The 're-roll' tag is on screen only from 1:29 to 1:32, and no dice appear in the two sampled frames that bracket it (1:28 and 1:32). The contrast rests on the moved box alone.",
+   "fix": "Draw the two dice on screen from 'instead' and grey them out on 'dice', or hold the 're-roll' tag for the whole phrase.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The top rung is narrowed to 'a scene built by an engine'. The source's tier 3 is structure constructed upstream by an artist, program, game engine or simulator.",
+   "fix": "Say 'The top rung is structure built upstream by an artist, program, engine or simulator.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The 'one change' is an arrow and a slide of about 40 px. The dashed 'start' box moves with the fallen box, and its 'start' label has gone by 88.5 s. The before and after are never shown side by side.",
+   "fix": "Show the box before and after side by side, and keep the 'start' label on the original position.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The 'proxy' tag is on screen for about a second (0:32 to 0:34). It is absent from the frames at 32.0 s and 36.1 s, while the word it names is said.",
+   "fix": "Hold the 'proxy' tag beside the strip for the whole sentence that defines it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The narration says 'instead of rolling the dice', but no dice appear on the pages at 1:28 or 1:32, and no 're-roll' tag shows. The picture does not show the thing the line names.",
+   "fix": "Confirm the dice layer renders in the played build. If it does not, drop the dice clause or keep the 're-roll' tag on screen for the whole phrase.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "The 'proxy' tag is on neither the 0:32 nor the 0:36 page frame, so the term is defined only by the narration.",
+   "fix": "Keep the 'proxy' tag on the strip for the whole word.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'One fix is about timing' is unqualified. The paper supports a timing effect only at an equal number of active steps (85.82 against 74.25). The chart now shows that bracket, but the line does not say so.",
+   "fix": "'Holding the number of active steps equal, timing alone moves the score.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'The engine sends boxes in short chunks': 'short chunk' is the paper's size for a streaming renderer's output (Section 6). The structural source (Section 2.3) says only that structural chunks arrive online, with no size.",
+   "fix": "'The engine sends boxes as they update, and the model keeps what it drew as visual memory.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'After more training' drops the cause the paper names. Paired fine-tuning is what 'largely curbs gray-surface leakage', and the shift to stiff keyframing is the failure after fine-tuning.",
+   "fix": "'After paired fine-tuning, the usual failure became copying its stiff placeholder motion.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'A model gave each clip a mark out of a hundred' hides that the score is a mean of structure, style and quality (Table 10 note). The chart now says 'average', but the line does not.",
+   "fix": "'A model scored each run on structure, style and quality and averaged them: early-only got about eighty-six.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "'One fix is about timing' is a headline. The comparison that supports it (early against late at the same five rounds) comes about 30 seconds later, and this line never names it.",
+   "fix": "Say 'Holding the active steps equal, timing alone moves the score', then give the 86 and 74 bars.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "Late-only is never defined. The 0:21 line defines early-only as the first five steps, but the step strips that showed the last five were removed from the chart.",
+   "fix": "Say 'Late-only, the last five steps, for just as many rounds, got about seventy-four.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'The second trap' implies a first trap that the book never names. The nearest candidate is the copied flat look at 0:00, which is never called a trap.",
+   "fix": "Name the first trap at 0:00, or drop 'second': 'A live game is another trap.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'After more training' names no cause. Section 2.5 credits paired fine-tuning, and the chapter never says what changed.",
+   "fix": "'After paired fine-tuning, the usual failure became copying its stiff placeholder motion.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Look reference' is never defined. The red swatch captioned 'an example' does not say what it does to the picture.",
+   "fix": "Add one clause saying what it does, for example 'a picture that sets the look of the result'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'One hides a character's old look' has no name in the words. The only name is a small tag under the memory stack, on screen from 1:28 to the end.",
+   "fix": "Say the name once: 'Wizard hides a character's old look in its memory.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'Wizard' is the system's name, and it appears only on a small tag under the memory stack for about 13 s. The narration says only 'one'.",
+   "fix": "Name it once in the narration, e.g. 'Wizard hides a character's old look in its memory once the character changes.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "'look reference' appears with an 'an example' swatch, and nothing on the stage or in the narration says what a look reference does.",
+   "fix": "Add one clause on screen or in the narration, such as 'a look reference, a picture that sets the colours and the faces'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The 'memory decides how it looks' label appears at about 1:28, roughly 2.5 s after 'memory' is said at 1:25. The label on the stack lags the word it names.",
+   "fix": "Bring the label in on the word 'memory'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The system is never named in the narration. 'Wizard' appears only as a small tag from 1:28, so the listener hears 'One hides a character's old look' with no name to match the tag.",
+   "fix": "Say the name once: 'Wizard hides a character's old look in its memory once the character changes.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'A look reference' is never defined in the narration. The on-screen swatch says only 'an example'.",
+   "fix": "Add one clause: 'a look reference, a picture that sets the colours and the faces'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'It came from a few dozen clips': Section 8.2 gives 50 clips. 'A few dozen' is looser than the number the paper states.",
+   "fix": "'The test came from 50 clips.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The twelve checks are presented as the book's own gloss. The paper calls them 'critical Preserve checks' and says it does not list them. That limit is what a viewer needs to judge the one-in-seven figure, and it is missing.",
+   "fix": "'The paper's twelve critical checks ask if what the stand-in fixed is still there. It does not list them. Leading models pass all of them at once in about one case in seven.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'In a user study' names neither the study nor the system. The source ties the 18.6-to-5.1 drop to untextured white-box frames conditioning Seedance 2.0 in the World Narrative Model study, which the film never says. This is the only effort number in the chapter.",
+   "fix": "'In the World Narrative Model study, untextured drafts fed to Seedance 2.0 cut novices' attempts per shot from 18.6 to 5.1.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'An engine's object or surface': the source says 'entity or surface'. 'An engine's' adds a claim that the three systems are engine-driven, which the quote does not make.",
+   "fix": "'Three systems tie each remembered look to an object or surface, but none describes dropping it once the object is destroyed.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The headline figure is 98 percent right, but nothing says what is right. The axis says 'states right', and the 0:16 line gives only 'what an engine holds as true'. The subject still runs long before its verb.",
+   "fix": "Say what the test counts, in the paper's terms: 'it counts living characters and confirms deaths'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'It came from a few dozen clips' leaves 'it' open between the test and the 98 percent result.",
+   "fix": "'The test came from a few dozen clips.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'A fairer test' is set against no comparison the viewer has been told was unfair. ProxyGenBench is named but never described as a benchmark.",
+   "fix": "'On ProxyGenBench, a benchmark of 312 cases, ...', and use the paper's wording, 'the telling comparison holds the model fixed'. Any bias caveat belongs with the accuracy note.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'Shot' and 'untextured' are never explained, although 'attempts per shot' is the figure the viewer has to follow.",
+   "fix": "'One usable shot', and 'plain drafts with no texture'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'Three systems' is never named, so the claim cannot be looked up.",
+   "fix": "Name the three, or say which section of the paper lists them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Mood shot' and 'verified' are used without definition. 'The split' is first used at 1:21 and defined only in the last line.",
+   "fix": "'A mood shot, a quick exploratory clip'; and define the split at first use: 'the split, where the engine holds the facts and the video model paints the picture'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The last two lines state the division twice: 'the engine decides ... the video model decides', then 'the engine holds the facts ... the video model paints the picture'. The second pair dilutes the callback to red.",
+   "fix": "End on 'So the engine decides that red falls at four seconds and stays down', and cut the second pair.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "The closer states the division twice: 'The video model decides what the fall looks like' (1:35) and then 'The engine holds the facts. The video model paints the picture.' (1:43). The 'decide' word of the chapter-one question is lost from the last line.",
+   "fix": "Cut the 'video model decides' sentence and end on 'The engine decides that red falls at four seconds and stays down. The video model paints the picture.' One statement of the division, with 'decides' back in place.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "Four caveats follow each other for about 45 s (limits at 0:49, memory at 1:00, plain video at 1:11, will it last at 1:21) before the callback at 1:35, so the chapter's best beat is pushed well away from the limits.",
+   "fix": "Cut the plain-video line at 1:11, or fold it into the 'will it last?' beat, so the caveats finish on the open question.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Mood shot' (1:11) and 'the split' (1:21) are used without a definition, and the split is never tied to the state and memory picture from chapter three.",
+   "fix": "Give each one clause on first use, e.g. 'a mood shot, a quick exploratory clip' and 'the split, where the engine holds the facts and the video model paints'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'A fairer test' is the book's judgement, not the paper's. The paper calls the holds-the-model-fixed comparison 'the telling comparison', and ProxyGenBench is a benchmark built around proxies, with no provenance line.",
+   "fix": "Use the paper's wording, 'the telling comparison holds the model fixed', drop 'fairer', and either state the benchmark's bias or say the paper does not settle it.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Twelve checks ask if what the stand-in fixed is still there' does not say what the twelve are, so 'about one in seven' cannot be pictured as a count of anything the viewer knows.",
+   "fix": "Use the paper's term: 'twelve critical Preserve checks, all of which must pass at once', and say the paper does not list them.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The ProxyGenBench axis reads 'action to action', which does not name the metric. A viewer cannot tell that the chart measures whether each transition is right.",
+   "fix": "Label the axis 'action-transition accuracy'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'a few dozen clips' tag sits across the fill of the 98% bar from 0:16 to 0:26, so the label and the bar compete for the same space.",
+   "fix": "Move the tag below the top of the bar or off the bar altogether.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The video-model orb appears at about 1:47. At 105.9 s the word 'video model' is said with no orb on stage, so the closing label arrives after the last word.",
+   "fix": "Bring the orb in on the word 'video'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opener is still 14 words with 'a fighting test' between the name and its verb, so the listener carries the subject through an appositive before hearing what it did.",
+   "fix": "Split it: 'On CombatStateBench, a fighting test, Programmable World Model got 98 percent right. Its renderer follows an engine-held state.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "'It came from a few dozen clips' follows the 98 percent line, so 'it' can mean the test or the result. The line was not changed.",
+   "fix": "Say 'The test came from a few dozen clips.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Mood shot' (1:11), 'the split' (1:21) and 'shot' (0:39) are used without a definition. 'The split' is the chapter's title term and is never explained in the narration.",
+   "fix": "Define each once: 'a mood shot, a quick exploratory clip'; 'the split, where the engine holds the facts and the video model paints'; 'a shot, one finished clip'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The closing still states the division twice: 'the engine decides … the video model decides' (1:34), then 'the engine holds the facts … the video model paints the picture' (1:41). 'Decide' is not in the last line.",
+   "fix": "End on 'So the engine decides that red falls at four seconds and stays down', and cut the paired line. Or keep the paired line and put 'decides' in it.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "'A fairer test' is the book's judgement. The paper calls the same comparison 'the telling comparison', and ProxyGenBench gets no provenance caveat, though CombatStateBench does.",
+   "fix": "Use the paper's words, 'the telling comparison holds the model fixed', and drop 'fairer' or add one caveat on the benchmark's source.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:45",
+   "severity": "minor",
+   "problem": "The video-model orb is absent at 105.9 s, when 'video model' is said, and present at 107.9 s, so the closing label lands about 2 s late.",
+   "fix": "Bring the orb in on the word 'video'.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 3, 1:09 to 1:18. The fallen red fighter lies on the stage, a translucent standing figure pulls up beside it, and the label reads 'engine: down ≠ memory: standing'. It is the book's trap in one picture, and it pays off the 'stands back up' line from chapter one, so a viewer who saw that line will feel the callback at once.",
+ "confidence": "medium. I read all 27 pages and checked each note I could settle against them. I could not hear the audio. The pages are sampled about every 3 s, so motion between samples is judged from the frames either side: the red fall in ch1 0:21 to 0:28, the dice and 're-roll' tag in ch2 1:28 to 1:32, and the crate break in ch4 1:08 to 1:11. The recording evidence conflicts: the artist's report says ch4 lines 0 and 4 still carry the old take, but the measured run says every word was heard as written. If the report is right, the captions at ch4 0:00 and 0:49 name words the voice does not say. I could not settle which is true.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.75,
+   "sync": 8.25,
+   "sound": 8.5,
+   "curiosity": 8.5
+  },
+  "teacher": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8.5
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.75,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.75,
+   "sync": 8.25,
+   "sound": 8.5,
+   "curiosity": 8.75
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8.5
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.75,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8.5
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Most round-2 faults are gone. The 89% stand-in bar now sits beside a 100% bar (ch4 0:28 to 0:39), the LingBot failure thumbnail is removed (ch4 0:00 to 0:26), and the timing bars carry 'same 5 rounds' and 'on longer' brackets (ch3 0:50 to 0:57), so every number on stage matches its quote. One unsupported comparison holds this under 8: 'A fairer test' at ch4 0:26 is the book's judgement, not the paper's 'telling comparison', and it follows a bias caveat on the other benchmark. Smaller overreaches remain in the ladder (ch2 0:55), 'a few dozen clips' for 50 (ch4 0:16) and 'short chunks' (ch3 0:58).",
+   "depth": "Deeper than round 2. The early-only versus late-only comparison at equal rounds (ch3 0:50 to 0:57) and the gloss 'Twelve checks ask if what the stand-in fixed is still there' (ch4 0:49) let a viewer picture the one-in-seven figure. Still thin: ch2 0:22 says 'the model reads it as it paints' with no account of how boxes condition the model, and the twelve checks are never named or called critical.",
+   "clarity": "Terms land on first use. The red link is made at ch2 0:10 to 0:15 ('A for red, B for blue', with red and blue outlines), and state is defined at ch4 0:16 as 'what an engine holds as true'. Held back by 'a fairer test' at ch4 0:26, which asks the viewer to weigh two benchmarks without saying what makes one fairer, and by 'look reference' at ch3 0:33, which is still undefined in words.",
+   "story": "The question planted at ch1 1:02 ('who should decide that red stays down') is answered at ch2 0:53 to 1:07 and ch4 1:35. Red's fall returns as the second trap at ch3 1:12 and as the callback at ch4 1:35. The closing lines still state the engine-and-model division twice (ch4 1:35 and 1:43), so I hold this at 8.5.",
+   "visual": "The one-in-seven scene now reads: the headline has its own band (ch4 0:57), seven tiles are drawn with one green 'all kept' tile, and the legend agrees with the tiles (ch4 0:58 to 1:00). The two-bar 89% and 100% chart is clear (ch4 0:36 to 0:39). Held back by the ch1 0:35 to 0:40 grey ellipse, which reads as a spotlight and does not picture the copied pose or background, and by the half-tipped red figure at ch1 0:56 to 1:03, which reads as a broken fall rather than a take.",
+   "sync": "Motion lands on its words in most places: the 86, 74 and 81 bars fill as their numbers begin (ch3 0:48 to 0:57), and the A tag flips to down as the fall happens (ch3 0:10). Still late: the video-model orb appears about 2 s after 'video' is said (ch4 1:46 to 1:48). I could not confirm the ch4 0:00 cues: the artist's report says the voice cue file still carries the old wording for that line.",
+   "sound": "The measured figures are in range: ch4 runs at 144 wpm, the longest pause is 1.6 s, and no slips were reported. The ch4 lines now name CombatStateBench and explain the twelve checks, which helps the ear. The opener at ch4 0:00 is still a long sentence with the name before its verb. The artist's report says the ch4 line 0 and line 4 cue files still carry the old words, so the recording may not match the new script; the measured 'no slips' suggests it does.",
+   "curiosity": "The named pointers are now on screen: CombatStateBench at ch4 0:00, Seedance 2.5 and Kling 4.0 at ch4 0:55, and 'destroyed, but remembered' at ch4 1:08. The open question is sharp: 'will it last?' with 'not so far' and 'open' tags (ch4 1:22 to 1:35). Held at 8.5 because the film never says what to look up for the 18.6-to-5.1 study or for ProxyGenBench."
+  },
+  "teacher": {
+   "accuracy": "Chapter 4 now draws what it claims: the 89 percent is the grey bar before the stand-in and 'perfect' is the green bar after it (ch4 0:28 to 0:39), and the LingBot 8 percent bar no longer carries a failure picture (ch4 0:09). Still open: ch3 0:21 'One fix is about timing' is a headline that the chart supports only at equal steps, and ch4 0:26 'A fairer test' has no caveat. I did not check the claims against the quotes; that belongs to the accuracy reviewer.",
+   "depth": "The confound is now stated: ch3 0:50 says the always-on run was 'on longer', its bar carries that tag, and the 'same 5 rounds, different time' bracket isolates timing. Ch4 0:49 now says what the twelve checks ask, which round 2 asked for. The one thing holding this back is ch2 0:22, which still explains how the boxes condition the model with 'the model reads it as it paints'; the film strip at 0:25 to 0:34 shows frames but not the mechanism. Ch4 0:00 gives 98 percent without saying what is counted, a smaller gap.",
+   "clarity": "The A/B link that held round 2 back is fixed: tag A takes a red edge at about ch2 0:12 with 'A for red', and keeps it through 'A: standing' and 'A: down'. Lines are short and speakable throughout. Held back by terms a newcomer will trip on and that are never defined: 'mood shot' and 'the split' (ch4 1:11, 1:21), 'shot' (ch4 0:39), 'look reference' (ch3 0:34), and 'the second trap' (ch3 0:58), where no first trap is named. The step strips left the ch3 chart, so 'late only' is now explained nowhere.",
+   "story": "The question planted at ch1 1:00 is answered at ch2 0:53. Red's fall returns as the trap at ch3 1:09 and as the callback at ch4 1:35, and each chapter has its own job. Held at 8.5 by the closing pair at ch4 1:35 and 1:43, which still states the division twice and dilutes the callback.",
+   "visual": "The larger fixes land: the 1-in-7 row sits clear of its heading (ch4 0:51 to 1:00), the 89 and 'perfect' bars are drawn (ch4 0:28 to 0:39), and the crate breaks and is tagged 'C: crate' (ch4 1:03 to 1:12). Still weak: the grey ellipse at ch1 0:35 reads as a spotlight, the left half of the stage is empty until about 1:17 (ch1 1:10), and the dice that ch2 1:19 describes do not appear on the pages.",
+   "sync": "The 74 and 81 bars now fill on their numbers (ch3 0:50 to 0:57), and 'A for red' lands with its tag (ch2 0:10 to 0:15). Still late: the video-model orb arrives about two seconds after its word (ch4 1:45). The ch4 0:00 and 0:49 captions show the new words, and I cannot confirm that the audio says the same (see confidence).",
+   "sound": "The measured recording stays in range at 158, 160, 150 and 144 words a minute for chapters 1 to 4, with steady loudness and no slips reported. Ch4 0:00 still runs a long subject before its verb. The audio for ch4 lines 0 and 4 needs confirming (see confidence).",
+   "curiosity": "CombatStateBench, Seedance 2.5 and Kling 4.0 are now named on the stage, and ProxyGenBench is on its chart, so a viewer has names to look up. 'Destroyed, but remembered' (ch4 1:08 to 1:12) is still the sharpest hook. The World Narrative Model study at ch4 0:39 remains unnamed."
+  },
+  "story": {
+   "accuracy": "Most claims now match their quotes. ch4 0:08 lost the LingBot thumbnail, ch4 0:35 now draws two bars, ch3 0:58 drops the invented chunk size, and ch3 0:57 says 'on longer', so the timing bars are no longer read as a pure timing effect. Still held back: ch2 0:55 narrows tier 3 to 'a scene built by an engine', where the quote lists an artist, program, engine or simulator. ch4 0:26 calls the holds-the-model-fixed test 'fairer', which is the book's own judgement (the paper says 'the telling comparison'), and ProxyGenBench gets no provenance line.",
+   "depth": "Mechanisms are now concrete where they were thin: ch3 0:20 to 0:43 shows twenty denoising steps with the stand-in in the first five, ch3 1:09 to 1:18 sets engine state against visual memory, and ch4 0:26 to 0:39 gives 89 percent to perfect. Still thin: ch2 0:22 says 'the model reads it as it paints' with no account of how the boxes condition the model, and ch4 0:49 says 'twelve checks' without saying what any one of them tests.",
+   "clarity": "Terms are defined as they arrive, and ch2 0:12 now says 'A for red, B for blue' before the tags are needed. Still undefined: 'mood shot' (ch4 1:11) and 'the split' (ch4 1:21). 'Wizard' (ch3 1:28) appears only on a tag and is never said, and 'look reference' (ch3 0:34) is labelled 'an example' but not explained.",
+   "story": "The question planted at ch1 1:02 ('who should decide that red stays down') is answered at ch2 0:46 ('Boxes decide that red falls, when, and where') and called back at ch4 1:35. There the red fighter stands at 1:37 and is down by 1:40, so the payoff is drawn as it is said. The threads carry across chapters: 'stands back up' (ch1 0:27) returns as the ghost that pulls a fallen fighter up (ch3 1:09 to 1:18), and that becomes 'destroyed, but remembered' (ch4 1:08). Held back by the closing, which states the division twice (ch4 1:35 and 1:43), and by four caveat lines in a row over about 45 s (ch4 0:49 to 1:21).",
+   "visual": "The big fixes landed. ch4 0:52 to 1:00 now shows a readable 'about 1 in 7' with seven tiles, one green; ch4 0:39 draws two bars; the crack lines and step strips are gone; and ch4 1:11 breaks the crate into planks. Held back: ch1 0:40 shows the copied background as a grey ellipse that reads as a spotlight; ch1 1:12 to 1:17 leaves the left half of the stage empty; ch2 1:28 and 1:32 show no dice; and no frame in the ch1 trap shows red going down.",
+   "sync": "The bars finish on their numbers: in ch3 0:52 to 0:58 the 86, 74 and 81 bars are complete by the time each figure is said. The ProxyGenBench bars (ch4 0:25 to 0:39) fill with the 89 and 'perfect' figures, and the ch2 A tag now cross-fades, so 'A: standing' and 'A: down' no longer overprint. Still late: the video-model orb arrives about 2 s after 'video model' is said (ch4 1:46 is spoken, the orb is drawn by 1:48). The 'destroyed, but remembered' title also appears about a second before the word 'destroyed' (ch4 1:08).",
+   "sound": "Measured pace is 158, 160, 150 and 144 wpm, and loudness is -17.3 to -17.4 LUFS throughout, all in range, with no slips in the measured run. Held back: ch4 0:00 still has a 14-word subject before its verb ('On CombatStateBench, a fighting test, the engine-driven Programmable World Model got 98 percent right'), and ch4 has the longest pause (1.6 s). The artist's report that ch4 lines 0 and 4 still carry the old recording conflicts with the measured run; see confidence.",
+   "curiosity": "Two sharp hooks: 'destroyed, but remembered' (ch4 1:08) and 'will it last?', where 'not so far' and then 'open' sit against the three conditions (ch4 1:22 to 1:35). The benchmark is now on the stage (CombatStateBench, ch4 0:00), and the leading models are named (Seedance 2.5 and Kling 4.0, ch4 0:55), so a viewer has names to search. Held back: the paper is never named on screen, and World Narrative Model is never named, so the film gives names but no single source to look up."
+  },
+  "picture": {
+   "accuracy": "Up from last round because the stage now agrees with the spoken numbers. The LingBot thumbnail is gone (ch4 0:00 to 0:20), and the ProxyGenBench bars show 89% for the same model and 100% with the stand-in (ch4 0:24 to 0:39). Held at 7.5 because the copied-background moment in ch1 0:40 draws a spotlight, not the copied pose the line names, and the 'a few dozen clips' tag sits on the 98% bar without saying what it refers to.",
+   "depth": "Held below 8 because the picture adds little depth beyond the last round. The two-bar ProxyGenBench chart and the 'same 5 rounds, different time' bracket (ch3 0:51) make the comparisons clearer. Still missing on the stage: what the twelve checks test (ch4 0:51 to 1:00, 'all 12 kept at once?'), and how the boxes condition the model (ch2 0:22).",
+   "clarity": "Stays at 8. Colour edges now tie A to red and B to blue before the fall (ch2 0:10 to 0:22), 'each card = one attempt' explains the pile (ch4 0:43 to 0:50), and the 'Wizard' tag appears as 'One' is said (ch3 1:27). Held back by the 'proxy' tag, which lasts about a second (ch2 0:32 to 0:34), and by 'look reference', which is never explained on screen (ch3 0:33 to 0:44).",
+   "story": "Unchanged at 8.5. Red's fall is set up in ch1 0:00, returns as the 'wrong fighter' trap at ch1 0:21, and comes back as the engine-versus-memory conflict at ch3 1:17 and as the callback at ch4 1:35. The crate breaking in ch4 1:08 to 1:12 pays off the memory argument on the stage, not just in the words.",
+   "visual": "Up from 7.42 on the big fixes. The 1-in-7 block is a headline band above the stage, with seven tiles and one green (ch4 0:57 to 1:00). The two-bar ProxyGenBench chart is drawn (ch4 0:37 to 0:39), the cracks are gone (ch4 0:50 to 0:58), and the crate breaks into wreckage with a dotted link (ch4 1:08 to 1:12). Held at 7.5 by two majors. The 're-roll' dice that the ch2 1:27 line contrasts with are absent from the frames at 88.5 s and 92.2 s, and the ch1 0:40 'copied background' is a grey ellipse that reads as a spotlight. The last frame of each chapter is clean.",
+   "sync": "Down slightly from 8.17 on the frames, though the bars now land. The 74 and 81 bars finish on their numbers (ch3 0:54 to 0:58), and the ProxyGenBench bars land on '89' and 'perfect' (ch4 0:37 to 0:39). Still late: the 'memory decides how it looks' label arrives about 2.5 s after 'memory' (ch3 1:25 to 1:28), and the video-model orb arrives about 2 s after 'video model' (ch4 1:45). In ch1 0:25 no sampled frame catches the red fall or the rise that the line names.",
+   "sound": "Not my field, and I did not hear the recording; this is judged from the measured figures. They are 144 to 160 wpm in every chapter, with the longest pause 1.6 s in ch4. Carried at 8.5.",
+   "curiosity": "Stays at 8.5. The 'destroyed, but remembered' hook is now drawn: the crate breaks, and its 'C: crate' tile stays in visual memory (ch4 1:08 to 1:12). The benchmark is named on the stage at ch4 0:00. The open question is written on screen as 'not so far' and 'open' (ch4 1:31 to 1:34)."
+  },
+  "sound": {
+   "accuracy": "Up from 7.17. The 89% and perfect bars now sit on the same axis with the stand-in tag on the right one (ch4 0:24 to 0:39), the LingBot bar has no failure picture (ch4 0:08), and the 'same 5 rounds' bracket and 'on longer' tag scope the 81 correctly (ch3 0:50 to 0:57). Still held back by 'A fairer test' (ch4 0:26), a judgement the paper does not make, with no caveat on ProxyGenBench, and by the tier-2 and tier-3 simplification at ch2 0:55, where 'a scene built by an engine' stands for 'externally constructed structure'.",
+   "depth": "Up from 7.75. Short chunks, the 'twelve checks' explained at ch4 0:49, and the denoising timing with its exposure caveat add mechanism. Still thin where the boxes condition the model: ch2 0:22 says only 'the model reads it as it paints', and ch3 0:21 headlines 'One fix is about timing' without saying what is held equal.",
+   "clarity": "Lower than 8 on the same terms. 'The split' (ch4 1:21) and 'look reference' (ch3 0:34) are never defined in the narration, and 'mood shot' (ch4 1:11) and 'shot' (ch4 0:39) are not defined either. 'Wizard' is never spoken (ch3 1:27). The A/B fix is real: 'A for red, B for blue' at ch2 0:10, with the red and blue edges on screen by 0:15. ch4 0:16 'It came from' still points at either the test or the result.",
+   "story": "Unchanged at 8.5. The ch1 question is answered at ch2 0:53 to 1:07, and red's fall returns at ch3 1:09 and ch4 1:34. The closer still states the division twice (ch4 1:34 'the engine decides … the video model decides', then 1:41 'the engine holds the facts'), so the last line is not the strongest beat.",
+   "visual": "Up from 7.42. The ch4 0:55 to 1:00 grid is now legible: the headline has its own band, seven tiles show one green, and 'about 1 in 7' is large. The 89 and perfect bars read as a before and after (ch4 0:36 to 0:39). Held back by the empty left half of the stage at ch1 1:11 to 1:17, the grey ellipse at ch1 0:35, and ch2 1:27 to 1:32, where the dice and 're-roll' the narration names are not on the sampled pages.",
+   "sync": "Most lines land: the 89 bar before 'perfect' (ch4 0:36), the 'same 5 rounds' bracket on its line (ch3 0:50), and 'old look' and the state plate on their words (ch3 1:16 to 1:41). Late: the boxes at ch1 1:17 arrive about 3 s after 'artist' (1:14), the orb at ch4 1:45 about 2 s after 'video model', and the dice at ch2 1:27 are not on the pages.",
+   "sound": "Measured: 158, 160, 150 and 144 wpm, all in band; -17.3 to -17.4 LUFS; peaks -1.6 to -1.8 dB; longest pause 1.6 s (ch4); no slips. The ch2 0:10 'A for red, B for blue' is speakable and was heard as written. Held back by ch4 0:00, a 14-word opener with an appositive between the name and its verb; ch4 0:16 'It came from'; and 'Wizard' never being spoken (ch3 1:27). The makers say ch4 lines 0 and 4 still carry the old takes, but the recording report says every word was heard as written. Both cannot be right, so I hold sound at 8.5 until that is settled.",
+   "curiosity": "Held at 8.5. CombatStateBench is now named on the chart and in the narration, and 'destroyed, but remembered' (ch4 1:08) is still the sharpest hook. The open question at ch4 1:22 to 1:33 is legible ('not so far', 'open'). Nothing on screen or in the narration says what to look up to check the 98% figure."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:10 to 0:15: the narration says 'A for red, B for blue', and at 15.3 s the A tag gets a red outline and B a blue one. Both keep their edges through ch2 1:43.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 0:50 to 0:57: a 'same 5 rounds, different time' bracket spans early-only (86) and late-only (74). The always-on bar is tagged 'on longer', and the narration says 'for just as many rounds' and 'it was on longer'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "ch3 0:58 to 1:09: the red jacket is gone and the narration now says 'faces and light stay consistent'. 'Short chunks' is still a size the sources do not give for the engine's boxes.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch4 0:28 to 0:39: two bars on one axis. 'Same model' at 89% is grey, and 'same model' with the '+ stand-in' tag is 100% ('perfect'). The stand-in tag is on the second bar only.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 0:00 to 0:26: the LingBot 8% bar carries no picture, so the failure thumbnail is gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:57 to 1:00: seven tiles with one green 'all kept', six red 'not all kept', and a legend and 'about 1 in 7' that agree. The paper's 14.0% and 15.0% fit 'about one case in seven'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:57 to 1:00: the '1 in 7' figure is no longer printed over the heading, and the tile row is drawn in full inside the panel.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 0:51 to 0:58: 'all 12 kept at once?' sits on its own band above the stage, clear of the tile row.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:10: the boxes are called 'plain boxes'. 'Flat gray shading' appears only at ch2 1:32, where it matches the paper's phrase in Section 2.4.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch2 0:55: the narration and the ladder are unchanged. The rung 'clips' still stands for tier 2, and tier 3 is still 'built by an engine'. The reason given (the paper's wording is in the claim) does not change the on-screen rung names.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 0:55: 'One survey of this field' is unchanged. 'Survey' appears in no quoted sentence, so it cannot be checked against the sources given.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:10 says 'plain boxes', and 'flat gray shading' is explained at ch2 1:32 against the paper's 'untextured white-box pass'. The term 'white box' is not used on screen, which is acceptable.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 21,
+   "now": "partly fixed",
+   "why": "A is tied to red at ch2 0:10 to 0:15, but the film never says 'untextured white boxes'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "Same as note 3: ch3 0:58, 'short chunks' replaces 'a few frames', but the chunk size is still not in the sources.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "ch3 0:46 to 0:57: the chart heading now reads 'model-judged average of structure, style, quality', but the narration still says 'a mark out of a hundred'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch3 0:00: the narration is unchanged ('After more training'). 'Vague, not false' is fair as far as it goes, but the cause the paper names is dropped.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch3 1:27: the narration is unchanged ('One hides...'). The 'Wizard' tag at 1:28 to 1:41 makes the claim traceable, so the reason holds, but the name is never said.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch3 0:33: 'look reference' is still undefined in the narration. The swatch says only 'an example'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "ch3 0:21: the headline 'One fix is about timing' is unchanged. The equal-rounds bracket at ch3 0:50 supplies the qualification on screen.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "Same as note 3: ch3 0:58, 'short chunks' is still not a size the sources give for the engine's boxes.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "Same as note 3: 'few frames' is gone, but 'short chunks' remains the book's own size.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "Same as note 29: the headline is still unqualified; the bracket on screen carries the equal-steps comparison.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "ch4 0:00: CombatStateBench is named on screen and in the narration. 'Seedance 2.5 · Kling 4.0' appears on screen at ch4 0:55. The World Narrative Model study at ch4 0:39 is still unnamed.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 37,
+   "now": "not fixed",
+   "why": "ch4 0:26: 'A fairer test' is unchanged, and the paper's 'telling comparison' is not used. The reason given (the five-line limit) is not an accuracy reason.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 0:28 to 0:39: the 89% baseline is now a bar on the same axis as the 100% bar, with the gain between them.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "ch4 0:44: the pile is labelled 'each card = one attempt' and 'attempts per shot' is shown. 'Shot' is still never explained.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:00: the opener now says 'the engine-driven' model. State is defined at ch4 0:16 as 'what an engine holds as true', before 'engine state' appears on screen at ch4 0:21.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:49: 'Twelve checks ask if what the stand-in fixed is still there' gives the one-clause description the note asked for.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 0:28 to 0:39: same as note 38. The two bars are drawn, and the gain is shown between them.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "ch4 0:44: 'each card = one attempt' replaces 'the two averages'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 54,
+   "now": "not fixed",
+   "why": "ch4 0:26 to 0:39: the axis still reads 'action to action', '312 cases' is still absent, and there is no provenance caveat for ProxyGenBench.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 56,
+   "now": "partly fixed",
+   "why": "ch4 0:49 says 'Twelve checks' but not 'critical Preserve checks'. The stage label 'all 12 kept at once?' carries the 'all at once' part, but the narration does not.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:10 'A for red': tag A takes a red edge at about 0:12 and keeps it through 'A: standing' (0:18) and 'A: down' (0:22).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 0:50 says 'on longer', and the always-on bar carries an 'on longer' tag (57.8). The 'same 5 rounds, different time' bracket isolates the equal-steps pair.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:58 now says 'short chunks' and 'faces and light stay consistent'; the red jacket example is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch4 0:28 to 0:39: a grey 89% bar stands alone, then a 'same model' bar with '+ stand-in' rises to a green 'perfect' bar.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 0:09 to 0:26: the 8% LingBot bar carries no thumbnail.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:51 to 1:00: the headline sits on its own band, seven tiles sit in one row, and one green 'all kept' tile has a check mark.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:58: '1 in 7' is no longer printed over the heading, and the grid stays on the stage.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 0:58: the heading is clear, and the legend matches the green and red tiles.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch1 0:35 (frame at 40.0): still a grey ellipse over the back wall, and the copied pose is not drawn.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch1 0:27 (frame at 28.6): red stands under 'stands back up' beside a faded 'down at 0:04' ghost, so the reversal reads. The fall and rise fall between samples and cannot be checked here.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 1:10: the frames at 71.8 and 74.4 (the word 'artist') still show an empty left half.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "ch1 0:51 (frame at 53.7): red is still tipped with no label.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "ch1 0:27: the ghost and the 'stands back up' label carry the rise; the animation itself is not on the pages.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "ch1 0:26 to 0:27: same as note 13.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:10 says 'plain boxes', and 'flat gray shading' is named at 1:32 as the thing the model must not copy.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch1 1:10: the left half of the stage is still empty while 'artist' is said.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "ch2 1:19: 're-roll' is on stage from 1:29 to 1:32 per the sampler, but no dice or tag appears in the frames at 1:28.5 or 1:32.2.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "'Proxy' appears on no page frame between 0:28 and 0:36; the word is heard once at 0:22.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "See note 15.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "See note 1.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "ch2 1:17 to 1:29: the arrow and start box are there; the dice and 're-roll' are not visible on the pages (see note 18).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch3 0:58 says 'short chunks' (see note 3).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The ch3 0:44 chart heading reads 'model-judged average of structure, style, quality'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch3 0:00 still reads 'After more training'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch3 1:27: 'Wizard' appears only as a tag under the memory stack; the narration still says 'One'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch3 0:34: 'look reference' is still undefined; the swatch is captioned 'an example' only.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "ch3 0:21 still opens 'One fix is about timing'; the 0:50 line and the bracket supply the comparison later.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "The strips were removed and the three bars read clearly, which costs the late-only explanation (see issues).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "The 74 bar fills at 54.6 and the 81 bar at 57.8, on their numbers.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch3 1:17 to 1:18: the 'engine: down ≠ memory: standing' label sits on a solid plate, and the ≠ is larger.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "See note 3.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "See note 3.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "See note 29.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "CombatStateBench and Seedance 2.5 · Kling 4.0 are now named on stage. The World Narrative Model study at ch4 0:39 is still not named.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "not fixed",
+   "why": "ch4 0:26 still reads 'A fairer test', with no caveat and no paper wording.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 0:28 to 0:39: two bars on one axis, the 89% baseline drawn.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "ch4 0:44: the pile is labelled 'each card = one attempt'; 'shot' is still never defined.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:00 no longer uses 'state'; it is glossed at 0:16, before the 'engine state' tag at 0:21.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:49: 'Twelve checks ask if what the stand-in fixed is still there.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 1:11 'mood shot' and 1:21 'the split' are still undefined in words.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "ch4 0:00: 'CombatStateBench' sits top right on the chart, and 'a fighting test' is in the line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "ch4 1:35 and 1:43 still state the division twice.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "not fixed",
+   "why": "ch4 1:11 and 1:21: the plain-video and 'will it last?' beats still follow the limits and memory beats.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "ch4 1:03 to 1:12: the crate breaks with a red strike-through, and the 'C: crate' tile and tag agree.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 52,
+   "now": "partly fixed",
+   "why": "ch4 0:00 is now 14 words, but the subject 'the engine-driven Programmable World Model' still runs before its verb.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 53,
+   "now": "not fixed",
+   "why": "ch4 0:16 is unchanged: 'It came from a few dozen clips.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 57,
+   "now": "fixed",
+   "why": "ch4 1:35 has 'decides' back in the last two lines.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:12 says 'A for red, B for blue'. Tag A has a red edge from 0:15, and 'A: down' is red-edged at 0:22 and 0:53.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch4 0:39: a grey 89 percent bar for 'same model' beside a green 'perfect' bar, with the '+ stand-in' tag under the second bar only.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 0:03 to 0:21: the LingBot 8 percent bar carries no thumbnail.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 1:00: seven tiles inside the panel, one green with a check and six red. The legend and 'an example' agree with the tiles.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:00: 'about 1 in 7' sits in its own large line above the legend, and the tile grid stays inside the stage.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 0:52 to 1:00: 'all 12 kept at once?' is in its own box above the stage, clear of the figure.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch1 0:40: the grey ellipse still stands in for the copied background, and no tinted copy of the portrait backdrop is drawn.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch1 0:28: red stands with a faded ghost labelled 'down at 0:04' and a 'stands back up' tag. No frame shows red going down: at 0:25, on 'or', red is still standing and blue is the one down, so the 0:25 drop in the maker's report is not visible.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 1:12 and 1:14: the left half is empty while 'an artist or a game engine' is said. The boxes first appear at 1:17.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "Same frames as note 10: the rise is seen only as an end state, with the ghost and the tag, not animated in any sampled frame.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "Same frames as note 10: the fall and rise the line describes are not drawn in any sampled frame.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:10 says 'plain boxes'. The flat-shading point is made once, at ch2 1:37 to 1:43, with a crossed-out grey slab.",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "The 're-roll' tag is on the stage for 1:29 to 1:32, roughly the end of the phrase. No dice appear in the frames at 1:28 or 1:32, so the dice part of the contrast is not visible.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Same as note 15: 'plain boxes' at ch2 0:10, and the shading point at ch2 1:37.",
+   "reviewer": "story"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "A is red-edged from the 'A for red' line at ch2 0:12, so 'red's tag to down' points at a box the viewer can name.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "The moved box and the 'same fight, one change' label are clear. The dice and the 're-roll' tag are not in the frames that bracket them (see note 18).",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "ch3 1:28 to 1:41: 'Wizard' sits on a small tag under the memory stack for about 13 s. The narration still does not name it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "CombatStateBench is the chart title at ch4 0:00, and Seedance 2.5 and Kling 4.0 are on screen at 0:55. World Narrative Model is still never named.",
+   "reviewer": "story"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:00 no longer uses 'state'. 'What an engine holds as true' first appears at ch4 0:16.",
+   "reviewer": "story"
+  },
+  {
+   "note": 41,
+   "now": "partly fixed",
+   "why": "ch4 0:49: 'Twelve checks ask if what the stand-in fixed is still there' says what the checks are for, but not what any one of them tests.",
+   "reviewer": "story"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 1:11 'mood shot' and ch4 1:21 'the split' are still undefined in the narration and on the stage.",
+   "reviewer": "story"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "CombatStateBench is the chart title at ch4 0:00, before any use of 'state'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "ch4 1:35 'The video model decides what the fall looks like' and 1:43 'The engine holds the facts...' still state the division twice. The maker's reason, that the notes pull opposite ways, does not hold: notes 44 and 57 can both be met with one edit.",
+   "reviewer": "story"
+  },
+  {
+   "note": 45,
+   "now": "not fixed",
+   "why": "ch4 0:49 to 1:21: the limits, memory, plain-video and will-it-last lines are all still there, about 45 s before the callback at 1:35.",
+   "reviewer": "story"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 0:52 to 1:00: no crack lines on the stage or under the heading.",
+   "reviewer": "story"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "ch4 1:08 to 1:11: tile C and the courtyard tag both read 'C: crate'. The crate breaks into planks with a red strike by 1:11, and the dotted link starts at the wreckage.",
+   "reviewer": "story"
+  },
+  {
+   "note": 56,
+   "now": "not fixed",
+   "why": "The narration at ch4 0:49 says 'Twelve checks', not the paper's 'twelve critical Preserve checks, all of which must pass at once'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 57,
+   "now": "not fixed",
+   "why": "The closer at ch4 1:43 has no 'decide'. 'The engine decides' survives only at 1:35, where the chapter-one question is answered.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "At ch2 0:15 A has a red edge and B a blue edge (frame 15.3 s), and the tag reads 'A: down' with the red edge at 22.3 s. The red link is drawn before the fall.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "The bracket 'same 5 rounds, different time' spans only early and late at ch3 0:52 (frame 51.9 s), and the always-on bar is grey with an 'on longer' tag at 57.8 s. The headline 'One fix is about timing' (ch3 0:21, frame 23.5 s) still has no chart that names the comparison.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The 'few frames' and jacket lines are gone. From 59.9 s the narration reads 'in short chunks', and no jacket example is drawn.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "At ch4 0:39 (frame 39.2 s) two bars share one axis: 'same model' at 89% and 'same model + stand-in' at 100%. The stand-in tag is on the second bar only, with a dashed join.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "No thumbnail sits on either bar in the chart from ch4 0:07 to 0:20 (frames 6.7 s to 20.6 s).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "At ch4 1:00 (frame 60.2 s) the row has seven tiles, one with a green outline and check and six red. 'about 1 in 7' is large, with a matching legend.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "'all 12 kept at once?' sits in its own band above the stage, not over the figure or the tiles.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The heading is on its own line, and the tile row sits inside the stage panel at 60.2 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "At ch1 0:40 (frame 40.0 s) the copied background is still a grey ellipse and band across the back wall. No copied pose is drawn.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "At ch1 0:28 (frame 28.6 s) the 'stands back up' label and the 'down at 0:04' ghost are legible. But no sampled frame shows red on the ground, and at 25.4 s red still stands.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "At ch1 1:12 and 1:14 (frames 71.8 s and 74.4 s) the left half of the stage is empty. The boxes appear at 77.2 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "At ch1 0:52 (frame 53.7 s) red is tipped mid-fall, and the take shows him standing again at 56.4 s and 59.5 s. The '?' at 62.7 s marks the take, but the mid-fall frame still reads as a half-fall.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "Same frames as note 10: the label and ghost are clear, but the rise itself is not sampled.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "Same as note 10: the fall and rise are not sampled, although the ghost makes the sequence readable.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "The narration says 'plain boxes', the tags carry red and blue edges, and 'flat gray shading' is named and crossed out at ch2 1:43 (frame 103.5 s).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "not fixed",
+   "why": "No dice and no 're-roll' tag appear at ch2 88.5 s or 92.2 s. See the first issue.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "The 'proxy' tag is absent from the ch2 frames at 32.0 s and 36.1 s. The measured list shows it only from 0:32 to 0:34.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The stand-in is called 'plain boxes' at ch2 0:10, and 'flat gray shading' is shown as the thing not to copy at 1:43.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "At ch2 0:15 (frame 15.3 s) tag A has a red edge and tag B a blue edge, and both keep them for the rest of the chapter.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "At ch2 0:48 (frame 47.8 s) the 'A: standing' tag fades over a box that is already down, and at 50.2 s the tag reads 'A: down' cleanly. No garbled text appears on the pages.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "The arrow at ch2 1:25 (frame 85.1 s) and the roughly 40 px slide show a change. There is no side-by-side before and after, and the 'start' label is gone by 88.5 s. The dice are not visible.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "The narration now says 'in short chunks' (ch3 0:59), with no few-frame size and no invented chunk size.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The chart heading reads 'model-judged average of structure, style, quality, one study, one score each' in every frame from 47.6 s to 57.8 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "The 'Wizard' tag appears at ch3 1:30 (frame 90.4 s) as 'One' is said, and the 'old look' plate follows at 93.9 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "At ch3 0:38 (frame 38.4 s) the 'look reference' swatch is labelled 'an example', and nothing says what a look reference does.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "Same as note 2: the bracket isolates the equal-rounds pair, but the headline at ch3 0:21 is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "The 20-step strips are gone from the chart beat, and each bar sits on its own beat (ch3 0:44 to 0:57).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "The 74 bar is full at 54.6 s and the 81 bar at 57.8 s, both on their spoken numbers.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "At ch3 1:18 (frame 78.6 s) the label sits on a solid plate, the ghost is clear of it, and the ≠ is drawn large.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "Same as note 2.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "'CombatStateBench' is on the stage at ch4 0:00, and 'Seedance 2.5 · Kling 4.0' is on the stage at 0:57 to 1:00. The World Narrative Model user study is not named on the stage (0:39 to 0:49).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "At ch4 0:39 (frame 39.2 s) the 89% baseline is a bar on the same axis, not a floating label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "The pile is labelled 'each card = one attempt' from 46.7 to 49.7 s, with the 'attempts per shot, novices' legend beside it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "'all 12 kept at once?' appears with no check named on the stage. The tiles show fighter states, but nothing says what a check tests.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "'mood shot' and 'the split' are never defined on screen. The 'nothing to hold? skip the engine' tag is the only visual cue (ch4 1:14 to 1:21).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "'CombatStateBench' sits top right of the chart from the first frame (2.7 s), on its word.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "The same two-bar chart as note 4: 89% for the same model, 100% with the stand-in.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "No crack lines appear at ch4 0:52, 0:57 or 1:00 (frames 51.7 s, 57.2 s and 60.2 s).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "The same label as note 39: each card is labelled as one attempt.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "At ch4 1:11 (frame 71.2 s) the crate has broken into wreckage with a struck-through tag, a dotted link runs from the wreckage, and the memory tile is labelled 'C: crate'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "At ch4 1:45 the word 'video model' is said at 105.9 s with no orb on stage. The orb appears at 107.9 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 54,
+   "now": "not fixed",
+   "why": "The ProxyGenBench axis still reads 'action to action' at ch4 0:39 (frame 39.2 s), and the metric is not named.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 12.3 s to 15.3 s: 'A for red, B for blue' is spoken; by the 15.3 s frame tag A has a red edge and tag B a blue edge, and both hold through 18.7 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 50 to 57 s: the line now says 'for just as many rounds' and 'it was on longer', and the chart has a 'same 5 rounds, different time' bracket and an 'on longer' tag on the 81 bar.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:58 line now says 'short chunks' and 'faces and light'; the red-jacket example is gone and the memory frames light up on 'consistent'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch4 39.2 s: two bars on one axis, 89% grey 'same model' then 'perfect' green 'same model'; the '+ stand-in' tag sits only under the second bar.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 2.7 to 20.6 s: the LingBot bar shows 8% with no thumbnail.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 60.2 s: the headline has its own band, seven tiles appear, one with a green outline and check, and the legend matches.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 57.2 to 60.2 s: the grid sits inside the stage and clears the headline.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 57.2 to 60.2 s: the heading is on its own line above the stage and the tile grid is inside it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch1 40.0 s: the copied background is still a grey ellipse over the back wall, and the copied pose is not drawn. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch1 28.6 s: red stands with the 'stands back up' label and the 'down at 0:04' ghost. No page shows the fall, and the 0.9 s lie falls between sampled frames, so the fall cannot be confirmed.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch1 74.4 s: the left half is blank while 'an artist' is said; the boxes appear at 77.2 s. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "ch1 53.7 s: red is still caught half-tipped in the 'may override' take. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "ch1 28.6 s shows the rise endpoint with its label; the rise itself is not on any page.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "As for note 13: the standing red fighter and the ghost are on the 28.6 s page; the fall at 0:24 is not on any page.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "ch2 0:10 says 'plain boxes' and the stage boxes are still grey; the paper's 'untextured white box' is never said, and 'flat gray shading' appears only at 1:29.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch2 0:55 narration is unchanged: 'then clips' and 'a scene built by an engine'. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "not fixed",
+   "why": "ch2 88.5 s and 92.2 s pages: no 're-roll' tag and no dice on screen while 'rolling the dice' is spoken.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch2 32.0 s and 36.1 s pages: no 'proxy' tag. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "As for note 15: 'plain boxes' at 0:10, with 'flat gray shading' explained at 1:29; the paper's term is not reconciled.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch2 15.3 s: A carries a red edge and B a blue edge, and 'A for red' is spoken.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch2 47.8 s: the old tag is fading, not overprinted; 50.2 s shows 'A: down' clean.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch2 88.5 s and 92.2 s pages: neither the dice nor the 're-roll' tag is visible.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch3 59.9 s: the line says 'short chunks', with no 'few frames' detail.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "The chart heading now reads 'model-judged average of structure, style, quality' (47.6 to 57.8 s). The narration at 0:44 still says 'a mark out of a hundred'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch3 0:00 line is unchanged: 'After more training'. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "The 'Wizard' tag runs from 1:28 to 1:41; the name is never spoken.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "The narration is unchanged, and the swatch still says only 'an example'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "ch3 0:21 still opens 'One fix is about timing'. The 0:50 bracket now reads 'same 5 rounds, different time', which scopes the equal-steps test.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "The 20-step strips are gone, but the chart still runs as one beat from 0:44 to 0:57.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "The strips are removed. Bar-to-number timing cannot be checked at this page spacing.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch3 78.6 s: the label sits on a solid plate above the stage, clear of the ghost.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch3 0:58: 'short chunks', with no size given.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch3 0:58: 'short chunks', with no size given.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "CombatStateBench is named on the chart and in line 0 (audio unconfirmed). Seedance 2.5 and Kling 4.0 appear only as a stage tag (0:55 to 1:00), not in the narration. World Narrative Model is still unnamed.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "not fixed",
+   "why": "ch4 0:26 line is unchanged: 'A fairer test'. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch4 39.2 s: two bars, 89% and perfect, on one axis.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "The pile is labelled 'each card = one attempt' (46.7 to 49.7 s), but 'shot' is still never defined.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 line 0 no longer uses 'state'; line 1 (0:16) says 'what an engine holds as true'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:49 line: 'Twelve checks ask if what the stand-in fixed is still there.'",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 1:11 'mood shot' and 1:21 'the split' still have no definition in the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "CombatStateBench is the chart title from 0:00 and is said in line 0 (audio unconfirmed).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "Both division lines remain, at ch4 1:34 and 1:41. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "not fixed",
+   "why": "The caveat lines are unchanged. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 46,
+   "now": "fixed",
+   "why": "ch4 39.2 s: two bars, 89% and perfect, with the gain drawn between them.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "No crack lines on the 51.7, 54.4, 57.2 or 60.2 s pages.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "The 'C: crate' tag is on the tile and the courtyard (1:01 to 1:12); the crate breaks and is struck through by 71.2 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "No orb at 105.9 s, when 'video model' is said; the orb is present at 107.9 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "The 0:49 line names the twelve as checks that ask whether what the stand-in fixed is still there.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 52,
+   "now": "partly fixed",
+   "why": "The opener is 14 words, down from 16, but still has an appositive before its verb. Audio unconfirmed.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 53,
+   "now": "not fixed",
+   "why": "ch4 0:16 line is unchanged: 'It came from a few dozen clips'. Declined by the editor.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "No crack lines on the 51.7, 54.4, 57.2 or 60.2 s pages.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 56,
+   "now": "partly fixed",
+   "why": "'Twelve checks' is defined; 'critical Preserve' is not said.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 57,
+   "now": "partly fixed",
+   "why": "'Decides' is back at 1:34, but not in the closing line at 1:41.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.98,
+   "scores": {
+    "accuracy": 7.17,
+    "depth": 7.75,
+    "clarity": 8,
+    "story": 8.5,
+    "visual": 7.42,
+    "sync": 8.17,
+    "sound": 8.67,
+    "curiosity": 8.17
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 8.09,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.88,
+    "clarity": 7.92,
+    "story": 8.5,
+    "visual": 7.63,
+    "sync": 8.17,
+    "sound": 8.5,
+    "curiosity": 8.58
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

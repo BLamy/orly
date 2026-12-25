@@ -1,3 +1,4 @@
+import { captionParts, partStarts } from './caption-parts';
 import {
   captionFades,
   captionOpacity,
@@ -115,8 +116,14 @@ function spokenCaptions(
 export function fitToNarration(source: NarratedSource, narration: Narration): TimelineLike {
   const fit = () => {
     const map = createNarrationTimeMap(source, narration);
-    const captions = spokenCaptions(source, narration, map);
-    const fades: Span[] = mergeSpans(captions.flatMap((c) => captionFades(c, SPOKEN_FADE)));
+    const captions = spokenCaptions(source, narration, map).map((c) => {
+      const parts = captionParts(c.text);
+      return { ...c, parts, starts: partStarts(parts, c, c.words?.map(map.toPlayback)) };
+    });
+    const fades: Span[] = mergeSpans([
+      ...captions.flatMap((c) => captionFades(c, SPOKEN_FADE)),
+      ...captions.flatMap((c) => c.starts.slice(1).map((at) => ({ from: at - 0.001, to: at + 0.05 }))),
+    ]);
     return { version: source.version, map, captions, fades };
   };
   let fitted = fit();
@@ -138,7 +145,9 @@ export function fitToNarration(source: NarratedSource, narration: Narration): Ti
       const shown: CaptionItem[] = [];
       for (const c of captions) {
         const u = captionOpacity(c, time, SPOKEN_FADE);
-        if (u !== null) shown.push({ id: c.id, text: c.text, tex: c.tex, u });
+        if (u === null) continue;
+        const { id, text, tex, parts } = c;
+        shown.push({ id, text, tex, u, parts, part: Math.max(0, c.starts.findLastIndex((at) => at <= time)) });
       }
       return sceneState(sourceTime, shown, (ch) => frame.get(ch));
     },

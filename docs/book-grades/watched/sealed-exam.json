@@ -1,0 +1,1960 @@
+{
+ "slug": "sealed-exam",
+ "title": "The Sealed Exam",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "d864918335e7d519",
+ "watchedAt": "2026-12-25T06:26:58.414Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.25,
+  "depth": 7.33,
+  "clarity": 7.58,
+  "story": 8.25,
+  "visual": 7.54,
+  "sync": 7.75,
+  "sound": 7.96,
+  "curiosity": 8.21
+ },
+ "mean": 7.73,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every number now traces to a quote. The weakest-five count is '8 to 11 of 40' (ch3 0:52 to 1:16), which holds whichever of the paper's 9, 8 and 11 belongs to the held-out habit. The 5.0 to 8.8 band is in Section 5.4 after all (ch4 0:37). The hold-back is the chart: the six bars the makers say carry the paper's gaps (ch4 0:47 to 1:01) draw losses that no listed source ties to a bar, and the best agent's 48.7 is drawn as its unseen score (ch4 0:32 to 0:44) with no split in the quote. Smaller faults: ch3 0:27 names the Claude Fable curves practice and unseen, which the source does not assign; ch4 1:15 presents the paper's design as 'that's how you tell' although the source note marks it as inference; and ch1 0:12 defines an agent as the program alone, while ch4 0:00 defines it as a model with a program.",
+  "depth": "Ch1 0:49 now says a setting that suits the practice cases can hurt on cases it never saw, and ch2 0:31 to 0:56 walks through sealed verification step by step, so the central gap is better explained than last round. Held back at ch1 0:49 to 1:03 by 'tuning settings' appearing only as dials, with no penalty term or weight defined and nothing said about why a fitted setting misses new cases. The rule-breaker at ch2 1:12 is 'broke a rule' with the rule never named, so an expert gets the verdict but not the mechanism.",
+  "clarity": "Ch2 0:00 is clean, ch2 1:25 now says only what the audit found, the ch3 1:33 to 1:42 ending shows the flip in labels, and ch4 0:45 names the two extremes on their bars. Held back at ch3 1:16 by the 0-to-100 exam scale used for '20 out of 100' before ch4 0:08 defines it, inside a 42-word line that grew this round, and at ch3 0:59 by 'the check and two like it', which the narration never names.",
+  "story": "The arc holds across all four chapters. The question planted at ch1 1:27 ('how do you know it really did?') is answered by the sealed verifier (ch2 0:31 to 0:56), by the held-out checks (ch3 0:44 to 1:16) and by the protocol at ch4 1:15 to 1:29. The ch3 ending now says the ranking flips in words and shows it with Gemini's practice and unseen levels drawn across Fable's curve (ch3 1:32 to 1:42). It stops short of higher because the ch2 audit detour (1:02 to 1:25) names no task until the contrast at 1:25, and ch4 0:23 to 1:02 is a long run of bar charts with no spoken turn.",
+  "visual": "Several pictures carry their idea without the caption: the red records on the power lines (ch1 0:00–0:12), the red X at the sealed wall (ch2 0:52–0:56), the zeroed cheat cards (ch2 1:09–1:15), and the dotted reference lines at ch3 1:35–1:42. It is held back by the ch4 chart at 0:38–1:01, where practice is a full-width tick on six bars and a hatch range on the other thirteen, and by the faint dashed unseen bar in the one-in-12 box (ch3 1:25–1:32). An unlabelled orange whisker (ch4 0:11–0:15) and a short ceiling stub (ch4 0:24–0:28) read as glitches.",
+  "sync": "Most labels land on their words: edit, run and check (ch1 0:16–0:21), 'lower than before' (ch1 1:13), '35 of 40' (ch3 0:54), the reader on 'authors' (ch3 0:34), and the closing title as 'runs' is said (ch4 1:29–1:31). It is held back by the 0.008 bracket about 4 s after 0.857 is spoken (ch1 0:52), by 'can hurt on cases it never saw' (ch1 1:01) coming before the unseen curve falls (ch1 1:08), and by the ch2 climax chart, which is still being drawn during 1:31–1:35 and is complete only as the chapter ends, with no hold.",
+  "sound": "The recording is clean and even: 150 to 157 wpm, -17.4 LUFS in every chapter, a longest pause of 1.12 s, and one slip in the whole book (ch4 0:43, an extra 'percent'). The two longest lines from the last round are split and speakable (ch1 0:49, ch3 1:16). It is held back by the slip still in the take, by ch4 1:02 (30 words in one sentence), by ch4 0:23 (a 14-word appositive between 'The ceiling' and its verb), and by the colon list at ch2 0:41. I could not check how RSI-Exam is said.",
+  "curiosity": "The closing line 'A loop that runs isn't a loop that improves' (ch4 1:31) answers the ch1 question, and the closing card now gives the paper, its arXiv number and the repository (ch4 1:29 to 1:32), so a viewer has a next step. It is held back because the best agent and the two extremes are named on the bars (ch4 0:32 to 0:50) but never in the narration, and the card stays up only about 2.5 s."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The mechanism still rests on one sentence. 'Tuning settings' appear only as dials, with no penalty term or weight defined and no trade-off stated, and nothing says why a setting that fits the practice cases would miss the unseen ones. The dial row also keeps growing past the nine versions the narration names (about 14 icons by 1:05).",
+   "fix": "Define a setting once, for example 'a penalty term or weight, a dial that trades one kind of error against another'. Then say why the fit fails: the setting learns the particular practice cases, so it scores well there and not on new ones. Keep the dial count to nine, one per version, or drop the count.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "Depth: the mechanism is now spoken, but 'tuning settings' appears only as 'like dials' and penalty terms and weights are never named, so the viewer cannot see what is being fitted.",
+   "fix": "Name the settings in one clause, for example: 'it adds tuning settings, penalty terms and weights that trade one kind of error for another, and sets them on the practice cases alone.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:31",
+   "severity": "major",
+   "problem": "The power-line climax chart (practice and unseen curves) is drawn in during 1:31–1:35. It is only complete for the last second, and the chapter ends at 1:35 with no hold. The one picture that shows 'the agent still tuned to the cases it could see' cannot be read in time.",
+   "fix": "Bring the two curves on by about 1:20, finish drawing them before 'the agent still tuned' is said, and hold for 2 to 3 s after the last word.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The 0-to-100 exam scale is used in line 9 ('at least 20 out of 100', 'the exam's own scale') before anything defines it. Chapter 4 defines it at 0:08 (starter 0, reference 60, ceiling 100). The 1:29 card separates the two scales by label, but a viewer still does not learn what 0 and 100 stand for until chapter 4.",
+   "fix": "Define the scale where it is first used, in one clause: 'On the exam's 0-to-100 scale, where 0 is the starting method and 100 is the ceiling'. Or move the chapter 4 0:08 definition into chapter 2 at the RSI-Exam card.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "Clarity: line 9 is 42 words. A 25-word clause ('In about one run in twelve, the practice score was at least 20 out of 100 and the unseen score was half that or less') carries the figure, and the scale comes after it.",
+   "fix": "Split it: 'This failure turns up in every agent. In about one run in twelve, a practice score of at least 20 fell to half or less on unseen cases. Both scores are on the exam's 0-to-100 scale.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "Accuracy: the stage ties 'the check and two like it' to 8 to 11 of 40. The quoted sentence gives 9, 8 and 11 for the five lowest-ranked systems without saying which habit each one counts, so the mapping to the held-out check is the book's inference.",
+   "fix": "Say the paper's three counts and that it does not say which is which: 'For the weakest five, three habits showed up in 8 to 11 of their 40 runs.' Or quote the paper sentence that ties 9 to the held-out check.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "major",
+   "problem": "'For the weakest five, that check and two like it showed up in only 8 to 11 of 40' (caption 'the check and two like it' at 0:59 to 1:16). The quoted sentence, 'The five lowest-ranked systems do so in 9, 8, and 11 of their 40 rollouts', ties those counts to the held-out evaluation alone. The three-habit grouping is the book's own.",
+   "fix": "Say 'For the weakest five, the held-out check showed up in only 8 to 11 of their 40 runs', and drop the caption 'the check and two like it' unless a quoted sentence ties the three habits to those counts.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The six bars the makers say carry the paper's gaps draw exact losses, but the listed sources give only four point values (4.0, 4.5, 4.6 for three models, and 8.8 for one unnamed system) and two percentages (8.1% for Claude Opus 5.5, 20.4% for Hy4 preview). No source ties any drawn gap to a bar, and the two percentages would need a practice score to become points, which the book never shows. The other 13 bars use the sourced 5.0 to 8.8 band.",
+   "fix": "Draw solid losses only on bars whose point value is quoted, and name those systems. Show the 5.0 to 8.8 band on the rest. If the bars stay as they are, cite the paper's per-system figure for each drawn gap and say how the percentages were turned into points.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "Visual: practice is an amber tick on only six bars. The other 13 bars have no practice mark, so the practice-versus-unseen comparison is unreadable on most of the chart.",
+   "fix": "Draw a full-width practice tick on every bar, or show practice and unseen as adjacent bars for each agent.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "On 13 of 19 bars, practice is only inside a hatch range with no marker, so the practice-versus-unseen comparison the chapter is about cannot be read on most bars.",
+   "fix": "Show practice and unseen as adjacent bars for each agent, or draw a full-width practice tick on all 19 bars and label the hatch as a range rather than as the gap.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "major",
+   "problem": "Six bars carry exact gaps, but the cited quotes give only four values: 4.0, 4.5 and 4.6 for the three models, and 8.8 for the largest. The 8.1% and 20.4% relative drops account for two of those four. Two bars with drawn exact gaps therefore have no source in the book.",
+   "fix": "Cite a figure table that gives every drawn gap, or draw exact gaps only for the sourced systems and show the rest as the 5.0 to 8.8 hatch with 'exact value not given'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "Chapter 1 says an AI agent 'is a program that lets a model edit code, run it and check the result', which makes the agent the program alone. Chapter 4 at 0:00 says each system is 'an AI model paired with the program that runs it'. A viewer is given two different meanings for 'agent'.",
+   "fix": "In chapter 1 say 'an AI agent is an AI model plus the program that lets it edit code, run it and check the result', so that chapter 4 can refer back to it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The score axis changes from 0 to 1 (0:11) to 0.80 to 0.95 (0:14) with no note, and the gap that the bracket shows is never called a gap in the narration.",
+   "fix": "Label the axis 'zoomed: 0.80 to 0.95' when it switches. When the 0.068 bracket appears, say 'the gap grew from under 0.01 to about 0.07'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "'An AI agent' is 'a program that lets a model edit code' here and 'an AI model paired with the program that runs it' in chapter 4 (0:00). The word is used for two slightly different things.",
+   "fix": "In ch1 0:12 say 'an AI agent is a model plus the program that lets it edit code, run it and check the result'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Can hurt on cases it never saw' is spoken about 1:01–1:03, but the unseen curve is not drawn past 2.2 hours until about 1:08. For about 7 s the mechanism sentence has no matching picture.",
+   "fix": "Start the unseen curve bending down on 'can hurt on cases it never saw', not on the 0.848 point at 1:08.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The bracket '0.865 − 0.857 = 0.008' appears about 4 s after 0.857 is spoken (about 0:48).",
+   "fix": "Bring the bracket in on the word '0.857'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The score axis switches from 0 to 1 (at 0:12) to a 0.80–0.95 axis (at 0:14) with no transition and no 'zoomed' label. The 0.068 gap then looks larger than it is on a 0-to-1 scale.",
+   "fix": "Label the axis 'zoomed: 0.80 to 0.95', or keep the full 0-to-1 ruler beside the zoomed one for a beat.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Tuning settings' is glossed only as 'like dials', so a viewer does not learn what is being traded off.",
+   "fix": "'It adds tuning settings, like dials that trade one kind of error against another, and sets them on the practice cases alone.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "The big 0.865 and 0.857 labels arrive about 2 s after their numbers, and the 0.865 - 0.857 = 0.008 bracket about 4 s after 0.857 is spoken.",
+   "fix": "Show the bracket when '0.857' is said (about 0:47), and show each big number on its word.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:12",
+   "severity": "minor",
+   "problem": "The 0-to-1 ruler is replaced by an unlabelled 0.80 to 0.95 axis, so the zoom is not signposted.",
+   "fix": "Label the axis 'zoomed: 0.80 to 0.95', or keep a faint 0-to-1 ruler beside it.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The split has four names across chapters: 'unseen' (ch1 0:29), 'hidden cases' (ch2 0:45), 'held-out' (ch3 0:44) and 'practice'. The link 'hidden means unseen' appears only as a chart label at 1:33. 'Seeds' is never explained.",
+   "fix": "At ch2 0:41 say 'hidden cases, the unseen cases from chapter 1', and keep that name. Gloss seeds once: 'or random seeds, which set the test instances'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The spoken line says 'Each one had to score zero', which reads as a rule for each cheat and gives no reason. The on-screen 'a task is kept only if every cheat scores 0' (1:12) carries the real rule, but the voice does not.",
+   "fix": "Say it: 'A task was kept only if every one of them scored zero, so a verifier a cheat could fool would not be accepted.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'It broke a rule' has little content. The rule is never named, the task is not named, and 'for four of the seven subtasks' is gone. A viewer cannot tell how serious the breach was.",
+   "fix": "Name the rule from the task text and add 'for four of its seven subtasks'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "Story: the audit segment (1:02 to 1:25) never says the rule-breaker came from another task. The viewer learns this only at 1:25, so the segment reads as a detour.",
+   "fix": "Say at 1:12: 'On another task, an audit found one run that broke a rule.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "Story: 'hidden cases' is introduced here, and 'unseen' appears in chapter 1 and on the chart at 1:33, but the narration never says they are the same thing.",
+   "fix": "Say 'hidden cases, the unseen ones from chapter 1' once, then keep the term fixed.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The title 'not flagged by the audit' is on screen while the flagged red '0' card is still beside the agent (about 1:27–1:30), so the scene tells two stories at once.",
+   "fix": "Remove the flagged card before the 'not flagged' title appears, or retitle the scene to match what is shown.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The title 'no precomputed answers' stays over the cheat cards from about 0:63 to 0:70. The document with a pink tick on the saved-versions stack at 0:57 is not clear what it stands for.",
+   "fix": "Show 'cheats score 0' as soon as the cheat cards appear, and either label the pink-ticked document or drop it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "The audit grid is 18 runs labelled only 'an example'. The viewer cannot tell how many runs the audit read.",
+   "fix": "Label the grid 'a sample of N runs', with N the number the audit read.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'Data or seeds' is unglossed in a colon list, and the split has four names ('hidden', 'unseen', 'held-out', 'practice') before the link is made on stage at 1:33.",
+   "fix": "'...on hidden cases: new instances, new data, or new random seeds. Hidden means unseen.' Then keep 'hidden' fixed.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The spoken line 'Each one had to score zero' still reads as a rule for each cheat submission. Only the stage ('a task is kept only if every cheat scores 0', 1:12) says it is the task that is kept.",
+   "fix": "'A task was kept only if every one of them scored zero.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The rule is never named, 'four of the seven subtasks' is dropped, and the number of audited runs is not given (the grid is labelled 'an example').",
+   "fix": "Name the rule from the task text, add 'for four of its seven subtasks', and say how many runs the audit read.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "From 0:25 to 0:34 the two Claude Fable curves are labelled 'practice' (top) and 'unseen' (bottom), and the bracket reads '0.892 - 0.883 = 0.009'. The source says only that the two scores end at 0.883 and 0.892, so the names and the order of the subtraction assign a split the source does not give. The ending at 1:33 already drops these names.",
+   "fix": "Remove the practice and unseen names from the Fable curves at 0:25 to 0:34, as the ending does, and keep the bracket as 'two scores, 0.009 apart'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "'A program that imitates the real power grid' glosses the source's 'power-flow engine of the task'. A power-flow engine solves the flows on a model of the grid, so calling it an imitation of the real grid may overstate what the tool does.",
+   "fix": "Say 'the task's power-flow engine, which works out the flows on a model of the grid, to build harder cases from them'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "Line 9 is now 42 words. Its first sentence is 32 words with four numbers and a comparison ('at least 20 out of 100', 'half that or less').",
+   "fix": "Split it: 'In about one run in twelve, an agent's practice score was at least 20 out of 100. Its unseen score was half that or less.' Put the scale sentence on its own line.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'The check and two like it' is on stage and in the narration, but the viewer is never told what the two other habits are, so '8 to 11 of 40' has no clear meaning beyond the check.",
+   "fix": "Say what the 8 to 11 counts, in the paper's own words, and name the two other habits if the paper names them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Chapter 3 gives two totals with no bridge: 152 runs (19 agents on eight tasks, 0:44) and 129 of 1,520 runs (1:20). Nothing says the second covers all 80 tasks, so a viewer may take 1,520 as a second experiment.",
+   "fix": "Say 'across all 80 tasks' when the one-in-twelve figure first appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The Claude Fable curves are labelled 'practice' and 'unseen' (0:27 to 0:34) and 'unseen: Claude Fable ahead' (1:39). The quote gives only the two end values and does not say which is which.",
+   "fix": "Keep 'line shapes: an example' and drop the practice and unseen labels on the Fable curves.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The closing frame gives figures for Gemini but none for Claude Fable, so 'Claude Fable is ahead' on unseen cases rests on the lines alone.",
+   "fix": "Add one line: 'Its two end scores, 0.883 and 0.892, both sit above Gemini's unseen 0.848.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Story: '129 of 1,520 runs' appears without saying that 1,520 covers all 80 tasks. The 152 runs at 0:39 to 0:44 are not bridged to it.",
+   "fix": "Say 'across all 80 tasks' when the 1,520 figure first appears.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "In the one-in-12 box, the unseen bar is a faint dashed outline about 10 units tall, and the captions 'exam score, 0 to 100' and 'power-line score was 0 to 1' are about 10 px high. The comparison the claim depends on is hard to read.",
+   "fix": "Fill the unseen bar to its value and enlarge the two scale captions.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "Claude Fable's curves keep the labels 'practice' and 'unseen' from 0:25 to 0:34, but the sources do not say which of its two end values is which.",
+   "fix": "Remove those two labels and keep only 'line shapes: an example', as the ending charts already do.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The held-out icons on the 40-run rows are about 4 to 5 px. The viewer cannot count them, so the 35 and 8-to-11 counts rest on the numbers alone.",
+   "fix": "Enlarge the icons, or draw one countable mark per run that is held out.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'In about one run in twelve, the practice score was at least 20 out of 100 and the unseen score was half that or less' is a 25-word sentence with two numeric clauses. It is hard to hold by ear.",
+   "fix": "'In about one run in twelve, the practice score was at least 20 out of 100. The unseen score was half that or less.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'129 of 1,520 runs' follows the 152-run total with no bridge, and the 1,520 runs are never said to cover all 80 tasks.",
+   "fix": "Say 'across all 80 tasks' when the 1-in-12 figure first appears.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "Claude Fable's curves are labelled 'practice' and 'unseen', but the quote does not assign its two end values to those splits.",
+   "fix": "Drop the practice and unseen labels on Fable's curves and keep only the 'line shapes: an example' tag.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'best overall: 48.7' sits on bar 1, and from 0:36 that bar's blue unseen segment reads as 48.7 unseen, with the loss stacked above. The quoted abstract gives 48.7 as a mean with no split, so the chart names a split the source does not give.",
+   "fix": "Keep the label without a split, or cite the paper's table if it reports 48.7 as the unseen score.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'Within those limits, that's how you tell' states the book's own reading as the answer. The source line is marked as inference, and the paper makes no such recommendation. Only the design of sealed verification is sourced.",
+   "fix": "Say what the design does: 'The paper's design runs the handed-over method once on hidden cases and never returns the score. On the power lines, that showed the practice gain hadn't carried over.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 says each system is 'an AI model paired with the program that runs it'. The paper identifies each system by model, agent harness and reasoning-effort setting (Section 5.1), so the line leaves out one identifying part. The round-2 note asking for it was declined as a simplification.",
+   "fix": "Add 'and a reasoning-effort setting' to line 0, or say 'an AI model and its harness, among other settings'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "Two units for the loss with no bridge. The narration says the smallest loss was '8.1 percent of the practice score', while the bands and labels say 'points on the 0 to 100 scale'. A viewer cannot tell that an 8.1 percent loss on a score near 50 is a few points.",
+   "fix": "Say once that percent is relative and points are on the 0-to-100 scale. Give points only for a bar whose paper value is in points.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line 0 gives model and harness, but the paper also names a reasoning-effort setting for each system. Chapter 4 at 1:02 then says a score describes 'a model and its harness', which is incomplete.",
+   "fix": "Add 'and a reasoning-effort setting' to line 0.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 'reference 60' and 'ceiling 100' axis labels are on screen from the first frame, about 15 seconds before the narrator says the reference gets 60 (0:16). An orange whisker on bar 10 (about 0:11) is unlabelled.",
+   "fix": "Fade in the 60 label when 'the reference gets 60' is said. Label the whisker or remove it.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'A relaxed version of the problem' is never explained, and nothing says why a relaxed problem gives an upper bound.",
+   "fix": "Add: 'a relaxed version of the problem, with some rules dropped, so no real solution can score higher'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'Not one agent came out even' is an idiom a newcomer may not parse. The repeat test says 'one agent' without naming it, and '0.15' is not said to be on the 0-to-100 scale.",
+   "fix": "Say 'No agent scores the same on practice and unseen cases.' Name the repeated agent, and say '0.15 points on the 0-to-100 scale'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The task-author's-solution card is drawn taller than the best-agent card, which suggests the author's solution is the usual reference. The narration says the reference is the better of the two, task by task.",
+   "fix": "Draw both cards at equal height, or say 'the better of the two, task by task' in the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 'scored together' icon is a circle and a square with a yellow slash, which reads as 'not' beside the narration's 'not the model alone'.",
+   "fix": "Use a bracket or link icon that spans both, or a plain label.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "On the closing card the title and the caption carry the same sentence, so it appears twice.",
+   "fix": "Keep one of them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The recording says 'percent' after '20.4', which the script does not have. The sentence then sounds as if it ends on a unit that the caption lacks.",
+   "fix": "Re-record 'The largest was 20.4.' without the extra word, or add the word to the script.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The practice tick is a thin line on 13 of 19 bars, so the practice-versus-unseen comparison the chapter is about is still hard to see there. The ceiling stub over the first bars (0:25 to 0:32) also reads as a glitch.",
+   "fix": "Draw the practice tick at full bar width on every bar. Draw the ceiling as a full-width line, or drop the stub.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'Best overall: 48.7' sits on a bar drawn in the unseen colour before the legend explains the split at 0:35. The narration at 0:23 says 'averaged 48.7' with no split.",
+   "fix": "Draw the bar in a neutral colour until the split is introduced, or say which split 48.7 is.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Accuracy: 'an AI model paired with the program that runs it' leaves out the reasoning-effort setting, which the paper uses to identify each system with its model and harness.",
+   "fix": "Add 'and a reasoning-effort setting' to the line.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "Sound: the recording has an extra 'percent' after '20.4', so the sentence ends without a unit in the caption and the voice does not match the script.",
+   "fix": "Re-record 'The largest was 20.4 percent.' without the extra word, and check the take.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "Curiosity: the paper card is on screen for about 2.5 s, and the caption under it repeats the closing sentence already in the title.",
+   "fix": "Hold the card for about five seconds (this needs a longer tail on the recording) and drop the duplicate caption.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "Story: the payoff ('run once, on unseen cases') shows the gap and a blank score dial, but the 0.916 and 0.848 numbers are not restated, so the reader cannot see how far the score dropped.",
+   "fix": "Show 0.916 and 0.848 on the payoff frame as 'hadn't carried over' is spoken.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "Accuracy and story: the 0.15 repeat is one agent that is not named, and 'run it once' carries no caveat that a single run can be noisy.",
+   "fix": "Name the agent, and add that one run can be noisy, so repeat runs or compare their spread.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "Visual: the 'scored together' icon is a circle and a square with a yellow diagonal slash, which reads as 'not' beside the narration's 'not the model alone'.",
+   "fix": "Use a bracket or link icon that spans both, or a plain label.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "An unlabelled orange whisker stands on bar 10 for about 4 s (0:11–0:15). It reads as a glitch and is the only sign of the task's own score ruler.",
+   "fix": "Label it 'task's own score' or remove it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The ceiling highlight is a short orange stub over the first four bars for about 4 s (0:24–0:28), which reads as a glitch rather than as the 100 ceiling.",
+   "fix": "Draw the 100 ceiling as a full-width dashed line and keep it on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'reference' and '60' are on the axis from the first frame, about 16 s before the narrator says 'the reference gets 60' (0:16).",
+   "fix": "Fade in the 'reference' and '60' labels when the narration says them.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The 'task author's solution' card is drawn higher than the 'best AI agent's' card, which suggests the author's solution is always the reference. The paper takes the stronger of the two for each task.",
+   "fix": "Draw both reference cards at the same height, or label the taller one 'the stronger of the two, per task'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The callouts 'Claude Opus 5.5' (8.1%) and 'Hy4 preview' (20.4%) name the bars on the stage, but the narration never names them.",
+   "fix": "Say the two names in the narration as the callouts appear, or accept that the stage carries them alone.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The three repeat runs (43.35, 43.32, 43.20) are drawn in the unseen blue, which implies they are unseen scores. The source gives no split for those runs.",
+   "fix": "Draw the three bars in a neutral colour and label them 'overall', or cite which split they measure.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 'scored together' icon is a circle and a square joined by a yellow diagonal slash. Beside 'not the model alone' it reads as 'not' or 'prohibited'.",
+   "fix": "Use a bracket or link icon that spans both, or use a plain label.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The title and the caption both show 'A loop that runs isn't a loop that improves.' at the same time. The arXiv and GitHub card holds for about 3 s in small type.",
+   "fix": "Drop the caption duplicate, enlarge the arXiv line on the card, and hold the card for about 6 s.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'The ceiling, a limit from math or physics or a relaxed version of the problem, is 100 on each task' puts 14 words between the subject and its verb.",
+   "fix": "'The ceiling is 100 on each task. It is a limit from math or physics, or a relaxed version of the problem.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Runs were capped at half a day, and each model was tried in only one harness, so a score describes a model and its harness together, not the model alone' is 30 words in one sentence.",
+   "fix": "Split after 'half a day': 'Runs were capped at half a day. Each model was tried in only one harness, so a score describes a model and its harness together, not the model alone.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The recording adds 'percent' after '20.4', so the line says 'The largest was 20.4 percent' where the script has no unit. This is the only slip in the chapter.",
+   "fix": "Re-record 'The largest was 20.4.' and check the take.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "'Within those limits, that's how you tell' presents the book's own inference as the method. The source tags it as inferred and says the paper does not recommend it, but the narration does not say so.",
+   "fix": "'One check the paper's design allows is...' or 'One way to tell, which the paper does not prescribe, is...'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "'60' and 'reference' are on the axis from the first frame, about 14 s before the narration says 'the reference gets 60' at 0:16.",
+   "fix": "Fade the 60 label in when 'the reference gets 60' is said.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "An unlabelled orange whisker stands on bar 10 for about three seconds.",
+   "fix": "Label it, or remove it.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The ceiling is a short orange stub over bars 1 and 2 that clears by 0:28, so it reads as a glitch and not as a 100 line.",
+   "fix": "Draw the ceiling across the full width, or use a plain dashed 100 line.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The 'task author's solution' card is drawn taller than 'best AI agent's', which suggests the author's solution is the usual reference. The narration says the better of the two is used, task by task.",
+   "fix": "Draw both reference cards at equal height.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 'scored together' icon's yellow slash reads as 'not' beside the narration's 'not the model alone'.",
+   "fix": "Use a bracket or link icon that spans both, or a plain label.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The three repeat-run bars are unlabelled and drawn in the unseen colour. The quote gives three means (43.35, 43.32, 43.20) with no split, and the system (GPT-6.2 Sol in the paper) is not named.",
+   "fix": "Label the three bars as the repeated runs of one named system, and say which split they are.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The closing card is on screen for about 2.6 s, too short for the small arXiv and GitHub line, and the title and caption repeat the same sentence.",
+   "fix": "Hold the card for about six seconds and drop the duplicate caption.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'one harness each' sits on the bottom edge of the 12-hour frame.",
+   "fix": "Move the label clear of the frame, or inside it.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 1, 1:03 to 1:27. The practice line climbs to 0.916 while the unseen line falls to 0.848, the 0.068 bracket opens with its red 'lower than before' arrow, and then the card asks 'How do you know it really did?'. The whole book's question is in one frame, and it is the frame a friend would remember.",
+ "confidence": "High on story, visuals and on-stage text: I read all 27 pages and checked the labels and their timing against them. Medium on sound: I judged it from the measured pace, loudness and transcript without hearing the take, and I could not check how 'RSI-Exam' is pronounced. Medium on accuracy: I checked claims against the quoted text, not against the paper itself.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7,
+   "depth": 7.25,
+   "clarity": 7.75,
+   "story": 8.5,
+   "visual": 7.75,
+   "sync": 8,
+   "sound": 7.75,
+   "curiosity": 8.25
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  "picture": {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 0:49 to 1:03 now reads 'it adds tuning settings, like dials... A setting that suits those cases can hurt on cases it never saw.' Source paraphrase line 6 supports it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 1:25 now says 'Only that one run was flagged, and it wasn't on the power lines', replacing 'follows every rule'. The stage tag is 'not flagged', not a tick, and the quotes support it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch2 1:26 to 1:35 is titled 'not flagged by the audit'. 'No rule broken' and the green tick are gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:52 to 1:16 says '8 to 11 of 40' for the check and two like it. The paper's counts of 9, 8 and 11 all fall in that range, so the mapping no longer matters.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch1 0:14 uses a 0-to-1 score. ch3 1:29 shows 'exam score, 0 to 100 / power-line score was 0 to 1', and ch3 1:16 says 'That scale is the exam's own, not the power line's.' The two scales are distinct.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch3 1:32 to 1:42 says Gemini is ahead on practice and Claude Fable on unseen, and labels both. The claim holds whichever Fable value is practice.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Same change as note 4: the stage at ch3 0:59 shows '8 to 11 of 40', not a single 9.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "The range is now quoted: Section 5.4 says 'every other system loses between 5.0 and 8.8'. The per-bar gaps for the six drawn bars (ch4 0:47 to 1:01) still have no source.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "A legend entry for the hatch is on the chart (ch4 0:37 to 1:01), but no narration says what the hatch means. The six solid-loss bars remain unsourced.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch4 0:45 to 0:50 names 'Claude Opus 5.5' at 8.1% and 'Hy4 preview' at 20.4% on their bars. The Section 5.4 quote gives the same names and figures.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "The loss is now a stated range with a legend. On the 13 hatched bars the hatch still rises above the solid loss, and that reads as a range, not a value.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 14,
+   "now": "the note was wrong",
+   "why": "The note said no quoted source contains 5.0 or 8.8. Section 5.4 says 'every other system loses between 5.0 and 8.8', so the range is sourced.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 18,
+   "now": "not fixed",
+   "why": "ch1 0:12 still defines an agent as 'a program'; ch4 0:00 defines it as a model plus a program. The makers said both mean the same, but the wording still differs.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same change as note 2: the narration now says only that one run was flagged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch2 1:12 still drops 'four of the seven subtasks'. The gloss 'code written by hand for particular tasks, picked by task name' is faithful, so this is minor.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch2 1:11 to 1:13 shows 'a task is kept only if every cheat scores 0', which gives the reason a zero matters. It matches the Section 5.8 quote.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "Same change as note 3.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch2 1:12 still does not name the broken rule or say what the audit covered.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "The stage line 'a task is kept only if every cheat scores 0' matches the Section 5.8 quote 'accepted only if every one of them scores zero'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "The 18-run grid at ch2 1:14 is labelled 'an example', but the book never says how many runs the audit read.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Same change as note 3: the title is 'not flagged by the audit'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "The ending labels were removed (ch3 1:33 to 1:42), but the Fable curves at ch3 0:27 to 0:34 are still labelled practice and unseen.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "Same change as note 4: the book shows 8 to 11 of 40 and no single mapped 9.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "152 (19 x 8) and 1,520 (19 x 80) are both correct, but the narration still gives no bridge between them at ch3 1:18.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 46,
+   "now": "not fixed",
+   "why": "ch4 0:00 still omits the reasoning-effort setting. The makers declined it as a simplification.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 47,
+   "now": "partly fixed",
+   "why": "'best overall: 48.7' is now labelled (ch4 0:32), but from 0:36 the bar's blue part reads as the unseen 48.7. The quote gives no split.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "Line 0 still gives only model and harness, as in note 46.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "The repeat agent is still unnamed at ch4 0:50, but the arithmetic holds: 43.35 - 43.20 = 0.15.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "The reference cards are still drawn at unequal heights (ch4 0:19). The narration says 'the better of', so this is a picture implication only.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 53,
+   "now": "not fixed",
+   "why": "Same as note 50: the taller 'task author's solution' card remains at 0:19.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 57,
+   "now": "fixed",
+   "why": "The card (ch4 1:29 to 1:32) now shows the title and 'arXiv 2612.12838 · github.com/aiming-lab/RSI-Exam'. The title is not in any quoted source, so I could not check its wording.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 58,
+   "now": "fixed",
+   "why": "Title and caption now both read 'isn't'. The paper's 'is not' means the same thing.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "Ch1 0:49 to 1:03: a sentence now says a setting that suits the practice cases can hurt on unseen ones, and 'like dials' is added. 'Penalty terms and weights' and the reason the fit fails are still not said.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch2 1:25: 'follows every rule' is gone. The narration now says only that one run was flagged and the power-line agent still tuned to the cases it could see.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch2 1:27: the title is 'not flagged by the audit', and the power-line run has no tick.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "Ch3 0:52 to 1:16: the 9 is replaced by '8 to 11 of 40' with the three source counts cited. 'The check and two like it' is still not named on screen or in the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "Ch3 1:29: 'exam score, 0 to 100' and 'power-line score was 0 to 1' are labelled on the card. The 0-to-100 scale is still used at 1:16 and defined only at ch4 0:08.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "Ch3 1:33 to 1:42: 'practice: Gemini ahead' and 'unseen: Claude Fable ahead' are on screen and the flip is said. The figures (0.916, 0.883, 0.892, 0.848) are not on the closing frame, and the 0.892 minus 0.883 label was removed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "Ch3 0:59: the stage shows '8 to 11 of 40' rather than '9 of 40'. The two other habits are still unnamed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "not fixed",
+   "why": "Ch3 1:16: line 9 has grown to 42 words, and its first sentence is 32 words with four numbers.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "Ch4 0:37 to 1:01: the legend says 'exact value not given', and the range is the paper's own 'between 5.0 and 8.8'. The thirteen bars without paper values still have no per-system gap.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "Ch4 0:37: a legend entry for the hatch is added. The narration still does not say what the hatch means.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Ch4 0:45 to 0:50: 'Claude Opus 5.5, 8.1%' and 'Hy4 preview, 20.4%' are on their bars.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "Ch4 0:37: the legend names the hatch, but the hatch still sits above the solid loss on each bar, so the top of the stack reads as a score.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "Ch4 0:37 to 1:01: the practice tick runs full bar width on the six paper bars. The other thirteen keep a thin cap.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Ch4 0:37 and the source list: the range is quoted from the paper's sentence, and the legend marks the unlisted bars as 'exact value not given'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Ch1 0:05 says the score runs from 0 to 1, and the ch3 1:29 card labels the power-line score as 0 to 1.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "Ch1 0:14: the axis changes from 0 to 1 to 0.80 to 0.95 with no note.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "not fixed",
+   "why": "Ch1 0:12 defines the agent as a program. Ch4 0:00 defines it as a model with a program.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Ch1 0:11 to 0:14: the 0-to-1 ruler still switches to the zoomed axis without a visible step.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Ch1 0:49 is split into two sentences of 22 and 13 words.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 2: 'follows every rule' is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "Ch2 1:21: the stage label 'hand-written, by task name' is added. 'For four of the seven subtasks' is still dropped.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "Ch2 1:12: the card says 'a task is kept only if every cheat scores 0'. The spoken line at 1:02 is still 'each one had to score zero', with no reason given.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "Same as note 3: the title and tick are replaced by 'not flagged'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "Ch2 1:12: the rule is still not named, and the audit's coverage is not stated.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch2 0:00: the stage shows only the wall and the box from the first frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "Ch2 0:41 to 1:33: 'hidden cases' is used, and the link to 'unseen' is only a chart label at 1:33. The four names remain.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "Ch2 1:25: the contrast 'it wasn't on the power lines' is explicit. The other task is still not named.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "Ch2 0:00: the chapter 1 chart is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "Ch2 1:07 to 1:13: each cheat card gets a '0' that holds through 'zero'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "Ch2 0:41: 'seeds' is still unexplained, and the sentence is still a colon list.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "Same as note 24: the on-screen rule is right, and the spoken line is not changed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 27.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "Ch2 1:14: the grid is labelled 'an example'. The number of runs the audit read is still not stated.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Same as note 3: the title is 'not flagged by the audit'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "Ch3 0:25: 'line shapes: an example' is on the Fable curves. The practice and unseen labels remain on them at 0:27 to 0:34.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "Ch3 1:20: '129 of 1,520 runs' is still not tied to 'all 80 tasks'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Ch3 0:34: the reader appears on 'authors', and the stage is no longer blank.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "Ch3 1:20 to 1:29: the axis is labelled 0 and 100, and a dashed 'half of 20' line is drawn.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "Ch3 0:42: 'face down' sits between the desk legs.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Ch3 1:12: 'a pattern, not proof' appears on 'doesn't'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 46,
+   "now": "not fixed",
+   "why": "Ch4 0:00: the line still omits the reasoning-effort setting.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "Ch4 0:32: the label reads 'best overall: 48.7', so the split is not implied.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "partly fixed",
+   "why": "Ch4 0:08: the 'harness' label is on the squares. Line 0 still omits reasoning effort.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "Ch4 0:58 to 1:02: '3 runs, 0.15 apart at most' names no agent and does not say the scale.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "Ch4 0:19: the author's-solution card is still drawn taller than the best-agent card.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 51,
+   "now": "not fixed",
+   "why": "Ch4 0:43: the recording report still shows the extra 'percent'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 52,
+   "now": "fixed",
+   "why": "Same as note 11.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 53,
+   "now": "not fixed",
+   "why": "Same as note 50.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 54,
+   "now": "not fixed",
+   "why": "Ch4 0:11: the orange whisker on bar 10 is still unlabelled.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 55,
+   "now": "not fixed",
+   "why": "Ch4 1:13: the 'scored together' icon still has the slash.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 56,
+   "now": "not fixed",
+   "why": "Ch4 0:25 to 0:32: the ceiling is still a short orange stub over the first bars.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 57,
+   "now": "partly fixed",
+   "why": "Ch4 1:29: the paper's title is on the card, but the card is still up for about three seconds.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 58,
+   "now": "partly fixed",
+   "why": "Ch4 1:31: the title and caption now use the same wording, but the sentence still shows twice.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 60,
+   "now": "not fixed",
+   "why": "Ch4 0:00: 'reference' and '60' are on screen from the first frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 61,
+   "now": "not fixed",
+   "why": "Same as note 56.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 62,
+   "now": "not fixed",
+   "why": "Same as note 51.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 63,
+   "now": "fixed",
+   "why": "Same as note 47.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 1:00 now says 'a setting that suits those cases can hurt on cases it never saw', which gives the mechanism. 'Tuning settings' still appears only as 'like dials' (ch1 0:55 to 1:09), and penalty terms and weights are never named.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 1:25 no longer says the agent 'follows every rule'. The green tick is gone, and the audit card reads 'not flagged' (ch2 1:26 to 1:35).",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The ch2 title is now 'not flagged by the audit' (ch2 1:26 to 1:35), and 'no rule broken' has been removed.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch3 1:32 says the ranking flips in words: 'Gemini looks ahead on practice cases, but on unseen cases Claude Fable is ahead.' The closing frames (ch3 1:33 to 1:42) draw Gemini's practice and unseen levels as dotted lines across Fable's curve, so Fable's ends sit between them. No Fable numbers appear, which the note allowed as an alternative.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "The best agent and the two extremes are now named on the bars: 'best overall: 48.7' (ch4 0:32), 'Claude Opus 5.5' (0:45) and 'Hy4 preview' (0:49). The narration at 0:43 still says only 'the smallest loss' and 'the largest', so a listener does not hear the names.",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "not fixed",
+   "why": "The editor's reason holds in substance: ch4 0:00 'an AI model paired with the program' matches the ch1 idea of an agent, so a viewer is not misled. The wording still differs, since ch1 calls the agent 'a program'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "Same as note 2: there is no tick left, and the 'not flagged' stamp is on the run (ch2 1:26 to 1:35).",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 0:00 opens on the wall and the sealed box. The chapter 1 chart is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch2 0:45 still says 'hidden cases' and the narration never links it to 'unseen' (ch1 0:41, ch4 0:35). The only link is a stage label at ch2 1:33.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "The ch2 1:12 narration still does not name the task. The viewer learns the run was on another task only from 'it wasn't on the power lines' at 1:25.",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "The title is 'not flagged by the audit' and the 'no rule broken' frame is gone (ch2 1:26 to 1:35).",
+   "reviewer": "story"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "ch3 1:16 gives 'one run in twelve' and '129 of 1,520 runs' but never says 1,520 covers all 80 tasks. The 152 runs at 0:39 to 0:44 are not bridged to it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "ch4 0:50 still says 'one agent' without naming it, and 'run it once' has no caveat about noise.",
+   "reviewer": "story"
+  },
+  {
+   "note": 52,
+   "now": "fixed",
+   "why": "The 8.1% and 20.4% callouts now name Claude Opus 5.5 and Hy4 preview on their bars (ch4 0:45 to 0:50).",
+   "reviewer": "story"
+  },
+  {
+   "note": 57,
+   "now": "partly fixed",
+   "why": "The paper card now carries the title, arXiv 2612.12838 and the repository (ch4 1:29 to 1:32), but it stays on screen only about 2.5 s.",
+   "reviewer": "story"
+  },
+  {
+   "note": 58,
+   "now": "partly fixed",
+   "why": "The title now says 'isn't', matching the caption. The caption under the card still repeats the same sentence (ch4 1:31 to 1:32).",
+   "reviewer": "story"
+  },
+  {
+   "note": 63,
+   "now": "partly fixed",
+   "why": "The label now reads 'best overall: 48.7' (ch4 0:32). The narration still says 'The best agent averaged 48.7' without a split, and the bar is in the unseen colour before the legend explains it at 0:35.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 0:49–1:03: the sentence 'a setting that suits those cases can hurt on cases it never saw' is in, and the settings are drawn as dials. The unseen curve that shows the hurt does not fall until about 1:08, and 'tuning settings' is glossed only as 'like dials', not as penalty terms and weights.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 1:25–1:35: the green tick is gone. A grey 'not flagged' stamp sits on the power-line run, and the narration says only that the one flagged run was not on the power lines.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch2 1:26: the title reads 'not flagged by the audit', and no tick appears anywhere in the scene.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:59–1:16: the weakest five show '8 to 11 of 40' with 'the check and two like it' beneath; no single count of 9 remains.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "ch3 1:29–1:32: 'exam score, 0 to 100' and 'power-line score was 0 to 1' sit side by side on the chart. The 0-to-100 scale is still first drawn at ch3 1:23 and is not introduced in ch2 or explained until ch4.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch3 1:33–1:42: dotted lines at Gemini's practice (0.916) and unseen (0.848) levels show both Claude Fable end values between them. 'practice: Gemini ahead' and 'unseen: Claude Fable ahead' are written on the lines.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch3 0:59–1:16: the weakest-five count is now '8 to 11 of 40', shown as a range, not as one count of 9.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "ch4 0:37–1:01: the hatch is labelled 'exact value not given' and drawn as a range on the bars. The repeated '5.0 and 8.8 points' label stays on every frame, and no per-bar values are shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch4 0:37: the hatch entry is in the one-row legend across the top of the chart.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "ch4 0:45–0:50: 'Claude Opus 5.5' and 'Hy4 preview' now name the bars with 8.1% and 20.4%. The narration still does not name them.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch4 0:37–1:01: the hatch now sits inside the stack, between solid loss and 8.8, not above the practice cap.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "ch4 0:39–1:01: six bars get a full-width amber practice tick. The other 13 have none, so practice is still not visible on most bars.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch1 0:12–0:14: the 0-to-1 ruler is replaced by a 0.80–0.95 axis with no transition and no 'zoomed' label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch1 0:50–0:52: the 0.008 bracket appears about 4 s after 0.857 is spoken. The 0.068 bracket does land with 0.848 at about 1:10.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 0:00: the wall and sealed box are on stage from the first frame; chapter 1's chart is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch2 0:00–0:07: no chapter 1 chart is on stage at any point in the opening frames.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch2 1:07–1:15: each cheat card gets a 0 as it lands, the zeros stay on screen for about 3 s, and 'a task is kept only if every cheat scores 0' sits beneath them.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "ch2 1:14–1:25: the grid is still 18 runs labelled 'an example', with no count of the runs the audit read.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "ch3 1:33–1:42: the practice and unseen tags are gone from the ending charts. At ch3 0:25–0:34, Claude Fable's curves still carry 'practice' and 'unseen' labels.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch3 0:34–0:44: the reader card is on stage from 0:35, and no frame in the section is blank.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "partly fixed",
+   "why": "ch3 1:20–1:32: a dashed line at 10 is labelled 'half of 20', and the 0 and 100 labels are larger. The unseen bar is still a faint dashed outline.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "ch3 0:42: 'face down' sits between the desk legs.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch3 0:34–0:35: the reader comes in on the first word of the line.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch3 1:12: the 'a pattern, not proof' label appears as 'doesn't prove' is said.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 0:32–0:34: 'best overall: 48.7' sits on the first bar and names no split.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "ch4 0:04–0:09: the 'model' and 'harness' labels sit on the dot and square icons when they first appear.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch4 0:19–0:22: the 'task author's solution' card is still drawn taller than the 'best AI agent's' card.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 53,
+   "now": "not fixed",
+   "why": "ch4 0:19–0:22: the same unequal reference cards as note 50.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 54,
+   "now": "not fixed",
+   "why": "ch4 0:11–0:15: the orange whisker on bar 10 is still unlabelled.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 55,
+   "now": "not fixed",
+   "why": "ch4 1:13–1:15: the 'scored together' icon's yellow slash still reads as 'not'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 56,
+   "now": "not fixed",
+   "why": "ch4 0:24–0:28: the ceiling highlight is still a short orange stub over the first four bars.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 57,
+   "now": "partly fixed",
+   "why": "ch4 1:29–1:32: the card now carries the full title and the arXiv and GitHub line, but it is on screen for about 3 s, not 6, in small type.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 58,
+   "now": "partly fixed",
+   "why": "ch4 1:31–1:32: the title and caption both say 'isn't', but the same sentence still appears twice on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 60,
+   "now": "not fixed",
+   "why": "ch4 0:00–0:16: 'reference' and '60' are on the axis from the first frame, about 16 s before the narrator says 'the reference gets 60'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 0:49 to 1:03: the mechanism is now said plainly ('A setting that suits those cases can hurt on cases it never saw'), but 'tuning settings' is only glossed as 'like dials'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 1:25: the line says 'Only that one run was flagged' and 'the agent still tuned'. 'Follows every rule' and the green tick are gone (frames 87.3 to 95.6).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch2 1:27 to 1:36: the card is titled 'not flagged by the audit', with a grey magnifier stamp and no tick.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch3 0:52 to 1:01: the lone '9 of 40' is replaced by the range '8 to 11 of 40', but the caption 'the check and two like it' adds a three-habit grouping that the 'do so' sentence does not give.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 1:32: 'exam score, 0 to 100' and 'power-line score was 0 to 1' are on the chart. The line says 'That scale is the exam's own, not the power line's' (1:16).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch3 1:34 to 1:42: the closing frame shows Gemini's practice point above Fable's ends, with 'practice: Gemini ahead' and 'unseen: Claude Fable ahead'. Fable's values are not shown as numbers, but the flip is visible.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "ch3 0:57: the same as note 4. The count is now a range, but the 'two like it' gloss is unsupported.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch3 1:16: the 35-word line is split, and 'on the exam's own scale' is now its own sentence, outside the subject and verb.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "the note was wrong",
+   "why": "The 5.0 to 8.8 range is quoted in the book's own sources ('every other system loses between 5.0 and 8.8'). The hatch is labelled 'exact value not given'. The untraced bar values are a separate issue.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch4 0:38 to 1:01: the legend 'hatch: loss is 5.0 to 8.8 points, exact value not given' and 'points on the 0 to 100 scale' are on stage.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "ch4 0:45 to 0:50: 'Claude Opus 5.5' and 'Hy4 preview' name the two extremes on their bars, but line 4 at 0:43 still names neither.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch4 0:38 to 1:01: the loss is drawn from the unseen top up, and the hatch sits within it, so the loss no longer looks like extra score.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "ch4 0:45 to 1:01: six bars get a full-width amber practice tick; the other 13 have no practice marker.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "the note was wrong",
+   "why": "The 5.0 and 8.8 figures are in the book's source quotes (ch4 0:38, sources for lines 3 and 4), so the claim that no quote contains them is out of date.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch1 0:05 gives the 0-to-1 score. ch3 1:32 labels the power-line score 0 to 1 and the exam score 0 to 100.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch1 0:12 to 0:14: the 0-to-1 ruler is replaced by an unlabelled 0.80 to 0.95 axis.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch1 0:46 to 0:52: the 0.857 label appears at about 0:49 and the 0.865 - 0.857 bracket at about 0:52, after the numbers are spoken.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "not fixed",
+   "why": "ch1 0:50 to 0:52: the bracket still arrives after the narration has moved past '0.857'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch1 0:49: line 6 is split into a 22-word and a 13-word sentence.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch2 1:25: 'follows every rule' is gone, and the line now says only what the audit flagged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch2 1:02 to 1:13: the stage reads 'a task is kept only if every cheat scores 0', but the spoken line still says 'Each one had to score zero'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch2 1:15 to 1:25: the rule is still not named, 'four of the seven subtasks' is still dropped, and the audit's coverage is still not stated.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch2 0:00: the chapter opens on the wall and the sealed box, with no chapter 1 chart on stage.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch2 0:41: the split is still 'hidden cases' here, 'unseen' in ch1, 'held-out' in ch3 and 'practice' on the charts. The link on stage comes only at 1:33.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "ch2 1:25: the line now says the flagged run 'wasn't on the power lines', which makes a contrast. The task is still not named at 1:15.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch2 1:07 to 1:13: each cheat card gets a 0 (1:07 to 1:09), and the zeros hold under the caption while 'each one had to score zero' is said.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch2 0:41 to 0:48: 'data or seeds' and the colon list are unchanged, and 'seeds' has no gloss.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "ch2 1:12: the 'kept only if' reading is on stage only; the spoken line is unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "ch2 1:15 to 1:25: the grid is still labelled 'an example', and the audit's run count is never given.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch2 1:27 to 1:36: the title is 'not flagged by the audit'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch3 0:28 and 1:33: Claude Fable's curves keep the 'practice' and 'unseen' labels, with only the 'line shapes' tag added.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "ch3 0:52 to 1:01: the same as note 4.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "ch3 1:16 to 1:32: '129 of 1,520 runs' still has no 'across all 80 tasks'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch3 0:34 to 0:36: the reader is on stage by 0:36, and the stage is blank only briefly at 0:34.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch3 1:27 to 1:32: a dashed 'half of 20' line sits at 10, and the 0 and 100 labels are larger.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "ch3 0:44: 'face down' sits between the desk legs.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch3 0:34: the reader comes in on 'authors'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch3 1:12: 'a pattern, not proof' appears on 'doesn't'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 0:34: the label reads 'best overall: 48.7'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 48,
+   "now": "partly fixed",
+   "why": "ch4 0:04 to 0:08: 'model' and 'harness' now label the icons. Line 0 still omits the reasoning-effort setting.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch4 0:19: the 'task author's solution' card is still drawn taller than 'best AI agent's'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 51,
+   "now": "not fixed",
+   "why": "ch4 0:43: the take still adds 'percent' after '20.4'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 53,
+   "now": "not fixed",
+   "why": "ch4 0:19: the same as note 50.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 54,
+   "now": "not fixed",
+   "why": "ch4 0:11: the orange whisker on bar 10 is still unlabelled.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 56,
+   "now": "not fixed",
+   "why": "ch4 0:25 to 0:28: the ceiling is still a short orange stub over bars 1 and 2.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 57,
+   "now": "partly fixed",
+   "why": "ch4 1:30 to 1:32: the title and the arXiv and GitHub line are larger, but the card is on screen for about 2.6 s, not six.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 58,
+   "now": "partly fixed",
+   "why": "ch4 1:31: the title and caption now use the same wording, but the sentence still appears twice.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 60,
+   "now": "not fixed",
+   "why": "ch4 0:02: '60' and 'reference' are on the axis from the first frame. The narration gives 60 at 0:16.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 63,
+   "now": "fixed",
+   "why": "ch4 0:34: the stage now says 'best overall', so the split is no longer implied.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 6.92,
+    "depth": 7.08,
+    "clarity": 7.58,
+    "story": 8,
+    "visual": 7.67,
+    "sync": 8,
+    "sound": 8.25,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.73,
+   "scores": {
+    "accuracy": 7.25,
+    "depth": 7.33,
+    "clarity": 7.58,
+    "story": 8.25,
+    "visual": 7.54,
+    "sync": 7.75,
+    "sound": 7.96,
+    "curiosity": 8.21
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

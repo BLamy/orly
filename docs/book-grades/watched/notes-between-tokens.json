@@ -1,0 +1,1816 @@
+{
+ "slug": "notes-between-tokens",
+ "title": "Notes Between Tokens",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "0f1d586fae61d7f4",
+ "watchedAt": "2026-12-25T06:19:59.872Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8.25,
+  "visual": 7.58,
+  "sync": 7.5,
+  "sound": 7.17,
+  "curiosity": 8
+ },
+ "mean": 7.63,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most on-stage numbers now match their quotes: 58.8, 82.8, 48.5, 49.3, 56.4, 1.88, 3.69, 4.80, 2.080, and the plain row's 1.35 and 47 (ch1 1:05, ch3 0:10 to 1:26, ch4 0:24 to 0:51). Three claims still go past their sources: the 45.3 bar is labelled 'note alone on the second copy' although the quote calls Concatenated 'unplotted' and never defines it (ch3 1:12); the 50.7 bar takes the 5.7-point gap as Recycler's, but the quoted sentence names no design (ch3 1:12); and the closing 'as long as nobody wrote on the token's own copy' (ch4 1:42) is a condition the paper tested only at 113M. The 0.54 at ch4 1:00 does check: 0.418 × 51.2 / 39.7 ≈ 0.54, but the setting is a fixed dataset that the book never names.",
+  "depth": "The core mechanism now runs on the stage. At ch3 1:33 the two copies pull apart and the probes read 82.8 and 56.4, the minus sign and 2.2-times bars show the subtraction at ch3 0:59 to 1:05, and the 0.3 sweep appears at ch2 1:04. Held at 7.5 by the '0.54 of the time' at ch4 1:10 with no inputs (the source gives 0.418 times the FLOPs and MFU of 39.7% against 51.2%), by 'learns a trick on its own' at ch3 0:55, which names the routing without saying what it computes, by the memory cost at ch4 1:17 that is stated but not explained, and by ch2 0:28, which gives no reason for the noise.",
+  "clarity": "Terms are better defined. 'Signal' is defined at ch3 1:14 and headed 'learning signal, two steps back'. The tie is drawn on a ticked loss ruler at ch4 0:26 to 0:29, and 'read 1' and 'read 2' name the training reads at ch4 1:40. Held at 7.5 by the missing unit on the signal numbers (ch3 1:16 to 1:24), by 'pass' still meaning a decoding pass at ch4 1:17 beside the training 'read', by the example words 'capital' and 'France', which the ch1 narration never names, and by the appositive at ch4 1:00 that a listener cannot parse in one breath.",
+  "story": "The arc is the strongest part. The chapter 1 question (1:20) returns word for word at ch4 1:31 over the clean-copy card, with 'yes, with conditions' under it. The clean copy is labelled at ch2 1:14, carried through ch3, and used in the answer. The chapter 1 'why: chapter 3' pill (1:19) pays off in ch3's smudge, 58.8 against 82.8. Chapter 3 ends on the smallest model in nested boxes, and chapter 4 opens 'Now the largest test'. Held back by a real gap: the 1.3B loss result is called a tie (ch4 0:24) and the book never says the loss gain did not carry to the larger model. The 113M loss win at 0:49 then reads as the headline.",
+  "visual": "Several picture faults are fixed: the Ch1 1:04 to 1:21 ruler is to scale with labelled gaps, Ch2 0:59 to 1:02 grows the note to the token's height, Ch3 0:59 to 1:03 shows a minus sign, Ch3 1:27 to 1:33 pulls the two copies apart with probe beams, Ch4 0:26 to 0:29 draws the tie at 1.30, Ch4 0:48 holds the 24.1 bar for about 3 s, and Ch4 1:18 to 1:31 shows the twice-memory stacks. Held back by Ch4 0:37 to 0:44, where the box test's glyphs sit over the math bars, by the dim 'of' and 'France' cards at Ch1 0:32 to 0:39, and by an unexplained thin white line on the note card at Ch3 0:52 to 0:55.",
+  "sync": "Most cues land on their words: Ch2 1:00 'fade out' and 'drown', Ch3 0:59 'subtracts', Ch3 1:31 'tell them apart', Ch4 0:24 to 0:29 'tie', Ch4 0:47 '24.1', Ch4 1:18 'cost', and Ch4 1:40 'second read'. Held back by Ch4 0:37 to 0:44, where the narration describes the box test while the stage still shows the math chart. Also held back by Ch3 0:20, where the stage shows 82.8% and the recording says 80.8.",
+  "sound": "Pace is 169 (ch1), 174 (ch2), 162 (ch3) and 141 (ch4). Chapter 2 is still above the 170 ceiling after the rewrite, and the 0:56 line is 20 words, not the 16 the change note gives. A new slip appears: ch3 0:10, '82.8' was heard as '80.8' while the stage shows 82.8%. Ch4 1:00 keeps the appositive 'the adjustable numbers inside a model' between subject and verb. Loudness is -17.3 to -17.4 LUFS in every chapter, the longest pause is 1.63 s (ch4), and the reworded lines at ch1 1:11, ch3 1:14 and ch4 0:51 are speakable. I did not hear the audio.",
+  "curiosity": "The book leaves a model that is easy to repeat: the token keeps a clean copy, the note goes on a second copy, and 'Don't write on the token.' ends it. The open scale question stays on screen as 'the largest tested' (ch4 1:28). The paper and repository are named only in the last two seconds (ch4 1:48), and 'the authors' appears from ch1 0:53 with no title. A viewer has no name to search for until the closing seconds."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:43",
+   "severity": "major",
+   "problem": "Full-bandwidth's mechanism, the token setting a filter on the note, is on screen for one sampled frame only (0:47.7, the 'shutters set by the token' label). Its only other picture is the bare multiply sign.",
+   "fix": "Hold the shutter label and the shutters for about three seconds while the narration says 'a filter that the token sets'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "'The authors' is said throughout chapters 1 to 4, but the paper is not named until the closing card at ch4 1:48, and that card is up for about two seconds. A viewer who wants to read more has no title to search for until the very end.",
+   "fix": "Show a three-second card with the paper's title and arXiv number at ch1 0:53, where 'the authors tried both' is said. Keep the closing card.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The chapter is measured at 174 words a minute, above the 110 to 170 band. Shortening line 6 did not change the measured pace.",
+   "fix": "Re-record the densest lines (about lines 4 to 7) at about 165 words a minute, or cut about 10 words from them.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Chapter 2 still measures 174 words a minute after the rewrite, above the 170 ceiling. The 0:56 line is now 20 words, not the 16 the change note gives, so the cut was smaller than the note says.",
+   "fix": "Cut about five more words across the chapter, or leave about two seconds more pause after line 6, then re-measure.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The 45.3 bar is labelled 'note alone on the second copy', but the quoted text only says 'unplotted Concatenated reaches 89.4% token / 45.3% history R²' and never defines Concatenated. The 'about 50.7' bar assumes the 5.7-point gap belongs to Recycler, but the quoted sentence '(and history R² trails by 5.7 pp)' names no design. A viewer would take both labels as the paper's.",
+   "fix": "Use the paper's own definition for the 45.3 design, or cite the sentence that defines it. Cite the sentence that attaches 5.7 points to a named design, or drop the derived 50.7 bar. Do not present Concatenated as 'unplotted' data without saying so.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "The speech-to-text record hears '82.8' as '80.8' in line 1, while the stage shows 82.8% for the clean-copy design. If the voice said 80.8, the spoken number contradicts the drawn one and the source (82.8).",
+   "fix": "Check the take at ch3 0:10 and re-record line 1 if the voice said 80.8. If the voice said 82.8, the slip is the recognizer's and the take stands.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "'Learning signal' is the book's name, not the paper's. The paper measures backward gradient magnitude and says it 'alone does not explain these performance differences'. The narration says a clean copy 'about doubles' the signal and then 'Yet' the multiplying design had the most and the worst loss. The heading and the word 'signal' suggest that more signal means better learning, which is the reading the paper rejects, and the book never says so.",
+   "fix": "Name the quantity as the paper does, for example 'gradient size, two steps back'. Add one line stating what the paper concludes: gradient size alone does not explain the loss, since the multiplying design had the largest gradient and the worst loss.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "The arrows read 1.88%, 3.69% and 4.80% with no unit, and on the same stage the probes read 'share recovered, out of 100'. A viewer will take these as the same kind of score, and the chapter's conclusion number is unreadable.",
+   "fix": "Name the unit once under the 'learning signal, two steps back' heading, using the paper's definition of the two-hop gradient share, and say 'about double' in words with the two bars.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "major",
+   "problem": "The stage shows 82.8% from about 0:19 to 0:34, but the recording heard the spoken '82.8' as '80.8'. A viewer hears a different number from the one on screen.",
+   "fix": "Check the pronunciation of '82.8' in the voice and re-record line 1. Or write it as 'eighty-two point eight' so the voice reads it as intended.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "major",
+   "problem": "Line 1 is recorded with '82.8' heard as '80.8'. The stage shows 82.8% at about 0:19, so a viewer hears a different number from the one on screen.",
+   "fix": "Re-record line 1 so the number is clean, and check the take against the on-screen 82.8%.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "major",
+   "problem": "'As long as nobody wrote on the token's own copy' reads as a tested condition. The designs that write on the token were compared only at 113M (ch3 1:14 to 1:26, and ch1). At 1.3B the chapter's comparisons are Recurloop against plain and looped models, neither of which has a note on the token. 'In these tests' does not carry that limit.",
+   "fix": "Scope it to what was tested: 'At 113M, writing on the token's copy hurt. At 1.3B, the math and box gains are Recurloop against baselines with no note.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "'Run in two passes' is never defined. 'Pass' here means decoding passes, while chapter 2 used 'read' for the training passes, so a newcomer will link the two and will not know how decoding works with two passes.",
+   "fix": "State what the two passes are in one clause from the paper's decoding section, and say that they are not the training reads of chapter 2.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "major",
+   "problem": "The 0.54 time is shown on two clocks and never explained. The clocks say 'worked out from FLOPs and speed', but the inputs (0.418 times the FLOPs, MFU 39.7% against 51.2%) are on no frame, and MFU is never defined.",
+   "fix": "Show '0.418 times the FLOPs' and 'MFU 39.7% vs 51.2%' under the clocks, and define MFU once as the share of the hardware's peak compute that is used.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "major",
+   "problem": "'In these tests, notes helped ... as long as nobody wrote on the token's own copy' reads as a tested condition across all the tests. The 1.3B results compare Recurloop only with the plain and looped models, so writing on the token was never varied at that size.",
+   "fix": "Scope the sentence: 'At 113M, writing on the token's copy hurt. At 1.3B, the gains are Recurloop against the baselines.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "The loss result at 1.3B is called a tie and the chapter turns to tasks, but nothing says the loss gain did not carry to the larger model. The 113M loss win at 0:49 then reads as the headline, so the viewer has to infer the answer to the book's own question.",
+   "fix": "Add one line after the tie: 'At this size the loss gap is gone. The gain shows up on the tasks.' Keep the 0:49 line as the small-test case.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "The chapter changes size four times: 1.3B (0:24 to 0:50), 113M (0:51 to 1:00), 400M (1:00 to 1:17), then 1.3B again (1:17 to 1:31). A newcomer has to track which model each beat is about.",
+   "fix": "Name the size in each sentence ('Back on the 113M test', 'At 400M') and keep the 1.3B results together, so the viewer is not left to track four sizes.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "major",
+   "problem": "The closing moral, 'as long as nobody wrote on the token's own copy', is stated as a general finding. The write-on-the-token designs were measured only at 113M, while the 1.3B comparisons are Recurloop against the plain and looped models.",
+   "fix": "Scope it: 'At 113M, writing on the token's copy hurt. At 1.3B, the math and box gains are Recurloop against the plain and looped models.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "major",
+   "problem": "'In these tests, notes helped a model do math and track objects, as long as nobody wrote on the token's own copy' is stated as a general condition. The tests show Recurloop against the plain and looped baselines at 1.3B; the designs that write on the token were tested only at 113M. The closing rule is therefore stronger than the evidence on screen.",
+   "fix": "Scope it: 'At 113M, writing on the token's copy hurt. At 1.3B, the math and box gains are Recurloop against the baselines.' Then show the 113M result beside it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "major",
+   "problem": "The box test is introduced over the math chart. The seven-box glyph row appears at about 0:37 while the 47/60/73 math bars stay on stage until about 0:44, so for about 7 s the narration describes the box test over the previous test's numbers.",
+   "fix": "Clear the math chart, or fade it, on 'Another test hides objects', and bring in the box glyph row with it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Recycler' and 'Full-bandwidth' are small grey names from 0:44 to 0:53 and are never named again. Chapter 3 calls the same design 'adds the note', and 'Recurloop' is close enough in spelling to Recycler to confuse.",
+   "fix": "Say once, 'the paper calls these Recycler and Full-bandwidth', when the cards appear, or drop the names.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The example 'The capital of France' is on screen, but the narration never names 'capital' or 'France'. The 'of' and 'France' cards are dim grey with faint text (34.0), so the example the book uses is silent.",
+   "fix": "Name the example in the narration once, for instance 'After The, the model picks capital'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "The 'of' and 'France' next-token cards are dim and faint for about 37 seconds (2.5 s to 39 s), so the word the example turns on is hard to read.",
+   "fix": "Brighten the next-token labels when the narrator names them, or raise their contrast throughout.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Recycler' and 'Full-bandwidth' appear in small grey type and are never explained. 'Recycler' looks like 'Recurloop', which is introduced in chapter 3 with no link to it.",
+   "fix": "Say once 'the paper calls these Recycler and Full-bandwidth' when the cards appear. In chapter 3 line 3, add that Recurloop is this book's design, not the earlier adds-the-note one.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The 'of' card and the 'France' card are dim grey with faint text from about 0:02 to 0:39 (frames 2.5 to 39 s), so the word the example turns on is hard to read for most of the first 40 s.",
+   "fix": "Raise the contrast of the next-token labels, or bring them to full strength as the narrator names them.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'shutters set by the token' is a small faint grey caption in the top-right corner for about 1 s. It is the only picture of the token setting the filter that the narration describes at 0:43.",
+   "fix": "Hold the caption for about 3 s while the shutters close, at a readable size.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'Recycler' and 'Full-bandwidth' are small grey captions from 0:44 to 0:53 and are never explained. 'Recycler' is never mentioned again, so a viewer can confuse it with 'Recurloop' in chapter 3.",
+   "fix": "Say once 'the paper calls these Recycler and Full-bandwidth', and in chapter 3 add one clause that ties Recycler to the adds-the-note design.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "'of' (2.5 to 39 s) and 'France' (32.5 to 39 s) stay half-faded through the opening. 'France' is the word the example turns on, and it is hard to read.",
+   "fix": "Raise the contrast of the next-token cards to full strength when the narrator names them.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Call this one the best balance' is the paper's wording, but the same source says smaller gains reach slightly lower validation loss, and 0.3 wins on QA BPB. The line leaves out that trade-off, which the sweep on screen (0 to 0.6) implies.",
+   "fix": "Add the caveat in one clause, for example: 'Smaller amounts give slightly lower loss, but 0.3 does best on questions.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'With a little noise added in training' gives no reason. An expert will ask why noise helps, and the source says it regularizes training feedback.",
+   "fix": "Add one clause: 'which keeps training from leaning on the exact note'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 2 is still measured at 174 words a minute, above the 110 to 170 band, so the rewrite of line 6 did not change the pace.",
+   "fix": "Cut about six words from lines 5 to 7, or re-record the densest lines a little slower.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Chapter 2 is still measured at 174 words a minute, above the 170 ceiling. Cutting the rescale line from 26 to 16 words did not bring the measured pace under the band.",
+   "fix": "Trim another four to six words from lines 5 to 7, or re-record the densest lines a little slower, to about 165 words a minute.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "'With a little noise added in training' gives no reason. A careful viewer will ask why noise helps, and the source says it regularises training feedback.",
+   "fix": "Add one clause: 'which keeps training from relying on the exact note'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 'filter' label is on screen for about 1 s (0:55 to 0:56) and the gate is drawn only for that moment, so the mechanism named in the narration is brief.",
+   "fix": "Hold 'filter' for about 3 s while the note passes through the gate.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'Stands out against the token 2.2 times more' is easy to hear as 3.2 times. The source says the ratio is boosted 'by 2.2×'.",
+   "fix": "Say 'makes the note stand out 2.2 times as strongly against the token'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "The 56.4 reference tick appears on the note dial at about 0:55, ten seconds before the narration says '56.4 percent' at 1:05. The 49.3 result is on stage and never spoken.",
+   "fix": "Bring in the 56.4 tick when the sentence that names it is said, or say the 49.3 result aloud.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The bar 'note alone on the second copy' names a design a viewer has not met, and the multiplying design has only the word 'lower' with no number. The mixed bars make the comparison hard to read.",
+   "fix": "Use the paper's name for the 45.3 design and either give the multiplying design its number or drop that row.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'Trick' is used for the subtraction ('learns a trick on its own') and for the clean copy in chapter 2 ('the paper's real trick'), so the word means two things.",
+   "fix": "Call the subtraction 'a second step' in ch3 line 5.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'Stand out against the token 2.2 times more' is easily heard as 3.2 times more.",
+   "fix": "Say 'makes the note stand out 2.2 times as strongly against the token'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The nested dashed boxes that close chapter 3 (100.8) have no label, so a viewer cannot tell whether they mean scale or something else.",
+   "fix": "Label them, for example 'bigger models', or drop them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The narration says 'the probe reads the token back at 58.8 percent', which a listener can hear as a percent of correct readings. The gauge says 'share recovered, out of 100', but the spoken line does not.",
+   "fix": "Say 'the probe recovers 58.8 out of 100 of the token'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The speech-to-text transcript has '82.8' heard as '80.8' in line 1. The stage correctly shows 82.8, so the spoken and printed numbers disagree on the chapter's key figure.",
+   "fix": "Check the take. If the voice said 80.8, re-record line 1.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'Trick' is used for two things: chapter 2 calls the clean copy 'the paper's real trick' (1:10), and chapter 3 says the model 'learns a trick on its own' for the subtraction (0:55).",
+   "fix": "Call the subtraction 'a second step', so 'trick' names only the clean copy.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'Stands out against the token 2.2 times more' is easily heard as 3.2 times more.",
+   "fix": "Say 'makes the note stand out 2.2 times as strongly against the token'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 49.3% dial result is on screen at about 0:54 and 0:55 and is never spoken. The 56.4% reference tag appears at 0:55, about ten seconds before 'reads back at 56.4 percent' is said.",
+   "fix": "Say 49.3 aloud when it shows, or hold the 56.4 reference until the sentence that names it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "A thin white vertical line rises from the second card (the same-blend note copy) and stays from about 0:52 to 0:55. Nothing in the narration or on screen says what it is, so it reads as a fault.",
+   "fix": "Label it, or remove it if it is not meant to be there.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The 'multiplies the note in' row shows only the word 'lower', with no bar or number. The one design the chapter calls worst has no picture of its result.",
+   "fix": "Give it the paper's number and a bar, or drop the row and say in the narration that the paper gives no figure for it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The chapter's last second shows three nested dashed frames around the cards, with no label. They are the only picture of 'bigger models' and nothing explains them.",
+   "fix": "Label the frames as scale (for example 'bigger models'), or hold them for longer so the viewer can read them.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "'Stand out against the token 2.2 times more' is easily heard as 3.2 times more.",
+   "fix": "Say 'makes the note stand out 2.2 times as strongly against the token'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'The probe reads the token back at 58.8 percent' can be heard as the share of correct readings. The score is the share recovered, out of 100.",
+   "fix": "Say 'the probe recovers 58.8 out of 100 of the token'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The 45.3 bar is labelled 'note alone on the second copy', and 'about 50.7' is derived from the paper's 5.7 points. The paper names the 45.3 design Concatenated.",
+   "fix": "Use the paper's name for the 45.3 bar, or drop the derived bar.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The 3.69% arrow is not on screen when 'about doubles' is spoken. The sampled frame at 1:19 shows only 1.88%, and 3.69% is there by about 1:22.",
+   "fix": "Bring in the 3.69% arrow on 'about doubles'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The 0.54 time ratio comes from the paper's 400M fixed-dataset setting (84B tokens), a different comparison from the matched-token 1.3B test. The narration and stage give no setting, so a viewer may read it as the same comparison as the 1.3B results.",
+   "fix": "Say 'on a fixed dataset of 84 billion tokens, at 400 million parameters' in the line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "None of the quoted sources gives the model size of the box-tracking test, though the chapter presents it as part of 'the largest test'. The phrase 'hides objects' is also not in the quote, and 'both baselines score 4.9%' is inferred from 'collapse to 4.9%'.",
+   "fix": "Cite the table or section that gives this test's model size, or say which model it used. Describe the task in the words of the quote.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The ruler shows the 2.080 result with no size tag. Chapter 1 labels the same ruler '113M model', so 'the small test' here is identified only by memory.",
+   "fix": "Add the '113M model' tag to this ruler, as in chapter 1.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Run in two passes, Recurloop keeps twice the stored memory' is conditional, but the source also names a single-pass mode at 1× cache with the highest throughput. The book does not mention it, so a viewer may think Recurloop always costs twice the memory.",
+   "fix": "Add 'single-pass decoding keeps the usual memory' to the line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The loss tie at 1.3B and the 113M loss win are both on screen, but no sentence says the loss gain did not carry to the larger model. A viewer has to infer it.",
+   "fix": "Add one line after 'they tie': 'At this size the loss gap is gone. The gain shows up on the tasks.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'But at 400 million parameters, the adjustable numbers inside a model, it reached...' puts an appositive between the subject and its verb, which is hard to follow by ear.",
+   "fix": "Split it: 'At 400 million parameters, Recurloop reached the looped model's loss in 0.54 of the time. Parameters are the adjustable numbers inside a model.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The seven box glyphs carry coloured dots that nothing on screen explains. Only the outlines are labelled ('changed boxes, percent right' at 0:45).",
+   "fix": "Label one dot 'object' when the test is introduced.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "'Keeps twice the stored memory' is stated but not explained. The term 'stored memory' is never tied to a name, and nothing says why two passes double it.",
+   "fix": "Name it once, for example 'the key-value cache, the stored memory of earlier tokens', and say in one clause why a second pass doubles it.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'Write on the token' is never tied to 'added to the token's copy', which chapters 2 and 3 use. The closing line is a metaphor a viewer has to decode.",
+   "fix": "In ch4 line 8, say 'as long as nobody added the note to the token's own copy'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The plain model's 1.35 and 47 are on stage and now traced in the sources, but the narration never says either number, so the baseline is shown without being spoken.",
+   "fix": "Say the plain model's numbers once, or leave them as a traced baseline and say that it is the plain model.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "'Don't write on the token.' and the paper card are on screen for about two seconds, to the cut, while the caption is still up. The final line is the one a viewer will repeat.",
+   "fix": "Hold the title for about three seconds after the caption clears, and end on it.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Run in two passes' means generation, while chapter 4's 'second read' and chapter 2's 'read' mean training. 'Passes' is never defined, so a newcomer may merge the two.",
+   "fix": "Say 'Recurloop runs two passes per token when it generates', and tie 'training adds a second read' to the same beat on screen.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "'Reached the looped model's loss in 0.54 of the time' is one clause. The clocks show the result but not the inputs, and the narration omits that the comparison is on a fixed dataset.",
+   "fix": "Add 'on a fixed dataset', and show the two inputs under the clocks: '0.418 times the FLOPs' and 'MFU 39.7% against 51.2%'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 'looped' and 'Recurloop' labels on the loss strip run together at 0:25 to 0:27, so the two markers read as one name.",
+   "fix": "Space the two labels apart, or stack them above their own markers.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "On the loss strip the 'looped' and 'Recurloop' labels run together at the top, and the 1.30 tick label is faint and partly covered by the amber marker at 0:26. The tie reads clearly only from about 0:27.",
+   "fix": "Put a gap between the two labels, and move the 1.30 label clear of the marker.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The plain model's 47 solved and its 1.35 loss stay on stage without being spoken. They are now sourced, but a viewer sees two baseline numbers with no words for them.",
+   "fix": "Say 'the plain model solves 47' once, or show the plain baseline in a smaller, quieter style and label it as the baseline.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The seven-glyph row (coloured dots and orange outlines) is unlabelled. 'Changed boxes, percent right' names the test but not what a dot or an outline means.",
+   "fix": "Label one glyph 'object' and one outline 'changed box' when the test is introduced.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The 0.54x clocks show the result with the label 'worked out from FLOPs and speed, not timed', but the inputs (0.418x FLOPs, MFU 39.7% vs 51.2%) are not on the stage, and MFU is never defined.",
+   "fix": "Show the two inputs under the clocks and define MFU once, or drop the clocks and state the result in words.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Run in two passes' at generation (1:17) is never defined, and it sits next to the training 'read' that the tapes show at 1:41. A viewer may merge the two meanings of 'pass'.",
+   "fix": "Say 'two passes per token' for generation, and tie it to the read tapes in one clause.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The pen that 'nobody wrote' describes is in none of the sampled frames (1:46.3 and 1:49.3 bracket it). The closing title and the paper line are up for only about 2 s before the 1:49 cut, and the paper's title is not shown, only the design name and arXiv number.",
+   "fix": "Show the pen in a sampled frame, hold the closing title and paper line for about 3 s, and add the paper's title beside the arXiv number.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The 1.3B result is 'a tie' on loss, and the narration never says that the loss gain from the small test did not carry over. A viewer has to infer it from the word 'tie' and the later 'Back on the small test'.",
+   "fix": "Add one line at 0:24 or 0:49, for example: 'At this size the loss gap is gone. The gain shows up on the tasks.'",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "Line 5 still puts an appositive between subject and verb: 'Recurloop is slower per token. But at 400 million parameters, the adjustable numbers inside a model, it reached...'. It is hard to take in one breath.",
+   "fix": "Split it: 'At 400 million parameters, Recurloop reached the looped model's loss in 0.54 of the time. Parameters are the adjustable numbers inside a model.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'As long as nobody wrote on the token's own copy' is stated for both sizes. Only the 113M designs that write on the token were quoted; the 1.3B comparisons are Recurloop against the plain and looped models.",
+   "fix": "Scope it: 'At 113M, writing on the token's copy hurt. At 1.3B, the gains are Recurloop against the baselines.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'Run in two passes' (1:17) and 'training adds a second read' (1:30) are never tied together in the narration. The read 1 and read 2 tapes at 1:40 carry the link only on screen. 'Pass' also means repeats of the training text at 0:10.",
+   "fix": "Say 'two passes, that is, two reads' at 1:17, and say 'epochs' for the repeats at 0:10.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The 'looped' and 'Recurloop' labels on the loss strip run into each other above the tie at 1.30, and the 1.30 tick label sits under the marker.",
+   "fix": "Stagger the two labels on opposite sides of the axis, and keep the 1.30 tick label clear of the markers.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 4 at 1:31 to 1:32. The question from chapter 1 (1:20), 'Can a model pass its thinking to the next token without spoiling the token it is reading?', comes back word for word over the clean-copy and note-copy cards, with 'yes, with conditions' beneath it. Chapters 2 and 3 have built the clean copy as a labelled card, so the answer is something a viewer can see, and it is the strongest payoff in the book.",
+ "confidence": "medium-high. I read all 25 pages and the measurements. I could not hear the narration, so sound rests on the measured pace, loudness, pauses and slip list. Sync is judged from sampled frames about two to three seconds apart, so sub-second timing is not verified. The ch4 pen beat at about 1:46 falls between sampled frames (106.3 and 109.3), so I cannot confirm it. I did not read the other reviewers' round-3 outputs.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 7.5,
+   "sound": 7,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 1:11 now reads 'In this small test, both did a little worse, with more loss', with a '113M model' tag and +0.004 and +0.020 on the ruler (1:14 to 1:21). The paper itself says single-stream grafting 'degrades performance', so the general line has a source.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 1:14 to 1:26 drops 'helps the model learn faster'. It shows 1.88%, 3.69% and 4.80%, which match the quoted Section 3.4 figures, and the narration says the multiplying design had the most and the worst loss. The new name 'learning signal' is still a gap (see issues).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "The narration now defines the term ('how much training feedback flows back through the note') and the heading is 'learning signal, two steps back' (ch3 1:14). The definition is the book's gloss, though; the paper's term is backward gradient magnitude.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The plain row is now quoted in the sources (Table 1: loss 1.35, GSM8K 46.63). The stage shows 1.35 at ch4 0:25 and 47 at 0:30, which round the same. Not spoken, so only the sound note is left.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The plain bar (47) and the plain loss marker (1.35) now trace to Table 1 in the sources panel, so the picture shows figures the book can trace.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "ch4 0:49 says 'Back on the small test, Recurloop did win on loss', which scopes the loss win to 113M. No line says the loss gap did not carry to 1.3B, where the frame shows a tie at 1.30 (ch4 0:24).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "The plain row (1.35 and 46.63) is quoted, and the stage values 1.35 and 47 match it (ch4 0:25 to 0:42).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "The quoted Table 1 plain row supports 1.35 and 47, and the GSM8K quote now sits beside the 73.24 and 59.67 figures. The numbers are traceable, though not spoken.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch1 1:11 reads 'In this small test', and the '113M model' tag is on the ruler from 1:11.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "The gaps are still shown (+0.004, +0.020) without a run count, and the quoted source gives none. The narration no longer implies one, and it points forward to ch3 ('Chapter three shows why').",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch1 1:11 now says 'both did a little worse, with more loss', so 'higher' is no longer read as 'worse'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "not fixed",
+   "why": "ch3 1:12 still labels the 45.3 bar 'note alone on the second copy' and derives 'about 50.7' from the 5.7-point gap. The quotes name Concatenated only as 'unplotted' and attach the 5.7 points to no design.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "The gauges now say 'share recovered, out of 100' (ch3 0:02 onward), but the narration still says 'reads the token back at 58.8 percent' (ch3 0:10 to 0:21).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "ch3 1:12 gives 'multiplies the note in' only the word 'lower', and the bar labelled 'note alone on the second copy' still uses a name the quoted Concatenated text does not give.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "ch3 1:04 still says '2.2 times more'. The stage now shows '2.2 times' in large type, which helps, but the spoken phrase is still ambiguous.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 45,
+   "now": "partly fixed",
+   "why": "'Signal' is defined in words at ch3 1:14, but the definition ('how much training feedback flows back through the note') is the book's, not the paper's gradient-magnitude diagnostic.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 0:49 now says 'on half the training tokens', and the stage shows the 'half the training tokens' tag at 0:58 to 1:00. This matches the quote.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 48,
+   "now": "partly fixed",
+   "why": "ch4 1:17 now says 'run in two passes', which makes the memory cost conditional. The single-pass 1× mode the source names is still not mentioned.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "ch4 1:42 still reads 'as long as nobody wrote on the token's own copy' as a general condition. 'In these tests' does not carry the 113M-only evidence for it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 50,
+   "now": "partly fixed",
+   "why": "The strip at ch4 0:26 to 0:29 shows both markers at 1.30, which is what Table 1 gives at two decimals. The narration still says 'tie' where the paper says 'comparable'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 51,
+   "now": "partly fixed",
+   "why": "The inputs are now in the sources (0.418× FLOPs, MFU 39.7% against 51.2%), and they give 0.54 when worked out (0.418 × 51.2 / 39.7 ≈ 0.54). The stage still shows only 'worked out from FLOPs and speed, not timed'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 1:11 now says 'In this small test'. The 113M tag sits on the ruler from 71.0 to 80.8, the +0.004 and +0.020 gaps are marked, and a 'why: chapter 3' pill appears at 80.8.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 1:14 now reads 'A clean copy about doubles it'. 'Helps the model learn faster' is gone, and the 1.88% and 3.69% arrows arrive at 79.0 and 82.2.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The heading 'learning signal, two steps back' is on stage at 76.0, and the narration defines the signal in the same sentence. The percentages still have no unit (see issues).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "From 0:59 a ghost of the clean copy slides onto the note copy, with a large minus sign between them (59.8, 62.7). The after bar grows at 65.7 beside '2.2 times'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "From 1:26 to 1:30 the cards pull apart (87.4 to 90.0) instead of sitting still.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The probe beams and readouts are on stage at 93.2. The nested dashed boxes no longer sit in the 'tell apart' passage; they now appear at the end (100.8), unlabelled.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "The 1.35 and 47 are now traced to the plain row of Table 1 in the sources. The narration never says either number, so the viewer sees 47 with no spoken value.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "'Extra passes' is gone, and ch4 1:30 says 'a second read', tied to the read tapes at 1:40 (102.1). 'Run in two passes' at 1:17 still uses 'pass' for decoding and does not define it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "The strip has ticks from 1.28 to 1.38, and the looped and Recurloop markers both sit on 1.30 at 26.3 and 29.3.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "Same as note 7: traced to Table 1, still unspoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "The 24.1 bar is on stage at 0:49.6 with the box panel still up. The column was empty at 0:45.6. The length of the hold comes from the makers' timing; no sampled frame between them shows it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Same as note 11.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "The tie is drawn on the ruler (26.3 to 29.3). The 1.35 and 47 are now sourced but not spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "The tie is shown at 0:24, and 'Back on the small test' at 0:49 puts the loss win at 113M. No sentence says the loss gain did not carry to 1.3B.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Same as note 9: ticks and both markers at 1.30 on screen at 26.3 and 29.3.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Same as note 11.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "Same as note 7.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "not fixed",
+   "why": "'Shutters set by the token' is on stage in one sampled frame (ch1 0:47.7), about one second. No other frame shows the token setting the filter, so the reason given (the narration carries it) does not cover the picture.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same as note 1.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "'Recycler' appears only in small grey at 0:44 to 0:53 and is not named again. Chapter 3 calls the design 'adds the note'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "The paper is named by its arXiv number on the closing card at ch4 1:48 (109.3), not in chapter 1 as asked. Chapter 1 still shows no title or number.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "'Of' and 'France' remain dim grey cards with faint text (ch1 34.0).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "'Recycler' and 'Full-bandwidth' remain in small grey from 0:44 to 0:53, and the narration does not name them.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch1 1:11 now says 'both did a little worse, with more loss'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch2 0:28 (frames 30.8 and 36.9) still reads 'with a little noise added in training', with no reason.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "The measured pace for chapter 2 is still 174 words a minute after the rewrite.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "The gauges carry 'share recovered, out of 100' from ch3 0:02, but the narration at 0:10 still says 'reads the token back at 58.8 percent'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "At ch3 1:33 (93.2) 82.8% for the token and 56.4% for the note are on screen together.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "No stray bar in the subtraction frames (59.8 to 65.7).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "The heading is up at 76.0 and the arrows land at 79.0, so the stage is no longer empty.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "'Learns a trick on its own' (ch3 0:55, 57.2) and 'the paper's real trick' (ch2 72.1 to 77.8) both still use 'trick'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "Same as note 37.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Same as note 5.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "The minus sign holds from about 59.0 to 64.0 (59.8 to 65.7 frames).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "The 73.8 comparison still gives 'lower' with no number for the multiplying design, and the 45.3 bar is still called 'note alone on the second copy'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "Ch3 line 5 still says 'stand out against the token 2.2 times more'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The narration defines the signal at ch3 1:14, and the heading names it on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 46,
+   "now": "not fixed",
+   "why": "The 56.4 reference is on the note dial at 0:55, about ten seconds before the spoken '56.4 percent' at 1:05. The 49.3 result is on stage unspoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "The 'half the training tokens' tag sits under the 2.080 marker at 60.0, and line 4 now says it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "Ch4 line 8 is unchanged. The 1.3B tests compare Recurloop only with the baselines and do not vary writing on the token.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 51,
+   "now": "not fixed",
+   "why": "The 0.54 clocks at ch4 1:12 to 1:18 (72.4 to 77.8) still show no 0.418 FLOPs ratio and no MFU figures.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 52,
+   "now": "partly fixed",
+   "why": "The orange outlines carry 'changed boxes, percent right' at 45.6. The dots on the boxes are still unlabelled (38.7).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 53,
+   "now": "fixed",
+   "why": "The teal stack builds from 1:20 (80.2) and the orange stack is complete by 1:30 (90.7).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 54,
+   "now": "partly fixed",
+   "why": "'Second read' is tied to the read 1 and read 2 tapes at 1:41 (102.1). The opening line still does not name 1.3 billion, which first appears at 1:17.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "The stacks are already building at 1:20 (80.2).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 56,
+   "now": "partly fixed",
+   "why": "'Don't write on the token.' is on stage from about 1:46.5 to the end. No pen appears in any sampled frame (106.3, 109.3), so the pen cannot be confirmed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 57,
+   "now": "fixed",
+   "why": "'Extra passes' is gone, and the read tapes are on stage at 1:41 to 1:43 (102.1).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 60,
+   "now": "fixed",
+   "why": "The closing title is on stage for about three seconds before the end (from about 1:46.5 to 1:49).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 61,
+   "now": "not fixed",
+   "why": "Ch4 line 5 (1:00) is unchanged.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 62,
+   "now": "partly fixed",
+   "why": "Same as note 8: 'second read' is used for training, but 'two passes' for decoding is still undefined.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 1:11 now says 'In this small test, both did a little worse'. The 'why: chapter 3' pill appears at 1:19, and ch3 shows the smudge (58.8 against 82.8) that the pointer promises. The reversal is on the same ruler at ch4 0:49 (2.080 beside 2.102 and 2.118).",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 1:12 drops 'helps the model learn faster'. Line 7 now says the clean copy 'about doubles' the signal, shown by the arrows at 1.88% and 3.69% (ch3 79.0 to 82.2). The multiplying design's 4.80% is labelled 'worst loss' (85.7).",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:14: the heading 'learning signal, two steps back' is on screen from the start of the line (76.0 to 85.7), and the narration defines it as 'how much training feedback flows back through the note'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch3 0:59 to 1:04: a minus ring stands between the clean-copy and note-copy cards (62.7), the clean-copy card slides onto the note copy (59.8), and the after bars grow before '2.2 times' (65.7).",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch3 1:26 to 1:33: the cards move apart (87.4 to 90.0), then probe beams and needles appear (93.2: token 82.8, note 56.4). The separation is shown while it is said.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The nested dashed boxes are no longer a long middle sequence; they appear only as the final image of ch3 (100.8), after the separation has been shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Table 1's plain row (loss 1.35, GSM8K 46.63) is now in the sources, so the 1.35 marker (0:25) and the 47 bar (0:30) trace to the paper. The numbers are still not spoken.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch4 line 1 at 0:10 no longer uses 'pass'. Line 7 replaces 'extra passes' with 'a second read', and read 1 and read 2 tapes show it (102.1, 103.7). 'Run in two passes' at 1:17 remains for generation, with no definition.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch4 0:25 to 0:29: looped and Recurloop markers sit at 1.30 with a '1.30' label (frame 29.3), and the tie is on screen while 'tie' is said.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "ch4 line 2 at 0:24 is unchanged: 'On loss, the looped model and Recurloop tie. But on grade-school math word problems...'. Nothing says the loss gap is gone at 1.3B.",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch4 0:47 to 0:51: the Recurloop column rises to 24.1 beside the two 4.9 bars, and the bar is on stage by 49.6.",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "The recording for this play still measures chapter 2 at 174 words a minute, above the 170 ceiling.",
+   "reviewer": "story"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch1 1:11 now reads 'In this small test', and ends 'Chapter three shows why', with the pill on screen at 1:19.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "ch3 line 3 (0:34 to 0:44) is unchanged, and Recycler is not mentioned again, so a viewer still cannot tell it from Recurloop.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "The paper title and arXiv number appear only in the closing card (ch4 1:48 to 1:49), about two seconds. Chapter 1 still says 'the authors' with no title.",
+   "reviewer": "story"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "'Recycler' and 'Full-bandwidth' are still small and never explained. The cards now say what each design does (ch1 0:45), which softens the problem.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch1 1:11 (line 8) now reads 'both did a little worse, with more loss', and the ruler marks the worse end in red.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch2 0:28 (line 3) still reads 'with a little noise added in training' with no reason.",
+   "reviewer": "story"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch3 0:55 still says 'the model learns a trick on its own', and ch2 1:10 still says 'the paper's real trick'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "ch4 line 4 now says 'on half the training tokens', and the tag appears under the 2.080 marker at 0:58 to 1:00.",
+   "reviewer": "story"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "The closing line 8 still says 'as long as nobody wrote on the token's own copy' as a general result, and the 1.3B comparisons are still Recurloop against the baselines.",
+   "reviewer": "story"
+  },
+  {
+   "note": 54,
+   "now": "partly fixed",
+   "why": "'Extra passes' is now 'a second read', with tapes at 1:40 to 1:43. 1.3B is first named at 1:17, not in the opening line. 'Two passes' remains for generation.",
+   "reviewer": "story"
+  },
+  {
+   "note": 56,
+   "now": "partly fixed",
+   "why": "'Don't write on the token.' sits up with the paper card from about 1:47 to the cut (109.3, 109.4). The pen beat falls between sampled frames, so I cannot confirm it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 57,
+   "now": "fixed",
+   "why": "The read 1 and read 2 tapes are on stage from 1:40 to 1:43 (frame 102.1), so the second read is shown while it is named.",
+   "reviewer": "story"
+  },
+  {
+   "note": 60,
+   "now": "partly fixed",
+   "why": "The closing title is on screen for about two seconds, to the cut, and the caption is still up with it. The hold after the caption clears was not added.",
+   "reviewer": "story"
+  },
+  {
+   "note": 62,
+   "now": "partly fixed",
+   "why": "Line 7 says 'a second read' and the tapes show it. Line 6 still says 'two passes' for generation, so the same word covers two different things.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "Ch1 1:11 now reads 'In this small test' and 'both did a little worse'; the 'why: chapter 3' pill is on the ruler at 1:18 (frame 80.8). The 0.004 and 0.020 gaps still have no run count.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch3 1:13: 'helps the model learn faster' is gone; bars 1.88%, 3.69% and 4.80% sit on stage from 1:16 to 1:25 (frames 79.0 to 85.7).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch3 1:14: the heading 'learning signal, two steps back' is on stage (frame 76.0) and line 7 defines the term.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch3 0:59 to 1:03: the clean-copy ghost slides onto the note copy under a minus sign (frames 59.8, 62.7); before and after bars and '2.2 times' follow.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch3 1:27 to 1:30: the pair pulls apart (frames 87.4 to 90.0); probe beams from 1:31 and both needles by 1:33 (frame 93.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The probe beams now run on both copies, and the nested dashed boxes appear only in the chapter's last second (frame 100.8).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Table 1's plain row (1.35, 46.63) is quoted in the sources, so the stage numbers trace to the paper.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "'Extra passes' became 'second read' with read 1 and read 2 tapes (frames 102.1 to 103.7). 'Run in two passes' at Ch4 1:17 is still undefined.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ticks 1.28 to 1.38 on the strip; the looped and Recurloop markers sit on 1.30 with a bold 1.30 (frames 26.3, 29.3).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The 47 is quoted from the plain row of Table 1.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "The Recurloop column rises from empty at 0:45.6 to 24.1 by 0:49.6, and the bar holds about 3 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "As note 11: the 24.1 bar is up for about 3 s before the loss strip.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Ticks and markers at 1.30 are drawn; the plain 1.35 is traced to Table 1.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "The narration at 0:24 still says only 'tie'; the loss gap being gone at 1.3B is never stated.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "The 47 is now sourced, but it is still not spoken during 0:30 to 0:42.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Both markers are on 1.30 by 0:26 and held to 0:29; ticks are on the axis (frames 26.3, 29.3).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "As note 11: the 24.1 bar rises while 'gets 24.1' is said and holds to the cut.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "Sourced in Table 1, but still not said in the narration if they stay.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Chapter 2 is measured at 174 words a minute again.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "not fixed",
+   "why": "'shutters set by the token' is still a faint grey caption for about 1 s (0:48 to 0:49; frame 47.7).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "'In this small test' (frame 72.9), the '113M model' tag (75.3), and the 'why: chapter 3' pill (80.8).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "'Recycler' is still a small grey caption (0:44 to 0:53), and Ch3 line 3 does not tie it to Recurloop.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "The arXiv number and design name appear only at Ch4 1:48 (frame 109.3); nothing names the paper in chapter 1.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "'of' and 'France' remain dim grey through about 0:39 (frames 30.9 to 39).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "The pointer is there ('Chapter three shows why', frame 80.8); no run count is given.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "Recycler and Full-bandwidth are still unexplained grey captions.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "The line now reads 'both did a little worse, with more loss' (frame 72.9).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "The line is unchanged, so the noise still has no reason given.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "Chapter 2 is measured at 174 words a minute.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "Chapter 2 is measured at 174 words a minute.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Line 6 was trimmed, but the chapter still measures 174.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "The 0:56 line is rewritten with one 'so': 'Then the note is rescaled to match the token's size...'",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "not fixed",
+   "why": "The 45.3 bar is still labelled 'note alone on the second copy' (frame 73.8).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "The gauges read 'share recovered, out of 100' from 0:02 (frame 4.6); the spoken line still says the probe 'reads the token back at 58.8 percent'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "82.8% and 56.4% are shown together at 1:33 (frame 93.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "No stray bar appears in frames 57.2 to 65.7.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "The heading and design rows are on stage at 1:16 (frame 76.0); arrows follow from 1:19.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "The minus sign shows from 0:59 to 1:03 (frames 59.8, 62.7); the subtraction is drawn.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "The gauge label defines the score on screen; the spoken line is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "The heading and icons are on stage at 1:16 (frame 76.0).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "The cards separate between 1:27 and 1:30 (frames 87.4, 90.0).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "The minus sign shows for about 4 s (0:59 to 1:03).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "'multiplies the note in' still shows only 'lower', with no bar or number (frame 73.8).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "The line is unchanged; the stage shows '2.2 times' in orange.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The heading is on stage and line 7 defines the signal.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 46,
+   "now": "not fixed",
+   "why": "The 49.3% dial result shows at 0:54 to 0:55 and is not spoken; the 56.4 tag appears at 0:55 (frame 55.2), before 56.4 is said.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "The 'half the training tokens' tag appears at 0:58 to 1:00 (frame 60.0).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "No single-pass note is added; the line is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "'In these tests' stays, and the 'as long as nobody wrote' rule is unchanged (frame 106.3).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 50,
+   "now": "partly fixed",
+   "why": "Both markers sit on the same 1.30 tick, but the word 'tie' stays.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 51,
+   "now": "not fixed",
+   "why": "The clocks show 0.54x with 'worked out from FLOPs and speed'; the 0.418 FLOP ratio and MFU are not on stage.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 52,
+   "now": "not fixed",
+   "why": "The glyph row is still unlabelled (frames 38.7 to 45.6).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 53,
+   "now": "fixed",
+   "why": "The teal stack builds from 1:18.7 (frame 80.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 54,
+   "now": "partly fixed",
+   "why": "The read tapes link the training second pass (frames 102.1 to 103.7); '1.3 billion' is still first named only at 1:17 and 1:28, not in the opening line.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 55,
+   "now": "fixed",
+   "why": "The stacks start at 1:18.7, so the stage is not empty (frame 80.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 56,
+   "now": "partly fixed",
+   "why": "The pen is in no sampled frame (1:46.3 and 1:49.3 bracket it); the closing title is up for about 2 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 57,
+   "now": "fixed",
+   "why": "The read tapes are on stage from 1:40.7 to 1:43.4 (frame 102.1).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 59,
+   "now": "fixed",
+   "why": "As note 11: the 24.1 bar holds for about 3 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 60,
+   "now": "partly fixed",
+   "why": "The title and paper lines are on screen from about 1:47 to the 1:49 cut, about 2 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 61,
+   "now": "not fixed",
+   "why": "The line is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 62,
+   "now": "partly fixed",
+   "why": "The read tapes link the training read; 'two passes' for generation is still undefined.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "Ch1 1:11 now reads 'In this small test, both did a little worse, with more loss', and the +0.004 and +0.020 gaps are on the ruler at 1:14 to 1:21. No run count is given, and 'hurt the model slightly' still rests on one run.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Ch2 still measures 174 words a minute after the 0:56 rewrite.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Ch1 1:11 says 'In this small test', with a '113M model' tag on the ruler and a 'why: chapter 3' pill at 1:18.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "The paper's title and arXiv number appear only at the end, ch4 1:48 to 1:49. Chapter 1, where 'the authors' is first named, shows no title.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch1 1:11 says 'both did a little worse, with more loss', and the markers sit at higher loss, not higher score.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "Ch2 still measures 174 words a minute.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "No line was re-recorded slower; ch2 still measures 174 words a minute.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "The 0:56 line is now 20 words, against 26 before, but the chapter still measures 174 words a minute.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "Ch2 0:56 now has one 'so': 'Then the note is rescaled to match the token's size, so it can neither fade out nor drown the token.'",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "not fixed",
+   "why": "Ch3 0:10 still says the probe 'reads the token back at 58.8 percent'; the gauge says 'share recovered, out of 100'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "Ch3 0:59 to 1:04: a minus ring stands between the two copies and stays on screen for about 5 s, and the after bar grows on 'stand out'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "Ch3 1:04 still says 'stand out against the token 2.2 times more'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Ch3 1:14 defines the learning signal in the narration ('how much training feedback flows back through the note') and on screen as 'learning signal, two steps back'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 47,
+   "now": "fixed",
+   "why": "Ch4 0:51 now says 'on half the training tokens', with an amber tag under the 2.080 marker at 0:58 to 1:00.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 54,
+   "now": "partly fixed",
+   "why": "Ch4 1:30 says 'training adds a second read', and read 1 and read 2 tapes show at 1:40 to 1:43. 'Run in two passes' at 1:17 is still not tied to them in the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 57,
+   "now": "fixed",
+   "why": "'Extra passes' is gone from the narration and the stage. Read 1 and read 2 tapes show at 1:40 to 1:43, about 3 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 60,
+   "now": "fixed",
+   "why": "'Don't write on the token.' is on screen from about 1:46 to the end at 1:49, about 3 s, after the caption clears.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 61,
+   "now": "not fixed",
+   "why": "Ch4 1:00 still has the appositive, now separated only by a comma.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 62,
+   "now": "partly fixed",
+   "why": "As for note 54: 'second read' is in ch4 line 7 at 1:30, but 'two passes' in line 6 at 1:17 is still undefined.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 6.5,
+    "sync": 7,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.59,
+   "scores": {
+    "accuracy": 7.33,
+    "depth": 7.5,
+    "clarity": 7.58,
+    "story": 8.25,
+    "visual": 7.42,
+    "sync": 7.42,
+    "sound": 7.58,
+    "curiosity": 7.67
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8.25,
+    "visual": 7.58,
+    "sync": 7.5,
+    "sound": 7.17,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

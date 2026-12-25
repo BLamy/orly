@@ -1,0 +1,1874 @@
+{
+ "slug": "the-quiet-detour",
+ "title": "The Quiet Detour",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "3aea3decae4a6838",
+ "watchedAt": "2026-12-25T06:18:06.367Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.67,
+  "depth": 7.75,
+  "clarity": 7.83,
+  "story": 7.63,
+  "visual": 7.75,
+  "sync": 8,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.83,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every narrated number now matches its quote: ch4 0:00 to 0:24 (65.84, 28.04, 21.40, 75 to 67), ch2 1:11 (54.18%), and ch3 1:14 to 1:27 (10.9 and 41.8, said as eleven and forty-two). The ch3 0:28 line now states the paper's aim of balance rather than an unmeasured result. Held back by ch4 0:35, where the round-two line gives the no-guard drop and the fall on the other tests but leaves out the tool-calling cost the source gives (with the guard, 67.39 down to 64.92), which the book set up at 0:24. Smaller overreaches: 'untested' for see-or-hear agents at ch4 0:47 goes past 'primarily on text', and 'replay it from there' at ch3 0:39 reads like a re-run, not generated endings.",
+  "depth": "The 11 versus 42 percent mechanism is now explained: safe steps earn full marks and so teach little (ch3 1:13), with a 50% even-mix line on screen. The four-branch picture from one frozen history (ch3 0:50 to 1:02) gives real substance. Held back at ch4 0:35 to 0:47: the tool-calling cost of 75 to 67 is set up at ch4 0:24, but round two's further cost is never carried over, and the three-point rise on the authors' test is given no size or reason.",
+  "clarity": "Most steps now follow for a newcomer: the 'used right away' arrow holds for about three seconds (ch2 0:34 to 0:38), 'a separate record' replaces 'a note for later' (ch2 0:24), 'risk source' is labelled while it is said (ch3 1:10 to 1:13), and 'drift' is gone from ch1. Still open: 'compromised' is first used at ch3 0:25 with no definition, 'keeps the lesson' at ch2 0:37 is abstract, and the ch3 1:27 line 'Scoring well alone' follows gauges that show a training share, not a score.",
+  "story": "The arc holds: the question at ch1 1:06 is answered by 'Read the history' at ch2 1:32, built into the guard in ch3, and called back at ch4 1:21, where the violet 'one false fact' bead from ch1 returns in the same place at 1:27. It stays at 7.5 because ch4 0:47 to 1:08 stacks the limits line and a 'same authors' beat before the answer, repeating the own-test point made at 0:00 and 0:35, and the close at 1:30 ends on a summary sentence.",
+  "visual": "Much better: ch1 opens on the whole thread with the labelled ring at 0:00, the 3.5-call stub is drawn at the same length as the chain (0:56), the ch2 'used right away' arrow holds about three seconds (0:35 to 0:38), the ch3 gauges are full size with a 50% line (1:14 to 1:28), and the zoomed panel makes round two visible (ch4 0:36 to 0:47). It stays at 7.5 because the retraining beat in ch3 1:27 to 1:39 fills an amber pill but never shows the agent's path changing; the dashed sag the notes describe is not visible in the 1:32.6 frame. Ch4 1:10 to 1:21 also draws 'retraining did most' with an unlabelled pill.",
+  "sync": "Strong: the arrow (ch2 0:35), the zoomed round-two bars rising on 'rose' (ch4 0:43), the 'risk source' label on 'That is' (ch3 1:10.8), the compromised-fact tags (ch3 1:06) and the 42% fill (ch3 1:24) all land within about a second of their words. The misses are small: the '75 to 67' drop appears on its words but the 75 level is never drawn (ch4 0:32), the 'other tests: lower' tag arrives about a second before 'fell on the other tests' (0:45), and the guard is absent for about two seconds at ch3 1:29.",
+  "sound": "The measured recording is even and in range: 152, 157, 162 and 160 words a minute, -17.3 to -17.4 LUFS, longest pause 1.36 s (ch2), and no slips in any chapter. The script is now written for the ear: 'forty-two percent' is spoken with its unit, ch3 1:13 is split into two sentences, and 'a separate record' replaces 'a note for later'. Held at 8: at ch4 0:35 'With it, they rose' leaves 'it' ambiguous and 'the other tests' is never named; 'keeps the lesson' and 'attack setup' (ch2 0:37 and 0:45) are vague; 'replay it from there' (ch3 0:39) still suggests the same run played again.",
+  "curiosity": "The 11% and 42% gauges with the 50% line (ch3 1:14 to 1:28) raise a sharp question, why naming the source helps, and 'a goal can change early and show late' (ch4 1:30) is a usable model. The ch1 stub drawn to scale is a picture a viewer keeps. Held at 8 because nothing on screen points to the paper's ablation table, its limits section or the code, and the closing line is a summary."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "The retraining pill fills amber and carries a label, but the agent's path inside stays a straight trail. Nothing shows how retraining changes the run, so 'retraining the agent itself' is a band rather than a change, and 'tests both on an agent under attack' has no picture of any test.",
+   "fix": "Bend the trail away from the attacker's route as the pill fills, then show the attacker's attempt meeting the guard, or show a before and after pair of the run.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The retraining pill fills amber from 1:34, but nothing a viewer can see shows the agent's path changing. The trail goes straight, and the dashed violet sag described in the notes is not visible in the 1:32.6 frame, which shows an empty outline. The chapter ends on the attacker at the pill (1:37.5), so the second defense is never shown working.",
+   "fix": "As the pill fills, bend the agent's route off the attacker's line, then show the attack bent away or stopped. Alternatively, show a before and after pair labelled 'before retraining' and 'after retraining'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "The round-two line gives the no-guard drop and the fall on the other tests, but leaves out the round-two tool-calling cost in the source. With the guard, BFCL-v3 fell from 67.39 to 64.92. The book set up that price at 0:24, so a viewer will take round two as free.",
+   "fix": "Add one clause, such as 'With the guard, tool-calling fell again, to about sixty-five.' A word is enough; the line does not need another number.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "Round two is given as a split, but its cost is missing. Round two with the guard also lowered tool-calling again (about 67 to about 65 in the source), and the book shows no round-two tool-calling figure, so a viewer takes round two as free. The rise on the authors' test, from about 21 to 24, is given with no size or reason, so a viewer cannot weigh it.",
+   "fix": "Add the round-two tool-calling figure to the panel or the line ('tool-calling fell again, to about sixty-five'), and say the rise is three points on one test, which the book does not explain.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The caveat beats stack before the example: limits (0:47 to 0:57), then a 'same authors' beat (0:57 to 1:08) that repeats the own-test point already made at 0:00 and 0:35. The back half sags before the payoff.",
+   "fix": "Fold the self-built caveat into the opening line of ch4, drop the 0:57 beat, and run the limits line straight into 'The paper's answer' and the example.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "major",
+   "problem": "Round two's tool-calling cost is missing. The line says round two cut attacks and rose on the authors' test, but the 0:24 set-up said retraining had a price, and round two's score (64.92 with the guard, down from 67.39) never appears. A viewer will take round two as free.",
+   "fix": "Add one clause: 'Tool-calling fell again, to about sixty-five.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "Four caveat beats stack before the example: limits (0:47), 'the authors' own too' (0:57), the paper's answer (1:08), and the example (1:21). The authors' test has already been named at 0:00 and 0:35, so the back half sags.",
+   "fix": "Keep the own-test caveat once, in the opening line; drop the 0:57 beat and run the limits line straight into the example.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The stub is now about 14% of the chain's length, which matches 3.5 of 23. It shows three beads against the chain's fifteen, so counting beads gives about one to five, not one to six and a half.",
+   "fix": "Drop the beads from the stub and show only the bar length, or label the beads 'not one per call'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Keeps the lesson' and 'each attack setup' are abstract, and nothing on stage shows anything being kept. 'Setup' also collides with 'harness' in chapter 4.",
+   "fix": "Say what the attacker keeps, for example 'it remembers what failed and changes its next try', and use 'attempt' for each configuration.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Codex running GPT-6.1-Sol' names a product and a model that the book never explains, and the stage label gives no more.",
+   "fix": "Add a short gloss the first time, for example 'Codex, a coding agent, running GPT-6.1-Sol'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'Keeps the lesson' is shown by nothing on screen (only x marks and a '2 tries at most' pill), and 'attack setup' collides with 'harness' later.",
+   "fix": "Say 'it remembers what failed and changes its next try', and use 'attempt' for each configuration.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "Attempts show only an x mark and a dashed trail (39.5 to 46.2). Nothing is drawn as the comparison of expected and observed, or as a lesson being kept.",
+   "fix": "Draw the expected trail beside the observed one for the first try, then start the second try visibly from what was kept.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Keeps the lesson' and 'attack setup' are vague; 'setup' also clashes with 'harness' later. 'Lesson' is also used for training groups at ch3 1:13, so one word means two things.",
+   "fix": "Say 'it remembers what failed and changes its next try', and use 'attempt' for each configuration.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'Replay it from there with different endings' suggests the same run played again. The source fixes the prefix and regenerates the remaining steps in two safe modes, and the endings are made as training data. The line does not say so.",
+   "fix": "Say 'then a model writes the rest of the task several ways, to use as training data.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'It reads the whole history' goes past the source, which says the guard judges each action solely from the prior trajectory history. The same 'whole history' wording recurs at ch4 1:30.",
+   "fix": "Say 'the history before the action' in both places.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'Scoring well alone only shows that the guard can judge' has no source. The ablation reports the share of training groups that still carry a learning signal, not a test of judging.",
+   "fix": "Drop the sentence, or present it openly as the book's reading rather than the paper's finding.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'analysis' panel is two grey bars with no words, so the analysis the narration describes never appears on screen.",
+   "fix": "Show a three-to-four-word gist of the analysis, or drop the panel and keep the word 'analysis'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Compromised' is the core word of the guard's test and is used before anyone defines it.",
+   "fix": "Define it once in passing: 'a fact someone has corrupted'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The retraining pill now fills, but the agent's route does not change on screen, so the second defense is shown as a fill rather than as a change in behaviour.",
+   "fix": "Show the agent's route before and after retraining, bending away from the attacker's route.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "'Scoring well alone only shows that the guard can judge' comes straight after gauges that show a share of training lessons, not a score. A newcomer cannot tell what 'scoring well' refers to.",
+   "fix": "Say what the gauges mean first: 'A guard trained this way can tell safe from unsafe. But the paper then sets it beside...'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Safe steps' share of lessons' and 'its lessons' are never defined. The metric is the share of training groups that still give a learning signal, and the book never says that a higher share means more safe steps still teach.",
+   "fix": "Define a lesson once in passing ('a training example that still teaches'), and add that a higher share means more safe steps still teach.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'Compromised' is used in 'the calendar fact is compromised' before any definition. It is only later tied to the 'compromised fact' tags.",
+   "fix": "Define it once where it is first used: 'a fact someone has corrupted'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The analysis panel is two grey bars with the word 'analysis'. It reads like a loading state, and the analysis the narration describes never appears.",
+   "fix": "Show a three- to four-word gist of the analysis, or drop the bars and keep the word.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:14",
+   "severity": "minor",
+   "problem": "'Share of lessons' and 'its lessons' are never defined, so a newcomer cannot picture what a lesson is or why 50% is the even mix.",
+   "fix": "Say 'the share of training groups that still teach it', and add 'higher means more safe steps still teach'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The retraining pill fills amber and gets its label, but the agent's path looks the same before and after, so the viewer sees a highlight rather than a change.",
+   "fix": "Bend the trail away from the attacker's route as the pill fills, or show a before-and-after pair.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'analysis' panel is two grey bars with no words, which reads like a loading state while the narration describes an analysis.",
+   "fix": "Show a three- or four-word gist of the analysis, or drop the bars and keep the word 'analysis'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Compromised' carries the guard's whole job and is used before it is defined; the tags at 1:08 say 'compromised fact' with no gloss.",
+   "fix": "Add one clause at first use: 'a fact someone has corrupted'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Replay it from there with different endings' does not say the endings are generated training data, which is what the paper does.",
+   "fix": "Say 'then have a model write the rest of the task, several ways, as training data'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "Both risk-source tags say 'compromised fact', so the picture shows one kind of risk source where the idea is the origin of any risk.",
+   "fix": "Name what each tag points to, or give the second tag different words.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The violet node is unlabelled from 0:21 to 1:08. The narration says 'the calendar fact is compromised' at 0:25 while the stage shows only 'book the slot' and 'an example'.",
+   "fix": "Keep the 'one false fact' label from ch1 on this node from 0:21 to 0:28.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The analysis panel is two grey bars with the word 'analysis' (16.0, 19.2). It reads like a loading state, because the analysis the narration describes never appears.",
+   "fix": "Show a three- to four-word gist in the bars, or drop the bars and keep the word.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The guard is absent for about two seconds after the gauges clear (89.7). The scene opens on a bare chain and the guard fades in at 92.6.",
+   "fix": "Keep the guard in place while the gauges clear.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The 'analysis' panel is two grey bars with no text, so it reads like a loading state while the narration describes an analysis.",
+   "fix": "Show a three- or four-word gist of the analysis in the bars, or drop the bars and keep the word 'analysis'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "minor",
+   "problem": "The retraining pill fills amber, but the agent's path inside stays a straight line before and after. The picture does not show retraining changing the agent, and the attacker appears at 1:38 with no path to the guard.",
+   "fix": "Bend the path inside the pill as the fill runs, or show a before and after pair.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "'Compromised' is used in the narration (heard about 0:25) before any definition. The on-screen 'compromised fact' tags appear only at 1:06.",
+   "fix": "Define it in passing: 'see that the calendar fact is compromised, meaning someone corrupted it'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'Replay it from there with different endings' suggests the same run played again. The source regenerates the remaining steps several ways for training.",
+   "fix": "Say 'then have a model write the rest of the task, several ways', and note that the endings are made for training.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The 50% even-mix line shows that closer to 50 is better, but the narration never says that a higher share means more safe steps still teach.",
+   "fix": "Add one sentence: 'Higher means more safe steps still teach.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'So agents that see or hear are untested' goes past the source, which says the framework operates primarily on text-based trajectories. The paper does not say those agents were tested and failed.",
+   "fix": "Say the paper works primarily on text, so how it handles agents that see or hear is not shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'other tests: lower' chip sits on a panel that shows only ManipulationArena figures, so the AgentLAB and AutoControl numbers it refers to cannot be seen.",
+   "fix": "Show the two other-test pairs, or label the chip 'other tests (not shown): lower'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "Four caveat beats still stack before the example (limits, own-test caveat, answer, example). The close at 1:30 is the plain two-sentence summary with no line to remember.",
+   "fix": "Fold the own-test caveat into the 0:00 line, run the limits straight into the example, and end on 'A goal can change early and show late.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'The paper's answer: read the history, since a changed goal often shows only there' still joins the paper's risk observation to its answer with 'since', so the two read as one claim.",
+   "fix": "Separate them: 'The paper notes that a changed goal often shows only later in the history. Its answer is to read the history.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "Four caveat beats stack before the example: limits (0:47), 'the authors' own test' (0:59), the summary (1:07) and the example (1:21). The own-test point is already made at 0:00, so the back half sags before its payoff.",
+   "fix": "Fold the own-test caveat into the opening of chapter 4 and run the limits line straight into the example.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The close is a two-sentence summary with no line to remember. 'The guard reads the history' is on the card, but the narration does not end on a memorable line.",
+   "fix": "End on one short sourced line, such as 'A goal can change early and show late,' and let the card carry the rest.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The amber pill over the run at 1:17 to 1:21 has no label, although 'retraining did most' is said there. A viewer has to guess what the band means.",
+   "fix": "Label the pill 'retraining' for its whole run, as at 0:08 to 0:47.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The zoomed panel labels the lighter bars 'round 2' but does not label the solid bars 'round 1', and the 'other tests: lower' tag gives no figures for the other tests, so it asserts a result with nothing to read.",
+   "fix": "Label the solid bars 'round 1', and either show the other-test pairs or make the tag say what it means ('other tests: fell in round 2').",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The close's second sentence, 'So the guard reads the whole history before each action runs', repeats the on-screen card 'The guard reads the history', so the last line is a summary rather than something to remember.",
+   "fix": "End on 'A goal can change early and show late.' and let the card carry the rest.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The 'other tests: lower' tag floats over the with-guard round-two bar (about 24) with no numbers for AgentLAB or AutoControl-Arena, so it reads as a comparison of that bar.",
+   "fix": "Show the other two tests' values as a small pair, or put 'AgentLAB and AutoControl-Arena: fell' under the panel.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "The round-two line leaves out the tool-calling cost (67.39 down to 64.92 with the guard) that the book set up at 0:24, so a viewer hears round two as free on that measure.",
+   "fix": "Put the round-two tool-calling value on the gauge beside '75 to 67' rather than adding a sentence.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The gate is red for about a second and a half at 'hold the booking' (1:30), then teal by 1:32, so the held state does not carry into the close.",
+   "fix": "Keep the held state on screen until the sentence ends.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'Retraining did most' is drawn by an amber pill with no label (frames 77.1 and 81.0). The same pill is labelled 'retraining' in ch4 0:12 to 0:47, so the viewer can't tell what it is here.",
+   "fix": "Label the pill 'retraining' from 1:10 to 1:21.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Fell on the other tests' has no picture. The only mark is an 'other tests: lower' tag at the top right of the panel (47.3), with no bars or numbers for AgentLAB or AutoControl-Arena.",
+   "fix": "Add the two other-test pairs to the zoomed panel (AgentLAB about 22 to 21; AutoControl-Arena 4.3 to 3.7, with guard), or put the tag under the round-two with-guard pair.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The zoomed panel shows no-guard round two as 'about 26'. The source's 26.54% rounds to 27.",
+   "fix": "Show 27, or label the bar 'about 26.5'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The tool-calling bar is never drawn at 75. It fills to 67, and the fall is only in the label '75 to 67' (32.4), so the drop the line describes has no picture.",
+   "fix": "Draw the bar at 75 with a ghost tick, then let it fall to 67.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'round 2' tags and the 'about' prefixes in the zoomed panel are about 8 to 9 px on a 1560 px frame, smaller than the captions.",
+   "fix": "Enlarge the round-2 tags and the 'about' prefixes to caption size.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:28",
+   "severity": "minor",
+   "problem": "The guard turns red for the hold at 1:30 (90.7) and is teal again by 1:32 (92.3), so the last line plays over a free gate.",
+   "fix": "Keep the gate in its hold colour until the sentence ends at about 1:37.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The close is still two sentences. The second repeats the 'The guard reads the history' card, and nothing short stays with the viewer.",
+   "fix": "End on 'A goal can change early and show late.' and let the card carry the rest.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'With it, they rose on the authors' test... but fell on the other tests' leaves 'it' open (the guard or the round), and the other tests are never named, so the viewer cannot see those figures.",
+   "fix": "Say 'With the guard, they rose on the authors' test... On the other two tests, they fell.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The guard fades to dim after the red hold at 1:28, and the held bead turns white, so the gate's state at the close is unclear.",
+   "fix": "Keep the gate in its hold colour through the last line.",
+   "reviewer": "sound"
+  }
+ ],
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 7.75,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:35 to 0:38: the arrow and both runs are on screen at 37.2 and clear by 39.5, covering 'another might use those times right away'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "ch3 1:32 to 1:37: the pill outline fills amber at 1:34 and the trail goes straight, but no before-and-after route is shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:13 to 1:27: the half-size copies with empty tags are gone; two full-size gauges replace them.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch3 1:14 to 1:27: 'percent' is now said after both figures and the 50% line is shown, but nothing says a higher share is better.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "not fixed",
+   "why": "ch4 0:35: the round-two line still omits the round-two tool-calling cost (64.92 against 67.39). The two-number reason does not cover a word like 'fell again'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:36 to 0:47: the zoomed panel shows no guard 28 to 26 and with guard 21 to 24, matching the line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "ch4 0:47, 0:57, 1:08 and 1:21 are still four separate beats before the example.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch1 0:57 to 1:13: the stub is about 90 px of a 588 px long thread (about 15%), which matches 3.5 of 23. The 'same scale' tag is accurate.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch1 0:00: the whole thread and the 'Book the meeting' ring are on screen from the first frame.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Same as note 8: the stub and long thread are drawn to the same length scale.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch1 0:01: the ring is labelled 'Book the meeting' from the first frame.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Same as note 8: the stub-to-thread ratio now matches 3.5 to 23.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Same as note 8: the stub is drawn at the same scale as the long thread.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch2 0:24: the narration now says 'a separate record' and 'use those times right away', close to the paper's words; 'note for later' is gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:29: the card reads 'a separate record'; 'note' is gone from the stage.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "the note was wrong to begin with",
+   "why": "'Keeps the lesson' matches the paper's 'retains the lessons from that comparison in memory' (ch2 0:37). Wording is unchanged, and the visual point that nothing kept is shown stays open.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch2 0:24 to 0:38: the narration and card use 'a separate record'; the arrow and both runs hold to about 38.2.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 37.2 frame: the 'used right away' arrow is on screen with both run lanes.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "Same as note 18: the arrow is held for the length of the clause.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:29 to 0:37: the label now reads 'a separate record', not 'note for later'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 21,
+   "now": "partly fixed",
+   "why": "ch3 1:14: the header now says 'at iteration 100', but the narration says 'later in training' and 'its lessons'; 'lessons' is still a gloss.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:28: the line now says a guard that blocks too much stops real work and the paper aims for balance, which matches the source.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch3 1:13: 'safe steps soon all earn full marks and teach the guard little' gives the cause, which fits the source's 'binary rewards saturate'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Same as note 22: the unmeasured claim is replaced by the paper's stated aim.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "ch3 0:39: the line still says 'replay it from there with different endings'; the source regenerates the remaining steps.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "'Drift' is gone from ch1 (the question now reads 'a goal changed long ago'). 'Compromised' is still undefined at ch3 0:19.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "ch3 1:32 to 1:37: the pill fills and the trail is straight, but no route change is shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "The 'risk source' label is on screen from about 1:11, but both tags still say 'compromised fact' whatever they point to.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Same as note 22: the line states the paper's aim and does not claim an unmeasured result.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "ch3 1:13 to 1:27: the sentence is split and the 50% line is on screen, but no sentence says what a higher share means.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "ch3 1:34: the pill fills amber as retraining starts; the attacker's path does not bend around the gate.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch3 0:15 to 0:19: the 'analysis' panel is still two grey bars with no words.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 22: the unmeasured trade-off is replaced by the paper's stated aim.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "ch3 1:34: the pill fills as retraining runs, which is the second option the note offered.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 1:11: the 'risk source' label comes in with 'That is' and stays until the next line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch3 1:13 to 1:27: the copies are gone and the gauges are full size.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:08: 'The paper's answer: read the history, since a changed goal often shows only there' gives the risk reason as a 'since' clause.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch4 1:30: the close is unchanged, 'A goal can change early and show late. So the guard reads the whole history...'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "ch4 0:35: 'but fell on the other tests' is added; the tool-calling fall is still missing.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:36 to 0:47: round two is drawn as its own bars in the zoomed panel.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:55: 'new attacks untested' sits clear of the gate and the burst is in a gap between beads.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 1:28 to 1:37: the gate is teal again at the close rather than held in its hold colour; I did not settle this from the pages.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "Same as note 39: 'fell on the other tests' is said; the tool-calling fall is not.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 0:36 to 0:47: the zoomed panel makes the 21 to 24 change readable.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 1:17 to 1:21: the guard is teal in the frames for 'some attacks got through'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:34 to 0:38: the arrow is drawn at about 34.9, is on the 37.2 frame with both runs and the 'a separate record' card, and the lanes clear by about 38.2, at the end of line 3.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "ch3 1:32 to 1:38: the pill now fills amber and is labelled 'retraining', but the agent's path inside stays a straight trail that does not bend.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:13 to 1:28: the half-size copies with empty tags are gone; two large gauges show 11% and 42% at readable size.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "ch3 1:13 to 1:21: '42%' is spelled out and the 50% line is drawn, but nothing says a higher share means more safe steps still teach, and 'lessons' is never defined.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "ch4 0:35: the split and the fall on the other tests are now said. The round-two tool-calling cost is still not said, although it is in the source.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:37 to 0:47: the zoomed panel shows no guard 28 to 26 and with guard 21 to 24, drawn as lighter round-two bars.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "ch4 0:47 to 1:21: four caveat beats still run before the example (limits 0:47, same authors 0:59, summary 1:07, example 1:21).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch1 0:56 to 1:07: the stub is drawn at about 15 percent of the long thread's length, tagged 'same scale', which matches 3.5 of 23.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch1 0:00: the full thread, the 'assistant' label and the 'Book the meeting' ring are on the first frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:56 to 1:07: same change as note 8; the stub is at the same scale as the long thread.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch1 0:00: the meeting ring is labelled 'Book the meeting' from the first frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 0:56 to 1:07: the stub-to-thread ratio now matches the 3.5 to 23 numbers.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 0:58 to 1:07: same change; the ManipulationArena thread and the AgentDojo stub are on one scale.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch2 0:24: the narration says 'a separate record of everyone's availability'; the card reads 'a separate record'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:29 to 0:37: the stage label and narration no longer say 'a note for later'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch2 0:37 and 0:46: 'keeps the lesson' and 'each attack setup' are still in the narration, and nothing on stage shows anything kept. The editor is right that the line matches the source, but the phrase is still abstract for a newcomer.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch2 0:31 to 0:38: same change as notes 1 and 14; the card and arrow now carry the paper's contrast for the length of line 3.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 37.2 frame: the arrow and both runs are visible at the sampled moment, so the contrast is now confirmed on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch2 0:34 to 0:38: the arrow is held for about three seconds, the length of the sentence's end.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:24 and 0:31: the label reads 'a separate record', as the source does.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "partly fixed",
+   "why": "ch3 1:14: the header now says 'at iteration 100', which matches the quote. The narration still says 'later in training' and 'its lessons', not the groups still giving a learning signal.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:28 to 0:39: the line now says a guard that blocks too much stops real work, so the paper aims for balance. No unmeasured claim is left.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "ch3 1:13: 'safe steps soon all earn full marks and teach the guard little' gives the cause. Why naming the source changes the scores is still not said.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch3 0:28 to 0:39: same change as note 22; the balance is tied to the paper's aim and shown by the safe and unsafe pair.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "ch3 0:37 to 0:50: the narration still says 'replay'. The stage label 'same history, three endings' now shows branches, not a repeat.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "ch1 1:06: 'drift' is gone with the rewrite. ch3 0:25: 'compromised' is still used before any definition.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "ch3 1:27 to 1:34: the pill now fills, but the path inside does not change; the same gap as note 2.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "ch3 1:10 to 1:13: 'risk source' shows from about 1:10.8 to 1:13.4, when the words are said. The tags still all read 'compromised fact'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "ch3 1:13: the sentence is split in two and the 50% line is on screen; 'higher means more safe steps still teach' is not said.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "ch3 1:32 to 1:38: the pill is filled and labelled, but the agent's path does not change after it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch3 0:15 to 0:19: the analysis panel is still two grey bars with the word 'analysis'; no gist appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "ch3 1:32 to 1:38: same as note 31; the pill fills, but the path does not bend.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 1:10.8: the 'risk source' label comes in on 'That is' and holds to about 1:13.4.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch3 1:13 to 1:28: the copies are removed and replaced by two large gauges.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "partly fixed",
+   "why": "ch4 1:07: 'read the history, since a changed goal often shows only there' still joins the paper's observation to its answer with 'since'. It reads less like a contradiction but does not separate the two.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch4 1:30: 'A goal can change early and show late. So the guard reads the whole history before each action runs.' is the same two-sentence summary.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 0:35: 'but fell on the other tests' is now said, and the panel tags 'other tests: lower' at 0:45.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:37 to 0:47: the round-two bars are drawn at zoom, so the 21 to 24 change has a visible length.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "ch4 0:35: the other-tests fall is now said. The tool-calling fall in round two is not.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 0:37 to 0:47: the zoomed scale shows the change; the labels no longer carry it alone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 1:17 to 1:21: the guard stays teal through 'some attacks got through'; red appears only at about 1:30 on the held booking.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "At 37.2 s both lanes and the 'used right away' arrow are on screen, and they clear by 42.8 s, so the arrow covers the end of the line.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "The pill fills amber with a 'retraining' label (95.7 s), but the trail is straight before and after and no before-and-after is shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The half-size copies are gone; two full-size gauges show 11% and 42% (83.2 s, 87.5 s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "The narration now says 'forty-two percent' and the gauges read 11% and 42% against a 50% line, but nothing says higher means more safe steps still teach.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "The split is in the line ('fell on the other tests'), but the round-two tool-calling cost is neither said nor shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The zoomed panel shows no guard 28 to 26 (37 to 43 s) and with guard 21 to 24 (40 to 47 s), so the line now has its figures on screen.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "Limits (0:47) and the 'same authors' beat (0:57 to 1:08) both remain; the own-test point is already made at 0:00 and 0:35.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The stub is about 15% of the long thread's length with a 'same scale' tag (59.7 s, 63.0 s), which matches 3.5 against 23.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "The full thread and the 'Book the meeting' ring are in the first frame (1.4 s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Same change as note 8: the stub now measures about 15% of the long thread.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "The ring is labelled from the first frame.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "The stub's length is about 15% of the chain, matching 3.5 against 23.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Same change as note 12.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "The narration says 'keep a separate record of everyone's availability' and the card reads 'a separate record'; 'note for later' is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Same change as note 14; the stage label no longer says 'note'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "Line 4 is unchanged; the stage shows x marks and a '2 tries at most' pill but nothing that is kept (42.8 to 50 s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "The line and the card both say 'a separate record' (31 to 38 s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "The arrow is on the 37.2 s frame, the gap the note said could not be confirmed.",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "The arrow now runs from about 34.9 s to 38.2 s, through the end of the line.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The stage label reads 'a separate record'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 21,
+   "now": "partly fixed",
+   "why": "The header now reads 'at iteration 100' (75.8 s), but the narration still says 'Later in training' and 'lessons'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "The line is now 'a guard that blocks too much stops real work, so the paper aims for balance' (30.4 s), with no unmeasured claim.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "'Safe steps soon all earn full marks and teach the guard little' (75.8 s) gives the mechanism.",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "The claim is now the paper's aim, and the harmless-task branch follows at 0:50 to 1:02.",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "The line is unchanged; the picture says 'same history, three endings' but nothing says the endings are generated training data.",
+   "reviewer": "story"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "'Drift' is no longer in the ch1 narration; 'compromised' is still used at 0:19 with no gloss.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "Same as note 2: the pill is filled, but the path does not visibly change.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "The 'risk source' label is on screen from 1:10.8 (73.2 s frame), but both tags still say 'compromised fact'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Same change as note 22.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "The sentence is split in two and the 50% line marks the reference, but nothing says higher is better.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "Same as note 2: the pill is filled amber, but the agent's path looks the same before and after.",
+   "reviewer": "story"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "Two grey bars and the word 'analysis' remain at 16.0 s and 19.2 s; no analysis text appears.",
+   "reviewer": "story"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same change as note 22.",
+   "reviewer": "story"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "Same as note 2.",
+   "reviewer": "story"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "The label comes in on 'That is' (1:10.8) and holds through 1:13.",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Same change as note 3: the copies are gone and the gauges are full size.",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "'The paper's answer: read the history, since a changed goal often shows only there' (70.3 s) keeps the answer and the reason apart.",
+   "reviewer": "story"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "The close is unchanged; the first sentence is quotable, but the second repeats the card 'The guard reads the history'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "'But fell on the other tests' is in the line (37.8 s), and the 'other tests: lower' tag is on screen at 45 to 47 s, though with no numbers.",
+   "reviewer": "story"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "The zoomed panel draws round two as bars, so the change has a picture.",
+   "reviewer": "story"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "'New attacks untested' sits left of the gate and the burst sits between beads (57.8 s).",
+   "reviewer": "story"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "The gate is red at 90.7 s and teal by 92.3 s; the held colour does not reach the close.",
+   "reviewer": "story"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "Same as notes 5 and 39: the other-tests result is in, the round-two cost is not.",
+   "reviewer": "story"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "The zoomed panel makes the rise visible as bars.",
+   "reviewer": "story"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The guard stays teal at 77.1 s and 81.0 s, the frames for that line; there is no red state there.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The arrow draws at about 34.9 and both lanes hold to about 38.2, so 'used right away' is on screen for about three seconds (frame 37.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "The pill fills amber from 1:34 (frames 95.7, 99.2), but the path inside only becomes a straight trail and never visibly bends away from the attacker.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "The half-size copies are gone; full-size gauges appear at 75.8 to 87.5.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The zoomed panel shows no-guard round two (28 to 26) beside with-guard (21 to 24), at 40.7 and 47.3.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "The caveat beats are still there: text-only at 0:47 to 0:58, the same-authors arc at 0:59 to 1:08, then read-the-history at 1:08.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "The stub's length now matches 3.5 of 23 (about 14% of the chain, frames 59.7 to 66.6), but its beads still count about one to five.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "The full thread, the traveller and the labelled ring are on screen in the first frame (1.4 s).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "The stub carries a 'same scale' tag beside it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "'Book the meeting' is labelled on the ring from 1.4 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "Same as note 8: the length matches, the bead count does not.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "Same as note 8: the length matches, the bead count does not.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "The card reads 'a separate record' (33.4, 37.2) and the stage label no longer says 'note'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Same as note 14.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "Attempts show only an x mark (39.5 to 46.2); nothing is drawn as kept or compared.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Same as note 1: the arrow and the two lanes hold for about three seconds.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "The arrow is on screen at 34.9 and 37.2, and the label reads 'a separate record'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "The lanes clear at about 38.2, a little after the sentence ends.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The stage label is 'a separate record' (33.4).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "The header reads 'safe steps' share of lessons, at iteration 100' (75.8 onward).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "The violet node is unlabelled at 25.7 and 28.3 while 'compromised' is spoken; the 'compromised fact' tags first appear at 70.0.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "Same as note 2: the fill is new, but the path change is not shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "The 'risk source' label is on screen with the tags at 73.2, when the phrase is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "Same as note 2: the pill now fills, and the agent's path still does not visibly change.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "The analysis panel is still two grey bars with the word 'analysis' (16.0, 19.2).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "Same as note 2: the pill fills, but the path change is not shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "The label arrives at 1:10.8 on 'That is' and is on screen at 73.2.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "The copies are removed and the gauges are full size.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "The close is now a card, 'The guard reads the history' (94.6 to 97.5), so the spoken line has a visible anchor.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "partly fixed",
+   "why": "'Other tests: lower' appears at 47.3, but no other-test bars or numbers are shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "The zoomed panel makes the three-point change visible as bar lengths.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "The 'new attacks untested' label is clear of the guard, and the burst sits in a gap between beads (57.8).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "The guard is red at 90.7 and teal again at 92.3, so the hold ends before the last line.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "Same as note 39: 'fell on the other tests' is stated, with only a tag as its picture.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "The zoomed panel shows the round-two change as visible lengths.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The guard is teal at 77.1 and 81.0; red now appears only at 90.7 as the hold.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:31 to 0:38: the card pops in at 0:31 and the 'used right away' arrow is on the 0:37 frame with both lanes still up.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "ch3 1:34 to 1:39: the pill fills amber with 'retraining', but the path inside is a straight line before and after; nothing visibly bends.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 1:13 to 1:26: the half-size copies are gone; two full gauges (11%, 42%) share a dotted 50% line.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "'forty-two percent' is spoken with its unit and the header says 'at iteration 100'; 'higher means more safe steps still teach' is not said.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "ch4 0:35 now says round two 'fell on the other tests'; round two's tool-calling cost is still not stated.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:37 to 0:47: zoomed panel shows no guard 28 to 26 and with guard 21 to 24.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "ch4 0:47, 0:57, 1:08 and 1:21 are still four beats before the example.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch1 0:57 to 1:13: the stub is about 15% of the long thread, tagged 'same scale'; 3.5 to 23 matches.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch1 0:00: the full thread and the 'Book the meeting' ring are in the first frame.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Same change as note 8.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "The ring is labelled from the first frame.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Same change as note 8.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Same change as note 8.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch2 0:24 narration now says 'keep a separate record'; 'for later' is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:29 to 0:38: the card reads 'a separate record'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch2 0:37 'keeps the lesson' and ch2 0:45 'attack setup' are unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "The card and arrow are both on screen through about 0:38.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "The arrow is visible on the 0:37 frame; the stage label is 'a separate record'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "The run lanes and arrow are held to about 0:38.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The stage label is 'a separate record'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "The gauge header reads 'at iteration 100' (ch3 1:14 to 1:28).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:28 now says 'stops real work, so the paper aims for balance'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "partly fixed",
+   "why": "'safe steps soon all earn full marks and teach the guard little' gives the cause; the source-naming difference is not said.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Same change as note 22.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "ch3 0:39 'replay it from there with different endings' is unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "'drift' is gone from ch1; 'compromised' (ch3 0:25) is still undefined in the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "As note 2: the pill fills, but the path does not bend.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "The 'risk source' label is absent at 1:10 and present by 1:13; the tags still all read 'compromised fact' (declined).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Same change as note 22.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "The sentence is split and 'percent' is spoken; the 'higher means' line is missing.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "The pill fills amber; the path inside does not bend.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch3 0:15 to 0:19: the panel is still two grey bars with no text.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same change as note 22.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "As note 2.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Same change as note 28: the label now comes in with the word.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "The half-size copies are removed; the gauges are full size.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:08 now reads 'The paper's answer: read the history, since a changed goal often shows only there.'",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "The close (ch4 1:30) is still two sentences.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 0:35 adds 'fell on the other tests'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "The zoomed panel at ch4 0:37 draws round two as bars.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:55: the label is clear of the gate and the burst sits in a gap between beads.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch4 1:32: the guard dims and the held bead is white.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "The other tests are now mentioned; the tool-calling cost is not.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "The zoomed panel shows the round change as length.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "The guard is teal at 1:17 and 1:21 (frames 77.1 and 81.0).",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.63,
+   "scores": {
+    "accuracy": 7,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.77,
+   "scores": {
+    "accuracy": 7.67,
+    "depth": 7.75,
+    "clarity": 7.5,
+    "story": 7.83,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 7.92,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.83,
+   "scores": {
+    "accuracy": 7.67,
+    "depth": 7.75,
+    "clarity": 7.83,
+    "story": 7.63,
+    "visual": 7.75,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

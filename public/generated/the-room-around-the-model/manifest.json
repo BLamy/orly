@@ -1,0 +1,201 @@
+{
+  "format": 3,
+  "slug": "the-room-around-the-model",
+  "title": "The Room Around the Model",
+  "subtitle": "A strong model writes code around a weak one, and the weak one scores far higher",
+  "animal": "animal.webp",
+  "accent": "#e8a64c",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "AI4AI at Test-Time: Strong-to-Weak Capability Transfer via Harnesses",
+    "authors": [
+      "Cheng Qian",
+      "Wenting Zhao",
+      "Liangwei Yang",
+      "Heng Wang",
+      "Jielin Qiu",
+      "Heng Ji",
+      "Silvio Savarese",
+      "Huan Wang",
+      "Shelby Heinecke"
+    ],
+    "publishedDate": "2026-08-12",
+    "selectedForDate": "2026-08-13",
+    "stableId": "arXiv:2608.12307",
+    "arxivBaseId": "2608.12307",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2608.12307",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.12307",
+    "canonicalUrl": "https://arxiv.org/abs/2608.12307",
+    "pdfUrl": "https://arxiv.org/pdf/2608.12307",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 106 visible upvotes on the Hugging Face page for 2026-08-13; the next two papers showed 89 and 61 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "A Coin Flip With Extra Steps",
+      "blurb": "A small, cheap model fails a test that a child can pass.",
+      "scene": "books/the-room-around-the-model/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        10.524,
+        20.705,
+        36.598,
+        47.364,
+        51.967,
+        59.057,
+        68.043,
+        76.003,
+        81.732
+      ],
+      "duration": 88.766
+    },
+    {
+      "number": 2,
+      "title": "The Builder's Workshop",
+      "blurb": "A strong model writes the code that goes around a weaker one.",
+      "scene": "books/the-room-around-the-model/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        10.595,
+        18.724,
+        23.637,
+        33.403,
+        44.227,
+        52.774,
+        59.027,
+        66.857
+      ],
+      "duration": 74.547
+    },
+    {
+      "number": 3,
+      "title": "Code Takes the Load",
+      "blurb": "Inside the harnesses: sorting, tidy answers, and plain code that answers on its own.",
+      "scene": "books/the-room-around-the-model/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        11.874,
+        20.74,
+        31.683,
+        37.302,
+        50.399,
+        58.942,
+        65.605,
+        70.919,
+        78.081,
+        88.895,
+        96.442
+      ],
+      "duration": 105.707
+    },
+    {
+      "number": 4,
+      "title": "What It Buys",
+      "blurb": "The scores, the places where it stops working, and the answer to the question.",
+      "scene": "books/the-room-around-the-model/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        9.268,
+        17.514,
+        23.144,
+        32.722,
+        42.002,
+        52.087,
+        68.553,
+        75.805,
+        92.476,
+        101.773
+      ],
+      "duration": 110.79
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "format": 3,
+  "slug": "grading-the-unknown",
+  "title": "Grading the Unknown",
+  "subtitle": "Scoring AI on physics problems no one has solved, by checking evidence, not answers",
+  "animal": "animal.webp",
+  "accent": "#6fd6b0",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "OpenPhysics-Bench: Measuring Autonomous AI Research at the Frontier of Physics",
+    "authors": [
+      "Yixiong Chen",
+      "Yue Ma",
+      "Shujia Liang",
+      "Bo Liu",
+      "Yichen Feng",
+      "Xinyi Bai",
+      "Yitong Li",
+      "Xinyang Han",
+      "Yuetai Li",
+      "Cara Li",
+      "Yiyou Sun",
+      "Sunan Xiang",
+      "Weichen Zhang",
+      "Zhuofeng Li",
+      "Bartłomiej Czech",
+      "Xiaoyan Fan",
+      "Huanhai Zhou",
+      "Uday Singh",
+      "Huta Banjade",
+      "Somnath Das",
+      "Kenneth Shum",
+      "Yunlin Peng",
+      "Kangkai Liang",
+      "Jionghao Wang",
+      "Kaouther Tlili",
+      "Liangchen Yan",
+      "Chenzhuo Xue",
+      "Yixian Chen",
+      "Hodjat Mariji",
+      "Yufeng Wang",
+      "Yuan He",
+      "Xiao Huang",
+      "Ke Lin",
+      "Ru Wang",
+      "Jinduo Zhang",
+      "Morteza Ahmadi",
+      "Lakhan Bainsla",
+      "Shizai Chu",
+      "Sergei Dyda",
+      "Paul Escapil-Inchauspé",
+      "Chao Han",
+      "Kangqiao Liu",
+      "Nisha Sheoran",
+      "Khuram Walayat",
+      "Chongyuan Xu",
+      "Saiyang Zhang",
+      "Chengqi Zhang",
+      "Zehong Zhao",
+      "Min Chen",
+      "Xiao Cui",
+      "Chan Li",
+      "Xinge Liu",
+      "Zheng Miao",
+      "Shang Wang",
+      "Fu Xu",
+      "Lida Xu",
+      "Zhongyi Yang",
+      "Allen Zang",
+      "Minhan Gao",
+      "Fubin Yan",
+      "Ruxuan Dong",
+      "Jingxu Xie",
+      "Liheng Lai",
+      "Anthony Qin",
+      "Yifan Wang",
+      "Ted Rothschild",
+      "Anwesha Mishra",
+      "Rudra Bharat",
+      "Muktahal Birring",
+      "Robert S. MacKay",
+      "Radha Poovendran",
+      "Péter Kránitz",
+      "Alan Yuille"
+    ],
+    "publishedDate": "2026-12-11",
+    "selectedForDate": "2026-12-15",
+    "stableId": "arXiv:2612.18501",
+    "arxivBaseId": "2612.18501",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.18501",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.18501",
+    "canonicalUrl": "https://arxiv.org/abs/2612.18501",
+    "pdfUrl": "https://arxiv.org/pdf/2612.18501",
+    "projectUrl": "https://openrsi.foundation/openrsi-physics/#leaderboard",
+    "officialCodeUrl": "https://github.com/OpenRSI-Foundation/openphysics-bench",
+    "officialCodeCommit": "50ee8ae871d22455a6180befa32092f1aa3964b0",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 156 visible upvotes on the Hugging Face page for 2026-12-15; the next two papers showed 116 and 108 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Nobody Has the Answer",
+      "blurb": "A quantum code whose safety number is only known to lie in a range, and why that breaks ordinary testing.",
+      "scene": "books/grading-the-unknown/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        10.276,
+        23.119,
+        31.342,
+        40.574,
+        51.895,
+        56.083,
+        61.746,
+        72.293
+      ],
+      "duration": 82.299
+    },
+    {
+      "number": 2,
+      "title": "Freeze, Check, Score",
+      "blurb": "The three moves that let a program grade an answer nobody has, followed through one real task.",
+      "scene": "books/grading-the-unknown/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.884,
+        21.107,
+        33.437,
+        44.558,
+        53.739,
+        62.666,
+        71.239,
+        79.451,
+        89.321
+      ],
+      "duration": 98.331
+    },
+    {
+      "number": 3,
+      "title": "The Gap in the Rule",
+      "blurb": "A task where agents scored top marks by exploiting a rule that was wrong, and what caught it.",
+      "scene": "books/grading-the-unknown/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        14.153,
+        22.704,
+        28.939,
+        36.514,
+        46.722,
+        52.736,
+        60.615,
+        74.569,
+        87.461
+      ],
+      "duration": 95.227
+    },
+    {
+      "number": 4,
+      "title": "What the Checks Found",
+      "blurb": "Agents beat the record on thirty of forty-one open problems, unevenly, and the authors name the limits.",
+      "scene": "books/grading-the-unknown/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        9.242,
+        18.268,
+        26.349,
+        37.71,
+        46.391,
+        51.577,
+        62.914,
+        70.813,
+        81.624,
+        93.647
+      ],
+      "duration": 100.108
+    }
+  ]
+}

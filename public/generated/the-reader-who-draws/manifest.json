@@ -1,0 +1,212 @@
+{
+  "format": 3,
+  "slug": "the-reader-who-draws",
+  "title": "The Reader Who Draws",
+  "subtitle": "A model that reads pictures learns to draw them, and keeps most of what it knew",
+  "animal": "animal.webp",
+  "accent": "#5fd0c5",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Beers: Unlocking Pixel-Space Generation in Pretrained Vision-Language Model",
+    "authors": [
+      "Yiqian Zhang",
+      "Xiangzhao Hao",
+      "Yi Song",
+      "Yichen Zhang",
+      "Zhenyu Zhang",
+      "Shijie Wang",
+      "Jiaxu Miao",
+      "Shuohuan Wang",
+      "Jun Yu",
+      "Junchi Yan"
+    ],
+    "publishedDate": "2026-12-02",
+    "selectedForDate": "2026-12-03",
+    "stableId": "arXiv:2612.03216",
+    "arxivBaseId": "2612.03216",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.03216",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.03216",
+    "canonicalUrl": "https://arxiv.org/abs/2612.03216",
+    "pdfUrl": "https://arxiv.org/pdf/2612.03216",
+    "projectUrl": "https://ernie-research.github.io/Beers/",
+    "officialCodeUrl": "https://github.com/ernie-research/Beers",
+    "officialCodeCommit": "bd5bcc260791e8924ea6a191e812362c2bbac413",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 106 visible upvotes on the Hugging Face page for 2026-12-03; the next two papers showed 80 and 73 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Reader Who Forgot",
+      "blurb": "Teaching a picture-reading model to draw can make it worse at reading.",
+      "scene": "books/the-reader-who-draws/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        11.836,
+        20.434,
+        29.331,
+        37.901,
+        46.799,
+        55.841,
+        64.81,
+        74.341
+      ],
+      "duration": 86.654
+    },
+    {
+      "number": 2,
+      "title": "Same Reader, Small Head",
+      "blurb": "Beers keeps the reader whole and adds one small head that draws pixels directly.",
+      "scene": "books/the-reader-who-draws/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.816,
+        16.435,
+        24.985,
+        32.888,
+        38.788,
+        52.687,
+        62.758,
+        79.643,
+        89.231
+      ],
+      "duration": 98.577
+    },
+    {
+      "number": 3,
+      "title": "The Gate That Cheated",
+      "blurb": "A dial on raw detail drowned out the reader's meaning, until a narrow pipe fixed it.",
+      "scene": "books/the-reader-who-draws/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        8.218,
+        17.439,
+        27.607,
+        36.822,
+        45.037,
+        55.826,
+        66.54,
+        75.224,
+        86.955,
+        98.431
+      ],
+      "duration": 104.199
+    },
+    {
+      "number": 4,
+      "title": "Keeping Both",
+      "blurb": "A fill-in-the-blank game saves the reading, and the scores show what that buys and where it stops.",
+      "scene": "books/the-reader-who-draws/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        8.539,
+        17.418,
+        27.932,
+        42.047,
+        55.37,
+        68.146,
+        85.592,
+        101.81
+      ],
+      "duration": 110.489
+    }
+  ]
+}

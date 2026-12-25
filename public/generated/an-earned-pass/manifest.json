@@ -1,0 +1,199 @@
+{
+  "format": 3,
+  "slug": "an-earned-pass",
+  "title": "An Earned Pass",
+  "subtitle": "How a medical AI's training tasks are checked so a pass can't skip the work",
+  "animal": "animal.webp",
+  "accent": "#4fd1c5",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "LingSante-3.1-flash: Pushing the Frontier of Medical Intelligence",
+    "authors": [
+      "LingSante Team"
+    ],
+    "publishedDate": "2026-12-10",
+    "selectedForDate": "2026-12-14",
+    "stableId": "arXiv:2612.16318",
+    "arxivBaseId": "2612.16318",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.16318",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.16318",
+    "canonicalUrl": "https://arxiv.org/abs/2612.16318",
+    "pdfUrl": "https://arxiv.org/pdf/2612.16318",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 114 visible upvotes on the Hugging Face page for 2026-12-14; the next two papers showed 78 and 59 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Right Answer, No Evidence",
+      "blurb": "A program can give the right advice without ever learning the fact that made it right.",
+      "scene": "books/an-earned-pass/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        6.595,
+        10.464,
+        18.34,
+        25.235,
+        35.038,
+        48.618,
+        62.429
+      ],
+      "duration": 73.919
+    },
+    {
+      "number": 2,
+      "title": "Only What It Knew",
+      "blurb": "Cut the record at the moment of decision, and score the work as well as the answer.",
+      "scene": "books/an-earned-pass/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        11.066,
+        19.399,
+        27.466,
+        38.643,
+        47.798,
+        57.655,
+        67.05,
+        77.75
+      ],
+      "duration": 88.431
+    },
+    {
+      "number": 3,
+      "title": "Testing the Grader",
+      "blurb": "Before a task teaches anything, the team tries to cheat it.",
+      "scene": "books/an-earned-pass/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        9.221,
+        16.486,
+        25.281,
+        35.633,
+        46.7,
+        54.223,
+        62.47,
+        74.57,
+        86.607
+      ],
+      "duration": 91.266
+    },
+    {
+      "number": 4,
+      "title": "What an Earned Pass Buys",
+      "blurb": "The cleanup scored higher on tasks held out of training, and the paper is plain about what it still can't show.",
+      "scene": "books/an-earned-pass/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        11.896,
+        24.089,
+        32.531,
+        44.724,
+        54.191,
+        62.49,
+        74.876,
+        82.449,
+        90.652,
+        106.58
+      ],
+      "duration": 114.276
+    }
+  ]
+}

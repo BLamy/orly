@@ -1,0 +1,205 @@
+{
+  "format": 3,
+  "slug": "no-foreman-needed",
+  "title": "No Foreman Needed",
+  "subtitle": "Agents that hire, rest and retire their own teammates beat bigger fixed teams",
+  "animal": "animal.webp",
+  "accent": "#f2b84b",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Self-Managing Agent Teams Achieve Collective Intelligence",
+    "authors": [
+      "Xinglang Zhang",
+      "Hang Li",
+      "Donglin Bai",
+      "Yiqiu Guo",
+      "Xueting Han",
+      "Jing Bai"
+    ],
+    "publishedDate": "2026-12-21",
+    "selectedForDate": "2026-12-22",
+    "stableId": "arXiv:2612.34628",
+    "arxivBaseId": "2612.34628",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.34628",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.34628",
+    "canonicalUrl": "https://arxiv.org/abs/2612.34628",
+    "pdfUrl": "https://arxiv.org/pdf/2612.34628",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 201 visible upvotes on the Hugging Face page for 2026-12-22; the next two papers showed 115 and 91 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Gap Nobody Filled",
+      "blurb": "Three teams rebuild FFmpeg and hit the same missing piece; only one fills it.",
+      "scene": "books/no-foreman-needed/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        11.82,
+        20.552,
+        33.302,
+        41.093,
+        51.318,
+        63.302,
+        71.907,
+        81.532,
+        88.542
+      ],
+      "duration": 100.626
+    },
+    {
+      "number": 2,
+      "title": "Every Member Is a Manager",
+      "blurb": "Four small powers let a team grow, rest and shrink on its own.",
+      "scene": "books/no-foreman-needed/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.884,
+        21.004,
+        29.89,
+        39.03,
+        49.879,
+        60.618,
+        75.63,
+        85.179,
+        93.515
+      ],
+      "duration": 102.296
+    },
+    {
+      "number": 3,
+      "title": "Notes That Stay True",
+      "blurb": "A shared board that anyone can fix beats one that only fills up.",
+      "scene": "books/no-foreman-needed/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        7.226,
+        17.643,
+        27.038,
+        38.577,
+        49.771,
+        57.788,
+        70.236,
+        78.854,
+        90.536
+      ],
+      "duration": 102.775
+    },
+    {
+      "number": 4,
+      "title": "What It Bought",
+      "blurb": "Higher scores than bigger fixed teams, a solver built in three hours, and where it stops.",
+      "scene": "books/no-foreman-needed/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.085,
+        16.469,
+        29.441,
+        38.045,
+        48.413,
+        61.777,
+        75.258,
+        85.648
+      ],
+      "duration": 100.885
+    }
+  ]
+}

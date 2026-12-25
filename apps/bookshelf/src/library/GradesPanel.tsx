@@ -18,13 +18,19 @@ interface GradeEntry {
   bestMoment?: string;
   confidence?: string;
   gradedBy?: string;
-  /** the same book in the previous grading run */
+  /** 'watched': played from beginning to end first; 'read': judged from its transcript and a few pictures */
+  evidence?: 'watched' | 'read';
+  /** the same book in the previous grading run, or its previous round */
   prev?: { mean: number; scores: Record<string, number> };
 }
 interface GradesDoc {
   date: string;
   rubric: string;
   graders: string;
+  /** 'watched': every book was played and its recording listened to first (generator/watch-book.mjs); 'mixed': some still
+   *  have the grade of an older run (`read`); absent in older runs, where no book was played */
+  evidence?: 'watched' | 'mixed';
+  read?: { date: string; books: number };
   /** what changed since the previous run, and when that run was */
   note?: string;
   prevDate?: string;
@@ -94,6 +100,8 @@ export function GradesPanel() {
   }, [doc, q, kind, sort]);
 
   const books = useMemo(() => doc?.entries.filter((e) => e.kind === 'book') ?? [], [doc]);
+  // the arrows compare the same books on both sides: only those that had a grade before
+  const again = useMemo(() => books.filter((b) => b.prev), [books]);
 
   if (error) return <div className="grades-panel"><p className="grades-note">Couldn't load grades: {error}</p></div>;
   if (!doc) return <div className="grades-panel"><div className="grades-spinner" role="status" aria-label="Loading grades" /></div>;
@@ -101,6 +109,7 @@ export function GradesPanel() {
   const setKey = (key: SortKey) => setSort((s) => ({ key, desc: s.key === key ? !s.desc : key !== 'title' }));
   const arrow = (key: SortKey) => (sort.key === key ? (sort.desc ? ' ↓' : ' ↑') : '');
   const passing = books.filter((b) => b.pass).length;
+  const played = books.filter((b) => b.evidence === 'watched').length;
 
   return (
     <div className="grades-panel">
@@ -108,17 +117,39 @@ export function GradesPanel() {
         <h1>Grades</h1>
         <p className="grades-note">
           Every book scored on the films' eight-dimension excellence gate: pass means every dimension ≥ {doc.floor} and a mean ≥{' '}
-          {doc.bar}. {books.length} books graded {doc.date} by {doc.graders.split(' (')[0]}; graders read the narration, cue timings
-          and preview frames but could not watch or hear the books, so <em>visual</em>, <em>sync</em> and <em>sound</em> are
-          estimates.
+          {doc.bar}. {doc.read ? `${played} of ${books.length} books` : `${books.length} books`} graded {doc.date} by {doc.graders.split(' (')[0]}
+          {doc.evidence ? (
+            <>
+              . {doc.read ? 'Those marked “watched” were' : 'Each book was'} played from beginning to end first: the graders saw three or
+              four frames of every spoken line, when every label came and went, what a speech recognizer heard in the recording, and the
+              quotes behind every claim. The music and the feel of the motion are the parts they can't judge.
+              {doc.read && (
+                <>
+                  {' '}
+                  The other {books.length - played} keep their grades of {doc.read.date}, given from the narration and preview frames alone, so
+                  their <em>visual</em>, <em>sync</em> and <em>sound</em> are estimates.
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              ; graders read the narration, cue timings and preview frames but could not watch or hear the books, so <em>visual</em>,{' '}
+              <em>sync</em> and <em>sound</em> are estimates.
+            </>
+          )}
         </p>
         <div className="grades-summary">
           <span>
             <b>{passing}</b> of {books.length} books pass
           </span>
+          {doc.read && (
+            <span>
+              watched books <b>{avg(books.filter((b) => b.evidence === 'watched').map((b) => b.mean)).toFixed(2)}</b>
+            </span>
+          )}
           <span>
             book mean <b>{avg(books.map((b) => b.mean)).toFixed(2)}</b>
-            {doc.prevDate && books.some((b) => b.prev) && <> (was {avg(books.filter((b) => b.prev).map((b) => b.prev!.mean)).toFixed(2)} on {doc.prevDate})</>}
+            {doc.prevDate && again.length > 0 && <> (was {avg(again.map((b) => b.prev!.mean)).toFixed(2)} on {doc.prevDate})</>}
           </span>
           {doc.entries
             .filter((e) => e.kind === 'film')
@@ -140,7 +171,8 @@ export function GradesPanel() {
                   <b style={{ left: `${doc.floor * 10}%` }} />
                 </span>
                 <span className="grades-num">
-                  {v.toFixed(2)} {delta(v, books.some((b) => b.prev) ? avg(books.filter((b) => b.prev).map((b) => b.prev!.scores[d])) : undefined)}
+                  {v.toFixed(2)}{' '}
+                  {again.length > 0 && delta(avg(again.map((b) => b.scores[d])), avg(again.map((b) => b.prev!.scores[d])))}
                 </span>
               </li>
             );
@@ -195,6 +227,7 @@ export function GradesPanel() {
                       </button>
                       <span className="g-name">
                         {e.kind === 'film' && <span className="g-tag">film</span>}
+                        {doc.read && e.evidence === 'watched' && <span className="g-tag">watched</span>}
                         {e.title}
                         {e.pass && <span className="g-pass">passes</span>}
                       </span>

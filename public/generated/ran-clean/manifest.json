@@ -1,0 +1,224 @@
+{
+  "format": 3,
+  "slug": "ran-clean",
+  "title": "Ran Clean",
+  "subtitle": "A program that runs without errors hasn't yet done the job, and how to check",
+  "animal": "animal.webp",
+  "accent": "#5fd0a5",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Coding2Anything: Code as an Interface for Generation",
+    "authors": [
+      "Ke Wang",
+      "Jingtong Tan",
+      "Chengyu Shen",
+      "Zhen Hao Wong",
+      "Runming He",
+      "Haoyuan Liang",
+      "Xi Chen",
+      "Dave Christian Thio",
+      "Yunpu Xu",
+      "Guowen Li",
+      "Qiuyan Sun",
+      "Zhen Huang",
+      "Yizhi Gao",
+      "Yukang Huo",
+      "Fanyu Lin",
+      "Xinyu Liu",
+      "Bohan Zeng",
+      "Zhou Liu",
+      "Hongcheng Gao",
+      "Shipeng Luo",
+      "Gangtao Xin",
+      "Chong Chen",
+      "Zhenyu Liu",
+      "Wentao Zhang"
+    ],
+    "publishedDate": "2026-12-06",
+    "selectedForDate": "2026-12-10",
+    "stableId": "arXiv:2612.11844",
+    "arxivBaseId": "2612.11844",
+    "version": "v3",
+    "doi": "10.48550/arXiv.2612.11844",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.11844",
+    "canonicalUrl": "https://arxiv.org/abs/2612.11844",
+    "pdfUrl": "https://arxiv.org/pdf/2612.11844",
+    "projectUrl": "https://arxiv.org/abs/2612.11844",
+    "officialCodeUrl": "https://github.com/OpenDCAI/Coding2Anything",
+    "officialCodeCommit": "591eab0780135fa56950988512ee41a6b1b173dd",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 139 visible upvotes on the Hugging Face page for 2026-12-10; the next two papers showed 72 and 64 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Program Ran",
+      "blurb": "An agent fixes a spreadsheet, every requested change is right, and the job still isn't done.",
+      "scene": "books/ran-clean/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        8.826,
+        18.982,
+        23.169,
+        30.976,
+        38.231,
+        53.281,
+        60.575,
+        65.937
+      ],
+      "duration": 75.073
+    },
+    {
+      "number": 2,
+      "title": "Why Write a Program",
+      "blurb": "The idea: the agent decides, an existing tool does the work, and the tool answers back.",
+      "scene": "books/ran-clean/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        9.995,
+        17.991,
+        30.219,
+        37.955,
+        50.221,
+        61.253,
+        75.509,
+        84.662
+      ],
+      "duration": 88.005
+    },
+    {
+      "number": 3,
+      "title": "Who Checks the Checker",
+      "blurb": "An agent that grades its own work with its own plan will pass itself, so the check has to come from outside.",
+      "scene": "books/ran-clean/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        4.597,
+        11.278,
+        18.635,
+        26.529,
+        38.454,
+        48.844,
+        57.746,
+        68.255
+      ],
+      "duration": 75.9
+    },
+    {
+      "number": 4,
+      "title": "What the Code Buys",
+      "blurb": "Where code opens doors, where it doesn't, and what to ask when an agent says it's done.",
+      "scene": "books/ran-clean/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        15.245,
+        21.77,
+        32.56,
+        41.835,
+        56.746,
+        67.366,
+        78.154,
+        89.492,
+        101.248
+      ],
+      "duration": 105.091
+    }
+  ]
+}

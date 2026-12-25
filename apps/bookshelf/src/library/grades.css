@@ -112,7 +112,8 @@ td.g-title { min-width: 220px; }
   border: 0;
   cursor: pointer;
 }
-.g-name { display: block; color: var(--wood-heading); }
+/* a block of its own beside the arrow, so a long title wraps under itself */
+.g-name { display: flow-root; color: var(--wood-heading); }
 .g-sub { display: block; margin-left: 24px; font-size: 12px; color: var(--wood-muted); }
 .g-lowest { display: none; }
 .g-tag, .g-pass {

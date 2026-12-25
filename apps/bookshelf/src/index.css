@@ -562,6 +562,7 @@ body {
   height: 100%;
   background: var(--bg, #0a0e1a);
   overflow: hidden;
+  container-type: inline-size; /* the captions follow its width */
 }
 
 .bp-stage > svg {
@@ -637,16 +638,37 @@ body {
 .captions-pill {
   /* hug the text — no fixed/stretched width, just centered content */
   display: inline-block;
-  max-width: 720px;
-  padding: 6px 12px;
-  border-radius: 8px;
+  /* The same proportion to the picture on every screen. Scenes leave the bottom 12% free: two lines of this fit there. */
+  max-width: 84%;
+  padding: 0.3em 0.7em;
+  border-radius: 0.5em;
   background: color-mix(in srgb, var(--bg) 60%, transparent);
   backdrop-filter: blur(4px);
   color: var(--text, #e8eef8);
-  font-size: 15px;
-  line-height: 1.4;
+  font-size: clamp(14px, 1.7cqw, 30px);
+  line-height: 1.35;
   text-align: center;
   text-wrap: balance;
+}
+
+/* On a phone the picture is about 200px high. A long caption shows two lines at
+   a time there, in step with the voice, so it never covers more than that and
+   never loses its end. */
+@container (max-width: 640px) {
+  .captions {
+    left: 6px;
+    right: 6px;
+    bottom: 8px;
+  }
+  .captions-pill {
+    max-width: 96%;
+    padding: 3px 8px;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  .captions-part:not(.now) {
+    display: none;
+  }
 }
 
 .captions-pill code {
@@ -661,17 +683,22 @@ body {
 /* ---- "Up next" / end-of-book card ---------------------------------------- */
 .bp-endcard {
   position: absolute;
-  inset: 0;
+  inset: auto 0 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: rgba(6, 10, 20, 0.82);
-  backdrop-filter: blur(6px);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 24px;
+  background: linear-gradient(to top, rgba(6, 10, 20, 0.96), rgba(6, 10, 20, 0.88) 60%, transparent);
   z-index: 4;
-  padding: 24px;
-  text-align: center;
+  padding: 56px 24px 20px;
+  animation: bp-endcard-in 0.4s ease both;
+}
+
+@keyframes bp-endcard-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .bp-end-eyebrow {
@@ -683,6 +710,7 @@ body {
 }
 
 .bp-end-title {
+  margin-top: 4px;
   font-size: clamp(19px, 3.4vw, 26px);
   font-weight: 750;
   letter-spacing: -0.01em;
@@ -690,12 +718,10 @@ body {
 }
 
 .bp-end-countbar {
-  width: 200px;
+  position: absolute;
+  inset: auto 0 0;
   height: 3px;
-  border-radius: 2px;
   background: rgba(148, 163, 184, 0.25);
-  overflow: hidden;
-  margin-top: 4px;
 }
 .bp-end-countbar span {
   display: block;
@@ -707,9 +733,7 @@ body {
 .bp-end-actions {
   display: flex;
   gap: 10px;
-  margin-top: 10px;
   flex-wrap: wrap;
-  justify-content: center;
 }
 
 .bp-end-go {
@@ -865,23 +889,6 @@ body {
   }
   .bp-stagewrap {
     padding: 0 6px;
-  }
-  .captions {
-    left: 8px;
-    right: 8px;
-    bottom: 10px;
-  }
-  .captions-pill {
-    font-size: 12px;
-    line-height: 1.3;
-    padding: 5px 9px;
-    max-width: 90%;
-    /* the video itself can be quite short on a narrow phone — cap how much
-       of it a long caption is allowed to cover instead of wrapping freely */
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
   }
   .bp-controls {
     padding-left: 10px;

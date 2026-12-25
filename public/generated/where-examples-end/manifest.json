@@ -1,0 +1,212 @@
+{
+  "format": 3,
+  "slug": "where-examples-end",
+  "title": "Where Examples End",
+  "subtitle": "A tiny model learns a puzzle's rule from examples, and goes only as far as they reach",
+  "animal": "animal.webp",
+  "accent": "#4fd1c5",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "BDH-CQ: In-Context Learning with Recurrent Latent Reasoning",
+    "authors": [
+      "Björn Engdahl",
+      "Adrian Kosowski",
+      "Jan Chorowski",
+      "Zuzanna Stamirowska",
+      "Przemysław Uznański",
+      "Junlin Jiang",
+      "Rohan Phadke",
+      "Remigiusz Kinas",
+      "Richard Zhong"
+    ],
+    "publishedDate": "2026-08-10",
+    "selectedForDate": "2026-08-11",
+    "stableId": "arXiv:2608.09888",
+    "arxivBaseId": "2608.09888",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2608.09888",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.09888",
+    "canonicalUrl": "https://arxiv.org/abs/2608.09888",
+    "pdfUrl": "https://arxiv.org/pdf/2608.09888",
+    "projectUrl": "https://pathway.com/blog/pathway-150m-model-breaks-arc-agi-1-cost-efficiency-frontier",
+    "officialCodeUrl": "https://github.com/pathwaycom/arc-task-gen",
+    "officialCodeCommit": "20b2203064b09f60f7925a191d75c11d72277f35",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 743 visible upvotes on the Hugging Face page for 2026-08-11; the next two papers showed 124 and 116 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "A Rule Nobody Wrote Down",
+      "blurb": "A puzzle whose rule lives only in its examples, and what it costs a chatbot to solve one.",
+      "scene": "books/where-examples-end/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        9.587,
+        17.514,
+        26.474,
+        36.36,
+        46.551,
+        57.427,
+        66.812,
+        77.041
+      ],
+      "duration": 86.693
+    },
+    {
+      "number": 2,
+      "title": "Reading, Then Thinking in Silence",
+      "blurb": "How the model takes in examples and then solves a new grid without writing a single word.",
+      "scene": "books/where-examples-end/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        10.837,
+        23.72,
+        32.618,
+        42.442,
+        52.663,
+        61.546,
+        70.709,
+        80.574,
+        90.44
+      ],
+      "duration": 101.435
+    },
+    {
+      "number": 3,
+      "title": "Where the Examples Stop",
+      "blurb": "Tested past what the examples showed, two rules fall off a cliff. One extra example puts most of it back.",
+      "scene": "books/where-examples-end/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        10.097,
+        21.1,
+        31.847,
+        41.166,
+        48.303,
+        62.027,
+        74.293,
+        84.059,
+        93.109,
+        98.535
+      ],
+      "duration": 107.162
+    },
+    {
+      "number": 4,
+      "title": "The Price and the Limits",
+      "blurb": "What the model scores and costs on 400 public puzzles, where it still fails, and the answer to the book's question.",
+      "scene": "books/where-examples-end/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.183,
+        18.746,
+        27.294,
+        40.086,
+        51.945,
+        65.24,
+        76.414,
+        89.241,
+        100.027
+      ],
+      "duration": 113.069
+    }
+  ]
+}

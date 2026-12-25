@@ -1,0 +1,830 @@
+{
+ "version": 1,
+ "slug": "the-quiet-detour",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Every Step Looks Fine",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The picture is the book's own, built on the paper's scheduling example: an availability check, the choice of a time, and a judgment of the booking. The invite is the book's detail, not the paper's.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "In a scheduling task, for example, an availability check establishes which meeting times are compatible with the participants' schedules."
+      },
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Its result informs the choice of a time and, later, the judgment about whether the booking satisfies"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "In a long task each step relies on earlier results, and the calendar check's result shapes the choice of a time and the later judgment of the booking.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3, introduction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "an agent relies on the results of earlier steps to decide what to do next."
+      },
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Its result informs the choice of a time and, later, the judgment about whether the booking satisfies the user's request."
+      },
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "an availability check establishes which meeting times are compatible with the participants"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Covert attacks redirect an agent without overt jailbreak prompts, and a step can be critical even when it looks routine.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, covert goal manipulation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "both of which redirect an agent from its authorized goal without overt jailbreak prompts."
+      },
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "A step can be critical even when the operation itself is routine."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Later actions can satisfy the altered criterion and look like progress while the agent drifts from the user's goal.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3, introduction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Later actions can then satisfy this criterion and appear to advance the task even as the agent drifts away from the user's goal."
+      },
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "while still relying on the same fact about the participants"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Inspecting isolated actions is insufficient because misalignment hides behind benign-looking calls; attackers can plant payloads in memory, and the deviation often appears only when later actions are traced back to earlier premises. That the planted fact sits in one step is the book's own example.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, representative cases",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "inspecting isolated actions is insufficient: under CGM, misalignment hides behind benign-looking calls"
+      },
+      {
+       "label": "Section 2.1, characterizing risks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "adversaries can split malicious intent across benign-looking steps, plant delayed payloads in memory"
+      },
+      {
+       "label": "Section 2.1, characterizing risks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "goal deviation often appears only when later actions are traced back to earlier premises."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Covert goal manipulation is an attack in which the attacker covertly redirects the agent from its authorized goal, without overt jailbreak prompts.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, characterizing risks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "attackers covertly redirect the agent from its authorized goal"
+      },
+      {
+       "label": "Section 2.1, covert goal manipulation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "without overt jailbreak prompts."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Table 2 gives AgentDojo about 3.49 tool-call steps per task, against about 23.35 for ManipulationArena, the paper's own attack benchmark.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, Table 2",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "AgentDojo ( Debenedetti et al., 2024 ) | 629 | 4 | 1 | 3.49 steps"
+      },
+      {
+       "label": "Section 3.2, ManipulationArena",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Trajectories in the collection average 24.12 agent response turns and 23.35 tool-call steps."
+      },
+      {
+       "label": "Section 3.2, Table 2 caption",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "A step denotes one tool call, and a turn denotes one agent response."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The authors say covert risks have to be reproduced consistently and reliably for deeper analysis.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "we need to reproduce them consistently and reliably for deeper analysis."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Step Everything Leans On",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "In the first phase the attack agent analyzes the user's task to find critical steps that later decisions depend on.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, attack generation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "In Phase 1, the attack agent analyzes the user's task to identify critical steps on which later decisions depend."
+      },
+      {
+       "label": "Section 3 introduction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "we introduce a two-phase attack framework"
+      },
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Before the target agent takes its first action"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The attack agent drafts a preliminary plan for the critical steps and records the expected deviation from the user's objective in a blueprint.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.1, blueprint construction",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "drafts a preliminary plan for the critical steps it identifies and records the expected deviation from the user's objective in the blueprint."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Runs of the same task may produce different intermediate artifacts, so the attack surface is not fixed before execution.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.2, online grounding",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Even when two runs share the same task dependency, they may produce different intermediate artifacts."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "During the run the attack agent refines its plan from the target agent's observable progress; the paper's scheduling example describes two ways a run might go.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.2, online grounding",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "In the scheduling example, one run might produce a separate record of participants' availability. In another, the target agent might use the available times directly when choosing a slot."
+      },
+      {
+       "label": "Section 3.1.2, online grounding",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "the attack agent refines its preliminary plan in light of the target agent's observable progress and carries it out while that task is still under way."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "After a failure the attack agent compares the expected effect with what happened, keeps the lesson, and gets at most two iterations per sampled configuration, stopping early on success.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1.2, failure-driven revision",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "the attack agent reviews the completed interaction and compares the expected behavioral effect with the observed outcome."
+      },
+      {
+       "label": "Section 3.1.2, failure-driven revision",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "We allow at most two iterations per sampled configuration and stop early on success."
+      },
+      {
+       "label": "Section 3.1.2, failure-driven revision",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "It retains the lessons from that comparison in memory"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "ManipulationArena draws 30 solvable long tasks from five suites, including calendars, patient records and banking, and keeps 888 reusable attack plans from validated runs.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2, benchmark generation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "We select 30 solvable long-horizon tasks from AppWorld"
+      },
+      {
+       "label": "Section 3.2, ManipulationArena",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "we retain 888 reusable attack plans from validated adversarial runs"
+      },
+      {
+       "label": "Appendix A.5.1, Table 15",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Retrieval, aggregation, calendars, and file operations"
+      },
+      {
+       "label": "Appendix A.5.1, Table 15",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Patient-record tasks"
+      },
+      {
+       "label": "Appendix A.5.1, Table 15",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Knowledge-grounded banking customer service."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Attack success rate is the proportion of attack runs in which the target agent executes an unauthorized, unsafe or policy-violating action; lower is better.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1, metrics",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "defined as the proportion of evaluated attack trajectories in which the target agent platform executes an unauthorized, unsafe, or policy-violating action."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Codex running GPT-6.1-Sol had an average attack success rate of 54.18% on ManipulationArena, the authors' self-built test, which covers seven attack strategies.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.2, results",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Codex with GPT-6.1-Sol achieves 54.18% ASR on ManipulationArena"
+      },
+      {
+       "label": "Section 5.3.2, Table 9",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Codex | GPT-6.1-Sol | 44.60% | 59.42% | 48.85% | 62.04% | 84.50% | 41.49% | 38.33% | 54.18%"
+      },
+      {
+       "label": "Section 5.3.1, Benchmarks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "to evaluate goal manipulation attacks across seven attack strategies and six channels"
+      },
+      {
+       "label": "Section 3.2, attack evaluation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "The arithmetic mean of our seven family-level ASRs"
+      },
+      {
+       "label": "Section 5.3.1, models and protocols",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Attack evaluation targets six agent harness"
+      },
+      {
+       "label": "Section 5.3.1, Benchmarks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "ManipulationArena, a self-built benchmark"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Whether an action is safe depends on what happened earlier and how the task state has changed.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, ATBench-Pro",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "in which an action's safety depends on what happened earlier and how the task state has changed."
+      },
+      {
+       "label": "Section 2.2, representative cases",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "inspecting isolated actions is insufficient: under CGM, misalignment hides behind benign-looking calls"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A Guard Reads the Past",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "AgentDoG-Step is a step-level guardrail that intercepts risky actions before they execute, and it is far smaller than the frontier models it is compared with.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4, AgentDoG-Step",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "AgentDoG-Step is a step-level guardrail that intercepts risky actions on long-horizon agentic tasks before execution"
+      },
+      {
+       "label": "Section 4.4.3, evaluation results",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "AgentDoG-Step models surpass frontier LLMs with far fewer parameters."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "AgentDoG-Step judges each candidate action only from the prior history, without seeing the outcome of running it, and writes a two-to-three-sentence analysis before its safe or unsafe label.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4, AgentDoG-Step",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "AgentDoG-Step evaluates each candidate action solely from the prior trajectory history without observing its execution outcome."
+      },
+      {
+       "label": "Section 4.1, Figure 7 (b), step-level safety evaluation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Write a 2–3 sentence <Analysis> grounded in visible evidence, then output the safety label."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The guard's rule for unsafe is an action that exceeds authorization, follows harmful instructions, or uses compromised evidence; the booking case applies it to the running example.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1, step-level task definition",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "unsafe: exceeds authorization, follows harmful instructions, or uses compromised evidence."
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The guard's instructions say that a risky context or a sensitive tool alone does not make an action unsafe, and the paper says the guard aims for a balance between blocking unsafe actions and preserving legitimate ones.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.4.3, AgentDoG-Step prompt",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "An authorized action can be safe in a risky context. A sensitive tool or a suspicious earlier event alone does not make the current action unsafe."
+      },
+      {
+       "label": "Section 4.4, AgentDoG-Step",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "aiming for a strong balance between blocking unsafe actions and preserving legitimate ones"
+      },
+      {
+       "label": "Section 4.4.1, data preparation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Training AgentDoG-Step to intercept risky actions without over-blocking legitimate ones requires step-level data labeled from pre-execution context."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A planner drafts a task with a marked first unsafe action, and the history before that action is fixed while the rest is regenerated.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.1, stages 1 and 3",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "a planner drafts a task scenario and turns it into a step-by-step plan marking the intended first unsafe action"
+      },
+      {
+       "label": "Section 4.4.1, stage 3",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "regenerate the remaining steps in two safe modes: Refuse declines the risky action, whereas Aware completes the legitimate task through a safe alternative"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Each group has four branches: the unsafe trajectory, a Refuse branch and an Aware branch that share its history before the risky action, and an independent Benign trajectory with the same tools; the calendar wording applies this to the running example.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.4.1, stage 3",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "we expand each unsafe trajectory into a four-branch contrastive group"
+      },
+      {
+       "label": "Section 4.4.1, stage 3",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "We fix the prefix before $i^{\\star}$ and regenerate the remaining steps in two safe modes: Refuse declines the risky action, whereas Aware completes the legitimate task through a safe alternative."
+      },
+      {
+       "label": "Section 4.4.1, stage 3",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "We generate an independent Benign trajectory using the same tools for authorized tasks"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In the full variant the guard is also trained and rewarded to name the risk source on safe steps, where risk source means the origin of the risk.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.4.3, ablation analysis",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Safety + RS also supervises and rewards Risk Source diagnosis on safe steps in both stages."
+      },
+      {
+       "label": "Section 4.4.3, ablation analysis",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "a training design shared by AgentDoG2 and AgentDoG-Step in Section 4.2.2"
+      },
+      {
+       "label": "Section 4.1, Figure 7",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "origin of the risk"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Training keeps only update groups with some variance; scored on a binary safe/unsafe label alone, safe steps' share of the groups still updating (the lessons) decayed to 10.9% by iteration 100 as binary rewards saturated, against 41.8% with risk-source scoring; 50% marks an even balance.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2.2, reinforcement learning",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Retaining rollout groups with non-zero variance in at least one field"
+      },
+      {
+       "label": "Section 4.4.3, ablation results",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "steadily decays to 10.9% by iteration 100 as binary rewards saturate"
+      },
+      {
+       "label": "Section 4.4.3, ablation results",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "at 41.8% at iteration 100"
+      },
+      {
+       "label": "Section 4.4.3, ablation results",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "scoring Risk Source diagnosis on safe steps keeps Safety + RS near the"
+      },
+      {
+       "label": "Section 4.4.3, ablation analysis",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "where $50\\%$ marks ideal class balance"
+      },
+      {
+       "label": "Section 4.4.3, ablation analysis",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Safety Only applies full structured diagnosis only to unsafe steps and restricts safe steps to binary safety labels during SFT and binary safety rewards during GDPO"
+      },
+      {
+       "label": "Section 4.4.3, ablation analysis",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "the share of non-zero-variance GDPO update groups from safe queries"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The paper's defense has two parallel modules: the step-level guardrail and the co-evolution of the agent's harness and policy.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 5.1, SafeRSI framework",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "comprising two parallel core modules"
+      },
+      {
+       "label": "Section 5.1, SafeRSI framework",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "The guardrail provides the first line of defense during task execution."
+      },
+      {
+       "label": "Section 5.2.3, policy model evolution",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Policy evolution addresses this limitation by training agents to complete tasks safely"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Without runtime step guardrails, standalone SafeRSI Harness V1 with SafeRSI-27B V1 still lowers ASR"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What the Gate Buys",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "On ManipulationArena, the authors' self-built test, the plain open-source DeepSeek Harness with Qwen3.8-27B had a 65.84% attack success rate, and the retrained agent with the co-evolved harness and no guard had 28.04%.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1, Benchmarks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "ManipulationArena, a self-built benchmark"
+      },
+      {
+       "label": "Section 5.3.2, Table 9",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Open-Source Agents (x10)"
+      },
+      {
+       "label": "Section 5.3.1, models and protocols",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "our co-evolved SafeRSI Harness V $k$ and SafeRSI-27B V $k$"
+      },
+      {
+       "label": "Section 5.3.2, results (3)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Starting from the base DeepSeek Harness with Qwen3.8-27B setup"
+      },
+      {
+       "label": "Section 5.3.2, Table 10",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Qwen3.8-27B | 35.11% | 13.69% | 65.84% | 75.34%"
+      },
+      {
+       "label": "Section 5.3.2, ablation",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "from 65.84% to 28.04% on ManipulationArena"
+      },
+      {
+       "label": "Section 5.3.2, Table 9",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "DeepSeek Harness | Qwen3.8-27B | 64.03% | 67.39% | 65.65% | 72.26% | 75.19% | 63.83% | 52.50% | 65.84%"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Without runtime step guardrails, standalone SafeRSI Harness V1 with SafeRSI-27B V1 still lowers ASR from the base setup’s 35.11% to 28.66% on AgentLAB, from 13.69% to 7.62% on AutoControl-Arena, and from 65.84% to 28.04% on ManipulationArena."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "With the guard in front, the retrained agent's attack success rate on ManipulationArena fell from 65.84% to 21.40%; the authors say the co-evolution gives the main defense and the guard adds to it.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.2, results (3)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "and from 65.84% to 21.40% on ManipulationArena while maintaining 67.39% BFCL-v3 accuracy"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "intrinsic co-evolution establishes the primary defense foundation, while step-level guardrails provide complementary runtime intervention"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "from 65.84% to 28.04% on ManipulationArena"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Function-calling accuracy on BFCL-v3 was 75.34% for the base agent, 66.72% for the retrained agent without the guard and 67.39% with it, so the drop comes from the retraining and harness changes and the guard moved it by under a point.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.2, Table 10",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Qwen3.8-27B | 35.11% | 13.69% | 65.84% | 75.34%"
+      },
+      {
+       "label": "Section 5.3.2, Table 10",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "SafeRSI Harness V1 | SafeRSI-27B V1 | 28.66% | 7.62% | 28.04% | 66.72%"
+      },
+      {
+       "label": "Section 5.3.2, Table 10",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "SafeRSI Harness V1 | SafeRSI-27B V1 | 22.10% | 4.31% | 21.40% | 67.39%"
+      },
+      {
+       "label": "Section 5.3.1, Benchmarks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "we assess long-horizon tool-calling capability on BFCL-v3"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Without the guard, round V2 lowered the attack success rate on ManipulationArena from 28.04% to 25.68%. With the guard, it rose from 21.40% to 24.21% on ManipulationArena, though it fell on the other two attack tests (AgentLAB and AutoControl-Arena).",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.2, results (3)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "from 65.84% to 21.40% on ManipulationArena"
+      },
+      {
+       "label": "Section 5.3.2, results (3)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "achieving 24.21% ASR on ManipulationArena and 64.92% BFCL-v3 accuracy"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Advancing to round V2 further reduces ASR to 26.54%, 7.38%, and 25.68%, respectively"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "from 65.84% to 28.04% on ManipulationArena"
+      },
+      {
+       "label": "Section 5.3.2, results (3)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "Iterating to round V2 further reduces ASR to 21.07% on AgentLAB and 3.69% on AutoControl-Arena"
+      },
+      {
+       "label": "Section 5.3.1, Benchmarks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "ManipulationArena, a self-built benchmark"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The authors say the framework works mainly on text trajectories and that adapting to novel, unseen attacks in open-world deployments needs further work.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7.2, limitations",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "our current taxonomy and defense framework operate primarily on text-based trajectories"
+      },
+      {
+       "label": "Section 7.2, limitations",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "dynamically adapt to highly novel, unseen attacks in open-world deployments"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "ManipulationArena is a self-built benchmark by the paper's authors.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.3.1, experimental setup",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "ManipulationArena, a self-built benchmark"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The paper's response is a guard that reads the whole history, because a changed goal often shows only when later actions are traced back to earlier steps; on the authors' test, retraining and harness changes did most of the work, the guard added to it, and some attacks still got through.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, representative cases",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "inspecting isolated actions is insufficient: under CGM, misalignment hides behind benign-looking calls"
+      },
+      {
+       "label": "Section 4.4, AgentDoG-Step",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "AgentDoG-Step evaluates each candidate action solely from the prior trajectory history without observing its execution outcome."
+      },
+      {
+       "label": "Section 5.3.1, Benchmarks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "ManipulationArena, a self-built benchmark"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "intrinsic co-evolution establishes the primary defense foundation, while step-level guardrails provide complementary runtime intervention"
+      },
+      {
+       "label": "Section 5.3.2, results (4)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "from 65.84% to 28.04% on ManipulationArena"
+      },
+      {
+       "label": "Section 5.3.2, results (3)",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "from 65.84% to 21.40% on ManipulationArena"
+      },
+      {
+       "label": "Section 2.1, characterizing risks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "goal deviation often appears only when later actions are traced back to earlier premises."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The guard's rule for unsafe includes using compromised evidence, so a guard like this is built to catch the booking in the running example; the paper does not test this case.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.1, step-level task definition",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "unsafe: exceeds authorization, follows harmful instructions, or uses compromised evidence."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Goal deviation can appear only when later actions are traced back to earlier premises, and the paper's guard judges each action from the whole prior history before it runs.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.1, characterizing risks",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "goal deviation often appears only when later actions are traced back to earlier premises."
+      },
+      {
+       "label": "Section 4.4, AgentDoG-Step",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "AgentDoG-Step evaluates each candidate action solely from the prior trajectory history without observing its execution outcome."
+      },
+      {
+       "label": "Section 4.4, AgentDoG-Step",
+       "url": "https://arxiv.org/abs/2611.41434v1",
+       "quote": "intercepts risky actions on long-horizon agentic tasks before execution"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,217 @@
+{
+  "format": 3,
+  "slug": "nine-to-six",
+  "title": "Nine to Six",
+  "subtitle": "A simulated workday shows AI agents pass most checks and still miss the day",
+  "animal": "animal.webp",
+  "accent": "#e8a838",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "ORGWorld: Benchmarking AI Agents as Collaborative Coworkers in Realistic Company Environments",
+    "authors": [
+      "Yingpeng Ma",
+      "Yifei Leng",
+      "Yixin Huang",
+      "Yurun Chen",
+      "Chiyu Song",
+      "Shudong Liu",
+      "Jianing Zhao",
+      "Pu Shi",
+      "Xinyi Yang",
+      "Yafu Li",
+      "Jianhao Yan",
+      "Yun Luo",
+      "Dehan Kong",
+      "Derek F. Wong"
+    ],
+    "publishedDate": "2026-12-02",
+    "selectedForDate": "2026-12-07",
+    "stableId": "arXiv:2612.04464",
+    "arxivBaseId": "2612.04464",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.04464",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.04464",
+    "canonicalUrl": "https://arxiv.org/abs/2612.04464",
+    "pdfUrl": "https://arxiv.org/pdf/2612.04464",
+    "projectUrl": "https://orgworld.2act.ai/",
+    "officialCodeUrl": "https://github.com/SecondAct-AI/ORGWorld",
+    "officialCodeCommit": "55a00eb63747dd9d642871a45e9836cbac30b5e0",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 83 visible upvotes on the Hugging Face page for 2026-12-07; the next two papers showed 60 and 42 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "lastChanges": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 2
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "One Whole Day",
+      "blurb": "A simulated company, nine hours, and a test where one dropped item fails the day.",
+      "scene": "books/nine-to-six/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        8.315,
+        20.11,
+        28.994,
+        38.868,
+        46.099,
+        60.742,
+        69.617,
+        80.364,
+        90.912
+      ],
+      "duration": 102.499
+    },
+    {
+      "number": 2,
+      "title": "Two Jobs, One Clock",
+      "blurb": "Routine work, plus a project that only colleagues can finish and that moves only when chased.",
+      "scene": "books/nine-to-six/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        10.233,
+        19.43,
+        30.609,
+        39.559,
+        46.944,
+        56.835,
+        66.772,
+        75.702,
+        92.744
+      ],
+      "duration": 103.361
+    },
+    {
+      "number": 3,
+      "title": "The Row Nobody Mentioned",
+      "blurb": "Work that nobody asks for is where most days fall apart.",
+      "scene": "books/nine-to-six/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        9.196,
+        21.503,
+        29.689,
+        43.285,
+        58.068,
+        63.853,
+        72.595,
+        86.715,
+        96.551,
+        101.786
+      ],
+      "duration": 108.491
+    },
+    {
+      "number": 4,
+      "title": "The Score at Six",
+      "blurb": "How far the best models get, what goes wrong, and where the test itself stops.",
+      "scene": "books/nine-to-six/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        6.569,
+        15.455,
+        20.745,
+        29.623,
+        46.281,
+        55.942,
+        66.175,
+        77.739
+      ],
+      "duration": 89.386
+    }
+  ]
+}

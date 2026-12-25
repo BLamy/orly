@@ -8,7 +8,7 @@ import esbuild from 'esbuild';
 const core = (name) => fileURLToPath(new URL(`./core/${name}.ts`, import.meta.url));
 const { outputFiles } = await esbuild.build({
   stdin: {
-    contents: ['timeline', 'narration', 'clock', 'controller']
+    contents: ['timeline', 'caption-parts', 'narration', 'clock', 'controller']
       .map((name) => `export * from ${JSON.stringify(core(name))};`)
       .join('\n'),
     resolveDir: fileURLToPath(new URL('.', import.meta.url)),
@@ -18,7 +18,7 @@ const { outputFiles } = await esbuild.build({
   format: 'esm',
   platform: 'node',
 });
-const { Timeline, fitToNarration, createNarrationTimeMap, MediaClock, PlaybackController, readsClock } =
+const { Timeline, captionParts, partStarts, fitToNarration, createNarrationTimeMap, MediaClock, PlaybackController, readsClock } =
   await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
 
 const near = (actual, expected, within = 1e-6) =>
@@ -195,6 +195,51 @@ test('missing and out-of-order cues are skipped, not fatal', () => {
   near(map.toSource(6), 5);
   near(map.toPlayback(map.toSource(9)), 9);
   assert.equal(fitToNarration(tl, { cues: [NaN, 6], duration: 12 }).beats.length, 2);
+});
+
+// ---------------------------------------------------------- caption pieces
+
+const LONG = "V-JEPA, a video model run on single pictures, outlines a room's parts. A match score measures overlap with the right labels. It scores 43 out of 100 when the room is upright, and 29 once it's tilted.";
+
+test('a long caption is cut where a reader would pause, and nothing is lost', () => {
+  assert.deepEqual(captionParts(LONG), [
+    "V-JEPA, a video model run on single pictures, outlines a room's parts.",
+    'A match score measures overlap with the right labels.',
+    "It scores 43 out of 100 when the room is upright, and 29 once it's tilted.",
+  ]);
+  assert.deepEqual(captionParts('Short enough.'), ['Short enough.']);
+  assert.deepEqual(captionParts(''), ['']);
+  const words = 'one two three four five six seven eight nine ten eleven twelve '.repeat(6).trim();
+  const parts = captionParts(words, 40);
+  assert.equal(parts.join(' '), words);
+  assert.ok(parts.every((p) => p.length <= 40));
+  // A word that is longer than a piece still gets shown.
+  assert.equal(captionParts(`see ${'x'.repeat(200)} there`).join(' ').length, 210);
+});
+
+test('pieces start with their first word, or share the time when no words are known', () => {
+  const parts = ['One two.', 'Three four five.'];
+  assert.deepEqual(partStarts(parts, { at: 10, dur: 5 }, [10, 10.4, 12, 12.5, 13]), [10, 12]);
+  const [, guess] = partStarts(parts, { at: 10, dur: 5 });
+  assert.ok(guess > 11 && guess < 12.5, String(guess));
+  assert.deepEqual(partStarts(parts, { at: 10, dur: 5 }, [10, 10.4]), partStarts(parts, { at: 10, dur: 5 }), 'word times that do not match are ignored');
+});
+
+test('a fitted scene says which piece is being spoken, and is redrawn when that changes', () => {
+  const tl = new Timeline();
+  const words = LONG.split(' ');
+  tl.caption({ at: 0, dur: 20, text: LONG, words: words.map((_, i) => i * 0.4) });
+  const view = fitToNarration(tl, { cues: [0], duration: 20 });
+  const at = (t) => view.sample(t).captions[0];
+  assert.equal(at(1).parts[at(1).part].startsWith('V-JEPA'), true);
+  const second = words.indexOf('A') * 0.4;
+  assert.equal(at(second - 0.01).part, 0);
+  assert.equal(at(second).part, 1);
+  assert.equal(at(19).part, 2);
+  assert.equal(view.still(1, second - 0.1), true);
+  assert.equal(view.still(second - 0.01, second), false);
+  assert.equal(view.still(second, second + 0.02), false);
+  assert.equal(view.still(second + 0.1, second + 0.5), true);
 });
 
 // ------------------------------------------------------------- audio clock

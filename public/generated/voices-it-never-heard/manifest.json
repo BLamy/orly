@@ -1,0 +1,171 @@
+{
+  "format": 3,
+  "slug": "voices-it-never-heard",
+  "title": "Voices It Never Heard",
+  "subtitle": "A fake-voice detector knows the makers it has met; covering more makers beats more audio",
+  "animal": "animal.webp",
+  "accent": "#f2a65a",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "AASIST4: A Large-Scale Study of Speech Deepfake Detection across Foundation Models, Data and Benchmarks",
+    "authors": [
+      "Kirill Borodin",
+      "Maxim Maslov",
+      "Vasilii Kudryavtsev",
+      "German Berezin",
+      "Ksenia Lysikova",
+      "Nikita Vasiliev",
+      "Ivan Viakhirev",
+      "Grach Mkrtchian"
+    ],
+    "publishedDate": "2026-12-14",
+    "selectedForDate": "2026-12-18",
+    "stableId": "arXiv:2612.23279",
+    "arxivBaseId": "2612.23279",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.23279",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.23279",
+    "canonicalUrl": "https://arxiv.org/abs/2612.23279",
+    "pdfUrl": "https://arxiv.org/pdf/2612.23279",
+    "projectUrl": "https://bitmanagerai-speech-lab.github.io/aasist4_release/",
+    "officialCodeUrl": "https://github.com/lab260ai/AASIST4",
+    "officialCodeCommit": "63767c636aebf928a9cab2bd3cb3888a39e7c23b",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 162 visible upvotes on the Hugging Face page for 2026-12-18; the next two papers showed 71 and 70 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The test it passed",
+      "blurb": "A fake-voice detector looks finished at home and falls apart on voices it has never met.",
+      "scene": "books/voices-it-never-heard/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        7.367,
+        14.836,
+        25.151,
+        37.599,
+        47.113,
+        53.307,
+        61.388,
+        69.992,
+        78.189
+      ],
+      "duration": 91.321
+    },
+    {
+      "number": 2,
+      "title": "Fingerprints of makers",
+      "blurb": "The same kind of detector, trained on different audio, makes 2.4 to 4.6 times fewer mistakes. The authors credit data for most of the gap.",
+      "scene": "books/voices-it-never-heard/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        7.689,
+        16.982,
+        25.855,
+        38.801,
+        48.341,
+        56.638,
+        64.222,
+        77.193
+      ],
+      "duration": 89.98
+    },
+    {
+      "number": 3,
+      "title": "Held out",
+      "blurb": "Remove one type of fake from training and the detector often can't catch it. More hours of the same makers don't close the gap.",
+      "scene": "books/voices-it-never-heard/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        14.767,
+        25.541,
+        36.123,
+        46.411,
+        55.491,
+        66.954,
+        76.608,
+        87.331,
+        96.203
+      ],
+      "duration": 102.598
+    },
+    {
+      "number": 4,
+      "title": "What it buys",
+      "blurb": "A detector built on the coverage rule beats released ones, and the paper says where it still fails.",
+      "scene": "books/voices-it-never-heard/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        11.909,
+        17.505,
+        25.714,
+        39.77,
+        51.067,
+        62.198,
+        73.753,
+        87.18,
+        99.003
+      ],
+      "duration": 107.503
+    }
+  ]
+}

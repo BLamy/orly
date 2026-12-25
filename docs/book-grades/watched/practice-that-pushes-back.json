@@ -1,0 +1,1268 @@
+{
+ "slug": "practice-that-pushes-back",
+ "title": "Practice That Pushes Back",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "97522c68813d470f",
+ "watchedAt": "2026-12-25T06:34:24.170Z",
+ "model": "claude-haiku-5-5",
+ "round": 2,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.08,
+  "depth": 6.17,
+  "clarity": 7.75,
+  "story": 8.17,
+  "visual": 7.42,
+  "sync": 7.75,
+  "sound": 7.75,
+  "curiosity": 7.75
+ },
+ "mean": 7.48,
+ "pass": false,
+ "notes": {
+  "accuracy": "Nearly every line traces to a quoted sentence, and the round-1 false date is gone: the '2014' card now shows only on the GAN line (ch 2 0:22 to 0:27) and not on the robot line (0:30 to 0:41). Held back by three lines that go past their quotes: the Red Queen attribution at ch 1 0:40 (the cited sentence never names it), 'The survey's example' for RQGM at ch 4 0:51 (the sources say only limited work meets stage three), and 'The survey's answer' at ch 4 1:17, which is the book's own synthesis. I found no critical error.",
+  "depth": "The book stays close to the survey's taxonomy, with no numbers, no training detail and no trade-off beyond 'it may not'. Some mechanisms are now drawn and work: the forger and spotter loop (ch2 0:20 to 0:30), the three failure modes with the agent's line reaching the judge's needle (ch3 1:05 to 1:30), and the gear whose five parts are rebuilt in the second step of meta co-evolution (ch4 0:46 to 0:52). Two named mechanisms are still only named: the robot trained against shoves (ch2 0:30 to 0:41), where nothing pushes and nothing adapts, and the failed attempt becoming a task (ch3 0:17 to 0:23).",
+  "clarity": "Most terms are defined in the line where they first appear: jailbreak (ch1 0:24), agent (ch1 0:52), reward model (ch3 0:35), world model (ch3 0:56), plateau (ch4 0:19). The split sentences help (ch2 1:12, ch3 0:23). The clarity is held back by the stage label '1 agents' (ch1 1:03 to 1:13), 'a script marking the better one' (ch3 0:35 to 0:48), where 'script' is ambiguous, and the five unnarrated parts and the never-labelled 'log' in ch4 0:38 to 0:52. The 20-word list with 'last' wedged inside at ch4 1:22 also makes the ear work hard.",
+  "story": "The arc holds across all four chapters. The chatbot in ch 1 becomes the defender (ch 2, 0:06), its dead list comes back as the callback at ch 4, 1:22, and 'Nothing left to teach?' (ch 1, 0:39) is answered by 'practice that pushes back' at ch 4, 1:32. The closing line now echoes the title and adds a new fact about plateaus, so it no longer just repeats the opener. Two threads still dangle: the Red Queen name (ch 1, 0:45) and the 'failed attempts become new tasks' turn (ch 3, 0:17), which the picture never shows.",
+  "visual": "The worst faults are fixed. Ch 4 0:00 to 0:29 shows two complete boards with a gap, the ch 2 board sits above a caption placed below it, and ch 4 1:26 pulls back so the gear and board sit inside the stage. The stage labels in ch 1 1:02 are now legible, and the ch 2 forgery picture reaches a readable size at 27 s. Held back by ch 3 0:18, where the 'failed attempts' frames show shapes shuffling and no failure, and by ch 4 1:03 to 1:13, where the climbers and the wall do not change for about nine seconds.",
+  "sync": "Most labels now land on their word: '2014' at ch 2 0:22 and gone by 0:30, 'robot' at 0:32, 'RQGM' on screen by ch 4 0:55, and 'diversity collapse' with three identical triangles on 'habits' at 1:21. Held back by two cases: the ch 4 1:03 to 1:13 hold under 'Only limited work meets it', where the wall and climbers are still for about nine seconds, and ch 3 0:18, where 'failed' is spoken and nothing fails on screen.",
+  "sound": "The measured recording is clean in all four chapters: 147 to 157 wpm, -17.4 to -17.5 LUFS, longest pause 1.16 s, and no slips. The long sentences from round 1 are split (ch 2 1:12, ch 3 0:23). It stays just short of 8.5 because of RQGM at ch 4 0:51: the one name the voice must say is still a bare four-letter string, said once, with no spelling. The sentence after it says what the system does, which helps, but the name itself is still unspoken as a word.",
+  "curiosity": "The book leaves a sharp open problem: 'Safety stays open too', with 'safeguards: not built' on screen (ch 4, 1:13 to 1:22). The stage-three mechanism gives a new mental model, and the RQGM example makes you want to read the survey. It still stops short of a concrete question for the viewer, and the example's name is not something a viewer can look up."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "major",
+   "problem": "The narration says the survey's authors 'connect this to the Red Queen effect'. The only cited sentence ('sustained progress requires mutual adaptation rather than adaptation on only one side') does not name the Red Queen, and the source entry was not changed, so the attribution is unsupported by what is cited.",
+   "fix": "Add the survey's own Red Queen sentence to this line's sources, or drop the name and say 'an idea from biology' with the mutual-adaptation sentence as the source.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The robot line names a mechanism that is never drawn. The opponent stands beside the robot, nothing pushes it, and the robot does not adapt, so 'trained against an opponent that pushed it around, so it could handle real bumps' is not shown. The wavy line and the pink straight line under 'fixed pattern' are unexplained, and 'control program' is never glossed.",
+   "fix": "Show a shove arrow hitting the robot, with its tile pattern changing after each push. Label the wave 'fixed pattern' and either explain the pink line or remove it. Gloss 'control program' as the robot's steering, or say 'the robot's controller'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The picture for 'some turn failed attempts into new tasks' shows no failure. The outline shapes drift around the agent at 17.2, 18.6, 20.8 and 23.4 s, and no red miss mark or failed tile appears in those frames. 'Mistakes become the next lesson' is never shown.",
+   "fix": "Show one attempt visibly failing (a red mark on the agent's tile) about a second before 'failed' is spoken. Then show that failure turning into a new shape in the task writer's set, timed to 'new tasks'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The line 'Some turn the agent's failed attempts into new tasks' is drawn as outline shapes drifting around the agent. In the frames at 17.2, 18.6, 20.8 and 23.4 there is no failed attempt and no red miss mark on 'failed' or 'mistakes', so the chapter's turn from mistakes to lessons is never shown. It also breaks the link set up in ch 1 ('every prompt it fails shows it something new').",
+   "fix": "Show one attempt visibly failing (a red miss mark on the agent's tile) on 'failed', then that miss turning into a new shape on 'new tasks'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:18",
+   "severity": "major",
+   "problem": "The line 'some turn the agent's failed attempts into new tasks' shows shapes shuffling around the agent (18.6, 20.8 and 23.4 s). No red mark or failed attempt appears in any of the three frames, so the viewer cannot see where the new tasks come from.",
+   "fix": "On 'failed', show one attempt visibly failing (a red mark on the agent's tile), then have that mark turn into a new shape outside the wall.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The 'failed attempts into new tasks' picture shows no visible failure in the sampled frames (18.6, 20.8 and 23.4 s). The outline shapes gather around the agent, but no red miss mark appears on its tile, so the viewer cannot see where the new tasks come from.",
+   "fix": "Hold one attempt on the agent long enough to show a red mark on its tile, then have that mark turn into a new shape.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "major",
+   "problem": "From 63.8 to 73.0 s the two climbers and the wall do not change under 'Only limited work meets it'. Only the gear teeth and small precursor gears (from 69.7 s) move. That is about nine seconds with nothing happening on the stage.",
+   "fix": "Make one precursor move during 'a lone system rewriting its own rule', such as a single climber rewriting its rule, or cut the hold to about three seconds.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "Line 1, 'Then it can refuse every prompt on the list', has no source entry. The chapter-long 'an example, not data' tag covers the scenario but not this claim, which reads as a finding.",
+   "fix": "Add a line-1 source entry marked as illustration, not from the survey, or soften 'every prompt' to 'the whole list' in the illustration framing.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "'The survey sorts this work into three stages, by how much of the practice a system is allowed to change' uses 'practice', which is not the survey's term. The survey says 'what a system is allowed to evolve', and stage three changes the rule that governs practice, not the practice itself.",
+   "fix": "Use the survey's wording: 'by how much a system is allowed to evolve'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'Jailbreak' is defined as a prompt written to talk a model out of refusing, but it is drawn only as a lightning card. No prompt goes into the chatbot and no refusal happens, and the card has left before 'already written'.",
+   "fix": "Show a prompt card going into the chatbot's wall, and the chatbot refusing or failing to refuse, while the sentence is spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The stage labels read '1 agents', 'agents' is shown in plural after the number, which is ungrammatical on screen and does not match the spoken 'only the agents change'.",
+   "fix": "Label the box 'agents' or 'one agent'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "'Red Queen effect' appears as a card at 48 to 52 s. The 'idea from biology' gloss from the earlier version has been removed, and the term is not explained beyond the sentence or returned to later.",
+   "fix": "Restore a short gloss in the same sentence, such as 'a name from biology for the arms race of evolving species', or drop the name and keep the idea.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The Red Queen name is spoken once, and never comes back in chapters 2 to 4. In the title card only the climber adapts ('adapts' label; 'fixed' on the grid), so the picture shows one side changing, not both.",
+   "fix": "Name the Red Queen once more near the close, or drop the name. Under the title card, show both sides adapting.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The jailbreak is still a lightning-bolt card. No prompt text appears, and the chatbot's raised hand at 0:29 could read as a greeting rather than a refusal, so the picture does not show what the narration defines.",
+   "fix": "Show a short prompt card entering the chatbot, then a visible refusal or a visible failure to refuse.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The stage label '1 agents' is ungrammatical and reads as a typo on the stage from 1:02 to 1:13.",
+   "fix": "Use 'stage 1: agents' or 'agents (stage 1)'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The jailbreak card reaches the wall (26.6 to 28.9 s), but the chatbot's raised hand is not a refusal. No frame shows a prompt refused or getting through.",
+   "fix": "On 'refuses' or 'talk a model out of refusing', show the card bounce off the chatbot or land on a tile, and the tile lighting or failing to light.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The 'Red Queen effect' card sits over one climber and a board. At 51.8 s the board is labelled 'fixed', so the card's 'both sides' is drawn as one side.",
+   "fix": "Drop the 'fixed' label, or show the board's tiles changing as well when 'both sides' is said.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "In the zoomed frames (26.6 and 28.9 s, and 53.5 to 59.0 s) the caption band covers the lowest row of tiles.",
+   "fix": "Pull the zoom back so the lowest row clears the caption band.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "'Then it can refuse every prompt on the list' is a factual claim with no source. The Sources list starts at line 0 and skips line 1.",
+   "fix": "Add a source for line 1, or soften the claim to the scenario ('Picture it reaching a point where...').",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The stage label reads '1 agents' on screen for the whole of lines 7 and 8, which is ungrammatical and will be noticed by a careful reader.",
+   "fix": "Change it to '1 agent' or 'agents'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "'That fixed world is the environment: everything outside the agents' is the book's gloss. The cited quote defines the environment only by its effects (the tasks, the feedback on outputs, the worlds the agents act in), and the survey's agent includes its harness.",
+   "fix": "Say 'That fixed world is the environment: the tasks, the feedback and the worlds the agents act in', which matches the cited sentence.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The 'robot' example (0:32 to 0:41) uses the same stick agent on a tile grid as the attacker and defender. Nothing in the picture is a robot, so the real-world case is not shown.",
+   "fix": "Draw a robot body, such as a jointed arm or a legged controller, for the 'robot' label, and show the shoves as pushes on it.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The teammate's path bend around the partner's amber tile (63.6 to 66.3 s) is thin and small at normal size. The forced adjustment is easy to miss.",
+   "fix": "Thicken the bend or enlarge the amber tile so the re-routing reads at normal size.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:35",
+   "severity": "minor",
+   "problem": "'With a script marking the better one' is ambiguous for a newcomer, who may hear 'script' as a film script. The source says a scripted teacher rather than a human.",
+   "fix": "Say 'with a scripted teacher, not a human, marking the better one'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Using the failures it runs into' is not shown in 'tests that learn'. Red and green squares appear and stack, but no failure is seen turning into a new test.",
+   "fix": "Show one red test square spawning a new test, timed to 'using the failures'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The world model is drawn as a dimmer copy of the same wall. 'Costly real environment' and 'learned imitation' are not contrasted, so the swap the sentence describes does not appear.",
+   "fix": "Show the real environment being replaced by the imitation, with the two marked on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "Green and red squares appear for 'tests that learn' (51.7 and 54.5 s) with no legend, so a viewer cannot tell a passing test from a failing one.",
+   "fix": "Label one green square 'pass' and one red square 'fail' once.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:44",
+   "severity": "minor",
+   "problem": "'With a script marking the better one' is ambiguous when heard: 'script' reads as a screenplay or a piece of text. The source says a scripted teacher, which the viewer never hears.",
+   "fix": "Say 'with a scripted teacher marking the better one', which matches the paper and is clear by ear.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "'The survey's example is a system called RQGM' reads as the only example. The sources say RQGM 'goes beyond' the precursors and that only limited work meets stage three.",
+   "fix": "Say 'One example the survey gives is a system called RQGM'. The round-1 wording 'One example meets that bar' was closer to the source.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'The survey's answer: let the opponent, the tasks, the judge and, last, the rules change with the learner' presents the book's synthesis as the survey's answer. The survey's conclusion is 'agents that continually improve through co-evolution'; the list follows its section 1 expansion, and 'with the learner' is the book's own phrase.",
+   "fix": "Attribute the list to the taxonomy, e.g. 'The survey's three stages widen change to the opponent, the tasks, the judge and, last, the rules.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'another paper' boxes show rising curves at 0:16 and 0:19 with no 'a sketch, not data' tag. The tag appears only from 0:20, so the first curves a viewer sees look like reported results.",
+   "fix": "Show the sketch tag from the first frame of the 'another paper' card, or drop the curves from those boxes.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The on-screen 'safeguards: not built' is broader than the narration, which says 'the paper lists safeguards without building any'. Without 'the paper', it reads as a statement about the field.",
+   "fix": "Write 'this paper: safeguards not built' or 'paper: safeguards not built' on screen.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'another paper' panels show curves from 16.5 to 21.0 s with no 'a sketch, not data' tag and no axes. The tag appears only on the main pair from 21.0 s, so the untagged curves can be read as results, which the narration says the survey does not pool.",
+   "fix": "Tag the 'another paper' panels 'a sketch, not data' as well, or remove their curves.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:38",
+   "severity": "minor",
+   "problem": "The second step's five teeth (what, when, how, where, how to judge) are on screen but are not spoken, so the viewer has to map them unaided. The 'log' ribbon is never labelled, and the word 'log' appears on screen for a single sample at 43 s.",
+   "fix": "Name the five parts in the narration, or hold each label until its word. Label the log ribbon and keep it on screen while the narration says 'log'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'Let the opponent, the tasks, the judge and, last, the rules change with the learner' is a 20-word list with 'last' wedged inside. The 'fixed list' card also appears at 1:24, about nine seconds before the line that names it at 1:33.",
+   "fix": "Split it into 'Let the opponent, the tasks and the judge change. Last, let the rules change.' Bring the 'fixed list' card in on the words 'fixed list'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'another paper' mini-charts show curves from 0:16 to 0:19, before the 'a sketch, not data' tag appears at 0:20. A viewer can read these as the survey's results during exactly the line that says the survey pools nothing.",
+   "fix": "Put the same sketch tag on the mini-charts from their first frame.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "RQGM is named, but nothing lets a curious viewer find it: no letters, and no section of the survey where the example is described. The narration's refusal to expand the acronym is defensible, but it leaves the name with nothing to look up.",
+   "fix": "Show where the example is described (for instance the survey's section number) on screen at the RQGM label.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:30",
+   "severity": "minor",
+   "problem": "The rods from the gear go slack by 35.5 s and are gone by 38.4 s, but the climbers stay where they were. The release the line describes moves nothing.",
+   "fix": "Move the climbers one step when the rods go slack, so the hand-written rule visibly lets go.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "The 'another paper' curves at 16.5 and 19.2 s are plotted results with no axes, and they carry no 'a sketch, not data' tag. The tag only starts at 0:20.",
+   "fix": "Show 'a sketch, not data' on the 'another paper' boxes too, or start the tag at 0:16.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The five gear labels 'what, when, how, where, how to judge' appear at 50.9 s, but the narrator says only 'into a new rule'. The labels have no reference in the narration.",
+   "fix": "Say them in the line (what, when, how and where to evolve, and how to judge), or drop the labels.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "RQGM is spoken as a bare four-letter string, once, with no spelling. The stated reason for leaving it (the paper does not say what the letters stand for) does not apply, because spelling the letters out claims no expansion. A listener has nothing to hold the name to except the next sentence.",
+   "fix": "Have the script spell it once for the voice, for example 'a system the paper calls R-Q-G-M', and keep the on-screen label as it is.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "'Log' is heard once, undefined, inside a 17-word sentence. The next sentence reuses system, log and rule, so the chapter's core formula is spoken at the pace of an equation.",
+   "fix": "Define 'log' in a few words ('the record of what its agents did'), then give each sentence one new term.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch 2, 0:46 to 0:57: the two agents' trails braid through the grid, and each one's tiles light up where the other changed. With no words, it shows co-evolution, and the same braided picture returns at the close in ch 4 (1:37). It is the one picture I would remember next week.",
+ "confidence": "High on the pictures: I read all 22 pages, and the story and curiosity readings rest on what they show. Medium on timing and sound: I did not hear the audio, and I worked from the measured words and the sampled frames, so a red mark that flashed between samples could have been missed (I checked four frames in ch 3, 0:17 to 0:23). I could not judge how the gauge retrains in motion (ch 3, 0:42) or how long the rods hold in playback.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  "teacher": {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 7,
+   "depth": 6,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Nearly every line traces to a quoted sentence, and the round-1 false date is gone: the '2014' card now shows only on the GAN line (ch 2 0:22 to 0:27) and not on the robot line (0:30 to 0:41). Held back by three lines that go past their quotes: the Red Queen attribution at ch 1 0:40 (the cited sentence never names it), 'The survey's example' for RQGM at ch 4 0:51 (the sources say only limited work meets stage three), and 'The survey's answer' at ch 4 1:17, which is the book's own synthesis. I found no critical error.",
+   "depth": "Mechanisms are now explained, not just named: the reward model learns from scripted pairwise preferences (ch 3 0:35 to 0:48), RARL's adversary applies real disturbances rather than a fixed pattern (ch 2 0:30 to 0:41), and meta co-evolution is a two-step rule (ch 4 0:38 to 0:51). There are still no numbers, and the three failure modes get one line each with no trade-off beyond 'may fail' (ch 3 1:05 to 1:30).",
+   "clarity": "Most sentences are now short and speakable: ch 2 1:12 is three sentences and ch 3 0:23 is two. Terms are defined before use (jailbreak at ch 1 0:24, judge at ch 2 1:12, reward model at ch 3 0:35, plateau at ch 4 0:19). It is held back by RQGM, which is named as a system but never identified, and by the stage line at ch 1 0:59, which says the stages sort by 'how much of the practice' may change when stage three changes the rule for practice.",
+   "story": "The arc holds. The chatbot's list (ch 1 0:00) returns at ch 4 0:82 (1:22), the question 'how does something keep improving' (ch 1 0:34) is answered by stage three (ch 4 0:28 to 0:38), and the title line 'practice that pushes back' is spoken at the close (ch 4 1:32). The last line still repeats the opener, so it bookends rather than adds a new idea.",
+   "visual": "The frames are clean. The two boards in ch 4 0:00 sit whole with a gap, the 2014 card is gone, and the labels mostly sit clear of the boards. Still weak: the 'failed attempts' picture at ch 3 0:17 to 0:23 never shows a failure (no red mark appears in the frames at 18.6 to 23.4 s), and the 'another paper' plots at ch 4 0:16 to 0:19 carry no tag.",
+   "sync": "Most names land on their words: 'task writer' at ch 3 0:10, 'reward model' at 0:40, 'Only limited work' at 1:04, and RQGM on its word at 0:53. Two formula labels appear before their sentences: '→ next system' at ch 4 0:41 (3.3 s early) and 'fixed list' at 1:24 (8.7 s early). The formulas are deliberate, but the viewer reads the answer before the narration explains it.",
+   "sound": "The recording is clean: 147 to 157 wpm, -17.4 LUFS, longest pause 1.16 s, no slips, and only spelling variants. It is held back by RQGM, spoken unexpanded three times at ch 4 0:53 to 1:01, and by dense sentences such as ch 4 0:38 ('A rule turns the system and a log of its agents' work into the next system'), which the ear must hold while a formula is on screen.",
+   "curiosity": "It ends on an open problem: ch 4 1:13 says evolving agents may organize themselves in ways people can't follow and that the paper builds no safeguards. The two-step rule at ch 4 0:38 is a model a viewer can carry away. No concrete question is put to the viewer, and 'safeguards: not built' (ch 4 1:20) reads as a claim about the field rather than this paper."
+  },
+  "teacher": {
+   "accuracy": "The on-screen fixes hold: the 2014 card is gone before the robot line (ch2 0:30 to 0:41), and the frozen-versus-evolving comparison is now stated as within each paper (ch4 0:10). Two things I could see still need work: the untagged 'another paper' curves at ch4 0:16 to 0:21 can be read as results, and ch1 0:08 'refuse every prompt on the list' still has no source line. I did not check quotes against the paper.",
+   "depth": "The book stays close to the survey's taxonomy, with no numbers, no training detail and no trade-off beyond 'it may not'. Some mechanisms are now drawn and work: the forger and spotter loop (ch2 0:20 to 0:30), the three failure modes with the agent's line reaching the judge's needle (ch3 1:05 to 1:30), and the gear whose five parts are rebuilt in the second step of meta co-evolution (ch4 0:46 to 0:52). Two named mechanisms are still only named: the robot trained against shoves (ch2 0:30 to 0:41), where nothing pushes and nothing adapts, and the failed attempt becoming a task (ch3 0:17 to 0:23).",
+   "clarity": "Most terms are defined in the line where they first appear: jailbreak (ch1 0:24), agent (ch1 0:52), reward model (ch3 0:35), world model (ch3 0:56), plateau (ch4 0:19). The split sentences help (ch2 1:12, ch3 0:23). The clarity is held back by the stage label '1 agents' (ch1 1:03 to 1:13), 'a script marking the better one' (ch3 0:35 to 0:48), where 'script' is ambiguous, and the five unnarrated parts and the never-labelled 'log' in ch4 0:38 to 0:52. The 20-word list with 'last' wedged inside at ch4 1:22 also makes the ear work hard.",
+   "story": "The arc holds across the chapters: the chatbot becomes the defender (ch2 0:00 to 0:14), the environment is the next stage (ch2 1:12), and the rule is the last stage (ch4 0:38). The question planted at ch1 0:34 is answered at ch4 1:22 to 1:32, and the closer's 'practice that pushes back' is spoken and carded in the same words. The Red Queen thread drops after ch1 0:52, and the closing line repeats the opener's 'a fixed list runs dry'.",
+   "visual": "Several frames are clearly better: the two boards sit whole and apart (ch4 0:00 to 0:14), the safeguards frame is inside the stage (ch4 1:20 to 1:22), and the robot and opponent labels sit in clear space (ch2 0:34 to 0:41). It is held back by the failure picture, where shapes drift and nothing fails (ch3 0:17 to 0:23), by the robot scene, which shows no mechanism (ch2 0:30 to 0:41), and by the jailbreak, which is still a lightning icon (ch1 0:26 to 0:35).",
+   "sync": "Labels now land on their words: 'RQGM' appears on the word at ch4 0:55, 'opponent' at ch2 0:35, and the 'pushes back' card at ch4 1:37. The exception is the 'fixed list' card, which is on screen from ch4 1:24, about nine seconds before its line at 1:33. The failure picture also moves on the wrong beat, with shapes drifting while 'failed' is spoken (ch3 0:17 to 0:23).",
+   "sound": "I did not hear the audio, so this rests on the recording figures: 147 to 157 words a minute, -17.4 to -17.5 LUFS, no slips, and a longest pause of 1.16 s. The score is held back by the spoken 'RQGM' with no pronunciation guidance (ch4 0:53 to 1:01), and by the 20-word list at ch4 1:22.",
+   "curiosity": "The book ends on a sharp open problem: safety is unsolved and no safeguards have been built (ch4 1:13 to 1:22). The five-part revision of the rule at ch4 0:50 makes you want to read the paper. It stops short of posing a question for the viewer, and the closing line gives a settled answer about the plateau."
+  },
+  "story": {
+   "accuracy": "The 2014 banner is gone: only the GAN line carries the year (ch 2, 0:22 to 0:27), and the robot line at 0:32 shows none. The survey-scope and safety lines now match their quotes, and the 'a sketch, not data' tags stop the curves being read as results. Held back a little by ch 1, 0:08 'refuse every prompt', which is now tagged as an example on screen but still has no source line.",
+   "depth": "Stage three is now a mechanism, not just a label: the rule takes the system and its log and returns a new rule that sets what, when, how, where and how to judge (ch 4, 0:38 to 0:52). Tests that learn from failures (ch 3, 0:48) and a world model (ch 3, 0:54) add real kinds of change. Still no numbers, no account of how a reward model is trained, and the trade-offs stop at 'may fail'.",
+   "clarity": "Each new term is defined where it is used: meta co-evolution gets a formula on screen (ch 4, 0:39), and the long sentences from round 1 are split (ch 2, 1:12; ch 3, 0:23). What holds it back is RQGM, a bare acronym at ch 4, 0:53 to 1:01, and the stage label '1 agents' (ch 1, 1:02), which reads like a typo.",
+   "story": "The arc holds across all four chapters. The chatbot in ch 1 becomes the defender (ch 2, 0:06), its dead list comes back as the callback at ch 4, 1:22, and 'Nothing left to teach?' (ch 1, 0:39) is answered by 'practice that pushes back' at ch 4, 1:32. The closing line now echoes the title and adds a new fact about plateaus, so it no longer just repeats the opener. Two threads still dangle: the Red Queen name (ch 1, 0:45) and the 'failed attempts become new tasks' turn (ch 3, 0:17), which the picture never shows.",
+   "visual": "The rebuilt chapter 4 reads: two whole boards with a clear gap (ch 4, 0:00 to 0:29), and the rule's gear holds the climbers with rods (ch 4, 0:30 to 0:38). The braided trails in ch 2 (0:46 to 0:57) show co-evolution without words. Held back by ch 3, 0:17 to 0:23, where no failure is drawn, and by the ch 1 jailbreak card at 0:26, which is still an icon.",
+   "sync": "Motion lands on the named word in most places: 'judge' with the gauge (ch 3, 0:37), 'peer' at ch 3, 0:32, 'world model' at ch 3, 1:02, and the RQGM label is on screen by 0:55, when the word is spoken. The gap is ch 3, 0:17 to 0:23, where 'failed' and 'mistakes' have nothing visible to match.",
+   "sound": "Pace stays in range (147 to 157 wpm), loudness is steady near -17.5 LUFS, and the measured recording has no slips. What holds it back is RQGM, spoken as a bare acronym three times in ch 4 (0:53 to 1:01), which gives the ear nothing to anchor it to. The long sentences from round 1 are gone.",
+   "curiosity": "The book leaves a sharp open problem: 'Safety stays open too', with 'safeguards: not built' on screen (ch 4, 1:13 to 1:22). The stage-three mechanism gives a new mental model, and the RQGM example makes you want to read the survey. It still stops short of a concrete question for the viewer, and the example's name is not something a viewer can look up."
+  },
+  "picture": {
+   "accuracy": "The 2014 banner that misdated the robot work is gone: it shows only from ch 2 0:22 to 0:27 and is off before the robot line at 0:30. The ch 4 1:13 line now says the warning is that agents 'may organize themselves in ways people can't follow', which is close to the quoted 'organizational behaviors that exceed human understanding'. Still open: ch 1 0:40 says the authors 'connect this to the Red Queen effect', but the quoted sentence never names it. Ch 1 0:08 'can refuse every prompt' has no source line; it is now tagged 'an example, not data' on screen.",
+   "depth": "Depth rises a little. Ch 4 0:38 to 0:51 now gives the two-step mechanism (system + log gives the next system; system + log + rule gives a new rule), ch 3 0:35 to 0:48 shows a pair comparison judged by a script, and ch 3 1:05 to 1:30 pictures each of the three failure modes. There are still no numbers and nothing on how a reward model or world model is trained, so the book follows the survey's taxonomy with more of its mechanisms.",
+   "clarity": "The sentences the ear lost are split. Ch 2 1:12 is now three short sentences, ch 3 0:23 is two, and ch 3 0:35 is three. 'Judge' is defined in place at ch 2 1:17 ('the judge that scores them'). The one term left bare is RQGM at ch 4 0:53 to 1:01. The makers chose not to expand it because the paper does not give the letters, which is a fair reason.",
+   "story": "The arc holds and now closes on the evidence. The chatbot from ch 1 0:00 returns at ch 4 1:22 with its list lit, and the question planted at ch 1 0:34 ('How does something keep improving...') is answered at ch 4 0:38. The closing card 'Practice that pushes back' at ch 4 1:36 echoes the title. The Red Queen thread is dropped after ch 1 0:52, so the card's 'both sides' promise is only carried by the picture.",
+   "visual": "The worst faults are fixed. Ch 4 0:00 to 0:29 shows two complete boards with a gap, the ch 2 board sits above a caption placed below it, and ch 4 1:26 pulls back so the gear and board sit inside the stage. The stage labels in ch 1 1:02 are now legible, and the ch 2 forgery picture reaches a readable size at 27 s. Held back by ch 3 0:18, where the 'failed attempts' frames show shapes shuffling and no failure, and by ch 4 1:03 to 1:13, where the climbers and the wall do not change for about nine seconds.",
+   "sync": "Most labels now land on their word: '2014' at ch 2 0:22 and gone by 0:30, 'robot' at 0:32, 'RQGM' on screen by ch 4 0:55, and 'diversity collapse' with three identical triangles on 'habits' at 1:21. Held back by two cases: the ch 4 1:03 to 1:13 hold under 'Only limited work meets it', where the wall and climbers are still for about nine seconds, and ch 3 0:18, where 'failed' is spoken and nothing fails on screen.",
+   "sound": "Judged from the measured recording and the script, not by ear. The chapters run 147 to 157 wpm at about -17.4 LUFS, with no slips and pauses under 1.2 s. The long sentences from chapters 2 and 3 are split. RQGM is still read as bare letters, which is the one pronunciation risk left, and it is the only thing holding the score back.",
+   "curiosity": "The new picture of the rule is the strongest addition: a gear turns the system and its log into a new rule, with five labelled teeth, and the 'safeguards: not built' frame shows four dashed empty slots. That leaves an open problem you can see. It still stops short of posing a question for the viewer, and the five teeth labels are never spoken."
+  },
+  "sound": {
+   "accuracy": "Fixed: the 2014 card now shows only over the GAN line (ch 2, 0:22 to 0:29) and is gone by the robot line (0:32). The ch 4 0:10 line no longer says the survey ran no experiments of its own, and the ch 4 1:13 safety line uses the paper's 'organize themselves in ways people can't follow'. Still open: ch 1 0:08 'Then it can refuse every prompt on the list' has no source, because the Sources list skips line 1.",
+   "depth": "Still the survey's taxonomy, with no numbers and no account of how a reward model or world model is trained. The new material adds some substance: ch 4 0:10 to 0:19 explains why raw scores are not pooled across papers, and ch 4 0:51 gives RQGM's structure (task agents with judges, plus a meta-agent). The only trade-off is the hedged 'it may not' at ch 3 1:23.",
+   "clarity": "Long sentences are split: ch 2 1:12 is now three sentences of about 21, 10 and 6 words, and ch 3 0:23 is two sentences of about 15 and 16 words. 'Judge' is defined at ch 2 1:12, before ch 3 0:35. Still undefined for the ear: 'log' at ch 4 0:41, and 'a script' at ch 3 0:44, where the source says a scripted teacher.",
+   "story": "The arc holds and closes on a qualified result. The title phrase 'pushes back' is now spoken in the close (ch 4 1:32), so the title ties back. The closing line now states the survey's finding ('until scores leveled off') rather than repeating the opener. The Red Queen idea from ch 1 0:45 still does not return; the makers' reason (the 'pushes back' line carries it) is acceptable.",
+   "visual": "Large gains: the two ch 4 boards sit side by side with every column visible (0:00 to 0:19), the ch 2 caption is clear of the board (0:22), and the 'safeguards: not built' frame keeps the gear inside the stage (1:20 to 1:22). Held back by ch 3 0:17 to 0:23: in the sampled frames (18.6, 20.8 and 23.4 s) I cannot see the red miss mark the makers describe, so the 'failed attempts' picture still shows no failure. The ch 1 stage label '1 agents' (1:02 to 1:13) is ungrammatical.",
+   "sync": "Most labels now land on their word: 'RQGM' appears as it is said (ch 4 0:55), 'game its judge' at ch 3 1:13, 'diversity collapse' at 1:23, and 'rule written by a person' at 1:33. Lags of one to two seconds remain at ch 3 0:49 ('tests that learn' after 'unit tests') and ch 2 1:17 ('same tasks, same judge' after 'tasks and the judge'). Ch 4 0:30 to 0:38 still holds on the rods and gear for about eight seconds.",
+   "sound": "The measured recording is clean in all four chapters: 147 to 157 wpm, -17.4 to -17.5 LUFS, longest pause 1.16 s, and no slips. The long sentences from round 1 are split (ch 2 1:12, ch 3 0:23). It stays just short of 8.5 because of RQGM at ch 4 0:51: the one name the voice must say is still a bare four-letter string, said once, with no spelling. The sentence after it says what the system does, which helps, but the name itself is still unspoken as a word.",
+   "curiosity": "The 'a sketch, not data' tags keep the picture honest and leave the question open. The chapter still ends on a qualified result rather than a sharp question for the viewer. The safety line (ch 4 1:13), with 'safeguards: not built' on screen, is the most pointed open problem."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The 2014 card appears only from ch 2 0:22 to 0:27, on the GAN line. At 0:29.9 and 0:32.0, during the robot line, no year is on the stage.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "The same frames show it: the year card is gone before the robot sentence at ch 2 0:30 to 0:41, and the RARL line gives no date.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "The 'a sketch, not data' tag is on the main pair of curves at ch 4 0:20 to 0:28 (no axes or ticks). The 'another paper' curves at 0:16 and 0:19 still carry no tag.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The pair under 'What it reports' at ch 4 0:20 to 0:28 is tagged 'a sketch, not data' and has no axes, so it no longer reads as the survey's Figure 4.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "The opener is now framed as 'Say a company...' with the 'an example, not data' tag on the stage. Line 1 ('Then it can refuse every prompt on the list', ch 1 0:08) still has no source entry.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "Same as note 10: the scenario is framed as an illustration, but the 'refuse every prompt' claim is still unsourced at ch 1 0:08.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 13,
+   "now": "not fixed",
+   "why": "At ch 1 0:40 'see' became 'connect this to', but the cited sentence still does not name the Red Queen and the source entry is unchanged. The attribution is as unsupported as before.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "The 'an example, not data' tag runs across ch 1 0:01 to 1:13, which marks the scenario as illustrative. Line 1 still has no source entry, so 'refuse every prompt' is not itself marked.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "The meter now reads 'chatbot's success rate (example)' from ch 1 0:09, so the viewer can tell what it counts.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The 'keeps being retrained' claim is gone; ch 3 0:35 now says 'Some learn from pairs of attempts, with a script marking the better one', and the picture at 0:44 to 0:48 shows a scripted check, not a retrain.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch 4 1:13 now says 'may organize themselves in ways people can't follow'. That is close to the paper's 'organizational behaviors that exceed human understanding', though 'can't follow' is a looser paraphrase.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "RQGM is still never expanded, and the decline is sound: no quoted text gives what the letters stand for, so inventing an expansion would be the error.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch 4 0:10 now says 'The survey compares frozen and evolving within each paper, and doesn't pool raw scores across papers', which matches the Appendix C quotes. The 'ran none of its own' claim is gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 27: the safety line now uses the survey's 'organize' idea, at ch 4 1:13.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "The main curves are tagged 'a sketch, not data' from ch 4 0:20 and have no ticks. The earlier 'another paper' curves at 0:16 to 0:19 are untagged, as in note 6.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch2 0:22 to 0:27: the 2014 card sits on the GAN line only; gone by 0:29, and the robot line (0:30 to 0:41) carries no year.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 0:32 to 0:41: no 2014 banner over the robot frames; the year card was cleared before the robot sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch2 0:22 to 0:29: the board sits above the caption and is not cut off by it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "not fixed",
+   "why": "ch3 0:17 to 0:23: frames at 17.2, 18.6, 20.8 and 23.4 s show outline shapes drifting around the agent, with no red miss mark or visible failure. The makers say a red mark exists; it may fall between samples, so this is worth checking.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 0:00 to 0:14: both boards whole, with a clear gap between them and every column visible.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:20 to 0:28: the curves carry the tag 'a sketch, not data'; the narration no longer says results are plotted.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 0:20 to 0:28 and 1:36 to 1:41: the pair is tagged 'a sketch, not data' and has no tick marks.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch4 0:00 to 0:14: no dark band across either board; the inner and outer columns are shown.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch4 0:30 to 0:38: rods from the bolted gear hold the climbers (0:30 to 0:35) and go slack when it unbolts (0:38).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch1 0:00: the line now opens 'Say a company', which frames the scenario, and 'example, not data' stays on the practice list. The 'refuse every prompt' claim is still unsourced.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch1 1:03 to 1:13: stage labels are now large and clear of the box edges; the wording '1 agents' is a new minor issue.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "ch1 0:40 to 0:52: the attribution now matches the quote, but the card shows one side adapting ('adapts' on the climber, 'fixed' on the wall). The idea does not return in chapters 2 to 4.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "ch1 0:26 to 0:35: the lightning card flies in, the chatbot raises a hand, and the card bounces off the wall. No prompt is drawn going in, and no refusal is shown.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "ch1 0:08: framed as an example and the list is tagged 'example, not data', but the 'refuse every prompt' claim still has no source line.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch1 0:09 to 0:24: the meter reads 'chatbot's success rate (example)'; 'An example' alone is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "ch2 1:14 to 1:25: the tiles stay still; the judge glows on 'judge' and the frame trembles only on 'has to change'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 0:24 to 0:27: a large forged picture is crossed out by the spotter, labelled 'forger' and 'spotter'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch2 0:34 to 0:41: 'robot' and 'opponent' sit in clear space with leader lines; neither covers a figure.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch2 0:22 to 0:29: the caption is below the board, and the board is not overlapped by text.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch2 1:12: the closing sentence is now 19 words, followed by two short sentences.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "partly fixed",
+   "why": "ch2 1:01 to 1:06: the teal path bends around an amber hold toward the star, but the change is one tile and small on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch3 0:23: the sentence is split into two; 'It is not a peer' now stands alone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch3 1:20 to 1:30: the triangles narrow from three to one before 'habits' and 'diversity collapse' are spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch3 0:35 to 0:48: the claim is now pairs of attempts with a scripted marker; a check mark sits on the script card, and no retraining is claimed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch3 0:23 and ch2 1:12: both long sentences are split into shorter ones.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch4 1:20 to 1:22: the safeguards frame is at normal scale with the gear and board inside the stage.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "ch4 0:53 to 1:01: RQGM is still unexpanded. The decline is fair: the source text gives only the name and what the system does, and the line says 'a system called RQGM'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:10: the line now says frozen and evolving are compared within each paper; the 'ran none of its own' claim is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch4 0:53 to 0:56: the RQGM label appears at about the spoken word, not before the sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch4 0:53: the name is still spoken as a bare acronym. The decline is fair given the source; the viewer does get the function in the same sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "ch4 1:20 to 1:22: the gear is fully inside the stage and the caption clears the board.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch4 0:20 to 0:28 and 1:36 to 1:41: tick marks are gone and the sketch tag is on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "ch4 1:36 to 1:41: 'practice that pushes back' is spoken at 1:36 and carded at 1:37 in the same words.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch4 1:20 to 1:22: no zoom; the gear stays in frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch4 0:53 to 1:01: as with note 29, the full name is not given, and the decline holds for the same reason; the viewer gets the system's function.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch 2, 0:22 to 0:27: the 2014 card sits only on the GAN line and is gone by 0:29.9. The robot line (0:32 to 0:41) shows no year.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same chapter, frames at 32.0, 34.9, 37.9 and 41.2: no banner on the robot line.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "not fixed",
+   "why": "Ch 3, 0:17 to 0:23 (frames 17.2, 18.6, 20.8 and 23.4): shapes drift around the agent, with no red miss mark on 'failed' (18.6) or 'mistakes' (20.8) and no failure turning into a new task.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch 4, 0:00 to 0:29: two full boards side by side with a clear gap, and every column visible in every frame.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Same frames: no dark seam through either board, and the start of the evolving curve is visible.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "Ch 4, 0:30 to 0:38: rods from the gear hold the climbers and go slack at 38.4, so the rule acts on them. At 1:04 to 1:13 the climbers stay still for about nine seconds; only small precursor gears drift in.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "Ch 1, 0:45 to 0:52: the card now shows 'adapts' on the climber and 'fixed' on the grid, so only one side adapts. The name never returns in chapters 2 to 4; the closer's 'pushes back' carries the idea, but the name dangles.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "Ch 1, 0:26 to 0:31: a lightning-bolt card flies in, the chatbot raises a hand, and the card files into the wall. No prompt text is shown, so the refusal is still a guess.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Ch 1, 0:01 to 1:13: the practice list is tagged 'an example, not data' throughout and the meter reads '(example)'. The 'refuse every prompt' claim is now marked illustrative on screen.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch 4, 1:13 to 1:22 (frames 79.7 and 82.4): no zoom. The gear and the four 'not built' slots sit inside the stage.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "Ch 4, 0:52 to 0:55: the RQGM label is absent at 52.9 and on screen by 55.6, around the time the word is spoken.",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Ch 4, 1:32 to 1:41: the closing card reads 'Practice that pushes back', and the narration at 1:32 says 'practice that pushes back kept paying off', so the title is spoken and echoed.",
+   "reviewer": "story"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "RQGM is still never expanded, on screen or in the narration. The editor's reason (the paper does not give the letters) is sound, but nothing new lets a viewer look the name up.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The 2014 card shows only from ch 2 0:22 to 0:27 ('2014.' is highlighted at 22.3 s), and is gone by 29.9 s, before the robot line at 0:30.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "The robot-research frames at 32.0, 34.9 and 37.9 s carry no date; the 2014 card is gone before the robot line starts.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "In the ch 2 frames from 15.6 to 29.9 s the board fits on the stage and the caption sits below it, so no row is cut off.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "not fixed",
+   "why": "Ch 3 at 18.6, 20.8 and 23.4 s: outline shapes shuffle around the agent and no red mark or failed attempt appears in any of the three frames. The 'failed' word has no visible event.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch 4 frames 1.7 to 9.9 s show two complete boards side by side with a clear gap, so every column of both is visible.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "From ch 4 0:20 (21.0 to 28.6 s) the frozen/evolving curves carry 'a sketch, not data' and have no ticks. The 'another paper' curves at 16.5 and 19.2 s are untagged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The curves under 'What it reports' are tagged 'a sketch, not data' from 21.0 s, and the chart has no axes or ticks to read as data.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Both comparison boards are complete in every frame from 1.7 to 14.0 s, with a gap between them; neither is cut in half.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "At 30.4 to 38.4 s rods from the gear hold the climbers and go slack, but the climbers do not visibly move after release. At 63.8 to 73.0 s the wall and climbers are still for about nine seconds; only precursor gears drift in.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "Narration now opens 'Say a company trains...', and 'an example, not data' is on screen from ch 1 0:01. The 'refuse every prompt' claim still has no source line.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "The stage labels '1 agents', '2 + environment' and '3 + the rule' are in larger type at ch 1 1:03 to 1:13, clear of the board.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "The opener is framed as a case on screen: 'an example, not data' tags the chatbot and the practice list from 0:01.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "The Red Queen card at ch 1 0:48 to 0:52 sits over one climber and a board; at 51.8 s the climber is 'adapts' and the board is labelled 'fixed'. The name does not return later, but co-evolution in ch 2 and the ch 4 helix show both sides.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "A lightning card with text lines flies to the chatbot (26.6 s), the chatbot raises a hand (28.9 s), and the card files into the wall with 'not on the list' at 34.3 s. The refusal itself is not drawn.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "The chatbot scenario is marked 'an example, not data' on screen for the whole chapter (0:01 to 1:13).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "The meter now reads 'chatbot's success rate (example)' from 9.7 s, so the viewer can tell what is counted.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "The tile layout is still from 74.6 to 81.3 s; the frame tilts only at 85.1 to 85.2 s, on 'has to change'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "A forged picture is drawn large (about 140 px wide with a stamp and a 'spotter' label) at 27.2 s, and it stays on screen for about three seconds.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "The 'opponent' and 'robot' labels sit in clear space on leader lines (34.9, 37.9 s), not on the figures.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "The caption is below the board in every ch 2 frame from 15.6 to 29.9 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "partly fixed",
+   "why": "At 63.6 to 66.3 s the teammate's path bends around the partner's amber tile, but the bend is thin and the change is one tile.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "The ch 3 frame at 79.8 s shows varied shapes; at 81.8 s three identical triangles appear on 'habits'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "The retraining line is gone. At 44.2 s one attempt card shows and at 47.8 s two cards show, with a check on the 'script' card.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "In the ch 4 'safeguards: not built' frame at 82.4 s the gear and board sit inside the stage.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "not fixed",
+   "why": "RQGM is still not expanded on screen or in the narration. The makers' reason holds: the paper does not give the letters, and the book names it only as 'a system called RQGM'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "The RQGM label is on screen by 55.6 s, as the word is spoken, not at the start of the sentence.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "RQGM is still read as bare letters. The makers did not address spelling it out for the ear, and their reason does not cover it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "The gear sits inside the frame at 82.4 s, and the caption no longer overlaps the board.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "The curves are tagged 'a sketch, not data' from 21.0 s and carry no tick marks; the tag is on again at 101.2 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "The closing card reads 'Practice that pushes back' at 97.4 s, and the narration says 'practice that pushes back' at the same moment.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "The zoom is gone; the gear is fully in frame from 82.4 to 101.3 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "RQGM is still never expanded. The makers' reason holds (the paper does not give the letters), but a newcomer still gets no anchor for the name.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The 2014 card shows only over the GAN line (ch 2, 22.3 to 27.2 s) and is gone by 29.9 s; the robot line at 32.0 has no year.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same as note 1: no 2014 banner on the robot-research frames (32.0 to 41.2 s).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "The shapes now gather around the agent (ch 3 17.2 to 23.4 s), but no red miss mark or new-task link is visible in the sampled frames.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch 4 0:00 to 0:19: the frozen and evolving boards are whole and side by side with a gap.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "The curves carry the 'a sketch, not data' tag from 21.0 s, and the 'Gains shrink' frames carry the same tag.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Same tag as note 6, on the 'What it reports' curves (ch 4 0:19 to 0:28).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch 4 0:00 to 0:29: both boards are whole, and the evolving curve's start is visible.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "Ch 4 0:30 to 0:38: the rods hold the climbers, then go slack and the gear unbolts by 38.4 s, so something acts. Still about eight seconds of a near-still picture. At 1:08 the precursor gears drift in.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch 1 0:00: 'Say a company trains a chatbot' now marks the scenario as hypothetical in the voice.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Ch 1 1:02 to 1:13: the stage labels are large and clear of the boards. A new fault: the '1 agents' wording.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Same as note 10: the 'Say a company' framing turns the scenario into an illustration.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "The scenario is marked hypothetical by 'Say', but line 1's claim ('refuse every prompt on the list') still has no source in the Sources list.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch 2 24.7 to 27.2 s: the forger pictures are large, and the spotter stamps them.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Ch 2 1:12 is now three sentences of about 21, 10 and 6 words (74.6 to 85.2 s), and the sound is evenly paced.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Ch 3 0:23 is two sentences: 'Even a task writer ... counts as part of the environment.' then 'It is not a peer ...'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Ch 3 1:17 to 1:23: the varied shapes at 79.8 s become four identical triangles by 'habits' (81.8 s), then three and one.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "Ch 3 0:44 to 0:48: a check mark sits on the 'script' attempt and the gauge redraws (44.2 to 47.8 s), but the score change itself is not readable in the frames.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "Same as notes 21 and 23: both long sentences are split.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch 4 1:13: 'Evolving agents may organize themselves in ways people can't follow' now uses the survey's sense.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch 4 1:20 to 1:22: the safeguards frame (82.4 s) keeps the gear inside the stage.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "RQGM is now spoken once (ch 4 0:51), not three times. It is still unexpanded and unspelled.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "Ch 4 0:10: the line now says the survey 'compares frozen and evolving within each paper'. The 'ran none of its own' claim is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "Ch 4 'RQGM' label appears at about 55.6 s, on the word, not at 52.9 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "The narration still says RQGM as a bare string with no spelling. The editor's reason (the paper does not give the letters) does not cover spelling them out for the voice.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 28: the gear is inside the frame in the safeguards zoom.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Ch 4 1:13: the narration now uses the survey's wording for organizational behaviors.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "The unlabeled ticks are gone from the curves, and each curve sits under the 'sketch, not data' tag.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "The card reads 'Practice that pushes back' (ch 4 1:36), and the narration says 'practice that pushes back' at 1:32.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Same as note 28: the gear stays inside the frame at 85.9 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "The sentence right after the name says what RQGM does (task agents with their judges, plus a meta-agent), which anchors it. No expansion is given, which is the right call.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.06,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 5.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 6.5,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.48,
+   "scores": {
+    "accuracy": 7.08,
+    "depth": 6.17,
+    "clarity": 7.75,
+    "story": 8.17,
+    "visual": 7.42,
+    "sync": 7.75,
+    "sound": 7.75,
+    "curiosity": 7.75
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

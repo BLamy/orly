@@ -1,0 +1,795 @@
+{
+ "version": 1,
+ "slug": "where-they-look",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Wall of Report",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "In the paper's motivating case, a user asks whether a solution is complete and the assistant returns a 310-word report of code edits and options.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Figure 1(a)",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "when asked whether a solution is complete, the assistant returns a lengthy report of code edits and follow-up options that buries the answer"
+      },
+      {
+       "label": "README, Figure 1",
+       "repo": "Linxi000/attention-misalignment@fe48e5abd98ec7a1bc85ef4c2166f647db3ed221",
+       "path": "README.md",
+       "quote": "burying a direct status update inside a 310-word report"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The paper's case contrasts a 310-word report with a 13-word reply that would have resolved the handoff.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Figure 1",
+       "repo": "Linxi000/attention-misalignment@fe48e5abd98ec7a1bc85ef4c2166f647db3ed221",
+       "path": "README.md",
+       "quote": "whereas a 13-word aligned reply resolves the handoff cleanly"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "even though the user only needs a direct status update"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The authors built a set of 40,375 real conversation turns, each labelled with the line of the assistant's reply that the user's next message addresses.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "we construct a 40,375-turn benchmark"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "any content explicitly addressed in the immediate follow-up reply ... is indisputably attended to"
+      },
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "From real-world multi-turn interaction records centered on SWE-chat coding collaboration and multi-domain public datasets, we construct a 40,375-turn benchmark"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "In nearly half of all turns (46.34%), the user's focus falls before the end of the assistant's reply; the paper sorts those turns into three position buckets that start at 0%, 50% and 80% of the reply.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "This focus falls before the end of the reply in nearly half of all turns"
+      },
+      {
+       "label": "Table A.3, early",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| 0% to $ | 5,034 | 705 | 680 | 6,419 | 15.90% |"
+      },
+      {
+       "label": "Table A.3, middle",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| 50% to $ | 5,077 | 719 | 685 | 6,481 | 16.06% |"
+      },
+      {
+       "label": "Table A.3, near the end",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| 80% to $ | 4,546 | 684 | 580 | 5,810 | 14.38% |"
+      },
+      {
+       "label": "Table A.3, all three",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| Non-Terminal | 14,657 | 2,108 | 1,945 | 18,710 | 46.34% |"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "In an audit of 1,000 non-terminal test turns, 64.9% of the lines after the answered line added no distinct new information.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, tail audit",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "we audit 1,000 non-terminal test turns"
+      },
+      {
+       "label": "Section 3.3, tail audit",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "64.9% of tail messages add no distinct new information"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Among the 351 audited tails that introduced new information, users took it up before the assistant restated it in only 8 cases (2.3%).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, minimal uptake",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "users proactively take it up before assistant restatement in only 2.3% of cases"
+      },
+      {
+       "label": "Table A.5, the 351",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Contains distinct new info (705 distinct points total) | 351 | 35.1% | 100.0%"
+      },
+      {
+       "label": "Table A.5, the 8",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "User proactively mentions or uses before AI/tool restates | 8 | 0.8% | 2.3%"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "The paper's starting point is that AI replies are often accurate and relevant yet burdensome for the user to review.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "AI responses are often accurate and relevant yet burdensome to review"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The conversation logs do not directly show where users look; the authors infer focus from the user's follow-up message.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "it does not directly reflect a user’s full visual attention or cognitive process"
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "user focus is inferred retrospectively from follow-up user responses rather than observed directly during reading"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Marking the Line",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The 310-word report is the paper's motivating case.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "README, Figure 1",
+       "repo": "Linxi000/attention-misalignment@fe48e5abd98ec7a1bc85ef4c2166f647db3ed221",
+       "path": "README.md",
+       "quote": "burying a direct status update inside a 310-word report"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "In the paper's case, the user had asked for the rewrite with two required phrases, and the assistant's 12-line reply reports the phrases going in on lines 4, 6 and 8.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table C.12",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "explicitly instructs the assistant to apply the rewrite"
+      },
+      {
+       "label": "Table C.12",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Current assistant reply (12 lines)"
+      },
+      {
+       "label": "Table C.12",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "lines 4, 6, and 8 report inserting"
+      },
+      {
+       "label": "Table C.12",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "include the terms converge and causal fix"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "In the paper's case, the user's next message ignored the keyword-insertion lines and challenged the compression reported on line 3, opening with 'but why is this necessary'.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table C.12",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "the user immediately challenges the compression noted on line 3"
+      },
+      {
+       "label": "Table C.12, the user's words",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "but why is this necessary"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The authors take any content a follow-up explicitly addresses as the user's focus of attention; it is a behavioral proxy, and the paper says eye-tracking would be a further step.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "any content explicitly addressed in the immediate follow-up reply ... is indisputably attended to"
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "this behavioral proxy captures explicit interactive engagement at scale"
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "combining direct measurements such as eye-tracking with other interactive user studies would further enrich this exploration"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Ground-truth lines were marked by an annotation model run twice, and only turns where both runs gave identical line sets were kept.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix A.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "retaining only instances with identical line sets across both runs"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The benchmark's ground-truth line is what two independent annotation-model runs identify as addressed by the follow-up; only turns where both runs match are kept, and the task is verified against that explicit focus.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "verified against the explicit focus addressed in the user"
+      },
+      {
+       "label": "Figure 2 caption",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "two independent annotation runs identify the exact lines of $A_{t}$ addressed by the user; only turns where both runs match are retained as gold focus"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "an LLM annotator inspects the actual next user reply"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The evaluation prompt asks a model to rank groups of line numbers by how likely the user is to attend to each; the top group can hold more than one line (the paper reports its mean size).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Prompt C.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "rank the groups by how likely this user is to pay attention to each point, from most likely to least likely"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "In the User Attention Prediction task shown in Figure 2 b, $U_{t+1}$ is hidden during evaluation."
+      },
+      {
+       "label": "Table 1 caption",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "the mean line count in the top predicted group"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The main score checks whether the top predicted group hits any ground-truth line.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, metrics",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Hit@1 checks whether the top predicted group"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The answered line is the last line in just over half of turns; turns answering an earlier line carry most clarifications and corrections.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "which make up nearly half of the benchmark and carry most clarifications and corrections"
+      },
+      {
+       "label": "Table C.1, Always-Last baseline",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Always-Last | 54.59 | 54.59 | 0.00 | 0.00 | 100.00 | 100.00"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The authors test the cost of bounded attention by letting a simulated user see only part of each assistant reply.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "sees only a retained prefix of each assistant response"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "whereas the LLM user simulator, which would otherwise absorb every output in full, sees only a retained prefix of each assistant response"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Same Words, New Order",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "In the controlled experiments, an AI model plays the user: this user simulator sees only a retained prefix of each assistant reply, while the assistant sees the full context. In the Telecom runs the same DeepSeek-V4.1-Flash model is assistant, simulated user and judge.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "the assistant observes the full context and replies normally, whereas the LLM user simulator, which would otherwise absorb every output in full, sees only a retained prefix of each assistant response"
+      },
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "DeepSeek-V4.1-Flash assistant, simulated user, and judge"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "With cutoffs sampled from where real users' focus lands (keeping roughly 81% of characters), four-repeat averages fell in all five settings; the mean paired change runs from -0.53 to -3.31 points.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "retaining roughly 81% of characters on average"
+      },
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "four-repeat averages decline consistently across all five settings"
+      },
+      {
+       "label": "Table B.2, the largest fall",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| CollabLLM Code $\\cdot$ Proactive | 189 | $-0.53$ , $-3.17$ , $-3.17$ , $-6.35$ | $-3.31\\pm 2.38$ |"
+      },
+      {
+       "label": "Table B.2, the smallest fall",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| CollabLLM Code $\\cdot$ Base | 189 | $-1.59$ , $+2.12$ , $-0.53$ , $-2.12$ | $-0.53\\pm 1.88$ |"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "On Telecom tasks (multi-step troubleshooting), success is 60.53% with full text and falls to 14.04% when the simulated user sees only the fixed opening greeting on every turn.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "task success drops from 60.53% to 14.04%"
+      },
+      {
+       "label": "Table B.3, full text",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| 0% (Full text) | 60.53% / 12.95 turns (11.2% $\\geq$ 21 turns) (x5) |"
+      },
+      {
+       "label": "Appendix B.2, the greeting",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "preserving the fixed first-turn greeting"
+      },
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "multi-step troubleshooting turns"
+      },
+      {
+       "label": "Table B.3",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| 100% | 62.72 / 13.40 (14.0) | 61.18 / 13.80 (16.7) | 59.43 / 15.38 (23.9) | 51.10 / 26.36 (40.4) | 14.04 / 29.93 (38.4) |"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The reordering test moves predicted focal lines to the front while keeping wording, length and tool calls unchanged.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "moving predicted focal lines first while keeping wording, length, and tool calls strictly unchanged"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Under 40% prefix attention, the assistant needed 22.04 mean turns with the original order.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table C.6 caption",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Telecom tasks under 40% prefix attention (798 full multi-turn trajectories"
+      },
+      {
+       "label": "Section C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "cut mean assistant turns from 22.04 to 13.56"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "In the Telecom test (114 tasks), two zero-shot predictors, GLM-5.3 and DeepSeek-V4-Pro, each moved their guessed line to the front of a DeepSeek-V4.1-Flash assistant's replies and cut mean assistant turns from 22.04 to 13.56 and 12.86; the paper states up to 42% fewer dialogue turns.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "cut mean assistant turns from 22.04 to 13.56"
+      },
+      {
+       "label": "Table C.6",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "DeepSeek-V4-Pro Guidance | 36.86 | 29.94 | 1.83 | 81.58 | 61.40 | 71.93 | 12.86 | 14.04"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "cutting dialogue turns by up to 42%"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In the Telecom test, random reordering solved 87 of 114 tasks against 88 for the original order, and always moving the last line first solved 81 of 114 (71.05% against 77.19%).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "the unguided baseline eventually resolves 77.19% (88/114)"
+      },
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "random reordering (76.32%) and Always-Last (71.05%) lower final completion"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Crucially, gains hinge on prediction precision rather than mere reordering"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Moving routine closing lines first on multi-step troubleshooting turns pushed the diagnostic instructions out of the visible window.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "fronting routine closing lines on multi-step troubleshooting turns pushes diagnostic instructions out of the visible window"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Across five conditions on one benchmark and one assistant, non-terminal Precision@1, which penalizes broad guesses, tracked final task success more closely than Hit@1 did; a wider predictor lost room to setup lines; the predictor saw only the dialogue so far. This is a descriptive pattern from one test.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "non-terminal Precision@1 tracks final task success closely"
+      },
+      {
+       "label": "Section 3.1, what precision is",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "penalizing overly broad spans"
+      },
+      {
+       "label": "Appendix C.2, the wide guess",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "consume much of the 40% character budget with setup lines"
+      },
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "an external predictor receives only prior dialogue history and these numbered units"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "higher-precision predictors lift task success toward full-attention levels"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Not There Yet",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The authors evaluated eight proprietary and open-weight models from the Claude, GPT, Nex, GLM, DeepSeek and Qwen families, on the full test set and on non-terminal turns separately.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "We evaluate eight proprietary and open-weight LLMs across the Claude, GPT, Nex, GLM"
+      },
+      {
+       "label": "Section 5",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "on the official test set, especially on friction-heavy non-terminal turns"
+      },
+      {
+       "label": "Appendix C.1, the counts",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "4,283 overall, 1,945 non-terminal, and 2,338 terminal turns"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "All evaluated models scored below 46% top-1 hit rate on the mid-response turns.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "All evaluated LLMs score below 46% in top-1 hit rate on such mid-response turns"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| GPT-6.1-Sol | 43.15 | 32.75 | 45.71 | 28.46 | 41.02 | 36.32 | 61.03 | 92.18 | 27.8 | 2.30 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A rule that always picks the last line gets 54.59% overall and 0.00% on non-terminal turns.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Although the Always-Last heuristic reaches 54.59% overall by exploiting the terminal-turn share, it drops to 0.00% on non-terminal turns"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Across four GLM generations, general-capability scores rose with each version, while mid-reply (non-terminal) Hit@1 stayed between about 46 and 51 with virtually no monotonic relation to capability.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix C.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Across the four GLM generations, non-terminal Hit@1 shows virtually no monotonic relation with general capability"
+      },
+      {
+       "label": "Table C.4, GLM-5",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| GLM-5 $\\cdot$ Reasoning | 280.04 | 42.70 | – | 46.82 | – | 39.46 | – | 2.20 | 2.85 |"
+      },
+      {
+       "label": "Table C.4, GLM-5.3",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| GLM-5.3 $\\cdot$ Max | 319.91 | 43.10 | – | 46.14 | – | 40.71 | – | 1.85 | 2.23 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Qwen3-8B's top-1 hit rate on non-terminal turns went from 22.01% to 52.34% after non-terminal fine-tuning.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table C.9",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Qwen3-8B Base | 22.01 | 20.49"
+      },
+      {
+       "label": "Appendix C.3",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Qwen3-8B NT-SFT reaches 52.34% Hit@1"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The mid-reply-only fine-tuned Qwen3-8B hit under 7% on multi-line terminal turns, and its valid tool-call rate on the agent benchmark fell from 60.8% to 0.0%.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "while hitting under 7% on multi-line terminal turns"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "losing valid tool execution and dropping 12.9–15.5 pp in task success"
+      },
+      {
+       "label": "Table 2, Qwen3-8B base",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| Qwen3-8B | Base | 23.18 | 22.17 | 22.01 | 20.49 | 24.17 | 23.57 | 97.5 | 60.8 | 21.2 |"
+      },
+      {
+       "label": "Table 2, Qwen3-8B after training on mid-reply turns",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| + NT-SFT | 39.97 | 39.31 | 52.34 | 51.13 | 29.68 | 29.48 | 45.0 | 0.0 | 8.3 |"
+      },
+      {
+       "label": "Table 2 caption, what Tool is",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "valid tool-call rate and native Pass@1 across 278"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Across 12 user-profile and memory frameworks, most changed mid-reply (non-terminal) Hit@1 and Precision@1 by within 1.5 points of the no-memory baseline; OpenClaw lowered Hit@1 by 4.94 points.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "across 12 user-profile and memory frameworks"
+      },
+      {
+       "label": "Figure 6 caption",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Most frameworks remain within $\\pm 1.5$  pp."
+      },
+      {
+       "label": "Table C.11, OpenClaw",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "| OpenClaw | 34.02 | 28.20 | 35.42 | $-4.94$ | 24.88 | $-3.86$ | 32.85 | 30.97 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "User focus is inferred from follow-up replies rather than observed during reading, and the benchmark mostly covers coding tasks.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "user focus is inferred retrospectively from follow-up user responses rather than observed directly during reading"
+      },
+      {
+       "label": "Limitations",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "our benchmark primarily centers on coding tasks"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Models' full candidate lists recover most gold lines, but they fail to rank the line the user answers first.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "Models thus largely recognize relevant candidate points, yet fail to prioritize what matters most to the user"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The paper concludes that prioritizing accurately predicted focus restores collaborative efficiency without altering reply wording; the picture of the opening report reordered is our own picture of that idea, not a test on that report.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "bounded attention degrades collaboration, whereas prioritizing accurately predicted focus restores collaborative efficiency even without altering reply wording"
+      },
+      {
+       "label": "README, Figure 1",
+       "repo": "Linxi000/attention-misalignment@fe48e5abd98ec7a1bc85ef4c2166f647db3ed221",
+       "path": "README.md",
+       "quote": "burying a direct status update inside a 310-word report"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.11568v1",
+       "quote": "we reorder a fixed DeepSeek-V4.1-Flash assistant’s replies under bounded user attention"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

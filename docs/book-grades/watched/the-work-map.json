@@ -1,0 +1,1880 @@
+{
+ "slug": "the-work-map",
+ "title": "The Work Map",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "bf0d42d9d97e92cb",
+ "watchedAt": "2026-12-25T06:39:26.419Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 8,
+  "depth": 7.42,
+  "clarity": 7.63,
+  "story": 7.54,
+  "visual": 7.67,
+  "sync": 7.88,
+  "sound": 8,
+  "curiosity": 7.46
+ },
+ "mean": 7.7,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most hedges now track the source: 'can pass along' (ch1 0:57) and 'some systems save a checkpoint' (ch4 0:32) match their quotes, and the limits boxes are now labelled 'not yet tested' (ch4 0:47–0:57). Still open: the PatchBoard name (ch3 0:05) is not in the cited quote; 'runs steps in parallel' (ch2 0:49) turns the source's 'can be dispatched in parallel' into a fact about LLMCompiler; the test node is drawn off repair alone (ch2 0:29) although the source says testing depends on the branch results. Ch3 1:18 says the record 'has to stop' overwriting, which goes further than the survey's 'motivate' mechanisms.",
+  "depth": "Up from 7.17. The ch3 trace (0:37 to 0:50), the blind spot at ch3 0:57, and the ch4 'one part alone' beside 'the same part in the map' (ch4 0:53 to 0:59) show mechanisms working, and the gate now stands in front of the writers at ch3 1:23. Two things hold it back: the limits section never says what a graph costs or when one line is enough (ch4 0:44), and testing a suspect appears only as an evidence diamond on logs (ch3 1:07 to 1:10, and ch4 1:25), never as a check that passes or fails.",
+  "clarity": "Held at 7.5, down from 7.83 on my reading. The ready-ring contradiction is gone, and graph, ready, proposal, checkpoint and survey are all defined before use. Held back by the arrows relabelled assign, hand off, review and report at ch2 1:12, where 'assign' sits on the logs-to-repair arrow that meant 'needs' a minute earlier; by 'a plan made of function calls' at ch2 0:52, which is never glossed; and by the 26-word PatchBoard sentence at ch3 0:09.",
+  "story": "The question planted at ch1 1:10 is answered at ch4 1:05-1:22. The ch1 'timeout?' example returns at ch4 0:00 as the same example and is now tagged as one, so the callback is fixed. The closing frame is cleaner: only logs stays flagged. The main hold-back is unpaid. Ch3 ends on concurrent writers ('the record has to stop two of them from overwriting', ch3 1:18-1:27), and nothing in ch4 returns to it. A viewer will feel that thread left hanging.",
+  "visual": "Every picture gap from last round is now drawn: the proposal lands in the record (ch3 0:15-0:19), two writers queue at a gate beside an empty slot (ch3 1:23), test is no longer ringed as ready (ch2 0:48-0:52), the limits show a dot alone against a web, each labelled 'not yet tested' (ch4 0:53-0:57), and the closing frame keeps only logs ringed (ch4 1:25). What remains is minor: the relabelled arrows (ch2 1:12), a very small dot in the 'one part alone' box (ch4 0:53), and a dashed ring that sits on a link (ch1 1:01).",
+  "sync": "Most motion now lands on its word: repair rings after its three inputs finish (ch2 0:52), the example's nodes light on 'parallel' and 'are done' (ch2 1:01-1:05), the test colour no longer changes without cause (ch4 1:16-1:20), and the evidence diamond moves to logs as the evidence is named (ch4 1:22). Minor drift remains: arrows into an unnamed node about 11 s before 'repair' (ch2 0:17), suspect rings still up at 'narrows' (ch4 1:20), and a 'record' label spoken much later (ch4 0:02).",
+  "sound": "Pace is now in band in every chapter: 160 wpm in ch1 (down from 174), 153 in ch2, 156 in ch3 and 158 in ch4. Loudness holds at -17.3 to -17.4 LUFS with peaks under -1.6 dB, the longest pause is 1.16-1.18 s, and no slips were heard in any chapter. Held back by two long sentences: ch3 0:06 (26 words with three checklists) and ch4 0:32 (25 words with an aside).",
+  "curiosity": "The sharp models remain. A missing arrow is a blind spot (ch3 0:53-1:01). A better result alone proves little, shown as 'model? compute? graph?' (ch4 0:57-1:05). The closing line says a map 'narrows where to look, not which' (ch4 1:20-1:27). Held back by sources: the panel still offers only the survey and an awesome-list, so PatchBoard and LLMCompiler name systems a viewer cannot open."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The arrows that ch2 0:00 defines as 'every time one job needs another' are relabelled assign, hand off, review and report. 'assign' sits on the logs-to-repair arrow, so a newcomer reads logs as assigning repair, and the defined meaning is not restated.",
+   "fix": "Keep the dependency arrows as drawn and show the typed relations as a separate overlay, or say in the line that in a team map the arrows change meaning.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "major",
+   "problem": "The arrows labelled assign, hand off, review and report reuse the arrows that meant 'needs' at 0:29 to 0:37. 'assign' sits on the logs-to-repair arrow, which a viewer learned as a dependency. 'Each arrow can mean' does not say the meaning has changed, so one arrow now carries two readings with no cue.",
+   "fix": "Keep the dependency arrows as drawn, and show the typed edges as a separate layer introduced with 'in a team map'. Or add that phrase to the line so the viewer is told the arrows can change meaning.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:09",
+   "severity": "major",
+   "problem": "The chapter ends on concurrent writers (1:09–1:23), and ch4 never returns to them; ch4 opens on a fresh example at 0:00, so the promise that the record 'has to stop two of them from overwriting' is left unpaid.",
+   "fix": "Add one line in ch4 that ties the record to concurrent writers, or move the writers beat earlier and end ch3 on the hypothesis test.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "The overwrite the line names is drawn as two writers with tags, dotted leaders into a dashed slot, and a hairline gate. No sample shows the word 'waits', and the held write is never shown waiting; by 1:27 six records sit in the row. The one mechanism an expert would check is a sketch, not a picture of the gate working.",
+   "fix": "Label the gate 'waits' in readable type, thicken the leaders, and show the second tag held at the gate while the first fills the slot, then let it take the next slot.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:07",
+   "severity": "major",
+   "problem": "'Test each suspect' is never shown as a test. The evidence diamond is a badge on logs (ch3 1:07 to 1:10, and again ch4 1:25), and no check passes or fails for any suspect. The book's central claim, that a cause is tested against evidence before it is blamed, is drawn as a label.",
+   "fix": "Show one check on screen: logs gets a tick against the real log line, while reproduce and code stay open or get a cross. The final frame of chapter 4 can then point to a result rather than a marker.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "The chapter ends on concurrent writers ('the record has to stop two of them from overwriting each other's work'), and chapter 4 never returns to it. The promise stays open.",
+   "fix": "Add one line in chapter 4 that ties the record step to concurrent writers, or end chapter 3 on the hypothesis test and move the writers beat earlier.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:44",
+   "severity": "major",
+   "problem": "The limits section says future tests should separate what each part does alone from what the organization adds, but it never says what a graph costs or when one line is enough. Chapter 1 frames the line as the problem, so an expert hears only the case for the map.",
+   "fix": "Add one qualitative trade-off in the limits, or at ch2 1:25: a graph carries bookkeeping to keep its arrows true, and a short task with one thread does not need one. No figures are needed.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The question ch3 ends on is never paid off. Chapter 3 closes on two writers overwriting each other (1:18-1:27), and chapter 4 opens on a new example with no line tying the record back to concurrent writers.",
+   "fix": "Add one line at ch4 0:00-0:08 that ties the record to the concurrent writers, or end ch3 on the hypothesis test and move the writers beat earlier.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'Wait 30s' is drawn in the context with no line naming it. It only becomes 'timeout?' at 0:38, so a viewer may take the 30-second wait as a fact about the system.",
+   "fix": "Name the 30-second wait in line 4, or drop the label.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The dashed 'which step?' ring sits over the gap between reproduce and code, not on a node or the link it refers to.",
+   "fix": "Put the ring on reproduce, or on the link the question is about.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "'Draw it as a map' is shown over a wavy five-node path that still reads as the line from the start of the chapter. The change from line to map only comes later, in chapter 2.",
+   "fix": "Let the path fork at 'map' into two branches that meet at repair, so the picture changes from line to map on the words.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'wait 30s' is on stage from 0:27, before anything mentions a wait. It turns red at 0:36 on 'misreads' and becomes 'timeout?' at 0:39, but the number is never named.",
+   "fix": "Name the thirty-second wait in line 4, for example 'it waits thirty seconds, then calls it a timeout', or hold the label back until the timeout line.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:00",
+   "severity": "minor",
+   "problem": "The dashed 'which step?' ring sits on the link between reproduce and code, not on a node, so it does not clearly point at anything.",
+   "fix": "Centre the ring on reproduce, or on the broken link it refers to.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "The dashed 'which step?' ring sits in the gap between reproduce and code, not on a node or a link.",
+   "fix": "Put the ring on reproduce, or on the link the question refers to.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The dashed 'which step?' ring sits over the reproduce-to-code link and clips code's left edge. It does not sit on a node or on the whole line.",
+   "fix": "Centre the ring on reproduce, or on the link the question names.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The 'wait 30s' chip stays on stage for about 11 s and is never named in the narration. It turns red on 'misreads' and becomes 'timeout?' at 0:39, so the picture links it, but the words never do.",
+   "fix": "Name the 30-second wait in line 4, or drop the chip.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "The dashed 'which step?' ring encloses the empty link between reproduce and code, not a node.",
+   "fix": "Ring reproduce, or ring the link with a clear label.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'Runs steps in parallel' states as LLMCompiler's behaviour what the source gives as a permission: ready nodes 'can be dispatched in parallel'.",
+   "fix": "Say 'can run steps in parallel once the steps they need are done'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "'Testing, which leans on those results too' implies test depends on the three branches, but the map draws test only from repair. The source says testing depends on the branch results directly.",
+   "fix": "Draw arrows from the three branches to test, or say that test leans on repair, which leans on the three.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "An 'an example' tag sits beside an unnamed grey dot near test, and no line introduces an example until 'second problem' at 1:15.",
+   "fix": "Show the tag when the second problem appears, or say 'for example' in the line that introduces it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "Arrows from the three dots converge on an unnamed middle node from about 0:17. 'Repair' is first said at 0:29 and labelled at 0:31, so the dependency is drawn before the narration explains it.",
+   "fix": "Draw the arrows into the middle node from 0:29, when the line says repair needs all three, and keep the example's dots alone until then.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:01",
+   "severity": "minor",
+   "problem": "In the 3 to 4 second samples, a, b and c are dark at 1:01, and by 1:05 all four are lit, including d. The order the line describes (a, b and c together, then d once they are done) is not visible; the claim is spoken, not shown.",
+   "fix": "Check the firing at half-second spacing. If it fires as intended, delay d's light until after 'are done' so the order can be seen.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'A plan made of function calls' is used before 'function call' is explained, and the stage shows a(), b(), c(), d(a, b, c) with no gloss.",
+   "fix": "Gloss it once in the line, for example 'a plan of steps that call functions, like d(a, b, c)'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "At 54.6s a piece of the old graph, with its arrow to test, is cut off at the left edge while the LLMCompiler title sits alone on the stage. It reads as a clipping error.",
+   "fix": "Fade the old graph fully out before the LLMCompiler title appears, or clear it before the heading comes in.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "Arrows that meant 'needs' earlier in the chapter are relabelled assign, hand off, review and report with no note that their meaning changed. 'Assign' sits on the logs-to-repair arrow, which a newcomer will read as a dependency.",
+   "fix": "Show typed edges as a separate overlay, or say in the narration that in a team map arrows can carry these labels.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The arrows that meant 'needs' from 0:17 to 0:44 now carry assign, hand off, review and report at 1:12-1:15, with no mark that their meaning changed. 'Assign' sits on the logs-to-repair dependency arrow.",
+   "fix": "Show the typed roles as a separate overlay, or add a small key saying these arrows are roles, not dependencies.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "Arrows run from the three dots into an unnamed middle node from 0:17, about 11 s before 'repair' is spoken at 0:29.",
+   "fix": "Draw the arrows into the middle node from 0:28, when the narration says repair needs all three.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "Arrows run from the three dots into an unnamed middle node from 0:11. The line at 0:17 says the three draw no arrows between them, and repair is named only at 0:31, so the picture runs about 18 s ahead of the words.",
+   "fix": "Draw the arrows into the middle node from 0:29, when the line says repair needs all three, or name the node before then.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "The labels assign, hand off, review and report reuse the arrows that meant 'needs' earlier. 'assign' sits on the logs-to-repair dependency arrow and 'hand off' on repair-to-test, with no change of meaning shown.",
+   "fix": "Draw typed edges as a separate overlay, or show dependency arrows and team arrows in two passes.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'Runs steps in parallel' states what LLMCompiler does flatly. The source says ready nodes 'can be dispatched' in parallel.",
+   "fix": "Say 'can run steps in parallel once the steps they need are done'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The parallel firing the line describes is not visible in the sampled pages. The graph is grey at 61.5 s and all four nodes are lit at 65.4 s, with nothing between to show a, b and c lighting before d.",
+   "fix": "Light a, b and c together on 'in parallel' and light d only on 'are done'. If the animation already does this, check it at a finer sampling rate, since 4 s sampling can miss it.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "LLMCompiler and PatchBoard are named with no source a viewer could open. The sources panel offers only the survey and an awesome-list.",
+   "fix": "Add the LLMCompiler and PatchBoard sources with links, or name in one clause where a reader would look.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "PatchBoard is named, but the quote on the cited sentence is only the verb phrase, which does not contain the name. The name may be right, but the matched quote does not show it.",
+   "fix": "Cite the whole sentence that names PatchBoard, or drop the name and keep 'one system'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "'Some designs never overwrite the record' is followed by 'the record has to stop two of them from overwriting'. The book does not say whether its own record is append-only, and the survey says lost updates only 'motivate' isolation and conflict mechanisms.",
+   "fix": "Say which kind of record the map keeps, and phrase the writer claim as 'needs rules so concurrent writes do not lose each other's updates'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "One 26-word sentence carries the name, the proposal idea, and three lists of checks. The ticks on screen help, but the sentence is hard to say in one breath and hard to follow by ear.",
+   "fix": "Split it: 'In one system, PatchBoard, an agent's patch is a proposal. It stays one until it passes checks on its format, its role permissions and the rules that must always hold.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:19",
+   "severity": "minor",
+   "problem": "The passed proposal becomes a filled tag under repair, with 'recorded' beside the gate bar. The record slot at the right stays empty, so the viewer cannot tell which record the patch went into.",
+   "fix": "Drop the tag into an empty record slot and label that slot 'recorded', so the destination is visible.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "Chapter 3 ends on concurrent writers, and chapter 4 never returns to them. Chapter 4 opens on a new example at 0:00, so the record's concurrency point is left unpaid.",
+   "fix": "End chapter 3 on the hypothesis test and move the writers earlier, or add one line in chapter 4 that ties the record back to concurrent writers.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "Two writers and a gate bar are drawn at 83.5s, but 'waits' appears only in the stage list, not on any sampled page. By 87.0s the record just holds six slips, so the held write never visibly resolves.",
+   "fix": "Keep the second writer visibly held at the gate with 'waits' readable, then show it taking the next slot after the first lands.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "The PatchBoard narration is one 26-word sentence with three lists of checks, which is hard to say in one breath.",
+   "fix": "Split it: 'In one system, PatchBoard, an agent's patch is a proposal. It stays one until it passes checks on its format, role permissions and the rules that must always hold.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "The PatchBoard narration is one 26-word sentence with a three-part list of checks, which is hard to say in one breath.",
+   "fix": "Split it: 'In one system, PatchBoard, an agent's patch is a proposal. It stays one until it passes three checks: format, role permissions, and the rules that must always hold.'",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:06",
+   "severity": "minor",
+   "problem": "One 26-word sentence carries three checklists (format, role permissions, rules). It is hard to say in one breath, and it is unchanged since last round.",
+   "fix": "Split it: 'In one system, PatchBoard, an agent's patch is a proposal. It stays a proposal until it passes checks on its format, its role permissions and the rules that must always hold.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The held write is not seen. The record pile goes from four slips at 83.5 s to six at 87.0 s with no frame between, and the 'waits' label (stage list 1:24-1:25) appears in no sampled page.",
+   "fix": "Hold a frame on the gated writer with its 'waits' label, so the viewer sees the write held before it lands.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The failing test turns grey as the line says 'narrows where to look'. Nothing says it passed, so the failure reads as cleared.",
+   "fix": "Keep test red through the closing frame, and dim only the nodes the search has excluded.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The closing frame gives logs a gold ring and an evidence mark, with no check result on screen, while the line says a map won't name the broken step. The picture names the step before any evidence is shown.",
+   "fix": "Show logs' check result before the gold ring appears, or keep all three suspects flagged through the last line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The checkpoint is defined as 'a marked point to return to', but no arrow returns to it; the flag sits on the repair-to-test edge and the email follows.",
+   "fix": "Show a return arrow to the flag before the correction, or drop 'to return to' from the line.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "A 'record' label sits beside reproduce from 0:00 to 0:05. It reads like a job name, and the word is not spoken until about 1:09.",
+   "fix": "Show 'record' at the 'record each step' beat, or drop the label from reproduce.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The checkpoint is defined as 'a marked point to return to', but no arrow returns to the flag. The flag sits on the repair-to-test edge, the email follows, and the correction is drawn after.",
+   "fix": "Draw a return arrow from the flag to the correction, or drop 'to return to' from the line.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The closing frame gives logs a gold ring and an evidence diamond, but no check result. The gold ring is the mark used for the confirmed culprit at 0:00, so the final picture re-asserts the example as the answer while the caption says a map won't name the step.",
+   "fix": "Show the check's result beside logs before the ring goes solid, so the evidence is seen rather than only marked.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "A 'record' label sits beside reproduce from 0:00 to 0:05 and reads like a job name. The word is not spoken until much later.",
+   "fix": "Show the label at the 'record each step' beat, or drop it from the reproduce node.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The reproduce and code suspect rings are still up at 1:20, when the narration says the map 'narrows where to look'. They clear only after 'which one it was', so the narrowing lands a few seconds late.",
+   "fix": "Clear the reproduce and code rings on 'narrows', and leave only logs flagged for the 'which one' line.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 'one part alone' box holds a dot about 8 px across. Beside the web in the other box, it is too small to read as a result.",
+   "fix": "Draw the one part as a short labelled run, or enlarge the dot so the comparison reads at a glance.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The checkpoint flag sits on the repair-to-test edge, and nothing returns to it, although the line says 'a marked point to return to'.",
+   "fix": "Draw a return arrow to the flag when the line says 'return', or drop 'to return to'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "The final frame names logs with a solid gold ring and an evidence diamond, but no check result appears on screen. The verdict rests on a mark alone.",
+   "fix": "Put a short result beside the diamond (what the log check found) before the ring turns gold, or keep all three suspects flagged through the last line.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Test turns grey with the rest of the graph as the search narrows. That reads as cleared, although it is the failing job the search is about.",
+   "fix": "Keep test red, or tag it 'still failing', until the evidence line.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:02",
+   "severity": "minor",
+   "problem": "A 'record' label sits under reproduce's tag from 0:02 to 0:05 and reads like a job name. The word is not spoken until about 1:10.",
+   "fix": "Show the label at the 'record each step' beat, or drop it from the reproduce node.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The 25-word sentence 'For those, some systems save a checkpoint, a marked point to return to, then add a step that repairs the harm, such as a correction' has an aside in the middle that is hard to follow by ear.",
+   "fix": "Split after 'save a checkpoint': 'For those, some systems save a checkpoint, a marked point to return to. Then they add a step that repairs the harm, such as a correction.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 'record' label sits beside reproduce from 0:00 to 0:05 and reads like a job name. The word is not spoken until about 1:11.",
+   "fix": "Show 'record' at the 'record each step' line (about 1:11), or drop it from the reproduce node.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "In the closing frames logs keeps the gold culprit ring and an evidence mark, but no check result is shown. The picture seems to name the step that the line says the evidence has to name.",
+   "fix": "Show the logs check resolving, with a result on screen, before the ring goes solid. Or keep all three suspects in the same neutral ring until the evidence settles it.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The test node goes from red to grey at the 'narrows' beat with no label, so the failure seems to be cleared along with the map.",
+   "fix": "Keep test red until the evidence line, or label it 'set aside' while it dims.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:32",
+   "severity": "minor",
+   "problem": "The checkpoint is defined as 'a marked point to return to', but no arrow returns to it. The flag sits on the repair-to-test edge, and the email and correction follow.",
+   "fix": "Draw a return arrow to the flag before the correction, or drop 'to return to' from the line.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The two limits boxes hold a single dot of about 8 px and a small three-to-one web. At this size a viewer cannot tell that the same part is being compared alone and inside the map.",
+   "fix": "Enlarge both pictures and label the dot and the web with the same part name.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch3 0:53-1:01, the missing arrow as a blind spot. The dashed arrow that should join the search is absent, and a dot sits outside it. It is one picture of a limit of the method, and a viewer will remember it next week.",
+ "confidence": "Medium-high. The pages are 3-4 seconds apart, so motion between them is inferred. I could not judge: the staged firing in the example graph (ch2 0:58-1:05); whether the proposal tag enters the record slot (ch3 0:17); whether 'waits' is drawn for the held writer (ch3 1:24); whether the PatchBoard name appears in the cited sentence; and whether any source beyond the listed links exists.",
+ "each": {
+  "accuracy": {
+   "accuracy": 8,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  "teacher": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  "story": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  "picture": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  "sound": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.75,
+   "story": 7.75,
+   "visual": 7.5,
+   "sync": 7.75,
+   "sound": 8,
+   "curiosity": 7.25
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Most hedges now track the source: 'can pass along' (ch1 0:57) and 'some systems save a checkpoint' (ch4 0:32) match their quotes, and the limits boxes are now labelled 'not yet tested' (ch4 0:47–0:57). Still open: the PatchBoard name (ch3 0:05) is not in the cited quote; 'runs steps in parallel' (ch2 0:49) turns the source's 'can be dispatched in parallel' into a fact about LLMCompiler; the test node is drawn off repair alone (ch2 0:29) although the source says testing depends on the branch results. Ch3 1:18 says the record 'has to stop' overwriting, which goes further than the survey's 'motivate' mechanisms.",
+   "depth": "The gate's three checks now land and tick (ch3 0:14–0:18), the writers meet a gate (ch3 1:16–1:21), and the limits are drawn as two designs (ch4 0:47–0:57), so mechanisms are shown rather than named. Still missing: no numbers or trade-offs for the graph's cost, and the checkpoint is defined as a point 'to return to' but nothing returns to it (ch4 0:32–0:44).",
+   "clarity": "Terms are defined before use, and the test-node ring that contradicted the readiness rule is gone (ch2 0:44–0:52). Held back by ch2 1:02–1:11, where arrows that the chapter defined as 'needs' at 0:00 are relabelled assign, hand off, review and report with no change of rule. Ch3 1:18 ('has to stop two of them') also sits awkwardly after 'some designs never overwrite the record' at 1:10.",
+   "story": "The ch1 question at 1:08 is answered in ch4 1:03–1:22 with a qualified line, and the ch1 'timeout?' example returns as the case traced in ch4 0:00–0:16, which ties the chapters together. The open thread is ch3 ending on concurrent writers (1:09–1:23), which ch4 never returns to; ch4 then opens on a fresh example at 0:00.",
+   "visual": "The closing frame is clean: only logs is ringed, and reproduce and code lose their dashed rings (ch4 1:19–1:22). The writers now queue at a gate (ch3 1:16–1:21) and the evidence mark sits on a suspect (ch3 1:01–1:05). Held back by the ch1 'which step?' ring sitting in the gap between nodes (ch1 0:57), the failing test greying at ch4 1:16, and an 'an example' dot at ch2 0:41 that no line introduces.",
+   "sync": "The readiness rings now clear as the narration says 'has finished' (ch2 0:44–0:52), and the test ring is gone. The writers are aimed at one slot as the line says 'write at once' (ch3 1:16), and the rings clear as 'narrows' is said (ch4 1:16–1:19). The test turns grey on 'narrows where to look' (ch4 1:16), which matches the words but makes the failure look resolved; the 4-second frames cannot confirm the parallel lighting at ch2 0:58–1:01.",
+   "sound": "Chapter 1 now runs at 160 wpm, down from 174, inside the 110–170 band; chapters 2–4 run at 153, 156 and 158 wpm. Loudness holds at -17.3 to -17.4 LUFS with no slips. The PatchBoard sentence (ch3 0:05–0:19) is still one 26-word sentence with three lists, though it was spoken cleanly.",
+   "curiosity": "'Not yet tested' boxes (ch4 0:47–0:57) and 'a missing arrow = a blind spot' (ch3 0:53–1:01) give the viewer sharp models to test on their own systems. Pointers to code are still thin: PatchBoard and LLMCompiler are named, but the only source offered is the survey and an awesome-list."
+  },
+  "teacher": {
+   "accuracy": "Most claims still trace to their quotes, and two fixes now match the source: 'can pass along' in ch1 1:06 and 'some systems save a checkpoint' in ch4 0:32. Two overreaches remain: ch2 0:52 says 'runs steps in parallel' where the source says 'can be dispatched in parallel', and the PatchBoard name in ch3 0:09 is not in the quoted clause. I hold 8, as the last round did, because I found no new evidence.",
+   "depth": "Up from 7.17. The ch3 trace (0:37 to 0:50), the blind spot at ch3 0:57, and the ch4 'one part alone' beside 'the same part in the map' (ch4 0:53 to 0:59) show mechanisms working, and the gate now stands in front of the writers at ch3 1:23. Two things hold it back: the limits section never says what a graph costs or when one line is enough (ch4 0:44), and testing a suspect appears only as an evidence diamond on logs (ch3 1:07 to 1:10, and ch4 1:25), never as a check that passes or fails.",
+   "clarity": "Held at 7.5, down from 7.83 on my reading. The ready-ring contradiction is gone, and graph, ready, proposal, checkpoint and survey are all defined before use. Held back by the arrows relabelled assign, hand off, review and report at ch2 1:12, where 'assign' sits on the logs-to-repair arrow that meant 'needs' a minute earlier; by 'a plan made of function calls' at ch2 0:52, which is never glossed; and by the 26-word PatchBoard sentence at ch3 0:09.",
+   "story": "Held at 7.5. The question planted at ch1 1:10 is answered at ch4 1:16 with a qualified close, and the 'timeout?' example returns for ch4 to trace. Chapter 3 still ends on concurrent writers (ch3 1:18 to 1:27), which chapter 4 never returns to, and chapter 4 opens on a fresh example at 0:00.",
+   "visual": "The clutter is gone, and most frames carry their idea without captions; the test-ring and the 'map versus line' boxes read cleanly. Held back by the writers at ch3 1:23, which are a few pixels of dotted leader and a hairline gate, and by the ch1 final frame at 1:25, where 'Draw it as a map' sits over a wavy five-node path that still reads as a line.",
+   "sync": "The ready rings now land on their words (ch2 0:48 to 0:52), and the test node stays red until the 'narrows' line and turns grey by ch4 1:20. Still off: arrows reach the unnamed middle node from ch2 0:17, about fourteen seconds before 'repair' is said at 0:31; the gold ring and diamond on logs flash at ch4 1:16 before the evidence line; and 'wait 30s' is on stage from ch1 0:27 without being named. The 3 to 4 second samples cannot show the ch2 parallel firing or the ch3 'waits'.",
+   "sound": "Up from 7.58. Chapter 1 now measures 160 wpm, and chapters 2 to 4 sit at 153, 156 and 158, all inside the band, with loudness steady at about -17.4 LUFS, no slips and pauses at the chapter breaks. Held just short of excellence by the 26-word PatchBoard sentence at ch3 0:09, which asks the voice to carry three lists in one breath.",
+   "curiosity": "Up from 7.25. The map-versus-line test design (ch4 0:53 to 0:59) and 'where to look, not which' (ch4 1:14 to 1:20) leave sharp models. There is still no code or system a viewer can open: PatchBoard and LLMCompiler are named with no link, and the sources panel links only the survey and an awesome-list."
+  },
+  "story": {
+   "accuracy": "The round-2 fixes hold. Ch1 line 7 now says wrong results 'can pass along' (ch1 1:02). Ch4 0:32 says 'some systems' (frame 37.6s). The 'map vs one line' comparison is gone from ch4 0:47-0:59, and both dashed boxes read 'not yet tested'. The PatchBoard name at ch3 0:06 still rests on a quote the pages cannot check.",
+   "depth": "Mechanisms are now drawn rather than named. Ch3 0:14-0:19 shows the three checks ticking (format, permissions, rules). Ch3 0:37-0:50 traces the failed test back through repair to its three branches. Ch3 1:13-1:23 draws concurrent writers. Ch4 0:47-0:59 sets one part alone against the same part in a web. Still missing: any cost or trade-off for the graph, and the ch4 0:32 checkpoint is never returned to.",
+   "clarity": "The ready-ring contradiction is fixed: at ch2 0:48-0:52 the rings go to logs, reproduce and code, then to repair. 'Guess to test' now replaces 'hypothesis' (ch3 1:01). Held back by ch2 1:02-1:11, where the arrows that meant 'needs' are relabelled assign, hand off, review and report with no note. 'Assign' sits on the logs-to-repair arrow, which a newcomer will read as a dependency. The 26-word PatchBoard sentence at ch3 0:06 is also unchanged.",
+   "story": "The question planted at ch1 1:10 is answered at ch4 1:05-1:22. The ch1 'timeout?' example returns at ch4 0:00 as the same example and is now tagged as one, so the callback is fixed. The closing frame is cleaner: only logs stays flagged. The main hold-back is unpaid. Ch3 ends on concurrent writers ('the record has to stop two of them from overwriting', ch3 1:18-1:27), and nothing in ch4 returns to it. A viewer will feel that thread left hanging.",
+   "visual": "The clutter is gone. The collision at ch3 1:16-1:23 (frames 83.5s and 87.0s) now shows two writers, a gate bar and a shared slot. The limits boxes carry captions (ch4 0:50-0:59). Held back by: a transition at ch2 0:54 where a clipped piece of the old graph sits at the left edge beside the LLMCompiler title; a small, hard-to-read held writer; and a closing frame (ch4 1:19-1:27) whose meaning rests on a gold ring and a diamond.",
+   "sync": "The old mismatches are gone. Test is no longer ringed before repair (ch2 0:48-0:52). Test stays red until 'narrows where to look' and then goes grey (ch4 1:16-1:19). The three checks tick on their words (ch3 0:14-0:19). The reproduce and code rings clear as 'which one it was' is said (ch4 1:19). The example graph shows all four nodes lit by 65.4s (ch2 1:05), but the staged start is not on any sampled page.",
+   "sound": "Every chapter is in the band now. Ch1 runs at 160 wpm (was 174), ch2 at 153, ch3 at 156 and ch4 at 158. Loudness holds near -17.4 LUFS, with no slips. The one remaining fault is the 26-word PatchBoard sentence (ch3 0:06), which is spoken cleanly but is long to say in one breath.",
+   "curiosity": "The sharp models remain. A missing arrow is a blind spot (ch3 0:53-1:01). A better result alone proves little, shown as 'model? compute? graph?' (ch4 0:57-1:05). The closing line says a map 'narrows where to look, not which' (ch4 1:20-1:27). Held back by sources: the panel still offers only the survey and an awesome-list, so PatchBoard and LLMCompiler name systems a viewer cannot open."
+  },
+  "picture": {
+   "accuracy": "Claims are tighter than last round: 'can pass along' (ch1 1:07), 'some systems' (ch4 0:32), and 'not yet tested' under both limit boxes (ch4 0:50-0:57), so the picture no longer implies a head-to-head result. Still open: ch2 0:52 keeps 'runs steps in parallel' with no hedge, and the PatchBoard name in ch3 0:06 is not in the quoted clause.",
+   "depth": "Mechanisms are drawn: the gate with its three checks and the landing in the record (ch3 0:15-0:19), the test's trace back to three branches (ch3 0:37-0:50), and two writers meeting a gate and an empty slot (ch3 1:20-1:23). Still held back by no numbers or trade-offs for the graph's cost, and by a checkpoint flag that nothing returns to (ch4 0:41-0:45).",
+   "clarity": "The contradicting test ring at ch2 0:48 is gone: logs, reproduce and code ring together, then clear, and only repair rings once they finish. 'Ready' is now drawn the way it is defined. The one picture still holding clarity is the arrow relabelling at ch2 1:12-1:15, which is minor because the narration says each arrow can mean these.",
+   "story": "The narration in ch3 and ch4 is unchanged, so ch3 still ends on concurrent writers (1:18-1:27) and ch4 never returns to them; ch4 opens on a fresh example at 0:00. The closing frame (ch4 1:20-1:25) does resolve the thread visually on logs, which calls back to the misread-logs example and the ch1 wrong guess.",
+   "visual": "Every picture gap from last round is now drawn: the proposal lands in the record (ch3 0:15-0:19), two writers queue at a gate beside an empty slot (ch3 1:23), test is no longer ringed as ready (ch2 0:48-0:52), the limits show a dot alone against a web, each labelled 'not yet tested' (ch4 0:53-0:57), and the closing frame keeps only logs ringed (ch4 1:25). What remains is minor: the relabelled arrows (ch2 1:12), a very small dot in the 'one part alone' box (ch4 0:53), and a dashed ring that sits on a link (ch1 1:01).",
+   "sync": "Most motion now lands on its word: repair rings after its three inputs finish (ch2 0:52), the example's nodes light on 'parallel' and 'are done' (ch2 1:01-1:05), the test colour no longer changes without cause (ch4 1:16-1:20), and the evidence diamond moves to logs as the evidence is named (ch4 1:22). Minor drift remains: arrows into an unnamed node about 11 s before 'repair' (ch2 0:17), suspect rings still up at 'narrows' (ch4 1:20), and a 'record' label spoken much later (ch4 0:02).",
+   "sound": "The measured recording is clean: chapters run at 153-163 wpm, with chapter 1 down from 174 to 160, loudness steady at -17.3 to -17.4 LUFS, no slips, and pauses at chapter breaks. The one spoken-form fault left is the 26-word PatchBoard sentence (ch3 0:06), which is hard to say in one breath.",
+   "curiosity": "Two models stay sharp: a missing arrow is a blind spot (ch3 0:58-1:01), and the limits pair asks what one part can do alone against the same part inside the map (ch4 0:53-0:57). Held back by the absence of any code or source a viewer could open for PatchBoard or LLMCompiler, and by the closing frame, which now states the answer."
+  },
+  "sound": {
+   "accuracy": "Most claims still trace to their quotes, and the hedges now follow the paper: 'can pass along' (ch1 1:02), 'may come from' (ch4 0:57) and 'some systems' (ch4 0:32). Two loose ends remain. Ch2 0:52 says 'runs steps in parallel' without the source's 'can be dispatched', and the PatchBoard name in ch3 0:06 is not in the quoted clause. The editor says the same sentence of the paper names PatchBoard; I could not check that from the pages.",
+   "depth": "Mechanisms are now drawn as well as named. The gate's three checks tick in turn (ch3 0:14-0:19), and two writers meet one slot behind a gate (ch3 1:18-1:27). Still missing: any numbers or trade-offs for the graph's cost, and a checkpoint that is 'a marked point to return to' with nothing returning to it (ch4 0:32-0:45).",
+   "clarity": "Terms are defined before use: 'graph' (ch2 0:09), 'ready' (ch2 0:44), 'proposal' (ch3 0:06) and 'checkpoint' (ch4 0:32). 'Guess to test' now matches its narration (ch3 1:01). Held back by the typed-edge labels at ch2 1:07-1:15, where 'assign' and 'hand off' sit on the dependency arrows with no change of meaning shown, and by the 26-word PatchBoard sentence at ch3 0:06.",
+   "story": "The callback works. The ch1 wrong guess ('timeout?', ch1 0:39) is traced in ch4 0:00-0:17, and the closing frames narrow the suspects to logs (ch4 1:14-1:25). Held back by ch3 ending on concurrent writers (1:18-1:27), which ch4 never returns to, since ch4 0:00 opens on a fresh example.",
+   "visual": "The pictures carry more than before. The record fills at ch3 0:17-0:19, the collision is drawn as two writers at one gate (ch3 1:18-1:27), and the last frame is clean, with reproduce and code cleared (ch4 1:25). Still weak: the two limits boxes at ch4 0:53 hold a single small dot and a small web, the 'record' label sits beside reproduce at ch4 0:00-0:05, and the closing frame rings logs gold with a bare evidence mark.",
+   "sync": "Most motion now lands on its word: the three ring-and-tick beats (ch2 0:48, ch3 0:14-0:16) and the reworded 'can pass along' (ch1 1:02) all match. Still off: the arrows into the unnamed middle node run about 18 s ahead of the words (ch2 0:11-0:31), the parallel firing at ch2 0:58-1:05 is not visible in the sampled pages, and test turns grey at the 'narrows' line with no cue (ch4 1:16-1:20).",
+   "sound": "Pace is now in band in every chapter: 160 wpm in ch1 (down from 174), 153 in ch2, 156 in ch3 and 158 in ch4. Loudness holds at -17.3 to -17.4 LUFS with peaks under -1.6 dB, the longest pause is 1.16-1.18 s, and no slips were heard in any chapter. Held back by two long sentences: ch3 0:06 (26 words with three checklists) and ch4 0:32 (25 words with an aside).",
+   "curiosity": "Two sharp models remain: a missing arrow is a blind spot (ch3 0:56-1:01), and a map narrows where to look without naming the cause (ch4 1:16-1:25). Pointers to code are still thin. LLMCompiler and PatchBoard are named with no source a viewer could open, and the sources panel offers only the survey and an awesome-list."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 now measures 160 wpm, down from 174, inside the 110–170 band, after lines 2, 7 and 9 were shortened.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch2 0:44–0:52: logs, reproduce and code ring together on 'start together', and repair rings only after they finish; test is never ringed.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Same frames as note 2: test carries no ready ring while repair, its input, has not run.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Same frames as note 2: the ring on test is gone.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same frames as note 2: the rings follow the rule the caption states.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch3 1:16–1:21: two writers come in together, aimed at one dashed slot; the second is held at a gate.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Ch3 1:16–1:21: the two write tags point at one slot, and a gate holds the second.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch3 0:14–0:19: the tag drops into the record slot and 'recorded' shows beside the gate; the record is no longer an empty outline.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same as note 6: the picture now shows a collision being held at the gate.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch4 0:47–0:57: 'vs' is gone; both boxes are labelled 'not yet tested'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Ch4 1:19–1:22: the reproduce and code rings are gone and only logs stays flagged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "The teal flash is gone, but test now greys at ch4 1:16 with no words that it passed (new issue above).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Ch1 pace is 160 wpm (see note 1).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Ch1 1:03 on page 5 reads 'Wrong results can pass along'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch1 0:27–0:38: 'wait 30s' is still drawn with no line naming it. The maker's tie to the story is reasonable, but the label reads as a fact until the example tag arrives.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "The 'an example' tag now sits at caption size beside each example item (ch1 0:30, ch2 1:19, ch3 0:47, ch4 0:04).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Ch1 pace is 160 wpm (see note 1).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch1 pace is 160 wpm (see note 1).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch1 pace is 160 wpm (see note 1).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same tag as note 16; it reads at the size of the other labels on the pages.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same tag as note 16.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "Ch2 0:49 still says 'runs steps in parallel'. The maker's reason does not hold: the drawn firing shows the design, but the source's 'can be dispatched' is a permission that the picture does not change.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "Ch2 1:02–1:11: the arrows are still relabelled, and the chapter's 0:00 rule (arrow means 'needs') is not restated. The maker's 'each arrow can mean' hedge does not address the conflict.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "Sources still offer only the survey and the awesome-list for LLMCompiler and PatchBoard. The claims do trace to survey text, so this is a curiosity gap rather than an accuracy fault.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "Ch3 0:05's cited quote is still only the verb phrase. The maker's reading that the same sentence begins 'PatchBoard [448] validates' is plausible, but the quote panel does not show it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Ch3 0:59–1:05: the stage says 'a guess to test', matching the narration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "Ch3 1:01–1:05: the evidence diamond sits on the logs suspect's ring, not on the checker.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Ch4 0:32 narration reads 'some systems save a checkpoint'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "Ch4 0:32–0:44: the checkpoint is still defined as 'a marked point to return to' and nothing returns to it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 44,
+   "now": "partly fixed",
+   "why": "Ch4 0:00: the narration says 'the check lands on the logs', which explains the arrow, but the arrow itself is still unlabelled.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Ch4 0:53–0:59: the left box shows one part alone and the right box shows the same part inside the map, both 'not yet tested'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 46,
+   "now": "not fixed",
+   "why": "Ch4 1:19–1:22: logs keeps its solid ring and evidence mark, and no check result is shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "Ch4 1:19–1:22: the gold ring on logs stays. The maker's reason holds, since the made-up case names logs as the step that broke.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "Ch4 0:53–0:59: one component alone and the same component inside the map are drawn side by side (see note 45).",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Chapter 1 measures 160 wpm in this recording, inside the 110 to 170 band, down from 174.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch2 0:48 to 0:52: logs, reproduce and code carry the ready rings together; those rings clear and only repair is ringed at 0:52. Test is never ringed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Same frames as note 2: test has no ring while repair is still unlit.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Same frames as note 2.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same frames as note 2: repair takes its ring once its three inputs have finished.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "ch3 1:23: two writers, dotted leaders into a dashed slot and a hairline gate appear. No sample shows 'waits', and by 1:27 six records are in the row. The collision is drawn, but small.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "Same as note 6.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch3 0:19: the proposal leaves the gate and a filled record tag appears under repair, with 'recorded' beside the gate. The record slot at the right stays empty, so the landing point is unclear.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "Same as note 6.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch4 0:47 to 0:59: 'vs' and the icons are gone. Two dashed boxes read 'not yet tested', with one part alone and the same part in the map.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch4 1:25: only logs carries a ring in the held frame; reproduce and code have cleared.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch4 1:16 to 1:20: test stays red until 'narrows where to look', then turns grey with repair, the checker and the others.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Chapter 1 pace is 160 wpm (see note 1).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch1 1:06: the line now reads 'Wrong results can pass along'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch1 0:27 to 0:38: 'wait 30s' sits on the stage from 0:27 and is not named. It turns red at 0:36 on 'misreads', which ties it to the story, but the number is still unexplained when it first appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "The 'an example' tag is at caption size in ch1 0:30, ch2 1:19 and ch4 0:04, and reads clearly.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch1 1:00: the dashed ring still sits on the reproduce-to-code link, not on a node.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same as note 16: the tag is readable at caption size in every chapter where it appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 16.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch2 1:01 to 1:05: a, b, c and d are dark at 1:01 and all lit by 1:05. The samples cannot show a, b and c lighting together before d.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "ch2 1:12 to 1:15: 'assign' sits on the logs-to-repair arrow, which meant 'needs' at 0:29.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "Same as note 24.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "Same as note 24: d lights in the same sampled frame as a, b and c.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch2 0:55 to 0:58: the 'a plan of function calls' heading and the calls appear, so the stage is no longer empty. A clipped arrow from the old map slides off at 0:55.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "Same as note 24.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch2 0:17 to 0:28: arrows into the unnamed middle node start at 0:17, and 'repair' is named at 0:31.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "Same as note 6.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "Same as note 6.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "ch3 0:15: 'format' is ticked as the line names it, and permissions and rules are not ticked until they are spoken. Later ticks fall between samples.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "ch3 1:18 to 1:27 ends on writers, and ch4 never returns to them. The 'record it' step in the ch4 recap returns to the record, not to concurrency.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "ch3 0:59 to 1:05: the heading reads 'a guess to test' and lands on 'guess'. 'Hypothesis' is not printed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "ch3 1:07 to 1:10: the evidence diamond sits on logs by its '?' ring, not between code and checker.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch3 0:19: 'recorded' sits clear of the gate, and 'evidence' is clear of the checker.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "ch3 0:09: still one 26-word sentence. The ticks now carry the three checks on screen.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "ch4 0:32: the line now reads 'some systems save a checkpoint'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 1:25: only logs is ringed in the held frame, which matches the narrowing.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "ch4 0:41 to 0:45: the flag is shown and the line now says 'some systems', but no arrow returns to the flag.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 44,
+   "now": "the note was wrong to begin with",
+   "why": "ch4 0:00: the checker's arc lands on logs as the line says 'the check lands on the logs'. The arrow and the words agree.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 0:53 to 0:59: the 'one part alone' dot sits beside the same part drawn inside the map.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 46,
+   "now": "not fixed",
+   "why": "ch4 1:25: logs has a gold ring and the evidence diamond, but no check result is shown.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 47,
+   "now": "partly fixed",
+   "why": "ch4 1:03 to 1:10: 'Stop keeping the work in one line' no longer repeats chapter 1, but the recap still lists four steps the trace already showed.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "ch4 1:12 to 1:16: the evidence diamond no longer overlaps the 'draw it' label.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "fixed",
+   "why": "ch4 1:19 to 1:25: the gold ring on logs comes after 'where to look, not which' has faded.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch4 0:02 to 0:05: the 'record' label still sits beside reproduce.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "ch4 0:53 to 0:57: one component run alone is drawn beside the same component inside the map.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 now measures 160 wpm, down from 174, after lines 2, 7 and 9 were shortened (ch1 0:00-1:27).",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch2 0:48-0:52 (frames 48.9s and 52.1s): logs, reproduce and code ring together, then repair rings once they finish. Test has no ring.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Same frames: test is not ringed while repair has not run.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Same frames: the test ring is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch2 0:44-0:52: the first three are ringed together, then repair alone. Test stays unringed.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "partly fixed",
+   "why": "Ch3 1:16-1:23 (83.5s, 87.0s): two writers, a gate bar and a shared dashed slot are drawn. The held writer is not on any sampled page; 'waits' appears only in the stage list.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "Same frames as note 6: the collision is drawn, but its resolution is not visible on a sampled page.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "Ch3 0:14-0:19: all three checks tick (15.4s) and 'recorded' appears beside the gate by 19.0s. No sampled frame shows the tag entering the record slot.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "partly fixed",
+   "why": "Same as note 6: two writers and a gate are drawn at ch3 1:16-1:23; the held write does not appear on a sampled page.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch4 0:47-0:59 (50.1s-59.0s): 'vs', 'map' and 'one line' are gone. Both dashed boxes read 'not yet tested'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Ch4 1:19-1:27 (85.5s): only logs stays ringed. The reproduce and code dashed rings and '?' marks are gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Ch4 1:14-1:22: test stays red (78.0s), then turns grey with the others (80.4s). No teal frame appears.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "The book's links still show only the survey and an awesome-list. PatchBoard and LLMCompiler have no source a viewer can open.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "Ch2 0:53-0:55: the heading now comes in, but at 54.6s a clipped piece of the old graph sits at the left edge.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "Ch2 0:58-1:05: a, b, c and d are unlit at 61.5s and all lit at 65.4s. The staged start is not on a sampled page.",
+   "reviewer": "story"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "Ch3 1:16-1:23: writers now sit beneath the record slot with a gate bar (83.5s), but the overwrite itself is not on a sampled page.",
+   "reviewer": "story"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "Ch3 1:16-1:23: the collision has a gate and a shared slot. The second write's outcome is not on a sampled page.",
+   "reviewer": "story"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Ch3 0:14-0:17 (15.4s): format, permissions and rules all tick.",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "Ch3 1:18-1:27 ends on concurrent writers, and ch4 never returns to them. The editor's reason ('item 1 makes the ending concrete') does not pay the promise the narration makes.",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Ch3 0:59-1:05 (65.0s): the stage says 'a guess to test', matching the narration.",
+   "reviewer": "story"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Ch4 0:32 (37.6s): the line now reads 'some systems'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "Ch4 1:12-1:19: the reproduce and code rings clear as the search narrows. Only logs keeps its mark.",
+   "reviewer": "story"
+  },
+  {
+   "note": 46,
+   "now": "partly fixed",
+   "why": "Ch4 1:19-1:27 (85.5s): the dashed rings and '?' marks are gone, but logs keeps a gold ring and a diamond with no check result.",
+   "reviewer": "story"
+  },
+  {
+   "note": 47,
+   "now": "partly fixed",
+   "why": "Ch1 no longer ends on the verbatim 'Stop keeping the work in one line'. Ch4 1:05 still lists the four steps the trace has just shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 49,
+   "now": "partly fixed",
+   "why": "The gold ring stays on logs at ch4 1:19-1:27. The editor's reason (the evidence sets it there) is weaker than it looks, because no check result is shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 measured at 160 wpm, down from 174 and inside the 110-170 band; the line-7 and line-2 rewrites did not push it back up.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch2 0:48-0:52: logs, reproduce and code ring together (0:49), then clear and only repair rings (0:52). Test is never ringed.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Same frames as note 2: test is unringed while repair has not run.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Same frames as note 2: repair rings only after its three inputs finish.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same frames as note 2: rings go to logs, reproduce and code, then repair; test stays unringed.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch3 1:23 (frame 83.5): writer slips meet a gate bar beside an empty dashed slot labelled 'two writers'; by 87.0 the pile has grown by two. The 'waits' label falls between samples, so I could not see it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Same frames as note 6: two write tags aimed at one slot, with the second held at a gate.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch3 0:15-0:19: the proposal reaches the record node, which fills, and 'recorded' sits right of the gate. The refused-patch case was dropped, and the line never mentions refusal, so that is acceptable.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same frames as note 6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch4 0:50-0:57: 'vs' and the map and line icons are gone; both boxes read 'not yet tested'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Ch4 1:25 (last frames): reproduce and code lose their dashed rings, and only logs stays flagged. The timing lag is raised separately.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Ch4 1:16 test is red; by 1:20 it is grey with the rest of the graph. No teal frame is sampled.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Same measurement as note 1: ch1 at 160 wpm.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Ch1 1:07-1:10: the caption reads 'Wrong results can pass along'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch1 0:27-0:39: the 'wait 30s' chip is on stage for 11 s and the narration never names it. It turns red on 'misreads' and becomes 'timeout?' at 0:39, so the link works visually, but the maker's reason holds only in part.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "'An example' tags at ch1 0:31, ch2 1:19, ch3 0:50 and ch4 0:05 are upright, the same size as the other labels, and readable.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Same measurement as note 1.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Same measurement as note 1.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Ch1 1:01-1:02: the dashed 'which step?' ring sits over the reproduce-to-code link and clips code's left edge, not a node. The maker's reason, that it reads as a question over the whole line, does not match what the ring shows.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Same measurement as note 1.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same as note 16: the tag is at caption-level size and upright in every chapter.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 16.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "Ch2 0:52 narration still reads 'runs steps in parallel' with no 'can'. The picture now lights the example's steps together, but the wording is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "Ch2 1:01: all four nodes dark; 1:05: all four lit. The a-to-c-then-d order and the 'are done' cue fall between 4-s samples, so the pages cannot confirm it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "Ch2 1:12-1:15: 'assign' sits on the logs-to-repair arrow drawn as a dependency from 0:17 to 0:44, and 'report' and 'review' land on the same arrows. The narration says each arrow can mean these, but the old reading is not marked as changed.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "Same as note 24: all four nodes lit by 1:05, and the sequence is not visible in the samples.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "Same as note 24.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "Ch2 0:55: the stage holds only a cropped test node and the title; 'a plan of function calls' is up by 0:58, so about 3 s of sparse stage remain.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "Same as note 24.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Ch2 0:17-0:26: arrows run into an unnamed middle node about 11 s before 'repair' is spoken at 0:29. Nothing contradicts the words, so the maker's reason holds, but the lead is still there.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "The quoted source sentence for ch3 0:06 still lacks 'PatchBoard'. The maker's reason cites a sentence outside the quote, which I could not check from the pages.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Same as note 6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 6: two writes aimed at one slot, one held at the gate.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "Ch3 0:15: only 'format' is ticked. Permissions and rules tick later, and no sampled frame catches them. The list is gone by 0:19.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "The ch3 narration still ends on concurrent writers (1:18-1:27), and ch4 0:00 opens on a new example. Nothing in ch4 returns to the record.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Ch3 1:03-1:10: the stage reads 'a guess to test', matching the narration, which now also says 'guess to test'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "Ch3 1:08-1:10: the evidence diamond sits on the logs suspect, not between code and the checker.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "'Evidence' has left the checker, and 'recorded' sits clear of the gate bar at 0:19.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "Ch3 0:06 narration is unchanged: one 26-word sentence with a three-part list.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Ch4 0:32 narration now says 'some systems'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "Ch4 1:25: reproduce and code rings are cleared, leaving only logs flagged. The lag is raised as a minor issue.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "Ch4 0:41-0:45: the flag sits on repair-to-test, and the email and correction follow. Nothing returns to the flag, while the line still says 'a marked point to return to'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "the note was wrong",
+   "why": "Ch4 0:02: the checker's arrow lands on logs as the narration says 'the check lands on the logs'. The line names the role, so no label is needed.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Ch4 0:53-0:57: the boxes hold content, one dot alone and a web labelled 'the same part in the map'. The dot is very small; see the issues list.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 46,
+   "now": "partly fixed",
+   "why": "Ch4 1:25: the dashed rings clear, so only logs is flagged. The solid gold ring and diamond still stand in for a check result, which is never shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "not fixed",
+   "why": "Ch4 1:05: the recap still repeats 'Stop keeping the work in one line' and the four steps; the maker's callback reason is a narration choice I did not change in scoring.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "Ch4 1:16: the diamond sits below and right of 'draw it', clear of the label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 49,
+   "now": "partly fixed",
+   "why": "Ch4 1:25: the gold ring stays on logs, the same gold used at 0:02 for the culprit. The evidence mark, not the map, puts it there, which fits the narration, but no check result is shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "Ch4 0:02-0:05: 'record' sits under reproduce's tag and clears at 0:05, but is not spoken until about 1:10. The maker's reason is only partly right.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 now measures 160 wpm, down from 174, inside the 110-170 band.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch2 48.9 s: logs, reproduce and code are ringed. Ch2 52.1 s: only repair is ringed, and test has no ring.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Same frames: test is not ringed before repair has fired.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Same frames: the ring follows the rule the caption states.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Same frames: three inputs ringed, then repair, and test is never ringed.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch3 83.5 s: two writers' dotted lines meet one dashed slot behind a gate bar. Ch3 87.0 s: the record grows from four slips to six. The held write's wait is not sampled.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Same as note 6: two writes aimed at one slot, one held at the gate.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch3 15.4 s: format, permissions and rules are ticked. Ch3 19.0 s: the record node is filled and 'recorded' sits beside the gate. The refusal case the note mentioned is not shown.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Same as note 6.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch4 0:47-0:57: 'vs', 'map' and 'one line' are gone. Both boxes read 'not yet tested'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Ch4 1:25 (85.5 s): reproduce and code have no ring, and only logs is flagged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "The teal flip is gone. Test is red through 1:18 and grey by 1:20, with the rest of the map. The grey comes at the 'narrows' line, and nothing says the failure is set aside.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Ch1 now measures 160 wpm.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "Ch1 1:02 and 1:07 say 'Wrong results can pass along'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "the note was wrong",
+   "why": "The 'wait 30s' label turns red on 'misreads' (ch1 0:36) and becomes 'timeout?' on 'timeout' (ch1 0:39), so it is tied to the story.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Ch1 now measures 160 wpm.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch1 now measures 160 wpm.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Ch1 1:01 (61.8 s): the dashed ring still encloses the empty link between reproduce and code, not a node.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch1 now measures 160 wpm.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "The 'an example' tag now reads at caption size, for example ch2 0:41-0:44 (41.5 s).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 21. The tag is readable in ch3 and ch4 as well.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "Ch2 0:52 still reads 'then runs steps in parallel once the steps they need are done', with no 'can'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "Ch2 61.5 s: the graph is grey. Ch2 65.4 s: all four nodes are lit. The frames do not show a, b and c lighting before d.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "Ch2 1:07-1:15: 'assign' is on the logs-to-repair dependency arrow and 'hand off' on repair-to-test, unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "Same as note 24.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "Same as note 24.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Ch2 54.6 s: the old graph slides out, and by 57.9 s the plan of calls is typing. The stage is not empty.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "Same as note 24.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Ch2 11.1 s and 16.9 s: arrows converge on an unnamed middle node while the line says the three have no arrows. Repair is named only at 31.4 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Ch3 83.5 s: two writes are aimed at one slot, with a gate bar.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "fixed",
+   "why": "Same as note 33.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "fixed",
+   "why": "Ch3 15.4 s: format, permissions and rules are all ticked before the tag drops.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "Ch3 ends on concurrent writers (1:18-1:27). Ch4 0:00 opens on a fresh example, and nothing returns to concurrency.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "fixed",
+   "why": "Ch3 67.5 s: the evidence diamond sits beside logs, clear of the checker.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "'Recorded' is clear of the gauge bar at 19.0 s. 'Evidence' is beside logs, clear of the checker.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "Ch3 0:06: the line is unchanged, one 26-word sentence with three checklists.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Ch4 0:32 says 'some systems'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "Ch4 1:25 (85.5 s): reproduce and code rings are cleared, and only logs is flagged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "Ch4 0:32-0:45: the checkpoint flag sits on the repair-to-test edge. No arrow returns to it before the email and correction.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "the note was wrong",
+   "why": "Ch4 0:00: the line says 'the check lands on the logs', and the arrow lands on logs.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Ch4 0:53-0:57: 'one part alone' and 'the same part in the map' show the split, though the pictures are small (see the visual issue).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 46,
+   "now": "partly fixed",
+   "why": "Reproduce and code are cleared by 1:25. Logs keeps a bare evidence mark with no check result on screen.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 48,
+   "now": "fixed",
+   "why": "Ch4 1:12-1:16: the evidence diamond sits beside logs, clear of the 'draw it' label.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 49,
+   "now": "partly fixed",
+   "why": "Logs gets the gold ring and the evidence mark by 1:25, but the ring still picks out logs before any check result is shown.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "Ch4 0:00-0:05 (1.7 s and 4.7 s): 'record' still sits beside reproduce. It clears by 8.4 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 51,
+   "now": "fixed",
+   "why": "Ch4 0:53-0:57: one part is shown alone beside the same part in the map.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.38,
+   "scores": {
+    "accuracy": 8,
+    "depth": 6.5,
+    "clarity": 8,
+    "story": 7.5,
+    "visual": 6.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7.17,
+    "clarity": 7.83,
+    "story": 7.83,
+    "visual": 7.33,
+    "sync": 7.5,
+    "sound": 7.58,
+    "curiosity": 7.25
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.7,
+   "scores": {
+    "accuracy": 8,
+    "depth": 7.42,
+    "clarity": 7.63,
+    "story": 7.54,
+    "visual": 7.67,
+    "sync": 7.88,
+    "sound": 8,
+    "curiosity": 7.46
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

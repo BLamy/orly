@@ -1,0 +1,774 @@
+{
+ "slug": "code-plays-video-paints",
+ "title": "Code Plays, Video Paints",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "7563a2132789b36e",
+ "watchedAt": "2026-12-25T06:23:20.966Z",
+ "model": "claude-haiku-5-5",
+ "round": 2,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.92,
+  "depth": 7.5,
+  "clarity": 7.83,
+  "story": 8.42,
+  "visual": 8.17,
+  "sync": 8,
+  "sound": 8.42,
+  "curiosity": 8
+ },
+ "mean": 8.03,
+ "pass": false,
+ "notes": {
+  "accuracy": "The thesis lines now match their sources. Ch4 at 1:30 ('Code defines how the game works, agents play its characters, and video paints it') follows the paper's design sentence and its role-playing agent. The 37-to-25 result with 27 ties (ch4 0:10) and the 77-91% direct wins (ch4 0:37) match Section 6.4. Held back by ch3 0:07, 'Other agents write the story', where the paper names one narrative agent; by the ch4 closing card at 1:24, which still puts both tests under 'video model' although test 2 scored the whole game-plus-painter pipeline; and by ch1 0:56, 'Code sets up the scene and core rules', where the source says a coding agent does that.",
+  "depth": "The mechanisms are visible: chunk streaming (ch1 0:31-0:37), the blocks against the depth map and label map (ch3 0:35-0:55), frame-aligned matching (ch2 1:04-1:12), and the paired training with a redrawn style picture (ch3 1:15-1:29). Sample sizes now appear on screen (89 clips and 27 ties; 35 clips), and the rivals are named. Held back by the missing trade-off: the paper's only loss in the first test, on temporal consistency, is never mentioned, and 'it led overall in both tests' at ch4 1:17 reads as a clean win. How the agents keep state is also named, not shown.",
+  "clarity": "Each beat carries one idea and the sentences are speakable. The ordinary-code confusion and the dense ch3 1:13 line are both fixed. What is left is small. 'AI programs' is used at ch1 0:56 before ch2 0:04 defines it, and the same actors are then called 'agents', 'narrative agent' and 'agents: memory'. The 'widest gap' line at ch4 0:52 is undefined, and its bracket is narrower than the overall one. The sailboat labelled 'an example' at ch3 1:25 is not clearly the style picture the narration describes.",
+  "story": "The arc now closes. The question at Ch1 0:47 is answered at Ch1 0:58 and tested in Ch4 1:17. The locked door drawn at Ch1 0:44-0:50 returns as a padlock icon beside 'memory across scenes' at Ch4 1:10. The green-coat stranger from Ch1 1:14 is answered in Ch3 0:55-1:02, where the blocks keep the coat green. The soft spot is the ending: the 'does the split help? open' card (Ch4 1:30) becomes a three-label recap at 1:31, so the strongest unresolved question is dropped in the last five seconds.",
+  "visual": "Most frames carry the idea: the chunk seam (ch1 0:33-0:37), the blocks-to-paint wipe (ch2 0:34-0:41), the works/looks split (ch2 0:50-0:55), the label-map legend (ch3 0:48-0:55), and the sailboat sweep that makes the redraw visibly different (ch3 1:23-1:25). The door and padlock are now drawn and held (ch1 0:44-0:47). Held back by the motion comparison at ch4 0:52-0:58, which is two near-still clips with numbers, and by the small door and padlock at ch1 0:58-1:08.",
+  "sync": "Labels land on their words within about 0.1-0.4 s almost everywhere: 'chunk' at ch1 0:31, the stranger on 'walks in' at ch1 1:15, the 'design' label at ch3 1:00, and the green thread on 'coat' at ch3 1:25-1:29. Held back by the opening: 'the world answers at once' (ch1 0:00-0:06) has no visible answer, and the stranger goes solid about 2 s before the patch words (ch3 0:22-0:26).",
+  "sound": "The recording is clean on every measure: 146–163 wpm, -17.3 to -17.4 LUFS in all four chapters, a longest pause of 1.11 s, and no slips in any chapter, so 'Vidu' is now heard as written. Numbers are spoken as words, and names that were only on screen (SolarRenderer, LingBot World 2.0) are not read aloud. Held back from 9 by ch1–ch3 running at 161–163 wpm, and by the ch1 0:56–1:07 line of about 35 words with three clauses and a list, which asks a listener to hold a lot in one breath.",
+  "curiosity": "The book leaves a sharp unknown: 'Whether the split helps is still open' (Ch4 1:30), and the not-tested list (code changed mid-game, rules right, memory across scenes) shows exactly which tests are missing. Curiosity stops short of higher because the closing card replaces that open question with a summary, and nothing on stage points the viewer to the code or the paper."
+ },
+ "issues": [
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "major",
+   "problem": "'Other agents write the story' says several agents write the plot. Section 4.2 names one narrative agent that reads the player's trace and writes the next plot stage. No other agent is said to write the story. This was flagged last round and not changed.",
+   "fix": "Say 'A narrative agent reads how the player has been playing, and writes the next stage of the plot.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The training card shows the style picture as a thumbnail of the same courtyard as the target until a charcoal sweep at 1:23–1:25 replaces it with a sailboat labelled 'an example'. The narration says the style picture is 'a frame of that clip, redrawn as a different scene', so the redraw is never seen happening, and the label contradicts 'a frame of that clip'.",
+   "fix": "During the sweep, redraw the courtyard thumbnail as a visibly different room in the same sketch style, and keep the 'a frame of that clip' label until the redraw is complete. Do not call the result 'an example'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:24",
+   "severity": "major",
+   "problem": "The closing card puts a 'video model' tag and brush beside the Vidu window, with 'how clips look: tested' around it and 'test 1' and 'test 2' ticks beneath. Test 2 scored Vidu's whole pipeline, a game a coding agent wrote and the painter drew, so the card credits the video model with a result it did not produce alone. The narration no longer makes this claim; the picture still does.",
+   "fix": "Label the ticks 'painter only' for test 1 and 'whole game + painter' for test 2, or take the video-model tag off the tested bracket.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The paper's one reported loss in the first test, temporal consistency (Vidu 0.4944 against Invoker-Render 0.5056, tie-adjusted), is never mentioned. 'It led overall in both tests' therefore reads as a clean win, and the first test's tie-adjusted rate of about 0.57 is not given, so the closeness rests on the raw counts alone.",
+   "fix": "At 1:17, add a clause: 'It led overall in both tests, though it trailed one rival slightly on temporal consistency.' Keep the 'close' framing from 0:10 and state the tie-adjusted rate if there is room.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'Code sets up the scene and core rules' hides who writes that code. Section 4.2 says a coding agent initialises the scene and rules, and the engine runs the generated code. The stage label 'code = scene + core rules' carries the same gap until ch2 0:04.",
+   "fix": "Say 'A coding agent writes the scene and core rules; AI programs keep the world's state and play the characters; the video model draws what the game shows.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says the world answers at once, and the 'Press a key' prompt is on screen, but across 0:00-0:06 the character does not respond. The only change is a slight camera drift. The last round's note on this was declined.",
+   "fix": "Show a visible response to the key press within the first two seconds.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "'AI programs' is first used here and only defined in ch2 at 0:04. The question at 0:47 still offers two options, 'video model' or 'outside it'. The agents are then called 'narrative agent' in ch3 and 'agents' in ch4, so one role carries three names.",
+   "fix": "Say 'a coding agent, an AI program that writes code' at 0:56, where the term first appears. Use 'agents' everywhere after that, and make the 0:47 question three-way to match the answer.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The line 'the world answers at once' is shown only by a small camera shift on each key press (frames at 1.2 s to 5.7 s). The 'Press a key' prompt sits for six seconds with nothing else responding, so the opening's central claim rests on a barely visible move.",
+   "fix": "Make the first press visibly answered, for example the figure turns or steps when the key is pressed, and time the word 'answers' to that movement.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening claim, 'the world answers at once', is shown with the key cap never lit and the figure not moving. The only change is a slight camera drift between 0:01 and 0:06, which a viewer will not connect to a key press.",
+   "fix": "Light the key cap for a frame on the press and have the figure take one step at about 0:02.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The opening says 'the world answers at once', but the 'Press a key' keycap never lights and the only motion is a slow camera drift. The first visible key response is at 0:16.",
+   "fix": "Light the keycap on each press and make the camera step on 'answers at once' (about 0:03), so the link between key and response is visible.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The door and padlock that the answer depends on shrink to about an eighth of the stage width while the side labels are on screen, and 'code = scene + core rules' is small.",
+   "fix": "Give the door more of the frame, or move the side labels below it so the door can be larger.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 'Press a key' prompt stays up while the narration says the world answers at once. Across the frames at 1.2, 3.3 and 5.7 s the camera drifts only a few pixels, and nothing visibly answers until about 0:13.",
+   "fix": "Show a clear response in the first two seconds, such as the figure stepping forward on each press, and let the prompt change to match.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:16",
+   "severity": "minor",
+   "problem": "In the frame at 16.1 s the 'Press steer key' label is drawn doubled and smeared, so the text cannot be read. It may be caught mid-fade.",
+   "fix": "Check the label's fade-in and make sure it settles before the word 'steer' is spoken.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The line 'Vidu keeps them outside. Code sets up the scene and core rules, AI programs keep the world's state and play the characters, and the video model draws what the game shows' is one sentence of about 35 words with three clauses and a list. A listener must hold the whole structure in one breath.",
+   "fix": "Split it into three sentences, one per actor: 'Code sets up the scene and core rules. AI programs keep the world's state and play the characters. The video model draws what the game shows.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The 'video model = the painter' link is on screen at ch2 0:34, but the narration never says it. The text then moves between 'the painter' (ch3, ch4 0:10), 'video model' (ch4 1:17) and 'the paint' (card), so a listener may think these are different actors.",
+   "fix": "Say it once in the narration: 'a video model, which this book calls the painter'. Then use one term for it.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "minor",
+   "problem": "The 'no texture' card sits over a bare grey wall. The frame shows nothing about how things look up close, and the label carries the whole idea.",
+   "fix": "Show a close-up of one block, flat-coloured with its outline, and label it 'no texture', so the frame shows the lack it names.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The card shows a frame of the clip (1:17-1:22), then a sweep turns it into a sailboat labelled 'an example' (1:25-1:29). The narration says the style picture is 'a frame of that clip, redrawn as a different scene', but the on-screen label calls the redrawn picture a generic example.",
+   "fix": "Keep 'a frame of that clip, redrawn' under the sailboat until the sentence ends, so the label matches what the narration says.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The training style picture is 'a frame of that clip' at 1:20-1:23, but after the charcoal sweep it becomes a sailboat labelled 'an example' at 1:25-1:29. The viewer cannot see the redraw turn the clip into a different scene, and the sailboat looks like the training picture itself.",
+   "fix": "Keep the redrawn frame in the style slot after the sweep, with a caption such as 'the same clip, redrawn', so the viewer sees the clip turn into a different room. Or label the sailboat 'a style picture of the same kind' so it is not read as the training input.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "The green figure is already solid by 0:24, while the narration describes the coding agent's patch at 0:26-0:33. The stranger appears before the patch that is said to add it.",
+   "fix": "Hold the stranger as a dashed outline until the patch card's arc reaches it at 0:26, then fill it in on the words 'to add them'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:20",
+   "severity": "minor",
+   "problem": "The stranger turns solid during the character-sheet line (0:20-0:24), a beat before the patch. The patch arc at 0:26 lands on a figure that is already built, so the 'patches the running game to add them' beat shows the result, not the addition.",
+   "fix": "Keep the figure as a dashed outline until the patch arc lands, then solidify it on 'add them'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The stranger turns solid about 2 s before 'patches' is spoken, and the patch card arrives only after the figure is already on stage.",
+   "fix": "Keep the figure dashed until the patch arc lands, then fill it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "The green stranger turns solid at about 0:22–0:24, before the 'patch, no restart' card appears at 0:26. The patch arc then points at a figure that is already on stage, so the patch that adds the character is never shown.",
+   "fix": "Keep the figure dashed until the patch card lands at 0:26, then solidify it as the patch is applied.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "From about 0:11 to 0:20 the stranger is only a dashed green outline on the bench. It reads as a ghost object, not a person, while the narration covers the story agent.",
+   "fix": "Label the placeholder ('a stranger, not yet built'), or hold it off stage until the character sheet is written.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "'Other agents write the story' describes a single narrative agent, and the next sentence describes one agent.",
+   "fix": "Say 'A narrative agent writes the story. It reads how the player has been playing and writes the next stage of the plot.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'The widest gap was in motion quality' misreads the paper, which says motion has the largest margins (direct wins of 91.4-97.1%). On screen, the motion bracket (91-97) is narrower than the overall one (77-91), so 'widest gap' points the wrong way.",
+   "fix": "Say 'Motion quality scored highest, with ninety-one to ninety-seven percent of direct wins.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "77-91% is shown as one range, with the four rival names in a side list. No mark connects a rival to a number, so 'depending on the rival' has nothing to point at. The source gives only the overall range of direct wins, not one per rival.",
+   "fix": "Show the range as covering all four rivals, without implying a per-rival mapping, or show the per-rival tie-adjusted values with their own labels.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The agent role has three names: 'AI programs keep the world's state' (ch1 0:56), 'agents: memory' (1:21-1:30) and 'Agents: characters' (1:33-1:36). A viewer cannot tell whether memory and characters are the same job.",
+   "fix": "Use one label for the agent role in both places, for example 'Agents: state and characters'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'The widest gap was in motion quality' does not match the picture. The motion bracket (91 to 97) is narrower than the overall one (77 to 91), and 'gap' is never defined, so the viewer cannot see why motion is widest. The single 77-91 range bar also does not say which rival sets each end.",
+   "fix": "Say 'motion scored highest, ninety-one to ninety-seven percent', and drop 'widest gap'. Label which rival sets 77 and which sets 91, or show four bars with the names.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The motion claim is shown by two near-still clips (0:52 and 0:54) with the word 'motion' and a bracket. No movement is visible, so the sentence about natural movement is not seen.",
+   "fix": "Show two short motion crops or a looping pair, with the bracket beside them, for the four seconds the sentence takes.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "In the world-model card the dashed boxes around the frame are unlabelled, so the viewer cannot tell what they stand for. The controls named in the narration show only as arrow keys at 0:37.",
+   "fix": "Label the dashed boxes (for example 'possible worlds from one starting picture') or remove them, and bring the arrow keys and camera up at the word 'controls'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "Lines 5 and 6 both say the tests did not check code changes, so 'not tested' is spoken three times in about 15 seconds. 'Rules right' on the checklist is clumsy wording for a newcomer.",
+   "fix": "Merge the two lines into one. Change the checklist label to 'rules correct', which matches the narration's 'whether its rules are right'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'The widest gap was in motion quality' reads as wrong against the screen: the motion bracket (91 to 97) is narrower than the overall bracket (77 to 91). The paper's claim is 'largest margins', meaning the highest win rates.",
+   "fix": "Say that motion came out highest, for example 'Motion came out highest: ninety-one to ninety-seven percent of raters preferred Vidu.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The open card 'does the split help? / open' (shown from 1:30) is replaced at 1:31 by the three-label recap, so the book's open question stays on screen for about a second.",
+   "fix": "Keep the open card on screen through the closing line, or end the narration on the open question.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The closing line 'Code defines how the game works, agents play its characters, and video paints it' is accurate but reads as a list. The memorable closing line from the last round is gone, so the book ends on a recap rather than on the question it raised.",
+   "fix": "Close on the open question, for example: 'Vidu keeps the rules outside the video model. These tests did not show whether that helps.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "The claim that the widest gap was in motion quality is shown as two near-still clips with a '91 97 motion' bracket. Nothing on screen moves, so the picture does not show motion.",
+   "fix": "Show short motion crops or paired loops of the two clips for those four seconds, with the motion bracket beside them.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The closing card puts a 'not tested' tag beside the code column while the line says 'Code defines how the game works'. The viewer may read the code as untested.",
+   "fix": "Drop the tag from the closing card, or place it only on the patch, where the tested claim is about code changes.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The left clip is labelled '35 clips · 10 s each' with no name. A viewer cannot tell whether it is the starting picture, the output, or a rival.",
+   "fix": "Label it 'starting picture' or 'test clip' so the world-model comparison is readable.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "In the final frames (96.6–96.7 s) a 'not tested' tag sits beside 'Code: how it works', so the closing card seems to say the code is untested, while the line says code defines how the game works.",
+   "fix": "Change the tag to 'code changes: not tested', as used at ch4 1:15, or drop it from the closing card.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'It led overall in both tests' follows 'Vidu's design keeps rules and memory outside the video model', so 'It' can be heard as the design leading the tests.",
+   "fix": "Say 'Vidu led overall in both tests'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "The narration never says '27 ties' or that the 37-to-25 lead is narrow, and it does not say that the 77–91% figures are direct wins. The rival names sit in a list at 0:50, not on the bars they label.",
+   "fix": "Say 'thirty-seven to twenty-five, with twenty-seven ties, a narrow lead', and place the rival names beside their bars or say which bar is which.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch3 0:55-1:02, the blocks keep the coat's color. The stranger from Ch1 1:14 appears as green blocks, and in the next frame the same green coat stands in the painted courtyard with a halo. It is the first place where the book's question, what draws the stranger, is answered on screen.",
+ "confidence": "High on the pages, the stage text and the measured numbers. Medium on sound: I judged it from the measurements and transcript, not by listening. Medium on the paper: I had the quoted sentences, not the full text.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 8.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 8,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch4 1:30-1:36: the closing card reads 'Code: how it works / Agents: characters / Video: the paint', and the line no longer says code decides what the stranger does.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch4 1:30-1:36: the same closing line and card; the stage text at 1:36 fits.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch4 1:30-1:36: the 'Let code decide' card is gone; the card now assigns the characters to agents and the paint to video.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch1 1:00-1:07: 'AI programs = state + characters' on stage, and the narration says 'AI programs keep the world's state and play the characters'. The question at 0:47-0:55 is unchanged, but the answer now covers the agents.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch1 0:58: 'Vidu keeps them outside' answers the question directly, and 'mostly code' is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch3 1:15-1:29: the courtyard frame lifts into a thumbnail, is crossed out, and is replaced by a sailboat labelled 'an example'. The sailboat is visibly a different scene.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Ch3 1:17-1:29: the thumbnail that matched the target is replaced by the different-scene sailboat.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch3 1:25-1:29: the sailboat frame is the style picture used for the redraw.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch3 1:07-1:13: the 'blocks' and 'polished' labels are at full contrast before 'the polished clip it should become' is spoken.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch4 1:17: 'It led overall in both tests, but they scored only how clips look.' The paint is no longer credited alone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "The phrase 'ordinary code' is gone; Ch1 0:56 names code, AI programs and video separately.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "Ch1 0:00-0:06: the camera drifts between 1.2 s and 5.7 s, but the key cap never lights and the figure does not move, so the press itself is not shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Ch1 1:14-1:17: the stranger enters as 'coat walks in' is spoken.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Ch1 0:44-0:50: a door with a padlock on it, and the player stands against it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Ch1 0:44-0:50: the padlock is on the door panel behind the character, matching 'if you walk into a locked door'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch3 0:04-0:08: no arc runs from the style picture to the stranger.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "partly fixed",
+   "why": "Ch3 0:20-0:26: the patch arc now lands on the stranger at 0:26, but the figure is already solid green at 0:24, before the patch line.",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Ch3 0:04-0:08: the dashed arc is gone; the only arcs in the chapter come from the patch card and from the blocks thumbnail.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch3 0:04-0:24: the dashed outline stays at the bench, so the stranger is never off stage.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch3 0:04-0:08: the 'style picture' label and icon appear together and disappear with the sentence about it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Ch3 0:55-1:02: 'That is the design: a green coat in the blocks should come out green' states the design intent.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "Ch3 1:15: the narration now says 'copying layout or people from the polished clip', which is the training target.",
+   "reviewer": "story"
+  },
+  {
+   "note": 33,
+   "now": "fixed",
+   "why": "Ch4 1:30-1:36: the closing line uses no pronoun for the stranger.",
+   "reviewer": "story"
+  },
+  {
+   "note": 36,
+   "now": "fixed",
+   "why": "Ch4 1:17: the hedge 'not on every point' is removed, and the 'overall' claim is accurate as written.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch4 1:31-1:36: the closing line is now 'Code defines how the game works, agents play its characters, and video paints it', and the card reads 'Code: how it works', 'Agents: characters', 'Video: the paint'. Nothing on stage says code decides the stranger.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Same as note 1. The agent is named on screen ('Agents: characters', lit at ch4 1:33) and the stranger glows as it is named.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch4 1:31-1:36: the 'Code decides. Video paints.' card is gone. The replacement card names code, agents and video as three parts, lit in turn with their words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "Ch1 0:56-1:05: the answer now draws three parts ('code = scene + core rules', 'AI programs = state + characters', 'video model = paint'), and 'Who keeps the rules?' is gone. The question at ch1 0:47-0:56 still offers only 'keep ... itself, or ... outside it'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "partly fixed",
+   "why": "Same as note 4. The question is still two options. The answer on screen is three-way, but the 'AI programs' category is not defined as code written by agents.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch3 1:17-1:23: the thumbnail matches the target frame while 'a frame of that clip' is said. At 1:23-1:25 a charcoal sweep replaces it with a sailboat (frame at 1:25.2, 'scene.' lit), so the redraw is visibly a different scene when 'different scene' is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Ch3 1:23-1:29: the redraw is a sailboat sketch in the same charcoal style, with a different layout and no figures. The thumbnail no longer shows the courtyard once the sentence names the redraw.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch3 1:25-1:29: the visibly different sailboat frame is used, as the note suggested, and labelled 'an example'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch3 1:08 and 1:11: 'blocks' and 'polished' are both legible at full contrast in the bracket, and they hold until the clip fills the stage at 1:13.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "partly fixed",
+   "why": "Ch4 0:23: the bars show 25, 27 ties and 37 with '89 clips · 27 ties' on screen. The narration still says only 'so it was close', and the lead is not called narrow.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "partly fixed",
+   "why": "Ch4 0:23 and 0:26: sample sizes are on both charts ('89 clips · 27 ties', '35 clips · 10 s each'). The four rivals are a list in the margin at ch4 0:50, not labels on the bars, and the 77-91% is not marked direct or tie-adjusted.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "Ch1 0:58-1:05 splits rules (code) from state and cast (AI programs). The card never shows that agents write the code; that appears only in ch2 0:04.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "Ch1 0:00-0:06: the keycap stays unlit and the only motion is a slow camera drift in the room. The first visible key response is at ch1 0:16, after 'answers at once' has been said.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Ch1 1:15 (frame 74.8): the stranger appears as 'walks in' is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Ch1 0:44-0:47: a door panel is drawn with a padlock on it, and the player stands against it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "Ch1 0:44-0:47 and 0:56-1:05: the padlock sits on the door panel, not over the character's head.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch2 0:41-1:20: one sailboat 'style picture' card is shown. No second card is labelled as a style picture.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "Ch2 0:14-0:21: the engine frames are flat-filled blocks with dark edges, not wireframe.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch3 0:04-0:08 has no arc from the style picture. Ch3 1:25-1:29: the green thread runs from the blocks thumbnail to the stranger.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Ch3 0:48-0:55: the legend names person, wall, floor and box with colour swatches, and the 'person' pills match the legend.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "partly fixed",
+   "why": "Ch3 0:26.7: the patch card and arc now link the patch to the stranger. The stranger is already solid at 0:24.7, before the 'patches' words, so the figure appears before the patch is shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Ch3 1:08-1:13: both labels are at full contrast from the first frame and do not fade before 'become'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Same as note 20: no arc from the style picture in ch3 0:00-0:08, and the thread in ch3 1:25-1:29 comes from the blocks.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "No tree is named or drawn. The brown class is 'box' in both the legend (ch3 0:48) and the narration.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "Ch3 0:07.5: the style picture card appears at the end of 'never showed this person', not before 'style picture' is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch3 0:04-0:20: a dashed placeholder stays on the bench in frame, so the stranger is never cut off and does not vanish.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch3 0:07 and 1:20-1:29: the 'style picture' label appears with its card, and the arc is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "Ch4 0:53-0:58: a motion bracket reads '91 97 motion' under the scale, so the claim has numbers. The two clips beside it are still near-still frames, with no motion shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Ch4 1:12-1:15: '5 s' has five blocks and '10 s' has ten, labelled with the test lengths and no implied fraction.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "not fixed",
+   "why": "Ch4 0:52-0:58: no motion crop, loop or diagram of the movement being judged was added. The two clips are still side-by-side stills under the word 'motion'.",
+   "reviewer": "picture"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.44,
+   "scores": {
+    "accuracy": 6,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 8.03,
+   "scores": {
+    "accuracy": 7.92,
+    "depth": 7.5,
+    "clarity": 7.83,
+    "story": 8.42,
+    "visual": 8.17,
+    "sync": 8,
+    "sound": 8.42,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

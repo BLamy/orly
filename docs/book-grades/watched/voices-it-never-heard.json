@@ -1,0 +1,1592 @@
+{
+ "slug": "voices-it-never-heard",
+ "title": "Voices It Never Heard",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "e82faefeb9cf8a5c",
+ "watchedAt": "2026-12-25T06:08:00.388Z",
+ "model": "claude-haiku-5-5",
+ "round": 2,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.25,
+  "depth": 7.42,
+  "clarity": 7.42,
+  "story": 8.5,
+  "visual": 7.42,
+  "sync": 8.25,
+  "sound": 8.33,
+  "curiosity": 8
+ },
+ "mean": 7.82,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines now match their quotes. The balance-point qualifier is in place at ch1 0:25 and linked back at ch4 1:02 ('Those rates used a cutoff tuned per test set'). Still open: the same figure is read as plain error ('wrong about 1 percent', ch1 0:14; 'wrong about 16 percent' and '4 percent', ch4 0:17), and the ch3 figures (4%, 38%, 'coin flip' at 45%, 0:36 to 0:55) carry no qualifier. At ch2 1:04, 'changing the data moved it by 10 or more' is set against the tricks ablation, but the one pair shown for the 10+ (Wav2Vec2-AASIST, 18.93% to 7.31%) also had more training tricks. At ch4 1:13, 'a setting, not a gap' is the book's own gloss on a cutoff that rejected one real voice in six.",
+  "depth": "Mechanisms are now shown: the cutoff balancing scores and dots (ch1 0:27 to 0:37), leave-one-out tiles (ch3 0:14 to 0:25), the swing bars for data against training tricks (ch2 1:04 to 1:21), and the cutoff re-tune (ch4 1:02 to 1:13). What a detector listens for is never shown: the 'marks' of ch2 0:00 to 0:16 stay a metaphor, the source's frequency-and-time account is absent, and 'training tricks' is never said, so the 4-point and 10-point swings cannot be weighed. Unit selection's 16.3% (ch4 0:39) and OpenAI's 13.8% against 1.5 to 2.0% (ch4 0:51) get no figures on screen.",
+  "clarity": "Sentences are short and most terms come before use: test set, cutoff, held out and coverage are each defined. The losses are 'training tricks' (ch1 1:01, ch2 0:38, ch2 1:04), which the caveat depends on and nobody defines, and 'flow' (ch3 0:46). The ch1 0:27 to 0:37 illustration shows red-ringed mistakes out of nine made-up scores beside a '1% error rate' label, and the ch3 1:16 chart has two unlabelled scales and an unexplained 'a sketch, not data'.",
+  "story": "The arc is tight. The question at ch1 0:47 is answered at ch4 1:27. The 'two readings' promise at ch2 1:17 is paid by ch3's 'more audio barely moves' and the coverage rule, and ch4 opens on 'that rule'. The hook's phone (ch1 0:01) returns as the sister's call at the close (ch4 1:39). The loose end is that ch1 0:53 promises 'a new language, a noisy phone line', but ch4 answers only for makers ('makers they had seen'), so those two named fakes are never tested.",
+  "visual": "Most claims now have a picture that carries them: a dot grid for each rate (ch1 0:44–0:53, ch3 0:39–0:55), a bar per swing (ch2 1:05–1:21), 'more hours' and 'more kinds' drawn apart (ch2 1:23–1:29), and six dots with one red for '1 in 6' (ch4 1:09). What holds it at 7.5 is the cutoff demo, which circles two of eight clips as errors beside a '1% error rate' readout (ch1 0:30–0:37), the 'a sketch, not data' chart labels (ch3 1:17–1:27), and the answer line in chapter 4, which has no seen-versus-unseen picture (ch4 1:29–1:37).",
+  "sync": "Labels land on their words: '16%' appears on 'sixteen' rather than early (ch4 0:21), 'home test' on 'test' (ch1 0:50), 'voice changers' on the family name (ch3 0:55), and 'looser' on 1:03. The picture stays within 30–39 ms of the sound, and nothing reads early or late by more than a second. The deductions are two blank stretches where nothing moves while a claim is narrated (ch2 1:22–1:24, ch4 1:33–1:36).",
+  "sound": "Pace is 165, 148, 168 and 146 wpm, loudness is steady at -17.3 to -17.4 LUFS, the longest pause is 1.04 to 1.49 s, voice runs 73 to 75% of each chapter, and no chapter has a slip. The evenness the rubric asks for is there. It is held back by three sentences the ear has to re-parse: ch3 0:00 (one 40-word list of four families, in the fastest chapter), ch4 0:17 ('scored on every test set was wrong'), and ch4 1:02 (three 'one's and an unnamed set). AASIST4 and Wav2Vec2-AASIST were heard as written, so no pronunciation fault is measured.",
+  "curiosity": "It still ends on one sharp, testable idea: a detector is reliable on makers it has met and usually not on the rest (ch4 1:39 to 1:47), with coverage as the rule to act on. The close is more careful about what the study shows, and the rule can be checked against any detector. It stops at the paper's own conclusion, though, and nothing points to the code or to a maker worth trying next."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "major",
+   "problem": "The figure is first narrated as 'the typical detector on a public leaderboard is wrong about 1 percent of the time', and the stage labels it 'error rate'. The equal-error rate is never named, and the balance-point qualifier does not arrive until 0:25.",
+   "fix": "Name the figure the equal-error rate at 0:14 and say 'wrong about 1 percent at the cutoff that balances misses and false alarms'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:27",
+   "severity": "major",
+   "problem": "The made-up scores beside the '1% error rate' label show red-ringed mistakes (0.53 and 0.31 at 37.4 s) out of nine scores. A viewer who counts sees two wrong out of nine next to '1%', so the picture meant to explain the 1% contradicts it.",
+   "fix": "Label the toy with its own count, or drop the '1%' from the frames that show the made-up scores and keep 1% for the test set only.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:01",
+   "severity": "major",
+   "problem": "'Training tricks' is never defined. It carries the 'fewer training tricks' caveat (ch1 1:18), 'with more training tricks too' (ch2 0:38) and the 'training tricks off' bar (ch2 1:04). A newcomer cannot tell what is being switched off, so the data-against-tricks comparison has no meaning for them.",
+   "fix": "Define it once at ch1 1:01, for example: 'training tricks, such as mixing phone-line noise and squeezing clips through codecs, into the training audio'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:53",
+   "severity": "major",
+   "problem": "The hook names three new fakes: 'a new voice maker, a new language, a noisy phone line' (0:53 to 1:02). The answer at ch4 1:27 covers only makers ('detectors were reliable on makers they had seen'). Language and noisy-line results are never shown or tested, so the planted question is only half answered.",
+   "fix": "Either cut 'a new language, a noisy phone line' from ch1 line 6, or add a line at ch4 1:27 saying the study's result is for makers and that language and channel effects are not isolated here.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:30",
+   "severity": "major",
+   "problem": "The made-up cutoff demo circles two of eight clips as errors (0.53 fake called real, 0.31 real called fake) while a '1% error rate' readout sits beside it from 0:30 to 0:37. A viewer counts 25%, not 1%, at the moment the book explains where the 1% comes from.",
+   "fix": "Take the readout off the made-up demo, or make the demo's scale match the rate (about 100 clips with one mistake of each kind). Keep 'made-up scores' and add 'illustration' so the two numbers can't be compared.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "'Changing the data moved it by 10 or more' is set against 'switching off every training trick moved it 4 points at most', and the bar reads 'data: 10+ points'. The only pair the chapter shows for the 10+ is Wav2Vec2-AASIST (18.93% to 7.31%), which the chapter itself (0:38) says also had more training tricks. The chart presents a clean data-versus-tricks contrast that this pair cannot support.",
+   "fix": "Label the 10+ bar 'data plus training tricks', or cite a pair that changes only the data, and keep the 4-point figure as the only tricks-only result.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Many machines that make speech leave marks... one set for each kind of maker' is stated as fact in the first line. The source is marked 'inferred' and its evidence is for vocoders. The 'That's a theory' framing only arrives at 0:16.",
+   "fix": "Say 'Vocoders leave marks in the sound, a set for each kind. The authors argue many other makers do too.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "'Marks' and 'fingerprints' are drawn as tiles but never described. The source's account, that spoofing artefacts show where energy sits in frequency and when it changes in time, appears nowhere. An expert gets a metaphor and a newcomer gets no idea what a detector listens for.",
+   "fix": "Add one sentence at ch2 0:07, such as 'a detector listens for where the sound's energy sits in frequency and how it changes over time', with a simple time-and-frequency picture.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "major",
+   "problem": "The headline rates are spoken as plain error before the cutoff caveat: 1% (ch1 0:14), 19% and 7% (ch2 0:25 to 0:48), and 16% and 4% (ch4 0:17 to 0:25). The caveat appears only at ch1 0:25 and ch4 1:02, so a viewer who meets ch2 or ch4 first hears 'wrong 19 percent'.",
+   "fix": "Name the figure 'equal-error rate' once in ch1 and repeat the qualifier where each headline number first appears, e.g. 'at the cutoff tuned on that test set'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The 'kept improving' chart shows ASVspoof 5 at 14.0 to 10.7% and SONAR at 1.5 to 0.16%, and labels the easy sets 'solved with 5 to 10% of the audio'. None of these numbers or the 5 to 10% appears in the narration or in any listed source line. The SONAR line is drawn in the same orange as 'kept improving' while its label says the set was solved early.",
+   "fix": "Source each number to the paper or remove it, and colour the SONAR line by its category so the chart says one thing about it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "major",
+   "problem": "The 'kept improving' chart plots ASVspoof 5 (14.0 to 10.7%) and SONAR (1.5 to 0.16%) with no shared or labelled scale. The header covers only ASVspoof 5, SONAR is not grouped under it, and 'dashed: a sketch, not data' is unexplained, so the viewer cannot tell which lines are measured or what the slopes mean.",
+   "fix": "Put SONAR under the same header, give each group its own labelled value axis or use two panels, and replace 'a sketch, not data' with a plain statement of what the dashed lines are, or remove them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:18",
+   "severity": "major",
+   "problem": "'dashed: a sketch, not data' (and 'a picture, not data' in ch2 0:05) is applied to the dashed easy-set lines, which the chart labels 'easy sets: solved with 5–10% of the audio'. The narration never names easy sets or says what the dashed lines are, so a viewer can't tell whether they are measured or invented. The SONAR line also crowds into the same band.",
+   "fix": "Say in the narration and the label what the dashed lines are, and drop 'a sketch, not data' and 'a picture, not data'. Give the SONAR line its own band with a value label.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The chart shows 'ASVspoof 5: 14.0 to 10.7%', 'SONAR: 1.5 to 0.16%' and 'easy sets: solved with 5 to 10% of the audio'. No quoted source carries these numbers, and the narration never mentions easy sets. The dashed lines are called 'a sketch, not data' without explanation, so a viewer cannot tell which lines are measured.",
+   "fix": "Quote the source for each figure or remove the figures. Either narrate the easy-set lines and say what the dashed lines are, or drop them. Keep 'a sketch' off any line that is not data.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "'Wrong about 16 percent' and 'wrong about 4 percent' are read as plain error, with no cutoff qualifier at this point. The same unqualified frame appears in ch3 0:36 to 0:55 ('wrong 38 percent', 'close to a coin flip'). The paper's own chance reference ('49%, chance') only fits a balance-point measure, which the book's qualifier says is tuned per set.",
+   "fix": "Add 'at each set's balance cutoff' to the first figure in ch3 and to ch4 0:17, or say 'equal-error rate' in place of 'wrong'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "'The cutoff is a setting, not a gap' is the book's gloss. The paper says a fixed cutoff would need re-tuning on local real speech, and on one set it rejected 17.0% of real utterances. The '1 in 6' figure is on screen 4 seconds before this line, so the viewer has just seen a real cost that the line calls a non-gap.",
+   "fix": "Say 'A fixed cutoff isn't a flaw in the detector, but it has to be re-tuned on local real speech. On one set it rejected about one real voice in six.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "major",
+   "problem": "'The cutoff is a setting, not a gap' runs under an on-screen '1 in 6 real voices called fake' tally. The source says the threshold would need re-tuning on local real speech, so calling it 'not a gap' tells the viewer a deployment failure is not one.",
+   "fix": "Say: 'The cutoff isn't a flaw in the detector, but it has to be re-tuned on local real speech, or it rejects about one real voice in six.' Keep the tally on screen.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The chapter's central claim, reliable on makers it has seen and not on most it hasn't, has no seen-versus-unseen picture. A waveform enters a ring (1:32), the ring is blank for about 2 s (1:33–1:36), and then 'coverage > volume' appears as words.",
+   "fix": "Show a seen tile (solid) and an unseen tile (dashed), and score one clip against each, so the viewer sees the contrast the sentence describes.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:25",
+   "severity": "major",
+   "problem": "'The cutoff is a setting, not a gap' minimises a result shown on the previous frames: a fixed cutoff rejects about one real voice in six, and the paper says it must be re-tuned on local real speech before use. The line reads as if the weakness is not real.",
+   "fix": "Say: 'The cutoff isn't a gap in the detector, but it must be re-tuned on local real speech before anyone relies on it.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "Ch1 says none of the released detectors trained on the nine test sets. Ch4 0:11 says six of the fifteen trained on some test sets. The book never says whether the nine are among the fifteen, so the two statements cannot be checked against each other.",
+   "fix": "Say 'the nine are among the fifteen' or 'a different nine', so the sets are identified.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "The first reading of the 1% figure ('wrong about 1 percent of the time') comes before the cutoff qualifier at 0:25. Ch4 0:17 repeats 'wrong about 16 percent of the time' with no qualifier, and the link back to the cutoff only arrives at ch4 1:02.",
+   "fix": "At ch1 0:14 say 'at the cutoff that balances the two kinds of mistake', and at ch4 0:17 say 'at the balanced cutoff'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'Pooled' appears on screen ('nine test sets, pooled') and in the narration but is never said to mean one combined rate across the sets.",
+   "fix": "Add 'pooled into one rate' at ch1 0:37.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "'1% wrong' appears under the classic set at 0:23, before the balance-point line at 0:25. The same 1% is then labelled 'classic set' (0:38) and 'home test' (0:50), and nothing links the two names.",
+   "fix": "Hold the 'wrong' wording until the balance-point line, and say once that the home test is the classic set.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "A red '1% wrong' label sits on the classic set from 0:23 to 0:26, before the cutoff is shown, and line 2 still says 'wrong about 1 percent of the time'. The qualifier arrives only at 0:25–0:37, and the point that the figure moves with the cutoff never appears on screen.",
+   "fix": "Label the figure 'error rate at a balanced cutoff' at first use, or hold the 1% until after the cutoff demo. Show the figure moving when the bar moves.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'more tricks' label is drawn over a waveform, and the text is hard to read at that point.",
+   "fix": "Move the label clear of the waveform, or hold the waveform until the label has landed.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The three comparison rows have no column headers. A viewer cannot tell which number is the released detector and which is the authors' copy, or what the arrow between them means.",
+   "fix": "Add a header above the first row, such as 'released to authors' copy, pooled test error'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The swing bars are in 'points' and 'points of error', while the gap is in percent. 'Points' is never said to be percentage points.",
+   "fix": "Say 'percentage points' once at 1:04, where 'points' first appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'more tricks' label overlaps a waveform beside the authors' copy ring.",
+   "fix": "Move the label clear of the waveform.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:18",
+   "severity": "minor",
+   "problem": "For about two seconds after 'That's a theory', the stage holds one small ring and nothing else (measured 18.0 to 20.0 s).",
+   "fix": "Bring the same-design pair in on 'train it on different piles' so the stage is never empty.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The orange clip's tail runs under the 'more tricks' label at 45.4 s.",
+   "fix": "Move the label or shorten the clip's travel.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "Two blank rings stay on screen for about 2 s while 'two readings remain' is narrated (82.6 s), before 'more hours' and 'more kinds' appear.",
+   "fix": "Bring the two labels in on 'two readings' instead of after it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:04",
+   "severity": "minor",
+   "problem": "The central 'marks in the sound' picture is hard to see. The marks are a few pixels of tick on the waveform edge, and the fingerprint is two textured squares labelled 'a picture, not data'.",
+   "fix": "Draw the marks at a size a viewer can see, and show one of them lifting out of the waveform into the fingerprint.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "XLSR+SLS and AI4TRUST 300M both end at 6.77%, so the two rows look like a copy error. The book never says that one authors' model is the comparator. Only the 2.4 to 4.6 range is in a quoted source; the 16.29% and 30.81% are not quoted.",
+   "fix": "Say 'the authors' one model, 6.77%, against each released system', or show each authors' model with its own figure and source.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "'On the paper's own test sets, its error rate is 19 percent.' The 18.93% is pooled over fifteen public benchmarks (Table 14), while ch1 pools released detectors over nine. 'The paper's own' is the wrong label, and the two pools are not comparable.",
+   "fix": "Say 'pooled over fifteen public test sets', and say in ch1 or ch2 that the two pools differ.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Many machines that make speech leave marks in the sound' is stated as fact. The quoted support is marked inferred and covers vocoder artefacts only.",
+   "fix": "Say 'Vocoders leave marks in the sound, a set for each kind of vocoder', or attribute the claim to the authors' argument.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:04",
+   "severity": "minor",
+   "problem": "The swing bars and narration say 'points' and '4 points'. The source says percentage points, and the book never says so.",
+   "fix": "Say 'percentage points' once in the narration at ch2 1:04.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "The 'more tricks' label is drawn over the moving waveform and is hard to read.",
+   "fix": "Move the label off the waveform's path.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:05",
+   "severity": "minor",
+   "problem": "'A picture, not data' is a stage label on the fingerprint that the narration never explains, the same unexplained-label pattern as the ch3 'sketch' label.",
+   "fix": "Remove the label, or say in the narration that the fingerprint is an illustration.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'The tests that kept improving... were the ones with the most varied fakes' drops 'and channel conditions' from the source, which says 'the most varied attacks and channel conditions'.",
+   "fix": "Restore 'and channel conditions'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The dashed lines are labelled 'a sketch, not data', and the narration never says what a sketch is or what the dashed lines mean. Elsewhere 'sketch' means the vocoder's input (ch3 0:00).",
+   "fix": "Explain the dashed lines in one clause, or remove the label.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "'Flow vocoders' is never defined. The viewer is told it is 'a rival design' but not what a flow is, so the 45% result cannot be placed.",
+   "fix": "Add one clause on first use, for example 'flow vocoders, which build the sound in a different way from GANs'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'Flow vocoders' is never explained. 'A rival design' says the family differs, not what it is, so the 45% GAN miss has no mechanism behind it for a newcomer.",
+   "fix": "Add one clause at first use defining flow vocoders as a different vocoder design that is not a GAN, which is the source's sense.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The 'fake called real' tag at 0:42 to 0:43 sits over an empty ring. The missed fake is not on screen, so the tag names an error the viewer cannot see.",
+   "fix": "Send the fake waveform through the ring as the tag appears.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "The term for the same idea drifts: 'marks' in ch2, 'clues' in ch3 1:27, 'vocoder marks' in ch4 0:39. A newcomer may take 'clues' for a new thing.",
+   "fix": "Use 'marks' throughout, or define 'clues' as the marks from chapter 2 at first use.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:25",
+   "severity": "minor",
+   "problem": "The GAN is shown as a forger icon and a critic icon around one waveform. The push-and-pull the narration describes is in words only, so the mechanism is not shown.",
+   "fix": "Animate the waveform passing from forger to critic and back, one step per sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The dashed lines carry 'dashed: a sketch, not data' in the smallest type on the stage, and no narration says what the dashes mean. The SONAR lines (1.5 to 0.16%) bunch at the bottom, so their trend is hard to read.",
+   "fix": "Say in the narration that the dashed lines are the easy sets, enlarge the SONAR labels, and spread the lines apart.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:36",
+   "severity": "minor",
+   "problem": "The chapter ends on 'a detector worth testing on makers nobody trained it on', which is a promise with no claim behind it. The coverage rule is stated at 1:27, and the viewer waits for ch4 without a result.",
+   "fix": "End on the rule's consequence from the source: 'Add the missing kind and the gap closes; add more of the same and it doesn't.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'fake called real ✗' flashes over the seen-vocoder 4% beat (0:42–0:43) with a mint ring and no fake clip on screen. The tag names an event the picture never draws.",
+   "fix": "Pass the fake clip through the ring while the tag shows, or move the tag to the held-out GAN beat at 0:44, where a clip is visible.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The last two frames both show the waveform in the same place, so nothing moves toward the dashed slot. The dashed leader to 'a maker it never met' also crosses the ring's face.",
+   "fix": "Animate the clip toward the dashed slot, or route the leader outside the ring.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Partly from a model change' stands in for the source's 'part of that last step comes from a change in layer aggregation rather than data'. At 1:16, 'the most varied fakes' drops the source's 'and channel conditions'.",
+   "fix": "Say 'part of that step comes from how layers are combined, not from data' and restore 'and channel conditions' at 1:16.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "One 40-word sentence lists four families with a relative clause. It is the longest line in the book and falls in the fastest chapter (168 wpm), so a listener has to hold the whole list before hearing the four items.",
+   "fix": "Split it: 'They sorted the fakes into four families, by how each was made. Programs that read text. Voice changers. Codecs that shrink sound and rebuild it. And vocoders, which turn a sketch of the sound into audio.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:14",
+   "severity": "minor",
+   "problem": "'It' stands for the detector from ch3 0:14 to 1:36, and the detector is named only at ch4 0:00. 'Flow vocoders' is never explained beyond 'a rival design'.",
+   "fix": "Name the detector the first time chapter 3 tests it, and give one clause defining flow from the paper's own description.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "The 'fake called real ✗' tag sits over an empty ring, with no fake clip on stage to show what was misjudged.",
+   "fix": "Show the fake clip with the tag, or bring the tag in when the clip enters.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "The six released detectors are flagged for training on test sets, but nothing on the page says whether AASIST4 was kept off them. A reader comparing 4% against 16% would ask first.",
+   "fix": "State that AASIST4 was kept off the fifteen test sets, if the paper says so, or cite the sentence that does.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'On one set it called about one real voice in six fake' never names the set. The source names ASVspoof 5, and the on-screen '1 in 6' has no set name either.",
+   "fix": "Say 'on ASVspoof 5' in the narration and under the '1 in 6' figure.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:10",
+   "severity": "minor",
+   "problem": "The mint ring (the colour the book uses for 'called real') glows over teal real-voice waveforms while the caption and narration say real voices are called fake. The 'real called fake' tag is absent from the frame at 70.2 s.",
+   "fix": "Flash the ring amber on a wrong call, and show the tag on the same beat as the 'real voices called fake' caption.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'The hardest single fake to catch' (unit selection) has no figure on screen, though the source gives 16.3%. OpenAI's 'worst' result (13.8%) is shown only in words beside research systems, while every other weak spot gets a dot grid.",
+   "fix": "Show 16.3% for unit selection, and 13.8% against 1.5 to 2.0% for research systems, the same way the filtered-fake 11% and 7% are shown.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "Six of the fifteen rings show 'n/a' with no key. A viewer cannot tell that n/a means 'not scored on this test set'.",
+   "fix": "Add 'n/a: not scored on that set' under the first n/a label.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "The recap 'Look at the weak spots together' shows one 'not in training' label and a black oval. The paid-services and filtered-fake pictures never come back, so the three weak spots are not recalled on screen.",
+   "fix": "Bring back the three small pictures (paid services, filtered fakes, unit selection) with their labels before 'The cutoff is a setting'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "The on-screen closing line 'A detector is reliable on makers it has met.' drops the 'usually' that the narration keeps. 'Whatever its home score' has no picture: no home-test label appears anywhere in chapter 4.",
+   "fix": "Put 'usually not on the rest' on screen with the first clause, and either show the home-test label or drop 'home score' from the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'Wrong about 16 percent of the time' and 'wrong about 4 percent' are equal-error rates at a per-set cutoff. The qualifier arrives at 1:02, after both numbers have been heard as plain error rates.",
+   "fix": "Name the figure at 0:17, e.g. 'at a balanced cutoff tuned per test set, the error was about 16 percent'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:09",
+   "severity": "minor",
+   "problem": "'On one set it called about one real voice in six fake' does not name the set. The source names ASVspoof 5, so the viewer cannot tell which benchmark it was.",
+   "fix": "Say 'on ASVspoof 5 it called about one real voice in six fake'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Look at the weak spots together' recaps three named weak spots (commercial voices, filtered fakes, unit selection) but redraws none of them. One 'not in training' label covers both commercial voices and filtered fakes, and the 1:16 frame shows a ring and a cutoff bar with nothing from the earlier clips.",
+   "fix": "Re-show the three clips small in a row, each with its reason tag (not in training, not in training, no marks to find).",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:40",
+   "severity": "minor",
+   "problem": "The '1%' 'home test' label that the design report says flickers on 'home score' is not on screen. No '1%' or 'home test' appears in the chapter 4 stage text, and the frames at 1:40–1:47 show only the heading, the call and the ring.",
+   "fix": "Either add the 1% label on 'home score' as planned or drop it from the design. The closing line does not need a number, but the report should match the pages.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "'OpenAI' is a faint orange label on the dark ring face for about 2 s, with no number or bar showing it is the worst. The 13.8% against 1.5–2.0% comparison in the source is not pictured.",
+   "fix": "Show OpenAI's rate as a dot grid beside the research systems' grid so the 'worst' claim can be seen.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'The best released detector scored on every test set was wrong about 16 percent of the time' is a garden path. 'Scored on every test set' is easily heard as the main verb, and this is the first time the 16% is heard.",
+   "fix": "'The best released detector, scored on every test set, was wrong about 16 percent of the time.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "'Fix one in advance and on one set it called about one real voice in six fake' uses 'one' three times, and the set is not named. The source names ASVspoof 5.",
+   "fix": "'Fix the cutoff in advance, and on ASVspoof 5 it called about one real voice in six fake, so it needs re-tuning.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:39",
+   "severity": "minor",
+   "problem": "'A detector is reliable on makers it has met and usually not on the rest, whatever its home score' states the paper's architecture result flatly about the sister's call, which the paper never tested. Only the on-screen 'an example' flags it.",
+   "fix": "'In this study, a detector was reliable on makers it had met and usually not on the rest. Your sister's call is an example, not a tested case.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:27",
+   "severity": "minor",
+   "problem": "Line 8's central claim ('reliable on makers they had seen, not on most they hadn't') has no picture of seen versus unseen. The stage is a near-static ring with faint text for about 10 seconds.",
+   "fix": "While the line plays, light the tiles for seen makers and leave the unseen ones dark.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 4, 1:39 to 1:47. The sister's call from the hook comes back, with the phone icon and waveform, and the ring holds one dashed tile for a maker it has never met. The caption reads 'A detector is reliable on makers it has met.' It is the book's whole argument in one frame, and it closes on the book's own opening.",
+ "confidence": "High on visuals and sync: I read all 26 pages and checked the stage text list against them. Medium on sound: I rely on the measured pace, loudness and slips, not on hearing the recording. Not checked: the quoted source lines beyond those supplied, and the spoken pronunciation of 'AASIST4'.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 0:25 says the rate is read 'where missed fakes and false alarms are equally common, with the cutoff tuned on that test set'. The cutoff demo (27.3 to 37.4 s) shows the balance point, and ch4 1:02 to 1:13 strikes out 'tuned on this set' and shows a fixed cutoff giving one real voice in six.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "The qualifier is on screen from 0:25, but the first reading at ch1 0:14 still says 'wrong about 1 percent of the time' and the '1% wrong' label appears at 25.0 s. Ch4 0:17 still says 'wrong about 16 percent of the time' with no cutoff phrase; the qualifier returns only at ch4 1:02.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "'Equal error rate' or EER never appears on screen; 'error rate' is used throughout (ch1 27.3 s). The 'clips wrong' phrasing is gone: ch1 0:37 now says 'their error rates run from 10 to 44 percent'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch2 0:38 says 'with more training tricks too', and the swing chart at ch2 1:04 to 1:21 shows training tricks at 4 points against data at 10 or more. The caveat is on screen, though the term itself is still undefined.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch2 0:48 to 1:05 shows three labelled rows (Wav2Vec2-AASIST 2.6x, XLSR+SLS 2.4x, AI4TRUST 300M 4.6x) with 'same design' and 'looser' tags on their words, and '2.4 to 4.6x' as the range.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "Ch2 1:17 attributes 'mostly a data effect' to the authors, which is the softening asked for. The fewer-tricks point is raised at ch1 1:18 and the more-tricks point at ch2 0:38, but it is not restated just before the conclusion.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "The conclusion is attributed to the authors at ch2 1:17, and the training-tricks difference is shown at ch2 0:38 and in the swing chart.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch2 1:23 to 1:29: 'more hours' is one colour with a few tile types repeated, and 'more kinds' is many colours and marks in the same ring.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "Ch3 1:07 to 1:16 now shows 6.87% and 6.09% under 'all tests, pooled'. 'A sketch, not data' (1:17 to 1:27) is still unexplained, the error axis has no value marks, and SONAR is not grouped under 'kept improving'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "The tags over fake waveforms now read 'fake called real' (ch3 0:42, 0:51, 0:58; frame at 60.3 s). 'Real × wrong' no longer sits over fakes.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "The ch4 0:33, 0:48 and 0:56 tags now read 'fake called real' on the text list, matching the narration for missed fakes.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "The narration now says 'usually not on the rest' and 'in this study'. The on-screen line at ch4 1:41 drops 'usually', and the 'an example' label on the sister's call is the right caveat.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "The tag text now matches the narration ('real called fake' at 1:10 on the text list) and the real-voice waveforms are teal. The ring glow at 70.2 s is still the mint colour for 'called real'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "Same as note 14: the label matches the narration, but the mint ring at 1:10 (70.2 s) reads as 'called real'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "'1 in 6' with six dots, one red, is on screen at ch4 1:10 and 're-tune on local real speech' is shown (1:12). The narration still says 'The cutoff is a setting, not a gap' (ch4 1:13).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "the note was wrong",
+   "why": "The source quote says 'the median system ... reaches an EER of about 1%', so 'typical' matches the median the source reports.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "Ch1 0:01 shows a phone icon beside the 'her voice' waveform (1.5 s) and the 'a fake of it' waveform (7.2 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "Ch1 0:50: the 'home test' label lands on the word 'test' (50.5 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch1 0:54 to 1:01: the new-fake examples arrive on 'new maker' (57.8 s), 'new language' and 'noisy line' (61.2 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same frame as note 19: 'home test' appears on the spoken word.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "Ch2 0:00 narration now reads 'Many machines that make speech leave marks', and the chapter no longer presents it as fact.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "Ch2 0:58 'same design' and 1:03 'looser' tags are readable on their words (frame at 64.0 s).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "The aggregation caveat is on screen at ch3 1:14 ('part of this is a model change, not data'), but 'and channel conditions' is still missing from the ch3 1:16 narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "Ch3 0:46 adds 'a rival design', but 'flow' is never explained. Ch2 1:04 says 'points of error', never 'percentage points'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "The black oval is labelled 'no marks to find' (ch4 1:18 to 1:27), and the ch3 closing dashed outline is labelled 'a maker it never met' (1:41).",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "'Voice changers' appears on its word at ch3 0:55, and 'only a few systems' at 1:05.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "partly fixed",
+   "why": "The values are now on the chart (6.87%, 6.09%) and the label is limited to the dashed lines, but 'a sketch, not data' still has no explanation.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "'A rival design' is added at ch3 0:46, but 'flow' is still undefined and the detector is not named until ch4 0:00.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "Ch3 1:06 says 'partly from a model change' and the screen says 'part of this is a model change, not data'. The source's word is 'aggregation'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "'16%' appears at ch4 0:21 on the spoken words 'sixteen percent'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "Ch4 0:11 to 0:17 shows n/a cells on six rings, the label 'best released, scored on all 15', and 'six trained on some test sets'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 41,
+   "now": "fixed",
+   "why": "Ch4 1:10 shows '1 in 6' with six dots, one red, and 'real voices called fake'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "The '1 in 6' figure is on screen at ch4 1:10, as asked.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "The narration now opens 'The answer, in this study:' (ch4 1:27), but the on-screen line at 1:41 states the rule without that qualifier.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "The 'best released, scored on all 15' label on screen (ch4 0:18) carries the caveat.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "Ch4 1:27 says 'The answer, in this study', replacing 'That answers the question'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "The balance-point qualifier now comes before the error figure is read (ch1 0:25), 'tuned on this set' is shown on the cutoff (ch1 0:35 to 0:37), and ch4 1:02 links back: 'Those rates used a cutoff tuned per test set.'",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "'Clips wrong' is gone, but ch1 0:23 still shows '1% wrong' before the qualifier at 0:25, and ch4 0:17 still reads 16% and 4% as 'wrong about' with no qualifier.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "ch1 0:37 now reads 'error rates run from 10 to 44 percent' instead of 'clips wrong'. ch4 0:17 still says 'wrong about 16 percent'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "The hook no longer makes the 'current systems' claim (ch1 0:00); the line reads 'A few seconds of her real voice were enough to fake it'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch2 0:50 to 1:05 shows three labelled rows (Wav2Vec2-AASIST, XLSR+SLS, AI4TRUST 300M) with their ratios, a '2.4 to 4.6x' range, and 'same design' and 'looser' tags.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch2 0:38 says 'with more training tricks too', ch2 1:04 to 1:21 shows 'training tricks off: 4 points' against 'data: 10+ points', and the narration now reads 'The authors call the gap... mostly a data effect'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Same as note 7: the training-tricks difference is on screen and in the narration, and 'data explains most' is softened to 'the authors call'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The 'more training tricks too' caveat sits at ch2 0:38, and the swing bars at ch2 1:04 to 1:21 show it as a separate effect of about 4 points.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch2 1:23 to 1:29: 'more hours' is one tile type repeated densely, and 'more kinds' is many colours and shapes. The two no longer look alike.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch3 1:07 to 1:17 shows 6.87% and 6.09%, labels the lines 'all tests, pooled', 'kept improving' and 'easy sets', and carries 'part of this is a model change, not data'. 'Dashed: a sketch, not data' is still unexplained.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch3 0:42 to 0:58: the missed-GAN, flow and voice-changer errors are tagged 'fake called real ✗' over fake waveforms, not 'real × wrong'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "No 'real × wrong' or 'fake × wrong' appears in the ch3 or ch4 frames. The missed fakes in ch4 0:31 to 0:57 are tagged 'fake called real ✗'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch4 1:27 opens 'The answer, in this study:', and the closing at 1:39 is 'A detector is reliable on makers it has met and usually not on the rest', with the sister's call tagged 'an example' on screen (1:40 to 1:47).",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch4 1:10: the tag reads 'real called fake ✗' over teal (real) waveforms, so the picture and the caption agree.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Same frame as note 14: the label matches the narration and the teal waveforms.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "'1 in 6 real voices called fake' is on screen (ch4 1:09 to 1:13), but the narration still says 'The cutoff is a setting, not a gap' (1:13).",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch1 0:01: a phone icon sits beside the 'her voice' waveform, and the call turns amber as 'a fake of it' at 0:06.",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "The 'home test' label appears at about 0:50, on the word 'test' in the narration.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "'new maker' appears at 0:56 and 'new language' at 0:58, with their waveforms, on the words.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 19: 'home test' appears on its word.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "The hook shows a phone icon beside the waveform (ch1 0:01 to 0:06).",
+   "reviewer": "story"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch2 0:58 'same design' and 1:03 'looser' appear on their words, and 'looser' is legible.",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "ch3 1:06 now says 'partly from a model change', and the chart reads 'part of this is a model change, not data'. 'And channel conditions' is still missing from ch3 1:16.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "ch2 1:04 now says 'the part that makes the final call', replacing 'the detector's last stage'. 'Flow' is still never defined (ch3 0:47 to 0:56), only glossed as 'a rival design'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "The black oval is labelled 'no marks to find' at ch4 1:19 when it first appears, and the dashed tile is labelled 'a maker it never met' at ch3 1:41.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "'Voice changers' appears on the word at about 0:55 (ch3), not after it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Same as note 31: the label lands on the word.",
+   "reviewer": "story"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "'16%' appears at about 0:21, on the word, with the XLSR-SLS grid.",
+   "reviewer": "story"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:11 says 'six had trained on some test sets', the n/a cells are on screen (0:13 to 0:18), and 16% is 'scored on all 15'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 43,
+   "now": "fixed",
+   "why": "ch4 1:27 'The answer, in this study' frames the claim as a finding, and the sister's call is tagged 'an example' on screen.",
+   "reviewer": "story"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 1:27 replaces 'That answers the question' with 'The answer, in this study', and the causal claim is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "ch2 0:00 now says 'Many machines' and the fingerprint is labelled 'a picture, not data' (0:05 to 0:09), but the narration still generalises beyond vocoders.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 0:30–0:37: the cutoff demo now puts the balance point on screen with a 'tuned on this set' tag (0:35–0:37), but a red '1% wrong' label still sits on the classic set at 0:23–0:26, and line 2 still says 'wrong about 1 percent'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "Same frames. The line that the figure moves with the cutoff never appears on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "'Equal error rate' is never shown. The screen says 'error rate' and 'classic set'; 'equally common' is pictured only through the cutoff demo (0:33–0:37).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch1 0:00 caption now reads 'A few seconds of her real voice were enough to fake it', with no 'current systems' claim.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch2 0:38–0:48: caption 'with more training tricks too' and a 'more tricks' label at 0:43.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch2 0:50–1:05: three named rows with 2.6×, 2.4× and 4.6×; 'same design' at 0:58 and 'looser' at 1:03, each on its words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "partly fixed",
+   "why": "ch2 1:17 now says 'mostly a data effect', but no 'fewer training tricks' line appears on screen. The 'training tricks off: 4 points' bar (1:09) carries part of the point.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch2 1:23–1:29: 'more hours' is one tile type repeated; 'more kinds' is many colours and shapes, so the two readings look different.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "ch3 1:07–1:17: 6.87% and 6.09% are on screen, with 'under one point' and 'part of this is a model change, not data'. The axis still carries no values.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch3 0:38–0:58: the 4%, 38%, 45% and 22–41% figures are no longer tagged 'real × wrong'; the tags read 'fake called real ✗' on fake clips.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch4 0:31–0:57: missed-fake frames carry 'fake called real ✗'; no 'real × wrong' appears on a fake clip in the sampled frames.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch4 1:40–1:47: 'A detector is reliable on makers it has met.' as heading, her call marked 'an example', and 'usually not on the rest' in the caption.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "ch4 1:09–1:13: the 'real voices called fake' label sits with teal (real) clips; no 'fake × wrong' remains.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "ch4 1:09–1:13: '1 in 6' (six dots, one red) and 're-tune on local real speech' are on screen. 'A setting, not a gap' is still the framing at 1:25–1:28.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "The verified quote now reads 'the median system', which supports 'typical' on the classic set.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch1 0:01: a phone icon sits beside the voice waveform from the first frame; 'a fake of it' appears in amber at 0:06.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "ch1 0:50: 'home test' appears on the word 'test', not seven seconds early.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch1 0:54–0:59: the three new fakes appear with the first words (0:54) and each names itself on its word (0:56–0:59).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same frames as note 19.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Same frames as note 18.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch2 0:00 caption now begins 'Many machines'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "ch2 0:00 still generalises from vocoders to 'one set for each kind of maker'; the narration does not narrow to vocoders.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch2 1:00–1:05: 'looser' is legible white text; 'same design' arrives on its word.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "ch3 1:14–1:16: 'part of this is a model change, not data' is on screen. The 'channel conditions' clause is not restored in the 1:16 line.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "ch2 1:07: 'the part that makes the final call' replaces 'last stage', and the axis reads 'points of error'. 'Flow' is still never defined.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch4 1:22–1:28: the black oval is labelled 'no marks to find'. ch3 1:41: the dashed slot is labelled 'a maker it never met'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch3 0:51: the tag reads 'fake called real ✗' over an orange fake clip.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "ch3 0:55–0:57: 'voice changers' appears with the spoken family name.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "partly fixed",
+   "why": "ch3 1:17–1:27: the lines are labelled, but 'a sketch, not data' now sits on the dashed easy-set lines (see issue 4).",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "'A rival design' is on screen at 0:49; 'flow' itself is still undefined.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "Same as notes 10 and 32: endpoints are labelled and the lines named, but the axis has no values and 'a sketch, not data' remains.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Same as note 31.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "partly fixed",
+   "why": "'Flow vocoders only' and 'a rival design' are on screen by 0:49. The detector is named only in chapter 4; chapter 3 keeps saying 'it'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "ch4 0:21: '16%' appears on 'sixteen' rather than early.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:15–0:18: six rings are greyed with 'n/a' and '6 trained on some test sets' is on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "partly fixed",
+   "why": "ch4 1:09: '1 in 6' is on screen, but the set (ASVspoof 5) is not named.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "ch4 1:09: '1 in 6' with six dots is on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "ch4 1:40: her call is tagged 'an example', but the narration still states the sister's case without a hedge.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 0:18–0:29: 'best released, scored on all 15' is on screen, and the n/a rings show which systems were not scored on all fifteen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 1:27–1:31: the caption opens 'The answer, in this study:'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "partly fixed",
+   "why": "ch1 0:25 now says the rate is read where misses and false alarms are equal, with the cutoff tuned on that set, and ch4 1:02 links back. But ch1 0:14 still says 'wrong about 1 percent of the time' first, and ch4 0:17 speaks 16% and 4% before the caveat.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "The balance-point wording is on first qualified use (ch1 0:25), but no line says the figure moves with the cutoff, and ch4 0:17 is still unqualified.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "partly fixed",
+   "why": "'Clips wrong' is gone: ch1 0:37 to 0:48 reads 'error rates run from 10 to 44 percent'. The first 1% line still says 'wrong about 1 percent of the time' (ch1 0:14), and 'equal-error rate' is never named.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "The ch1 0:00 hook no longer says 'current systems'. It is a first-person scenario that the screen labels 'an example'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch2 0:38 says 'with more training tricks too', and ch2 1:04 to 1:21 shows 'training tricks off: 4 points' beside 'data: 10+ points'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch2 0:56 to 1:05 shows three named rows, each with its ratio and a 'same design' or 'looser' tag, with 2.4 to 4.6 times as their range.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch2 1:17 says 'The authors call the gap ... mostly a data effect'. The tricks difference is stated at ch2 0:38, before the conclusion.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Same as note 5: the caveat is at ch2 0:38, and the 'mostly a data effect' wording is attributed at ch2 1:17.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch2 1:23 to 1:31: 'more hours' is one repeated tile type, and 'more kinds' is many colours and shapes. They read as different.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "The chart labels its lines, shows 6.87% and 6.09%, and says 'part of this is a model change, not data' (ch3 1:06 to 1:16). The dashed 'a sketch, not data' lines (ch3 1:17 to 1:27) stay unexplained.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch3 0:42, 0:51 and 0:58 tag fake clips 'fake called real ✗'. The 38%, 45% and 22 to 41% are shown as held-out misses.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch4 0:33, 0:48 and 0:56 use 'fake called real ✗' on missed fakes. 'Real × wrong' is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "ch4 1:27 says 'The answer, in this study' and 'not on most they hadn't' (fixed). ch4 1:39 still states the sister's-call case flatly, and 'an example' is the only flag.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "fixed",
+   "why": "The stage list puts 'real called fake ✗' at ch4 1:10 to 1:11, over teal (real) waveforms, and the narration says 'real voices called fake'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "Same as note 14: the label and the teal waveforms agree with the narration.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "partly fixed",
+   "why": "ch4 1:09 to 1:13 shows '1 in 6' with six dots and 're-tune on local real speech', and the line says 'needs re-tuning'. ch4 1:25 still says 'The cutoff is a setting, not a gap'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "fixed",
+   "why": "The verified quote now reads 'the median system in the Speech Anti-Spoofing Arena reaches an EER of about 1%', so 'typical' is supported (ch1 0:14).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch1 0:01 shows a phone icon beside the 'her voice' waveform.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "fixed",
+   "why": "'home test' appears at 0:50 on its word (stage 0:50 to 0:53).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "'new maker' at 0:57, 'new language' at 0:58 and 'noisy line' at 1:01, each on its word.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Same as note 17: the verified quote now says 'median'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 19: 'home test' is held until its word.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Same as note 18: the hook has a phone icon.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "'Most' is now 'Many' (ch2 0:00), but the line is still stated as fact, and the source's inferred, vocoder-only status is not marked.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "Same as note 24: 'many' narrows the claim, but nothing limits it to vocoders.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "'looser' sits under each of the two rows at ch2 1:03, and 'same design' is on its word at 0:58.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "partly fixed",
+   "why": "The aggregation caveat appears as 'partly from a model change' (ch3 1:06). 'And channel conditions' is still missing at ch3 1:16.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "partly fixed",
+   "why": "'A rival design' is added at ch3 0:47. 'Flow' is still undefined, and 'points' is still not 'percentage points' (ch2 1:04).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "The black oval is labelled 'no marks to find' (ch4 1:19 to 1:28). The ch3 closing tile is a dashed outline labelled 'a maker it never met'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch3 0:42, 0:51 and 0:58 use 'fake called real ✗' on fake clips, not 'real × wrong'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "fixed",
+   "why": "'voice changers' is on its word at 0:55, and 'only a few systems' sits under 'changes voice' by 1:05.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "partly fixed",
+   "why": "'A sketch, not data' is kept only on the dashed easy-set lines (ch3 1:17 to 1:27), and the narration never explains it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "partly fixed",
+   "why": "'A rival design' is added at ch3 0:47, but no clause explains what flow vocoders do.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "partly fixed",
+   "why": "ch3 1:06 says 'partly from a model change'. The aggregation caveat is simplified but present.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "partly fixed",
+   "why": "ch3 1:06 is the same as note 34: the caveat is in, but 'pooled' or 'aggregation' is not named.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 36,
+   "now": "partly fixed",
+   "why": "The chart labels the 6.87% and 6.09% points, 'under one point' and 10% and 100% (ch3 1:06 to 1:16). The axis has no values, and the dashed sketch lines stay unexplained.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 37,
+   "now": "fixed",
+   "why": "Same as note 31: 'voice changers' is on its word.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "The detector is still 'it' through ch3 and named only at ch4 0:00. 'Flow vocoders' is still undefined.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 39,
+   "now": "fixed",
+   "why": "'16%' appears at 0:21, on 'sixteen' (stage 0:21 to 0:29), not before.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 40,
+   "now": "fixed",
+   "why": "ch4 0:11 says 'six had trained on some of the test sets', and six rings are greyed 'n/a' at ch4 0:13 to 0:18.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 41,
+   "now": "partly fixed",
+   "why": "ch4 1:02 says 'about one real voice in six', but the set is still 'on one set', not ASVspoof 5.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 42,
+   "now": "fixed",
+   "why": "'1 in 6' is on screen at ch4 1:09 to 1:13, with six dots and one red.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 43,
+   "now": "partly fixed",
+   "why": "ch4 1:27 adds 'in this study'. ch4 1:39 still states the sister's call flatly, and 'an example' is the only on-screen flag.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 44,
+   "now": "fixed",
+   "why": "ch4 0:11 says 'six had trained on some of the test sets', and the ch4 0:17 stage label reads 'best released, scored on all 15'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 45,
+   "now": "fixed",
+   "why": "ch4 1:27 says 'The answer, in this study', replacing 'That answers the question'.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.5,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7,
+    "clarity": 7,
+    "story": 8.5,
+    "visual": 6.5,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.82,
+   "scores": {
+    "accuracy": 7.25,
+    "depth": 7.42,
+    "clarity": 7.42,
+    "story": 8.5,
+    "visual": 7.42,
+    "sync": 8.25,
+    "sound": 8.33,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

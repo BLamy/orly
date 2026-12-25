@@ -1,0 +1,769 @@
+{
+ "version": 1,
+ "slug": "notes-between-tokens",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Thinking That Gets Thrown Away",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Looped Transformers run shared layers repeatedly within each token.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Looped Transformers iterate shared layers within each token"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "superposing multi-step refinement into fixed weights"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A forward pass in the paper's main setting runs eight iterations of the shared core block.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8, model configurations",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "for a forward pass with eight Core iterations"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A looped model discards the refined final state once the next token is predicted.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "discarding the refined state once the next token is predicted"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Two earlier methods, Full-bandwidth and Recycler, inject each position's previous state into a fixed-depth single-stream model.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, related work",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Full-bandwidth [ 32 ] (multiplicative gating) and Recycler [ 6 ] (additive adapter) inject prior states into a fixed-depth single-stream stack"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Both prior designs merge the token and the carried state into a single stream before the looped backbone.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "whether via additive fusion (Recycler) or multiplicative gating (Full-bandwidth), they collapse the token embedding"
+      },
+      {
+       "label": "Section 3.3, feedback transformation",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Conditioning the gate on $e_{t}$ lets each token selectively filter relevant information from $h_{t-1}$"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "they collapse the token embedding $e_{t}$ and the preceding state $h_{t-1}$ into a single $d$ -dimensional residual stream"
+      },
+      {
+       "label": "Appendix 10, Recycler (adds)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Loop + Recycler injects $e_{t}+W\\operatorname{RMSNorm}(z_{t})$ with zero-initialized $W$"
+      },
+      {
+       "label": "Appendix 10, Full-bandwidth (the token sets the gate)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Loop + Full-bandwidth applies $\\operatorname{RMSNorm}(Uz_{t}\\odot\\sigma(G\\operatorname{RMSNorm}(e_{t})))$ on active feedback passes"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The authors attached the two existing feedback mechanisms to a 113M looped model and compared at matched training FLOPs.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "attaching existing single-stream cross-token feedback mechanisms directly onto a 113M Looped Transformer backbone"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Under matched training FLOPs"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "They scored each model on loss, a measure of how surprised it is by text it hasn't seen. Lower is better.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "we track validation cross-entropy (Val CE)"
+      },
+      {
+       "label": "Appendix 11.1, validation loss",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Mean unweighted final-pass next-token CE on shared held-out sets"
+      },
+      {
+       "label": "Table 1, column header (lower is better)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Val CE $\\downarrow$"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "finish behind on both Val CE (2.102 and 2.118 vs. 2.098)"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "In the paper's 113M test at matched FLOPs, both single-stream note-passing variants trailed the looped model without a note at every validation-loss checkpoint and finished with higher loss.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "both single-stream fusions trail the plain Looped Transformer at every Val CE checkpoint and finish behind on both Val CE (2.102 and 2.118 vs. 2.098)"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Simply grafting single-stream cross-token feedback onto a looped backbone therefore degrades performance rather than compounding gains."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Run It Twice",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Strict token-by-token feedback would break the sequence parallelism that makes pretraining fast.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "to preserve sequence parallelism during pretraining"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "each position $t$ fuses its token embedding with the preceding position’s continuous final state $h_{t-1}$"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Training approximates the ideal token-by-token recurrence with a finite number of right-shifted passes, mostly two.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "to preserve sequence parallelism during pretraining … right-shifted approximation"
+      },
+      {
+       "label": "Section 3.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "primarily $K=2$ , i.e., one-hop state feedback"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "In the first pass, each position receives zero feedback.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "pass 1 takes zero feedback"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "In the second read each position gets the previous position's finished state from the first read, zeroed at sequence and document boundaries, with small uniform jitter added during training only.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "shifts states right by one position with boundary zeros"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "feedback is zeroed at sequence and document boundaries"
+      },
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "uniform jitter $\\epsilon^{[k-1]}\\sim\\mathcal{U}(-0.02,0.02)$ regularizes training feedback (omitted at evaluation)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The feedback passes run in parallel across all positions of the sequence.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "right-shifted feedback passes processed in parallel across sequence positions"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The gate is computed from the current token and filters which parts of the previous state come through.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, feedback transformation",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "lets each token selectively filter relevant information from"
+      },
+      {
+       "label": "inject_feedback, gate",
+       "repo": "zgcagi/Recurloop@7eeb4d84aa5f359cdac17a3511446d0c3871f0d0",
+       "path": "recurloop/modeling_recurloop.py",
+       "lines": "151-154",
+       "quote": "gate = self.G(F.rms_norm(e, (e.size(-1),), eps=eps)).sigmoid()"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The feedback is rescaled to the token's own norm so it neither vanishes nor overwhelms the token.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, feedback transformation",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "so the carried signal neither vanishes nor overwhelms the token embedding"
+      },
+      {
+       "label": "inject_feedback, scale",
+       "repo": "zgcagi/Recurloop@7eeb4d84aa5f359cdac17a3511446d0c3871f0d0",
+       "path": "recurloop/modeling_recurloop.py",
+       "lines": "155",
+       "quote": "scale = (e.float().square().mean(-1, keepdim=True) + eps).sqrt()"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The authors chose a feedback strength of 0.3 as the best balance of history use and stability.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, feedback strength",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "$\\alpha=0.3$ strikes the best balance between history utilization and representation stability"
+      },
+      {
+       "label": "Section 3.3, feedback strength (the sweep)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Sweeping $\\alpha\\in\\{0,0.05,0.1,0.3,0.6\\}$ and a learned scalar gain"
+      },
+      {
+       "label": "Section 3.3, feedback strength (the trade-off)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Smaller gains ( $\\alpha\\in\\{0.05,0.1\\}$ ) reach slightly lower Val CE, but $\\alpha=0.3$ wins on QA BPB by a clear margin and is our chosen setting"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The authors identify preserving an unperturbed token pathway, a Stream 1 that stays the token alone, as the key to combining the two loops.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Our analysis shows that the key is to preserve an unperturbed token pathway"
+      },
+      {
+       "label": "Section 3.3, stream separation",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Keeping Stream 1 unperturbed preserves a clean anchor for current token identity"
+      },
+      {
+       "label": "Section 4.1, forward pass",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "b_{t}=\\big[e_{t},\\;e_{t}+\\alpha a_{t}\\big]"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Two Copies of Every Token",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The authors used held-out linear probes on the model's internal state, scored by the share of variance explained, to test why single-stream fusion fails.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Held-out linear probes [ 1 ] of the Pass-2 Prelude output"
+      },
+      {
+       "label": "Appendix 10.1, probe protocol",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "evaluated on all 256 odd held-out batches (2.09M tokens) via variance explained"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "With additive feedback the current-token probe score drops to 58.8%, versus 82.8% for the final asymmetric design.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "drops 24.0 pp below Augmented to 58.8%"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "strong token $R^{2}$ ( 82.8% , highest of the four"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "With multiplicative gating the token collapses onto a near-constant carrier and its probe score falls to 48.5%.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "collapses it onto a near-constant carrier"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "cutting token $R^{2}$ to 48.5%"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The final design, called Recurloop, keeps Stream 1 as the unperturbed token embedding and adds the gated feedback only to Stream 2.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, definition",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "defines the Recurloop Transformer"
+      },
+      {
+       "label": "Section 3.3, stream separation",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Keeping Stream 1 unperturbed preserves a clean anchor for current token identity"
+      },
+      {
+       "label": "forward, two-stream input",
+       "repo": "zgcagi/Recurloop@7eeb4d84aa5f359cdac17a3511446d0c3871f0d0",
+       "path": "recurloop/modeling_recurloop.py",
+       "lines": "206-207",
+       "quote": "torch.stack((e,second), -2)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Feeding the same mixture to both streams leaves later layers unable to fully separate token and note; the note probe score is 7.1 points lower than with an unperturbed Stream 1.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "cannot fully disentangle"
+      },
+      {
+       "label": "Appendix 10.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "drops $7.1\\text{ pp}$ in history $R^{2}$ (49.3% vs. 56.4%"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "In the final design the first routing layer learns opposite-sign weights that subtract Stream 1 from Stream 2 and raise the feedback-to-token ratio 2.2 times.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "subtracting Stream 1 from Stream 2 keeps Stream 1 token-dominated while boosting the feedback-to-token ratio by $\\mathbf{2.2\\times}$ into Attention and Stream 2"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The unperturbed-Stream-1 design has the highest history probe score, 56.4%, of the designs compared; the others the paper reports are 49.3% (Equal split), 45.3% (Concatenated) and 5.7 points lower (Recycler).",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "an unperturbed Stream 1 yields the highest history $R^{2}$ ( 56.4% )"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "unplotted Concatenated reaches 89.4% token / 45.3% history $R^{2}$"
+      },
+      {
+       "label": "Appendix 10.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "drops $7.1\\text{ pp}$ in history $R^{2}$ (49.3% vs. 56.4%"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "(and history $R^{2}$ trails by $5.7\\text{ pp}$ )"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Backward gradient size does not explain the differences: the clean-copy design has about twice the two-hop gradient of the equal split, but the multiplying design had the largest gradient and the worst validation loss.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "cross-pass backward gradient magnitude alone does not explain these performance differences"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "although Augmented retains stronger two-hop gradients than Equal split (3.69% vs. 1.88%)"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Loop + Full-bandwidth shows the largest raw two-hop gradient norm (4.80%) yet yields the worst Val CE"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Keeping the token's copy unperturbed lets later routing separate token and history signals; the authors conclude that forward information fusion, not backward gradient size, governs whether the two loops combine well.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.3, stream separation",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Keeping Stream 1 unperturbed preserves a clean anchor for current token identity so dynamic routing can separate token and history signals cleanly"
+      },
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Forward information fusion, rather than raw backward gradient magnitude, therefore governs cross-axis loop unification."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The mechanistic diagnostics were run on the smallest, 113M-parameter model.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "we analyze the 113M 10B constant-LR endpoints"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Same Compute, More Reasoning",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The largest of the four Recurloop models, 1.3B parameters, is compared with standard and looped models at matched training FLOPs.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "We compare all models at both Recurloop’s token count and its training-FLOP budget"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Large 1.3B unique parameters"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "At matched FLOPs the cheaper-per-token baselines repeat the fixed dataset across epochs (plain 561B tokens, looped 275B, over 130B unique ones), while Recurloop, which does more arithmetic per token, makes one epoch.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "lower-compute-per-token baselines must spend extra FLOPs repeating the dataset across multiple epochs"
+      },
+      {
+       "label": "Section 5.5, Table 4 discussion",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "execute $2.1$ – $2.4\\times$ and $4.2$ – $5.1\\times$ more active causal FLOPs per token than Standard"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Transformer | 561 | 6997"
+      },
+      {
+       "label": "Table 1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Looped Transformer | 275 | 6997"
+      },
+      {
+       "label": "Section 5.1",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "matching one epoch for Recurloop"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "At 1.3B and matched FLOPs, loss is the same for Recurloop and the looped model, while Recurloop scores 73.24% on GSM8K against 59.67% for the looped model.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Val CE is comparable (1.30 vs. 1.30)"
+      },
+      {
+       "label": "Table 1, Recurloop row",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "| 1.30 | 0.88 | 44.02 | 37.09 | 73.24 |"
+      },
+      {
+       "label": "Table 1, looped row",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "| 1.30 | 0.89 | 35.87 | 27.33 | 59.67 |"
+      },
+      {
+       "label": "Table 1, plain Transformer row (loss 1.35 and GSM8K 46.63, drawn on stage as 47, not spoken)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "| Transformer | 561 | 6997 | 1.35 | 0.94 | 34.20 | 24.67 | 46.63 |"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "and GSM8K ( $+13.57$ ) all open wide gaps"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "On boxes whose contents were changed, both baselines score 4.9% and Recurloop scores 24.1%.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "collapse to 4.9% on actively updated boxes … whereas Recurloop reaches 24.1%"
+      },
+      {
+       "label": "Section 5.4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "models track objects across seven boxes after $0$ – $7$ sequential state-changing operations"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "At the same 113M iso-FLOPs setting as the earlier test, Recurloop's validation loss is 2.080, below the looped model's 2.098, and both single-stream fusions finish behind it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "this final design lowers Val CE below the plain Looped Transformer (2.080 vs. 2.098) while using only half its training tokens, whereas both single-stream fusions fall behind it"
+      },
+      {
+       "label": "Section 3.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "finish behind on both Val CE (2.102 and 2.118 vs. 2.098)"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "On the 400M fixed-dataset test, Recurloop reached the looped model's loss in 0.54 times the time (1.85 times faster), a figure derived from its FLOP ratio and measured MFU, although its raw per-token training throughput is lower.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.5",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "$1.85\\times$ faster ( $0.54\\times$ time; 39.7% vs. 51.2% MFU at $0.418\\times$ FLOPs) on the 400M 84B fixed dataset"
+      },
+      {
+       "label": "Table 4, Looped row, 1.3B",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "45.7 | 24.0 | 58.5 |"
+      },
+      {
+       "label": "Table 4, Recurloop row, 1.3B",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "67.4 | 8.2 | 42.0 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Recurloop's two-pass decoding uses twice the key-value cache at inference, and the experiments stop at 1.3B parameters, with larger scales named as a next step.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "two-pass Parallel KV decoding uses $2\\times$ KV cache at inference"
+      },
+      {
+       "label": "Section 4.2, one-pass mode",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Single-pass KV-cached decoding ( $1\\times$ KV cache, highest throughput)"
+      },
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Across 113M to 1.3B parameters"
+      },
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "extending Recurloop to more residual streams and larger scales is a natural next step"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Preserving an unperturbed token pathway lets carried history fuse with current tokens.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, the second read (mainly two passes in training)",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "primarily $K=2$ , i.e., one-hop state feedback"
+      },
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Preserving an unperturbed token pathway, realized through gated RMS-rescaled feedback, asymmetric two-stream multiplexing, and a periodic multi-pass schedule, enables cleaner information fusion between current tokens and carried history."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "In the paper's tests, up to 1.3B parameters, Recurloop beat the standard and looped baselines on grade-school math and box tracking; the paper ties the gain to preserving an unperturbed token pathway.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Conclusion",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Across 113M to 1.3B parameters, Recurloop outperforms standard and looped baselines at every scale under matched tokens and FLOPs"
+      },
+      {
+       "label": "Section 5.2",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "First, reasoning gains outpace raw validation loss"
+      },
+      {
+       "label": "Section 5.2, math",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "and GSM8K ( $+13.57$ ) all open wide gaps"
+      },
+      {
+       "label": "Section 5.4, box tracking",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "whereas Recurloop reaches 24.1%"
+      },
+      {
+       "label": "Introduction",
+       "url": "https://arxiv.org/abs/2612.03907v1",
+       "quote": "Our analysis shows that the key is to preserve an unperturbed token pathway"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

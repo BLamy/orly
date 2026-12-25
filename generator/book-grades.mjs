@@ -18,8 +18,10 @@ const from = argv.includes('--from')
   ? join(ROOT, argv[argv.indexOf('--from') + 1])
   : join(runsDir, readdirSync(runsDir).filter((f) => f.endsWith('.json')).sort().at(-1));
 const run = JSON.parse(readFileSync(from, 'utf8'));
-// the run before this one (by file name), for before/after deltas in the tab
-const older = readdirSync(runsDir).filter((f) => f.endsWith('.json') && join(runsDir, f) < from).sort().at(-1);
+// the run before this one (by file name), for before/after deltas in the tab. Grades of books that were played
+// (generator/grade-book.mjs) are not comparable with the older ones, which were given from transcripts: there "before" is
+// the same book's previous round.
+const older = run.evidence ? null : readdirSync(runsDir).filter((f) => f.endsWith('.json') && join(runsDir, f) < from).sort().at(-1);
 const prevRun = older ? JSON.parse(readFileSync(join(runsDir, older), 'utf8')) : null;
 const PREV = new Map((prevRun?.books || []).map((g) => [g.slug, g]));
 const lib = JSON.parse(readFileSync(join(ROOT, 'public', 'generated', 'library.json'), 'utf8')).books;
@@ -67,6 +69,8 @@ const books = run.books
       bestMoment: g.bestMoment,
       confidence: g.confidence,
       gradedBy: g.gradedBy,
+      ...(g.evidence ? { evidence: g.evidence } : {}),
+      ...(g.rounds?.length > 1 ? { prev: { mean: g.rounds.at(-2).mean, scores: g.rounds.at(-2).scores } } : {}),
       ...(PREV.has(g.slug) ? { prev: { mean: round2(DIMS.reduce((n, k) => n + PREV.get(g.slug).scores[k], 0) / DIMS.length), scores: PREV.get(g.slug).scores } } : {}),
     };
   })
@@ -78,6 +82,8 @@ const out = {
   date: run.date,
   rubric: run.rubric,
   graders: run.graders,
+  ...(run.evidence ? { evidence: run.evidence } : {}),
+  ...(run.read ? { read: run.read } : {}),
   ...(prevRun ? { prevDate: prevRun.date, prevNote: prevRun.note } : {}),
   ...(run.note ? { note: run.note } : {}),
   bar: 8.5,

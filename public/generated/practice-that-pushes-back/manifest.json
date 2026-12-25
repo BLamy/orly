@@ -1,0 +1,204 @@
+{
+  "format": 3,
+  "slug": "practice-that-pushes-back",
+  "title": "Practice That Pushes Back",
+  "subtitle": "A survey of AI that improves by changing its opponents, tasks and judges",
+  "animal": "animal.webp",
+  "accent": "#f28c28",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "Co-Evolution in Agentic Systems: Toward Self-Directed Evolution Beyond Human Design",
+    "authors": [
+      "Qing Zong",
+      "Jiayu Liu",
+      "Junhao Shen",
+      "Zecong Tang",
+      "Linsi Wu",
+      "Yuxuan Liu",
+      "Rui Wang",
+      "Zhaowei Wang",
+      "Weiqi Wang",
+      "Cheng Qian",
+      "Xiusi Chen",
+      "Yangqiu Song"
+    ],
+    "publishedDate": "2026-08-10",
+    "selectedForDate": "2026-08-12",
+    "stableId": "arXiv:2608.10299",
+    "arxivBaseId": "2608.10299",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2608.10299",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.10299",
+    "canonicalUrl": "https://arxiv.org/abs/2608.10299",
+    "pdfUrl": "https://arxiv.org/pdf/2608.10299",
+    "officialCodeUrl": "https://github.com/zongqing0068/awesome-co-evolution",
+    "officialCodeCommit": "59d7ca140036c7bd3f8d719db360122de9a26204",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 124 visible upvotes on the Hugging Face page for 2026-08-12; the next two papers showed 92 and 73 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "A List That Runs Dry",
+      "blurb": "A chatbot masters its fixed practice list, and then there is nothing left to learn from.",
+      "scene": "books/practice-that-pushes-back/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        8.523,
+        17.065,
+        24.93,
+        34.48,
+        40.087,
+        52.003,
+        59.242,
+        66.826
+      ],
+      "duration": 73.2
+    },
+    {
+      "number": 2,
+      "title": "An Opponent That Learns",
+      "blurb": "Give the learner a rival that adapts, and the practice stops going stale.",
+      "scene": "books/practice-that-pushes-back/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        6.923,
+        14.344,
+        20.74,
+        30.114,
+        41.436,
+        49.657,
+        57.304,
+        66.482,
+        72.445
+      ],
+      "duration": 85.307
+    },
+    {
+      "number": 3,
+      "title": "The Environment Moves",
+      "blurb": "Tasks, judges and whole worlds can learn too, and each way of moving has its own way to fail.",
+      "scene": "books/practice-that-pushes-back/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        8.154,
+        17.361,
+        23.604,
+        35.864,
+        48.005,
+        54.72,
+        65.277,
+        71.8,
+        80.028,
+        90.623
+      ],
+      "duration": 100.296
+    },
+    {
+      "number": 4,
+      "title": "Changing the Rule",
+      "blurb": "What the evidence shows, why the survey suspects a hand-written rule is the limit, and the last thing a system can hand over.",
+      "scene": "books/practice-that-pushes-back/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.11,
+        19.42,
+        28.751,
+        38.567,
+        51.059,
+        61.925,
+        73.17,
+        82.569,
+        92.475
+      ],
+      "duration": 101.421
+    }
+  ]
+}

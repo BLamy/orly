@@ -146,6 +146,11 @@ export async function synthesizeChapter({
   sep = SEP,
   // Opt-in narration speed (0.7–1.2; 1.0 = the voice's normal pace). Omitted → request unchanged.
   speed,
+  // e.g. 'mp3_44100_192' when the recording will be encoded again. Omitted → request unchanged.
+  outputFormat,
+  // What is said right before and after, when only part of a chapter is recorded: it keeps the tone. Not read, not billed.
+  previousText,
+  nextText,
 }) {
   if (!apiKey) throw new Error('ELEVENLABS_API_KEY is required for TTS');
   if (speed !== undefined) validateSpeed(speed);
@@ -161,6 +166,9 @@ export async function synthesizeChapter({
   const res = await client.textToSpeech.convertWithTimestamps(voiceId, {
     text,
     modelId,
+    ...(outputFormat ? { outputFormat } : {}),
+    ...(previousText ? { previousText } : {}),
+    ...(nextText ? { nextText } : {}),
     ...(await voiceSettingsFor(client, voiceId, speed)),
   });
   const mp3 = Buffer.from(res.audioBase64, 'base64');
@@ -178,5 +186,7 @@ export async function synthesizeChapter({
     approxSegments: approx,
     scriptLen: text.length,
     alignLen: al.characters.length,
+    /** when each character is spoken, as ElevenLabs returned it */
+    alignment: al,
   };
 }

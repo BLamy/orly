@@ -1,0 +1,199 @@
+{
+  "format": 3,
+  "slug": "shared-map",
+  "title": "The Shared Map",
+  "subtitle": "How one small model learned to file a sentence, a photo and a video in the same place",
+  "animal": "animal.webp",
+  "accent": "#5ad1c4",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "WeMM-Embedding: WeChat Multi-Modal Embedding Technical Report",
+    "authors": [
+      "Junjie Zhou",
+      "Ke Mei",
+      "Lei Li",
+      "Tianyi Wang",
+      "Fengyun Rao",
+      "Jing Lyu"
+    ],
+    "publishedDate": "2026-08-25",
+    "selectedForDate": "2026-08-26",
+    "stableId": "arXiv:2608.24053",
+    "arxivBaseId": "2608.24053",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2608.24053",
+    "huggingFaceUrl": "https://huggingface.co/papers/2608.24053",
+    "canonicalUrl": "https://arxiv.org/abs/2608.24053",
+    "pdfUrl": "https://arxiv.org/pdf/2608.24053",
+    "projectUrl": "https://github.com/Tencent/WeMM-Embedding",
+    "officialCodeUrl": "https://github.com/Tencent/WeMM-Embedding",
+    "officialCodeCommit": "a1935e10a486ad57efc626a1469ca3ca68dd3ac1",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 72 visible upvotes on the Hugging Face page for 2026-08-26; the next two papers showed 69 and 67 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "A Rabbit in the Grass",
+      "blurb": "A search that has to match words, photos and video, and why two specialist models aren't enough.",
+      "scene": "books/shared-map/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        9.344,
+        21.342,
+        30.508,
+        40.324,
+        49.507,
+        56.529,
+        71.665,
+        81.112
+      ],
+      "duration": 93.299
+    },
+    {
+      "number": 2,
+      "title": "One Blank Slot",
+      "blurb": "How a language model turns anything into a single point, and how training pulls matches together.",
+      "scene": "books/shared-map/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        8.991,
+        15.733,
+        24.031,
+        32.763,
+        43,
+        50.929,
+        62.663,
+        75.009,
+        83.409,
+        92.625
+      ],
+      "duration": 100.334
+    },
+    {
+      "number": 3,
+      "title": "Choosing What to Push Away",
+      "blurb": "The change that mattered most: keeping each batch to one kind of task, and the second stage that sharpens the map.",
+      "scene": "books/shared-map/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        6.108,
+        17.736,
+        29.084,
+        37.14,
+        45.237,
+        54.58,
+        65.213,
+        78.258,
+        89.813
+      ],
+      "duration": 100.622
+    },
+    {
+      "number": 4,
+      "title": "What It Buys",
+      "blurb": "The scores, the steps that earned them, the limits the authors state, and the answer to the question.",
+      "scene": "books/shared-map/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        7.112,
+        16.954,
+        23.62,
+        35.468,
+        43.715,
+        53.201,
+        66.771,
+        79.768,
+        93.722
+      ],
+      "duration": 104.135
+    }
+  ]
+}

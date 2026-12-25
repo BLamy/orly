@@ -1,0 +1,729 @@
+{
+ "version": 1,
+ "slug": "same-model-new-shell",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Edit That Breaks Something",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "In the paper's browser setting, an agent can add a patient tag by clicking through the app's UI.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Appendix D.2, Table 12",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Click through the UI to add a patient tag"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The base browser prompt ends a state-changing task with a UI change and a confirming screenshot, then stop.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.4, Table 14, base prompt",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "make the change in the UI, screenshot to confirm, then stop"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Our reading: a screenshot confirms what is rendered, not that the change persisted; the evolved prompt adds a reload to confirm persistence.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Appendix D.4, Table 14, evolved prompt",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "reload or navigate away/back to confirm persistence, then stop"
+      },
+      {
+       "label": "Appendix D.3, What evolution changed in the harness",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "confirms both the rendered UI and the backing state before declaring the task done."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A harness is the prompts, tools, notes and control flow wrapped around the model.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, DarwinX",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the prompts it reads, the tools it can call, the notes it keeps, and the control flow that sequences its actions"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "With the weights fixed, every reported gain is a statement about the harness alone.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, DarwinX",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Because the weights never move, every gain we report is a statement about the harness alone."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Self-improving agent systems edit their own procedure and keep the changes that help.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the agent edits its own procedure and keeps changes that help"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "An edit that fixes one family of tasks can silently regress another.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "an edit that fixes one family of tasks silently regresses another"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Many prompt and tool changes win on a small subset but lose on the full benchmark, so the final selection criterion must reflect the full benchmark.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "many prompt and tool changes win on a small subset yet lose on the full benchmark"
+      },
+      {
+       "label": "Section 1, introduction",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the selection criterion must reflect the final benchmark rather than a narrow local objective."
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The search is driven only by the benchmark's own verifier, which gives a binary pass or fail per task, with no gold solutions.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4, in-domain evolution",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Its only supervision is the task-level verifier outcome"
+      },
+      {
+       "label": "Section 4, in-domain evolution",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "binary pass-rate"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Fitness comes from each benchmark’s own verifier"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Repeated runs of the same agent on the same tasks diverge even at temperature zero, so on noisy agent benchmarks a single lucky rollout can look like a capability gain.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 10, selection under noisy evaluation",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "repeated runs of the same agent on the same tasks diverge even at temperature zero"
+      },
+      {
+       "label": "Section 2.5, measurement and confirmation",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "on noisy agent benchmarks a single lucky rollout can masquerade as a capability gain"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "An Edit Has to Earn Its Place",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each round picks a promising harness and asks for one small addition aimed at a task the agent currently fails.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2.2, branch evolution",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Each round picks a promising harness from the archive and asks for one small addition aimed at a task the agent currently fails."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "DarwinX proposes additive edits, runs the edited agent on the tasks it is given, and keeps an edit only when the evidence shows a new solve without breaking old ones.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 2, DarwinX",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "runs the edited agent on real tasks"
+      },
+      {
+       "label": "Section 2.2, branch evolution",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the proposer produces an additive harness edit"
+      },
+      {
+       "label": "Section 2.2, branch evolution",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "it may change prompts, skills, tools, control flow, or source code"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A child must measurably improve on at least one task without giving up more than a small tolerance of what its parent solved.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.1, fitness and the contract",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "it must measurably improve on at least one task without giving up more than a small tolerance of what its parent solved"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Before proposing an edit, the system picks what evidence to look at: a failed run, a stronger solver's successful run, or the contrast between the agent's own passes and failures on the same task.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.4, learning signals",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "a failed run, a stronger solver’s successful one, or the difference between the agent’s own passes and failures on the same task"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "On Terminal-Bench 2.1 candidates are screened at three runs per task on rotating subsets and steering nodes are confirmed at five runs on the full suite; a variant may enter on a noisy signal but shapes later search only after the stricter probe.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.1, RQ1",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "screening candidates at avg@ $3$ on rotating subsets and confirming steering nodes at avg@ $5$ on the full suite"
+      },
+      {
+       "label": "Section 2.1, fitness and the contract",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "a variant may enter the tree on a promising but noisy signal, yet it earns the right to shape future search only after clearing the stricter probe"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The archive is a tree where each node holds a harness snapshot, its edit, per-task scores, trial evidence and distilled lessons.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2, DarwinX",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "each node is a harness snapshot together with its edit delta, per-task scores, trial evidence, and distilled lessons"
+      },
+      {
+       "label": "Section 2.3, population and recombination",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Every scored variant is retained as a first-class archive node."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A variant that is worse on average may be the only one that solves a particular task.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, population and recombination",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "a variant that is worse on average may be the only one that cracks a particular task"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A specialist is a variant that solves a task no sibling solves, and parallel branches grow specialists with different solved-task signatures.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, population and recombination",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "A specialist is any variant that additionally solves a task no sibling does."
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A merged child is kept only if it inherits the wins of both parents, so a merge can only add coverage.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 2.3, population and recombination",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the merged child is kept only if it inherits the wins of both parents, so a merge can only add coverage"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Harness edits are human-readable, and every promotion leaves a diff a reviewer can read beside its evidence.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix E, auditability",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Every promotion leaves a diff a reviewer can read beside the evidence that justified it"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Check Before You Say Done",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "In the browser run, the base prompt said to make the change in the UI, screenshot, and stop; the evolved prompt says to verify state and UI and to reload or navigate away and back to confirm persistence.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Table 14, base vs evolved browser prompt",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "make the change in the UI, screenshot to confirm, then stop"
+      },
+      {
+       "label": "Table 14, base vs evolved browser prompt",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "verify both app-owned state/readback and the rendered UI"
+      },
+      {
+       "label": "Table 14, base vs evolved browser prompt",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "reload or navigate away/back to confirm persistence, then stop"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Each evolved browser skill states an explicit acceptance contract before acting, then confirms both the rendered UI and the backing state before declaring the task done.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Appendix D.4, what evolution changed",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "states an explicit acceptance contract before acting"
+      },
+      {
+       "label": "Appendix D.4, what evolution changed",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "confirms both the rendered UI and the backing state before declaring the task done"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Every skill the evolved lineage adds over base Monet belongs to one verification and artifact-contract family, and none adds domain knowledge.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 8.1, the evolved skill bundle (Terminal-Bench 2.1)",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "TB2.1 skill-bundle diff: the seven skills the evolved lineage adds over base Monet, all in one verification / artifact-contract family"
+      },
+      {
+       "label": "Section 8.1, the evolved skill bundle",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the evolved lineage adds seven harness skills, and every one belongs to a single family, verification / artifact-contract"
+      },
+      {
+       "label": "Section 8.1, the evolved skill bundle",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "None adds domain knowledge; each makes the agent establish and check an explicit acceptance contract"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A neutral harness at higher effort on the same frozen base reaches only 78.0%, below the evolved harness's 83.2% at high effort.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "a neutral harness at higher effort (Terminus-2, xhigh) reaches only 78.0%, below DarwinX ’s 83.2% at high effort"
+      },
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the pure harness gain is $+5.2$ points"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "On the six tasks that flipped from failing to solved, the evolved harness roughly doubles turns, 22 versus 11.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "On the six tasks that flip from failing to solved, the evolved harness roughly doubles turns (22 vs. 11)"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "On the 69 tasks both agents already solve, compute barely moves (13 vs 12 turns); extra compute goes where reasoning was previously insufficient.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "on the 69 tasks both agents already solve, compute barely moves (13 vs. 12 turns)"
+      },
+      {
+       "label": "Section 4.1, the gain is the harness, not compute",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "it allocates additional test-time compute where reasoning was previously insufficient"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Across the 88 tasks with paired measurements, 36 improve, 43 are unchanged and 9 regress.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, preservation behavior",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Across the 88 tasks with paired measurements, 36 improve, 43 are unchanged, and 9 regress"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "On Terminal-Bench 2.1 the largest cluster gains were ML and scientific computing (+14.8 points) and data and database tasks (+13.8), where the difficulty is procedural rather than knowledge-bound.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, where evolution helps",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "ML & scientific-computing tasks"
+      },
+      {
+       "label": "Section 4, where evolution helps",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "( $60.1\\!\\to\\!74.9\\%$ , $+14.8$ points)"
+      },
+      {
+       "label": "Section 4, where evolution helps",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "data/database tasks ( $83.9\\!\\to\\!97.8\\%$ , $+13.8$ )"
+      },
+      {
+       "label": "Section 4, where evolution helps",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Their difficulty is procedural rather than knowledge-bound"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Terminal-Bench is the tightest coupling: the search optimizes and is scored on the same suite.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, in-domain evolution",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "since the search optimizes and is scored on the same suite"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Test It Never Saw",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "On a frozen GPT-5.5, DarwinX lifts base Monet (default effort) from 75.5% to 83.2% (high effort) on Terminal-Bench 2.1 under the strict leaderboard protocol.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4, gain over base Monet",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "DarwinX lifts base Monet from 75.5% to 83.2%"
+      },
+      {
+       "label": "Section 4, Table 2",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Monet (base)\nGPT-5.5 / default\n75.5 $\\pm$ 3.5"
+      },
+      {
+       "label": "Section 4, evaluation setup",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "binary pass-rate, avg@ $5$ at the official $k{=}5$ ; GPT-5.5 base"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The harness is frozen before the held-out split is touched, so no held-out task can feed back into the archive.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5, held-out generalization",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the harness is frozen before the split is touched, so no held-out task can feed back into the archive"
+      },
+      {
+       "label": "Section 4, in-domain test-time evolution",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "This is the tightest coupling on the ladder of § 3"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "The merged harness reaches 28 of 41, above every individual specialist and every off-the-shelf agent evaluated, but the one-task margin over the strongest is suggestive rather than statistically decisive.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 5.1, the population absorbs the proxy",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the merged harness reaches 28, above every individual specialist"
+      },
+      {
+       "label": "Section 5, held-out generalization",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Monet ( DarwinX ) on Opus 4.8 resolves 28/41 (68.3%) , the best result on the split and above every off-the-shelf agent we evaluate"
+      },
+      {
+       "label": "Section 5, setup",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "evaluated on 41 disjoint held-out tasks"
+      },
+      {
+       "label": "Section 5, robustness caveats",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "we treat the one-task margin over the strongest off-the-shelf agent (Claude Code, Opus 4.8) as suggestive rather than statistically decisive"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "In the browser benchmark, evolution used 300 synthetic intents scored by an LLM judge and never saw a real task; reporting used deterministic verifiers on 1,260 real tasks. The paper calls this the widest gap on its ladder of tests.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6, intro",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "This is the widest gap on the ladder of § 3 : the task distribution changes, and so does the reward source, from an LLM judge during evolution to a deterministic verifier at test time."
+      },
+      {
+       "label": "Section 6.1, evolution signal",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Evolution uses 300 synthetic intents"
+      },
+      {
+       "label": "Section 6.1, evolution signal",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Final reporting uses pass@1 on 1,260 disjoint real tasks with deterministic verifiers."
+      },
+      {
+       "label": "Section 6.1, evolution signal",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "An LLM judge scores synthetic trajectories"
+      },
+      {
+       "label": "Section 6.1, evolution signal",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "no real WAI task influences selection"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Audit-clean pass@1 rose from 43.5% to about 93%, with every invalid trajectory counted as a failure; invalid trajectories fell from 293 to 17, and the evaluation-plane, privileged-knowledge and exploit shortcuts disappeared entirely (the 17 left are raw-state edits).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.2, gain over base Monet",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "the evolved harness improves from 43.5% to 93.0% audit-clean"
+      },
+      {
+       "label": "Section 6.2, headline",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "count as failures, even if passed by the verifier"
+      },
+      {
+       "label": "Section 6.3, mechanism shift",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "evolution reduces invalid trajectories from 293 to 17, the evaluation-plane, privileged-knowledge, and exploit mechanisms disappear entirely"
+      },
+      {
+       "label": "Appendix D.2, rubric",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "evaluation-plane access (hidden task or verifier data, reset and state endpoints)"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The Terminal-Bench harness scores 84.2% on SWE-bench Verified without any in-domain feedback, 3.4 points over the 80.8% reference, and all compared harnesses span just 80.8 to 84.2%.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 7, transfer",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "reaches 421/500 (84.2%) official pass@1"
+      },
+      {
+       "label": "Section 7, transfer",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "over the 80.8% fix-skill reference"
+      },
+      {
+       "label": "Section 9, attribution and measurement limits",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "official scores across the harnesses we compare span just 80.8–84.2%"
+      },
+      {
+       "label": "Section 7, cross-benchmark transfer",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "we run the best Terminal-Bench 2.1 harness unchanged on all 500 SWE-bench Verified"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The experiments evaluate the complete system, so the archive, parent selector and merge operator are not separately isolated, and the verification and contract explanation is plausible rather than causal. In the browser evolution run every merge attempt was reverted.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.1, evolution signal",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "recombination is attempted repeatedly, but every merge is reverted, so the gains accrue along a short accepted primary lineage"
+      },
+      {
+       "label": "Section 11, conclusion",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "so the archive, the parent selector, and the merge operator are not separately isolated"
+      },
+      {
+       "label": "Section 11, conclusion",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "explain them plausibly rather than causally"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "With the model frozen, DarwinX raised scores on Terminal-Bench, on held-out tasks and on real browser tasks, though on Terminal-Bench 9 of 88 paired tasks regressed.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 11, conclusion",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "DarwinX improves a frozen-model agent by selecting over a population of harness variants rather than training new weights"
+      },
+      {
+       "label": "Section 11, conclusion",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "TerminalWorld held-out from 25 to 28 of 41 tasks"
+      },
+      {
+       "label": "Section 4, preservation behavior",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "Across the 88 tasks with paired measurements, 36 improve, 43 are unchanged, and 9 regress"
+      },
+      {
+       "label": "Section 2.1, fitness and the contract",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "without giving up more than a small tolerance of what its parent solved"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "A frozen model is not a fixed agent; the harness is the surface that can still move. The evolved browser prompt replaces stop-after-a-screenshot with a reload to confirm persistence.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 11, conclusion",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "a frozen model is not a fixed agent. The harness is the surface that can still move"
+      },
+      {
+       "label": "Table 14, evolved browser prompt",
+       "url": "https://arxiv.org/abs/2608.07545v1",
+       "quote": "reload or navigate away/back to confirm persistence, then stop"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

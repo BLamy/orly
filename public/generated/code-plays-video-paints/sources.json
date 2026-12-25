@@ -1,0 +1,770 @@
+{
+ "version": 1,
+ "slug": "code-plays-video-paints",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Game That Can't Wait",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Interactive uses such as games need content to respond immediately to the user.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "where content must respond immediately to the user"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "Most video generators work offline: the user enters a prompt, waits minutes or longer, and gets the complete video only when generation finishes.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a user enters a prompt, waits for minutes or even tens of minutes, and receives the complete video only after generation finishes"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "However, most of them still follow an offline, one-shot generation paradigm: a user enters a prompt, waits for minutes or even tens of minutes, and receives the complete video only after generation finishes."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "With offline generation the user can only wait and cannot interact while the video is made.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "the user can only passively wait to receive information and cannot actively initiate any interaction"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "During this process, the user can only passively wait to receive information and cannot actively initiate any interaction."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Offline video models clean up the whole video together over many steps and produce a clean video only at the end.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "the model denoises the entire video synchronously over many steps and only produces an entire clean video at the end"
+      },
+      {
+       "label": "Section 1, Introduction",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "This limitation comes from the offline diffusion paradigm, where the model denoises the entire video synchronously over many steps and only produces an entire clean video at the end."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Vidu S3's renderer generates video one chunk at a time; the authors are at Shengshu Technology (and Tsinghua University).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Streaming Game Rendering",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "At inference, the renderer generates one chunk at a time."
+      },
+      {
+       "label": "Title block",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Affiliation: Tsinghua University, Shengshu Technology"
+      },
+      {
+       "label": "Section 2.2, Method",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Block-causal attention enables chunk-by-chunk streaming generation"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A running game needs something that keeps its state; in Vidu S3-Game a multi-agent system maintains the persistent world state.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a dedicated multi-agent system maintains the persistent world state and evolves the game during play"
+      },
+      {
+       "label": "Section 1, Contributions (item 3)",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a video model that renders low-fidelity RGB gameplay in real time"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "In Vidu S3-Game a coding agent sets up the scene and core rules and the engine runs the generated code; a multi-agent system keeps the persistent world state and, in live encounters, a role-playing agent drives the non-player characters; the video model defines how the game looks.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a coding agent initializes the playable scene and core rules from the game description"
+      },
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "During live encounters, a role-playing agent drives non-player characters"
+      },
+      {
+       "label": "Section 4.2, Model Overview",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The engine executes the generated code and renders low-fidelity RGB frames during play."
+      },
+      {
+       "label": "Section 1, Vidu S3-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "This design lets the code define how the game works while the video model defines how it looks."
+      },
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a dedicated multi-agent system maintains the persistent world state and evolves the game during play"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Blocks First, Paint Second",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Vidu S3-Game takes a natural-language description and turns it into a playable game.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Vidu S3-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Vidu S3-Game turns a natural-language description into a playable game"
+      },
+      {
+       "label": "Section 1, Vidu S3-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Vidu S3-Game turns a natural-language description into a playable game and lets the world develop as the user plays."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A coding agent sets up the playable scene and the core rules from the game description.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a coding agent initializes the playable scene and core rules from the game description"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The engine renders simple 3D models from the current gameplay camera, as low-fidelity RGB frames that show basic shapes and colours.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "These frames also show the basic shapes and colors of each character’s clothes"
+      },
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "the engine renders simple 3D models from the current gameplay camera"
+      },
+      {
+       "label": "Section 4.2, Model Overview",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The engine executes the generated code and renders low-fidelity RGB frames during play."
+      },
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "In Vidu S3-Game , the engine renders simple 3D models from the current gameplay camera."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The engine's frames carry layout, character motion and camera movement; the video renderer supplies fine texture and lighting.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The resulting RGB frames capture scene layout, character motion, and camera movement."
+      },
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The video renderer adds fine textures and lighting."
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The video renderer adds fine textures and lighting to the engine's low-fidelity frames.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The video renderer adds fine textures and lighting."
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A separate reference image sets the overall visual style and may depict a different scene from the gameplay; the paper's examples include Charcoal Sketch and Knitted Textile.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "A separate reference image sets the overall visual style and can depict a different scene from the gameplay."
+      },
+      {
+       "label": "Figure 46",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Figure 46 : Charcoal Sketch (World-Model Track)."
+      },
+      {
+       "label": "Figure 47",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Figure 47 : Knitted Textile (World-Model Track)."
+      },
+      {
+       "label": "Section 4.3, Inference Infrastructure",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "A single, separate reference image sets the visual style for all gameplay chunks."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The code defines how the game works while the video model defines how it looks.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 1, Vidu S3-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "This design lets the code define how the game works while the video model defines how it looks."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The renderer draws one chunk at a time, and each chunk takes its layout, motion and camera path from the gameplay video.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Model Overview and Streaming Game Rendering",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "At inference, the renderer generates one chunk at a time."
+      },
+      {
+       "label": "Section 4.2, Streaming Game Rendering",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The low-fidelity gameplay video provides the scene layout, character motion, and camera trajectory."
+      },
+      {
+       "label": "Section 1, Contributions (item 3)",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a video model that renders low-fidelity RGB gameplay in real time"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "One style image serves all chunks, and frame-aligned attention ties each target frame to its matching gameplay frame.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.3, Inference Infrastructure",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "A single, separate reference image sets the visual style for all gameplay chunks."
+      },
+      {
+       "label": "Section 4.2, Streaming Game Rendering",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "frame-aligned attention links each target frame to its corresponding gameplay frame"
+      },
+      {
+       "label": "Section 3.2, Frame-aligned attention",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "each target frame attends to source-video tokens only at the corresponding time index"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "The engine's frames carry layout, motion, camera movement and the basic shapes and colours of characters' clothes; the video renderer adds textures and lighting, and the style reference sets the overall look.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "These frames also show the basic shapes and colors of each character’s clothes"
+      },
+      {
+       "label": "Section 4.1, Style Reference Pairing",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "while drawing fine textures and lighting from the style reference"
+      },
+      {
+       "label": "Section 4.2, Streaming Game Rendering",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The low-fidelity gameplay video provides the scene layout, character motion, and camera trajectory."
+      },
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The resulting RGB frames capture scene layout, character motion, and camera movement."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Stranger in Green",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Players may meet characters who are not in the initial reference image.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "players may encounter characters who are absent from the initial reference image"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A narrative agent summarises the player's recent behaviour and, with the persistent world state, writes the next plot stage.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Conditioned on this summary and the persistent world state, the agent writes the next plot stage"
+      },
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "At event milestones or upon player requests, a narrative agent distills the recorded gameplay trace into a summary of recent player behavior and intent."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "When the plot adds a character, the narrative agent also defines simplified 3D geometry and base outfit colors for the engine.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "alongside simplified 3D geometry and base outfit colors for consistent visual instantiation in the engine"
+      },
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "When the plot calls for new cast members, the agent also creates their character profiles and storylines"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The paper describes in-place code patches without resetting the session, but its reported comparisons do not test runtime code updates.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The runtime applies code patches in place without resetting the session"
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "they do not test runtime code updates"
+      },
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a coding agent translates these requirements into incremental patches to the executable game code"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A depth map gives distance to visible surfaces and leaves clothing colour and material unspecified.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Depth maps describe the distance to visible surfaces, leaving clothing color and material unspecified."
+      },
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Prior work uses depth maps, semantic segmentation maps, or renderings of simplified 3D geometry to pass scene layout and motion from the game engine to the video renderer."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A label map tags pixels by object class, so two characters in different outfits can share the same label.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Semantic segmentation labels pixels by object class, so two characters wearing different outfits can share the same label."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "By design the engine's RGB frames show basic shapes and colours of each character's clothes, including characters who enter during play, so the renderer is given the clothing colour of a character absent from the style reference; the paper reports no test of this on runtime characters.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The renderer then has little information about what those characters are wearing."
+      },
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "These frames also show the basic shapes and colors of each character’s clothes, including those of characters who enter during play."
+      },
+      {
+       "label": "Section 4.1, Style Reference Pairing",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The renderer thus learns geometry, motion, and clothing colors from the gameplay frames, while drawing fine textures and lighting from the style reference."
+      },
+      {
+       "label": "Section 4.2, RGB Gameplay Proxies",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "In Vidu S3-Game , the engine renders simple 3D models from the current gameplay camera."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Training needs time-aligned pairs of low-fidelity gameplay and high-fidelity target video.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, Data Preparation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Training Vidu S3-Game requires time-aligned pairs of low-fidelity RGB gameplay and high-fidelity target videos"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Each training clip's style reference is a target frame redrawn as a different scene in the same style, to keep the renderer from copying layout or character identity from the target frames; the renderer learns geometry, motion and clothing colours from the gameplay frames.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1, Style Reference Pairing",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "To prevent the renderer from copying layout or character identity from target frames, we redraw a target frame as a different scene in the same visual style"
+      },
+      {
+       "label": "Section 4.1, Style Reference Pairing",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The renderer thus learns geometry, motion, and clothing colors from the gameplay frames, while drawing fine textures and lighting from the style reference."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What It Buys, and Where It Stops",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Raters recorded whether they preferred Vidu S3-Game, a tie, or the baseline.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Table 6 caption, Section 6.4",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Each bar gives the percentages of cases in which raters preferred Vidu S3-Game, recorded a tie, or preferred the baseline, in that order."
+      },
+      {
+       "label": "Section 6.1.3, Human Pairwise Preference Evaluation Across S3-Bench",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "We conduct human pairwise preference evaluations across S3-Bench-Avatar, S3-Bench-Editing, and S3-Bench-Game using anonymized model outputs with randomized presentation positions within each paired comparison, rated by evaluators with relevant domain expertise."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "In the 89-case, 5 s rendering track, which pairs low-fidelity gameplay with a style reference image, raters preferred Vidu S3-Game in 37 cases against SolarRenderer, the closest of three baselines, recorded 27 ties, and preferred SolarRenderer in 25; the tie-adjusted rate of about 0.57 is only slightly above an even 0.5.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "In the 5 s rendering track of S3-Bench-Game (Table 6 ), we compare Vidu S3-Game with SolarRenderer, StreamRender-H3, and Invoker-Render."
+      },
+      {
+       "label": "Section 6.1.1, S3-Bench-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "an 89-case rendering track (5 s each) that pairs low-fidelity RGB gameplay with a style reference image and proxy control signals"
+      },
+      {
+       "label": "Section 6.4, Tie-Adjusted vs. Direct Preference Breakdown",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "raters preferred Vidu S3-Game in 37 of the 89 rendering cases, recorded 27 ties, and preferred SolarRenderer in 25"
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The reported comparisons assess perceived video quality, motion quality, consistency, and human preference in these clips; they do not test runtime code updates, interaction-rule correctness, or the persistence of executable state across scenes."
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming: Rendering Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "On the 89-case, 5 s rendering track (Table 6 ), Vidu S3-Game leads all three baselines in Overall preference, with tie-adjusted rates of 0.5674 against SolarRenderer, 0.6685 against StreamRender-H3, and 0.7247 against Invoker-Render (41.6%–58.4% direct wins)."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "In the 10 s world-model track, rivals are conditioned on a starting image and controls such as keyboard input or camera trajectories.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 6.4",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "conditioned on a stylized starting image, scene-description text, and interactive keyboard controls for movement and camera rotation"
+      },
+      {
+       "label": "Section 6.4",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "(conditioned on sinbad camera trajectories)"
+      },
+      {
+       "label": "Section 6.4",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "In the 10 s world-model track"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "In the 35-case world-model track Vidu S3-Game rendered a low-poly game generated by a coding agent, and against four world-model rivals (Happy Oyster, Genie 4, Hy-Nomas, LingBot World 2.0) it led overall preference, with direct win rates between 77.1% and 91.4%.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.4",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Vidu S3-Game renders the low-fidelity RGB stream of a low-poly game generated by a coding agent"
+      },
+      {
+       "label": "Section 6.4, World-Model Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "On the 35-case, 10 s world-model generation track of S3-Bench-Game"
+      },
+      {
+       "label": "Section 6.4, World-Model Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "0.8714 against Happy Oyster, 0.9000 against Genie 4, 0.8857 against Hy-Nomas"
+      },
+      {
+       "label": "Section 6.4, World-Model Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "0.9429 against LingBot World 2.0"
+      },
+      {
+       "label": "Section 6.4, World-Model Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "corresponding to direct win rates of 77.1%–91.4%"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Motion quality showed the largest margins in the world-model track; the paper defines it as the naturalness and coherence of movement.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.4, World-Model Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Motion quality yields the largest margins"
+      },
+      {
+       "label": "Section 6.4, World-Model Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "91.4%–97.1% direct wins"
+      },
+      {
+       "label": "Section 6.1.3, S3-Bench-Game Evaluation Protocol",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Motion quality measures the perceived naturalness and coherence of movement in the generated video."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The reported comparisons do not test runtime code updates, interaction-rule correctness or persistence of executable state across scenes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "they do not test runtime code updates, interaction-rule correctness, or the persistence of executable state across scenes"
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The reported comparisons assess perceived video quality, motion quality, consistency, and human preference in these clips; they do not test runtime code updates, interaction-rule correctness, or the persistence of executable state across scenes."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The rendering and world-model tasks in S3-Bench-Game last 5 s and 10 s respectively, and the reported comparisons do not test runtime code updates.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Figure 16 caption, Section 6",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "rendering and world-model tasks last 5 s and 10 s, respectively"
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "The reported comparisons assess perceived video quality, motion quality, consistency, and human preference in these clips; they do not test runtime code updates, interaction-rule correctness, or the persistence of executable state across scenes."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The design gives rules to code, world state to an agent system, and appearance to video; Vidu led overall preference in both tracks; the reported comparisons assess how clips look and do not test rule correctness or persistent state, so they do not show whether the split helps.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 6.4, Code-Driven Gaming: Rendering Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Vidu S3-Game leads all three baselines in Overall preference"
+      },
+      {
+       "label": "Section 6.1.1, S3-Bench-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "an 89-case rendering track (5 s each) that pairs low-fidelity RGB gameplay with a style reference image and proxy control signals"
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "Vidu S3-Game renders the low-fidelity RGB stream of a low-poly game generated by a coding agent"
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming: Rendering Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "temporal consistency yields tie-adjusted rates of 0.5056 for Invoker-Render and 0.4944 for Vidu S3-Game"
+      },
+      {
+       "label": "Section 1, Vidu S3-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "This design lets the code define how the game works while the video model defines how it looks."
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "they do not test runtime code updates, interaction-rule correctness, or the persistence of executable state across scenes"
+      },
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "a dedicated multi-agent system maintains the persistent world state and evolves the game during play"
+      },
+      {
+       "label": "Section 6.4, Code-Driven Gaming: World-Model Track",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "On the 35-case, 10 s world-model generation track of S3-Bench-Game (Table 6 ), Vidu S3-Game leads in Overall preference across all four baselines, reaching tie-adjusted preference rates of 0.8714 against Happy Oyster, 0.9000 against Genie 4, 0.8857 against Hy-Nomas (sinbad camera trajectory), and 0.9429 against LingBot World 2.0 (keyboard), corresponding to direct win rates of 77.1%–91.4%."
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "In Vidu S3-Game the code defines how the game works and the video model defines how it looks; what a non-player character does in a live encounter is decided by a role-playing agent, not by the code.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Section 1, Vidu S3-Game",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "This design lets the code define how the game works while the video model defines how it looks."
+      },
+      {
+       "label": "Section 4.2, Agent-Based Game Generation",
+       "url": "https://arxiv.org/abs/2612.05429v3",
+       "quote": "During live encounters, a role-playing agent drives non-player characters (NPCs) using their authored profiles, active storyline context, and memory of prior interactions with the player."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

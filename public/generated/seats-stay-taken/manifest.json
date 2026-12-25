@@ -1,0 +1,249 @@
+{
+  "format": 3,
+  "slug": "seats-stay-taken",
+  "title": "The Seats Stay Taken",
+  "subtitle": "AI agents rebuild websites by using them, and mostly miss what the sites remember",
+  "animal": "animal.webp",
+  "accent": "#e8b04a",
+  "sources": "sources.json",
+  "series": "Daily Papers by Hugging Face",
+  "paper": {
+    "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
+    "authors": [
+      "Yuxuan Zhang",
+      "Yiwen Xie",
+      "Haoxiang Cao",
+      "Shaoyong Li",
+      "Hao Zhang",
+      "Dingjie Song",
+      "Junwen Miao",
+      "Tianlin Qu",
+      "Xinyang Bai",
+      "Yuxuan Wu",
+      "Jiarong Liang",
+      "Songcheng Cai",
+      "Qiulin Shang",
+      "Qiqi Lin",
+      "Rui-Jie Zhu",
+      "Cong Wei",
+      "Ruoxi Ning",
+      "Ziyang Wu",
+      "Yubo Wang",
+      "Cheng Luo",
+      "Haowen Xue",
+      "Yanfu Chen",
+      "Yulin Qiu",
+      "Liya Zhu",
+      "Zonglin Wu",
+      "Yipeng Zhu",
+      "Xinrui Qin",
+      "Xiangchao Chen",
+      "Zelin Zhao",
+      "Zining Huang",
+      "Yueyang Wang",
+      "Zehao Jin",
+      "Wenlong Deng",
+      "Jingyuan Zhang",
+      "Mingyang Gao",
+      "Jingzhe Ding",
+      "Xingwei Qu",
+      "Jiajun Shi",
+      "Keming Wu",
+      "Ziyan Jiang",
+      "Weicheng Gu",
+      "Xian Wu",
+      "Xueguang Ma",
+      "Wentao Ma",
+      "Yi Lu",
+      "Yuyu Zhang",
+      "Jimmy Lin",
+      "Haodong Duan",
+      "Rui Meng",
+      "Ge Zhang",
+      "Dongfu Jiang",
+      "Wenhu Chen",
+      "Ping Nie",
+      "Shen Yan",
+      "Kelsey R. Allen"
+    ],
+    "publishedDate": "2026-12-23",
+    "selectedForDate": "2026-12-24",
+    "stableId": "arXiv:2612.39766",
+    "arxivBaseId": "2612.39766",
+    "version": "v1",
+    "doi": "10.48550/arXiv.2612.39766",
+    "huggingFaceUrl": "https://huggingface.co/papers/2612.39766",
+    "canonicalUrl": "https://arxiv.org/abs/2612.39766",
+    "pdfUrl": "https://arxiv.org/pdf/2612.39766",
+    "projectUrl": "https://website-bench.com/",
+    "officialCodeUrl": "https://github.com/TIGER-AI-Lab/WebsiteBench",
+    "officialCodeCommit": "7f571f71c28369da9b58bd541257443a070053c4",
+    "popularityEvidence": "Ranked #1 Paper of the Day with 199 visible upvotes on the Hugging Face page for 2026-12-24; the next two papers showed 186 and 92 upvotes."
+  },
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scriptPolish": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan",
+      "sessions": 1
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "The Copy That Forgets",
+      "blurb": "A copy of a cinema site can look perfect and still forget every seat you book.",
+      "scene": "books/seats-stay-taken/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        12.916,
+        20.807,
+        29.193,
+        39.524,
+        50.03,
+        58.535,
+        70.724,
+        78.614,
+        90.335
+      ],
+      "duration": 96.73
+    },
+    {
+      "number": 2,
+      "title": "A Site You Learn by Pressing",
+      "blurb": "The agent sees only the glass front. Everything that matters is behind it.",
+      "scene": "books/seats-stay-taken/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        7.01,
+        17.669,
+        26.376,
+        37.431,
+        46.878,
+        53.875,
+        63.385,
+        76.148,
+        88.443
+      ],
+      "duration": 99.266
+    },
+    {
+      "number": 3,
+      "title": "Seen, Not Built",
+      "blurb": "Agents visit the pages, finish few workflows, and fail about nine in ten of the ones they saw.",
+      "scene": "books/seats-stay-taken/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        10.725,
+        21.065,
+        28.333,
+        38.979,
+        50.445,
+        59.432,
+        69.045,
+        76.96,
+        82.618
+      ],
+      "duration": 95.774
+    },
+    {
+      "number": 4,
+      "title": "Look, Then Prove It",
+      "blurb": "What helps, what doesn't, what the paper can't tell us, and the answer.",
+      "scene": "books/seats-stay-taken/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        9.131,
+        19.316,
+        27.691,
+        34.258,
+        44.393,
+        53.279,
+        62.18,
+        71.311,
+        81.858,
+        92.035
+      ],
+      "duration": 98.341
+    }
+  ]
+}

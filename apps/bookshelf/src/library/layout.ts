@@ -22,10 +22,11 @@ export const CLEAR = 12;
 export const SERIES_GAP = 36;
 /** The sides of the rack the tapes stand in: .lib-rack's padding. */
 const RACK = 18;
-/** The room a plant gets when there is no reason to give it more or less, and the least. */
+/** The room a plant gets when there is no reason to give it more or less. */
 const PLANT_ROOM = 220;
-const LEAST_ROOM = 122;
 const MOST_PLANTS = 4;
+/** A plant may be drawn this much narrower than it was modelled for, and no more. */
+const SQUEEZE = 0.88;
 
 export interface ShelfGroup {
   /** What the label on the board says. Loose books have none. */
@@ -67,6 +68,8 @@ interface Piece extends Run {
   /** Stands against the piece before it when both land on the same board. */
   joins: boolean;
 }
+
+type Shapes = Record<PlantKind, PlantShape>;
 
 const slotOf = (g: ShelfGroup) => (g.kind === 'tapes' ? TAPE_SLOT : BOOK_SLOT);
 const partOf = (g: ShelfGroup) => (g.kind === 'tapes' ? TAPE_PART : BOOK_PART);
@@ -113,8 +116,15 @@ interface Plan {
 const seamsIn = (row: Piece[]) => row.filter((p, i) => i > 0 && !p.joins).length;
 const booksIn = (row: Piece[]) => sum(row.map((p) => p.width));
 
+/** The least room 0, 1, 2 … plants can share, if the narrowest ones are picked. All of a board's plants are different,
+ *  so three need more than three times what one does. */
+const leastRooms = (shapes: Shapes) => {
+  const narrow = Object.values(shapes).map((s) => s.minWidth * SQUEEZE).sort((a, b) => a - b);
+  return Array.from({ length: MOST_PLANTS + 1 }, (_, n) => sum(narrow.slice(0, n)));
+};
+
 /** Every way to fill a board that holds these pieces and no others. */
-function plansFor(row: Piece[], width: number): Plan[] {
+function plansFor(row: Piece[], width: number, least: number[]): Plan[] {
   const seams = seamsIn(row);
   const plans: Plan[] = [];
   for (let between = 0; between <= Math.min(seams, MOST_PLANTS); between++) {
@@ -123,10 +133,10 @@ function plansFor(row: Piece[], width: number): Plan[] {
       const plants = between + ends;
       const besidePlants = 2 * between + Math.min(ends, 2);
       const room = width - booksIn(row) - (seams - between) * SERIES_GAP - stretches * partOf(row[0].group) - besidePlants * CLEAR;
-      if (room < plants * LEAST_ROOM) continue;
+      if (room < least[plants]) continue;
       // Plants can shrink or grow some, and a stretch can take a little more bare board than it needs.
       const spare = room - plants * PLANT_ROOM;
-      const strain = spare < 0 ? spare / (plants * (PLANT_ROOM - LEAST_ROOM)) : spare / (plants * 80 + stretches * 80);
+      const strain = spare < 0 ? spare / (plants * PLANT_ROOM - least[plants]) : spare / (plants * 80 + stretches * 80);
       plans.push({
         between,
         ends,
@@ -139,7 +149,7 @@ function plansFor(row: Piece[], width: number): Plan[] {
 
 /** Breaks the run into boards so that all of them fill well, the way a paragraph is
  *  broken into lines: one greedy board can leave the next with a single short series. */
-function breakIntoBoards(pieces: Piece[], width: number): Piece[][] {
+function breakIntoBoards(pieces: Piece[], width: number, least: number[]): Piece[][] {
   const n = pieces.length;
   const cost = new Array<number>(n + 1).fill(Infinity);
   const from = new Array<number>(n + 1).fill(0);
@@ -148,7 +158,7 @@ function breakIntoBoards(pieces: Piece[], width: number): Piece[][] {
     for (let j = i + 1; j <= n; j++) {
       const row = pieces.slice(i, j);
       if (row.length > 1 && row.some((p) => p.group.alone)) break;
-      let best = Math.min(...plansFor(row, width).map((p) => p.cost));
+      let best = Math.min(...plansFor(row, width, least).map((p) => p.cost));
       if (best === Infinity) {
         if (row.length > 1) break; // adding more books cannot make room
         best = 50; // a window too narrow for even one piece still has to show it
@@ -208,8 +218,6 @@ function widen(s: Stretch, by: number) {
   s.width += by;
 }
 
-type Shapes = Record<PlantKind, PlantShape>;
-
 /** Shares `room` between plants by the size of each. They may not be able to use all of it. */
 function share(kinds: PlantKind[], room: number, shapes: Shapes): number[] {
   const out = kinds.map((k) => shapes[k].idealWidth);
@@ -233,49 +241,89 @@ function choices(kinds: PlantKind[], n: number): PlantKind[][] {
   return kinds.flatMap((k) => choices(kinds.filter((o) => o !== k), n - 1).map((rest) => [k, ...rest]));
 }
 
-/** Picks the plants for each board in turn: ones that suit the room, and not the ones just above. */
-function plantPicker(shapes: Shapes) {
-  const kinds = Object.keys(shapes) as PlantKind[];
-  const lastBoard = new Map<PlantKind, number>();
-  const used = new Map<PlantKind, number>();
-  let grown = 0;
-  /** `sideBySide` lists the plants that have another one right before them. */
-  return (count: number, room: number, board: number, sideBySide: number[]) => {
-    let best: { score: number; plants: PlantKind[]; widths: number[] } | null = null;
-    for (const plants of choices(kinds, Math.min(count, kinds.length))) {
+/** What one board asks of its plants. */
+interface Want {
+  count: number;
+  /** The room they share. */
+  room: number;
+  /** The plants that have another one right before them. */
+  sideBySide: number[];
+}
+interface Choice {
+  plants: PlantKind[];
+  /** The same plants whatever their order. */
+  set: string;
+  widths: number[];
+  /** How badly they suit the room; what stands on the boards above is not in it. */
+  score: number;
+}
+
+/** The first of each set in a list. */
+const oncePerSet = <T extends { set: string }>(list: T[]) => {
+  const seen = new Set<string>();
+  return list.filter(({ set }) => !seen.has(set) && seen.add(set));
+};
+
+/** The ways to fill one board's room with plants: the best order for each set of them. */
+function fitting({ count, room, sideBySide }: Want, kinds: PlantKind[], shapes: Shapes): Choice[] {
+  const all = choices(kinds, Math.min(count, kinds.length))
+    .map((plants) => {
       const widths = share(plants, room, shapes);
       let score = ((room - sum(widths)) / 260) ** 2;
       plants.forEach((k, i) => {
         const s = shapes[k];
         const off = (widths[i] - s.idealWidth) / s.idealWidth;
         score += off * off;
-        if (widths[i] < s.minWidth) score += 4 * (1 - widths[i] / s.minWidth);
-        const ago = board - (lastBoard.get(k) ?? -9);
-        score += ago === 1 ? 0.9 : ago === 2 ? 0.14 : 0;
-        score += 0.03 * (used.get(k) ?? 0);
+        if (widths[i] < s.minWidth) score += 4 * (1 - widths[i] / s.minWidth) + (widths[i] < s.minWidth * SQUEEZE ? 2 : 0);
       });
       for (const i of sideBySide) if (shapes[plants[i]].trails === shapes[plants[i - 1]].trails) score += 0.12;
-      if (!best || score < best.score - 1e-9) best = { score, plants, widths };
-    }
-    const { plants, widths } = best!;
-    return plants.map((plant, i): Spot => {
-      lastBoard.set(plant, board);
-      used.set(plant, (used.get(plant) ?? 0) + 1);
-      return { kind: 'plant', plant, seed: 1 + grown++, width: widths[i] };
+      return { plants, set: [...plants].sort().join(), widths, score };
+    })
+    .sort((x, y) => x.score - y.score);
+  return oncePerSet(all);
+}
+
+/** Picks the plants for the whole case: ones that suit the room they get, and not the ones just above. The boards are
+ *  settled together, because a narrow gap has few plants that fit it, and the board above could take the last of them. */
+function pickPlants(wants: Want[], shapes: Shapes): Choice[] {
+  const kinds = Object.keys(shapes) as PlantKind[];
+  interface Path {
+    /** The plants on its last board: all that matters to the next one. */
+    set: string;
+    score: number;
+    boards: Choice[];
+    used: Partial<Record<PlantKind, number>>;
+  }
+  let paths: Path[] = [{ set: '', score: 0, boards: [], used: {} }];
+  for (const want of wants) {
+    const options = fitting(want, kinds, shapes);
+    const ways = paths
+      .flatMap((path) => options.map((option) => {
+        const [twoUp, above] = [path.boards.at(-2)?.plants, path.boards.at(-1)?.plants];
+        let score = path.score + option.score;
+        for (const k of option.plants) score += (above?.includes(k) ? 2 : twoUp?.includes(k) ? 0.14 : 0) + 0.03 * (path.used[k] ?? 0);
+        return { set: option.set, path, option, score };
+      }))
+      .sort((x, y) => x.score - y.score);
+    paths = oncePerSet(ways).map(({ set, path, option, score }) => {
+      const used = { ...path.used };
+      for (const k of option.plants) used[k] = (used[k] ?? 0) + 1;
+      return { set, score, boards: [...path.boards, option], used };
     });
-  };
+  }
+  return paths[0].boards;
 }
 
 /** The whole case: the groups in the order given, on boards `width` pixels wide inside.
  *  The same library at the same width always gives the same case. */
 export function layOutShelf(groups: ShelfGroup[], width: number, shapes: Shapes): Board[] {
   if (width <= 0) return [];
-  const pick = plantPicker(shapes);
   let above = '';
   let mirrored = true;
-  return breakIntoBoards(cut(groups, width), width).map((row, board) => {
+  const least = leastRooms(shapes);
+  const boards = breakIntoBoards(cut(groups, width), width, least).map((row) => {
     // Of the ways to fill this board that look about as good, one unlike the board above.
-    const [{ between, ends }] = plansFor(row, width)
+    const [{ between, ends }] = plansFor(row, width, least)
       .map((p) => ({ ...p, cost: p.cost + (`${p.between} ${p.ends}` === above ? 0.12 : 0) }))
       .sort((a, b) => a.cost - b.cost)
       .concat({ between: 0, ends: 0, cost: Infinity });
@@ -291,21 +339,23 @@ export function layOutShelf(groups: ShelfGroup[], width: number, shapes: Shapes)
       ...stretches.flatMap((s, i): ('plant' | Stretch)[] => (i ? ['plant', s] : [s])),
       ...Array<'plant'>(ends - atLeft).fill('plant'),
     ];
+    const sideBySide: number[] = [];
+    let n = 0;
+    order.forEach((o, i) => {
+      if (o === 'plant' && order[i - 1] === 'plant') sideBySide.push(n);
+      if (o === 'plant') n += 1;
+    });
+    return { stretches, order, count: between + ends, room: width - sum(stretches.map((s) => s.width)), sideBySide };
+  });
 
-    let room = width - sum(stretches.map((s) => s.width));
-    let plants: Spot[] = [];
-    if (between + ends) {
-      const sideBySide: number[] = [];
-      let n = 0;
-      order.forEach((o, i) => {
-        if (o === 'plant' && order[i - 1] === 'plant') sideBySide.push(n);
-        if (o === 'plant') n += 1;
-      });
-      plants = pick(between + ends, room, board, sideBySide);
-      room -= sum(plants.map((p) => p.width));
-    }
+  const picked = pickPlants(boards, shapes);
+  let grown = 0;
+  return boards.map(({ stretches, order, room }, i) => {
+    const { plants, widths } = picked[i];
     // What the plants have no use for makes the stretches airier.
-    if (room > 0) inParts(room, stretches.length).forEach((by, i) => widen(stretches[i], by));
-    return order.map((o) => (o === 'plant' ? plants.shift()! : o));
+    const over = room - sum(widths);
+    if (over > 0) inParts(over, stretches.length).forEach((by, n) => widen(stretches[n], by));
+    let n = 0;
+    return order.map((o): Spot => (o === 'plant' ? { kind: 'plant', plant: plants[n], seed: 1 + grown++, width: widths[n++] } : o));
   });
 }

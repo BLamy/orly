@@ -1,0 +1,1294 @@
+{
+ "slug": "seats-stay-taken",
+ "title": "The Seats Stay Taken",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "2b72a49424e32a55",
+ "watchedAt": "2026-12-25T06:28:09.297Z",
+ "model": "claude-haiku-5-5",
+ "round": 2,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 7.83,
+  "depth": 7.67,
+  "clarity": 7.83,
+  "story": 8.33,
+  "visual": 7.5,
+  "sync": 7.92,
+  "sound": 8.42,
+  "curiosity": 8.17
+ },
+ "mean": 7.96,
+ "pass": false,
+ "notes": {
+  "accuracy": "Every spoken and on-screen number matches its quote: 70 sites, 46,916 tests, 26% and 7%, 71% and 22%, 98%, 99%, 3% (4 in all), 90%, 78% and 40%, 2.8% and 9.8%, 31%, 0.65 h. The earlier overreaches are fixed: the 78% is now called 'a rougher measure than reaching an outcome' (ch3 1:22), the hook's share is stated as unknown (ch4 0:56), and the 'typical failure' claim is gone (ch1 0:39). It stays below 8.5 because of one unsourced picture: the ticks on Orders and Accounts after the restart (ch4 0:53) tell the viewer that saved data survived, and the paper does not report that. Ch4 1:32 also overstates one hidden test as 'the real test'.",
+  "depth": "Depth has improved in places. The ch3 gauge now says the measure is 'rougher' (1:24 to 1:35), ch4 ranks the causes ('most of that rise came from sites that now started at all', 0:09), the hook is capped at 'under an hour' with 'the paper can't say how much it mattered' (1:02), and the limits are named (1:11). An expert still does not get the reason the last-page measure overstates finishing, which is the proxy-versus-audit distinction the round-1 depth note asked for. There is also no threshold for the screenshot checks (ch2 1:16), and the 'doesn't behave' claim (ch4 0:24) is never shown failing.",
+  "clarity": "Chapters 1 and 2 are easy to follow. 'Workflow' (ch1 0:39), 'benchmark' (ch1 1:00), 'hidden test' (ch1 0:50), the vending machine (ch2 0:17) and the 'Find out / Build it' bracket (ch3 0:59) each arrive with a picture. The two ends of the chapter 3 contrast, 'reached a final outcome' (0:21) and 'last page visited' (1:22), are never defined, so a newcomer cannot read 3% against 78%. 'Doesn't behave' (ch4 0:24) is named but not shown, and the 9.8% in ch4 uses the wording ch1 used for 26%.",
+  "story": "The seat thread now pays off in one picture. It is booked (ch1 0:20 to 0:39), pressed again (ch2 0:39 to 0:47), fails in the copy (ch3 0:31 to 0:50), and is tested at the end (ch4 1:33 to 1:38), where the real row stays amber, 'Kept', and the copy's row goes red, 'Gone'. The chapter-1 question is answered by ch3's 'Seen, Not Built' and ch4's hidden-rules line, and the hook's drama is honestly deflated (ch4 1:02). Held back by the closing verdict getting about two seconds (1:36 to 1:38) and by ch2 dropping the seats after 0:47.",
+  "visual": "The big picture fixes hold. Ch1 bars now carry 'Best: 26%' and 'Weakest: 7%' in white with no overlap, the 'Gone' seats are red, ch3 1:24 to 1:35 shows 'Last page visited, not an outcome', and the ch4 closing frame is legible. Held back by ch2 1:30 to 1:39, where the 85% card holds about nine seconds on a tick ring that never visibly fills to 85%. Also ch2 1:25, where the red failure edge sits on the real-site panel rather than the copy's region, and ch4 0:41, where the hook's return arrow is small.",
+  "sync": "Labels land on their words: 'Real site' at ch2 0:55, the 40% tick on 'forty' at ch3 1:31, 'Saved data' at ch4 0:46, and 'Hook' at ch4 0:38. Ch2 1:24 'Other checks: pass' appears about four seconds before 'even when everything else works', so it runs early rather than late. The 85% card holds with its rings moving, so it does not count as a still stretch.",
+  "sound": "The recording is clean and unchanged: 159 to 165 wpm, -17.4 LUFS, longest pause 1.14 s, no slips, numbers spoken as words, and no product names read aloud. The script is mostly speakable, but ch3 0:28 is one 31-word sentence that holds its subject for ten words, and the ch1 1:18 sentence was lengthened in this round. I judged this from the measured figures and the script, not by listening.",
+  "curiosity": "'Book the seats, restart the site, and see if they stay taken' (ch4 1:32) is a check a viewer can run on any site, and the Kept and Gone pair shows what a failing copy looks like. 'The paper can't say how much it mattered' (ch4 1:02) raises a sharp question the book leaves open. Nothing points toward the code, so the pull is toward the paper."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The 85% 'Browser tests' card holds from 1:29 to the end of the chapter, about ten seconds, with only the rings moving. It closes the chapter's test explanation with no new information, which holds visual under 8.",
+   "fix": "Animate the 85% as a split between browser tests and the rest, and cut the hold to about four seconds before the chapter ends.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "The 85% card holds for about nine seconds (1:30 to 1:39) on a purple tick ring whose fill does not visibly show 85%. The picture does not carry the number, and the 'more than on how it looks' point has no visual.",
+   "fix": "Draw the 85% as a filled share, for example 85 of 100 segments lit beside the 15% that are not, then cut the hold to about four seconds or animate the split of browser tests against the rest.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "major",
+   "problem": "'Reached a final outcome' is never defined, and 'last page visited' (1:22 to 1:35) is the other end of the 3% versus 78% comparison. A newcomer cannot tell what the 3% counted, and the narration does not say why a visited last page overstates finishing.",
+   "fix": "Define the terms in the narration: a final outcome is the task reaching its end, such as a confirmed booking; 'last page visited' means the page where the task should finish was reached, which is not the same as finishing it.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:49",
+   "severity": "major",
+   "problem": "After the restart, green ticks appear beside Orders and Accounts (about 0:53), telling the viewer both saved items survived. The source says the extra checks covered cart, order, account and session states, and that the hook accepted the second exit. It does not report what the checks found, so the ticks state a pass the source does not give.",
+   "fix": "Show the checks running with no result, or label the ticks 'checked'. Show a pass or fail only if the paper gives it per item, and cite it on screen.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The dial reads 'Tests passed, average of 18 sites' at 9.8% for Grok 4.6, under the same wording chapter 1 used for the 26% best model, which was pooled over 70 sites. Nothing says the two are different measures, so the viewer will compare them.",
+   "fix": "Add a line such as 'an average of per-site scores for one model on eighteen sites, not the pooled rate from chapter 1', or put 'not comparable with chapter 1' on the dial.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:24",
+   "severity": "major",
+   "problem": "'Doesn't behave' is shown as a click on the lever bay and then a cursor over a seat. The claim that the copy fails to react to clicks and to remember seats is named but never shown failing.",
+   "fix": "Show a click on a seat that does not turn amber, then reload and show that seat empty and marked red, so the mechanism is visible.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "major",
+   "problem": "The 'Goal rule' label beside the '?' appears about eleven seconds after 'goal rule' is spoken at 0:53, and no caption is said at that moment. 'One site. One model.' at 1:08 then repeats a caveat that line 6 already gave, so the caveat reads as an afterthought and holds sync under 8.",
+   "fix": "Bring the '?' on the goal-rule segment in on the words when line 7 names the hook, and either cut the 'One site. One model.' reprise or time it to a spoken phrase.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:36",
+   "severity": "major",
+   "problem": "The Kept versus Gone verdict, the payoff of the whole book, is on screen for about two seconds before the chapter stops at 1:38. The copy's row only turns red on the last words ('see if they stay taken'), so the closing frame gets almost no time to be read.",
+   "fix": "Turn the copy's row red about a second before 'stay taken', and hold the last frame for three to four seconds after the final word by extending the chapter.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "Chapter 1 names the tests 'Single-page tests' and 'Workflow tests', and chapter 2 calls the same tests 'Pages' and 'Workflows', so they can look like different sets.",
+   "fix": "Use the chapter 1 names in chapter 2, or say 'the single-page tests from chapter 1' when chapter 2 introduces them.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:18",
+   "severity": "minor",
+   "problem": "The second sentence is 29 words, longer than before this round's edit, and repeats 'of the tests' across two contrasts, which makes it hard to hear in one breath.",
+   "fix": "Say 'The best model passes seventy-one percent of the page tests, but only twenty-two percent of the workflow tests.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "'What it never gets is a score' still reads as absolute. The source says hidden tests and feedback 'remain withheld' while the agent builds.",
+   "fix": "Say 'While it builds, it never gets a score. The hidden tests run once the work is frozen.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "'One checks that the site starts up and survives a restart' presents the third tier as only that. The source lists it as 'such as' offline compilation, restart handling, process health and security checks.",
+   "fix": "Say 'One checks the running system: start-up, restarts and more.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The 85% card holds for about nine seconds while the rings turn. The closing claim that the score 'leans on what a site does, more than on how it looks' is not drawn, and the 24.6% screenshot-check share is not shown.",
+   "fix": "Shorten the hold, and show the browser tests split into those with and without screenshot checks, so 'how it looks' has a visible share.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:03",
+   "severity": "minor",
+   "problem": "The snowflake over the copy stands for 'frozen', but it is not labelled, and 'once the work is frozen' is never explained.",
+   "fix": "Label the snowflake 'Frozen' and say in the narration: frozen means no more changes.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "'Region off: test = 0' is code-like for a newcomer, and 'fall short' never says what the check measures or how close a match must be.",
+   "fix": "Use 'Region differs: test = 0', and say in the narration that the region must be close enough to the original.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "Unfixed overreach: 'The only way to learn is to press things' goes beyond the paper, which says only interaction reveals which inputs are valid and whether an account persists. 'What it never gets is a score' (0:53) is stronger than the paper, which says feedback is withheld until the work is frozen.",
+   "fix": "Use 'Only pressing reveals which entries it accepts' at 0:37, and 'While it builds, it gets no score; the tests run once the work is frozen' at 0:53.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'The only way to learn is to press things' still claims more than the paper. The paper says only interaction reveals which inputs are valid and whether a record persists. The line is unchanged since round 1.",
+   "fix": "Use 'Only pressing reveals which entries it accepts, and what a booking changes.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:25",
+   "severity": "minor",
+   "problem": "In the marked-regions frame at about 1:28 the red failure edge sits on the real-site panel's region, while the copy's region has no mark. A viewer cannot tell which side the zero belongs to. Checked at downscaled resolution only.",
+   "fix": "Draw the failing edge on the copy's region, the one the test measures, and label it with 'Region off'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:24",
+   "severity": "minor",
+   "problem": "'Other checks: pass' appears about four seconds before the words 'even when everything else works', so the check mark arrives early.",
+   "fix": "Bring the check mark in on 'everything else works' and keep the red zero on 'scores zero'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "In the first frame (1.4 s) the opening machine runs down to the caption line with no base or shadow, so it looks clipped for about two seconds before it scales down.",
+   "fix": "Start the opening machine at its final scale, or scale it down during the first two seconds, so it clears the caption from the first frame.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The 85% card holds for about nine seconds. Its rings and side probes move, but it repeats one number while the narration goes on, and the 24.6% visual-checkpoint figure is not on it.",
+   "fix": "Cut the hold to about four seconds, or show on screen the split of browser tests into those with and without visual checks (24.6%).",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "'The only way to learn is to press things' is not in the source, which says only interaction reveals which inputs are valid and whether an account persists. This line is unchanged from the last round.",
+   "fix": "Say 'Only pressing reveals which entries it accepts, and what a booking changes.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:55",
+   "severity": "minor",
+   "problem": "'What it never gets is a score' is stronger than the source, which withholds feedback until the submission is frozen. The line is unchanged from the last round.",
+   "fix": "Say 'While it builds, it never gets a score. The hidden tests run once the work is frozen.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:01",
+   "severity": "minor",
+   "problem": "The opening cabinet is still larger than its frame at 1.4 s and runs into the caption. It shrinks to its proper size by 3.9 s.",
+   "fix": "Start the cabinet at its final scale, or fade it in below the caption.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:16",
+   "severity": "minor",
+   "problem": "The 'Agent alone' bar runs into the right edge of the frame, so it reads as clipped. The durations, 'just over 5 minutes' and '1.5 to 2.5 hours', are never given as numbers.",
+   "fix": "End the bar with an arrow, and label the two bars 'about 5 min' and '1.5 to 2.5 h'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "'A link that names a tab in its address' is never drawn. There is no address bar and no link being opened, only a red 'Direct link: doesn't' label on a dashed arc.",
+   "fix": "Draw an address bar with a tab name in it, then show a fresh page that opens on the first tab.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "Chapter 3 closes on a gauge of last-page visits (40% to 78%). Chapter 4 opens 'The trace raised the hidden-test score too' with a different measure (2.8% to 9.8%). 'Too' bridges the two without saying so.",
+   "fix": "At ch4 0:00, say the trace also raised the hidden-test score, which is a different measure from the page visits just shown.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'Agent alone' hours bar runs into the right edge of the stage at 82.4 and is cut off there.",
+   "fix": "End the bar with a break mark at the frame edge, or shorten it and label it 'hours'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:59",
+   "severity": "minor",
+   "problem": "The dashed 'Direct link' leader from the copy's tab runs to the top-right edge of the stage and stops there, so it looks cut off.",
+   "fix": "Route the leader to end inside the stage, beside the 'doesn't' label.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'Agent alone' hours bar runs to the right edge of the stage and looks clipped, rather than reading as a bar of hours.",
+   "fix": "Shorten the bar to fit inside the stage with a break mark, or end it with a visible cap and the label 'hours'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:28",
+   "severity": "minor",
+   "problem": "One 31-word sentence. The subject, 'about ninety percent', is held for ten words before the verb 'failed', so a listener must carry it a long way.",
+   "fix": "Split it: 'Across all eight models, about ninety percent of the workflows that save changes failed in the copy. That includes bookings the agent had already tried on the real site.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'Agent alone' bar reaches the stage's right edge. If that is its final length it reads as clipped; it may be mid-growth.",
+   "fix": "Keep the bar's full length inside the stage, or end it with a label.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The 'Predefined / not covered' bar draws a sized dashed region, which implies a share of workflows is untested. The paper gives no proportion; it says only that coverage is bounded by predefined workflows.",
+   "fix": "Remove the sized region, or label it 'some workflows are never tested' without a size.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "'The real test of a copy' makes one hidden test the decisive one. The paper says only that 'a test may verify that the booked seats remain occupied across restarts', one of 46,916 tests.",
+   "fix": "Say 'One hidden test checks this: book the seats, restart the site, and see if they stay taken.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The dial's 9.8% (Grok 4.6, unweighted average over 18 sites) sits beside chapter 1's 26% (best model, pooled over 70 sites). Nothing says these are different measures, so a viewer will compare them.",
+   "fix": "Say in the narration or label that this is the average across 18 sites, not the pooled rate in chapter 1.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:53",
+   "severity": "minor",
+   "problem": "The 31% comes from one Lowe's task. The line says 'On one site' and never 'one task', and the paper reports one task.",
+   "fix": "Say 'On one task, on one site, the goal rule kept that model working about eleven hours.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The 'Goal rule' and 'One site. One model.' labels reappear 11 to 15 seconds after the 0:53 words they repeat, while the narration is on the hook's cost. The watch tool measured 11.3 s and 14.5 s.",
+   "fix": "Put the labels on the 0:53 line, or drop the repeat.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:12",
+   "severity": "minor",
+   "problem": "The dashed 'Predefined' region and the grey 'not covered' label have no pointer to the uncovered part. 'Links, not proof of cause' sits over floating dots with no referent.",
+   "fix": "Outline the covered workflows and point 'not covered' at the rest; for 'links, not cause', draw two arrows with one marked as a question.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "'The model that got one mostly failed to rebuild them' is said while the copy's lever bay fills with a few teal ticks that are not marked as failures, so the picture does not show the failure the line claims.",
+   "fix": "Mark the missed rules red, as the copy's failures are marked in chapter 1.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "The 'goal rule' is introduced as 'told to keep working toward its goal' (0:36), and then as a label at 0:53. The link between the two is never stated, and the '?' label at 1:05 is not explained.",
+   "fix": "Say 'the goal rule' at 0:36 and carry the same label through to 0:53, so the viewer can see the two are the same thing.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "'Of the eighteen sites, seven of the ten that improved had scored zero' sounds like seven of eighteen when heard.",
+   "fix": "Say 'Ten sites improved. Seven of those had scored zero without the trace.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:40",
+   "severity": "minor",
+   "problem": "The hook is drawn small. The gate and its 'Exit' label are about thumbnail size, and the dashed return arrow at 0:41 is thin, so the one event the story turns on, the agent being sent back, is easy to miss.",
+   "fix": "Enlarge the gate and draw the return arrow in a stronger colour, timed to the words 'sent the agent back once'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:33",
+   "severity": "minor",
+   "problem": "The closing verdict lands at the cut. 'Kept' and 'Gone' are on screen from 1:36 and the chapter ends at 1:38, about two seconds after 'see if they stay taken', so the book's last image gets no held beat.",
+   "fix": "Hold the final frame three or four seconds past the last word, or end the chapter on the hold.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:03",
+   "severity": "minor",
+   "problem": "The gauge reads 9.8% beside chapter 1's 26% best-model rate. The book never says these are different measures: a per-site average for one model across 18 sites, against pooled test rates.",
+   "fix": "Add 'average of 18 sites, one model, not the pooled rate from chapter 1' on the gauge or in line 0.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:02",
+   "severity": "minor",
+   "problem": "The 'Goal rule on, one site' caption sits on the device's bottom outline from 0:53 to 1:07, so it is hard to read where the frame line passes through it.",
+   "fix": "Move the caption a few pixels below the outline, clear of the border.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The hook's return arrow, which carries the agent back into the copy, is a short dashed stroke at the device edge. 'Sent the agent back once' is hard to see as an action.",
+   "fix": "Draw a longer return arrow with a short label such as 'sent back', and show the agent re-entering the copy.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:15",
+   "severity": "minor",
+   "problem": "The 'Predefined / not covered' dashed box sits over part of the copy's lever bay. It does not show which tests are covered and which behaviour is not, so the limit is hard to read.",
+   "fix": "Label the lever bay itself: mark the predefined workflows in one colour, label the uncovered part, and add a short legend.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:35",
+   "severity": "minor",
+   "problem": "At the restart a light streak spills from the copy's lower-right corner past the device edge to the bottom of the frame. It reads as a rendering artifact, not as the restart.",
+   "fix": "Contain the glow inside the device outline, or drop it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:21",
+   "severity": "minor",
+   "problem": "The copy's lever bay lights up in teal, the colour the book uses for the copy itself, while the narration says the model 'mostly failed to rebuild them'. The picture reads as partial success.",
+   "fix": "Light the rules the model missed in red, or leave them dark, so the picture shows the failure.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The 9.8% is an average over 18 sites for one model. Beside chapter 1's 26% best-model figure, nothing says they are different measures, and viewers will compare them.",
+   "fix": "Add on screen or in the narration that this is a site average and not the same measure as the 26% in chapter 1.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The hook's return arrow is a thin dashed line. 'Sent the agent back once' is hard to see as an action.",
+   "fix": "Make the return arrow solid and longer, and show the cursor moving back into the copy.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Chapter 4, 1:32 to 1:38. The seats the viewer first saw booked in chapter 1 (0:20) now sit beside a copy whose row goes red, 'Gone', while the real site keeps its seats, 'Kept', under 'Do the seats stay taken?'. It pays off the thread from the first minute and leaves the viewer with a test to run on any site.",
+ "confidence": "High on what the pages show: I read all 27 frames and checked the stage-text timings against them. Medium on motion between frames, since the pages are sampled every few seconds. I could not hear the recording or judge the music. I did not re-verify the paper's wording beyond the quotes in the evidence, which is accuracy's job.",
+ "each": {
+  "accuracy": {
+   "accuracy": 8,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "teacher": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  "story": {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 7.5,
+   "sound": 8.5,
+   "curiosity": 8.5
+  },
+  "picture": {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 8,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8.5,
+   "curiosity": 8
+  },
+  "sound": {
+   "accuracy": 8,
+   "depth": 8,
+   "clarity": 8,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8.5,
+   "curiosity": 8
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 1:08 to 1:19: the bars are solid and 'Best: 26%' and 'Weakest: 7%' are white on near-black; '6 more, in between' is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "partly fixed",
+   "why": "ch3 1:24 to 1:35: the gauge reads 'Last page visited, not an outcome' and the narration says 'a rougher measure than reaching an outcome'. The reason is still not given, and 'outcome' is never defined.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:00 to 0:23: 'Grok' is spoken and '20 runs of Grok 4.6' is on screen, and 'four in all' sits beside the 3%.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch4 1:36 to 1:38: the copy's row E is red and labelled 'Gone', the real site reads 'Kept', and the question sits between them.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 1:36 to 1:38: the copy's failure is shown in red with a label before the chapter ends.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:53 to 1:02: the narration gives the 0-to-31% change to 'the goal rule', and says the hook 'added under an hour of that'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:33 to 1:38: the closing caption sits between a kept and a gone outcome, so the picture now matches the words.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch1 1:18: 'Weakest: 7%' is white text over its bar.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch1 0:39: the narration now reads 'A copy can look identical and still fail it'; 'typical' is gone.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:39: the same sentence, with no 'typical failure' claim.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch1 1:18 to 1:30: labels are legible and the six unlabelled bars are solid, with no faint text.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 1:18: the narration describes 'the tests that fetch a single page' and 'the tests that run a workflow in a real browser' before any label names them.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 0:57: 'Gone' in red sits beside the copy's empty row E after the restart.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "ch2 0:37: the narration still says 'The only way to learn is to press things.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:28: the sign-up device is scaled and sits clear of its caption.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 0:55: 'Real site' appears as the narrator says it.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 0:53: the narration still says 'What it never gets is a score.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 1:25 to 1:28: 'Other checks: pass' and 'Region off: test = 0' sit side by side and explain the mixed signal, so keeping the check mark is defensible.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "partly fixed",
+   "why": "ch2 1:29 to 1:39: the rings and probes move, but the 85% card still holds about nine seconds, and the 24.6% share is not shown.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 0:42 to 0:50: the 'Own check' path is routed below the label, not through the word.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch3 1:31: the '40%' tick and 'alone' appear as 'forty' is spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:42 to 0:50: the same reroute; the connector no longer crosses 'passed'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch3 1:33 to 1:35: 'not an outcome' is on the gauge, and the narration calls it a rougher measure.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch4 0:53 to 1:02: 'On one site' is said before the 31%, and the single-task caveat comes before the numbers.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch4 0:00: 'The trace raised the hidden-test score too', with the trace named as the cause.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch4 0:38 to 0:44: the hook is a gate across the exit, and a dashed arrow sends the cursor back into the copy.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch4 0:53: Orders and Accounts get green ticks after the restart, and the restart control is lit.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch4 0:53 to 1:02: the one-site caveat and the attribution to the goal rule come before the numbers.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch4 0:27: 'A separate problem is stopping early' is the book's own framing, now stated as a separate problem.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:00: the dial is labelled 'Tests passed, average of 18 sites', which matches a per-site average.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "ch4 0:03: 'Grok 4.6' and 'average of 18 sites' are on screen, but nothing says the figure is not comparable with chapter 1's 26%.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch4 1:11: 'The tests cover only predefined workflows.'",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 1:12 to 1:30: eight solid bars with 'Best: 26%' and 'Weakest: 7%' in white, and the 'six more' label is gone.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 1:24 to 1:35: the gauge is titled 'Last page visited, not an outcome', and line 9 says it is a rougher measure than reaching an outcome.",
+   "reviewer": "story"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:04: '20 runs of Grok 4.6' is on the stage, and at 0:21 the line says 'those workflows, four in all'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch4 1:33 to 1:38: the copy's row E goes red and labelled 'Gone', the real site says 'Kept', and 'Do the seats stay taken?' sits between them.",
+   "reviewer": "story"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "The same frames show the copy's outcome, red and labelled. The hold after the verdict is short (see issues).",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:53 credits 'the goal rule' with the run, and line 7 says the hook 'added under an hour'. At 1:03 to 1:07 a '?' sits on the goal-rule segment.",
+   "reviewer": "story"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "The copy's failure is now red and labelled, and the caption is a question, so picture and words agree (ch4 1:33 to 1:38).",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch1 1:17: 'Weakest: 7%' is white and sits clear of its bar.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "The 'typical failure' sentence is cut from ch1. Line 4 (0:39) says only that a copy can look identical and still fail.",
+   "reviewer": "story"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Same cut as note 9; no frequency claim remains in the narration.",
+   "reviewer": "story"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "The unlabelled bars and the faint 'six more' label are gone; the labelled bars are the tallest and shortest, with both workflow and single-page values shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 1:18 now says 'tests that fetch a single page' and 'tests that run a workflow in a real browser', and the three kinds are named at ch2 1:03.",
+   "reviewer": "story"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 0:57: the red 'Gone' sits beside the copy's row E after the restart.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "ch2 0:37 narration is unchanged: 'The only way to learn is to press things.'",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "fixed",
+   "why": "ch2 0:28: the sign-up machine sits clear of the captions. The opening browser still clips during its first second of zoom (ch2 0:01).",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2: 'Real site' appears at 0:55, as the narrator says 'real site'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "the note was wrong",
+   "why": "The paper's Figure 1 caption says there is no intermediate feedback, so 'never gets a score' while building matches it. The line stays as written (ch2 0:53).",
+   "reviewer": "story"
+  },
+  {
+   "note": 18,
+   "now": "the note was wrong",
+   "why": "The sentence is 'Fall short on one and the test scores zero, even when everything else works'. The check mark is the picture of that clause (ch2 1:24 to 1:28).",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "partly fixed",
+   "why": "ch2 1:30 to 1:39: the rings now move and split toward the probes, but the same 85% stays on screen for about nine seconds.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 0:42 to 0:50: 'Own check: booking saved' sits clear of the dashed path, which no longer runs through a word.",
+   "reviewer": "story"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch3 1:31: '40% alone' appears as 'up from forty' is said, not two seconds late.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Same as note 20: the connector is routed around the label.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "The gauge carries 'not an outcome' (ch3 1:33), and line 9 says it is a rougher measure than reaching an outcome.",
+   "reviewer": "story"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "'On one site' comes before the 31% (ch4 0:53 against 1:01). The line says 'one site', not 'one task', so the wording is close but not identical.",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch4 0:00 now reads 'The trace raised the hidden-test score too'. 'Too' points back to ch3's trace gain, though the measures differ (see issues).",
+   "reviewer": "story"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch4 0:40 to 0:44: the hook is a gate across the exit with a dashed arrow back into the copy. The arrow is small (see issues).",
+   "reviewer": "story"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch4 0:53: green ticks appear beside Orders and Accounts after the restart, and the restart button is lit.",
+   "reviewer": "story"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "The caveat 'On one site' is said and shown (ch4 0:53) before the 31% at 1:01, and 'the hook added under an hour' follows.",
+   "reviewer": "story"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch4 0:27: 'A separate problem is stopping early', which no longer presents the book's framing as the paper's count.",
+   "reviewer": "story"
+  },
+  {
+   "note": 30,
+   "now": "partly fixed",
+   "why": "The gauge now reads 'Tests passed, average of 18 sites' with 'Grok 4.6' (ch4 0:03 to 0:19), but it still says 'Tests passed' rather than the paper's site-mean score.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "The model and the 18-site average are on screen, but nothing says the figure is not comparable with chapter 1's 26%.",
+   "reviewer": "story"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch4 1:12: 'The tests cover only predefined workflows', which matches the source's wording.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "Ch1 1:08 to 1:19: the 'six more' label is gone. The eight bars are solid, and 'Best: 26%' and 'Weakest: 7%' are white and readable. The middle six have no value labels, which is acceptable because the narration names only the best and the weakest.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "Ch3 1:24 to 1:35: the gauge is headed 'Last page visited, not an outcome', and the 78% and 40% bars are both labelled as visits. No 3% appears on that gauge.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "Ch3 0:21 to 0:28: '20 runs of Grok 4.6' stays on stage, and '3%' now comes with '4 in all'. The scope is clear from the frame, though the denominator of 122 is not drawn.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "Ch1 0:58 and ch4 1:36 to 1:38: the copy's row E is red with 'Gone', and the real site is labelled 'Kept'. The last frame shows which side is which.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "Ch4 1:36 to 1:38: 'Gone' in red arrives at 1:36, with 'An example copy' beside it. The pair holds for about two seconds before the frame ends.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "Ch4 0:53 to 1:07: the long segment is labelled 'Goal rule on, one site', and the short segment is labelled 'Hook: under 1 h'. The picture gives the hook under an hour and the goal rule the rest.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "Ch4 1:33 to 1:38: the closing caption is a question, 'Do the seats stay taken?', and the copy's row shows red 'Gone' as the answer.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "Ch1 1:13 to 1:19: the labels are white, and 'Weakest: 7%' reads clearly over the bar.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "Ch1 0:38: the narration now reads 'One failure the paper's tests are built to catch', not 'typical'. The stage shows the restart case as one example.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "Ch1 0:38: the same line is rewritten as one failure the tests check. The picture shows one restart case, not a frequency.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "Ch1 1:18: 'Weakest: 7%' sits above the eighth bar with a leader and no overlap. The 'six more' label that overlapped the bars is gone.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "Ch1 1:20 to 1:30: the bars are labelled 'Single-page tests' and 'Workflow tests', and the narration defines them in words before chapter 2.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "Ch1 0:57: the red seats in the copy carry the label 'Gone', so the viewer no longer has to guess what red means.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "Ch2 0:38: the narration line 'The only way to learn is to press things' is unchanged. The rewrite list does not touch it, and the picture still shows that claim as absolute.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "Ch2 0:28 to 0:37: the sign-up machine is scaled and clear of its captions. The opening machine at 0:01 still runs down to the caption line with no base in its first frame.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "Ch2 0:55: 'Real site' appears on the words 'real site'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "Ch2 0:55: 'What it never gets is a score' is unchanged in the narration. The picture still shows 'No score' with a ban sign, so the flat claim stands on screen too.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "the note was wrong to begin with",
+   "why": "Ch2 1:24 to 1:28: the check mark and the red zero show the point of the line, that other checks pass while one region fails. The glow is now a thin edge, which reads cleanly, so the mixed signal is the message.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "partly fixed",
+   "why": "Ch2 1:16 to 1:24: the 24.6% visual-checkpoint figure is now used, with four test cards and a camera glyph. But the 85% card still holds for about nine seconds at 1:30 to 1:39, and the ring does not show a fill.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "Ch3 0:42 to 0:50: the dashed path runs under the 'Own check: booking saved' label, clear of the words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "Ch3 1:31: the '40% alone' tick lands on 'forty' at the same moment.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "Ch3 0:46: the same connector now runs clear of the 'passed' label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "Ch3 1:20 to 1:35: the bars are headed 'Last page visited, not an outcome', and the narration calls it a rougher measure than reaching an outcome.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "partly fixed",
+   "why": "Ch4 0:53 to 1:02: 'On one site' now comes before the numbers, but the dial shows only 'Tests passed' and 'from 0%'. Nothing on screen says 'one task'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "partly fixed",
+   "why": "Ch4 0:00: the line now names the score, and 'too' refers back to the trace's rise in visits in ch3. The score itself has no rise shown before 'too'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "partly fixed",
+   "why": "Ch4 0:38 to 0:44: the hook is now a gate across an exit door labelled 'Exit', which no longer reads as a bin. The return arrow at 0:41 is small, so 'sent back' is still hard to see.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "Ch4 0:49 to 0:53: after the restart, Orders and Accounts each show a green tick, and the restart control is lit.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "Ch4 0:53 to 1:07: 'On one site' is on the ring before the 11 h and 31% numbers, and the hook's under-an-hour segment is drawn short beside the long one.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "Ch4 0:27: the line now reads 'A separate problem is stopping early', and the 'Stops early' label fits it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "Ch4 0:00 to 0:19: the dial now says 'average of 18 sites' and names Grok 4.6. Nothing on screen says the figure is not comparable with ch1's 26%.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "fixed",
+   "why": "ch1 1:10 to 1:19: eight solid bars; 'Best: 26%' and 'Weakest: 7%' are white and readable; the grey '6 more' label is gone.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "fixed",
+   "why": "ch3 1:24 to 1:35: the gauge reads 'Last page visited, not an outcome', shows 78% with trace and 40% alone, and shows no 3%.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 3,
+   "now": "fixed",
+   "why": "ch3 0:21 to 0:28: the narration now says 'about three percent of those workflows, four in all'; on screen, '20 runs of Grok 4.6' and '17 reached code' set the scope.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "fixed",
+   "why": "ch4 1:33 to 1:38: after the restart the copy's row E goes red with 'Gone' and the real site says 'Kept'. The verdict is brief (issue 1).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 5,
+   "now": "fixed",
+   "why": "ch4 1:36: 'Gone' in red beside the empty copy row and 'Kept' on the real site, so the final frame shows the copy's result.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "fixed",
+   "why": "ch4 0:53 to 1:07: the narration credits 'the goal rule' with the 11 h and 31%; the hook gets 'under an hour' and 'the paper can't say how much it mattered'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 7,
+   "now": "fixed",
+   "why": "ch4 1:36 to 1:38: the copy's row E is red with 'Gone', and the real site is 'Kept'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "fixed",
+   "why": "ch1 1:14 to 1:19: 'Best: 26%' and 'Weakest: 7%' are readable; the grey '6 more' text is removed.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "fixed",
+   "why": "ch1 0:39: the 'typical failure' sentence is no longer in the narration. The change list does not record this cut, but the book now claims less.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 10,
+   "now": "fixed",
+   "why": "ch1 0:39: same as note 9; the line now reads 'A copy can look identical and still fail it, if the seats come back empty after a restart'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 11,
+   "now": "fixed",
+   "why": "ch1 1:14 to 1:19: labels are readable; 'Weakest: 7%' sits above its bar with a leader line.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 12,
+   "now": "fixed",
+   "why": "ch1 1:20: the bars are labelled 'Single-page tests' and 'Workflow tests', and the narration explains them as tests that fetch a single page and tests that run a workflow in a real browser.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 13,
+   "now": "fixed",
+   "why": "ch1 0:58: the copy's row E shows a red 'Gone' and the real site says 'Kept'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 14,
+   "now": "not fixed",
+   "why": "ch2 0:37: the narration is unchanged, 'The only way to learn is to press things.'",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "partly fixed",
+   "why": "ch2 0:28 to 0:37: the sign-up cabinet sits clear of its caption with its base visible. The opening cabinet at 0:01 still runs into the caption at 1.4 s.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 16,
+   "now": "fixed",
+   "why": "ch2 0:55: 'Real site' appears as the narrator says 'real site'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch2 0:55: the narration is unchanged, 'What it never gets is a score.'",
+   "reviewer": "sound"
+  },
+  {
+   "note": 18,
+   "now": "fixed",
+   "why": "ch2 1:24 to 1:28: the glow is now a thin edge. The check mark stays beside the red zero, and the reason holds: the claim is that the test scores zero even when the other checks pass.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "partly fixed",
+   "why": "ch2 1:30 to 1:39: the rings and probes move, but the 85% card holds for about nine seconds, and the 24.6% figure is not on it.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "fixed",
+   "why": "ch3 0:42 to 0:50: the dashed connector now runs to the lever bay below the label and crosses no word.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "fixed",
+   "why": "ch3 1:31: the '40% alone' tick lands on 'forty'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "fixed",
+   "why": "ch3 0:46: same as note 20.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "fixed",
+   "why": "ch3 1:24 to 1:35: the 'not an outcome' label is on screen, and the narration says 'a rougher measure than reaching an outcome'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 24,
+   "now": "fixed",
+   "why": "ch4 0:53 to 1:02: 'On one site' is said and shown on the ring before the 11 h and 31% numbers.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 25,
+   "now": "fixed",
+   "why": "ch4 0:00: 'The trace raised the hidden-test score too.' The trace in chapter 3 gives 'too' its antecedent.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 26,
+   "now": "fixed",
+   "why": "ch4 0:34 to 0:44: a gate labelled 'Hook' sits across the exit, and a dashed arrow carries the agent back into the copy. The arrow is small (issue 10).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 27,
+   "now": "fixed",
+   "why": "ch4 0:49 to 0:53: green ticks appear beside Orders and Accounts after the restart.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 28,
+   "now": "fixed",
+   "why": "ch4 0:53 to 1:02: 'Goal rule on, one site' is on the ring before the numbers, and the narration credits the whole goal run.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 29,
+   "now": "fixed",
+   "why": "ch4 0:27: the narration says 'A separate problem is stopping early'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 30,
+   "now": "fixed",
+   "why": "ch4 0:00 to 0:19: the label is now 'Tests passed, average of 18 sites' with 'Grok 4.6', which matches the paper's unweighted site mean.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "partly fixed",
+   "why": "ch4 0:00 to 0:19: the model and the 18-site average are on screen, but nothing says that 9.8% is a different measure from chapter 1's 26%.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "fixed",
+   "why": "ch4 1:12 to 1:21: the 'Predefined' label lands on 'The tests cover only predefined workflows'.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.81,
+   "scores": {
+    "accuracy": 7.5,
+    "depth": 7.5,
+    "clarity": 8,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 8.5,
+    "curiosity": 8
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.96,
+   "scores": {
+    "accuracy": 7.83,
+    "depth": 7.67,
+    "clarity": 7.83,
+    "story": 8.33,
+    "visual": 7.5,
+    "sync": 7.92,
+    "sound": 8.42,
+    "curiosity": 8.17
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}
