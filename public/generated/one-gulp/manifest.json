@@ -1,0 +1,147 @@
+{
+  "format": 3,
+  "slug": "one-gulp",
+  "title": "One Gulp",
+  "subtitle": "A compiler that swallows the whole program at once: why it is fast, and what it can't do",
+  "animal": "animal.webp",
+  "accent": "#f2b04c",
+  "sources": "sources.json",
+  "authoring": {
+    "planning": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "factCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "newcomerCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "revision": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "evidenceCheck": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "cover": {
+      "requestedModel": "gpt-6-luna",
+      "tool": "Codex built-in image generation"
+    },
+    "narration": {
+      "provider": "elevenlabs",
+      "model": "eleven_multilingual_v2",
+      "checkedWith": "whisper large-v3-turbo"
+    }
+  },
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Nineteen Minutes, Two Seconds",
+      "blurb": "A big build takes nineteen minutes with one compiler and two seconds with another. First, how the usual way works.",
+      "scene": "books/one-gulp/chapter-1",
+      "audio": "audio/chapter-1.mp3",
+      "cues": [
+        0,
+        14.206,
+        23.4,
+        36.497,
+        47.19,
+        55.331,
+        61.76,
+        74.076,
+        85.637,
+        91.792
+      ],
+      "duration": 102.178
+    },
+    {
+      "number": 2,
+      "title": "Everything In One Gulp",
+      "blurb": "An object file that is really source, one big program, and functions as the unit of work.",
+      "scene": "books/one-gulp/chapter-2",
+      "audio": "audio/chapter-2.mp3",
+      "cues": [
+        0,
+        11.318,
+        19.346,
+        31.657,
+        42.125,
+        57.021,
+        70.61,
+        79.812,
+        89.363,
+        96.338,
+        104.175,
+        114.234
+      ],
+      "duration": 127.123
+    },
+    {
+      "number": 3,
+      "title": "Taking the Cores Away",
+      "blurb": "An independent blogger holds FTLC to one thread, and a second tester finds a smaller number than the headline.",
+      "scene": "books/one-gulp/chapter-3",
+      "audio": "audio/chapter-3.mp3",
+      "cues": [
+        0,
+        11.116,
+        21.812,
+        30.239,
+        38.243,
+        48.941,
+        62.282,
+        72.724,
+        86.629,
+        102.86,
+        117.422
+      ],
+      "duration": 126.379
+    },
+    {
+      "number": 4,
+      "title": "What Won't Go In",
+      "blurb": "What the one-gulp design costs: no prebuilt libraries, no cheap rebuilds, files that disturb each other. And who should try it.",
+      "scene": "books/one-gulp/chapter-4",
+      "audio": "audio/chapter-4.mp3",
+      "cues": [
+        0,
+        10.212,
+        23.516,
+        39.597,
+        49.961,
+        58.368,
+        71.038,
+        82.484,
+        95.361,
+        106.784
+      ],
+      "duration": 117.296
+    }
+  ]
+}
