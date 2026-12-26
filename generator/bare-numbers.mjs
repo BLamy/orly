@@ -21,6 +21,12 @@ function meanings(value, unit = '') {
   return BYTES[u] ? [value, value * 1000 ** BYTES[u], value * 1024 ** BYTES[u]] : [value];
 }
 
+/** A number as it is told to a reader: with its unit when the unit says how big it is, "768 MB". */
+function named(value, unit, words) {
+  const means = meanings(value, unit);
+  return { value, means, words: means.length > 1 ? `${words}${unit === '%' ? '' : ' '}${unit}` : words };
+}
+
 /** The numbers of a text, in digits or in words: [{ value, means, words }]. Names that hold a number (V3, GPT-5, 10.0.2.15) aren't numbers. */
 export function numbersIn(text) {
   const words = String(text ?? '').replace(/(\d)[,\u2009\u202f](?=\d{3}(?!\d))/g, '$1').replace(/(?<=[a-z])-(?=[a-z])/gi, ' ').replace(/(?<=\d%?)\s*[–—→-]\s*(?=[$€£]?\d)/g, ' to ').replace(/([\d.]*\d)(%|[kmgt]i?b\b|[kmbt]\b)/gi, '$1 $2').split(/\s+/).filter(Boolean);
@@ -29,21 +35,23 @@ export function numbersIn(text) {
   const close = (unit) => {
     if (said.length) {
       const value = Number(`${whole + (part ?? 0)}${tail ? `.${tail}` : ''}`);
-      out.push({ value, means: meanings(value, unit), words: said.join(' ') });
+      out.push(named(value, unit, said.join(' ')));
     }
     [said, whole, part, tail] = [[], 0, null, ''];
   };
   let decimals = false;
   words.forEach((raw, i) => {
     const w = raw.toLowerCase().replace(/^[^\p{L}\p{N}%.]+|[^\p{L}\p{N}%]+$/gu, '');
-    const next = (words[i + 1] ?? '').toLowerCase().replace(/[^\p{L}\p{N}%]+$/gu, '');
+    const after = (words[i + 1] ?? '').replace(/[^\p{L}\p{N}%]+$/gu, '');
+    const next = after.toLowerCase();
     const small = SMALL.indexOf(w);
     const size = THOUSANDS[w.replace(/s$/, '')];   // "the thirty-thousands" too
-    const digits = /^[$€£~≈<>±+x×-]*(\d+(?:\.\d+)?|\.\d+)[x×]?$/.exec(raw.toLowerCase().replace(/[^\p{L}\p{N}.]+$/u, '').replace(/\.$/, ''));
+    const plain = raw.replace(/^[("'“‘«[{]+/, '').replace(/[^\p{L}\p{N}.%×]+$/u, '').replace(/\.$/, '');   // "(768" of "(768 MB)"
+    const digits = /^[$€£~≈<>±+x×-]*(\d+(?:\.\d+)?|\.\d+)[x×]?$/.exec(plain.toLowerCase());
     if (digits) {
       close();
       decimals = false;
-      out.push({ value: Number(digits[1]), means: meanings(Number(digits[1]), next), words: raw });
+      out.push(named(Number(digits[1]), after, plain));
       return;
     }
     if (decimals && small >= 0 && small < 10) { tail += small; said.push(w); }
@@ -81,12 +89,30 @@ function same(a, b) {
 }
 const either = (a, b) => a.means.some((x) => b.means.some((y) => same(x, y)));
 
-/** Whether a number can be worked out from two others: their sum, difference, product, ratio, or one as a share of the other. */
-const workedOut = (n, from) => from.some((a, i) => from.some((b, k) => i !== k && a.value && b.value
-  && [a.value + b.value, a.value - b.value, a.value * b.value, a.value / b.value, (100 * a.value) / b.value, (100 * (a.value - b.value)) / b.value].some((x) => same(n.value, x))));
+const NUMBER = String.raw`(\d[\d,]*(?:\.\d+)?)`;
+const SUM = new RegExp(String.raw`(?<![\p{L}\d.,])${NUMBER}%?(?:\s?\p{L}[\p{L}/²³-]*){0,3}\s*([×÷+−*·/→]|->|(?<=\s)-(?=\s)|(?<=[\s\d])x(?=[\s\d])|\b(?:times|plus|minus|over|divided by|to|vs|versus|against)\b)\s*(?=[$€£~≈]?${NUMBER})`, 'gu');
+/** From one number to another: the difference, how many times, by what percent. "0 to 255" and "v1 → 100" are no change of size. */
+const change = (a, b) => (a > 1 && b > 1 ? [Math.abs(a - b), a / b, b / a, Math.abs((100 * (b - a)) / a)] : []);
+const RESULT = { '×': (a, b) => [a * b], '+': (a, b) => [a + b], '−': (a, b) => [a - b], '÷': (a, b) => [a / b], '→': change };
+const SIGN = { __proto__: null, x: '×', '*': '×', '·': '×', times: '×', plus: '+', '-': '−', minus: '−', '/': '÷', over: '÷', 'divided by': '÷', '->': '→', to: '→', vs: '→', versus: '→', against: '→' };
+const EQUALS = /(?:[=≈]|\bis\b)\s*(?:about|roughly|around|nearly|~|≈)?\s*(?=[$€£]?\d)/g;
+
+/**
+ * What a text works out by writing the sum down: 7 and 143 of "14 GB ÷ 2 TB/s = 7 ms", 24 of "6 layers x 4 seats", 5.65 of
+ * "29.26 → 34.91". Only what is written counts: among a table's numbers, some two of them make nearly any other.
+ */
+export function sums(text) {
+  return text.split(/[.;|\n](?=\s|$)/).flatMap((clause) => {
+    const pairs = [...clause.matchAll(SUM)].map(({ index, 1: a, 2: sign, 3: b }) => [SIGN[sign] ?? sign, ...[a, b].map((x) => Number(x.replaceAll(',', ''))), index]);
+    const from = pairs.find(([sign]) => sign !== '→')?.[3] ?? Infinity;   // what stands before the sum isn't its result
+    const results = [...clause.matchAll(EQUALS)].filter((m) => m.index > from).flatMap((m) => numbersIn(clause.slice(m.index + m[0].length)).slice(0, 1));
+    return [...results, ...pairs.flatMap(([sign, a, b]) => RESULT[sign](a, b)).filter((x) => x > 0 && Number.isFinite(x)).map((value) => ({ value, means: [value] }))];
+  });
+}
 
 const OWN = /\b(examples?|made[- ]up|our own|invented|simulated|simulation|illustrative|illustration|sketch|schematic|worked out|not (?:real|measured|to scale)|drawn here|toy)\b/i;
-const counts = (n) => (Number.isInteger(n.value) && n.value <= 12) || (n.value === 100 && /%|percent/.test(n.words));
+/** "Two steps" is a count and needs no source; "2 TB" and "five percent" are measured. "One hundred percent" is everything. */
+const counts = (n) => (Number.isInteger(n.value) && n.value <= 12 && n.means.length === 1) || (n.value === 100 && n.means.includes(1));
 
 /** "Nearly double the throughput", "ten times faster", "a third of the memory": a size without a figure. */
 const RATIO = /\b(?:double[sd]?|twice|triple[sd]?|tenfold|halve[sd]?|half (?:of|the|as)|an? (?:third|quarter|fifth|tenth)(?: of| as)?|(?:two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|a hundred|a thousand|\d+) times)\b/i;
@@ -95,32 +121,29 @@ const RATIO = /\b(?:double[sd]?|twice|triple[sd]?|tenfold|halve[sd]?|half (?:of|
 const quoted = (t) => [...numbersIn(t), ...(String(t).replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(?:\.\d+)?/g) ?? []).map((d) => ({ value: Number(d), means: [Number(d)], words: d }))];
 
 /**
- * The numbers a line says or shows that no quote has, unless they are worked out from others or the picture calls them an
+ * The numbers a line says or shows that no quote has, unless the viewer sees the sum that gives them, or is told that they are an
  * example. `quotes` are the line's own, `elsewhere` those of the rest of the book: a reader can find a number there too. A size
  * told as a ratio is asked for only when the line has no quote at all, since a source may put it in many ways.
  */
-export function bareNumbers({ say = '', text = [], data = '' }, quotes, elsewhere = []) {
+export function bareNumbers({ say = '', text = [] }, quotes, elsewhere = []) {
   if (OWN.test([say, ...text].join(' '))) return [];
   const ratio = quotes.length ? null : RATIO.exec(say)?.[0];
-  const own = quotes.flatMap(quoted);
-  const have = [...own, ...elsewhere.flatMap(quoted)];
+  const have = [...[...quotes, ...elsewhere].flatMap(quoted), ...sums([...text, say].join(' | '))];
   const mine = [...text.flatMap(numbersIn), ...numbersIn(say)].filter((n) => !counts(n));
   const bare = [];
   for (const n of mine) {
-    if (have.some((q) => either(n, q)) || bare.some((x) => either(n, x) || either(x, n))) continue;
-    const others = [...own, ...mine, ...numbersIn(data)].filter((x) => !either(n, x));
-    if (!workedOut(n, others.slice(0, 24))) bare.push(n);
+    if (!have.some((q) => either(n, q)) && !bare.some((x) => either(n, x) || either(x, n))) bare.push(n);
   }
   return ratio && !bare.length ? [{ value: NaN, means: [], words: ratio }] : bare;
 }
 
-/** The lines of a plan that give such numbers: [{ chapter, line, say, bare }], with `about` for the search. */
+/** The lines of a plan that give such numbers: [{ chapter, line, say, bare }], with `about` for the search and `backed`: it has a quote. */
 export function bareLines(plan) {
   const quotes = (l) => (l.claim?.sources ?? []).map((s) => s.quote);
   const all = plan.chapters.flatMap((c) => c.lines.flatMap(quotes));
   return plan.chapters.flatMap((c, i) => c.lines.flatMap((l, line) => {
     const bare = bareNumbers(l, quotes(l), all);
-    return bare.length ? [{ key: `${i + 1}.${line}`, chapter: i + 1, line, say: l.say, text: l.text ?? [], about: [l.say, ...(l.text ?? [])].join(' '), bare }] : [];
+    return bare.length ? [{ key: `${i + 1}.${line}`, chapter: i + 1, line, say: l.say, text: l.text ?? [], backed: quotes(l).length > 0, about: [l.say, ...(l.text ?? [])].join(' '), bare }] : [];
   }));
 }
 

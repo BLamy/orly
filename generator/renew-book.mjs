@@ -346,18 +346,18 @@ function facts(slug) {
   if (!r.errors.length) {   // a line that will change is asked about once it has its new words
     const [b, changes] = [was(slug), (c, k) => NEEDS_CHANGE.includes(r.chapters[c].lines[k].status)];
     const said = { chapters: b.chapters.map((c, i) => ({ lines: c.lines.map((say, k) => ({ say, claim: r.chapters[i].lines[k] })) })) };
-    bare(slug, said, (l) => changes(l.chapter - 1, l.line)).forEach((l) => console.log(`LOOK: ${l}`));
+    bare(slug, said, (l) => changes(l.chapter - 1, l.line)).forEach((l) => console.log(`LOOK: ${l.text}`));
   }
   console.log(r.errors.length ? `${r.errors.length} thing(s) to fix` : `all quotes are found: ${all.filter((l) => l.sources?.length).length} of ${all.length} lines have a source; ${KINDS.map((k) => [k, all.filter((l) => l.status === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ')}; ${r.asks.length} question(s) for an expert`);
   if (r.errors.length) process.exitCode = 1;
   else keepFacts(slug, r);
 }
 
-/** Numbers in none of the book's quotes, each with the passages of the sources that have them: one text a line of the book. */
+/** Numbers in none of the book's quotes, each with the passages of the sources that have them: [{ key: "2.4", text }], one a line. */
 function bare(slug, plan, except = () => false) {
   const lines = bareLines(plan).filter((l) => !except(l));
   const at = lines.length ? passages(join(folder(slug), 'sources'), lines) : new Map();
-  return lines.map((l) => `chapter ${l.chapter} line ${l.line} gives ${l.bare.map((n) => n.words).join(', ')}, and no quote in the book has ${l.bare.length > 1 ? 'them' : 'it'}. It says: ${l.say}${l.text.length ? ` On the picture: ${l.text.join(' | ')}.` : ''}${at.get(l.key).map((p) => `\n    ${p.file} (line ${p.line}): “${p.quote}”`).join('')}`);
+  return lines.map((l) => ({ key: l.key, text: `chapter ${l.chapter} line ${l.line} gives ${l.bare.map((n) => n.words).join(', ')}, and no quote in the book has ${l.bare.length > 1 ? 'them' : 'it'}. It says: ${l.say}${l.text.length ? ` On the picture: ${l.text.join(' | ')}.` : ''}${l.backed ? '' : ' This line has no source yet.'}${at.get(l.key).map((p) => `\n    ${p.file} (line ${p.line}): “${p.quote}”`).join('')}` }));
 }
 
 async function research(slug) {
@@ -444,12 +444,16 @@ export function mergePlan(b, checked, direction, { most = MOST, locateIn } = {})
           own.filter((x) => x.error).forEach((x) => errors.push(`${where}: ${x.error}`));
           const sources = own.length ? own.flatMap((x) => (x.source ? [x.source] : [])) : (fact.sources ?? []);
           claim = sources.length ? { claim: g.claim?.claim ?? say, status: g.claim?.status ?? 'verified', sources } : null;
-          if (!claim && fact.status !== 'none' && !g.unsourced) errors.push(`${where}: a changed line needs its evidence ("claim" with sources), or "unsourced" with the reason it states nothing to check`);
+          if (!claim && fact.status !== 'none' && !g.unsourced && !g.more?.some((m) => m.claim)) errors.push(`${where}: a changed line needs its evidence ("claim" with sources), or "unsourced" with the reason it states nothing to check`);
         }
       }
-      for (const x of (g.more ?? []).map((s) => (locateIn ? locateIn(s) : { source: s }))) {   // a quote for a number the others don't have
+      for (const { claim: states, ...quote } of g.more ?? []) {   // a quote for a number the others don't have
+        const x = locateIn ? locateIn(quote) : { source: quote };
+        const has = claim?.sources ?? [];
         if (x.error) errors.push(`${where}: ${x.error}`);
-        else if (!claim?.sources.some((s) => s.quote === x.source.quote)) claim = { claim: claim?.claim ?? say, status: claim?.status ?? 'verified', sources: [...(claim?.sources ?? []), x.source] };
+        // one number doesn't prove a whole sentence, so a line without a source needs the words that the quote does say
+        else if (!claim && !states) errors.push(`${where}: no source says this line yet, so its quote needs a "claim": what the quote says, in one sentence`);
+        else if (!has.some((s) => s.quote.includes(x.source.quote))) claim = { claim: claim?.claim ?? states, status: claim?.status ?? 'verified', sources: [...has.filter((s) => !x.source.quote.includes(s.quote)), x.source] };
       }
       const line = { say, ...(g.voice ? { voice: g.voice } : {}), show, text: g.text ?? [], data: g.data ?? '', ...(g.hold ? { hold: g.hold } : {}), claim };
       const both = realAndMadeUp(line);
@@ -485,7 +489,7 @@ function check(slug, { brief = process.argv.includes('--brief') } = {}) {
   for (const c of direction.postChanges ?? []) if (article.split(c.find).length !== 2) r.errors.push(`postChanges: “${String(c.find).slice(0, 60)}” is in the article ${article.split(c.find).length - 1} times; it must be there exactly once`);
   r.errors.forEach((e) => console.log(`ERROR: ${e}`));
   r.warnings.forEach((e) => console.log(`LOOK: ${e}`));
-  if (!r.errors.length && !brief) bare(slug, r.plan).forEach((e) => console.log(`LOOK: ${e}`));
+  if (!r.errors.length && !brief) bare(slug, r.plan).forEach((l) => console.log(`LOOK: ${l.text}`));
   console.log(r.errors.length ? `${r.errors.length} thing(s) to fix` : `passes: ${r.changed.length} lines change (${r.characters} characters)`);
   if (r.errors.length) process.exitCode = 1;
   else write(join(dir, 'plan.json'), r.plan);
@@ -568,20 +572,26 @@ async function audit(slug) {
   const lines = [...changedLines(slug), ...doubtful(slug)];
   // once the scenes are drawn, a picture is put right by `mend`, from what its graders saw
   const rest = isDrawn(slug) ? 'They are drawn already. Leave them.' : staying(read(join(folder(slug), 'plan.json')), lines);
-  const numbers = bare(slug, read(join(folder(slug), 'plan.json')));
+  // and a number that stays in a drawn book is for `quotes`: a note on its picture would never reach the scene
+  const asked = new Set(lines.map((l) => `${l.chapter}.${l.line}`));
+  const numbers = bare(slug, read(join(folder(slug), 'plan.json')), (l) => isDrawn(slug) && !asked.has(l.key));
   const reasons = new Map(read(join(folder(slug), 'direction.json')).chapters.flatMap((c) => c.lines.map((l) => [`${c.number}.${l.line}`, l.why])));
   for (const l of lines.filter((x) => x.doubt)) reasons.set(`${l.chapter}.${l.line}`, l.doubt.forbidden
     ? `it doesn't: this old line stays. But its picture's plan says not “${l.doubt.forbidden}”, and the voice says it. If the plan is right, correct the voice`
     : `it doesn't: this old line stays. But the voice says “${l.doubt.real}” and its picture is “${l.doubt.made}”. If the two are about the same thing, correct the voice; if they aren't, it is ok`);
   const list = lines.map((l) => `### chapter ${l.chapter}, line ${l.line}\n\n- was: ${l.was}\n- now: ${l.say}\n${l.voice ? `- read aloud as: ${l.voice}\n` : ''}- why it changed: ${reasons.get(`${l.chapter}.${l.line}`) ?? '(no reason given)'}\n- before it: ${l.before ?? '(the chapter starts)'}\n- after it: ${l.after ?? '(the chapter ends)'}\n- its picture (show): ${l.show}\n- words on the picture (text): ${JSON.stringify(l.text ?? [])}\n- what the picture is drawn from (data): ${l.data ?? 'nothing given'}\n${(l.claim?.sources ?? []).map((s) => `- source (${s.label}): “${s.quote}”`).join('\n') || '- no source'}`).join('\n\n');
-  const r = await session({ model: READER, effort: 'high', prompt: `${fill('check-changed-lines.md', { TITLE: was(slug).title, DIR: join(RENEW, slug), MAX: String(LINE_CHARS) })}\n${list || 'None.'}\n\n## The lines that stay\n\n${rest}\n\n## Numbers without a quote\n\n${numbers.map((n) => `- ${n}`).join('\n') || 'None.'}\n`, out: join(folder(slug), 'runs/audit.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `audit ${slug}` });
+  const r = await session({ model: READER, effort: 'high', prompt: `${fill('check-changed-lines.md', { TITLE: was(slug).title, DIR: join(RENEW, slug), MAX: String(LINE_CHARS) })}\n${list || 'None.'}\n\n## The lines that stay\n\n${rest}\n\n## Numbers without a quote\n\n${numbers.map((n) => `- ${n.text}`).join('\n') || 'None.'}\n`, out: join(folder(slug), 'runs/audit.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `audit ${slug}` });
   const found = jsonIn(r.text);
   if (!found?.lines) throw new Error(`${slug}: the audit gave no usable answer`);
   const before = readFileSync(join(folder(slug), 'direction.json'), 'utf8');
-  const notes = correct(slug, found.lines.filter((x) => x.verdict !== 'ok'), 'the audit');
-  write(join(folder(slug), 'audit.json'), { lines: found.lines, notes, changed: before !== readFileSync(join(folder(slug), 'direction.json'), 'utf8'), said: changedLines(slug).map((l) => l.say) });
+  // a line that is fine may still come with the quote for its number
+  const notes = correct(slug, found.lines.flatMap((x) => (x.verdict !== 'ok' ? [x] : x.sources?.length ? [{ chapter: x.chapter, line: x.line, sources: x.sources, claim: x.claim, why: 'a quote for its number' }] : [])), 'the audit');
+  const answered = new Set(found.lines.map((x) => `${x.chapter}.${x.line}`));
+  const unanswered = numbers.map((n) => n.key).filter((k) => !answered.has(k));
+  write(join(folder(slug), 'audit.json'), { lines: found.lines, notes, unanswered, changed: before !== readFileSync(join(folder(slug), 'direction.json'), 'utf8'), said: changedLines(slug).map((l) => l.say) });
   console.log(`${slug}: ${lines.length} lines checked, ${notes.filter((n) => n.applied).length} corrected, ${notes.filter((n) => !n.applied).length} left for you (${spent(r)})`);
   tell(notes);
+  if (unanswered.length) console.log(`  LOOK: no answer about the numbers of ${unanswered.join(', ')}`);
 }
 
 const isDrawn = (slug) => existsSync(join(folder(slug), 'drawing-notes.md'));
@@ -594,13 +604,22 @@ async function quotes(slug) {
   const other = isDrawn(slug) ? notRecorded(plan, (n) => recordedAs(slug, n)) : [];
   if (other.length) throw new Error(`the plan says ${other.join(', ')} in other words than the recording`);
   const numbers = bare(slug, plan);
-  if (!numbers.length) { console.log(`${slug}: every number has its quote`); return; }
-  const r = await session({ model: READER, effort: 'high', prompt: `${fill('quote-numbers.md', { TITLE: was(slug).title, DIR: join(RENEW, slug) })}${numbers.map((n) => `- ${n}`).join('\n')}\n`, out: join(folder(slug), 'runs/quotes.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `quotes ${slug}` });
+  const kept = join(folder(slug), 'quotes.json');
+  if (numbers.length) await askForQuotes(slug, numbers, kept);
+  else console.log(`${slug}: every number has its quote`);
+  if (!existsSync(kept) || !read(kept).unbound) return;
+  await bind(slug);   // the sources under the video are new, so the book is played and graded again
+  write(kept, { ...read(kept), unbound: false });
+}
+
+async function askForQuotes(slug, numbers, kept) {
+  const r = await session({ model: READER, effort: 'high', prompt: `${fill('quote-numbers.md', { TITLE: was(slug).title, DIR: join(RENEW, slug) })}${numbers.map((n) => `- ${n.text}`).join('\n')}\n`, out: join(folder(slug), 'runs/quotes.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `quotes ${slug}` });
   const found = jsonIn(r.text);
   if (!found?.lines) throw new Error(`${slug}: no usable answer`);
-  const notes = correct(slug, found.lines.map(({ chapter, line, sources }) => ({ chapter, line, sources, why: 'a quote for its number' })), 'the quotes');
-  write(join(folder(slug), 'quotes.json'), { notes, without: found.without ?? [] });
-  if (isDrawn(slug)) await bind(slug);   // the sources under the video are new, so the book is played and graded again
+  const notes = correct(slug, found.lines.map(({ chapter, line, sources, claim }) => ({ chapter, line, sources, claim, why: 'a quote for its number' })), 'the quotes');
+  // a drawn book shows its new quotes once they are bound; if that stops halfway, the next run still knows
+  const unbound = isDrawn(slug) && (notes.some((n) => n.applied) || (existsSync(kept) && !!read(kept).unbound));
+  write(kept, { notes, without: found.without ?? [], unbound });
   console.log(`${slug}: ${numbers.length} lines gave a number without a quote; ${notes.filter((n) => n.applied).length} have one now (${spent(r)})`);
   tell(notes);
   for (const w of found.without ?? []) console.log(`  ${w.chapter}.${w.line} still without: ${w.why}`);
@@ -627,11 +646,14 @@ function correct(slug, corrections, by) {
       l.show = remark(l.show, f.say);
       if (f.voice) l.voice = f.voice;
       else delete l.voice;
-      if (f.claim) { l.claim = f.claim; delete l.unsourced; }
+      if (f.claim?.sources) { l.claim = f.claim; delete l.unsourced; }
       if (f.unsourced) { l.unsourced = f.unsourced; delete l.claim; }
     }
     for (const k of ['show', 'text', 'data']) if (f[k]?.length) l[k] = f[k];
-    if (f.sources?.length) l.more = [...(l.more ?? []), ...f.sources];
+    if (f.sources?.length) {   // what they say is shown above them when the line has no source yet: given as `claim`, or the new words written from them
+      const states = typeof f.claim === 'string' ? f.claim : f.say;
+      l.more = [...(l.more ?? []), ...f.sources.map((s) => (states ? { ...s, claim: states } : s))];
+    }
     write(join(folder(slug), 'direction.json'), direction);
     const again = spawnSync('node', ['generator/renew-book.mjs', 'check', slug, '--brief'], { cwd: ROOT, encoding: 'utf8' });
     if (again.status) {   // the correction doesn't fit what is drawn on its words: leave it for a person

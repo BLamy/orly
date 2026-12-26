@@ -56,13 +56,16 @@ search found none, so a viewer can't check them. The passages under each come fr
 every line listed:
 
 - When one of them, or another place in the sources, gives that number for the same thing, answer with `sources`, copied
-  character for character. The line keeps its other quotes. A table row will do: say in `label` which columns they are.
-- When it is the book's own example or its own sum, it is fine if the picture says so somewhere in that chapter. If it doesn't,
-  add that to `text`: "an example", "worked out: 6 × 4".
+  character for character. The line keeps its other quotes. A table row will do: say in `label` which columns they are. Where the
+  line has no source yet, also give `claim`: what your quotes say, in one plain sentence. It is shown above them, so it says no
+  more than they do.
+- When it is the book's own example or its own sum, the viewer has to see that: add it to the line's `text` ("an example",
+  "worked out: 671 ÷ 24 = 28"), unless a label from an earlier line of that chapter still says it; then answer "ok". A line that
+  is called an example isn't asked about again, so give its other numbers their quotes first.
 - When nothing says it, correct the line or the picture to what the sources do say.
 
 Reply with JSON only:
 
-{"lines": [{"chapter": 2, "line": 4, "verdict": "ok"}, {"chapter": 3, "line": 1, "verdict": "fix", "why": "one sentence", "say": "the corrected line", "voice": "only when it is needed", "show": "only when it is wrong", "text": ["only when it is wrong"], "data": "only when it is wrong", "sources": [{"file": "as it is listed", "label": "…", "quote": "only for a number without a quote"}]}]}
+{"lines": [{"chapter": 2, "line": 4, "verdict": "ok"}, {"chapter": 3, "line": 1, "verdict": "fix", "why": "one sentence", "say": "the corrected line", "voice": "only when it is needed", "show": "only when it is wrong", "text": ["only when it is wrong"], "data": "only when it is wrong", "sources": [{"file": "as it is listed", "label": "…", "quote": "only for a number without a quote"}], "claim": "only for quotes on a line that has no source yet"}]}
 
 ## The lines

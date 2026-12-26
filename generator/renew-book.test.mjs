@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { bareLines, bareNumbers, numbersIn, passages } from './bare-numbers.mjs';
+import { bareLines, bareNumbers, numbersIn, passages, sums } from './bare-numbers.mjs';
 import { weekUsed } from './claude-session.mjs';
 import { keep, pageText } from './source-text.mjs';
 import { askedOf, audited, checkFacts, forbids, galleryName, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, staying, timedLines, withWindows } from './renew-book.mjs';
@@ -342,17 +342,32 @@ test('a number is read in digits and in words, and a name is not a number', () =
   assert.ok(numbersIn('768 MB')[0].means.includes(805306368));
 });
 
-test('a number no quote has is found, unless it is worked out or called an example', () => {
+test('a number no quote has is found, unless its sum is shown or it is called an example', () => {
   const bare = (line, quotes, elsewhere) => bareNumbers(line, quotes, elsewhere).map((n) => n.words);
   assert.deepEqual(bare({ say: 'About fourteen hundred tokens per pass.' }, ['we use 1,418 tokens']), []);
   assert.deepEqual(bare({ say: 'It reports seventy tokens per second.', text: ['dynamic update 70.22'] }, ['Dynamic updates redistribute experts']), ['70.22']);
   assert.deepEqual(bare({ say: 'It reports seventy.', text: ['70.22'] }, [], ['| 10% | 56.63 | 70.22 |']), []);
   assert.deepEqual(bare({ say: 'It feeds sixteen bit weights.' }, ['the BF16 format']), []);
-  assert.deepEqual(bare({ say: 'Twenty four seats.', data: '6 layers x 4 seats' }, []), []);
+  assert.deepEqual(bare({ say: 'Twenty four seats.', text: ['6 layers x 4 seats'] }, []), []);
+  assert.deepEqual(bare({ say: 'Twenty four seats.', data: '6 layers x 4 seats' }, []), ['twenty four']);   // the viewer doesn't see `data`
+  assert.deepEqual(bare({ say: 'It handles 1 million requests in two steps.', text: ['(2 TB)', '0.89×', 'five percent'] }, []), ['2 TB', '0.89×', 'five percent', '1 million']);
+  // 32 + 32 and 31.2 − 21.6 are there to be found among the quotes' numbers, and nobody worked them out
+  assert.deepEqual(bare({ say: 'It processed sixty four requests.' }, ['32 tokens']), ['sixty four']);
+  assert.deepEqual(bare({ say: 'It started lower.', text: ['untrained: 9.6'] }, ['| 18.8 | 40.9 | 21.6 | 31.2 | 32.8 |']), ['9.6']);
   assert.deepEqual(bare({ say: 'It trades a little precision for nearly double the throughput.' }, []), ['double']);
   assert.deepEqual(bare({ say: 'It trades a little precision for nearly double the throughput.' }, ['throughput rises 1.9-fold']), []);
   assert.deepEqual(bare({ say: 'Fifty requests a second.', text: ['an example'] }, []), []);
   assert.deepEqual(bareLines({ chapters: [{ lines: [{ say: 'A full disk is 768 megabytes.', claim: null }] }] }).map((l) => l.key), ['1.0']);
+});
+
+test('a sum counts when it is written down', () => {
+  const gives = (text, n) => sums(text).some((x) => x.means.includes(n));
+  assert.ok(gives('14 GB ÷ 2,000 GB/s = 7 ms', 7));
+  assert.ok(gives('1,174 / 349 is about 3.4', 3.4));
+  assert.ok(gives('671 billion parameters × 2 bytes each', 1342));
+  assert.ok(gives('from 40 to 60', 50));
+  assert.ok(!gives('the count is 50 × 4.55% ≈ 2.3', 50));
+  for (const text of ['pixels go from 0 to 255', 'read v1 → 100', '2–4 cards', '18.8 | 21.6 | 31.2']) assert.deepEqual(sums(text), []);
 });
 
 test('a passage has the number itself, and a link to a file that was not fetched stops nothing', () => {
@@ -374,11 +389,21 @@ test('the passage of a source that has the number is offered, and joins the quot
     assert.deepEqual(first, { file: 'docs.txt', line: 2, quote: '| 10% | 56.63 | 58.60 | 70.22 |' });
     assert.equal(second, undefined);
     const more = [{ label: 'Table 2', url: 'https://koajs.com/', quote: first.quote }];
-    const r = mergePlan(book, facts(fact, { status: 'none' }, { status: 'none' }), direct({ line: 0, show: show('answers'), more: [...more, ...fact.sources] }, { line: 1, show: show('stack'), more }, { line: 2, show: show('first') }));
+    const states = 'At ten percent it reports 70.22 tokens per second.';
+    const plan = (second, status = 'none') => mergePlan(book, facts(fact, { status }, { status: 'none' }), direct({ line: 0, show: show('answers'), more: [...more, ...fact.sources] }, { line: 1, show: show('stack'), ...second }, { line: 2, show: show('first') }));
+    const r = plan({ more: more.map((m) => ({ ...m, claim: states })) });
     assert.deepEqual(r.errors, []);
     assert.equal(r.changed.length, 0);
     assert.deepEqual(r.plan.chapters[0].lines[0].claim.sources, [...fact.sources, ...more]);
-    assert.deepEqual(r.plan.chapters[0].lines[1].claim, { claim: book.chapters[0].lines[1], status: 'verified', sources: more });
+    // one number doesn't prove the line: what is shown above the quote is what the quote says
+    assert.deepEqual(r.plan.chapters[0].lines[1].claim, { claim: states, status: 'verified', sources: more });
+    assert.match(plan({ more }).errors.join(), /chapter 1 line 1: no source says this line yet/);
+    // new words that come with their quote have their evidence; a longer quote takes the place of the part of it there was
+    const anew = { say: 'Requests pass through the stack at 70.22 tokens a second.', why: 'the table says so', show: show('stack') };
+    assert.deepEqual(plan({ ...anew, more: more.map((m) => ({ ...m, claim: states })) }, 'unfounded').errors, []);
+    assert.match(plan(anew, 'unfounded').errors.join(), /a changed line needs its evidence/);
+    const long = { ...more[0], quote: `${more[0].quote} It costs 70 euros.` };
+    assert.deepEqual(plan({ more: [...more, long, ...more].map((m) => ({ ...m, claim: states })) }).plan.chapters[0].lines[1].claim.sources, [long]);
     assert.ok(mergePlan(book, facts(fact, fact, fact), direct({ line: 0, show: show('answers'), more }, { line: 1, show: show('stack') }, { line: 2, show: show('first') }), { locateIn: () => ({ error: 'the quote is not there' }) }).errors.some((e) => /chapter 1 line 0: the quote is not there/.test(e)));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

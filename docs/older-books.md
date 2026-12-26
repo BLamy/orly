@@ -66,12 +66,14 @@ yourself: put the new words, their quote and their picture in `direction.json`, 
 
 **A number without its quote.** The commonest larger complaint about the first 42 renewed books was a number nobody can check:
 the voice or the stage gives it, and no quote in the book has it. `bare-numbers.mjs` finds them, in digits and in words, and
-leaves out what is worked out from others or called an example: 188 lines in the 42 books. It also looks through the fetched
-sources for the passages that have them, and three in ten of those lines had one that nobody had copied. The researcher and the
-director see both in their checker (`LOOK`), `quotes` copies the right ones, and the audit has to settle every one that is left:
-"an example" or "worked out" on the stage, or a correction. It makes a book easier to check, not easier to pass: the first
-finished book that got its quotes (kt-tuning-home, six of seven numbers) lost the complaints about them, the graders found
-others, and its grade stayed where it was (7.31, then 7.25).
+leaves out what a line calls an example and what it shows the sum of ("14 GB ÷ 2 TB/s = 7 ms"). A sum counts only when the viewer
+sees it: a first version let any two numbers of a quote make a third, and with a table row in the quote that is nearly every
+number. 265 lines of the 42 books give such a number. It also looks through the fetched sources for the passages that have them,
+and 98 of those lines had one that nobody had copied. The researcher and the director see both in their checker (`LOOK`),
+`quotes` copies the right ones, and the audit is asked about every one that is left: "an example" or the sum on the stage, or a
+correction. It lists the ones it got no answer about. All this makes a book easier to check, not easier to pass: the first
+finished book that got quotes (kt-tuning-home, for six of the seven lines the first version found) lost the complaints about
+them, the graders found others, and its grade stayed where it was (7.31, then 7.25).
 
 **When a word is said.** ElevenLabs gives the time of every letter when it makes a recording, but the older books kept only
 the start of each line. Whisper's attention finds the words again. Against four recordings whose times are known, half the
