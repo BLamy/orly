@@ -433,7 +433,7 @@ test('signs are read as the words they stand for', () => {
   assert.equal(slips('Gas stays under its sixty.', 'Gas stays under its $60.'), 1);
 });
 
-// all of these are lines of the shelf's older books, with what whisper.cpp wrote for them
+// taken from the older books and from what whisper.cpp wrote for them, some of them shortened or put together; most of the wrong ones are made up
 test('a sign, a decimal without its zero, and numbers in a row are read the way they were said', () => {
   const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).map((d) => `${d.script} → ${d.heard}`);
   const same = [
