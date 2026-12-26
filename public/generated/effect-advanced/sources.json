@@ -1,0 +1,1077 @@
+{
+ "version": 1,
+ "slug": "effect-advanced",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Pull, Don't Push",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "A stream is a lazy, composable description; it runs only when a run function consumes it, and the run function creates the scope the pull runs in.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Effect interface doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "125",
+       "quote": "Use when you need to represent a lazy, composable workflow"
+      },
+      {
+       "label": "Stream module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "12",
+       "quote": "The run functions create that scope and close it before they return"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A consumer asks for each chunk by evaluating a pull effect, which yields chunks on demand.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "toPull doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "577",
+       "quote": "A pull effect yields chunks on demand and completes when the upstream stream ends"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Streams emit values in chunks to spread the cost of each effect evaluation, which is the batching the line describes.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Stream module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "128",
+       "quote": "Streams are pull-based with backpressure and emit chunks to amortize effect"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A map operator transforms each emitted chunk as it passes, so it does not collect the stream before transforming it.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "mapArray doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "1935",
+       "quote": "Transforms each emitted chunk using the provided function, which receives the chunk and its index."
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Streams are pull-based with backpressure, so the consumer sets the pace and a consumer that stops pulling makes the source wait.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Stream module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "128",
+       "quote": "Streams are pull-based with backpressure and emit chunks to amortize effect"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A stream is a wrapper over a channel whose output elements are non-empty arrays of the stream's values.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Stream interface",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "151",
+       "quote": "readonly channel: Channel.Channel<Arr.NonEmptyReadonlyArray<A>, E, void, unknown, unknown, unknown, R>"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A channel can read input elements, write output elements, fail with a typed error, and finish with a typed result.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Channel module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Channel.ts",
+       "lines": "4",
+       "quote": "can read input elements, write output elements, fail with a typed"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A pull step either produces a value, fails with an ordinary error, or signals completion with Cause.Done.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pull type doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Pull.ts",
+       "lines": "23",
+       "quote": "An effectful pull step that either produces a value, fails with"
+      },
+      {
+       "label": "Pull type",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Pull.ts",
+       "lines": "43",
+       "quote": "extends Effect<A, E | Cause.Done<Done>, R>"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "The end of input is a Cause.Done signal in the error channel, kept separate from ordinary failures.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Pull module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Pull.ts",
+       "lines": "5-6",
+       "quote": "The separate done signal lets low-level consumers distinguish normal completion"
+      },
+      {
+       "label": "Pull type",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Pull.ts",
+       "lines": "43",
+       "quote": "extends Effect<A, E | Cause.Done<Done>, R>"
+      }
+     ]
+    },
+    {
+     "id": "c1-10",
+     "claim": "Once the upstream ends, the next pull completes, and the collector gets its values in stream order because operators preserve element order.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "toPull doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "577",
+       "quote": "A pull effect yields chunks on demand and completes when the upstream stream ends"
+      },
+      {
+       "label": "grouped doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "7536",
+       "quote": "preserving element order"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "That is the whole trick. Map, filter and take are each another station on the same pull line. Operators that run inner streams, like flatMap and concat, may give each inner stream a scope of its own.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Stream module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Stream.ts",
+       "lines": "15-17",
+       "quote": "Operators that run inner streams, such as flatMap and concat, may give each inner stream a child scope"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Value, One Owner",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A queue passes values between fibers and has rules for what happens when it fills.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Queue module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "6",
+       "quote": "bounded queues can suspend, drop, or slide values when"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "A bounded queue of four slots holds at most four values, and it hands them out in offer order.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Queue module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "4",
+       "quote": "hands each value to one consumer in offer"
+      },
+      {
+       "label": "bounded",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "509",
+       "quote": "When the queue reaches capacity, producers will be suspended until space becomes available"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A queue hands each offered value to exactly one consumer.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Queue module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "4",
+       "quote": "hands each value to one consumer in offer"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Each value goes to one taker, so competing consumers split the work instead of duplicating it.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Queue module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "4",
+       "quote": "hands each value to one consumer in offer"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Now make the producer fast and the consumer slow. Four slots fill in a couple of seconds, and then the queue faces its one big decision: what happens when a value finds all four slots taken?",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bounded",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "509",
+       "quote": "When the queue reaches capacity, producers will be suspended until space becomes available"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A bounded queue suspends its producer while it is full, until space frees up, and no message is lost.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bounded",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "510",
+       "quote": "This ensures all messages are processed but may slow down producers."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "A dropping queue keeps the values it has, and an offer to a full dropping queue drops the new value and returns false.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "dropping",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "577",
+       "quote": "new elements are dropped and the offer operation returns false"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "A sliding queue, when full, adds the new element and drops the oldest.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sliding",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "539",
+       "quote": "new elements are added and the oldest elements are dropped"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The bounded, dropping and sliding behaviours are each chosen by the queue's constructor.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bounded constructor",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "505",
+       "quote": "Creates a bounded queue with the specified capacity that uses backpressure strategy"
+      },
+      {
+       "label": "dropping constructor",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "576",
+       "quote": "Creates a bounded queue with dropping strategy"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "Queue.end stops new offers while queued messages can still be consumed, and then takers see Done.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "end doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "1029",
+       "quote": "Use to stop accepting new offers while allowing already queued messages to be"
+      },
+      {
+       "label": "end",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "1066",
+       "quote": "failCause(self, core.causeFail(core.Done()))"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "A queue hands each value to exactly one consumer.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Queue module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "4",
+       "quote": "hands each value to one consumer in offer"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Everyone Gets a Copy",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A hub broadcasts each published message to every subscriber, and each subscriber receives its own copy.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PubSub module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "2",
+       "quote": "Broadcasts values from publishers to many subscribers"
+      },
+      {
+       "label": "PubSub module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "5",
+       "quote": "receives its own copy of every accepted message"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A PubSub takes a capacity and an optional replay buffer for late subscribers, and the docs example uses capacity 256 with replay 50.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "OrderEvents layer",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/07_pubsub/10_pubsub.ts",
+       "lines": "24",
+       "quote": "capacity: 256,"
+      },
+      {
+       "label": "OrderEvents layer",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/07_pubsub/10_pubsub.ts",
+       "lines": "25",
+       "quote": "Optionally add a replay buffer to let late subscribers catch up on"
+      },
+      {
+       "label": "bounded doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "366",
+       "quote": "Pass an options object to configure both"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Subscribing is scoped, and each subscriber gets its own copy of every event published while it is subscribed. Nobody competes with anybody.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "PubSub module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "5",
+       "quote": "receives its own copy of every accepted message"
+      },
+      {
+       "label": "bounded subscription size",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "1867",
+       "quote": "return this.self.publisherIndex - Math.max(this.subscriberIndex, this.self.subscribersIndex)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Now publish one event. The hub keeps it once, and every subscriber receives its own copy. One event in, one copy out to each listener.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "publishAll index",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "1808",
+       "quote": "const publishAllIndex = this.publisherIndex + forPubSub"
+      },
+      {
+       "label": "PubSub module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "5",
+       "quote": "receives its own copy of every accepted message"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Each subscriber reads the shared ring from its own position, so every subscriber gets each event in publish order.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "PubSub module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "5",
+       "quote": "receives its own copy of every accepted message"
+      },
+      {
+       "label": "bounded subscription size",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "1867",
+       "quote": "return this.self.publisherIndex - Math.max(this.subscriberIndex, this.self.subscribersIndex)"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Then the billing fiber stops keeping up. Its backlog grows event by event while everyone else reads on happily.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bounded doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "365",
+       "quote": "When the capacity is full, publishers suspend until space is available"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Keep that up, and when 256 events are waiting for the slowest reader, the next publish parks the publisher. If that is unacceptable, dropping and sliding hubs trade loss for speed.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bounded doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "365",
+       "quote": "When the capacity is full, publishers suspend until space is available"
+      },
+      {
+       "label": "Gotchas",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "2590",
+       "quote": "A slow subscriber can slow down publishers and other subscribers."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A published message is held until every current subscriber has taken it, so a suspended publish completes once the laggard takes one and nothing is dropped.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Publishers wait",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "2586",
+       "quote": "can receive every published message"
+      },
+      {
+       "label": "bounded doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "364",
+       "quote": "Published messages are retained until all current subscribers have taken"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A subscriber that subscribes late receives all events published after it subscribes, and replay adds the recent past if a replay buffer is set.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "subscribe comment",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/07_pubsub/10_pubsub.ts",
+       "lines": "44",
+       "quote": "Each subscriber will receive all events published after they subscribe"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "take serves messages from the replay window before it reads any live message, so replayed events come first.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "take",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "1364",
+       "quote": "if (self.replayWindow.remaining > 0) {"
+      },
+      {
+       "label": "take",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "1365",
+       "quote": "const message = self.replayWindow.take()!"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "A subscription can be wrapped as a stream with Stream.fromPubSub, and the docs service has publish, publishAll and subscribe.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "OrderEvents service",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/07_pubsub/10_pubsub.ts",
+       "lines": "47",
+       "quote": "const subscribe = Stream.fromPubSub(pubsub)"
+      },
+      {
+       "label": "OrderEvents service",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/07_pubsub/10_pubsub.ts",
+       "lines": "15",
+       "quote": "publishAll(events: ReadonlyArray<OrderEvent>): Effect.Effect<void>"
+      }
+     ]
+    },
+    {
+     "id": "c3-11",
+     "claim": "Queues hand each value to one consumer, and hubs give each subscriber its own copy.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Queue module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Queue.ts",
+       "lines": "4",
+       "quote": "hands each value to one consumer in offer"
+      },
+      {
+       "label": "PubSub module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/PubSub.ts",
+       "lines": "6",
+       "quote": "queue, subscribers do not compete for messages"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "All or Nothing",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A TxRef holds a value, and its version goes up by one each time a commit changes that value.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "TxRef module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxRef.ts",
+       "lines": "3",
+       "quote": "stores a current value, but reads and writes"
+      },
+      {
+       "label": "commitTransaction",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16523",
+       "quote": "ref.version = ref.version + 1"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Reads and writes inside a transaction go to a journal rather than taking locks, and the commit checks versions instead.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "TxRef module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxRef.ts",
+       "lines": "4",
+       "quote": "are recorded in a transaction journal and committed together only"
+      },
+      {
+       "label": "isTransactionConsistent",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16486",
+       "quote": "if (ref.version !== version) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Each journal entry records the version and value a transaction saw when it read a TxRef.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Transaction metadata doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16283",
+       "quote": "Each journal entry stores the observed version and value of a"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A TxRef's value changes only at commit, so the cells keep 100 and 20 while the journal holds 90 and 30, which is 100 minus 10 and 20 plus 10.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "commitTransaction",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16524",
+       "quote": "ref.value = value"
+      },
+      {
+       "label": "TxRef module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxRef.ts",
+       "lines": "4",
+       "quote": "are recorded in a transaction journal and committed together only"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Commit checks that every version read is still current, then writes each changed ref in one synchronous loop, so all writes land together or none do.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "isTransactionConsistent",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16486",
+       "quote": "if (ref.version !== version) {"
+      },
+      {
+       "label": "commitTransaction",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16520",
+       "quote": "for (const [ref, { value, written }] of state.journal) {"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "A deposit of 5 into savings, from 20 at version 1, commits as 25 at version 2, because each committed change adds one to the version.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "commitTransaction",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16523",
+       "quote": "ref.version = ref.version + 1"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A transaction retries when a conflict is detected, which means its journal is discarded and its body runs again on fresh values.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "TxRef module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxRef.ts",
+       "lines": "36",
+       "quote": "a transaction will retry whenever a conflict is detected"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The transaction body runs once per attempt, so it can run more than once.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Transaction metadata doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16278",
+       "quote": "counts each run of the outermost transaction body"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Taking from an empty transactional queue calls Effect.txRetry, which parks the fiber until a value arrives.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "take doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxQueue.ts",
+       "lines": "649",
+       "quote": "retrying the transaction while the queue"
+      },
+      {
+       "label": "take",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxQueue.ts",
+       "lines": "594",
+       "quote": "return yield* Effect.txRetry"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "A commit that writes a TxRef wakes the transactions parked on it, and they run again.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "commitTransaction",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16526",
+       "quote": "for (const pending of ref.pending.values()) {"
+      },
+      {
+       "label": "commitTransaction",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Effect.ts",
+       "lines": "16527",
+       "quote": "fiber.currentDispatcher.scheduleTask(pending, 0)"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "TxRef is the building block for the other transactional collections, and one outer transaction commits their writes together.",
+     "caption": 11,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "TxRef module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxRef.ts",
+       "lines": "7",
+       "quote": "This is the basic building block behind the other transactional collections"
+      },
+      {
+       "label": "TxRef module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/TxRef.ts",
+       "lines": "4",
+       "quote": "committed together only"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "The Composition Graph",
+   "claims": [
+    {
+     "id": "c5-1",
+     "claim": "A Layer<ROut, E, RIn> provides ROut as its services, can fail with E while being built, and requires RIn.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Layer type doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "49-50",
+       "quote": "as the services this layer"
+      },
+      {
+       "label": "Layer type doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "49",
+       "quote": "as the possible errors during layer construction"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "UserRepository's layer provides the repository and requires a SqlClient, so its requirement is still open.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "layerNoDeps type",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "32",
+       "quote": "static readonly layerNoDeps: Layer.Layer<"
+      },
+      {
+       "label": "layerNoDeps comment",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "30",
+       "quote": "Implement the layer for the UserRepository service, which depends on the"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "Layer.provide feeds a dependency into a layer and returns a layer that provides only that layer's services, hiding the dependency.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "provide doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1412",
+       "quote": "Use when you need to hide an implementation dependency layer from callers"
+      },
+      {
+       "label": "provide doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1408",
+       "quote": "returning a layer that only provides the services from this layer"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Layer.provideMerge feeds a dependency into a layer and returns a layer that provides both sets of services.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "provideMerge doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1521",
+       "quote": "returning a layer that provides both sets of services"
+      },
+      {
+       "label": "provideMerge use",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "68",
+       "quote": "Layer.provideMerge(SqlClientLayer)"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Mailer is built on Smtp and the repository on SqlClient by piping each dependency into its layer, so the graph is layers feeding layers.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Mailer layer",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/05_resources/10_acquire-release.ts",
+       "lines": "100",
+       "quote": "Locally provide the Smtp layer to the Mailer layer"
+      },
+      {
+       "label": "repository layer",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/03_services/20_layer-composition.ts",
+       "lines": "59",
+       "quote": "Layer.provide(SqlClientLayer)"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A memo map builds a layer once and shares the instance, so two branches that ask for the same database client share one client and its pool.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "MemoMap doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "199",
+       "quote": "prevents duplicate construction of the same layer instance"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Layers build their dependencies first, and a resource is acquired with its release registered alongside it.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "provide doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "1417",
+       "quote": "built first and is used to satisfy the requirements of"
+      },
+      {
+       "label": "Smtp acquireRelease",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/05_resources/10_acquire-release.ts",
+       "lines": "43",
+       "quote": "(transporter) => Effect.sync(() => transporter.close())"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "Layer.launch turns a layer into a long-running program that stays alive until the returned effect is interrupted.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "launch comment",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "ai-docs/src/01_effect/06_running/20_layer-launch.ts",
+       "lines": "22",
+       "quote": "converts the layer into a long-running Effect<never>."
+      },
+      {
+       "label": "launch doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Layer.ts",
+       "lines": "2235",
+       "quote": "keeps it alive until the returned effect is interrupted"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "A sequential scope runs finalizers one at a time, most recently registered first, so resources close in reverse of the order they were built.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Scope module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Scope.ts",
+       "lines": "10",
+       "quote": "By default, closing a scope runs finalizers one at a time, most recently"
+      },
+      {
+       "label": "Scope module doc",
+       "repo": "Effect-TS/effect@ca5495d5670a1a870b9bfc1cf25c9460d181016a",
+       "path": "packages/effect/src/Scope.ts",
+       "lines": "11",
+       "quote": "registered first. A scope with the parallel strategy runs them concurrently"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

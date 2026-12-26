@@ -6,7 +6,7 @@
 // earlier session noted about the project (a grader must not know what the author hopes for) and leaves no notes behind.
 // The CLI's own transcript is off: a session that looks at pages saves up to 90 MB of pictures, and `out` has every word.
 import { spawn } from 'node:child_process';
-import { appendFileSync, createWriteStream, mkdirSync } from 'node:fs';
+import { appendFileSync, createWriteStream, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -67,13 +67,27 @@ export function claudeSession({ model, prompt, out, effort, tools = 'Read,Grep,G
         cost: Number((result?.total_cost_usd ?? 0).toFixed(3)),
         week: usage?.unifiedWindows?.seven_day?.utilization,
       };
-      const log = process.env.ORLY_SESSION_LOG ?? join(ROOT, '.orly-work', 'sessions.jsonl');
-      mkdirSync(dirname(log), { recursive: true });
-      appendFileSync(log, `${JSON.stringify(row)}\n`);
+      mkdirSync(dirname(logFile()), { recursive: true });
+      appendFileSync(logFile(), `${JSON.stringify(row)}\n`);
       // A session that started a search in the background answers twice: its answer, then a note once the search ends.
       done({ ...row, text: replies.findLast((t) => jsonIn(t)) ?? result?.result ?? '', err: err.slice(-2000) });
     });
   });
+}
+
+const logFile = () => process.env.ORLY_SESSION_LOG ?? join(ROOT, '.orly-work', 'sessions.jsonl');
+
+/** The share of the week's plan that is used, as the last session of any process here saw it. What is older than three hours
+ *  may be from before the week began again, so it says nothing. */
+export function weekUsed(now = Date.now()) {
+  const rows = existsSync(logFile()) ? readFileSync(logFile(), 'utf8').trim().split('\n').slice(-60) : [];
+  for (const line of rows.reverse()) {
+    let row;
+    try { row = JSON.parse(line); } catch { continue; }
+    if (now - Date.parse(row.at) > 3 * 3600e3) return 0;
+    if (typeof row.week === 'number') return row.week;
+  }
+  return 0;
 }
 
 /** The JSON object in a session's reply, or null. */

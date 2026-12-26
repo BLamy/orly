@@ -1,0 +1,270 @@
+{
+ "version": 1,
+ "slug": "cedar-garden-bench",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Seven Boards, Four Lengths",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "Spruce left outside is not expected to last more than 12 to 18 months, while western red cedar resists decay and is widely used outdoors.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Spruce (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Spruce",
+       "quote": "Spruce wood left outside cannot be expected to last more than 12–18 months depending on the climate."
+      },
+      {
+       "label": "Thuja plicata, western red cedar (Wikipedia)",
+       "url": "https://en.wikipedia.org/wiki/Thuja_plicata",
+       "quote": "its high natural resistance to decay, being extensively used for outdoor construction"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A stop block clamped to the fence and set once gives repeatable cuts, so pieces of the same length need no measuring each time.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Stop block",
+       "url": "https://en.wikipedia.org/wiki/Stop_block",
+       "quote": "Stop blocks in woodworking are typically nothing more than wood blocks clamped to a rip fence or auxiliary fence"
+      },
+      {
+       "label": "Easy, Accurate Flip-Up Stop Block",
+       "url": "https://www.woodsmith.com/article/easy-accurate-stop-block/",
+       "quote": "Instead of measuring and marking each piece, you can set the stop once and make repeatable cuts with confidence"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Clamp It Before You Glue It",
+   "claims": [
+    {
+     "id": "c2-1",
+     "claim": "A dry assembly with clamps is done before any glue is reached for, and it checks fit and alignment.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How to Glue Up Wood Panels Flat Without Gaps",
+       "url": "https://www.woodsmith.com/article/a-smart-way-to-glue-up-panels/",
+       "quote": "Before reaching for the glue bottle, assemble the entire panel with clamps"
+      },
+      {
+       "label": "How to Glue Up Wood Panels Flat Without Gaps",
+       "url": "https://www.woodsmith.com/article/a-smart-way-to-glue-up-panels/",
+       "quote": "Flush surfaces: The faces of adjacent boards should align without noticeable steps"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A clamped dry run checks that the faces align flush and that the parts fit, so a misfit can be corrected before any glue goes on.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "How to Glue Up Wood Panels Flat Without Gaps",
+       "url": "https://www.woodsmith.com/article/a-smart-way-to-glue-up-panels/",
+       "quote": "This dry run gives you a chance to check three important things"
+      },
+      {
+       "label": "How to Glue Up Wood Panels Flat Without Gaps",
+       "url": "https://www.woodsmith.com/article/a-smart-way-to-glue-up-panels/",
+       "quote": "Flush surfaces: The faces of adjacent boards should align without noticeable steps"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "After glue-up only small areas can still be touched up by hand, so sanding is best done on the parts before they are assembled.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Tips for Sanding Basics",
+       "url": "https://www.finewoodworking.com/project-guides/finishing/sanding-basics-2",
+       "quote": "after glue-up there still will be small areas to touch up by hand-sanding"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Sanding parts before they are assembled is easier than sanding them afterward.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Tips for Sanding Basics",
+       "url": "https://www.finewoodworking.com/project-guides/finishing/sanding-basics-2",
+       "quote": "It is easier to sand parts such as table aprons before assembly"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "An outdoor joint calls for a glue made for moisture, and in damp treated wood plain metal fasteners can corrode, which stainless steel and galvanized coatings resist.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Titebond FAQs",
+       "url": "https://titebond.com/resources/use/all/faqs",
+       "quote": "Titebond III is especially useful for outdoor applications in cooler temperatures or when concern for substantial moisture calls for the use of a Type I glue."
+      },
+      {
+       "label": "Wood Fastenings (CED Engineering)",
+       "url": "https://www.cedengineering.com/userfiles/Fastenings.pdf#page=7",
+       "quote": "In the presence of moisture, metals used for nails may corrode when in contact with wood treated with certain preservative or fire-retardant salts"
+      },
+      {
+       "label": "Wood Fastenings (CED Engineering)",
+       "url": "https://www.cedengineering.com/userfiles/Fastenings.pdf#page=7",
+       "quote": "Nails that have galvanized coatings, such as zinc, are intended primarily for uses where corrosion and staining resistance are important factors"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Titebond says a stressed glue joint needs 24 hours of clamping, and adhesives can take hours to days to reach full strength.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Titebond FAQs: clamping and drying time",
+       "url": "https://titebond.com/resources/use/all/faqs",
+       "quote": "Stressed joints need to be clamped for 24 hours"
+      },
+      {
+       "label": "Wood Adhesives (USDA Forest Products Laboratory)",
+       "url": "https://research.fs.usda.gov/download/treesearch/62250.pdf#page=2",
+       "quote": "full strength may take from hours to days to develop"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Stack Is the Joint",
+   "claims": [
+    {
+     "id": "c3-4",
+     "claim": "A screw must be long enough to cross the piece it fastens and still reach into the piece below; a 2 in screw through 1.5 in stock reaches 0.5 in, a 2.5 in screw 1 in.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How to Install Wood Screws",
+       "url": "https://www.woodsmith.com/article/installing-woodscrews/",
+       "quote": "Always check the combined thickness of the materials before choosing a screw"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Glued side to side along the grain, a joint can be as strong as the wood itself.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Wood Adhesives (USDA Forest Products Laboratory)",
+       "url": "https://research.fs.usda.gov/download/treesearch/62250.pdf#page=16",
+       "quote": "can be as strong as the wood in shear parallel to the grain, tension across the grain, and cleavage"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "A stressed glue joint needs 24 hours of clamping.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Titebond FAQs: clamping and drying time",
+       "url": "https://titebond.com/resources/use/all/faqs",
+       "quote": "Stressed joints need to be clamped for 24 hours"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Dowels, Not Screw Heads",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "Fasteners need to sit far enough from the edge to avoid splitting, and smaller fasteners can be closer to the edge than larger ones.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Wood Fastenings (CED Engineering)",
+       "url": "https://www.cedengineering.com/userfiles/Fastenings.pdf#page=9",
+       "quote": "should be driven no closer to the edge of the side member"
+      },
+      {
+       "label": "Wood Fastenings (CED Engineering)",
+       "url": "https://www.cedengineering.com/userfiles/Fastenings.pdf#page=9",
+       "quote": "Smaller nails can be driven closer to the edges or ends than larger ones"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A screw driven from the bottom of a 1/2 in socket starts 1/2 in below the face, so its tip reaches 1/2 in deeper; the length has to be checked against the thickness it crosses.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "How to Install Wood Screws",
+       "url": "https://www.woodsmith.com/article/installing-woodscrews/",
+       "quote": "Always check the combined thickness of the materials before choosing a screw"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A Japanese pull saw, the kugihiki, is a thin flexible flush-cut saw for trimming dowel ends flush with a surface.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Japanese saw",
+       "url": "https://en.wikipedia.org/wiki/Japanese_saw",
+       "quote": "that cuts on the pull stroke"
+      },
+      {
+       "label": "Japanese saw, Kugihiki",
+       "url": "https://en.wikipedia.org/wiki/Japanese_saw",
+       "quote": "thin flexible flush-cut saw with unset teeth on one side, designed for trimming the ends of dowels"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Along the top length, the marks go one and three quarter inches in. That is no style choice: this board is three and a half inches wide, and one and three quarters is half of it. The dowels sit dead centre.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Dimensional lumber",
+       "url": "https://en.wikipedia.org/wiki/Dimensional_lumber",
+       "quote": "1 + 1 ⁄ 2 by 3 + 1 ⁄ 2 inches (38 mm × 89 mm)"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

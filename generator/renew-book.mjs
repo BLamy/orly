@@ -29,7 +29,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { otherWords, plain, quoteFound } from './book-plan.mjs';
-import { claudeSession, jsonIn } from './claude-session.mjs';
+import { claudeSession, jsonIn, weekUsed } from './claude-session.mjs';
 import { fingerprint } from './grade-book.mjs';
 import { clipsOf, hearLines } from './listen.mjs';
 import { VOICE_DEFAULT, captionWords } from './narrate-book.mjs';
@@ -70,12 +70,8 @@ const node = async (...args) => (await promisify(execFile)('node', args, { cwd: 
 const may = (...commands) => commands.flatMap((c) => [`Bash(node ${c}:*)`, `Bash(node ${join(ROOT, c)}:*)`]).join(',');
 const spent = (r) => `${r.minutes} min, $${r.cost}, ${Object.keys(r.models).join(' + ')}`;
 
-/** The share of the week's plan that is used, as the last session saw it. */
-let week = 0;
-
 async function session(options) {
   const r = await claudeSession(options);
-  week = r.week ?? week;
   if (r.limited) {
     console.error(`The Claude plan's limit is reached (${options.label}). Everything finished so far is kept; run the same command again later.`);
     process.exit(75);
@@ -282,10 +278,33 @@ function locate(dir, index, s) {
   return { source: { label: s.label || path.split('/').at(-1), repo: from.repo, path, ...(lines ? { lines } : {}), quote: s.quote } };
 }
 
+/** What an expert would ask at once and the book never says. Only a question that a source answers is passed on, with the words
+ *  the director can copy as its evidence. */
+function checkAsks(asks, b, find, errors) {
+  if (!Array.isArray(asks)) {
+    errors.push('"asks" is missing: what would an expert ask that the book never answers? Write [] only when no source answers anything');
+    return [];
+  }
+  return asks.filter((a, i) => {
+    const wrong = [];
+    if (!b.chapters.some((c) => c.number === a.chapter)) wrong.push(`the book has no chapter ${a.chapter}`);
+    if ((a.asks ?? '').length < 15) wrong.push('write the question out');
+    if ((a.answer ?? '').length < 20 || a.answer.length > LINE_CHARS) wrong.push(`the answer is one line to be said aloud, ${LINE_CHARS} characters or fewer`);
+    if (!a.sources?.length) wrong.push('an answer needs a source with a quote');
+    wrong.push(...(a.sources ?? []).map(find).flatMap((x) => x.error ?? []));
+    errors.push(...wrong.map((e) => `asks ${i}: ${e}`));
+    return !wrong.length;
+  });
+}
+
+/** Those questions as the director reads them. */
+export const askedOf = (asks) => (asks ?? []).map((a, i) => `${i + 1}. (chapter ${a.chapter}) ${a.asks}\n   - can be said as: ${a.answer}\n   - its evidence, for "claim": ${JSON.stringify({ claim: a.answer, status: 'verified', sources: a.sources.map(({ file, label, quote }) => ({ file, label, quote })) })}`).join('\n');
+
 /** The researcher's answer, checked: quotes are found or refused, every line has a word about it. */
 export function checkFacts(facts, b, dir) {
   const errors = [];
   const index = readIndex(join(dir, 'sources'));
+  const asks = checkAsks(facts.asks, b, (s) => locate(dir, index, s), errors);
   const chapters = b.chapters.map((c) => {
     const given = facts.chapters?.find((x) => x.number === c.number)?.lines ?? [];
     const lines = c.lines.map((say, i) => {
@@ -305,12 +324,12 @@ export function checkFacts(facts, b, dir) {
     const backed = lines.filter((l) => l.sources?.length);
     return { number: c.number, lines, states: states.length, backed: backed.length };
   });
-  return { errors, chapters };
+  return { errors, chapters, asks };
 }
 
 /** What the director gets. A line whose quotes were refused counts as one nobody could source. */
 function keepFacts(slug, checked) {
-  write(join(folder(slug), 'facts.checked.json'), { chapters: checked.chapters.map((x) => ({ number: x.number, lines: x.lines.map((l) => (['verified', 'paraphrase', 'inferred'].includes(l.status) && !l.sources?.length ? { ...l, status: 'unfounded' } : l)) })) });
+  write(join(folder(slug), 'facts.checked.json'), { asks: checked.asks, chapters: checked.chapters.map((x) => ({ number: x.number, lines: x.lines.map((l) => (['verified', 'paraphrase', 'inferred'].includes(l.status) && !l.sources?.length ? { ...l, status: 'unfounded' } : l)) })) });
 }
 
 function facts(slug) {
@@ -322,7 +341,7 @@ function facts(slug) {
   const all = r.chapters.flatMap((c) => c.lines);
   const thin = r.chapters.filter((c) => c.backed / c.lines.length < 0.7);
   thin.forEach((c) => console.log(`chapter ${c.number}: ${c.backed} of ${c.lines.length} lines have a source; seven in ten should, if the lines state something`));
-  console.log(r.errors.length ? `${r.errors.length} thing(s) to fix` : `all quotes are found: ${all.filter((l) => l.sources?.length).length} of ${all.length} lines have a source; ${KINDS.map((k) => [k, all.filter((l) => l.status === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ')}`);
+  console.log(r.errors.length ? `${r.errors.length} thing(s) to fix` : `all quotes are found: ${all.filter((l) => l.sources?.length).length} of ${all.length} lines have a source; ${KINDS.map((k) => [k, all.filter((l) => l.status === k).length]).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ')}; ${r.asks.length} question(s) for an expert`);
   if (r.errors.length) process.exitCode = 1;
   else keepFacts(slug, r);
 }
@@ -366,6 +385,7 @@ function brief(slug) {
   const notes = grade ? ['accuracy', 'clarity', 'depth', 'story', 'curiosity', 'visual'].map((d) => `- ${d} ${grade.scores[d]}: ${grade.notes[d]}`).join('\n') : 'None.';
   return `# ${b.title}\n\n${b.subtitle ?? ''}\n\n${b.silent ? '**The recording of this book is silent.** Every line will be read for the first time, so any of them may be said better, at no extra cost.\n\n' : ''}Accent color ${b.accent}. ${existsSync(join(folder(slug), 'old/blog.md')) ? 'It has an article already (old/blog.md).' : 'It has no article yet.'}\n\n`
     + `${b.chapters.map((c) => `## Chapter ${c.number}: ${c.title} (${clock(c.duration)})\n\n${c.lines.map((l, i) => [`${i}. ${l}`, about(c, i)].filter(Boolean).join('\n')).join('\n')}`).join('\n\n')}\n\n`
+    + (f.asks?.length ? `## What an expert would ask, and the book never answers\n\n${askedOf(f.asks)}\n\n` : '')
     + `## What critics said about the old version\n\nThe pictures they describe are going away. What they say about the words still holds.\n\n${notes}\n`;
 }
 
@@ -397,6 +417,8 @@ export function mergePlan(b, checked, direction, { most = MOST, locateIn } = {})
       if (g.hold !== undefined && !(g.hold >= 0 && g.hold <= 2)) errors.push(`${where}: "hold" is 0 to 2 seconds`);
       if (NEEDS_CHANGE.includes(fact.status) && say === old && !g.keep) errors.push(`${where}: the research calls this ${fact.status}. Say it differently, or give "keep" with the reason why it is right after all`);
       let claim = ['verified', 'paraphrase', 'inferred'].includes(fact.status) ? { claim: fact.claim, status: fact.status, sources: fact.sources } : null;
+      // a line that is kept although it says a little more than its source still shows where the exact words are
+      if (fact.status === 'overstated' && fact.sources?.length) claim = { claim: fact.claim?.length >= 20 ? fact.claim : fact.instead, status: 'paraphrase', sources: fact.sources };
       if (isNew) {
         changed.push({ chapter: c.number, line: i, was: old, now: say, voice: g.voice, why: g.why ?? '', found: g.found });
         if (say.length > LINE_CHARS) errors.push(`${where}: ${say.length} characters; at most ${LINE_CHARS}`);
@@ -512,20 +534,31 @@ export function remark(show, say) {
   });
 }
 
+/** The lines a check isn't asked about one by one, as they are said and drawn: enough to see a picture that disagrees with them. */
+export const staying = (plan, asked) => {
+  const those = new Set(asked.map((l) => `${l.chapter}.${l.line}`));
+  return plan.chapters.map((c, i) => `### chapter ${i + 1}: ${c.picture}\n\n${c.lines.map((l, k) => (those.has(`${i + 1}.${k}`) ? `- line ${k}: above`
+    : `- line ${k} says: ${l.say}\n  shows: ${l.show}\n  text: ${JSON.stringify(l.text ?? [])}${l.data ? `\n  data: ${l.data}` : ''}`)).join('\n')}`).join('\n\n');
+};
+
+/** Whether every line that changes was held against its sources in the words it has now. (Older audits didn't write down which.) */
+export const audited = (seen, changing) => !!seen && (!seen.said || changing.every((l) => seen.said.includes(l.say)));
+
 async function audit(slug) {
   const lines = [...changedLines(slug), ...doubtful(slug)];
-  if (!lines.length) { write(join(folder(slug), 'audit.json'), { lines: [] }); console.log(`${slug}: no line changes`); return; }
+  // once the scenes are drawn, a picture is put right by `mend`, from what its graders saw
+  const rest = existsSync(join(folder(slug), 'drawing-notes.md')) ? 'They are drawn already. Leave them.' : staying(read(join(folder(slug), 'plan.json')), lines);
   const reasons = new Map(read(join(folder(slug), 'direction.json')).chapters.flatMap((c) => c.lines.map((l) => [`${c.number}.${l.line}`, l.why])));
   for (const l of lines.filter((x) => x.doubt)) reasons.set(`${l.chapter}.${l.line}`, l.doubt.forbidden
     ? `it doesn't: this old line stays. But its picture's plan says not “${l.doubt.forbidden}”, and the voice says it. If the plan is right, correct the voice`
     : `it doesn't: this old line stays. But the voice says “${l.doubt.real}” and its picture is “${l.doubt.made}”. If the two are about the same thing, correct the voice; if they aren't, it is ok`);
   const list = lines.map((l) => `### chapter ${l.chapter}, line ${l.line}\n\n- was: ${l.was}\n- now: ${l.say}\n${l.voice ? `- read aloud as: ${l.voice}\n` : ''}- why it changed: ${reasons.get(`${l.chapter}.${l.line}`) ?? '(no reason given)'}\n- before it: ${l.before ?? '(the chapter starts)'}\n- after it: ${l.after ?? '(the chapter ends)'}\n- its picture (show): ${l.show}\n- words on the picture (text): ${JSON.stringify(l.text ?? [])}\n- what the picture is drawn from (data): ${l.data ?? 'nothing given'}\n${(l.claim?.sources ?? []).map((s) => `- source (${s.label}): “${s.quote}”`).join('\n') || '- no source'}`).join('\n\n');
-  const r = await session({ model: READER, effort: 'high', prompt: `${fill('check-changed-lines.md', { TITLE: was(slug).title, DIR: join(RENEW, slug), MAX: String(LINE_CHARS) })}\n${list}\n`, out: join(folder(slug), 'runs/audit.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `audit ${slug}` });
+  const r = await session({ model: READER, effort: 'high', prompt: `${fill('check-changed-lines.md', { TITLE: was(slug).title, DIR: join(RENEW, slug), MAX: String(LINE_CHARS) })}\n${list || 'None.'}\n\n## The lines that stay\n\n${rest}\n`, out: join(folder(slug), 'runs/audit.jsonl'), tools: 'Read,Grep,Glob', turns: 60, label: `audit ${slug}` });
   const found = jsonIn(r.text);
   if (!found?.lines) throw new Error(`${slug}: the audit gave no usable answer`);
   const before = readFileSync(join(folder(slug), 'direction.json'), 'utf8');
   const notes = correct(slug, found.lines.filter((x) => x.verdict !== 'ok'), 'the audit');
-  write(join(folder(slug), 'audit.json'), { lines: found.lines, notes, changed: before !== readFileSync(join(folder(slug), 'direction.json'), 'utf8') });
+  write(join(folder(slug), 'audit.json'), { lines: found.lines, notes, changed: before !== readFileSync(join(folder(slug), 'direction.json'), 'utf8'), said: changedLines(slug).map((l) => l.say) });
   console.log(`${slug}: ${lines.length} lines checked, ${notes.filter((n) => n.applied).length} corrected, ${notes.filter((n) => !n.applied).length} left for you (${spent(r)})`);
   tell(notes);
 }
@@ -718,6 +751,10 @@ function authoring(slug) {
   return { on: new Date().toISOString().slice(0, 10), sources: by('research'), direction: by('direct'), changedLines: by('audit'), scenes: by('draw'), sceneFixes: by('mend') };
 }
 
+/** What the gallery calls a book. It keeps the name its old scenes had: three books are titled "Effect", and the gallery isn't
+ *  built when two stories share a name. */
+export const galleryName = (story, title) => /title: ?(['"])Books\/(.+)\/Chapter \d+\1/.exec(story)?.[2].replace(/\\(['"\\])/g, '$1') ?? title;
+
 async function bind(slug) {
   const dir = folder(slug);
   const b = was(slug);
@@ -753,7 +790,8 @@ async function bind(slug) {
   writeFileSync(join(ROOT, book(slug), 'visual-plan.md'), visualPlan({ ...p, look: p.look }));
   p.chapters.forEach((_, i) => {
     const f = join(ROOT, book(slug), `chapter-${i + 1}.stories.tsx`);
-    if (existsSync(f)) writeFileSync(f, story(p.title, i + 1));   // a book that had none shares its stories with the explainers
+    const old = join(folder(slug), 'old', `chapter-${i + 1}.stories.tsx`);
+    if (existsSync(f)) writeFileSync(f, story(galleryName(readFileSync(existsSync(old) ? old : f, 'utf8'), p.title), i + 1));   // a book that had none shares its stories with the explainers
     rmSync(join(ROOT, book(slug), `chapter-${i + 1}.overrides.json`), { force: true });   // timing edits for the old scene, kept in old/
   });
   const covered = Math.min(...sources.chapters.map((c, i) => new Set(c.claims.map((k) => k.caption)).size / p.chapters[i].lines.length));
@@ -865,7 +903,7 @@ const done = {
   hear: (s) => existsSync(in_(s, 'slips.json')),
   research: (s) => existsSync(in_(s, 'facts.checked.json')),
   direct: (s) => age(in_(s, 'plan.json')) > age(in_(s, 'facts.checked.json')),
-  audit: (s) => existsSync(in_(s, 'audit.json')),
+  audit: (s) => existsSync(in_(s, 'audit.json')) && audited(read(in_(s, 'audit.json')), changedLines(s)),
   draw: (s) => existsSync(in_(s, 'drawing-notes.md')),
   // played, and graded, as it is now: the same sound, cues, scenes and sources
   watch: (s) => asItIsNow(s, join(ROOT, '.orly-work/watched', s, 'evidence.json')),
@@ -902,7 +940,7 @@ async function run(slugs, { from, to, until }) {
       if (done[step]?.(slug)) continue;
       try {
         const went = await rooms[step](async () => {
-          if (PLAN.includes(step) && week >= until) return false;
+          if (PLAN.includes(step) && weekUsed() >= until) return false;
           await steps[step](slug);
           return true;
         });
@@ -914,7 +952,7 @@ async function run(slugs, { from, to, until }) {
       }
     }
   }));
-  console.log(`${slugs.length - left.length} of ${slugs.length} books went from ${from} to ${to}; ${Math.round(week * 100)}% of the week's Claude plan is used${left.length ? `\nleft: ${left.join(', ')}` : ''}`);
+  console.log(`${slugs.length - left.length} of ${slugs.length} books went from ${from} to ${to}; ${Math.round(weekUsed() * 100)}% of the week's Claude plan is used${left.length ? `\nleft: ${left.join(', ')}` : ''}`);
   if (left.length) process.exitCode = 1;
 }
 
@@ -947,7 +985,7 @@ async function polish(slugs, { until, rounds = 1 }) {
       if (['audit', 'record'].includes(step) && !saidAnew(slug, read(join(folder(slug), 'plan.json'))).length) continue;
       try {
         const ok = await rooms[step](async () => {
-          if (step !== 'record' && step !== 'watch' && week >= until) return false;
+          if (step !== 'record' && step !== 'watch' && weekUsed() >= until) return false;
           await steps[step](slug);
           return true;
         });
@@ -962,7 +1000,7 @@ async function polish(slugs, { until, rounds = 1 }) {
     write(log, [...before, { at: new Date().toISOString(), before: g.mean, after: after?.mean ?? null, pass: !!after?.pass }]);
     went++;
   }));
-  console.log(`${went} of ${slugs.length} books were polished; ${Math.round(week * 100)}% of the week's Claude plan is used${left.length ? `\nleft: ${left.join(', ')}` : ''}`);
+  console.log(`${went} of ${slugs.length} books were polished; ${Math.round(weekUsed() * 100)}% of the week's Claude plan is used${left.length ? `\nleft: ${left.join(', ')}` : ''}`);
   if (left.length) process.exitCode = 1;
 }
 

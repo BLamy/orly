@@ -1,0 +1,950 @@
+{
+ "version": 1,
+ "slug": "how-to-build-a-shed",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "An Eight-Foot Cube",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "The shed is essentially an eight-foot cube.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Opening",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "It's essentially an 8-foot cube"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Boards are sold in 8-foot lengths and sheet goods in 4 by 8 feet, so an 8-foot cube uses whole pieces with little waste.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Design and Budget",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "taking advantage of common dimensions in building supplies"
+      },
+      {
+       "label": "Supplies & Tools",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Fourteen 2x6 pressure treated 8-foot boards"
+      },
+      {
+       "label": "PS 1-22, section 5.4 (grade requirements)",
+       "url": "https://www.nist.gov/document/ps-1-22-final-clean-10-02-2023",
+       "quote": "by 2440 mm (48 in x 96 in) panels"
+      },
+      {
+       "label": "Design and Budget",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "this design yields very little waste"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The shed cost about $1,200 in 2015 prices, with very little waste; the author had hoped for $1,000 and went a little over.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Design and Budget",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I ended up spending a little over $1200 on the materials for this"
+      },
+      {
+       "label": "Design and Budget",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "this design yields very little waste"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "In the author's city, a shed of 120 sq ft or less, 8 ft tall or less, and not wired for power did not require a permit as an accessory structure.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Local Regulations",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "did not require a permit to build because it is 120 square feet or less, 8 feet tall or less, and not wired for power"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Check local rules before building; call before digging, since utility locating is free and required in most locations.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Local Regulations",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "be sure to check with your local government"
+      },
+      {
+       "label": "Local Regulations",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "It's free, painless, and required in most locations."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The lawn slopes about 12 inches across the shed's 8-foot footprint.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I have about a 12-inch slope where I wanted my shed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "A Level Foundation",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "A small shed can sit on the ground, but it is wise to first make firm, level contact points, because lawns are rarely flat.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "A small shed like this can just rest on the ground, but it is wise to first create level, firm contact points"
+      },
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "firmly set on compacted material"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The guide frames on this same 12-inch slope and fixes squareness by measuring corner to corner and adjusting, so squaring up is harder on a slope, not impossible.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Be sure to measure corner-to-corner and adjust the frame as needed until both dimensions are exactly the same"
+      },
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I have about a 12-inch slope where I wanted my shed"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The fix is solid, level contact points at each corner and each wall midpoint, made of concrete pavers or landscaping blocks.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "solid contact points at the corners and at the midpoints along each wall"
+      },
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "concrete pavers or landscaping blocks"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Uphill, 12-by-8-inch garden blocks are set just below the sod, each level and firmly set on compacted ground; the work is backbreaking.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "garden blocks from Home Depot"
+      },
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "buried just slightly in the ground"
+      },
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "perfectly level with each other, and firmly set on compacted material"
+      },
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "This is a backbreaking step"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The downhill half borrows a low-deck trick: concrete pier blocks topped with short wooden risers, cut from a pressure-treated four-by-six post and bolted down. Fine at this height.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "elevated risers bolted to concrete pier blocks, similar to how a low deck would be built"
+      },
+      {
+       "label": "Supplies & Tools",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "One 4x6 pressure treated post"
+      },
+      {
+       "label": "Floor Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I would not be as comfortable with this simple of a solution"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "A temporary frame built to the exact footprint is set over the layout to locate the piers.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Pier Blocks and Risers",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "To do this I built a temporary frame that was the exact size needed to act as a placement guide"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "When the two diagonals of a layout with equal opposite sides are the same, it is a rectangle, so its corners are right angles; measuring corner to corner is how the layout is checked for squareness.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Rectangle",
+       "url": "https://en.wikipedia.org/wiki/Rectangle",
+       "quote": "A parallelogram with equal diagonals is a rectangle."
+      },
+      {
+       "label": "Pier Blocks and Risers",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "carefully measuring corner-to-corner to check for squareness of the layout of your ground blocks should be sufficient"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The support tops are set level with one another, and landscaping adhesive holds the frame to the blocks.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Lay Foundation Blocks",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "perfectly level with each other"
+      },
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Where the upper portion of the frame rests directly on blocks I used landscaping adhesive to hold them in place"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A Floor That Never Sags",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "Wall studs are 24 inches apart and floor joists 16 inches apart, and the floor is built heavy so it does not sag.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "with 2x4 studs set 24 inches apart"
+      },
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I wanted a super strong and"
+      },
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "You do not want a saggy floor in your shed"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "Four pressure-treated 2x6 boards, eight feet on a side, form the first ring, resting on the blocks and risers.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The floor frame and internal joists were all made from pressure treated 8-foot 2x6 boards"
+      },
+      {
+       "label": "Floor Frame: Exterior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "exactly 8 feet by 8 feet"
+      },
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Where boards were attached directly to the risers"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Frame-to-riser joints use 3-inch galvanized lag bolts in pre-drilled, counterbored holes so the heads sit below the surface; other joints use 3-inch exterior screws in pre-drilled holes.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "fastened into pre-drilled holes that were slightly counterbored"
+      },
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "so the bolt heads would sit just below the surface of the outer boards"
+      },
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "exterior grade screws, fastened into pre-drilled holes"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A second 2x6 ring doubles the rim, lapped at the corners.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Floor Frame: Exterior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Exterior boards were added to double up the floor frame, lapped at the corners as shown."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Squaring the floor frame early is easier; later the wall panels can still pull a frame square, so squareness is harder to fix later, not impossible.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Floor Frame: Interior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "At this point it is critical that the frame is square"
+      },
+      {
+       "label": "Install Side Wall Panels",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "to pull the frames into perfect squareness as well"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Galvanized joist hangers are nailed to the frame every 16 inches.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Floor Joists",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Galvanized joist hangers were fastened to the frame with galvanized nails every 16 inches."
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Hangers every 16 inches across a 96-inch span leave five interior joists (96 / 16 = 6 bays), each screwed through its hanger with 3-inch exterior screws.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Floor Joists",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "through the joist brackets"
+      },
+      {
+       "label": "Floor Joists",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "every 16 inches"
+      },
+      {
+       "label": "Floor Frame: Exterior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "exactly 8 feet by 8 feet"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Short 2x6 blocks are screwed between the joists mid-span to support the edges of the two deck sheets that meet there.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Floor Joists",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "to provide support to the edges of the floor boards that would meet there"
+      },
+      {
+       "label": "Floor Joists",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "fastened in between the joists with toe-nailed screws"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Two 4x8 sheets of 23/32-inch tongue-and-groove OSB make the 8x8 deck (2 x 32 sq ft = 64 sq ft); 23/32 in is 0.72 in, just under 3/4 in; screws go about every 8 inches.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Floor Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "tongue and groove 23/32"
+      },
+      {
+       "label": "Floor Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "placed every 8 inches or so"
+      },
+      {
+       "label": "Floor Frame: Exterior Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "exactly 8 feet by 8 feet"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The tongue that sticks out past the frame is trimmed off with a circular saw.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Floor Boards",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "was sticking out over the edge of the frame was carefully trimmed off with a circular saw"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The walls and roof trusses are built lying on the floor platform.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The building of the roof trusses as well as the walls is done right on the floor platform"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Built Flat, Pulled Square",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Walls and trusses are built flat on the floor platform, which serves as a perfectly sized work table.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "perfectly-sized work table"
+      },
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The building of the roof trusses as well as the walls is done right on the floor platform"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The two peaked end walls are built the full 8 feet wide with 2x4 studs 24 inches apart, which the guide calls generally adequate for a shed.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I began by building the two peaked end walls"
+      },
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "is generally adequate for a shed"
+      },
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "These two are built the full width of the floor, so exactly 8 feet wide"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Wall height plus platform height must equal 8 feet, so one 8-foot siding panel covers both.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "so the height of the end walls plus the height of the floor platform together needed to be exactly 8 feet"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "On paper, the platform stands just under six and a quarter inches tall. The tape measure says six and three eighths. When paper and tape disagree, the tape is telling the truth — always cut to reality.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "or just a 32nd under 6 1/4"
+      },
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "In real life however, it was closer to 6 3/8"
+      },
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "In a situation like this always go with actual real-life measurement rather than what it should be on paper"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The side walls are framed 3 1/2 inches shorter at each end, and their panels stay the full 8-foot width to cover the end frames.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Framing the Side Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "subtracted from the width on either end"
+      },
+      {
+       "label": "Framing the Side Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "so they cover up the end wall frames once all the walls are put up"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "A bare frame can rack out of square; a factory-cut sheathing panel is square within tolerance, and nailed on it pulls the frame square.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "PS 1-22, section 5.10.3 (squareness)",
+       "url": "https://www.nist.gov/document/ps-1-22-final-clean-10-02-2023#page=44",
+       "quote": "square within 1.3 mm per lineal meter of the longest edge"
+      },
+      {
+       "label": "Install Side Wall Panels",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "to pull the frames into perfect squareness as well"
+      },
+      {
+       "label": "X305, wood-frame racking",
+       "url": "https://wood.tcaup.umich.edu/lectures/2021/X305.pdf#page=7",
+       "quote": "extremely hard to force a rectangular side"
+      },
+      {
+       "label": "Shear Walls, The Basics",
+       "url": "https://www.jlconline.com/how-to/framing/shear-walls-the-basics_o",
+       "quote": "The rigidity of the sheathing directly contributes to the strength of the shear wall"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Panels hang a little low, so their bottom edges cover the floor frame once the wall is raised.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "so the panels will cover the deck sides once the walls are put in place"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A secondhand window is built into one side wall; the door opening is framed, and its panel is left on so the wall stays stiff until the cut. The guide does not name a header or sill.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Framing Windows and Doors",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I got an old window from my local Habitat for Humanity ReStore, which I built into one of my side walls"
+      },
+      {
+       "label": "Side Wall Window",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Don't remove the paneling where the door is framed in yet"
+      },
+      {
+       "label": "Side Wall Window",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The wall will be too weak without it at this point"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "The guide gives 22.5 degrees as a rule of thumb for a piece and its mating piece, and says it oversimplifies.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "If you cut something at 22.5 degrees and want to cut a mating piece to go with it? 22.5 as well."
+      },
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "That oversimplifies things, but let's just go with it."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Five trusses stand 24 inches apart; the two peaked end walls are two of them, so three remain to be put up.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "For the roof I went with five trusses laid out 24 inches apart"
+      },
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I began by building the two peaked end walls"
+      },
+      {
+       "label": "Build Roof",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The three remaining trusses were screwed to the tops of the wall frames directly inline with the wall studs"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "And with that, the flat pack is complete: four walls, two of them peaked to double as trusses, plus three more trusses, all built on the floor they are about to cover. Next, this pile becomes a building.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Framing the End Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I began by building the two peaked end walls"
+      },
+      {
+       "label": "Framing the Side Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The side walls are framed with"
+      },
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The building of the roof trusses as well as the walls is done right on the floor platform"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Raising Day",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The back wall is lifted first and fastened with 4-inch exterior screws through the floor boards into the floor frame.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Put Up the Walls!",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I started by lifting the back end wall into place"
+      },
+      {
+       "label": "Put Up the Walls!",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I used 4\" exterior screws to fasten the wall through the floor board into the floor frame boards."
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The side walls are butted against the back wall, the corners are screwed together from inside, and short screws pin the panel skirts to the floor frame.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Put Up the Walls!",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "butted firmly against the back wall frame"
+      },
+      {
+       "label": "Put Up the Walls!",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The corners where the frames meet were screwed together from inside the side wall frames to the end wall frame"
+      },
+      {
+       "label": "Put Up the Walls!",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Shorter exterior screws were added all along the outside bottom edges of the panels where they cover the floor frame"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The last wall takes a couple of helpers to hold it steady while it is screwed down like the others. Four walls, each raised in one piece, because every one was finished flat on the floor first.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Last Wall",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The last wall was lifted up and held in place by a couple of people"
+      },
+      {
+       "label": "Last Wall",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I climbed in and screwed it in place just as the other walls had been"
+      },
+      {
+       "label": "Trusses and the Magic Number",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The building of the roof trusses as well as the walls is done right on the floor platform"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A reciprocating saw cuts the door panel free carefully, and that panel is kept to build the door.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Last Wall",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "carefully cut free using a reciprocating saw"
+      },
+      {
+       "label": "Last Wall",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "This panel will be used to build the door"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The section of wall frame at the bottom of the door is removed with a reciprocating saw, so the doorway can be walked through.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Last Wall",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The section of the wall frame at the bottom of the door was also removed with the reciprocating saw"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "The remaining trusses are screwed to the wall tops directly in line with the wall studs.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Build Roof",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The three remaining trusses were screwed to the tops of the wall frames directly inline with the wall studs"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Sheathing next: two sheets of seven-sixteenths strand board screwed down about every eight inches, plus seven-inch strips to finish the lower edges. The roof trim sets the overhang.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Build Roof",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "fastened to the trusses with screws (about every 8 inches)"
+      },
+      {
+       "label": "Build Roof",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "7-inch strips of OSB were added along the lower edges to complete the roof"
+      },
+      {
+       "label": "Build Roof",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "The amount of overhang was dictated by how I wanted to do the roof trim boards"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "Roofing paper, an aluminum drip edge, and architectural shingles go on the roof, up to the ridge.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Roofing",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I installed architectural shingles"
+      },
+      {
+       "label": "Roofing",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "install an aluminum drip edge as I did"
+      },
+      {
+       "label": "Supplies & Tools",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "Roll of roofing paper"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The guide caulks only the window and corner trim to seal the edges.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Trim Window and Corners",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "the window and corner trim was then caulked to seal the edges"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "The guide names the wall paint Boston Brick with one gallon of main color, and puts vents on either end of the non-windowed side wall to maintain airflow.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Paint Walls",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I used Behr exterior paint, color: Boston Brick."
+      },
+      {
+       "label": "Vents",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "You will want a couple of vents placed somewhere along your walls to maintain some airflow in and out of your shed."
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Inside, that overbuilt floor gets two heavy coats of deck paint, to make it waterproof and durable before the shovels, the bikes and the muddy boots move in.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Paint the Floor",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "so it would be waterproof and durable"
+      },
+      {
+       "label": "Paint the Floor",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "One gallon allowed for two heavy coats"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "The shed is about an eight-foot cube, cost a little over $1,200, was built over weekends, and now holds the bikes, mower, and tools.",
+     "caption": 12,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Opening",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "It's essentially an 8-foot cube"
+      },
+      {
+       "label": "Design and Budget",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "I ended up spending a little over $1200 on the materials for this"
+      },
+      {
+       "label": "Intermission",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "you wait all week for the weekend so you can work on your big project"
+      },
+      {
+       "label": "Fill It Full of Stuff",
+       "url": "https://structables.lunar.icu/Build-a-simple-shed-a-complete-guide",
+       "quote": "My new shed fits all the stuff I've put in it so far!"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

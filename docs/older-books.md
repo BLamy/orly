@@ -20,9 +20,9 @@ when that share of the week's Claude plan is used, and the same command goes on 
 | step | who | what it does |
 |---|---|---|
 | `hear` | whisper, on this machine | sets the old book aside and times every word of its recording |
-| `research` | Haiku 5.5 | finds the source of every line, quoted word for word, and the lines that are wrong or overstated |
-| `direct` | Sonnet 5.5 | says what each line shows, rewords the few lines that need it, writes an article if there is none |
-| `audit` | Haiku 5.5 | holds the reworded lines against their quotes, and their pictures against them; looks at an old line that calls something real while its picture is made up, or says what its picture's plan warns against ("not as 'ten times'") |
+| `research` | Haiku 5.5 | finds the source of every line, quoted word for word, the lines that are wrong or overstated, and what an expert would ask that the book never answers |
+| `direct` | Sonnet 5.5 | says what each line shows, rewords the few lines that need it, gives one line to the expert's first question, writes an article if there is none |
+| `audit` | Haiku 5.5 | holds the reworded lines against their quotes, and their pictures against them; looks at an old line that calls something real while its picture is made up, or says what its picture's plan warns against ("not as 'ten times'"); then reads the whole book once for a picture that disagrees with its words, a thing that is counted two ways, or a conclusion that doesn't follow |
 | `changes` | you | was, now, and the quotes |
 | `record` | ElevenLabs | buys the reworded lines only and sets them into the recording; slows hurried lines, adds rests, evens the loudness; reads again a kept line the old voice got wrong |
 | `draw` | Opus 5.5 | draws every scene again, each change on its spoken word |
@@ -32,8 +32,17 @@ when that share of the week's Claude plan is used, and the same command goes on 
 | `mend` | Opus 5.5 | after a grade: puts right on the stage what was measured or seen wrong, and moves the pictures of reworded lines to their new words |
 
 **What may be said differently.** Everything the research shows to be wrong, and at most six lines or 900 characters
-otherwise (about 450 voice credits). A book is not rewritten because it could be phrased better. A correction that a check asks
+otherwise (about 450 voice credits). An overstated line that a good teacher may say can stay (`keep`); its source is published with
+the exact words, so a reader sees both. A book is not rewritten because it could be phrased better. A correction that a check asks
 for (the audit, a grader, or a person reading the changes) is marked `found` in the plan and doesn't count.
+
+**One line for the expert.** Depth was the lowest mark of the first 37 renewed books (6.8), and the graders gave nearly always
+the same reason: nothing says what the idea costs, when it breaks or what was given up for it. So the researcher writes down two
+to four questions that somebody who builds such things would ask at once (`asks` in `facts.json`), each with an answer that a
+source gives in so many words. The director gives the first one a line, in place of the one that says least.
+
+**A source has to open over https.** `source-text.mjs` asks for a plain `http` address over `https` and refuses it when that
+doesn't answer; `book-sources.mjs` would refuse it later, when the scenes are already drawn.
 
 **Nothing is recorded before it is checked.** `record` refuses a book whose new lines haven't been audited, and `draw` refuses
 one whose plan says a line differently from its recording. The checker is not always right either: it has brought back a claim
@@ -44,7 +53,15 @@ the research had corrected, and misread a table. Read every correction with `cha
 a word that is gone; `node generator/stale-words.mjs <slug>` lists those, and `mend` is told which lines were reworded.
 `drawn.json` in the book's folder keeps the words each scene was drawn to. A second round costs $4 to $6 and moved no grade
 beyond the graders' own spread on the first five books (-0.07 to 0), so it is spent only on books whose grade names a
-critical fault: a number on the stage that contradicts the voice, a label from the wrong table.
+critical fault: a number on the stage that contradicts the voice, a label from the wrong table. There it pays: five such
+books lost all their critical faults, and their grades moved by 0.17 on average (-0.19 to +0.31).
+
+**A conclusion that doesn't follow.** Three books in a row came back with a critical fault that no quote could have shown: a
+screw that starts half an inch lower "had to get longer" (it reaches deeper, so it doesn't), equal diagonals that make a
+rectangle "square", and one user's month set against the five billion rows of all users. The research and the audit now work
+out every sum, share, comparison and "so", in the voice and on the stage. When such a line is found after the grade, write it
+yourself: put the new words, their quote and their picture in `direction.json`, then `check`, `audit <slug> --again`,
+`changes` (read what the audit did to them), `record`, `mend`, and `run <slug> --from watch`.
 
 **When a word is said.** ElevenLabs gives the time of every letter when it makes a recording, but the older books kept only
 the start of each line. Whisper's attention finds the words again. Against four recordings whose times are known, half the
@@ -106,3 +123,13 @@ The second round fixed most of what the graders had named (explained-inference w
 no grade by more than the graders' own spread, -0.07 to 0. It is kept for books with a critical fault. None passes yet. The pictures gained most (measured faults 196 to 293 a book down to 0 to 11, still frames from a quarter or
 more of the time to none), then accuracy, now that every line has a source. What holds them back is what the graders could
 not check on the stage: example numbers not marked as examples, terms used before they are explained, a label off the edge.
+
+### All of them so far
+
+By December 25, 2026, 42 older books had been renewed and graded. 42 of them had a grade from October, read from their
+transcripts: 6.65 on average then, 7.46 played now. None passes. Lowest first: depth 6.81, accuracy 6.99, clarity 7.31, visual 7.37, curiosity 7.54, story 7.68, sound 7.80, sync 8.18.
+Every one of them is in [the grades' README](book-grades/README.md).
+
+Asking the researcher what an expert would want to know and the book never says (`asks` in the find-sources prompt) was tried on
+one book, sds-mint. Its depth came out at 6.5; three sister books made without it got 6, 6.5 and 7. So it is no shortcut to depth.
+It stays because every answer it adds has a source.

@@ -16,7 +16,7 @@ knowing one real idea well enough to explain it to a colleague. An expert who wa
 ## What you have
 
 - `{{DIR}}/brief.md`: the narration line by line, the sources a researcher found for each line, which lines are wrong, what the
-  voice got wrong, and what critics said. Read all of it first.
+  voice got wrong, what an expert would ask that the book never answers, and what critics said. Read all of it first.
 - `{{DIR}}/sources/`: those sources, as text. Open them when you need a real number, a real name or the exact steps.
 - The old scenes. When the voice says a number that a scene works out (a simulation, a small example), the data is in there.
   Take the numbers from it and put them in `data`:
@@ -73,14 +73,21 @@ recorded again, and that costs money. The rest keep their exact words; leave `sa
    different numbers, that isn't a reason to keep: the whole book uses the newest version of the paper, on every line.
    The ones it calls OVERSTATED: every one that would leave a viewer believing something false. The researcher is strict, and
    its rewording is often stiffer than it has to be: say the true thing just as briskly. Where the old line is a
-   simplification that a specialist would let a good teacher say, keep it, and say so in `"keep"`.
-2. The ones the voice got wrong. Reword the part it stumbled on, or spell it in `voice`.
-3. A line that calls an example, a simulation or a sketch real, measured or actual (the checker points these out with
-   LOOK). A term used before anybody said what it means: where it is first heard, the line gives it a few plain words. A
-   sentence nobody can follow at one hearing, a number with nothing to compare it to.
-4. The book's last line, if it leaves nothing behind.
+   simplification that a specialist would let a good teacher say, keep it, and say so in `"keep"`; then the picture says it
+   too. A label that takes back what the voice states ("may", "on average", another number) is seen as a contradiction: when the
+   picture needs the caveat, the line needs it.
+2. **One line for the expert.** Give the answer to the first question at the end of the brief a line, and in a book of four
+   chapters or more a second one. Nothing holds these books back more often than that no line says what the idea costs or
+   when it breaks. It takes the place of the line in its chapter that says least now, and has to fit between its neighbours;
+   copy its evidence into `claim`. The other questions can be answered in the picture or in the article.
+3. The ones the voice got wrong. Reword the part it stumbled on, or spell it in `voice`.
+4. A number, or a fact about something that exists, for which no source was found: say what the sources do say, or make it
+   plainly the book's own example. A line that calls an example, a simulation or a sketch real, measured or actual (the
+   checker points these out with LOOK). A term used before anybody said what it means: where it is first heard, the line gives
+   it a few plain words. A sentence nobody can follow at one hearing, a number with nothing to compare it to.
+5. The book's last line, if it leaves nothing behind.
 
-If nothing is wrong and nothing is unclear, change nothing. A changed line fits between its neighbours: read the three aloud
+If nothing is wrong, unclear or left unanswered, change nothing. A changed line fits between its neighbours: read the three aloud
 in your head. It is speech: short sentences, common words, 215 characters at most, no "crucial", "novel", "dive in" or "not
 just X but Y". Say only what its quote says.
 
@@ -96,6 +103,7 @@ just X but Y". Say only what its quote says.
 - The picture shows what the line says at that moment. A number on screen is the number being spoken, written the way the
   source writes it, and both sides of a comparison are there together, each with its name.
 - Long lines need more than one change. No line should pass with nothing happening.
+- A chapter that goes on with the same thing opens with it as the last chapter left it: the same entries, the same numbers.
 - The picture can teach what the voice leaves out: a word that is never explained can get two words of explanation beside the
   thing it names; a claim without a number can get the real number, when `sources/` has it.
 - On-screen text is short and big: a name, a number, a few words. The narration carries the sentences.

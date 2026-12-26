@@ -1,0 +1,1049 @@
+{
+ "version": 1,
+ "slug": "url-shortener",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A Read-Heavy Problem",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The primer's problem is a paste service like Pastebin, or a link shortener like Bit.ly: a user enters text and gets a randomly generated link.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Title",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "1",
+       "quote": "# Design Pastebin.com (or Bit.ly)"
+      },
+      {
+       "label": "Use cases",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "19",
+       "quote": "enters a block of text and gets a randomly generated link"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The primer assumes 10 million users.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "47",
+       "quote": "10 million users"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The primer assumes 10 million paste writes per month.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "48",
+       "quote": "10 million paste writes per month"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "The primer assumes 100 million paste reads per month, a 10:1 read to write ratio.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "49",
+       "quote": "100 million paste reads per month"
+      },
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "50",
+       "quote": "10:1 read to write ratio"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "1 KB of content plus 7 + 4 + 5 + 255 bytes of metadata (271 bytes) is 1,271 bytes, about 1.27 KB per paste.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "62",
+       "quote": "total = ~1.27 KB"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "1.27 KB x 10 million = 12.7 GB a month; x 36 months = about 457 GB (primer: ~450 GB); 10 million x 36 = 360 million links.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "63",
+       "quote": "12.7 GB of new paste content per month"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "65",
+       "quote": "~450 GB of new paste content in 3 years"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "66",
+       "quote": "360 million shortlinks in 3 years"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A month is about 2.5 million seconds (a 30-day month is 2.59 million; the primer rounds), so 10 million writes come to about 4 a second and 100 million reads to about 40 a second.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "73",
+       "quote": "2.5 million seconds per month"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "68",
+       "quote": "4 paste writes per second on average"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "69",
+       "quote": "40 read requests per second on average"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Traffic is not evenly distributed, and the per-second rates are averages with higher peaks.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "43",
+       "quote": "Traffic is not evenly distributed"
+      },
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "269",
+       "quote": "higher at peak"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "The primer's constraints: following a short link should be fast, and traffic is not evenly distributed.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "44",
+       "quote": "Following a short link should be fast"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Minting the Link",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each short link is seven characters, checked for uniqueness, in base 62, whose symbols need no URL escaping.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "128",
+       "quote": "Base 62 encodes to `[a-zA-Z0-9]` which works well for urls, eliminating the need for escaping special characters"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "100",
+       "quote": "Checks if the url is unique by looking at the"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Sequentially named items can be guessed and downloaded en masse (MDN). The one-shared-counter bottleneck half is general reasoning that these sources do not state.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Sequential identifiers",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/IDOR",
+       "quote": "the uploads get named sequentially, an attacker can guess the filenames and download them all"
+      },
+      {
+       "label": "Prevention",
+       "url": "https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/IDOR",
+       "quote": "Avoid exposing predictable, sequential, or sensitive object identifiers"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The primer takes the MD5 hash of the writer's IP address plus timestamp; MD5 is a widely used hash whose output is uniformly distributed.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "123",
+       "quote": "hash of the user's ip_address + timestamp"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "125",
+       "quote": "MD5 is uniformly distributed"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "MD5 outputs a 128-bit digest. A 128-bit value has 21 or 22 base-62 digits (62^21 is about 4.4e37 and 62^22 about 2.7e39, against 2^128 about 3.4e38), far more than seven characters.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Abstract",
+       "url": "https://www.rfc-editor.org/rfc/rfc1321.txt",
+       "quote": "as output a 128-bit"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "124",
+       "quote": "MD5 is a widely used hashing function that produces a 128-bit hash value"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Base 62 uses the ten digits and 26 lowercase and 26 uppercase letters, 62 symbols, all legal in a URL.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "128",
+       "quote": "Base 62 encodes to `[a-zA-Z0-9]` which works well for urls"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Base 64 adds plus and slash. Both are reserved URI characters (RFC 3986), and a URI producer should percent-encode data octets that are reserved characters.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "130",
+       "quote": "Base 64 is another popular encoding but provides issues for urls because of the additional"
+      },
+      {
+       "label": "2.2 Reserved Characters",
+       "url": "https://www.rfc-editor.org/rfc/rfc3986.txt",
+       "quote": "\":\" / \"/\" / \"?\" / \"#\" / \"[\" / \"]\" / \"@\""
+      },
+      {
+       "label": "2.2 Reserved Characters",
+       "url": "https://www.rfc-editor.org/rfc/rfc3986.txt",
+       "quote": "/ \"*\" / \"+\" / \",\" / \";\" / \"=\""
+      },
+      {
+       "label": "2.2 Reserved Characters",
+       "url": "https://www.rfc-editor.org/rfc/rfc3986.txt",
+       "quote": "URI producing applications should percent-encode data octets that"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Each division of the number by 62 gives a remainder that becomes the next digit, and the quotient carries on.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "136",
+       "quote": "while num > 0"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "137",
+       "quote": "remainder = modulo(num, base)"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "139",
+       "quote": "num = divide(num, base)"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The number of divisions equals the number of base-62 digits, which is 21 or 22 for a 128-bit value. The scene's example hash starts 07, below 62^21, so it takes 21 divisions; a typical MD5 takes 22.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "136",
+       "quote": "while num > 0"
+      },
+      {
+       "label": "Abstract",
+       "url": "https://www.rfc-editor.org/rfc/rfc1321.txt",
+       "quote": "as output a 128-bit"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The primer keeps the first seven characters of the base-62 output.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "143",
+       "quote": "Take the first 7 characters of the output"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "146",
+       "quote": "[:URL_LENGTH]"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "62^7 = 3,521,614,606,208, about 3.5 trillion names, against the 360 million the primer says are needed in three years.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "143",
+       "quote": "which results in 62^7 possible values and should be sufficient to handle our constraint of 360 million shortlinks in 3 years"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The write checks the database for a duplicate; if the URL is not unique, it generates another and checks again.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "100",
+       "quote": "Checks if the url is unique by looking at the"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "101",
+       "quote": "If the url is not unique, it generates another url"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Two Homes for One Paste",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "The client sends the create request to a web server acting as a reverse proxy, which forwards it to the Write API.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "96",
+       "quote": "running as a [reverse proxy]"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "97",
+       "quote": "forwards the request to the"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The write checks the database for a duplicate, and the primary key on the short link enforces uniqueness.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "119",
+       "quote": "that the database uses to enforce uniqueness"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "100",
+       "quote": "Checks if the url is unique by looking at the"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The primer keeps paste bodies out of the pastes table and saves them to an object store, so the table holds only small link rows. (The primer gives no reason beyond this split.)",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "104",
+       "quote": "Saves the paste data to the"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "90",
+       "quote": "as a large hash table, mapping the generated url to a file server and path containing the paste file"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The pastes row has shortlink char(7) as primary key, an expiration, created_at, and paste_path varchar(255). Reading paste_path as a pointer to the content is the book's inference from the schema.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "112",
+       "quote": "shortlink char(7) NOT NULL"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "115",
+       "quote": "paste_path varchar(255) NOT NULL"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "116",
+       "quote": "PRIMARY KEY(shortlink)"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Paste content goes to a managed object store such as Amazon S3; the row's paste_path links the row to that object. The primer's read path fetches contents from the Object Store after the row lookup.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "92",
+       "quote": "Instead of managing a file server, we could use a managed"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "172",
+       "quote": "fetch the paste contents from the"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Why fuss over the primary key? Because it builds an index. Finding a link becomes a short logarithmic search, not a crawl across three hundred sixty million rows — watch the race.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use good indices",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "967",
+       "quote": "allows searches, sequential access, insertions, and deletions in logarithmic time"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "119",
+       "quote": "log-time instead of scanning the entire table"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The write saves the row and the object, returns the URL, and the response carries the shortlink as JSON.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "105",
+       "quote": "Returns the url"
+      },
+      {
+       "label": "Use case: User enters a block of text",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "160",
+       "quote": "\"shortlink\": \"foobar\""
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The primer says about 4 average writes per second should be doable on a single SQL write master-slave, with higher writes at peak.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "269",
+       "quote": "(with higher at peak) should be do-able for a single"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Read Path",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "Reads average about 40 per second in the primer, with higher peaks.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "69",
+       "quote": "40 read requests per second on average"
+      },
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "269",
+       "quote": "higher at peak"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "A read looks up the generated URL in the SQL database, then fetches the paste contents from the Object Store. That the stored path is followed to the object is the book's reading of paste_path.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: User enters a paste's url",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "171",
+       "quote": "for the generated url"
+      },
+      {
+       "label": "Use case: User enters a paste's url",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "172",
+       "quote": "fetch the paste contents from the"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "But look at which links people actually follow. Traffic is not evenly distributed: some pastes are read more often than others.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "43",
+       "quote": "Traffic is not evenly distributed"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "That skew is what a memory cache is for. The popular pastes sit in memory, in something like Redis or Memcached. While they stay cached, their reads never reach the database.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "267",
+       "quote": "traffic for popular content should be handled by the"
+      },
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "267",
+       "quote": "should be able to handle the cache misses"
+      },
+      {
+       "label": "Use case: User sends a request resulting in a cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "69",
+       "quote": "such as Redis or Memcached"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Reading 1 MB sequentially takes 250 us from memory, 1 ms from SSD (4x memory) and 30 ms from a hard disk (120x memory).",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Latency numbers every programmer should know",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1618",
+       "quote": "Read 1 MB sequentially from HDD     30,000,000   ns   30,000 us   30 ms 120x memory, 30X SSD"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "The cache evicts least-recently-used entries: a hit moves an entry to the front of a doubly linked list, and at capacity the tail entry is removed.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User sends a request resulting in a cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "71",
+       "quote": "we'll use a least recently used (LRU) approach to expire older entries"
+      },
+      {
+       "label": "Cache implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "94",
+       "quote": "The cache can use a doubly-linked list: new items will be added to the head while items to expire will be removed from the tail"
+      },
+      {
+       "label": "Cache.get and Cache.set",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/object_oriented_design/lru_cache/lru_cache.py",
+       "lines": "14",
+       "quote": "def move_to_front(self, node):"
+      },
+      {
+       "label": "Cache.set",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/object_oriented_design/lru_cache/lru_cache.py",
+       "lines": "57",
+       "quote": "if self.size == self.MAX_SIZE:"
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Cache misses go to read replicas, which take load off the write master as long as they are not bogged down with replicating writes.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "267",
+       "quote": "as long as the replicas are not bogged down with replicating writes"
+      },
+      {
+       "label": "Users+++",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/scaling_aws/README.md",
+       "lines": "241",
+       "quote": "to reduce load on the write master"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "A CDN serves content from locations closer to users, and the origin servers do not have to handle requests the CDN fulfills.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Content delivery network",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "627",
+       "quote": "A content delivery network (CDN) is a globally distributed network of proxy servers, serving content from locations closer to the user."
+      },
+      {
+       "label": "Content delivery network",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "632",
+       "quote": "Your servers do not have to serve requests that the CDN fulfills"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Stack the layers and the read path becomes a funnel: the edge serves recently requested pastes, memory takes the popular, and read replicas take what is left.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "267",
+       "quote": "should be able to handle the cache misses"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "The design's promise is that following a short link should be fast, which the cache and replica layers serve.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "44",
+       "quote": "Following a short link should be fast"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "What Breaks First",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "The primer's scaling method loops: benchmark, profile for bottlenecks, address them, and repeat.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "242",
+       "quote": "address bottlenecks while evaluating alternatives and trade-offs, and 4) repeat"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "So crank the dial and watch. The single box gives way first: its database runs short of memory and CPU, and then the lone web server buckles at peak hours.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Users+",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/scaling_aws/README.md",
+       "lines": "146",
+       "quote": "taking up more and more memory and CPU resources, while the user content is filling up disk space"
+      },
+      {
+       "label": "Users++",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/scaling_aws/README.md",
+       "lines": "198",
+       "quote": "bottlenecks during peak hours, resulting in slow responses"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "The fix is horizontal: a load balancer in front, several web servers behind it. Losing one no longer takes the site down, though the load balancer must be redundant too.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Users++",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/scaling_aws/README.md",
+       "lines": "204",
+       "quote": "to handle increasing loads and to address single points of failure"
+      },
+      {
+       "label": "Load balancer",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "718",
+       "quote": "A single load balancer is a single point of failure, configuring multiple load balancers further increases complexity"
+      },
+      {
+       "label": "Load balancer",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "682",
+       "quote": "To protect against failures, it's common to set up multiple load balancers"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "The memory cache takes the popular content, and SQL read replicas handle the cache misses.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "267",
+       "quote": "traffic for popular content should be handled by the"
+      },
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "267",
+       "quote": "should be able to handle the cache misses"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "The primer says about 4 average writes per second should be doable on a single SQL write master-slave, and lists federation, sharding, denormalization and SQL tuning if that stops being true.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "269",
+       "quote": "(with higher at peak) should be do-able for a single"
+      },
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "269",
+       "quote": "Otherwise, we'll need to employ additional SQL scaling patterns"
+      },
+      {
+       "label": "Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "272",
+       "quote": "[Sharding](https://github.com/donnemartin/system-design-primer#sharding)"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "Analytics do not need to be realtime, so a MapReduce job over web server logs sums monthly hit counts per (month, url) key.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Constraints and assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "46",
+       "quote": "Page view analytics do not need to be realtime"
+      },
+      {
+       "label": "Use case: Service tracks analytics of pages",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "193",
+       "quote": "Since realtime analytics are not a requirement, we could simply"
+      },
+      {
+       "label": "Use case: Service tracks analytics of pages",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "224",
+       "quote": "(2016-01, url0), 2"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "Expired pastes are found by scanning for entries whose expiration is past the current time, and those entries are deleted.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: Service deletes expired pastes",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "232",
+       "quote": "for all entries whose expiration timestamp are older than the current timestamp"
+      },
+      {
+       "label": "Use case: Service deletes expired pastes",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "232",
+       "quote": "All expired entries would then be deleted"
+      }
+     ]
+    },
+    {
+     "id": "c5-7",
+     "claim": "An object store such as Amazon S3 can comfortably handle 12.7 GB of new content a month.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "265",
+       "quote": "can comfortably handle the constraint of 12.7 GB of new content per month"
+      }
+     ]
+    },
+    {
+     "id": "c5-8",
+     "claim": "The design: a hash-minted name in base 62, metadata in a relational row, content in an object store, and popular reads from a memory cache and a CDN.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 4: Scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/pastebin/README.md",
+       "lines": "267",
+       "quote": "traffic for popular content should be handled by the"
+      },
+      {
+       "label": "Content delivery network",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "627",
+       "quote": "A content delivery network (CDN) is a globally distributed network of proxy servers"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

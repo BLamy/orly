@@ -100,6 +100,8 @@ export function misheard(script, heard) {
   const written = /\bout of\b/.test(script) ? heard.replace(/(\d)\s?\/\s?(?=\d)/g, '$1 out of ') : heard;
   const a = soundWords(script).map(asHeard);
   const b = soundWords(written).map(asHeard);
+  // the same habit with money: in a line about six hundred dollars, "a hundred and twenty" comes back as "$120"
+  const money = Object.values(MONEY).filter((m) => a.includes(m));
   const best = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) best[i][j] = a[i] === b[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
   const differences = [];
@@ -119,12 +121,13 @@ export function misheard(script, heard) {
     const got = b.slice(j0, j);
     const [x, y] = [said.join(''), got.join('')];
     if (x === y || sameWritten(said, got)) continue;
-    const [p, q] = [numberIn(said), numberIn(got)];
+    const copied = money.includes(got.at(-1)) && !said.includes(got.at(-1));
+    const [p, q] = [numberIn(said), numberIn(copied ? got.slice(0, -1) : got)];
     const extra = Math.abs(p.others.join('').length - q.others.join('').length) > 3;
     if (p.value === q.value && !p.others.length && !q.others.length && (p.value || p.vague)) continue;
     missed += Math.max(said.length, got.length);
     const alike = 1 - distance(x, y) / Math.max(x.length, y.length);
-    const habit = !said.length && got.length === 1 && SIGNS.has(got[0]) && /\d/.test(b[j0 - 1] ?? '');
+    const habit = !said.length && got.length === 1 && (SIGNS.has(got[0]) || copied) && /\d/.test(b[j0 - 1] ?? '');
     // A short word the transcriber tidied away ("a", "the") isn't the voice's fault.
     const slip = habit ? false : (p.value || p.vague) && (q.value || q.vague) ? extra || (!p.vague && !q.vague && p.value !== q.value)
       : !said.length ? y.length > 3 : !got.length ? x.length > 3 : alike < 0.3 && Math.max(x.length, y.length) > 3;

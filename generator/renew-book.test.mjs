@@ -1,13 +1,15 @@
 // The parts of renew-book.mjs that decide something: word times, evidence, what may change, where an article's clips move.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { weekUsed } from './claude-session.mjs';
 import { keep, pageText } from './source-text.mjs';
-import { checkFacts, forbids, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, timedLines, withWindows } from './renew-book.mjs';
+import { askedOf, audited, checkFacts, forbids, galleryName, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, staying, timedLines, withWindows } from './renew-book.mjs';
 import { says, waitsFor } from './stale-words.mjs';
 import { paced } from './narrate-book.mjs';
+import { story } from './paper-book.mjs';
 
 const steady = (words, from, each = 0.3) => words.map((w, i) => [w, from + i * each, from + i * each + 0.1]);
 
@@ -55,11 +57,28 @@ test('a quote is looked up, and gets its address: the file and lines, or the lin
     const { errors, chapters } = checkFacts({ chapters: [{ number: 1, lines: [
       { line: 0, status: 'verified', claim: 'Koa sets the status code to 404 before any middleware runs.', sources: [{ file: 'koajs-koa/lib/application.js', quote: 'res.statusCode = 404;' }] },
       { line: 1, status: 'paraphrase', claim: 'Middleware runs like a stack, down and back up.', sources: [{ file: 'sources/docs.txt', label: 'Cascading', quote: 'runs in a stack-like manner' }] },
-      { line: 2, status: 'none' }] }] }, book, dir);
+      { line: 2, status: 'none' }] }], asks: [] }, book, dir);
     assert.deepEqual(errors, []);
     assert.deepEqual(chapters[0].lines[0].sources[0], { label: 'application.js', repo: `koajs/koa@${'a'.repeat(40)}`, path: 'lib/application.js', lines: '3', quote: 'res.statusCode = 404;' });
     assert.equal(chapters[0].lines[1].sources[0].url, 'https://koajs.com/');
     assert.equal(chapters[0].backed, 2);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("an expert's question is passed on only when a source answers it", () => {
+  const dir = sourcesFolder({ 'docs.txt': 'Koa docs. Middleware runs in a stack-like manner. Errors in a stream are not caught.' });
+  const lines = [0, 1, 2].map((line) => ({ line, status: 'none' }));
+  const good = { chapter: 1, asks: 'What if a stream fails half-way?', answer: 'Koa does not catch an error inside a stream.', sources: [{ file: 'docs.txt', label: 'Streams', quote: 'Errors in a stream are not caught' }] };
+  try {
+    const ok = checkFacts({ chapters: [{ number: 1, lines }], asks: [good] }, book, dir);
+    assert.deepEqual(ok.errors, []);
+    assert.match(askedOf(ok.asks), /^1\. \(chapter 1\) What if a stream fails half-way\?\n.*Koa does not catch.*\n.*"file":"docs\.txt"/);
+    const bad = checkFacts({ chapters: [{ number: 1, lines }], asks: [good, { ...good, chapter: 7 }, { ...good, sources: [{ file: 'docs.txt', quote: 'streams are always safe' }] }, { ...good, sources: [] }, { ...good, answer: 'x'.repeat(216) }] }, book, dir);
+    assert.equal(bad.asks.length, 1);
+    for (const e of [/asks 1: the book has no chapter 7/, /asks 2: the quote isn't in docs.txt/, /asks 3: an answer needs a source/, /asks 4: the answer is one line/]) assert.ok(bad.errors.some((x) => e.test(x)), String(e));
+    assert.match(checkFacts({ chapters: [{ number: 1, lines }] }, book, dir).errors.join('\n'), /"asks" is missing/);
+    assert.deepEqual(checkFacts({ chapters: [{ number: 1, lines }], asks: [] }, book, dir).errors, []);
+    assert.equal(askedOf(undefined), '');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -74,6 +93,24 @@ test('an invented quote, a source nobody fetched and a forgotten line are refuse
     assert.ok(errors.some((e) => /needs "problem" and "instead"/.test(e)));
     assert.ok(errors.some((e) => /line 2: nothing is said about it/.test(e)));
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("how much of the week is used is known from any process's last session, for three hours", () => {
+  const dir = mkdtempSync(join(tmpdir(), 'renew-'));
+  const before = process.env.ORLY_SESSION_LOG;
+  process.env.ORLY_SESSION_LOG = join(dir, 'sessions.jsonl');
+  const now = Date.parse('2026-12-28T12:00:00Z');
+  const log = (...rows) => writeFileSync(process.env.ORLY_SESSION_LOG, rows.map((r) => JSON.stringify(r)).join('\n'));
+  try {
+    assert.equal(weekUsed(now), 0);
+    log({ at: '2026-12-28T10:00:00Z', week: 0.8 }, { at: '2026-12-28T11:00:00Z', week: 0.84 }, { at: '2026-12-28T11:30:00Z' });
+    assert.equal(weekUsed(now), 0.84);
+    log({ at: '2026-12-25T23:00:00Z', week: 0.85 });
+    assert.equal(weekUsed(now), 0);
+  } finally {
+    if (before === undefined) delete process.env.ORLY_SESSION_LOG; else process.env.ORLY_SESSION_LOG = before;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('a source is kept at an address that opens over https, or refused', async () => {
@@ -104,6 +141,13 @@ test('a line that stays keeps its words and its evidence', () => {
   assert.equal(r.changed.length, 0);
   assert.equal(r.plan.chapters[0].lines[0].say, book.chapters[0].lines[0]);
   assert.equal(r.plan.chapters[0].lines[0].claim.sources.length, 1);
+});
+
+test('a line kept against the research still shows its source; a wrong one shows none', () => {
+  const kept = (status) => mergePlan(book, facts({ status, problem: 'p', instead: 'Koa answers 404 unless a layer sets a body.', sources: fact.sources }, { status: 'none' }, { status: 'none' }), direct({ line: 0, show: show('answers'), keep: 'a good teacher may say it' }, { line: 1, show: show('stack') }, { line: 2, show: show('first') }));
+  assert.deepEqual(kept('overstated').errors, []);
+  assert.deepEqual(kept('overstated').plan.chapters[0].lines[0].claim, { claim: 'Koa answers 404 unless a layer sets a body.', status: 'paraphrase', sources: fact.sources });
+  assert.equal(kept('wrong').plan.chapters[0].lines[0].claim, null);
 });
 
 test('a wrong line has to change, and a new one needs its reason', () => {
@@ -185,6 +229,21 @@ test("an article's clips move with the lines they show", () => {
   assert.equal(retimeArticle(old.replace('0.000', '0.300'), late, later).match(/from="([\d.]+)"/)[1], '0.700');
 });
 
+test('the audit sees every line: those that change one by one, the others as they are said and drawn', () => {
+  const plan = { chapters: [{ picture: 'a ring', lines: [{ say: 'One check is needed.', show: 'the lock [closes]', text: ['1 check'], data: 'an example' }, { say: 'It changed.', show: 'x' }] }, { picture: 'a table', lines: [{ say: 'Two rows.', show: 'the [rows]' }] }] };
+  const seen = staying(plan, [{ chapter: 1, line: 1 }]);
+  assert.match(seen, /### chapter 1: a ring\n\n- line 0 says: One check is needed\.\n  shows: the lock \[closes\]\n  text: \["1 check"\]\n  data: an example\n- line 1: above/);
+  assert.match(seen, /### chapter 2: a table\n\n- line 0 says: Two rows\.\n  shows: the \[rows\]\n  text: \[\]$/);
+  assert.doesNotMatch(seen, /It changed/);
+});
+
+test('a line that was corrected by hand after the audit is audited again', () => {
+  assert.equal(audited(null, []), false);
+  assert.equal(audited({ said: ['One.', 'Two.'] }, [{ say: 'Two.' }]), true);
+  assert.equal(audited({ said: ['One.', 'Two.'] }, [{ say: 'Two, by hand.' }]), false);
+  assert.equal(audited({ lines: [] }, [{ say: 'Two, by hand.' }]), true);   // from before the words were written down
+});
+
 test('a mark follows the words of a corrected line', () => {
   assert.equal(remark("the reads [don't grow] while [seventeen] arrive", 'The lookup does not grow, seventeen to one.'), "the reads don't [grow] while [seventeen] arrive");
   assert.equal(remark('the bar [collapses]', 'The bar falls.'), 'the bar collapses');
@@ -251,4 +310,19 @@ After it.
   const live = '# Koa\n\n### In\n\nWords.\n\n{% viz scene="books/koa/chapter-1" section="a" cue="0" from="0.000" to="61.500" title="x" %}\n{% endviz %}\n';
   assert.equal(withWindows(live, b), live);
   assert.equal(withWindows(live.replace('Words.\n', 'Words.\n\n![still](/generated/koa/blog/onion.png)\n'), b), live);
+});
+
+test('a renewed book keeps its name in the gallery, and no two books share one', () => {
+  assert.equal(galleryName("const meta = {\n  title: 'Books/Effect Advanced/Chapter 4',", 'Effect'), 'Effect Advanced');
+  assert.equal(galleryName(story('A "quoted" title', 2), 'another'), 'A "quoted" title');
+  assert.equal(galleryName('no story yet', 'Effect'), 'Effect');
+
+  const books = new URL('../apps/bookshelf/src/viz/books/', import.meta.url);
+  const names = new Map();
+  for (const file of readdirSync(books, { recursive: true }).filter((p) => p.endsWith('.stories.tsx'))) {
+    const name = /title: ?(['"])(Books\/.+)\1/.exec(readFileSync(new URL(file, books), 'utf8'))?.[2].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    if (name) names.set(name, [...(names.get(name) ?? []), file]);
+  }
+  assert.ok(names.size > 100, `only ${names.size} stories were read`);
+  assert.deepEqual([...names].filter(([, files]) => files.length > 1), []);
 });

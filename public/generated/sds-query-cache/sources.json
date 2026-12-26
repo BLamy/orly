@@ -1,0 +1,740 @@
+{
+ "version": 1,
+ "slug": "sds-query-cache",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Four Thousand Questions a Second",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The design assumes 10 million users.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 1: Use cases and constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "33",
+       "quote": "10 million users"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "At the README's conversion of 2.5 million seconds a month, 10 billion queries a month is 4,000 requests a second.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Step 1: Handy conversion guide",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "53",
+       "quote": "1 request per second = 2.5 million requests per month"
+      },
+      {
+       "label": "Step 1: Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "34",
+       "quote": "10 billion queries per month"
+      },
+      {
+       "label": "Step 1: Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "48",
+       "quote": "4,000 requests per second"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A web server running as a reverse proxy forwards each client query to the Query API server.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "74",
+       "quote": "The Web Server forwards the request to the Query API server"
+      },
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "73",
+       "quote": "The Client sends a request to the Web Server, running as a"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Before lookup, parse_query removes markup, breaks text into terms, deals with typos, normalizes capitalization and converts the query to boolean operations.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "QueryApi.parse_query (docstring)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/query_cache_snippets.py",
+       "lines": "11-12",
+       "quote": "Remove markup, break text into terms, deal with typos, normalize capitalization, convert to use boolean operations."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The cache is looked up with the parsed query, so queries that parse to the same boolean expression share one key.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "QueryApi.process_query",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/query_cache_snippets.py",
+       "lines": "17-18",
+       "quote": "query = self.parse_query(query) … results = self.memory_cache.get(query)"
+      },
+      {
+       "label": "Step 3: Parses the query",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "81",
+       "quote": "Converts the query to use boolean operations"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Answering it honestly is expensive. A reverse index service finds and ranks every matching document, then returns the top ones. A document service fetches titles and snippets for those.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "88",
+       "quote": "The Reverse Index Service ranks the matching results and returns the top ones"
+      },
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "89",
+       "quote": "Uses the Document Service to return titles and snippets"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The most-cited latency table, headed about 2012, gives 250 microseconds to read 1 MB sequentially from memory, 4x that from SSD and 80x from disk.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "69",
+       "quote": "Reading 1 MB sequentially from memory takes about 250 microseconds"
+      },
+      {
+       "label": "Latency Numbers Every Programmer Should Know (table)",
+       "url": "https://gist.github.com/jboner/2841832",
+       "quote": "Read 1 MB sequentially from memory 250,000 ns 250 us"
+      },
+      {
+       "label": "Latency Numbers Every Programmer Should Know (table)",
+       "url": "https://gist.github.com/jboner/2841832",
+       "quote": "~1GB/sec SSD, 4X memory"
+      },
+      {
+       "label": "Latency Numbers Every Programmer Should Know (table)",
+       "url": "https://gist.github.com/jboner/2841832",
+       "quote": "80x memory, 20X SSD"
+      },
+      {
+       "label": "Latency Numbers Every Programmer Should Know (table heading)",
+       "url": "https://gist.github.com/jboner/2841832",
+       "quote": "Latency Comparison Numbers (~2012 except when noted)"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "Traffic is uneven, so popular queries are served from a memory cache instead of the heavy backend services.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 1: Constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "25",
+       "quote": "Traffic is not evenly distributed"
+      },
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "69",
+       "quote": "Popular queries can be served from a Memory Cache such as Redis or Memcached"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "A cache entry is about 270 bytes (50 for the query, 20 for the title, 200 for the snippet), so 10 billion unique entries come to 2.7 TB a month.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 1: Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "41",
+       "quote": "query - 50 bytes"
+      },
+      {
+       "label": "Step 1: Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "44",
+       "quote": "Total: 270 bytes"
+      },
+      {
+       "label": "Step 1: Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "45",
+       "quote": "2.7 TB of cache data per month if all 10 billion queries are unique and all are stored"
+      },
+      {
+       "label": "Step 1: Constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "30",
+       "quote": "Limited memory in cache"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "With limited memory, the design must decide what to keep or remove and how entries expire or refresh.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 1: Constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "31",
+       "quote": "Need to determine what to keep/remove"
+      },
+      {
+       "label": "Step 1: Constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "27",
+       "quote": "Need to determine how to expire/refresh"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Least Recently Used Machine",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The cache can combine a doubly linked list, which orders entries, with a hash table, which gives fast lookups to each node.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: Cache implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "94",
+       "quote": "The cache can use a doubly-linked list"
+      },
+      {
+       "label": "Step 3: Cache implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "94",
+       "quote": "We'll use a hash table for fast lookups to each linked list node"
+      },
+      {
+       "label": "Hash table, Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Hash_table",
+       "quote": "In a well-dimensioned hash table, the average time complexity for each lookup is independent of the number of elements stored in the table."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Used entries move to the head and eviction takes the tail, so the entry unused longest drifts toward the tail.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "84",
+       "quote": "Updates the cached entry's position to the front of the LRU list"
+      },
+      {
+       "label": "Step 1: Constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "71",
+       "quote": "we'll use a least recently used (LRU) approach to expire older entries"
+      },
+      {
+       "label": "Step 3: Cache implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "94",
+       "quote": "items to expire will be removed from the tail"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A get finds the query in a hash table that maps each key to its list node, so it does not walk the list.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Cache.get",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "167",
+       "quote": "node = self.lookup[query]"
+      },
+      {
+       "label": "Step 3: Cache implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "94",
+       "quote": "We'll use a hash table for fast lookups to each linked list node"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A get that hits moves the node to the front of the LRU list.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cache.get (docstring)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "165",
+       "quote": "Accessing a node updates its position to the front of the LRU list."
+      },
+      {
+       "label": "Cache.get",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "170",
+       "quote": "self.linked_list.move_to_front(node)"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A get for a query with no node returns None, which the code treats as a miss.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cache.get",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "168-169",
+       "quote": "if node is None: return None"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "When the backend computes an answer, set stores it, and when the cache is full it first removes an entry.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "QueryApi.process_query",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "117",
+       "quote": "results = self.reverse_index_service.process_search(query)"
+      },
+      {
+       "label": "Cache.set (docstring)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "177",
+       "quote": "If the entry is new and the cache is at capacity, removes the oldest entry"
+      },
+      {
+       "label": "Cache.set",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "187",
+       "quote": "if self.size == self.MAX_SIZE:"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "Eviction removes the tail node from the list and pops its key from the lookup table.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Cache.set",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "189",
+       "quote": "self.lookup.pop(self.linked_list.tail.query, None)"
+      },
+      {
+       "label": "Cache.set",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "190",
+       "quote": "self.linked_list.remove_from_tail()"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "The new node is appended at the front, the most recently used position, and its key is stored in the lookup, so the newest answer is at the head.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Cache.set",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "195",
+       "quote": "self.linked_list.append_to_front(new_node)"
+      },
+      {
+       "label": "Cache.set",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "196",
+       "quote": "self.lookup[query] = new_node"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "A hit moves its node to the front, and eviction takes from the tail, so entries requested often stay near the head.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Cache.get (docstring)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "165",
+       "quote": "Accessing a node updates its position to the front of the LRU list."
+      },
+      {
+       "label": "Step 3: Cache implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "94",
+       "quote": "items to expire will be removed from the tail"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "That is least recently used caching. It keeps whatever you touched last, not whatever is most popular, and quietly forgets what you stop touching.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Least Recently Used (LRU), Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+       "quote": "Discards least recently used items first."
+      },
+      {
+       "label": "Least frequently used (LFU), Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+       "quote": "The LFU algorithm counts how often an item is needed; those used less often are discarded first."
+      },
+      {
+       "label": "Least frequently used (LFU), Wikipedia",
+       "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies",
+       "quote": "This is similar to LRU, except that how many times a block was accessed is stored instead of how recently."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Stale, Missed, and Sharded",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "On a miss, the Query API asks the reverse index service for the documents matching the query, and that service ranks them.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache miss",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "87",
+       "quote": "Uses the Reverse Index Service to find documents matching the query"
+      },
+      {
+       "label": "Step 3: Use case, cache miss",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "88",
+       "quote": "The Reverse Index Service ranks the matching results and returns the top ones"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "On a miss, the document service returns a title and a snippet for the ranked results.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache miss",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "89",
+       "quote": "Uses the Document Service to return titles and snippets"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The answer is written into the cache at the front of the LRU list, using cache-aside, which caches only requested data.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache miss",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "90",
+       "quote": "Updates the Memory Cache with the contents, placing the entry at the front of the LRU list"
+      },
+      {
+       "label": "Cache-aside",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1231",
+       "quote": "Only requested data is cached"
+      },
+      {
+       "label": "Cache-aside",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1231",
+       "quote": "Cache-aside is also referred to as lazy loading."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Page contents change, pages are removed or added, and page rank changes, so a cached answer can go stale.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "When to update the cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "203",
+       "quote": "The page contents change"
+      },
+      {
+       "label": "When to update the cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "204",
+       "quote": "The page is removed or a new page is added"
+      },
+      {
+       "label": "When to update the cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "205",
+       "quote": "The page rank changes"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "A time to live is the maximum time an entry can stay cached before it is updated, so an expired entry is recomputed on the next request.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "When to update the cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "207",
+       "quote": "a max time that a cached entry can stay in the cache before it is updated"
+      },
+      {
+       "label": "Cache-aside",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1213",
+       "quote": "Look for entry in cache, resulting in a cache miss"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "A single Redis instance in the benchmark sample handles about 180,000 SET requests per second, so the memory is the real limit, not the four thousand requests per second.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Redis benchmarks, sample output",
+       "url": "https://redis.io/docs/latest/operate/oss_and_stack/management/optimization/benchmarks/",
+       "quote": "SET: 180180.17 requests per second"
+      },
+      {
+       "label": "Step 1: Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "45",
+       "quote": "2.7 TB of cache data per month if all 10 billion queries are unique and all are stored"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Give each machine its own private cache, and a repeat query will likely miss. Give each machine a full copy, and you pay for the same memory many times. Sharding is likely the best option.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: Expanding the Memory Cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "240",
+       "quote": "Simple, although it will likely result in a low cache hit rate."
+      },
+      {
+       "label": "Step 4: Expanding the Memory Cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "241",
+       "quote": "Simple, although it is an inefficient use of memory."
+      },
+      {
+       "label": "Step 4: Expanding the Memory Cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "242",
+       "quote": "More complex, although it is likely the best option."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "With machine = hash(query), each query has one home machine, so each entry is stored on one machine; the sources do not discuss replicas.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Step 4: Expanding the Memory Cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "242",
+       "quote": "using `machine = hash(query)`"
+      },
+      {
+       "label": "Step 4: Expanding the Memory Cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "242",
+       "quote": "across all machines in the cache cluster"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "The design parses queries to a canonical key, serves repeats from memory, fills misses cache-aside, expires entries on a TTL, evicts the least recently used, and shards by hash.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "81",
+       "quote": "Converts the query to use boolean operations"
+      },
+      {
+       "label": "Step 3: Use case, cache hit",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "69",
+       "quote": "Popular queries can be served from a Memory Cache such as Redis or Memcached"
+      },
+      {
+       "label": "Latency Numbers Every Programmer Should Know (table)",
+       "url": "https://gist.github.com/jboner/2841832",
+       "quote": "Main memory reference 100 ns"
+      },
+      {
+       "label": "Cache-aside",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "README.md",
+       "lines": "1231",
+       "quote": "Only requested data is cached"
+      },
+      {
+       "label": "When to update the cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "207",
+       "quote": "a max time that a cached entry can stay in the cache before it is updated"
+      },
+      {
+       "label": "Step 3: Cache implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "71",
+       "quote": "we'll use a least recently used (LRU) approach to expire older entries"
+      },
+      {
+       "label": "Step 4: Expanding the Memory Cache",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/query_cache/README.md",
+       "lines": "242",
+       "quote": "using `machine = hash(query)`"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

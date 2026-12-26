@@ -1,0 +1,633 @@
+{
+ "version": 1,
+ "slug": "sds-mint",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Linking the Vault",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The Mint design lets a user connect a financial account, and it sends notifications when spending nears or exceeds a budget.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: User connects to a financial account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "17",
+       "quote": "connects to a financial account"
+      },
+      {
+       "label": "Step 1: use cases",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "26",
+       "quote": "Sends notifications when approaching or exceeding budget"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The client sends the account credentials through the web server to the Accounts API, which updates the accounts table with the newly entered account info.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: User connects to a financial account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "95",
+       "quote": "with the newly entered account info"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The accounts table stores a hash of the account password in a column named account_password_hash, not the password itself.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: User connects to a financial account (accounts table)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "107",
+       "quote": "account_password_hash char(64) NOT NULL"
+      },
+      {
+       "label": "Hashing vs Encryption",
+       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+       "quote": "Passwords should be securely hashed using modern, adaptive hashing algorithms"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "Now the real work: pulling transactions out of the bank. That can take a while, so this design keeps it out of the web request. The accounts service just drops a job on a queue and returns.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "140",
+       "quote": "Extracting transactions could take awhile"
+      },
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "139",
+       "quote": "places a job on a"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "A job is queued when an account is first linked, when the user refreshes it by hand, and each day for users active in the past 30 days.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "131",
+       "quote": "The user first links the account"
+      },
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "132",
+       "quote": "The user manually refreshes the account"
+      },
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "133",
+       "quote": "Automatically each day for users who have been active in the past 30 days"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The extraction service pulls a job from the queue, stores the bank's raw transaction logs in the object store, and writes categorized transactions to the transactions table.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "142",
+       "quote": "storing the results as raw log files in the"
+      },
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "146",
+       "quote": "with categorized transactions"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "Five billion transactions a month is about 2,000 writes a second (5 billion over 2.5 million seconds), reads are about 200 a second, and users transact daily but visit the site far less.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "50",
+       "quote": "5 billion transactions per month"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "74",
+       "quote": "2.5 million seconds per month"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "69",
+       "quote": "2,000 transactions per second on average"
+      },
+      {
+       "label": "Calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "70",
+       "quote": "200 read requests per second on average"
+      },
+      {
+       "label": "State assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "53",
+       "quote": "Write-heavy, users make transactions daily, but few visit the site daily"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "A hash cannot be turned back into the password, so the job cannot log in with it; with OAuth the client gets an access token, limited in scope and lifetime, with the approval of the user, instead of using the password.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Hashing vs Encryption",
+       "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+       "quote": "Because hashing is a one-way function"
+      },
+      {
+       "label": "accounts table",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "107",
+       "quote": "account_password_hash char(64) NOT NULL"
+      },
+      {
+       "label": "OAuth 2.0 (RFC 6749), section 1",
+       "url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+       "quote": "Instead of using the resource owner's credentials to access protected resources, the client obtains an access token"
+      },
+      {
+       "label": "OAuth 2.0 (RFC 6749), section 1",
+       "url": "https://www.rfc-editor.org/rfc/rfc6749.txt",
+       "quote": "Access tokens are issued to third-party clients by an authorization server with the approval of the resource owner."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Categorizer",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Each extracted transaction carries a user, a timestamp, a seller and an amount, and its category is worked out from the seller.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Sample log format (MapReduce implementation)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "310",
+       "quote": "user_id, timestamp, seller, amount = line.split("
+      },
+      {
+       "label": "MapReduce implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "311",
+       "quote": "category = self.categorizer.categorize(seller)"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The category service seeds a seller-to-category dictionary with the most popular sellers, so Exxon maps to GAS, and 50,000 sellers take about 12 MB.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Category service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "181",
+       "quote": "seed a seller-to-category dictionary with the most popular sellers"
+      },
+      {
+       "label": "Category service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "181",
+       "quote": "If we estimate 50,000 sellers and estimate each entry to take less than 255 bytes, the dictionary would only take about 12 MB of memory."
+      },
+      {
+       "label": "Category service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "195",
+       "quote": "seller_category_map['Exxon'] = DefaultCategories.GAS"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "A transaction whose seller is in the dictionary gets its category with one lookup.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Category service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "181",
+       "quote": "seed a seller-to-category dictionary with the most popular sellers"
+      },
+      {
+       "label": "Category service (Categorizer)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "216",
+       "quote": "return self.seller_category_map[transaction.seller]"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "A seller that is in neither the dictionary nor the crowd overrides gets no category: categorize returns None.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Category service (Categorizer)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "213-217",
+       "quote": "elif transaction.seller in self.seller_category_crowd_overrides_map: ... return None"
+      },
+      {
+       "label": "Category service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "200",
+       "quote": "For sellers not initially seeded in the map"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Users' manual category overrides for a seller are kept in a heap, whose top entry can be looked up in O(1), a single step whatever its size.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Category service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "200",
+       "quote": "evaluating the manual category overrides our users provide"
+      },
+      {
+       "label": "Category service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "200",
+       "quote": "We could use a heap to quickly lookup the top manual override per seller in O(1) time"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The categorizer writes the heap's answer into the dictionary, so later transactions from that seller are looked up directly.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Category service (Categorizer)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "215",
+       "quote": "self.seller_category_crowd_overrides_map[transaction.seller].peek_min()"
+      },
+      {
+       "label": "Category service (Categorizer)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "216",
+       "quote": "return self.seller_category_map[transaction.seller]"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The budget template sets housing at 40%, food 20%, gas 10% and shopping 20% of income, and it is not stored per user.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service recommends a budget (create_budget_template)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "244",
+       "quote": "HOUSING: self.income * .4"
+      },
+      {
+       "label": "Use case: Service recommends a budget (create_budget_template)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "245",
+       "quote": "FOOD: self.income * .2"
+      },
+      {
+       "label": "Use case: Service recommends a budget (create_budget_template)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "246",
+       "quote": "GAS: self.income * .1"
+      },
+      {
+       "label": "Use case: Service recommends a budget (create_budget_template)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "247",
+       "quote": "SHOPPING: self.income * .2"
+      },
+      {
+       "label": "Use case: Service recommends a budget",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "233",
+       "quote": "we would not have to store the 100 million budget items"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Ten categories for each of ten million users is 100 million budget items, so storing only the user-overridden items avoids storing them all.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "State assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "42",
+       "quote": "10 budget categories per user = 100 million budget items"
+      },
+      {
+       "label": "Use case: Service recommends a budget",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "233",
+       "quote": "only those that the user overrides"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The Month's Verdict",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The extraction runs daily, and within it the budget service calculates each user's aggregate monthly spending by category.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "19",
+       "quote": "Updates daily"
+      },
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "144",
+       "quote": "to calculate aggregate monthly spending by category"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "A map reduce job walks the log files and can cut the database's load. The mapper names each line with the categorizer, keeps only the current month, and emits the user, month, category and amount.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Budget service (MapReduce)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "262",
+       "quote": "could significantly reduce the load on the database"
+      },
+      {
+       "label": "MapReduce implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "311",
+       "quote": "category = self.categorizer.categorize(seller)"
+      },
+      {
+       "label": "MapReduce implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "313",
+       "quote": "if period == self.current_year_month:"
+      },
+      {
+       "label": "MapReduce implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "314",
+       "quote": "yield (user_id, period, category), amount"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The mapper keeps only lines whose year and month equal the current one, so a December line is dropped in January.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "MapReduce implementation",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "313",
+       "quote": "if period == self.current_year_month:"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The reducer sums all values that share a key, so 25 and 100 for shopping total 125, and 50 for gas stays 50.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Programming model",
+       "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/mapreduce-osdi04.pdf#page=2",
+       "quote": "The MapReduce library groups together all intermediate values associated with the same intermediate key"
+      },
+      {
+       "label": "MapReduce implementation (reducer docstring)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "319",
+       "quote": "(user_id, 2016-01, shopping), 125"
+      },
+      {
+       "label": "MapReduce implementation (reducer)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "322",
+       "quote": "total = sum(values)"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "And there it is. At an income of six hundred dollars, shopping may take a hundred and twenty, and the meter climbs past that line. Gas stays under its sixty. One of these two facts deserves to interrupt somebody.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Use case: Service recommends a budget (create_budget_template)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "247",
+       "quote": "SHOPPING: self.income * .2"
+      },
+      {
+       "label": "Use case: Service recommends a budget (create_budget_template)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "246",
+       "quote": "GAS: self.income * .1"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "When a total nears or crosses its budget, the job calls the notification service. The message rides a queue, asynchronously, and reaches the user: you are near or over your shopping budget.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "handle_budget_notifications",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/mint_mapreduce.py",
+       "lines": "21",
+       "quote": "Call notification API if nearing or exceeded budget."
+      },
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "149",
+       "quote": "to asynchronously send out notifications"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The monthly_spending table holds one row per user, month and category; 5 billion transactions a month over 10 million users is 500 a user on average, which would otherwise have to be summed.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Use case: Service extracts transactions from the account",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "147",
+       "quote": "with aggregate monthly spending by category"
+      },
+      {
+       "label": "State assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "50",
+       "quote": "5 billion transactions per month"
+      },
+      {
+       "label": "State assumptions",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "41",
+       "quote": "10 million users"
+      },
+      {
+       "label": "Budget service",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "255",
+       "quote": "since users typically have many transactions per month"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "That closes the loop: link once, queue the slow extraction, name known sellers from a dictionary, sum the month with map reduce, and speak up as a line nears or is crossed.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Category service (Categorizer)",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "213-217",
+       "quote": "elif transaction.seller in self.seller_category_crowd_overrides_map: ... return None"
+      },
+      {
+       "label": "Use case: Service recommends a budget",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/mint/README.md",
+       "lines": "26",
+       "quote": "Sends notifications when approaching or exceeding budget"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

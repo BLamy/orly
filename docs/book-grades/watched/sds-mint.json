@@ -1,0 +1,406 @@
+{
+ "slug": "sds-mint",
+ "title": "The Budget App",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "7a1c50ace769bc1e",
+ "watchedAt": "2026-12-26T01:54:00.728Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 8,
+  "depth": 6.5,
+  "clarity": 7.5,
+  "story": 7.5,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 7
+ },
+ "mean": 7.56,
+ "pass": false,
+ "notes": {
+  "accuracy": "The numbers hold: 5 billion over 2.5 million seconds is 2,000 writes a second (ch1 1:19); 50,000 sellers at under 255 bytes is about 12 MB (ch2 0:24); 40/20/10/20% of $600 is $240/$120/$60/$120 (ch2 1:24–1:30); and 25 + 100 = 125 against a $120 budget, with gas at 50 under 60 (ch3 0:39–0:59). The quoted sources support the claims. Two gaps: ch2 1:05 says the dictionary 'writes that answer down', but the quoted lines (README 215–216) show only a lookup, and ch1 1:30 says the user 'signs in at the bank itself', a simplification of OAuth's authorization step that the RFC quote does not state.",
+  "depth": "The mechanisms and numbers are real: the 12 MB dictionary, the O(1) heap top, the template versus 100,000,000 stored rows, and the month filter in the mapper. There are no edge cases or trade-offs. The dictionary matches seller strings exactly ('one lookup each', ch2 0:26), and an unseeded spelling of a known seller falls through to uncategorized without mention. The daily job re-reads the logs (ch3 0:00), but the book never says whether the monthly totals replace or add to the stored row, so an expert's first question goes unanswered.",
+  "clarity": "The narration is short, speakable and one idea per beat, and the funnel, heap and template pictures teach the words. It is held back by terms used before they are explained: 'envelope math' and 'the shape' (ch1 1:14), 'object store' (ch1 1:08), 'queue' (ch1 0:46), and 'map reduce' (ch3 0:12) with no gloss. A newcomer gets the picture but not the vocabulary.",
+  "story": "The arc is clear: link (ch1), categorize (ch2), total and speak up (ch3). The ch1 'alert' bell at 0:09 pays off in the ch3 bell at 1:03, and the ch1 'one catch' is answered by the token at 1:36 to 1:44. Ch2 closes on a memorable triad. Ch3 weakens the close: 'That closes the loop' (1:34 to 1:45) repeats five earlier beats in order and ends with no question or line to remember.",
+  "visual": "Chapter 2 is the strongest: the funnel, the heap panel and the template bars each show their idea, and '100,000,000 rows' is crossed out rather than described. The ch1 key, fingerprint and token pictures also carry their ideas. Chapter 3 drags the score down: the mapper and reducer are rows of text with tags and a strike-through (0:12 to 0:47), boxes that repeat the narration instead of showing a month filter or sums merging.",
+  "sync": "Labels arrive 0 to 0.2 s after the word (ch1 median 0.2 s, ch2 0.1 s, ch3 −0.2 s), and no number shows before it is said. Motion lands on the named thing: the fingerprint appears at 'hash', the diner's food chip leaves the heap as 'food' is said, and the bell and meter change at 'over budget'. Nothing sits still for long, and each chapter ends on its last word.",
+  "sound": "Pace is 145 to 151 wpm per chapter and 142 to 174 wpm line by line, with no slips and loudness near -17 LUFS. Numbers are spelled out for the ear and no identifiers are read aloud. Held at 8 rather than higher because 11 lines were hurried and time-stretched to 168 wpm (4 in ch1, 4 in ch2, 3 in ch3), which can colour a voice even when the measured pace is in band.",
+  "curiosity": "The heap's O(1) top, the hash-versus-token problem and the template-versus-storage arithmetic each leave a question a curious viewer would want to look up. The pull ends with the ch3 recap, though, so the last 15 seconds give the viewer nothing new to chase."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "1:14",
+   "severity": "major",
+   "problem": "'The envelope math explains the shape' uses jargon a newcomer will not know, and 'the shape' is never defined. The narration says it before the numbers appear.",
+   "fix": "Say 'a quick estimate with rough numbers' and name what the numbers decide, for example how many writes the database must take per second.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "major",
+   "problem": "The accounts table and the queue are cut off by the left edge of the stage from about 1:28 to 1:41. The 'accounts' label is cropped and the queue starts off-stage, while the narration is about the accounts and the token.",
+   "fix": "Hold the accounts box and queue fully on stage through the token passage, or pan so that both sit inside the frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:27",
+   "severity": "major",
+   "problem": "The hash-to-token fix is one sentence. The book never says the bank must support OAuth, never shows how the token reaches the job from the queue, and chapters 2 and 3 never return to it.",
+   "fix": "Give the token one beat: the user approves at the bank, the bank returns a scoped, expiring token, and the job uses it. Name OAuth and say the bank has to offer it.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:26",
+   "severity": "major",
+   "problem": "The dictionary keys on exact seller strings, and the book never says so. A second spelling of a known seller ('Target #1234') falls through to uncategorized, so the core lookup has an unstated failure case an expert would raise immediately.",
+   "fix": "Add one beat, around 15 seconds, showing a variant spelling missing the dictionary and naming the fix (normalization or fuzzy match) and its cost.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:06",
+   "severity": "major",
+   "problem": "The stage label 'stays until someone overrides it by hand' asserts an invalidation rule. The quoted code shows the write-back into the dictionary but nothing about how a write-back is undone, so this claim is unsupported by its source.",
+   "fix": "Cite the code that handles overrides, or soften the label to 'the dictionary keeps this answer' and drop the override rule.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:17",
+   "severity": "major",
+   "problem": "The mapper and reducer are drawn as rows of text with tags, a strike-through and a '25 + 100 = 125' line. They repeat the narration rather than showing a month filter or sums merging, so the visual holds the chapter's central mechanism under 8.",
+   "fix": "Draw each transaction as a chip that passes through a month gate and drops into its category bin. Have the two Target chips merge into one 125 chip that fills the shopping meter.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:34",
+   "severity": "major",
+   "problem": "The close, 'That closes the loop', repeats link, queue, name, sum and speak up in order, and ends with no question or line to remember. The series loses its momentum at the finish.",
+   "fix": "End on a question the chapter raises, for example what the app should do when a late refund or duplicate changes a total it has already announced as over budget.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:04",
+   "severity": "major",
+   "problem": "The job runs once a day (ch3 0:00), so the spending alert at ch3 1:04 can reach the user up to a day after the money is spent. Neither chapter 3 nor the chapter 1 promise to 'speak up before the money runs out' says so.",
+   "fix": "Add one clause that names the daily cadence as a trade-off, and say what a real-time design would change.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:08",
+   "severity": "minor",
+   "problem": "'Object store' and 'raw log files' are introduced with no explanation of what either is.",
+   "fix": "Add a short gloss, for example 'a big cheap storage bin for raw files', before the term is used.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'Bank C' label is partly covered by the 'budget left' gauge ring from about 0:08 to 0:11.",
+   "fix": "Move the bank labels above the track or move the gauge so the text is clear.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:07",
+   "severity": "minor",
+   "problem": "The 'budget left' gauge and the alert bell appear for about 4 s and are never used again. The gauge has no number, so it reads as decoration.",
+   "fix": "Drop them, or reuse the gauge in ch3 when the monthly meters appear.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "'Only what it needs, and it expires' names expiry but does not say what happens when the token expires, which is the next question a reader would ask.",
+   "fix": "Add one sentence on refresh or re-consent when the token runs out.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:30",
+   "severity": "minor",
+   "problem": "The key-to-fingerprint diagram shows a green check mark, which reads as 'this works', while the narration says the hash cannot be turned back into the key.",
+   "fix": "Show the forward hash in a neutral colour and cross out the reverse arrow before any check mark appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:56",
+   "severity": "minor",
+   "problem": "The '30 days' qualifier, which is the condition the narration stresses, is small text at the top right, on for about three seconds (0:56-0:58), and it is absent from the 0:55 and 0:58 frames.",
+   "fix": "Set it at caption size beside the 'every day' label and hold it through the whole 'but only for' phrase.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:31",
+   "severity": "minor",
+   "problem": "The only picture for 'can't be turned back into the password' is about 30 px and on for under four seconds (1:30-1:34). Its first state, key to fingerprint with a tick, reads as 'hashing works'. The red X is the only cue that the reverse is impossible.",
+   "fix": "Enlarge the failed reverse arrow and hold it for the full sentence.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The gold 'budget left' meter and the red bell (0:08-0:11) appear with no explanation. The meter is never used again, and the bell does not return until chapter 2 (about 1:50).",
+   "fix": "Label the meter as the thing being watched, or cut it.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:07",
+   "severity": "minor",
+   "problem": "'Object store' is spoken and drawn as a cylinder labelled 'raw log files', but nothing says what an object store is or why raw logs go there.",
+   "fix": "Add a short clause defining it, such as 'a bucket for raw files, kept as written'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "not identified",
+   "severity": "minor",
+   "problem": "Eleven lines (four in ch1, four in ch2, three in ch3) ran long and were time-stretched to 168 wpm before timing. The evidence does not say which lines, so the stretch cannot be checked for audible artifacts.",
+   "fix": "Shorten those lines or re-record them at the target pace, and list which ones were stretched.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:24",
+   "severity": "minor",
+   "problem": "'About 12 MB' is stated as fact. The source gets that figure only by assuming each seller entry is under 255 bytes, and the book drops the assumption.",
+   "fix": "Say 'if each seller takes under 255 bytes, about 12 MB'.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:43",
+   "severity": "minor",
+   "problem": "The 'crowd' glyph is a device-like box with bars, which does not read as people feeding the heap.",
+   "fix": "Draw a few small user figures sending picks into the heap.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "whole chapter",
+   "severity": "minor",
+   "problem": "Eleven lines were hurried and time-stretched to 168 wpm (4 in ch1, 4 in ch2, 3 in ch3), which can colour the voice.",
+   "fix": "Regenerate those lines with a slower pace setting instead of stretching the audio.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The 'crowd' is a generic device box that does nothing on screen. A viewer cannot tell that user picks feed the heap, which feeds the dictionary.",
+   "fix": "Animate picks flowing from the users into the heap and then into the dictionary, so the crowd is shown doing its job.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:50",
+   "severity": "minor",
+   "problem": "The heap is drawn as a scrolling list with two entries and a scrollbar. The point 'one step away however tall it grows' is not shown.",
+   "fix": "Show more entries and highlight only the top one, or draw the heap as a tree so its shape reads as a heap.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The narration says the dictionary 'writes that answer down'. The quoted source lines (README 215–216) show the heap read and the dictionary lookup, but no write-back, so this claim is not traced to the quote.",
+   "fix": "Quote the line that writes the crowd's answer into the dictionary, or reword to 'from then on, the crowd's answer is used'.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "1:05",
+   "severity": "minor",
+   "problem": "The narration says the dictionary 'writes that answer down'. The quoted source lines show the heap peek and the dictionary lookup, not the write, so this claim is not confirmed by the evidence.",
+   "fix": "Quote the line that writes the override into the dictionary, or soften the sentence to what the source supports.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "1:48",
+   "severity": "minor",
+   "problem": "From 1:48 to 1:54 the stage is still apart from a pulsing bell while the closing summary plays.",
+   "fix": "Hold the summary as one deliberate beat, or trim the tail so the narration ends as the picture settles.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "'A row per category' omits the user. The stage shows monthly_spending rows without a user_id, but the table is keyed by user, month and category.",
+   "fix": "Say 'a row per user, month and category', and show user_id on the stage row.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The '25 + 100 = 125' equation stays on screen for about 15 s after the reduce step, long after the narration has moved to the meters.",
+   "fix": "Fade the equation out as the shopping meter fills.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:29",
+   "severity": "minor",
+   "problem": "The 'about 500 purchases' pile is faint grey lines visible for about 2 s, so the chapter's only comparison for why the rollup matters is hard to see.",
+   "fix": "Hold the pile for 3 to 4 s at higher contrast, or show roughly 500 small chips filling a box.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "Mapper rows cross-fade into each other, so two strings overprint for a moment (for example, 'Target, 100' over '(user_id, 2016-01, shopping), 100'). The same thing happens at 0:40 when the 125 row lands.",
+   "fix": "Fade the old row out fully before the new one appears.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:48",
+   "severity": "minor",
+   "problem": "The $240 housing and $150 food labels disappear at about 0:48, but their dashed lines stay on the bars for the rest of the chapter, so the viewer loses the reference values.",
+   "fix": "Keep the labels on the bars to the end of the chapter.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:37",
+   "severity": "minor",
+   "problem": "The closing line is a recap list ('link once, queue…, speak up as a line nears or is crossed'). It repeats the chapter and gives the book no memorable last line.",
+   "fix": "End on one sharp sentence, such as the 125-against-120 moment, and let the list stay on screen without narration.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "Text collides during transitions: at 0:22 a mapped row prints over its source line ('Target, 100'), and at 0:40 the 25 and 100 rows are drawn on top of each other before they merge.",
+   "fix": "Fade the source row out before the mapped row appears, and let the merge finish before the sum is shown.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:32",
+   "severity": "minor",
+   "problem": "The chapter closes on a five-icon recap of the whole design rather than a question or a line to carry away. The token question from chapter 1 is never returned to.",
+   "fix": "End on the open question (how a job logs in without the password) or on one sharp sentence.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 2, 0:49 to 1:14: the picks for Joes Diner collect in a heap, food is read one step from the top, the food chip drops into the bin, and 'stays until someone overrides it by hand' appears. The viewer watches the crowd train the dictionary without a word of explanation, and the picture is the idea.",
+ "confidence": "High on the visuals and timing: I read all 18 frame pages and the 7 per-second sheets, and the on-stage labels match the list. Medium on sound: pace, slips and loudness come from the measurements, and I could not hear the four time-stretched lines in ch1 to judge whether they sound natural. I took the source quotes as verified by the program and did not re-check them against the papers.",
+ "each": [
+  {
+   "accuracy": 7.5,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 8,
+   "depth": 6.5,
+   "clarity": 8,
+   "story": 7.5,
+   "visual": 7,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 8,
+   "depth": 6.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 9,
+   "sound": 8.5,
+   "curiosity": 7
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims trace to their quotes: 2,000 writes/s and 200 reads/s (ch1 1:19), the 125 vs 120 and 50 vs 60 arithmetic (ch3 0:39 to 1:02), and the 40/20/10/20 template (ch2 1:21 to 1:40). Two claims go beyond the cited source: the stage label 'stays until someone overrides it by hand' (ch2 1:06) describes an invalidation rule the quoted code never shows, and 'about 12 MB' (ch2 0:24) drops the source's assumption of under 255 bytes per seller.",
+   "depth": "The mechanisms and numbers are real: the 12 MB dictionary, the O(1) heap top, the template versus 100,000,000 stored rows, and the month filter in the mapper. There are no edge cases or trade-offs. The dictionary matches seller strings exactly ('one lookup each', ch2 0:26), and an unseeded spelling of a known seller falls through to uncategorized without mention. The daily job re-reads the logs (ch3 0:00), but the book never says whether the monthly totals replace or add to the stored row, so an expert's first question goes unanswered.",
+   "clarity": "The narration is short, speakable and one idea per beat, and the funnel, heap and template pictures teach the words. It is held back by terms used before they are explained: 'envelope math' and 'the shape' (ch1 1:14), 'object store' (ch1 1:08), 'queue' (ch1 0:46), and 'map reduce' (ch3 0:12) with no gloss. A newcomer gets the picture but not the vocabulary.",
+   "story": "The arc is clear: link (ch1), categorize (ch2), total and speak up (ch3). The ch1 'alert' bell at 0:09 pays off in the ch3 bell at 1:03, and the ch1 'one catch' is answered by the token at 1:36 to 1:44. Ch2 closes on a memorable triad. Ch3 weakens the close: 'That closes the loop' (1:34 to 1:45) repeats five earlier beats in order and ends with no question or line to remember.",
+   "visual": "Chapter 2 is the strongest: the funnel, the heap panel and the template bars each show their idea, and '100,000,000 rows' is crossed out rather than described. The ch1 key, fingerprint and token pictures also carry their ideas. Chapter 3 drags the score down: the mapper and reducer are rows of text with tags and a strike-through (0:12 to 0:47), boxes that repeat the narration instead of showing a month filter or sums merging.",
+   "sync": "Labels land within about 0.2 s of their words (ch1 median 0.2 s, ch2 0.1 s, ch3 -0.2 s). The bell appears on 'interrupt', the token on 'token', the 10,000,000 label with its number, and nothing sits still for long. The one lapse is that the '25 + 100 = 125' equation stays on screen about 15 s after the reduce step is explained (ch3 0:47 to 1:02).",
+   "sound": "Pace is 145 to 151 wpm per chapter and 142 to 174 wpm line by line, with no slips and loudness near -17 LUFS. Numbers are spelled out for the ear and no identifiers are read aloud. Held at 8 rather than higher because 11 lines were hurried and time-stretched to 168 wpm (4 in ch1, 4 in ch2, 3 in ch3), which can colour a voice even when the measured pace is in band.",
+   "curiosity": "The heap's O(1) top, the hash-versus-token problem and the template-versus-storage arithmetic each leave a question a curious viewer would want to look up. The pull ends with the ch3 recap, though, so the last 15 seconds give the viewer nothing new to chase."
+  },
+  {
+   "accuracy": "The numbers hold: 5 billion over 2.5 million seconds is 2,000 writes a second (ch1 1:19); 50,000 sellers at under 255 bytes is about 12 MB (ch2 0:24); 40/20/10/20% of $600 is $240/$120/$60/$120 (ch2 1:24–1:30); and 25 + 100 = 125 against a $120 budget, with gas at 50 under 60 (ch3 0:39–0:59). The quoted sources support the claims. Two gaps: ch2 1:05 says the dictionary 'writes that answer down', but the quoted lines (README 215–216) show only a lookup, and ch1 1:30 says the user 'signs in at the bank itself', a simplification of OAuth's authorization step that the RFC quote does not state.",
+   "depth": "Each mechanism is named and shown: hash versus plaintext, queue-based extraction, the write-heavy arithmetic, dictionary with fallback, heap for overrides, budget template with stored exceptions, and map-reduce with a month filter. Trade-offs stay thin, though. Token expiry (ch1 1:42) is named but not followed up, the daily re-run's effect on totals is not discussed, and the heap and template are shown without their costs (memory, staleness). An expert would find it a correct tour, not a deep one.",
+   "clarity": "Terms are defined on screen as they appear (hash as 'fingerprint', heap as 'a pile that keeps its top pick in reach', template as 'a starting point scaled by income'). Sentences are short and speakable, and the labels match the words within about 0.2 s. The only soft spot is 'map reduce' in ch3 0:12, which is explained by what the mapper and reducer do rather than defined.",
+   "story": "The arc holds across three chapters. Ch1 opens with the promise to 'speak up before the money runs out' and the alert bell pays off in ch3. The hash problem from ch1 1:27 leads to the token. Ch2 ends by setting up ch3, and the 'stranger' planted in ch2 is resolved by the crowd. The ending is a recap list ('link once, queue…, speak up') with no closing line a viewer would remember.",
+   "visual": "The funnel, heap, template bars, the 100,000,000 rows crossed out, and the monthly_spending table tell their ideas without the caption. Held back by: the accounts table and queue are cut off at the left edge of the stage for about 13 s (ch1 1:28–1:41); the 'budget left' gauge and alert bell appear for about 4 s and are never reused; and the heap is drawn as a scrolling list, so 'however tall it grows' is not shown.",
+   "sync": "Labels arrive 0 to 0.2 s after the word (ch1 median 0.2 s, ch2 0.1 s, ch3 −0.2 s), and no number shows before it is said. Motion lands on the named thing: the fingerprint appears at 'hash', the diner's food chip leaves the heap as 'food' is said, and the bell and meter change at 'over budget'. Nothing sits still for long, and each chapter ends on its last word.",
+   "sound": "Pace is 145–151 wpm per chapter (lines 142–174), loudness is about −17.4 LUFS with peaks at −1.8 dB, and there are no slips. Numbers are spoken for the ear ('six hundred dollars', 'ten categories times ten million users'), and 'monthly_spending' is said as 'monthly spending table'. Held back a little by the four time-stretched lines in ch1 and by the hot peak. I could not hear the audio, so this is from the measurements only.",
+   "curiosity": "The crowd-to-heap-to-dictionary loop and the 'computed defaults, saved exceptions' split are the kind of model a viewer will reuse. The book also leaves real questions open: what happens when a token expires, and why a daily re-run does not double-count. The ch3 closing recap does not make a viewer want to look at the code."
+  },
+  {
+   "accuracy": "The arithmetic holds: 5 billion over 2.5 million seconds is 2,000 writes a second (ch1 1:12), 50,000 sellers at under 255 bytes is about 12 MB (ch2 0:11), and $600 x 20% = $120 with 25 + 100 = 125 (ch3 0:48-1:04). The claims trace to their quotes. The one gap is ch2 1:05, where the narration says the dictionary 'writes that answer down' but the quoted lines show only the heap peek and the lookup, so the write-back is unverified.",
+   "depth": "The mechanisms are real: heap top lookup, the 40/20/10/20 template, the daily batch and the MapReduce group-by. A skeptical expert would press on two points, each given one line. At ch1 1:27-1:44 the hash-to-token fix never says the bank must offer OAuth or how the token reaches the job. At ch3 0:00-1:04 the job runs once a day, so the alert can come a day late, and that trade-off is never stated against the chapter 1 promise to 'speak up before the money runs out'.",
+   "clarity": "Each narration line carries one idea and reads well aloud. 'Heap' is explained by the pile analogy (ch2 0:47) and 'hash' by 'fingerprint' (ch1 0:23). 'Object store' (ch1 1:07) and 'map reduce' as a term are used without a definition, though the stage labels 'map' and 'reduce' help.",
+   "story": "The budget thread pays off well. The 20% shopping share set in the ch2 template (1:25, $120) becomes the 125/120 breach in ch3 (0:59), and the $150 food override from ch2 is still 'saved' in ch3. The ch1 token question is raised at 1:27 and never answered, and ch3 closes on a five-icon recap (1:32-1:45) rather than a question or a line to carry away.",
+   "visual": "Chapter 2 is picture-led: the funnel, the heap and the crossed-out 100,000,000 rows make the idea without the caption, and the ch3 bar overflow does the same. The weak frames are in chapter 1. The irreversibility check (key to fingerprint, then the red X) is about 30 px and on for under four seconds (1:30-1:34). The '30 days' qualifier is small text for about three seconds (0:56-0:58). The 'budget left' meter at 0:08 is never explained. The last frames are clean, with no clipping and no leftover text.",
+   "sync": "Labels land within 0.2 s of their word (median: ch1 +0.2 s, ch2 +0.1 s, ch3 -0.2 s), and no number comes early. Motion lands on the thing named: Joes Diner at 0:40, the 'saved' tag at 1:31, the bell at 1:04. The only still stretch is ch2 1:48-1:54, a few seconds at the chapter's end.",
+   "sound": "Pace is 150-174 wpm in ch1, 142-168 in ch2 and 151-168 in ch3, with no slips, a peak of -1.8 dB, loudness near -17 LUFS and pauses up to 1.7 s. That is steady and speakable. The deduction is that eleven lines were hurried and time-stretched to 168 wpm before timing, which may be audible as a smeared voice. I could not hear the audio, so I cannot say.",
+   "curiosity": "Two lines leave a real question open: 'One of these two facts deserves to interrupt somebody' (ch3 1:04) and the 'can't log in' trap (ch1 1:27). Nothing points to the code or to a source, and the player has no links, so a viewer has no way to go and look. The heap and the crowd training the dictionary are the ideas most likely to send someone to the repo, and they are stated only as analogy."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.25,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 4,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 8,
+    "depth": 6.5,
+    "clarity": 7.5,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

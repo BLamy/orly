@@ -1,469 +1,580 @@
-// A Read-Heavy Problem
-//
-// Backing files: solutions/system_design/pastebin/README.md (use cases,
-// constraints, and the back-of-the-envelope math: 10M users, 10M writes/mo,
-// 100M reads/mo, 10:1 read:write, 1.27 KB/paste, 12.7 GB/mo, ~450 GB and
-// 360M shortlinks in 3 years, 4 writes/s vs 40 reads/s, 2.5M sec/month).
-//
-// Centerpiece: the demand lanes — a paste card shrinks into a link chip, then
-// two particle lanes (writes a trickle, reads a flood) make the 10:1 ratio
-// visceral. The envelope panel transforms: paste anatomy → a 36-month storage
-// stack → two per-second meters. The chapter ends on the one promise the
-// whole book keeps: following a link must be fast.
+// The URL Shortener, chapter 1: a thin write pipe and a ten-times-thicker read pipe fill with requests, a paste is
+// weighed, three years of months are stacked, and the monthly flood is cut into four writes and forty reads a second.
+import type { ReactElement } from 'react';
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-  mulberry32,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { ParticleCloud } from '../../primitives';
+  AMBER,
+  CastDefs,
+  GREEN_LIT,
+  Glow,
+  INK,
+  Label,
+  LinkPlate,
+  Machine,
+  PasteCard,
+  RED,
+  SOFT,
+  Stopwatch,
+  TEAL,
+  bump,
+  clamp01,
+  frac,
+  lerp,
+  mix,
+  mono,
+  run,
+  smooth,
+  stag,
+  vis,
+} from './cast';
+import recording from './chapter-1.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const UID = 'url-shortener-1';
+const D = voice.duration;
 
-// ---------------------------------------------------------------------------
-// The demand lanes — writes trickle, reads flood. All particle phases are
-// precomputed with a seeded PRNG; playback derives positions from one linear
-// `flow` channel, so every frame is a pure function of sampled state.
-// ---------------------------------------------------------------------------
+// ── the pipes, full size ──
+const PX0 = 330;
+const PX1 = 930;
+const PLEN = PX1 - PX0;
+const WY = 215;
+const WH = 16; // the write pipe
+const RY = 415;
+const RH = 160; // ten times thicker: the read pipe
+const SPEED = 200; // px a second along a pipe
+const TRAVEL = PLEN / SPEED;
+const WRITE_RATE = 4; // per second: 10,000,000 / 2,500,000
+const READ_RATE = 40; // per second: 100,000,000 / 2,500,000
 
-const LANES = { x0: 420, x1: 1200 } as const;
-const WRITE_LANE = { y: 150, band: 24 } as const;
-const READ_LANE = { y: 330, band: 90 } as const;
+// compact: the whole pipe group shrinks to a band at the top while the paste is weighed
+const CK = 0.52;
+const CTX = 640 - 780 * CK;
+const CTY = 46 - 150 * CK;
 
-interface Streamer {
-  phase: number; // 0..1 offset along the loop
-  jitter: number; // -1..1 within the lane band
-  speed: number; // relative speed multiplier
-}
+/** deterministic noise for dot k */
+const rnd = (k: number) => frac(Math.sin(k * 12.9898 + 78.233) * 43758.5453);
 
-const rand = mulberry32(20260715);
-const mkStream = (n: number): Streamer[] =>
-  Array.from({ length: n }, () => ({
-    phase: rand(),
-    jitter: rand() * 2 - 1,
-    speed: 0.85 + rand() * 0.3,
-  }));
-
-const WRITERS: Streamer[] = mkStream(9); // 10M writes/mo — the trickle
-const READERS: Streamer[] = mkStream(90); // 100M reads/mo — the flood
-
-// paste anatomy — real sizes from the pastebin README
-const ANATOMY = [
-  { label: 'shortlink', bytes: '7 B' },
-  { label: 'expiration_length_in_minutes', bytes: '4 B' },
-  { label: 'created_at', bytes: '5 B' },
-  { label: 'paste_path', bytes: '255 B' },
-] as const;
-
-// storage stack — 36 bricks, one per month, 12.7 GB each
-const BRICKS = { cols: 6, rows: 6, w: 34, h: 20, gap: 5, x0: 500, y0: 590 } as const;
-const brickPos = (k: number): { x: number; y: number } => ({
-  x: BRICKS.x0 + (k % BRICKS.cols) * (BRICKS.w + BRICKS.gap),
-  y: BRICKS.y0 - Math.floor(k / BRICKS.cols) * (BRICKS.h + BRICKS.gap) - BRICKS.h,
+// ── the crowd: ten million users, drawn as a sunflower of dots ──
+const CROWD = 420;
+const crowd = Array.from({ length: CROWD }, (_, i) => {
+  const f = Math.sqrt((i + 0.5) / CROWD);
+  const a = i * 2.39996;
+  // where it starts: on the box from line 0
+  const bx = 640 + (rnd(i * 3 + 1) - 0.5) * 340;
+  const by = 300 + (rnd(i * 3 + 2) - 0.5) * 220;
+  return { dx: Math.cos(a) * f, dy: Math.sin(a) * f, bx, by };
 });
+// big in the middle, then small at the left as the source of the pipes
+const CROWD_BIG = { x: 640, y: 360, r: 175 };
+const CROWD_SMALL = { x: 180, y: 360, r: 112 };
 
-// camera marks
-const CAM_ASK: CameraState = { x: 320, y: 300, k: 1.45 };
-// gentle pushes only: the chip (top-left) and the meters (lower-right) stay in frame
-const CAM_LANES: CameraState = { x: 640, y: 360, k: 1.04 };
-const CAM_ENVELOPE: CameraState = { x: 640, y: 400, k: 1.04 };
-const CAM_WIDE: CameraState = CAMERA_HOME;
+// ── the paste on the scale (bytes drawn to scale: 220 px is 1,000 bytes) ──
+const BPX = 220 / 1000;
+const CARD = { x: 560, y: 400, w: 170, h: 220 };
+const PAN_Y = CARD.y + CARD.h / 2; // 510
+const META = [
+  { name: 'link', bytes: 7, word: 'seven byte' },
+  { name: 'expiration', bytes: 4, word: 'an expiration' },
+  { name: 'created', bytes: 5, word: 'timestamp' },
+  { name: 'path', bytes: 255, word: 'path' },
+];
+const BAR_X = [735, 880, 1030, 1170];
+const BAR_W = 64;
 
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  askU: ChannelRef<number>;
-  shrinkU: ChannelRef<number>;
-  askDim: ChannelRef<number>;
-  lanesU: ChannelRef<number>;
-  flow: ChannelRef<number>;
-  readU: ChannelRef<number>;
-  ratioU: ChannelRef<number>;
-  anatU: ChannelRef<number>;
-  chipsU: ChannelRef<number>;
-  stackU: ChannelRef<number>;
-  metersU: ChannelRef<number>;
-  spikeU: ChannelRef<number>;
-  panelDim: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
+// ── three years of months ──
+const GX0 = 370;
+const CELL = 62;
+const CGAP = 8;
+const GY0 = 300;
+const ROWH = 66;
+const cellPos = (i: number) => ({ x: GX0 + (i % 12) * (CELL + CGAP), y: GY0 + Math.floor(i / 12) * ROWH });
 
-export function buildScene(): Scene {
+// ── the read meter ──
+const MC = { x: 1080, y: 410, r: 108 };
+const MA0 = -130;
+const MA1 = 130;
+const AVG_A = -35;
+const PEAK_A = 104;
+const polar = (a: number, r: number) => ({ x: MC.x + Math.sin((a * Math.PI) / 180) * r, y: MC.y - Math.cos((a * Math.PI) / 180) * r });
+const arcPath = (a0: number, a1: number, r: number) => {
+  const p0 = polar(a0, r);
+  const p1 = polar(a1, r);
+  return `M${p0.x},${p0.y} A${r},${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p1.x},${p1.y}`;
+};
+
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', { x: 360, y: 300, k: 1.18 }, cameraInterp);
-  const askU = tl.channel('askU', 0);
-  const shrinkU = tl.channel('shrinkU', 0);
-  const askDim = tl.channel('askDim', 1);
-  const lanesU = tl.channel('lanesU', 0);
-  const flow = tl.channel('flow', 0);
-  const readU = tl.channel('readU', 0);
-  const ratioU = tl.channel('ratioU', 0);
-  const anatU = tl.channel('anatU', 0);
-  const chipsU = tl.channel('chipsU', 0);
-  const stackU = tl.channel('stackU', 0);
-  const metersU = tl.channel('metersU', 0);
-  const spikeU = tl.channel('spikeU', 0);
-  const panelDim = tl.channel('panelDim', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
 
-  // one linear conveyor for the whole chapter — the lanes never stop
-  tl.tween(flow, 12, { at: 13.0, dur: 52, ease: ease.linear });
+  // line 0: text goes in, a short link comes back
+  const box = vis(tl, 'box', 0.05, undefined, 0.6);
+  tl.tween(box, 0, { at: voice.on(1, 'box'), dur: 0.6, ease: ease.move });
+  const names = tl.channel('names', 0);
+  tl.tween(names, 0.5, { at: voice.on(0, 'Pastebin'), dur: 0.5, ease: ease.enter });
+  tl.tween(names, 1, { at: voice.on(0, 'Bitly'), dur: 0.5, ease: ease.enter });
+  tl.tween(names, 0, { at: voice.end(0) + 1.3, dur: 0.5, ease: ease.move });
+  const cardIn = vis(tl, 'cardIn', voice.on(0, 'paste'), voice.end(0) + 1.3);
+  const cardGo = run(tl, 'cardGo', voice.on(0, 'Text'), 1.0);
+  const plateOut = run(tl, 'plateOut', voice.on(0, 'short link') - 0.1, 0.9);
+  const plateOff = run(tl, 'plateOff', voice.end(0) + 1.3, 0.5);
 
-  // — Beat 1 · the ask —
-  tl.caption({
-    at: 0.5,
-    dur: 6.5,
-    text: 'The classic interview opener: design a paste service like Pastebin, or a link shortener like Bitly. Text goes in, and a short link comes back.',
-  });
-  tl.tween(askU, 1, { at: 0.4, dur: 0.8, ease: ease.enter });
-  // slow push-in on the ask — the opening beat breathes instead of freezing
-  tl.tween(cam, CAM_ASK, { at: 0.5, dur: 3.0, ease: ease.move });
-  tl.tween(shrinkU, 1, { at: 3.4, dur: 1.4, ease: ease.move });
-  tl.hold(7.0, 0.6);
+  // line 1: the box dissolves into ten million users
+  const gather = run(tl, 'gather', voice.on(1, 'box'), voice.on(1, 'users') - voice.on(1, 'box'), ease.move);
+  const users = vis(tl, 'users', voice.on(1, 'Ten million'), voice.at(3) - 0.1);
+  const crowdMove = run(tl, 'crowdMove', voice.on(2, 'write') - 0.6, 1.0);
+  const crowdOff = run(tl, 'crowdOff', voice.at(3) - 0.1, 0.7);
 
-  // — Beat 2 · size before boxes —
-  tl.caption({
-    at: 7.6,
-    dur: 5,
-    text: 'Before drawing a single box, the primer sizes the workload. Ten million users are about to lean on this thing.',
-  });
-  tl.tween(cam, CAM_LANES, { at: 7.8, dur: 1.5, ease: ease.move });
-  tl.tween(lanesU, 1, { at: 8.6, dur: 1.6, ease: ease.draw });
+  // line 2: the write lane
+  const wGrow = run(tl, 'wGrow', voice.on(2, 'write') - 0.1, 0.9, ease.draw);
+  const wLab = vis(tl, 'wLab', voice.on(2, 'ten million'));
+  const W_START = voice.on(2, 'ten million');
 
-  // — Beat 3 · the write trickle —
-  tl.caption({
-    at: 12.9,
-    dur: 5.5,
-    text: 'Every month they write ten million new pastes. Watch the write lane — a steady, unhurried trickle.',
-  });
+  // line 3: the read lane, ten to one
+  const rGrow = run(tl, 'rGrow', voice.on(3, 'read') - 0.1, 0.9, ease.draw);
+  const rLab = vis(tl, 'rLab', voice.on(3, 'one hundred'));
+  const R_START = voice.on(3, 'one hundred');
+  const tally = run(tl, 'tally', voice.on(3, 'Ten reads'), 1.2, ease.linear);
+  const ratio = vis(tl, 'ratio', voice.on(3, 'Ten reads'), voice.at(5) + 0.4);
+  const heavy = vis(tl, 'heavy', voice.on(3, 'read-heavy'), voice.at(4), 0.5, 0.5);
 
-  // — Beat 4 · the read flood —
-  tl.caption({
-    at: 18.8,
-    dur: 6.7,
-    text: 'And every month they read one hundred million. Ten reads for every write. This system is read-heavy, and that ratio will shape every choice that follows.',
-  });
-  tl.tween(readU, 1, { at: 19.4, dur: 1.8, ease: ease.draw });
-  tl.tween(ratioU, 1, { at: 23.2, dur: 0.6, ease: ease.pop });
-  tl.hold(25.5, 0.6);
+  // line 4: weigh a single paste
+  const compact = tl.channel('compact', 0);
+  tl.tween(compact, 1, { at: voice.at(4), dur: 1.2, ease: ease.move });
+  tl.tween(compact, 0, { at: voice.at(6), dur: 1.2, ease: ease.move });
+  const weigh = run(tl, 'weigh', voice.on(4, 'weigh'), 1.0, ease.move);
+  const pan = vis(tl, 'pan', voice.on(4, 'weigh') + 0.2, voice.at(6), 0.6);
+  const content = vis(tl, 'content', voice.on(4, 'One kilobyte'), voice.at(6));
+  const sliver = run(tl, 'sliver', voice.on(4, 'whisper'), 0.9);
+  const metaLab = vis(tl, 'metaLab', voice.on(4, 'metadata'), voice.on(4, 'About'), 0.5, 0.4);
+  const bars = META.map((m, i) => run(tl, `bar${i}`, voice.on(4, m.word) - 0.05, 0.6, ease.pop));
+  const snap = run(tl, 'snap', voice.on(4, 'About'), 1.0);
+  const sum = vis(tl, 'sum', voice.on(4, 'one point two'), voice.at(6));
+  const sumLab = vis(tl, 'sumLab', voice.on(4, 'About') + 0.6, voice.on(5, 'out') + 0.4);
 
-  // — Beat 5 · weigh one paste —
-  tl.caption({
-    at: 26.3,
-    dur: 6.7,
-    text: 'Now weigh a single paste. One kilobyte of content, plus a whisper of metadata — a seven byte link, an expiration, a timestamp, a path. About one point two seven kilobytes.',
-  });
-  tl.tween(cam, CAM_ENVELOPE, { at: 26.5, dur: 1.5, ease: ease.move });
-  tl.tween(anatU, 1, { at: 27.2, dur: 0.9, ease: ease.enter });
-  tl.tween(chipsU, 1, { at: 28.4, dur: 2.4, ease: ease.move });
-  tl.hold(33.0, 0.5);
+  // line 5: a month, then thirty-six of them
+  const tuck = run(tl, 'tuck', voice.at(5), 1.0);
+  const pour = run(tl, 'pour', voice.on(5, 'Multiply') + 0.3, voice.on(5, 'twelve') - voice.on(5, 'Multiply') - 0.3, ease.linear);
+  const month = run(tl, 'month', voice.on(5, 'twelve'), 0.9);
+  const monthLab = vis(tl, 'monthLab', voice.on(5, 'twelve'), voice.at(7) + 0.2);
+  const months = run(tl, 'months', voice.on(5, 'Stack'), voice.on(5, 'four hundred') - voice.on(5, 'Stack'), ease.linear);
+  const monthsLab = vis(tl, 'monthsLab', voice.on(5, 'three years'), voice.at(6), 0.5, 0.5);
+  const total = vis(tl, 'total', voice.on(5, 'four hundred'), voice.at(7) + 0.2);
+  const links = vis(tl, 'links', voice.on(5, 'three hundred'), voice.at(7) + 0.2);
+  const gridOff = run(tl, 'gridOff', voice.at(6) + 0.1, 1.1);
 
-  // — Beat 6 · multiply out —
-  tl.caption({
-    at: 33.6,
-    dur: 6.4,
-    text: 'Multiply it out: about twelve point seven gigabytes of new pastes a month. Stack three years of months and you get roughly four hundred fifty gigabytes — and three hundred sixty million links.',
-  });
-  tl.tween(stackU, 1, { at: 34.2, dur: 4.6, ease: ease.move });
-  tl.hold(40.0, 0.5);
+  // line 6: per second
+  const ruler = run(tl, 'ruler', voice.on(6, 'two and a half') - 0.1, 1.1, ease.draw);
+  const rulerOff = run(tl, 'rulerOff', voice.end(7) + 0.3, 0.6);
+  const chop = run(tl, 'chop', voice.on(6, 'flood'), 0.9, ease.linear);
+  const wSec = run(tl, 'wSec', voice.on(6, 'four writes') - 0.05, 0.5);
+  const rSec = run(tl, 'rSec', voice.on(6, 'forty') - 0.05, 0.5);
 
-  // — Beat 7 · convert to seconds —
-  tl.caption({
-    at: 40.6,
-    dur: 6,
-    text: 'Convert to seconds — a month is about two and a half million of them. The monthly flood becomes four writes per second, and forty reads.',
-  });
-  tl.tween(metersU, 1, { at: 41.4, dur: 0.9, ease: ease.enter });
+  // line 7: the meter
+  const meter = vis(tl, 'meter', voice.on(7, 'averages') - 0.1, voice.end(7) + 0.5, 0.7, 0.6);
+  const swing = tl.channel('swing', 0);
+  tl.tween(swing, 1, { at: voice.on(7, 'spike'), dur: 0.9, ease: ease.pop });
+  const burst = tl.channel('burst', 0);
+  tl.tween(burst, 1, { at: voice.on(7, 'popular') - 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(burst, 0, { at: voice.end(7) + 0.3, dur: 1.2, ease: ease.move });
 
-  // — Beat 8 · spikes —
-  tl.caption({
-    at: 47.0,
-    dur: 5.5,
-    text: 'Those are averages. Traffic is never evenly distributed — when a paste gets popular, the read meter will spike far past forty.',
-  });
-  tl.tween(spikeU, 1, { at: 48.2, dur: 0.7, ease: ease.pop });
-  tl.tween(spikeU, 0.25, { at: 50.6, dur: 1.4, ease: ease.move });
-
-  // — Beat 9 · the promise —
-  tl.caption({
-    at: 52.9,
-    dur: 6.6,
-    text: "So the brief is honest: modest data, gentle writes, and one hot promise — following a short link should feel instant. Keep the reads cheap, and everything else follows.",
-  });
-  tl.tween(cam, CAM_WIDE, { at: 53.1, dur: 1.6, ease: ease.move });
-  tl.tween(askDim, 0.12, { at: 53.3, dur: 1.2, ease: ease.move });
-  tl.tween(panelDim, 0.14, { at: 53.3, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 55.0, dur: 0.9, ease: ease.enter });
-  tl.hold(59.5, 1.5);
+  // line 8: the brief
+  const gauge = vis(tl, 'gauge', voice.on(8, 'modest'), undefined, 0.6);
+  const gentle = tl.channel('gentle', 0);
+  tl.tween(gentle, 1, { at: voice.on(8, 'gentle'), dur: 0.5, ease: ease.enter });
+  tl.tween(gentle, 0, { at: voice.on(8, 'gentle') + 1.4, dur: 0.8, ease: ease.move });
+  const watch = vis(tl, 'watch', voice.on(8, 'following') - 0.1, undefined, 0.7);
+  const tick = run(tl, 'tick', voice.on(8, 'instant'), 0.6, ease.draw);
+  const cheap = vis(tl, 'cheap', voice.on(8, 'reads cheap'), undefined, 0.8);
 
   return {
-    tl,
-    cam,
-    askU,
-    shrinkU,
-    askDim,
-    lanesU,
-    flow,
-    readU,
-    ratioU,
-    anatU,
-    chipsU,
-    stackU,
-    metersU,
-    spikeU,
-    panelDim,
-    closeU,
+    tl, cam, clock, crowdMove, box, names, cardIn, cardGo, plateOut, plateOff, gather, users, crowdOff, wGrow, wLab, W_START,
+    rGrow, rLab, R_START, tally, ratio, heavy, compact, weigh, pan, content, sliver, metaLab, bars, snap, sum, sumLab,
+    tuck, pour, month, monthLab, months, monthsLab, total, links, gridOff, ruler, rulerOff, chop, wSec, rSec, meter,
+    swing, burst, gauge, gentle, watch, tick, cheap,
   };
 }
-
 const scene = buildScene();
+const BURST_AT = voice.on(7, 'popular') - 0.2;
 
-// ---------------------------------------------------------------------------
-// Render — pure function of the sampled state.
-// ---------------------------------------------------------------------------
-
-function laneParticles(s: SceneState) {
-  const lanesU = s.get(scene.lanesU);
-  const readU = s.get(scene.readU);
-  const flow = s.get(scene.flow);
-  // the lanes dim with the ask card once the closing beat takes the stage
-  const dim = s.get(scene.askDim);
-  const pts = [];
-  for (const w of WRITERS) {
-    const u = (w.phase + flow * 0.08 * w.speed) % 1;
-    pts.push({
-      x: LANES.x0 + u * (LANES.x1 - LANES.x0),
-      y: WRITE_LANE.y + w.jitter * WRITE_LANE.band * 0.5,
-      r: 3.4,
-      alpha: lanesU * dim * 0.9 * Math.min(1, u * 8, (1 - u) * 8),
-      color: colors.WARM,
-    });
-  }
-  for (const rr of READERS) {
-    const u = (rr.phase + flow * 0.11 * rr.speed) % 1;
-    pts.push({
-      x: LANES.x0 + u * (LANES.x1 - LANES.x0),
-      y: READ_LANE.y + rr.jitter * READ_LANE.band * 0.5,
-      r: 2.8,
-      alpha: readU * dim * 0.85 * Math.min(1, u * 8, (1 - u) * 8),
-      color: colors.ACCENT,
-    });
-  }
-  return pts;
-}
-
-function Meter({ x, y, value, unit, color, u, flare }: {
-  x: number;
-  y: number;
-  value: string;
-  unit: string;
-  color: string;
-  u: number;
-  flare?: number;
-}) {
-  if (u <= 0) return null;
-  const f = flare ?? 0;
+function Pipe({ y, h, grow, lit, cheap = 0 }: { y: number; h: number; grow: number; lit: number; cheap?: number }) {
+  if (grow <= 0.001) return null;
+  const x1 = PX0 + PLEN * grow;
+  const capR = h / 2;
+  const rim = mix('#9fb3d1', GREEN_LIT, cheap);
   return (
-    <g opacity={u}>
-      <circle cx={x} cy={y} r={46 + 10 * f} fill="none" stroke={color} strokeWidth={2.5} opacity={0.5 + 0.5 * f} />
-      <circle cx={x} cy={y} r={40} fill={colors.PANEL} stroke={colors.GRID} />
-      <text x={x} y={y + 1} textAnchor="middle" fill={color} fontSize={f > 0.3 ? 24 : 21} fontWeight={700}>
-        {f > 0.3 ? '40+' : value}
-      </text>
-      <text x={x} y={y + 20} textAnchor="middle" fill={colors.TEXT} opacity={0.85} fontSize={14}>
-        {unit}
-      </text>
+    <g>
+      <rect x={PX0} y={y - h / 2} width={x1 - PX0} height={h} rx={Math.min(capR, 8)} fill={`url(#${UID}-pipe)`} />
+      <rect x={PX0} y={y - h / 2} width={x1 - PX0} height={h} rx={Math.min(capR, 8)} fill={AMBER} opacity={0.07 * lit} />
+      <line x1={PX0 + 4} y1={y - h / 2 + 1} x2={x1 - 4} y2={y - h / 2 + 1} stroke={rim} strokeOpacity={0.55 + 0.3 * cheap} strokeWidth={2} />
+      <line x1={PX0 + 4} y1={y + h / 2 - 1} x2={x1 - 4} y2={y + h / 2 - 1} stroke={rim} strokeOpacity={0.22 + 0.3 * cheap} strokeWidth={1.5} />
+      {h > 40 ? <line x1={PX0 + 10} y1={y - h * 0.32} x2={x1 - 10} y2={y - h * 0.32} stroke="#fff" strokeOpacity={0.05} strokeWidth={h * 0.12} /> : null}
+      <ellipse cx={PX0} cy={y} rx={Math.max(3, h * 0.12)} ry={h / 2} fill="#1d2a40" stroke={rim} strokeOpacity={0.5} strokeWidth={1.5} />
+      <ellipse cx={x1} cy={y} rx={Math.max(3, h * 0.12)} ry={h / 2} fill="none" stroke={rim} strokeOpacity={0.5} strokeWidth={1.5} />
     </g>
   );
 }
 
+/** Dots that left the source at `rate` per second since `start`; (extra) burst dots on top. */
+function flowDots(clock: number, start: number, rate: number, y: number, h: number, grow: number, seed: number, burstRate = 0): ReactElement[] {
+  const out: ReactElement[] = [];
+  if (clock < start || grow <= 0) return out;
+  const xEnd = PX0 + PLEN * grow;
+  const kMax = Math.floor((clock - start) * rate);
+  const kMin = Math.max(0, Math.ceil((clock - start - TRAVEL) * rate));
+  const r = h > 40 ? 4.2 : 5.5;
+  for (let k = kMin; k <= kMax; k++) {
+    const age = clock - (start + k / rate);
+    const x = PX0 + age * SPEED;
+    if (x > xEnd) continue;
+    const yy = h > 40 ? y + (rnd(k + seed) - 0.5) * (h - 18) : y;
+    const fade = clamp01(Math.min((x - PX0) / 30, (xEnd - x) / 30));
+    out.push(<circle key={`${seed}-${k}`} cx={x} cy={yy} r={r} fill={AMBER} opacity={fade} />);
+  }
+  if (burstRate > 0 && clock > BURST_AT) {
+    const b0 = Math.max(0, Math.ceil((clock - BURST_AT - TRAVEL * 0.6) * 160));
+    const b1 = Math.floor((clock - BURST_AT) * 160);
+    for (let k = b0; k <= b1; k++) {
+      if (rnd(k * 7 + 3) > burstRate) continue;
+      const age = clock - (BURST_AT + k / 160);
+      const x = PX0 + age * SPEED * 1.65;
+      if (x > xEnd) continue;
+      const yy = y + (rnd(k * 5 + 11) - 0.5) * (h - 18);
+      const fade = clamp01(Math.min((x - PX0) / 30, (xEnd - x) / 30));
+      out.push(<circle key={`b-${k}`} cx={x} cy={yy} r={4.2} fill={AMBER_HOT} opacity={fade} />);
+    }
+  }
+  return out;
+}
+const AMBER_HOT = '#ffd25e';
+
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const askU = s.get(scene.askU);
-  const shrinkU = s.get(scene.shrinkU);
-  const askDim = s.get(scene.askDim);
-  const lanesU = s.get(scene.lanesU);
-  const readU = s.get(scene.readU);
-  const ratioU = s.get(scene.ratioU);
-  const anatU = s.get(scene.anatU);
-  const chipsU = s.get(scene.chipsU);
-  const stackU = s.get(scene.stackU);
-  const metersU = s.get(scene.metersU);
-  const spikeU = s.get(scene.spikeU);
-  const panelDim = s.get(scene.panelDim);
-  const closeU = s.get(scene.closeU);
+  const S = scene;
+  const clock = s.get(S.clock);
+  const compact = smooth(s.get(S.compact));
+  const k = lerp(1, CK, compact);
+  const gx = lerp(0, CTX, compact);
+  const gy = lerp(0, CTY, compact);
 
-  // the paste card collapses toward the link chip as shrinkU rises
-  // the card settles into a chip at top-left and stays there as the running example
-  const cardW = 260 - 150 * shrinkU;
-  const cardH = 200 - 156 * shrinkU;
-  const cardX = 110 - 50 * shrinkU;
-  const cardY = 170 - 70 * shrinkU;
+  // ── line 0 ──
+  const box = s.get(S.box);
+  const gather = s.get(S.gather);
+  const cardIn = s.get(S.cardIn);
+  const cardGo = s.get(S.cardGo);
+  const plateOut = s.get(S.plateOut);
+  const plateOff = s.get(S.plateOff);
+  const names = s.get(S.names);
 
-  const bricksLit = stackU * 36;
+  // ── crowd ──
+  const crowdOff = s.get(S.crowdOff);
+  const users = s.get(S.users);
+  const cm = smooth(s.get(S.crowdMove));
+  const CC = { x: lerp(CROWD_BIG.x, CROWD_SMALL.x, cm), y: lerp(CROWD_BIG.y, CROWD_SMALL.y, cm), r: lerp(CROWD_BIG.r, CROWD_SMALL.r, cm) };
+
+  // ── pipes ──
+  const wGrow = s.get(S.wGrow);
+  const rGrow = s.get(S.rGrow);
+  const wLab = s.get(S.wLab);
+  const rLab = s.get(S.rLab);
+  const wSec = s.get(S.wSec);
+  const rSec = s.get(S.rSec);
+  const tally = s.get(S.tally);
+  const ratio = s.get(S.ratio);
+  const heavy = s.get(S.heavy);
+  const burst = s.get(S.burst);
+  const gentle = s.get(S.gentle);
+  const cheap = s.get(S.cheap);
+
+  // ── the paste on the scale ──
+  const weigh = s.get(S.weigh);
+  const pan = s.get(S.pan);
+  const content = s.get(S.content);
+  const sliver = s.get(S.sliver);
+  const metaLab = s.get(S.metaLab);
+  const bars = S.bars.map((b) => s.get(b));
+  const snap = smooth(s.get(S.snap));
+  const sum = s.get(S.sum);
+  const sumLab = s.get(S.sumLab);
+  const tuck = smooth(s.get(S.tuck));
+
+  // ── months ──
+  const pour = s.get(S.pour);
+  const month = s.get(S.month);
+  const monthLab = s.get(S.monthLab);
+  const months = s.get(S.months);
+  const monthsLab = s.get(S.monthsLab);
+  const total = s.get(S.total);
+  const links = s.get(S.links);
+  const gridOff = smooth(s.get(S.gridOff));
+
+  // ── per second ──
+  const ruler = s.get(S.ruler);
+  const rulerOff = s.get(S.rulerOff);
+  const chop = s.get(S.chop);
+  const meter = s.get(S.meter);
+  const swing = s.get(S.swing);
+  const gauge = s.get(S.gauge);
+  const watch = s.get(S.watch);
+  const tick = s.get(S.tick);
+
+  // the card on the scale: from a dot on the compact write pipe, to the centre, then tucked to the left
+  const cardFrom = { x: CTX + 560 * CK, y: CTY + WY * CK };
+  const cw = weigh < 1 ? lerp(10, CARD.w, smooth(weigh)) : lerp(CARD.w, 80, tuck);
+  const chh = weigh < 1 ? lerp(10, CARD.h, smooth(weigh)) : lerp(CARD.h, (CARD.h * 80) / CARD.w, tuck);
+  const cScale = cw / CARD.w;
+  const cx = weigh < 1 ? lerp(cardFrom.x, CARD.x, smooth(weigh)) : lerp(CARD.x, 185, tuck);
+  const panY = lerp(PAN_Y, 450, tuck);
+  const cy = weigh < 1 ? lerp(cardFrom.y, CARD.y, smooth(weigh)) : panY - chh / 2;
+  const cardOp = (weigh > 0.01 ? 1 : 0) * (1 - gridOff);
+  // the metadata on top of the card once it snaps
+  const metaStackH = META.reduce((a, m) => a + m.bytes * BPX, 0) * cScale;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        {/* ---- the ask: paste in, link out ---- */}
-        <g opacity={askU * askDim}>
-          <rect x={cardX} y={cardY} width={cardW} height={cardH} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-          {shrinkU < 0.65 &&
-            [0, 1, 2, 3, 4].map((row) => (
-              <rect
-                key={row}
-                x={cardX + 18}
-                y={cardY + 24 + row * 26}
-                width={(cardW - 36) * (0.55 + 0.4 * Math.abs(Math.sin(row * 2.1 + 1)))}
-                height={9}
-                rx={4}
-                fill={colors.MUTED}
-                opacity={(0.65 - shrinkU) * 0.8}
-              />
+    <Camera {...s.get(S.cam)}>
+      <CastDefs uid={UID}>
+        <linearGradient id={`${UID}-pipe`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1f2c44" />
+          <stop offset="0.5" stopColor="#0f1626" />
+          <stop offset="1" stopColor="#182238" />
+        </linearGradient>
+        <linearGradient id={`${UID}-tank`} x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stopColor="#c9d3e0" />
+          <stop offset="1" stopColor="#ffffff" />
+        </linearGradient>
+      </CastDefs>
+      <Glow uid={UID} kind="gWhite" x={640} y={330} r={620} />
+
+      {/* ── line 0: the service ── */}
+      {box > 0.01 ? (
+        <g>
+          <Machine uid={UID} x={640} y={300} w={360} h={230} opacity={box * (1 - smooth(gather * 3))}>
+            <rect x={520} y={300} width={240} height={24} rx={12} fill="#0a0f1a" stroke="#6b7fa3" strokeOpacity={0.6} />
+            {[0, 1, 2].map((i) => (
+              <circle key={i} cx={545 + i * 24} cy={240} r={7} fill={i === 0 ? GREEN_LIT : '#3a4a66'} opacity={i === 0 ? 0.6 + 0.4 * bump(frac(clock * 0.8)) : 1} />
             ))}
-          <text x={cardX + cardW / 2} y={cardY - 14} textAnchor="middle" fill={colors.TEXT} opacity={0.85} fontSize={14} fontStyle="italic">
-            {shrinkU > 0.6 ? 'a short link' : 'a wall of text — 1 KB'}
-          </text>
-          {shrinkU > 0.6 && (
-            <text x={cardX + cardW / 2} y={cardY + cardH / 2 + 5} textAnchor="middle" fill={colors.ACCENT} fontSize={15} fontFamily="monospace" opacity={(shrinkU - 0.6) / 0.4}>
-              /dSUUsvo
-            </text>
-          )}
+          </Machine>
+          <Label x={555} y={462} text="Pastebin" size={36} color={SOFT} opacity={clamp01(names * 2) * box * (1 - smooth(gather * 3))} />
+          <Label x={740} y={462} text="Bitly" size={36} color={SOFT} opacity={clamp01(names * 2 - 1) * box * (1 - smooth(gather * 3))} />
         </g>
+      ) : null}
+      <PasteCard uid={UID} x={lerp(220, 600, smooth(cardGo)) + Math.sin(clock * 1.3) * 3 * (1 - cardGo)} y={300 + Math.cos(clock * 1.1) * 4 * (1 - cardGo)} w={lerp(150, 80, smooth(cardGo))} h={lerp(190, 100, smooth(cardGo))} opacity={cardIn * (1 - clamp01((cardGo - 0.75) * 4))} rot={lerp(-6, 0, smooth(cardGo))} />
+      <LinkPlate uid={UID} x={lerp(720, 1030, smooth(plateOut))} y={300} slot={lerp(14, 42, smooth(plateOut))} opacity={clamp01(plateOut * 3) * (1 - plateOff)} />
+      <Label x={1030} y={372} text="an example link" size={28} color={GREEN_LIT} weight={500} opacity={clamp01(plateOut * 2 - 1) * (1 - plateOff)} />
 
-        {/* ---- the demand lanes ---- */}
-        <g opacity={lanesU * askDim}>
-          <text x={LANES.x0} y={WRITE_LANE.y - 28} fill={colors.WARM} fontSize={14}>
-            writes — 10 million a month
-          </text>
-          {/* conveyor baseline — dashes stream with the flow, pure f(flow) */}
-          <line
-            x1={LANES.x0}
-            y1={WRITE_LANE.y + 22}
-            x2={LANES.x1}
-            y2={WRITE_LANE.y + 22}
-            stroke={colors.GRID}
-            strokeWidth={1}
-            strokeDasharray="6 10"
-            strokeDashoffset={-(s.get(scene.flow) * 90) % 16}
-          />
+      {/* ── line 1: the crowd ── */}
+      {gather > 0.001 && crowdOff < 0.999 ? (
+        <g opacity={1 - crowdOff}>
+          {crowd.map((p, i) => {
+            const u = smooth(stag(gather, i, CROWD, 60) * 1);
+            const rot = clock * 0.06;
+            const ddx = p.dx * Math.cos(rot) - p.dy * Math.sin(rot);
+            const ddy = p.dx * Math.sin(rot) + p.dy * Math.cos(rot);
+            const x = lerp(p.bx, CC.x + ddx * CC.r, u);
+            const y = lerp(p.by, CC.y + ddy * CC.r * 0.95, u) - bump(u) * 40;
+            const emit = wGrow > 0.5 && rnd(i * 13) < 0.07 ? 0.5 + 0.5 * bump(frac(clock * 0.6 + rnd(i))) : 0;
+            return <circle key={i} cx={x} cy={y} r={lerp(5, 4, cm)} fill={mix('#c3cfe2', AMBER, emit)} opacity={0.35 + 0.6 * u} />;
+          })}
         </g>
-        <g opacity={readU * askDim}>
-          <text x={LANES.x0} y={READ_LANE.y - 64} fill={colors.ACCENT} fontSize={14}>
-            reads — 100 million a month
-          </text>
-          <line
-            x1={LANES.x0}
-            y1={READ_LANE.y + READ_LANE.band / 2 + 14}
-            x2={LANES.x1}
-            y2={READ_LANE.y + READ_LANE.band / 2 + 14}
-            stroke={colors.GRID}
-            strokeWidth={1}
-            strokeDasharray="6 10"
-            strokeDashoffset={-(s.get(scene.flow) * 140) % 16}
-          />
+      ) : null}
+      <Label x={lerp(470, 60, cm)} y={lerp(122, 100, cm)} text="10,000,000" size={lerp(72, 60, cm)} family={mono} weight={700} anchor="start" opacity={users} />
+      <Label x={lerp(915, 432, cm)} y={lerp(126, 104, cm)} text="users" size={lerp(40, 36, cm)} color={SOFT} anchor="start" opacity={users} />
+
+      {/* ── the pipes (shrink to a band at the top while the paste is weighed) ── */}
+      <g transform={`translate(${gx}, ${gy}) scale(${k})`}>
+        <Pipe y={WY} h={WH} grow={wGrow} lit={wLab} />
+        <Pipe y={RY} h={RH} grow={rGrow} lit={rLab} cheap={cheap} />
+        {gentle > 0.01 ? <rect x={PX0 - 6} y={WY - 16} width={PLEN + 12} height={32} rx={16} fill="none" stroke={GREEN_LIT} strokeWidth={3} opacity={gentle} /> : null}
+        {flowDots(clock, S.W_START, WRITE_RATE, WY, WH, wGrow, 0)}
+        {flowDots(clock, S.R_START, READ_RATE, RY, RH, rGrow, 5000, burst)}
+        {/* chop: the month cut into seconds */}
+        {chop > 0.001 && chop < 0.999
+          ? Array.from({ length: 13 }, (_, i) => {
+              const x = PX0 + (i / 12) * PLEN;
+              return <line key={i} x1={x} y1={100} x2={x} y2={lerp(100, RY + RH / 2 + 8, smooth(chop * 1.6))} stroke={INK} strokeOpacity={0.55 * bump(chop)} strokeWidth={2} />;
+            })
+          : null}
+
+        {/* labels: monthly, then per second, same size */}
+        <g opacity={wLab * (1 - wSec)}>
+          <Label x={PX0} y={172} text="writes" size={40} anchor="start" color={SOFT} />
+          <Label x={PX0 + 130} y={172} text="10,000,000 / month" size={40} family={mono} anchor="start" weight={700} />
         </g>
-        <ParticleCloud state={s} compute={laneParticles} />
-        {ratioU > 0 && (
-          <g opacity={ratioU * askDim}>
-            <text x={LANES.x1} y={104} textAnchor="end" fill={colors.TEXT} fontSize={22} fontWeight={700}>
-              10 : 1
-            </text>
-            <text x={LANES.x1} y={124} textAnchor="end" fill={colors.TEXT} opacity={0.85} fontSize={14}>
-              reads : writes
-            </text>
+        <Label x={PX0} y={172} text="4 writes / second" size={40} anchor="start" weight={700} opacity={wSec} />
+        <g opacity={rLab * (1 - rSec)}>
+          <Label x={PX0} y={300} text="reads" size={40} anchor="start" color={SOFT} />
+          <Label x={PX0 + 118} y={300} text="100,000,000 / month" size={40} family={mono} anchor="start" weight={700} />
+        </g>
+        <Label x={PX0} y={300} text="40 reads / second" size={40} anchor="start" weight={700} opacity={rSec} />
+
+        {/* ten to one */}
+        {ratio > 0.01 ? (
+          <g opacity={ratio}>
+            <circle cx={952} cy={WY} r={7} fill={AMBER} opacity={clamp01(tally * 8)} />
+            {Array.from({ length: 10 }, (_, i) => (
+              <circle key={i} cx={952} cy={RY - 68 + i * 15.1} r={5.5} fill={AMBER} opacity={stag(tally, i, 10, 1)} />
+            ))}
+            <Label x={1100} y={300} text="10 : 1" size={80} family={mono} weight={700} />
           </g>
-        )}
+        ) : null}
+        <Label x={1100} y={372} text="read-heavy" size={40} color={AMBER} weight={700} opacity={heavy} />
+      </g>
 
-        {/* ---- the envelope: anatomy → stack → meters ---- */}
-        <g opacity={anatU * panelDim}>
-          <rect x={60} y={410} width={330} height={210} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={78} y={438} fill={colors.TEXT} fontSize={14}>
-            one paste
-          </text>
-          {/* the 1 KB content slab */}
-          <rect x={78} y={452} width={294 * clamp01(chipsU * 2)} height={40} rx={6} fill={colors.ACCENT} opacity={0.35} />
-          <text x={86} y={477} fill={colors.TEXT} fontSize={14} fontFamily="monospace" opacity={clamp01(chipsU * 2)}>
-            content — 1 KB
-          </text>
-          {/* metadata chips */}
-          {ANATOMY.map((a, i) => {
-            const u = clamp01(chipsU * 4 - i * 0.7 - 0.8);
+      {/* ── line 4: the scale ── */}
+      {pan > 0.01 ? (
+        <g opacity={pan * (1 - gridOff)}>
+          <rect x={lerp(420, 110, tuck)} y={panY} width={lerp(800, 150, tuck) * clamp01(pan * 1.2)} height={10} rx={5} fill="#7d8ca6" />
+          <path d={`M${lerp(640, 185, tuck) - 26},${panY + 50 * lerp(1, 0.5, tuck)} L${lerp(640, 185, tuck)},${panY + 10} L${lerp(640, 185, tuck) + 26},${panY + 50 * lerp(1, 0.5, tuck)} Z`} fill="#55627a" />
+        </g>
+      ) : null}
+      {cardOp > 0.01 ? (
+        <g opacity={cardOp}>
+          <PasteCard uid={UID} x={cx} y={cy} w={cw} h={chh} tag={weigh > 0.9 && cScale > 0.9 && snap < 0.05} lines={7} />
+          {/* the sliver of metadata peeling off and back */}
+          {sliver > 0.001 && snap < 0.999 ? (
+            <rect x={lerp(cx - cw / 2, 720, smooth(sliver))} y={lerp(cy - chh / 2 - 6, PAN_Y - 8, smooth(sliver))} width={lerp(cw, 470, smooth(sliver))} height={6} rx={3} fill={TEAL} opacity={1 - snap} />
+          ) : null}
+          {snap > 0.001
+            ? (() => {
+                let top = cy - chh / 2;
+                return META.slice()
+                  .reverse()
+                  .map((m) => {
+                    const h = Math.max(2, m.bytes * BPX * cScale);
+                    top -= h;
+                    return <rect key={m.name} x={cx - cw / 2} y={top} width={cw} height={h} fill={TEAL} stroke="#0b3b36" strokeWidth={0.6} opacity={snap} />;
+                  });
+              })()
+            : null}
+        </g>
+      ) : null}
+      <Label x={lerp(CARD.x - CARD.w / 2 - 24, 185, tuck)} y={lerp(CARD.y, 450 + 34, tuck)} text={'1 KB content'} size={30} anchor={tuck > 0.5 ? 'middle' : 'end'} opacity={content * (1 - clamp01(tuck * 3))} />
+      {META.map((m, i) => {
+        const b = bars[i];
+        if (b <= 0.01 || snap > 0.999) return null;
+        const h = Math.max(2, m.bytes * BPX);
+        const fromX = cx;
+        const fromY = cy - chh / 2;
+        const x = lerp(BAR_X[i], fromX, snap);
+        const yTop = lerp(PAN_Y - h * clamp01(b), fromY - metaStackH, snap);
+        return (
+          <g key={m.name} opacity={1 - snap}>
+            <rect x={x - BAR_W / 2} y={yTop} width={BAR_W} height={h * clamp01(b)} fill={TEAL} />
+            <rect x={x - BAR_W / 2} y={PAN_Y - 3} width={BAR_W} height={3} fill={TEAL} />
+            <Label x={x} y={PAN_Y - h - 26} text={`${m.name} ${m.bytes}`} size={28} opacity={clamp01(b * 2)} />
+          </g>
+        );
+      })}
+      <Label x={950} y={385} text="metadata, in bytes" size={28} color={TEAL} weight={600} opacity={metaLab} />
+      <Label x={950} y={300} text="metadata: 7 + 4 + 5 + 255 bytes" size={28} color={TEAL} weight={600} opacity={sumLab} />
+      <g opacity={sum * (1 - clamp01(tuck * 1.5))}>
+        <Label x={950} y={410} text="≈ 1.27 KB" size={92} family={mono} weight={700} />
+        <Label x={950} y={478} text="per paste" size={32} color={SOFT} />
+      </g>
+      <Label x={185} y={512} text="1.27 KB / paste" size={30} weight={700} opacity={sum * clamp01(tuck * 2 - 1) * (1 - gridOff)} />
+
+      {/* ── line 5: months ── */}
+      {pour > 0.001 && pour < 0.999
+        ? Array.from({ length: 7 }, (_, i) => {
+            const u = clamp01(pour * 1.6 - i * 0.1);
+            if (u <= 0 || u >= 1) return null;
+            const to = cellPos(0);
+            return <PasteCard key={i} uid={UID} x={lerp(185, to.x + CELL / 2, smooth(u))} y={lerp(380, to.y + CELL / 2, smooth(u)) - bump(u) * 70} w={lerp(60, 26, u)} h={lerp(80, 34, u)} tag={false} lines={3} opacity={1 - u * 0.3} />;
+          })
+        : null}
+      {month > 0.001 && gridOff < 0.999
+        ? Array.from({ length: 36 }, (_, i) => {
+            const fill = i === 0 ? smooth(month) : smooth(stag(months, i - 1, 35, 1.5));
+            if (fill <= 0.001 && i > 0) return null;
+            const p = cellPos(i);
+            const to = { x: 120, y: 410 };
+            const u = gridOff;
+            const x = lerp(p.x, to.x, u);
+            const y = lerp(p.y, to.y, u);
+            const sc = lerp(1, 0.2, u);
+            const w = CELL * sc;
             return (
-              <g key={a.label} opacity={u}>
-                <rect x={78} y={500 + i * 22} width={294} height={20} rx={4} fill={colors.BG} stroke={colors.GRID} />
-                <text x={86} y={514 + i * 22} fill={colors.TEXT} opacity={0.85} fontSize={14} fontFamily="monospace">
-                  {a.label}
-                </text>
-                <text x={364} y={514 + i * 22} textAnchor="end" fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                  {a.bytes}
-                </text>
+              <g key={i} opacity={1 - u}>
+                <rect x={x} y={y} width={w} height={w} rx={6} fill="#0f1626" stroke="#8090ad" strokeOpacity={0.6} strokeWidth={1.5} />
+                <rect x={x + 3} y={y + 3 + (w - 6) * (1 - fill)} width={w - 6} height={(w - 6) * fill} rx={4} fill={`url(#${UID}-tank)`} opacity={0.92} />
+                {fill > 0.5 && sc > 0.6
+                  ? [0.3, 0.5, 0.7].map((f) => <rect key={f} x={x + 10} y={y + w * f} width={w - 20 - (f === 0.7 ? 14 : 0)} height={3} rx={1.5} fill="#8a97ab" />)
+                  : null}
               </g>
             );
-          })}
-          <text x={225} y={606} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={clamp01(chipsU * 3 - 2)}>
-            ≈ 1.27 KB per paste
-          </text>
-        </g>
+          })
+        : null}
+      {/* the month and the three years, labelled; they move to the left when the pipes come back */}
+      <Label x={lerp(GX0, 60, gridOff)} y={lerp(262, 360, gridOff)} text="12.7 GB / month" size={lerp(40, 28, gridOff)} family={mono} weight={700} anchor="start" opacity={monthLab} />
+      <Label x={GX0 + 12 * (CELL + CGAP) - CGAP} y={262} text="36 months" size={32} color={SOFT} anchor="end" opacity={monthsLab} />
+      <Label x={lerp(GX0, 60, gridOff)} y={lerp(538, 412, gridOff)} text="≈ 450 GB" size={lerp(60, 44, gridOff)} family={mono} weight={700} anchor="start" opacity={total} />
+      <Label x={lerp(GX0 + 12 * (CELL + CGAP) - CGAP, 60, gridOff)} y={lerp(538, 458, gridOff)} text="360,000,000 links" size={lerp(40, 26, gridOff)} anchor={gridOff > 0.5 ? 'start' : 'end'} weight={700} opacity={links} />
 
-        {/* storage stack — 36 months of 12.7 GB */}
-        <g opacity={panelDim}>
-          {Array.from({ length: 36 }, (_, k) => {
-            const u = clamp01(bricksLit - k);
-            if (u <= 0) return null;
-            const p = brickPos(k);
+      {/* ── line 6: the ruler of seconds ── */}
+      {ruler > 0.001 && rulerOff < 0.999 ? (
+        <g opacity={1 - rulerOff}>
+          <rect x={PX0} y={92} width={PLEN * ruler} height={14} rx={3} fill="#1a2438" stroke="#8090ad" strokeOpacity={0.6} />
+          {Array.from({ length: 121 }, (_, i) => {
+            const x = PX0 + (i / 120) * PLEN;
+            if (x > PX0 + PLEN * ruler) return null;
+            const tall = i % 10 === 0 ? 14 : 6;
+            return <line key={i} x1={x} y1={106} x2={x} y2={106 - tall} stroke={INK} strokeOpacity={0.6} strokeWidth={1} />;
+          })}
+          <Label x={PX0 + PLEN / 2} y={62} text="2.5 million seconds / month" size={32} weight={600} opacity={clamp01(ruler * 2 - 0.6)} />
+        </g>
+      ) : null}
+
+      {/* ── line 7: the read meter ── */}
+      {meter > 0.01 ? (
+        <g opacity={meter}>
+          <path d={`M${PX1},${RY} L${MC.x - MC.r},${RY}`} stroke="#2a3650" strokeWidth={22} />
+          <circle cx={MC.x} cy={MC.y} r={MC.r + 14} fill="#0c1220" stroke="#5c6c8a" strokeWidth={3} />
+          <path d={arcPath(MA0, MA1, MC.r - 8)} fill="none" stroke="#33415c" strokeWidth={14} />
+          <path d={arcPath(50, MA1, MC.r - 8)} fill="none" stroke={RED} strokeWidth={14} opacity={0.85} />
+          {Array.from({ length: 14 }, (_, i) => {
+            const a = MA0 + (i / 13) * (MA1 - MA0);
+            const p0 = polar(a, MC.r - 22);
+            const p1 = polar(a, MC.r - 32);
+            return <line key={i} x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y} stroke={SOFT} strokeOpacity={0.6} strokeWidth={2} />;
+          })}
+          {(() => {
+            const p0 = polar(AVG_A, MC.r - 2);
+            const p1 = polar(AVG_A, MC.r + 22);
+            return <line x1={p0.x} y1={p0.y} x2={p1.x} y2={p1.y} stroke={INK} strokeWidth={4} />;
+          })()}
+          <Label x={polar(AVG_A, MC.r + 50).x - 20} y={polar(AVG_A, MC.r + 50).y - 6} text="40 average" size={30} weight={700} />
+          {(() => {
+            const a = lerp(AVG_A, PEAK_A, swing) + Math.sin(clock * 9) * (2 + 4 * burst);
+            const tip = polar(a, MC.r - 24);
             return (
-              <rect
-                key={k}
-                x={p.x}
-                y={p.y}
-                width={BRICKS.w}
-                height={BRICKS.h}
-                rx={3}
-                fill={colors.SECONDARY}
-                opacity={0.25 + 0.5 * u}
-              />
+              <g>
+                <line x1={MC.x} y1={MC.y} x2={tip.x} y2={tip.y} stroke={mix('#ffffff', RED, swing)} strokeWidth={6} strokeLinecap="round" />
+                <circle cx={MC.x} cy={MC.y} r={11} fill={INK} />
+                {swing > 0.3 ? <Glow uid={UID} kind="gRed" x={tip.x} y={tip.y} r={50} opacity={swing} /> : null}
+              </g>
             );
-          })}
-          {stackU > 0.1 && (
-            <g opacity={clamp01(stackU * 2 - 0.4)}>
-              <text x={614} y={412} textAnchor="middle" fill={colors.SECONDARY} fontSize={14}>
-                36 months × 12.7 GB
-              </text>
-              <text x={614} y={432} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={600}>
-                ≈ 450 GB · 360 M links
-              </text>
-            </g>
-          )}
+          })()}
+          <Label x={MC.x + 4} y={MC.y + 62} text="peak" size={34} color={RED} weight={800} opacity={clamp01(swing * 2 - 0.6)} />
         </g>
+      ) : null}
 
-        {/* the two per-second meters */}
-        <g opacity={panelDim}>
-          <Meter x={880} y={500} value="4" unit="writes / s" color={colors.WARM} u={metersU} />
-          <Meter x={1080} y={500} value="40" unit="reads / s" color={colors.ACCENT} u={metersU} flare={spikeU} />
+      {/* ── line 8: the brief ── */}
+      {gauge > 0.01 ? (
+        <g opacity={gauge}>
+          <rect x={110} y={262} width={110} height={110} rx={10} fill="#0f1626" stroke="#8090ad" strokeOpacity={0.7} strokeWidth={2} />
+          <rect x={116} y={268 + 98 * (1 - smooth(gauge))} width={98} height={98 * smooth(gauge)} rx={6} fill={`url(#${UID}-tank)`} opacity={0.92} />
+          {[0.3, 0.45, 0.6, 0.75].map((f) => (
+            <rect key={f} x={128} y={262 + 110 * f} width={f === 0.75 ? 50 : 74} height={4} rx={2} fill="#8a97ab" opacity={clamp01(smooth(gauge) * 1.4 - (1 - f))} />
+          ))}
+          <Label x={165} y={408} text="12.7 GB / month" size={28} family={mono} weight={700} />
         </g>
-
-        {/* ---- closing panel ---- */}
-        {closeU > 0 && (
-          <g opacity={closeU}>
-            <rect x={340} y={250} width={600} height={150} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={310} textAnchor="middle" fill={colors.TEXT} fontSize={22}>
-              modest data · gentle writes
-            </text>
-            <text x={640} y={352} textAnchor="middle" fill={colors.ACCENT} fontSize={22} fontWeight={700}>
-              reads must be fast
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+      ) : null}
+      <Stopwatch uid={UID} x={1085} y={410} r={84} opacity={watch} sweep={clock * 0.5} tick={tick} />
+      <Label x={1085} y={232} text="following a link" size={30} color={GREEN_LIT} weight={700} opacity={watch} />
+      <Label x={1085} y={268} text="should be fast" size={30} color={GREEN_LIT} weight={700} opacity={watch} />
+    </Camera>
   );
 }
 

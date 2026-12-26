@@ -5,6 +5,36 @@
   "subtitle": "Seven boards, four lengths, one stacked bench",
   "animal": "animal.webp",
   "accent": "#4e7a4a",
+  "renewed": {
+    "on": "2026-12-26",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -14,15 +44,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        12.527,
-        22.384,
-        35.004,
-        46.335,
-        58.212,
-        70.588,
-        81.431
+        14.977,
+        28.138,
+        43.096,
+        58.8,
+        71.287,
+        84.475,
+        96.332
       ],
-      "duration": 88.978
+      "duration": 107.676
     },
     {
       "number": 2,
@@ -32,16 +62,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        7.79,
-        18.541,
-        29.06,
-        39.114,
-        49.876,
-        62.392,
-        73.48,
-        85.45
+        9.666,
+        24.182,
+        38.701,
+        52.405,
+        65.931,
+        81.923,
+        96.474,
+        112.351
       ],
-      "duration": 94.18
+      "duration": 122.607
     },
     {
       "number": 3,
@@ -51,17 +81,17 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        10.426,
-        21.966,
-        34.04,
-        42.992,
-        57.852,
-        67.605,
-        80.074,
-        91.731,
-        99.799
+        12.963,
+        28.611,
+        42.374,
+        54.397,
+        67.911,
+        81.375,
+        95.964,
+        106.252,
+        117.53
       ],
-      "duration": 104.443
+      "duration": 124.432
     },
     {
       "number": 4,
@@ -71,18 +101,18 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        11.622,
-        20.619,
-        31.66,
-        40.577,
-        51.583,
-        64.621,
-        77.078,
-        88.235,
-        103.305,
-        114.543
+        14.979,
+        22.775,
+        35.936,
+        50.834,
+        62.865,
+        77.747,
+        91.646,
+        106.251,
+        121.888,
+        134.745
       ],
-      "duration": 124.087
+      "duration": 147.223
     }
   ]
 }

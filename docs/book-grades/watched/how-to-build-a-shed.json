@@ -1,0 +1,478 @@
+{
+ "slug": "how-to-build-a-shed",
+ "title": "How to Build a Shed",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "e94cfd30b8d5a224",
+ "watchedAt": "2026-12-26T01:59:03.514Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 6.5,
+  "clarity": 7,
+  "story": 8,
+  "visual": 7,
+  "sync": 8,
+  "sound": 7.5,
+  "curiosity": 7.5
+ },
+ "mean": 7.31,
+ "pass": false,
+ "notes": {
+  "accuracy": "Almost every number checks out: 8 x 8 ft = 64 sq ft, 135.8 in is the diagonal of a 96 in square, 1/8 in matches the NIST tolerance of 1.3 mm per metre on an 8 ft panel, and five trusses 24 in apart span 96 in. It loses points for an unsourced universal in ch3 at 0:00 ('nobody has ever complained that a shed floor felt too solid'), an endorsement the cited quote hedges in ch2 at 0:45 ('Fine at this height'), and a price read as 'about twelve hundred' while the tag says 'a little over $1,200' in ch1 at 0:39 and ch5 at 2:20.",
+  "depth": "Good on mechanisms and numbers: squaring by equal diagonals, paper-versus-tape measurement, lapped corners, joist-hanger spacing and the panel tolerance. It stays shallow on the why. Nothing explains 16 in versus 24 in spacing or how the shed resists wind uplift. The 22.5-degree rule in ch4 at 1:44 is admitted to oversimplify and never explained, which an expert would notice.",
+  "clarity": "Most narration is speakable, and terms such as counterbore, squareness and joist hanger are shown on screen before they matter. Held back by long, comma-stacked sentences (ch3 at 0:29 on lag bolts, ch4 at 1:04 on racking), undefined terms said aloud ('strand board' in ch5 at 1:13, 'bottom plate' in ch5 at 0:52, 'parallelogram' in ch4 at 1:04), and a unit left unsaid in ch2 at 0:31 ('twelve-by-eight garden blocks', where the stage shows inches).",
+  "story": "The arc works. Ch1 sets up 'nowhere to keep any of it' and the bikes and mower shrink into the cube. Ch2's 'the ground comes first' pays off in ch5's 'level blocks arguing a slope flat'. The floor built in ch3 becomes the work table in ch4. The closing 'everything has a home' answers the opening problem. The tape-over-paper rule from ch4 is never called back, and the closer 'Go build one' is the weakest line.",
+  "visual": "Most frames carry the idea without the caption: the 12-inch air gap (ch1 1:17–1:37), the leaning diagonal against the equal pair (ch2 1:15–1:23), the racked frame pulled true (ch4 1:04–1:19), and the joist hangers with five joists (ch3 0:59–1:17). Held back by 'a wall, framed flat' (ch4 0:04–0:12), which labels a thin blue sliver; the flat-pack pile (ch4 2:10–2:23), where walls and trusses merge; the crowded garden-block and lapped-corner close-ups (ch2 0:31–0:45, ch3 0:41–0:45); and the 'double rim' label, which is nearly invisible (ch3 0:46–0:49).",
+  "sync": "Labels land on their words: most within half a second, none late, and the picture never drifted more than 30 ms from the sound in live play. The early ones are small: '2015 prices' appears 1.4 s before the word (ch1 at 0:39), the 'work table' label leads its word by about 3 s (ch4 at 0:08), and the 'cut-out becomes the door' label leads its line by 1 to 2 s (ch5 at 0:45).",
+  "sound": "Pace sits in the band (138 to 173 wpm line by line, 145 to 155 per chapter), loudness is even at about -17.3 LUFS, there are no slips, and identifiers are spoken for the ear ('two-by-six', 'twenty-two and a half degrees', 'an eighth of an inch'). Held back by 13 lines (ch1 five, ch4 five, ch5 three) that were generated too fast and time-stretched to 168 wpm, which may sound processed, and by an awkward line, 'One product left', in ch4 at 1:44.",
+  "curiosity": "It leaves sharp ideas to take away: a bare frame racks, diagonals prove square, a factory-cut panel does the squaring, and paper and tape disagree. The 22.5° rule and why a floor is overbuilt both invite a follow-up question, but the book never states the reason behind them."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "The on-screen tick 'this shed: 8 ft tall or less' is never measured, and the build contradicts it. On the downhill side the platform stands on risers above grade; the 8-ft panel runs from the platform underside to the wall top (ch4 0:23–0:36); and the gable adds rise (ch5 1:00–1:26). A viewer would conclude this shed needs no permit on height when the eave is already above 8 ft from grade.",
+   "fix": "Drop the tick, or show the measured grade-to-ridge height of this build. State that the limit is measured from grade to the top of the roof, and that local rules decide.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:45",
+   "severity": "major",
+   "problem": "'Fine at this height' is asserted for the riser-and-pier support, but the quote cited for the line hedges ('I would not be as comfortable with this simple of a solution') and no cited quote says it is fine.",
+   "fix": "Attribute the judgement to the guide and quote it, or drop 'fine at this height' and the on-stage 'fine only at this height', and add a note on the author's reservation.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "In the lag-bolt diagram the bolt head floats in the air about a board-width left of the rim board, while the caption says the head sits below the surface in a counterbore.",
+   "fix": "Draw the head seated inside the counterbore, flush or below the outer face, so the picture matches the claim.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:59",
+   "severity": "major",
+   "problem": "The closing 'walls and trusses, flat' picture is a tangle of blue outlines crossing the deck. A viewer cannot tell which piece is a wall or a truss, so the picture does not carry the line it sits under.",
+   "fix": "Lay the walls and trusses out as separate, labelled panels beside the platform, and bring them in one at a time before the 'factory' line.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:08",
+   "severity": "major",
+   "problem": "The chapter's central trick is not visible. The bare frame barely skews, and the blue and orange diagonals are unlabelled, so a viewer cannot see that the frame racks or that the panel brings it back to within 1/8 in.",
+   "fix": "Exaggerate the rack on the bare frame, label both diagonal lengths, and show the lengths converging as the panel is nailed on.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:04",
+   "severity": "major",
+   "problem": "'a wall, framed flat' labels a thin blue sliver at the platform edge. The chapter's opening idea, that every wall is framed lying on the platform, is never drawn.",
+   "fix": "Draw a full wall frame lying across the platform with its studs visible, then lift it upright as it is named.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "The 22.5° rule ('cut a piece at twenty-two and a half degrees, and its mating piece the same') gives no reference line and no joint, so a newcomer cannot set a saw. The '22.5°' label at 2:17 floats in the grass away from the rafter it describes.",
+   "fix": "Name the reference the angle is measured from, say what joint the two cuts form, and move the 22.5° label onto the rafter it describes.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:11",
+   "severity": "major",
+   "problem": "On the 'panel: factory square' frames the drawn diagonals look clearly unequal (about 260 px against 320 px in the 1:11 frame), while the caption says the panel is square to within 1/8 in. They only look equal at 1:19, after the frame is pulled true. The view may be oblique, and nothing says so.",
+   "fix": "Draw the square panel square-on with equal diagonals, or label the view as oblique. Show the bare frame's diagonals diverging and then converging as the panel pulls it true.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:22",
+   "severity": "major",
+   "problem": "'every garden tool finally has a home' lands over the bike, mower and tools sitting on the grass by the open door (about 2:25–2:28), and the shed then closes empty. The payoff shows no home. The items were shown inside the painted floor at about 2:00–2:10, so the story already had the right picture.",
+   "fix": "Show the bike and tools moving through the door and resting on the painted floor, close the door on them, and let 'everything has a home' land over the packed interior.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:37",
+   "severity": "major",
+   "problem": "'Actual two-by-fours around the roof for a substantial look, painted trim' has no quote behind it in the evidence. Only the caulking of the window and corner trim is sourced.",
+   "fix": "Cite the guide's roof-trim and paint passages for the two-by-fours and the paint, or cut 'actual two-by-fours' and 'for a substantial look' down to what the guide says.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The narration says 'about twelve hundred dollars' while the tag reads 'a little over $1,200', and the '2015 prices' tag appears about 1.4 s before the word 2015 is spoken.",
+   "fix": "Say 'a little over twelve hundred dollars in 2015' and time the tag to that phrase.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'Needs no permit at all' is stronger than the source, which says the author's city did not require a permit. The next line ('check your own city') contradicts 'at all'.",
+   "fix": "Say 'In the author's city, a shed like this needed no permit'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Sound: 13 lines (five in ch1, five in ch4, three in ch5) were generated too fast and time-stretched to 168 wpm, which may sound processed.",
+   "fix": "Regenerate those lines at a natural pace instead of stretching them, then re-measure.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The narration says the builders 'kept the whole shed to about twelve hundred dollars', but the source says 'a little over $1200' and the screen says 'a little over $1,200'. The tag also appears about 1.4 s before 'twelve hundred' is spoken. The same wording recurs in ch5 at 2:20.",
+   "fix": "Say 'a little over twelve hundred dollars, in 2015 prices' and time the tag to the number.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:45",
+   "severity": "minor",
+   "problem": "'needs no permit at all' generalises one city's rule. The source says only that the author's city did not require a permit for a shed of that size.",
+   "fix": "Say 'needed no permit in the builder's city'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The '2015 prices' tag appears 1.4 s before the voice says '2015', so a number shows before it is spoken.",
+   "fix": "Hold the price card until the word '2015' is spoken, or start it on 'twelve hundred dollars'.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "'Left barely a scrap pile at all' overstates the source, which says 'very little waste'.",
+   "fix": "Use the source's wording: 'very little waste'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "'Twelve-by-eight garden blocks' is never given a unit aloud, and no quoted source gives the size. The stage shows 12 in and 8 in.",
+   "fix": "Say 'twelve-by-eight-inch', and cite the size to the guide.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "Line-level pace runs from 151 to 183 wpm, so the fastest line is above the 170 ceiling. Eight lines across ch4 and ch5 were time-stretched to 168 to fit, which may introduce audible artifacts.",
+   "fix": "Slow the fastest lines in the script or give them room, and stop time-stretching lines to fit.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:37",
+   "severity": "minor",
+   "problem": "The uphill garden blocks are drawn with their tops above the sod line, while the narration says they sit 'just below the sod'.",
+   "fix": "Draw the block tops below the sod line, with the sod in front of them, so the picture matches the sentence.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The stage is nearly empty for about three seconds after 'Piers have to land exactly where the floor frame will' begins. The throwaway frame only fades in around 1:00.",
+   "fix": "Start the throwaway-frame fade-in with the narration, or put a visible element on screen during those seconds.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Nobody has ever complained that a shed floor felt too solid' is an unsourced universal presented as fact.",
+   "fix": "Cut it, or replace it with a sourced statement such as the guide's 'You do not want a saggy floor in your shed'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'nobody has ever complained that a shed floor felt too solid' is an unsourced claim. The source only says you do not want a saggy floor.",
+   "fix": "Cite the source's point, or rephrase to 'a saggy floor is what the extra joists prevent'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:46",
+   "severity": "minor",
+   "problem": "'double rim: two boards thick' is dim green-on-green and runs under the frame. At 0:38–0:45 the second ring reads as one thick board.",
+   "fix": "Draw the two rings as offset boards with a contrasting outline, and put the label on a dark chip.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The 'lapped corners' close-up pushes the joint off the right edge, and its labels sit on top of the board.",
+   "fix": "Pull back so the whole corner shows, and place the labels off the timber.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Nobody has ever complained that a shed floor felt too solid' is an unsourced claim, and it is the only thing in the opening line that goes beyond the guide.",
+   "fix": "Cut the clause, or give it a source that supports it.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "The 'the floor = a work table' label appears about 3 s before the narrator says 'work table'.",
+   "fix": "Hold the label until the words are spoken.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "'One product left' is an odd phrase to hear. The guide is not selling products.",
+   "fix": "Say 'One more piece: roof trusses'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:13",
+   "severity": "minor",
+   "problem": "The flat-pack pile merges walls and trusses into a tangle of blue lines, so the '4 walls + 3 trusses' count cannot be read.",
+   "fix": "Spread the pieces apart or stand them on edge so each wall and truss can be counted.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:20",
+   "severity": "minor",
+   "problem": "The 'panel hangs a touch low' close-up is a thin strip in a dark void. The overhang that the line is about never reads.",
+   "fix": "Draw a section through the platform edge and dimension the overhang.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "2:10",
+   "severity": "minor",
+   "problem": "The flat pack is one stack in which the walls and trusses merge into a single lump, and the '4 walls' label sits on top of it.",
+   "fix": "Fan or explode the stack so each wall and truss is a separate, labelled piece.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:19",
+   "severity": "minor",
+   "problem": "The labels 'frame pulled true' and 'by its nailed-on panel' are faint green on green and are hard to read.",
+   "fix": "Put a dark backing plate behind the labels or use a brighter colour.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "The narration says 'the triangles that hold a roof up', but the truss shows as loose, unjoined sticks until about 1:55, so the triangle is not on screen when it is named.",
+   "fix": "Show the truss already joined as a triangle when the narration names it, and let the 22.5° angles appear after.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The narration says 'you can walk inside the thing you built' while the picture shows the door panel shut in the opening.",
+   "fix": "Show the door swung open for the walk-in moment.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Seven-sixteenths strand board' is spoken, but the term is never named as OSB, and the stage says OSB.",
+   "fix": "Say 'seven-sixteenths OSB, oriented strand board' once, so the ear and the screen match.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:47",
+   "severity": "minor",
+   "problem": "'A pair of vents on the far wall' does not match the cited source, which places vents at either end of the non-windowed side wall.",
+   "fix": "Match the wall named in the source.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:20",
+   "severity": "minor",
+   "problem": "The line says 'about twelve hundred dollars' while the tag reads 'a little over $1,200 / 2015 prices', and '2015' is not spoken in this line.",
+   "fix": "Say 'a little over twelve hundred dollars, in 2015 prices'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:26",
+   "severity": "minor",
+   "problem": "On 'finally have a home' the bike, mower and tools sit outside the shed beside the door, which undercuts the payoff.",
+   "fix": "Show them inside, or through the open door, when the narration says they have a home.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:10",
+   "severity": "minor",
+   "problem": "'a strong floor' highlights the bottom edge of the front wall rather than a floor.",
+   "fix": "Highlight the floor frame with a cutaway, so the label points at what it names.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "The shingles read as one dark plane, and 'course over course to the ridge' is not drawn.",
+   "fix": "Draw the shingle courses as stepped rows rising to the ridge.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:28",
+   "severity": "minor",
+   "problem": "'Everything has a home' shows the bike, mower and tools standing outside the open door, so the picture reads as the things being outdoors, not housed.",
+   "fix": "Put the bike, mower and tools inside the shed, visible through the door, when the narration says they have a home.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Ch2 at 1:15 to 1:23, the diagonal check. A leaning layout reads 128.9 in corner to corner, then both diagonals of the square read 135.8 in. The numbers are right: a 96 in square has a diagonal of 96 times the square root of 2, about 135.8 in. The picture shows squareness as equal diagonals, so the idea lands without the caption.",
+ "confidence": "High on the frames, labels, timings and arithmetic I checked. Medium on sound: I judged the measurements, not the audio, so I can't say how the time-stretched lines actually sound. Medium on sources: I only had the quoted lines, not the guide itself.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 6.5,
+   "sync": 8,
+   "sound": 7.5,
+   "curiosity": 7
+  },
+  {
+   "accuracy": 5.5,
+   "depth": 6.5,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Almost every number checks out: 8 x 8 ft = 64 sq ft, 135.8 in is the diagonal of a 96 in square, 1/8 in matches the NIST tolerance of 1.3 mm per metre on an 8 ft panel, and five trusses 24 in apart span 96 in. It loses points for an unsourced universal in ch3 at 0:00 ('nobody has ever complained that a shed floor felt too solid'), an endorsement the cited quote hedges in ch2 at 0:45 ('Fine at this height'), and a price read as 'about twelve hundred' while the tag says 'a little over $1,200' in ch1 at 0:39 and ch5 at 2:20.",
+   "depth": "Good on mechanisms and numbers: squaring by equal diagonals, paper-versus-tape measurement, lapped corners, joist-hanger spacing and the panel tolerance. It stays shallow on the why. Nothing explains 16 in versus 24 in spacing or how the shed resists wind uplift. The 22.5-degree rule in ch4 at 1:44 is admitted to oversimplify and never explained, which an expert would notice.",
+   "clarity": "Most narration is speakable, and terms such as counterbore, squareness and joist hanger are shown on screen before they matter. Held back by long, comma-stacked sentences (ch3 at 0:29 on lag bolts, ch4 at 1:04 on racking), undefined terms said aloud ('strand board' in ch5 at 1:13, 'bottom plate' in ch5 at 0:52, 'parallelogram' in ch4 at 1:04), and a unit left unsaid in ch2 at 0:31 ('twelve-by-eight garden blocks', where the stage shows inches).",
+   "story": "The arc works. Ch1 sets up 'nowhere to keep any of it' and the bikes and mower shrink into the cube. Ch2's 'the ground comes first' pays off in ch5's 'level blocks arguing a slope flat'. The floor built in ch3 becomes the work table in ch4. The closing 'everything has a home' answers the opening problem. The tape-over-paper rule from ch4 is never called back, and the closer 'Go build one' is the weakest line.",
+   "visual": "Most frames are clean and legible. The level line, the 12-inch drop and the 8-mark layout carry their ideas without the caption. Held back by a lag-bolt head that floats off the rim board (ch3 at 0:29), a racking demo whose diagonals are unlabelled so the idea can't be seen (ch4 at 1:08), a tangled flat-pack pile where the '4 walls + 3 trusses' count can't be read (ch4 at 2:13), fleeting small labels in the recap (ch5 at 2:17), and crude helper figures (ch5 at 0:26).",
+   "sync": "Labels land on their words: most within half a second, none late, and the picture never drifted more than 30 ms from the sound in live play. The early ones are small: '2015 prices' appears 1.4 s before the word (ch1 at 0:39), the 'work table' label leads its word by about 3 s (ch4 at 0:08), and the 'cut-out becomes the door' label leads its line by 1 to 2 s (ch5 at 0:45).",
+   "sound": "Pace sits in the band (138 to 173 wpm line by line, 145 to 155 per chapter), loudness is even at about -17.3 LUFS, there are no slips, and identifiers are spoken for the ear ('two-by-six', 'twenty-two and a half degrees', 'an eighth of an inch'). Held back by 13 lines (ch1 five, ch4 five, ch5 three) that were generated too fast and time-stretched to 168 wpm, which may sound processed, and by an awkward line, 'One product left', in ch4 at 1:44.",
+   "curiosity": "Chapter ends hook forward well ('the ground comes first', 'the floor is the factory'). The 22.5-degree rule with its 'it oversimplifies' disclaimer (ch4 at 1:44) leaves a sharp open question. Nothing points the viewer to the guide or its sources, so that curiosity has nowhere to go."
+  },
+  {
+   "accuracy": "Most lines trace to quoted text, and the arithmetic holds (8 × 8 = 64 sq ft, 23/32 in is just under ¾ in, five joists at 16 in across 96 in). Held back by ch1 0:55, where the on-screen tick 'this shed: 8 ft tall or less' is never measured, and the build works against it: on the downhill side the platform stands on risers above grade, the 8-ft panel runs from the platform's underside to the wall top (ch4 0:23–0:36), and the gable rises above that (ch5 1:00–1:26). Smaller: 'kept the whole shed to about twelve hundred dollars' (ch1 0:34) against 'a little over $1,200' on screen, and 'becomes the door itself' (ch5 0:37), where the source says only that the panel is used to build the door.",
+   "depth": "Mechanisms are present and sound: diagonals prove squareness (ch2 1:12–1:23), a racked frame is pulled true by its sheathing (ch4 1:04–1:19), the load runs down the studs and joists, and paper and tape disagree. It goes thin where an expert would look: the 22.5° rule (ch4 1:44–2:00) gives no reference or reason, the 16-inch floor spacing is justified only as 'overbuild', and 'compacted ground' is never explained.",
+   "clarity": "Most beats are speakable, and jargon is often defined on screen as it appears: 'counterbore = a step for the head' (ch3 0:29), 'joist hanger = a steel pocket' (ch3 0:59), 'toe-screw driven in at an angle' (ch3 1:18). The 22.5° beat leaves 'mating piece' and the angle's reference undefined, so a newcomer could not cut it. 'Plate' and 'racking' are used without definition.",
+   "story": "A clear arc: the bikes, mower and tools with no home (ch1 0:00) become the 'home' payoff (ch5 2:22); the question mark over the lawn is answered by the cube; the 12-inch air gap (ch1 1:17) is solved in ch2; 'the floor is the factory' (ch3 2:03) becomes the work table in ch4; ch5 calls back 'the slope has been argued flat' and the siding that squares the walls. The closing payoff is weakened because the items sit outside the shed.",
+   "visual": "Most frames carry the idea without the caption: the 12-inch air gap (ch1 1:17–1:37), the leaning diagonal against the equal pair (ch2 1:15–1:23), the racked frame pulled true (ch4 1:04–1:19), and the joist hangers with five joists (ch3 0:59–1:17). Held back by 'a wall, framed flat' (ch4 0:04–0:12), which labels a thin blue sliver; the flat-pack pile (ch4 2:10–2:23), where walls and trusses merge; the crowded garden-block and lapped-corner close-ups (ch2 0:31–0:45, ch3 0:41–0:45); and the 'double rim' label, which is nearly invisible (ch3 0:46–0:49).",
+   "sync": "Labels land a median of 0.2–0.4 s after the word, and numbers almost never come early; joists, hangers and the tape appear on their words. Points are lost where the $1,200 tag shows about 1.4 s before 'twelve hundred' is said (ch1 0:39), and where 'everything has a home' lands on items that sit outside the shed (ch5 2:22–2:32). The picture never holds still for long.",
+   "sound": "Chapter-level pace is in band (145–155 wpm), with no slips, and identifiers are spoken for the ear ('two-by-six', 'seven-sixteenths', 'twenty-two and a half degrees'). Held back by line-level pace: ch2 runs as fast as 183 wpm on one line, and eight lines in ch4 and ch5 were time-stretched to 168 to fit. I could not hear the stretched lines, so I cannot rule out artifacts.",
+   "curiosity": "It leaves sharp ideas to take away: a bare frame racks, diagonals prove square, a factory-cut panel does the squaring, and paper and tape disagree. The 22.5° rule and why a floor is overbuilt both invite a follow-up question, but the book never states the reason behind them."
+  },
+  {
+   "accuracy": "The numbers hold: 135.8 in is the diagonal of an 8 ft square (96 × √2), 23/32 in is just under 3/4 in, and the 1/8 in squareness figure matches the NIST 1.3 mm per metre tolerance on a 2.44 m edge. The claims that lose points have no quote behind them: ch5 1:37 'actual two-by-fours' and painted trim 'for a substantial look' (only the caulking is quoted), ch3 0:00 'nobody has ever complained', and ch1 0:34 'barely a scrap pile at all' where the source says 'very little waste'.",
+   "depth": "Real mechanisms are shown: counterbored lag bolts against exterior screws (ch3 0:23), lapped rim corners, joist hangers, a nailed panel pulling a racked frame true (ch4 1:04), paper against tape (ch4 0:36), and the load path through the studs (ch5 1:00). It is held back by thin trade-offs. It never says why joists are 16 in and not 24, what the ground blocks must bear, or how the risers resist uplift. 'Fine at this height' (ch2 0:45) is asserted rather than explained.",
+   "clarity": "The stage explains most terms: joist hanger, counterbore, tongue-and-groove, 22.5°. Most narration lines are speakable with one idea per beat. Studs, joists, rim and sheathing are used in the narration without a definition. ch3 0:23 packs two fastener rules into one sentence. The walls-and-trusses stage at ch3 1:59 is also hard to read.",
+   "story": "The arc is strong and the callbacks are deliberate. The 12-inch slope planted in ch1 1:12 is paid off in ch2. The $1,200 from ch1 0:39 returns at ch5 2:22. 'The slope has been argued flat' (ch2 1:33) comes back as 'level blocks arguing a slope flat' (ch5 2:10). 'The floor is the factory' closes ch3. The closing 'Go build one' is generic next to the rest.",
+   "visual": "One flat-vector language runs through the book, and most frames carry the idea: the 12 in air wedge, the paper and tape bars, the 8 marks, the 135.8 in diagonals. It is held back at ch3 1:59, where the walls and trusses are a tangle of outlines. At ch4 1:11 the diagonals on the 'factory square' panel differ by about a fifth. Labels at ch4 1:19 are low-contrast, and at ch4 1:47 the trusses are loose sticks until 1:55.",
+   "sync": "Labels land 0.2 to 0.4 s after their words, the cube, slope and frame arrive on the word, and the picture stays within 30 ms of the audio. It is held back by the $1,200 card at ch1 0:39, which appears 1.4 s before the voice says '2015', and by about three seconds of empty stage at ch2 0:57 before the throwaway frame fades in.",
+   "sound": "Pace is in band in every chapter (about 145 to 155 wpm overall), loudness is steady near -17.3 LUFS, there are no slips, and the longest pause is 1.44 s. It is held back by one ch2 line that runs at up to 183 wpm, above the 170 ceiling, and by 13 lines (ch1, ch4, ch5) that were time-stretched to 168 wpm, which a listener may hear as slightly unnatural. I could not listen to the recording.",
+   "curiosity": "It leaves usable models: equal diagonals mean right angles (ch2 1:20), a bare frame racks but a nailed panel pulls it true (ch4 1:04), and the flat pack is four walls plus three trusses (ch4 2:19). The 22.5° rule is flagged as an oversimplification at ch4 1:55 and never resolved, which leaves a real question open. Beyond that it does not send the viewer anywhere else."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7,
+   "scores": {
+    "accuracy": 5.5,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 7,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 3,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7,
+   "scores": {
+    "accuracy": 6,
+    "depth": 6,
+    "clarity": 7,
+    "story": 8,
+    "visual": 6.5,
+    "sync": 7.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 3,
+   "mean": 7.31,
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 7.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

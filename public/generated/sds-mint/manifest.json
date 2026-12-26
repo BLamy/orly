@@ -4,6 +4,53 @@
   "title": "The Budget App",
   "animal": "animal.webp",
   "accent": "#c79100",
+  "renewed": {
+    "on": "2026-12-26",
+    "sources": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "direction": {
+      "requestedModel": "claude-sonnet-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -13,15 +60,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        9.091,
-        18.286,
-        26.947,
-        38.916,
-        49.423,
-        61.544,
-        75.197
+        12.396,
+        23.001,
+        32.691,
+        46.847,
+        58.638,
+        72.124,
+        87.543
       ],
-      "duration": 85.727
+      "duration": 105.159
     },
     {
       "number": 2,
@@ -31,16 +78,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.892,
-        22.373,
-        33.484,
-        40.891,
-        51.374,
-        59.966,
-        74.431,
-        85.31
+        11.764,
+        26.782,
+        39.078,
+        47.652,
+        62.548,
+        73.179,
+        88.968,
+        101.278
       ],
-      "duration": 95.805
+      "duration": 114.527
     },
     {
       "number": 3,
@@ -50,15 +97,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        10.286,
-        23.046,
-        30.255,
-        43.514,
-        53.289,
-        67.094,
-        77.612
+        12.459,
+        26.217,
+        33.985,
+        48.569,
+        64.063,
+        77.758,
+        92.126
       ],
-      "duration": 90.697
+      "duration": 105.653
     }
   ]
 }
