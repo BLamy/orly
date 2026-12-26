@@ -1,381 +1,694 @@
-// The Article Is an Event — NIP-23, chapter 1.
-//
-// Grounded in NIP-23: kind 30023 addressable articles; content is markdown
-// with two MUSTs ("MUST NOT hard line-break paragraphs", "MUST NOT support
-// adding HTML to Markdown"); standardized tags d/title/image/summary/
-// published_at/t; created_at moves with each edit.
-//
-// ONE machine: a rendered article page (left) and its kind-30023 event
-// (right). The page FOLDS into the event tag by tag — headline into the title
-// tag, abstract into summary, topics into t tags, the whole markdown body
-// into the content string — then unfolds back, because the event IS the
-// article. Two linter beats act out the spec's MUSTs.
+// Long Form, chapter 1: the article page folds piece by piece into one kind-30023 event card, the
+// body becomes the content string, its two portability rules are shown, its two clocks, and the fold
+// runs backwards: the event is the article.
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
+import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-1.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
-import { JsonDoc, TokenFlight, layoutJson, shortHex } from '../../primitives';
+  AMBER_LIT, Arrow, Badge, CARD_LIT, CHIP_FILL, CardShell, CastDefs, Chip, Cross,
+  GREEN_LIT, Glow, Lock, MONO, PAGE_W, PageBody, PagePills, PageSheet, PageSummary, PageTitle,
+  Pencil, RED, RelaySlab, TITLE, Txt, UI, bump, clamp, lerp, partAt, smooth, stag,
+} from './cast';
+import type { PartName } from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
 
 // ---------------------------------------------------------------------------
-// The article and its event (module scope)
+// Layout
 // ---------------------------------------------------------------------------
-const PUBKEY = '8e0d3d3eb2881ec137a11debbcf7f9df8ea3401e976a8fb2ef9ee0e79a5e0ed7';
+const PAGE0 = { x: 110, y: 70, s: 1 };
+const PAGE_FIN = { x: 70, y: 112, s: 0.85 };
+const CARD0 = { x: 680, y: 96, w: 480, s: 1 };
+const CARD_CLOCK = { x: 300, y: 96, w: 680, s: 1 };
+const CARD_FIN = { x: 486, y: 126, w: 480, s: 0.85 };
+const CARD_H = 440;
+const ROW_X = 22;
+const rowY = (i: number) => 60 + i * 54;
+const ROW_H = 46;
+const CONTENT_Y = rowY(5);
+const CONTENT_H = 92;
 
-const EVENT = {
-  kind: 30023,
-  pubkey: PUBKEY,
-  created_at: 1700860000,
-  tags: [
-    ['d', 'why-relays'],
-    ['title', 'Why Relays Matter'],
-    ['summary', 'Dumb pipes, durable words.'],
-    ['published_at', '1699000000'],
-    ['t', 'nostr'],
-    ['t', 'infrastructure'],
-  ],
-  content: '# Why Relays Matter\\n\\nEvery post you have ever…',
+// Which chip each page part folds into.
+const DEST: Record<PartName, number> = { title: 1, summary: 2, pills: 3, body: 5 };
+
+// ---------------------------------------------------------------------------
+// The paragraph used for the two rules: word blocks, laid out by real word wrap.
+// ---------------------------------------------------------------------------
+const WORDS = [5, 4, 3, 4, 4, 4, 5, 2, 1, 5, 6, 3, 4, 5, 3, 6, 2, 4, 3, 5, 3, 8, 4, 2, 3, 4, 6, 7, 2, 3, 5, 4, 3, 6, 4, 7];
+interface Spot { x: number; y: number; w: number; line: number }
+function wrap(width: number, hardLines?: number[]): Spot[] {
+  const out: Spot[] = [];
+  let line = 0;
+  let col = 0;
+  let prevHard = hardLines ? hardLines[0] : 0;
+  WORDS.forEach((len, i) => {
+    const hard = hardLines ? hardLines[i] : 0;
+    if (i > 0 && hard !== prevHard) {
+      line++;
+      col = 0;
+    } else if (col > 0 && col + 1 + len > width) {
+      line++;
+      col = 0;
+    }
+    prevHard = hard;
+    const x = col === 0 ? 0 : col + 1;
+    out.push({ x, y: line, w: len, line });
+    col = x + len;
+  });
+  return out;
+}
+const A = wrap(80);
+const A_LINES = A.map((s) => s.line);
+const B = wrap(34, A_LINES); // hard-broken at 80, shown on a phone: ragged stubs
+const C = wrap(34); // flowing on a phone
+const D = wrap(64); // flowing on a laptop
+const linesOf = (l: Spot[]) => l[l.length - 1].line + 1;
+const lineEnds = (l: Spot[]) => {
+  const ends: Spot[] = [];
+  l.forEach((s, i) => {
+    if (i === l.length - 1 || l[i + 1].line !== s.line) ends.push(s);
+  });
+  return ends;
 };
-
-export const ARTICLE_LAYOUT = layoutJson(EVENT, {
-  x: 590,
-  y: 96,
-  fontSize: 14,
-  inlineArrayMax: 40,
-  abbrev: (_p, raw) => (raw.length > 34 ? `${raw.slice(0, 31)}…` : raw.length > 26 && /^[0-9a-f]+$/.test(raw) ? shortHex(raw) : raw),
+const A_ENDS = lineEnds(A);
+const PITCH = 40;
+const BLOCK_H = 20;
+interface Frame { x: number; y: number; cw: number }
+const FA: Frame = { x: 200, y: 290, cw: 11 };
+const FB: Frame = { x: 640 - (34 * 11) / 2, y: 150, cw: 11 };
+const FPH: Frame = { x: 120, y: 190, cw: 10 };
+const FLAP: Frame = { x: 560, y: 230, cw: 9.6 };
+const FMD: Frame = { x: 380, y: 210, cw: 10 };
+const place = (s: Spot, f: Frame) => ({ x: f.x + s.x * f.cw, y: f.y + s.y * PITCH, w: s.w * f.cw });
+const frameBox = (f: Frame, cols: number, lines: number) => ({
+  x: f.x - 26,
+  y: f.y - 30,
+  w: cols * f.cw + 52,
+  h: lines * PITCH + 44,
+});
+const lerpBox = (a: ReturnType<typeof frameBox>, b: ReturnType<typeof frameBox>, u: number) => ({
+  x: lerp(a.x, b.x, u),
+  y: lerp(a.y, b.y, u),
+  w: lerp(a.w, b.w, u),
+  h: lerp(a.h, b.h, u),
 });
 
-// article page (left)
-const PAGE = { x: 80, y: 100, w: 400, h: 470 };
-const TITLE_POS = { x: PAGE.x + 24, y: PAGE.y + 52 };
-const SUMMARY_POS = { x: PAGE.x + 24, y: PAGE.y + 148 };
-const TOPIC_POS = [
-  { x: PAGE.x + 44, y: PAGE.y + 190 },
-  { x: PAGE.x + 128, y: PAGE.y + 190 },
-];
-// grey body bars (the markdown text)
-const BODY_BARS = Array.from({ length: 9 }, (_, i) => ({
-  x: PAGE.x + 24,
-  y: PAGE.y + 232 + i * 24,
-  w: [352, 340, 300, 352, 328, 344, 260, 352, 180][i],
-}));
-
-// fold flights: page element → JSON value slot
-const FOLDS = [
-  { from: TITLE_POS, path: 'tags[1][1]', text: 'Why Relays Matter', color: colors.POSITIVE },
-  { from: SUMMARY_POS, path: 'tags[2][1]', text: 'Dumb pipes, durable words.', color: colors.POSITIVE },
-  { from: TOPIC_POS[0], path: 'tags[4][1]', text: 'nostr', color: colors.POSITIVE },
-  { from: TOPIC_POS[1], path: 'tags[5][1]', text: 'infrastructure', color: colors.POSITIVE },
-];
-
-// a gentler push so the whole page clears the caption pill at the bottom
-const CAM_PAGE: CameraState = { x: 280, y: 335, k: 1.1 };
-// the JSON camera sits a little lower so the MUST callouts clear the event
-// card's last lines and stay above the caption pill
-const CAM_JSON: CameraState = { x: 800, y: 345, k: 1.2 };
-
-export function buildScene() {
+// ---------------------------------------------------------------------------
+// Timeline
+// ---------------------------------------------------------------------------
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const v = voice;
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const pageU = tl.channel('pageU', 0);
-  const jsonU = tl.channel('jsonU', 0);
-  const foldU = tl.channel('foldU', 0);
-  const bodyU = tl.channel('bodyU', 0);
-  const wrapU = tl.channel('wrapU', 0);
-  const wrapFixU = tl.channel('wrapFixU', 0);
-  const htmlU = tl.channel('htmlU', 0);
-  const clocksU = tl.channel('clocksU', 0);
-  const unfoldU = tl.channel('unfoldU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // Beat 1 — a finished article.
-  tl.caption({
-    at: 0.5,
-    dur: 5.6,
-    text: 'Here is a finished article: a headline, an abstract, two topics, and a few thousand words of markdown. On nostr, every bit of it is about to live inside one event.',
-  });
-  tl.tween(pageU, 1, { at: 0.7, dur: 1.8, ease: ease.enter });
-  tl.tween(cam, CAM_PAGE, { at: 0.9, dur: 1.4, ease: ease.move });
-  tl.hold(6.1, 0.7);
-
-  // Beat 2 — the fold begins.
-  tl.caption({
-    at: 6.8,
-    dur: 6.2,
-    text: 'The long-form spec gives it kind 30023. Watch the page fold into the event: the headline becomes a title tag, the abstract a summary tag, each topic a t tag.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 7.0, dur: 1.4, ease: ease.move });
-  tl.tween(jsonU, 1, { at: 7.4, dur: 1.8, ease: ease.draw });
-  tl.tween(foldU, 1, { at: 9.0, dur: 3.2, ease: ease.linear });
-  tl.hold(13.0, 0.7);
-
-  // Beat 3 — the body is the content string.
-  tl.caption({
-    at: 13.7,
-    dur: 6.0,
-    text: 'And the body itself — the entire markdown text — becomes the content string. There is no attachment and no database row: the article you read is a string a relay stores.',
-  });
-  tl.tween(bodyU, 1, { at: 14.6, dur: 2.2, ease: ease.move });
-  tl.hold(19.7, 0.7);
-
-  // Beat 4 — MUST number one: no hard line breaks.
-  tl.caption({
-    at: 20.4,
-    dur: 6.2,
-    text: 'Two hard rules keep that string portable. First: paragraphs must not be hard line-broken at some arbitrary column — the text flows, and every screen wraps it its own way.',
-  });
-  tl.tween(cam, CAM_JSON, { at: 20.6, dur: 1.4, ease: ease.move });
-  tl.tween(wrapU, 1, { at: 21.6, dur: 0.8, ease: ease.enter });
-  tl.tween(wrapFixU, 1, { at: 24.4, dur: 1.2, ease: ease.move });
-  tl.hold(26.6, 0.7);
-
-  // Beat 5 — MUST number two: no HTML.
-  tl.caption({
-    at: 27.3,
-    dur: 5.8,
-    text: 'Second: raw web markup must not ride along inside the markdown. Markdown in, markdown out — a client, not the author, decides how it renders.',
-  });
-  tl.tween(htmlU, 1, { at: 28.2, dur: 1.0, ease: ease.enter });
-  tl.hold(33.1, 0.7);
-
-  // Beat 6 — two clocks.
-  tl.caption({
-    at: 33.8,
-    dur: 5.8,
-    text: 'Notice two clocks. The published-at tag remembers the first publication, forever. The created-at field moves with every edit. One is history; the other is freshness.',
-  });
-  tl.tween(clocksU, 1, { at: 34.6, dur: 1.2, ease: ease.enter });
-  tl.hold(39.6, 0.7);
-
-  // Beat 7 — the unfold.
-  tl.caption({
-    at: 40.3,
-    dur: 5.8,
-    text: 'And the fold runs backwards. Any client that finds this event can rebuild the whole page from its tags and its content string. The event is not a copy of the article — it is the article.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 40.5, dur: 1.4, ease: ease.move });
-  tl.tween(unfoldU, 1, { at: 41.4, dur: 2.4, ease: ease.linear });
-  tl.hold(46.1, 0.7);
-
-  // Beat 8 — close.
-  tl.caption({
-    at: 46.8,
-    dur: 5.4,
-    text: 'One event, kind 30023: the article travels as data. Next question — if the author fixes a typo tomorrow, what happens to every link that pointed here today?',
-  });
-  tl.tween(dimU, 1, { at: 47.2, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 48.2, dur: 1.0, ease: ease.enter });
-  tl.hold(52.2, 1.2);
-
-  return {
-    tl, cam, pageU, jsonU, foldU, bodyU, wrapU, wrapFixU,
-    htmlU, clocksU, unfoldU, dimU, closeU,
+  const ch = (name: string, init = 0) => tl.channel(name, init);
+  const c = {
+    life: ch('life'), pageIn: ch('pageIn'), badge: ch('badge'),
+    gTitle: ch('gTitle'), gSum: ch('gSum'), gPills: ch('gPills'), gBody: ch('gBody'), mdTag: ch('mdTag'),
+    cardIn: ch('cardIn'), kind: ch('kind'), kindLit: ch('kindLit'), edge: ch('edge'), lift: ch('lift'),
+    fTitle: ch('fTitle'), fSum: ch('fSum'), fPill0: ch('fPill0'), fPill1: ch('fPill1'), fBody: ch('fBody'),
+    topicName: ch('topicName'), kfLabel: ch('kfLabel'), keep: ch('keep'), sheet: ch('sheet', 1),
+    clip: ch('clip'), table: ch('table'), slab: ch('slab'), drop: ch('drop'), l2Out: ch('l2Out'),
+    cardOp: ch('cardOp', 1), para: ch('para'), mustNot: ch('mustNot'), ruler: ch('ruler'), toPhone: ch('toPhone'),
+    flow: ch('flow'), split: ch('split'), paraOut: ch('paraOut'),
+    toMd: ch('toMd'), html: ch('html'), bounce: ch('bounce'), barrier: ch('barrier'), mdIn: ch('mdIn'), mdOut: ch('mdOut'),
+    client: ch('client'), pick: ch('pick'), l4Out: ch('l4Out'),
+    clock: ch('clock'), rows: ch('rows', 1), clocks: ch('clocks'), gPub: ch('gPub'), lock: ch('lock'), gCre: ch('gCre'),
+    edit: ch('edit'), hist: ch('hist'), fresh: ch('fresh'), back: ch('back'), clocksOut: ch('clocksOut'),
+    anyClient: ch('anyClient'), gTags: ch('gTags'), gContent: ch('gContent'), labelsOut: ch('labelsOut'), equals: ch('equals'),
+    fin: ch('fin'), cardGlow: ch('cardGlow'), kindLabel: ch('kindLabel'), travel: ch('travel'), typo: ch('typo'), question: ch('question'),
   };
-}
+  tl.tween(c.life, v.duration, { at: 0, dur: v.duration, ease: ease.linear });
 
+  // line 0 — a finished page; its parts pulse as they are named; an empty event card arrives
+  tl.tween(c.pageIn, 1, { at: 0, dur: 0.8, ease: ease.enter });
+  tl.tween(c.badge, 1, { at: 0.5, dur: 0.5, ease: ease.enter });
+  tl.tween(c.gTitle, 1, { at: v.on(0, 'headline') - 0.1, dur: 1.1, ease: ease.linear });
+  tl.tween(c.gSum, 1, { at: v.on(0, 'abstract') - 0.1, dur: 1.1, ease: ease.linear });
+  tl.tween(c.gPills, 1, { at: v.on(0, 'two topics') - 0.1, dur: 1.1, ease: ease.linear });
+  tl.tween(c.gBody, 1, { at: v.on(0, 'few thousand') - 0.1, dur: 1.8, ease: ease.linear });
+  tl.tween(c.mdTag, 1, { at: v.on(0, 'markdown'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.cardIn, 1, { at: v.on(0, 'one event') - 0.1, dur: 0.8, ease: ease.enter });
+
+  // line 1 — kind 30023, then the page folds into tags
+  tl.tween(c.kind, 1, { at: v.on(1, 'kind'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.kindLit, 1, { at: v.on(1, '30023'), dur: 1.4, ease: ease.linear });
+  tl.tween(c.edge, 1, { at: v.on(1, '30023'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.kfLabel, 1, { at: v.on(1, '30023'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.kfLabel, 0, { at: v.end(1) + 0.3, dur: 0.5, ease: ease.move });
+  tl.tween(c.lift, 1, { at: v.on(1, 'page fold') , dur: 0.7, ease: ease.move });
+  tl.tween(c.fTitle, 1, { at: v.on(1, 'headline'), dur: 1.2, ease: ease.move });
+  tl.tween(c.fSum, 1, { at: v.on(1, 'abstract') - 0.05, dur: 1.2, ease: ease.move });
+  tl.tween(c.fPill0, 1, { at: v.on(1, 'each topic') - 0.05, dur: 1.0, ease: ease.move });
+  tl.tween(c.fPill1, 1, { at: v.on(1, 'topic'), dur: 1.0, ease: ease.move });
+  tl.tween(c.topicName, 1, { at: v.on(1, 't tag'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.topicName, 0, { at: v.at(2) + 0.6, dur: 0.5, ease: ease.move });
+
+  // line 2 — the body becomes the content string; no attachment, no row; a relay stores it
+  tl.tween(c.gBody, 2, { at: v.on(2, 'body') - 0.1, dur: 1.2, ease: ease.linear });
+  tl.tween(c.mdTag, 0, { at: v.on(2, 'becomes') - 0.2, dur: 0.4, ease: ease.move });
+  tl.tween(c.fBody, 1, { at: v.on(2, 'becomes'), dur: 1.2, ease: ease.move });
+  tl.tween(c.sheet, 0, { at: v.after(2, 'string') + 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(c.badge, 0, { at: v.after(2, 'string') + 0.2, dur: 0.5, ease: ease.move });
+  tl.tween(c.clip, 1, { at: v.on(2, 'no attachment'), dur: 0.6, ease: ease.pop });
+  tl.tween(c.table, 1, { at: v.on(2, 'no database'), dur: 0.6, ease: ease.pop });
+  tl.tween(c.slab, 1, { at: v.on(2, 'a relay') - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(c.drop, 1, { at: v.on(2, 'a relay'), dur: 0.9, ease: ease.move });
+
+  // line 3 — rule one: no hard line breaks; text flows; every screen wraps it its own way
+  tl.tween(c.l2Out, 1, { at: v.at(3), dur: 0.6, ease: ease.move });
+  tl.tween(c.cardOp, 0, { at: v.at(3), dur: 0.5, ease: ease.move });
+  tl.tween(c.para, 1, { at: v.at(3) + 0.3, dur: 1.4, ease: ease.move });
+  tl.tween(c.mustNot, 1, { at: v.on(3, 'must not'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.ruler, 1, { at: v.on(3, 'hard line') - 0.1, dur: 1.0, ease: ease.draw });
+  tl.tween(c.toPhone, 1, { at: v.on(3, 'arbitrary'), dur: 1.0, ease: ease.move });
+  tl.tween(c.flow, 1, { at: v.on(3, 'text flows'), dur: 1.0, ease: ease.move });
+  tl.tween(c.split, 1, { at: v.on(3, 'every screen'), dur: 1.3, ease: ease.move });
+
+  // line 4 — rule two: no HTML; markdown in, markdown out; the client decides the look
+  tl.tween(c.toMd, 1, { at: v.at(4), dur: 1.0, ease: ease.move });
+  tl.tween(c.html, 1, { at: v.on(4, 'raw web') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(c.barrier, 1, { at: v.on(4, 'must not') - 0.4, dur: 0.4, ease: ease.enter });
+  tl.tween(c.bounce, 1, { at: v.on(4, 'must not'), dur: 0.8, ease: ease.enter });
+  tl.tween(c.mdIn, 1, { at: v.on(4, 'markdown in'), dur: 0.7, ease: ease.draw });
+  tl.tween(c.mdOut, 1, { at: v.on(4, 'markdown out'), dur: 0.7, ease: ease.draw });
+  tl.tween(c.client, 1, { at: v.on(4, 'a client') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(c.pick, 1, { at: v.on(4, 'decides'), dur: 0.6, ease: ease.move });
+
+  // line 5 — two clocks
+  tl.tween(c.l4Out, 1, { at: v.at(5) - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(c.clock, 1, { at: v.at(5), dur: 1.0, ease: ease.move });
+  tl.tween(c.cardOp, 1, { at: v.at(5), dur: 0.6, ease: ease.enter });
+  tl.set(c.rows, 0, v.at(5));
+  tl.tween(c.clocks, 1, { at: v.on(5, 'two clocks'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.gPub, 1, { at: v.on(5, 'published'), dur: 3.2, ease: ease.linear });
+  tl.tween(c.lock, 1, { at: v.on(5, 'first'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.gCre, 1, { at: v.on(5, 'created'), dur: 2.6, ease: ease.linear });
+  tl.tween(c.edit, 1, { at: v.on(5, 'moves'), dur: 1.2, ease: ease.move });
+  tl.tween(c.hist, 1, { at: v.on(5, 'history'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.fresh, 1, { at: v.on(5, 'freshness'), dur: 0.5, ease: ease.enter });
+
+  // line 6 — the fold runs backwards
+  tl.tween(c.clocksOut, 1, { at: v.at(6), dur: 0.5, ease: ease.move });
+  tl.tween(c.back, 1, { at: v.at(6) + 0.1, dur: 1.1, ease: ease.move });
+  tl.tween(c.rows, 1, { at: v.at(6) + 0.5, dur: 0.6, ease: ease.enter });
+  tl.set(c.keep, 1, v.at(6));
+  tl.tween(c.sheet, 1, { at: v.on(6, 'rebuild') - 0.8, dur: 0.7, ease: ease.enter });
+  tl.tween(c.anyClient, 1, { at: v.on(6, 'any client'), dur: 0.6, ease: ease.enter });
+  const rb = v.on(6, 'rebuild') - 0.1;
+  tl.tween(c.fTitle, 0, { at: rb, dur: 1.0, ease: ease.move });
+  tl.tween(c.fSum, 0, { at: rb + 0.3, dur: 1.0, ease: ease.move });
+  tl.tween(c.fPill0, 0, { at: rb + 0.6, dur: 1.0, ease: ease.move });
+  tl.tween(c.fPill1, 0, { at: rb + 0.75, dur: 1.0, ease: ease.move });
+  tl.tween(c.fBody, 0, { at: rb + 1.0, dur: 1.1, ease: ease.move });
+  tl.tween(c.gTags, 1, { at: v.on(6, 'tags'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.gContent, 1, { at: v.on(6, 'content'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.labelsOut, 1, { at: v.after(6, 'string') + 0.4, dur: 0.5, ease: ease.move });
+  tl.tween(c.equals, 1, { at: v.on(6, 'is the article'), dur: 0.6, ease: ease.pop });
+
+  // line 7 — one event, kind 30023; it travels as data; a typo tomorrow?
+  tl.tween(c.fin, 1, { at: v.at(7) - 0.2, dur: 1.2, ease: ease.move });
+  tl.tween(c.cardGlow, 1, { at: v.at(7), dur: 1.4, ease: ease.linear });
+  tl.tween(c.kindLabel, 1, { at: v.on(7, 'kind'), dur: 0.6, ease: ease.enter });
+  tl.tween(c.travel, 1, { at: v.on(7, 'travels'), dur: 0.9, ease: ease.draw });
+  tl.tween(c.typo, 1, { at: v.on(7, 'typo') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(c.question, 1, { at: v.on(7, 'typo'), dur: 1.0, ease: ease.enter });
+  return { tl, cam, c };
+}
 const scene = buildScene();
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const pageU = s.get(scene.pageU);
-  const jsonU = s.get(scene.jsonU);
-  const foldU = s.get(scene.foldU);
-  const bodyU = s.get(scene.bodyU);
-  const wrapU = s.get(scene.wrapU);
-  const wrapFixU = s.get(scene.wrapFixU);
-  const htmlU = s.get(scene.htmlU);
-  const clocksU = s.get(scene.clocksU);
-  const unfoldU = s.get(scene.unfoldU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+// ---------------------------------------------------------------------------
+// Pieces drawn only in this chapter
+// ---------------------------------------------------------------------------
+function Paperclip({ x, y, s, opacity }: { x: number; y: number; s: number; opacity: number }) {
+  if (opacity <= 0.003) return null;
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} opacity={opacity}>
+      <path
+        d="M-14 30 V-26 a14 14 0 0 1 28 0 V34 a22 22 0 0 1 -44 0 V-18"
+        fill="none"
+        stroke="#c9d1dc"
+        strokeWidth={7}
+        strokeLinecap="round"
+        transform="rotate(20)"
+      />
+    </g>
+  );
+}
+function TableIcon({ x, y, s, opacity }: { x: number; y: number; s: number; opacity: number }) {
+  if (opacity <= 0.003) return null;
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`} opacity={opacity}>
+      <rect x={-48} y={-36} width={96} height={72} rx={8} fill="#1d2433" stroke="#c9d1dc" strokeWidth={5} />
+      <rect x={-48} y={-36} width={96} height={20} rx={6} fill="#c9d1dc" opacity={0.7} />
+      <path d="M-48 2 H48 M-48 20 H48 M-16 -16 V36 M16 -16 V36" stroke="#c9d1dc" strokeWidth={3.5} />
+    </g>
+  );
+}
+function Dial({ x, y, r, angle, opacity, color }: { x: number; y: number; r: number; angle: number; opacity: number; color: string }) {
+  if (opacity <= 0.003) return null;
+  const a = (angle - 90) * (Math.PI / 180);
+  return (
+    <g opacity={opacity}>
+      <circle cx={x} cy={y} r={r} fill="#0b1220" stroke={color} strokeWidth={4} />
+      {Array.from({ length: 12 }, (_, i) => {
+        const t = (i / 12) * Math.PI * 2;
+        return <line key={i} x1={x + Math.cos(t) * r * 0.78} y1={y + Math.sin(t) * r * 0.78} x2={x + Math.cos(t) * r * 0.9} y2={y + Math.sin(t) * r * 0.9} stroke={color} strokeWidth={2.5} />;
+      })}
+      <line x1={x} y1={y} x2={x + Math.cos(a) * r * 0.7} y2={y + Math.sin(a) * r * 0.7} stroke="#f2f5fb" strokeWidth={4} strokeLinecap="round" />
+      <circle cx={x} cy={y} r={4} fill="#f2f5fb" />
+    </g>
+  );
+}
 
-  const mainOp = 1 - 0.85 * dimU;
-  // once the page has folded into the JSON, the MUST demos own the frame —
-  // fade the (off-camera) page so it doesn't hang half-visible, then restore
-  // it for the unfold beat where the page is rebuilt.
-  const pageFade = 1 - 0.82 * clamp01(wrapU) * (1 - clamp01(unfoldU));
-  const back = clamp01(unfoldU);
-  // the MUST callouts and the clock notes belong to the forward story; they
-  // clear before the unfold so the rebuilt event is not crowded
-  const calloutFade = 1 - back;
-  // per-fold progress, reversed by the unfold
-  const fu = (i: number) => clamp01(foldU * FOLDS.length - i) * (1 - clamp01(back * FOLDS.length - i));
-  const bodyFold = clamp01(bodyU) * (1 - back);
-  const hidden = [
-    ...FOLDS.filter((_, i) => fu(i) > 0 && fu(i) < 1).map((f) => f.path),
-    ...(bodyFold > 0 && bodyFold < 1 ? ['content'] : []),
-  ];
+const fmtTime = (n: number) => String(Math.round(n));
+
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+export function Render({ s }: { s: SceneState }) {
+  const c = scene.c;
+  const g = (ref: (typeof c)[keyof typeof c]) => s.get(ref);
+  const life = g(c.life);
+  const fin = g(c.fin);
+  const pageIn = g(c.pageIn);
+  const bob = Math.sin(life * 0.9) * 3;
+
+  // page placement
+  const page = {
+    x: lerp(PAGE0.x, PAGE_FIN.x, fin) - (1 - pageIn) * 520,
+    y: lerp(PAGE0.y, PAGE_FIN.y, fin) + bob,
+    s: lerp(PAGE0.s, PAGE_FIN.s, fin),
+  };
+
+  // card placement: home → centre for the clocks → home → final
+  const clock = g(c.clock);
+  const back = g(c.back);
+  const cardIn = g(c.cardIn);
+  const cu = clock * (1 - back);
+  const card = {
+    x: lerp(lerp(CARD0.x, CARD_CLOCK.x, cu), CARD_FIN.x, fin) + (1 - cardIn) * 620,
+    y: lerp(lerp(CARD0.y, CARD_CLOCK.y, cu), CARD_FIN.y, fin) - bob * 0.6,
+    w: lerp(lerp(CARD0.w, CARD_CLOCK.w, cu), CARD_FIN.w, fin),
+    s: lerp(1, CARD_FIN.s, fin),
+  };
+  const cardOp = cardIn > 0 ? Math.min(1, cardIn * 2) * g(c.cardOp) : 0;
+  const cw = (lx: number) => card.x + lx * card.s;
+  const chY = (ly: number) => card.y + ly * card.s;
+  const chipW = card.w - ROW_X * 2;
+
+  const rows = g(c.rows);
+  const keep = g(c.keep);
+  const fold: Record<PartName, number> = { title: g(c.fTitle), summary: g(c.fSum), pills: Math.max(g(c.fPill0), g(c.fPill1)), body: g(c.fBody) };
+  const chipOp = (u: number) => Math.max(clamp((u - 0.72) / 0.22), keep) * rows;
+  const partOp = (u: number) => 1 - clamp((u - 0.75) / 0.2);
+  const lift = g(c.lift) * (1 - keep);
+
+  // where each part flies to (world coords)
+  const destOf = (name: PartName, extraRow = 0) => ({
+    x: cw(ROW_X + (name === 'body' ? 14 : 130)),
+    y: chY(rowY(DEST[name] + extraRow) + (name === 'body' ? 46 : 8)),
+  });
+  const flyPos = (name: PartName, u: number, extraRow = 0) => {
+    const home = partAt(name, page.x, page.y - lift * (name === 'title' ? 10 : 6), page.s);
+    const dst = destOf(name, extraRow);
+    const e = smooth(clamp(u));
+    const arc = Math.sin(e * Math.PI) * -60;
+    return { x: lerp(home.x, dst.x, e), y: lerp(home.y, dst.y, e) + arc, s: lerp(page.s, 0.62 * card.s, e) };
+  };
+
+  const gl = (ref: (typeof c)[keyof typeof c], hump = 1) => {
+    const v = g(ref);
+    return hump === 1 ? bump(v) : v > 1 ? bump(v - 1) : bump(v);
+  };
+
+  // ---- L3/L4 paragraph state
+  const para = g(c.para);
+  const toPhone = g(c.toPhone);
+  const flow = g(c.flow);
+  const split = g(c.split);
+  const toMd = g(c.toMd);
+  const l4Out = g(c.l4Out);
+  const paraOp = para * (1 - l4Out);
+  const paraBlocks = WORDS.map((_, i) => {
+    const a = place(A[i], FA);
+    const b = place(B[i], FB);
+    const cc = place(C[i], FB);
+    const ph = place(C[i], FPH);
+    const md = place(C[i], FMD);
+    let p = { x: lerp(a.x, b.x, toPhone), y: lerp(a.y, b.y, toPhone), w: lerp(a.w, b.w, toPhone) };
+    p = { x: lerp(p.x, cc.x, flow), y: lerp(p.y, cc.y, flow), w: lerp(p.w, cc.w, flow) };
+    p = { x: lerp(p.x, ph.x, split), y: lerp(p.y, ph.y, split), w: lerp(p.w, ph.w, split) };
+    p = { x: lerp(p.x, md.x, toMd), y: lerp(p.y, md.y, toMd), w: lerp(p.w, md.w, toMd) };
+    return p;
+  });
+  const boxA = frameBox(FA, 80, linesOf(A));
+  const boxB = frameBox(FB, 34, linesOf(B));
+  const boxC = frameBox(FB, 34, linesOf(C));
+  const boxPh = frameBox(FPH, 34, linesOf(C));
+  const boxMd = frameBox(FMD, 34, linesOf(C));
+  const box = lerpBox(lerpBox(lerpBox(lerpBox(boxA, boxB, toPhone), boxC, flow), boxPh, split), boxMd, toMd);
+  const lapBox = frameBox(FLAP, 64, linesOf(D));
+
+  // ---- L2 leftovers
+  const l2Out = g(c.l2Out);
+  const clipOp = g(c.clip) * (1 - l2Out);
+  const tableOp = g(c.table) * (1 - l2Out);
+  const slabOp = g(c.slab) * (1 - l2Out);
+  const drop = g(c.drop);
+
+  // ---- L5 clocks
+  const clocksOp = g(c.clocks) * (1 - g(c.clocksOut));
+  const edit = g(c.edit);
+  const created = lerp(1700860000, 1701000000, edit);
+
+  // ---- L6/L7
+  const anyClient = g(c.anyClient) * (1 - g(c.labelsOut));
+  const gTags = g(c.gTags) * (1 - g(c.labelsOut));
+  const gContent = g(c.gContent) * (1 - g(c.labelsOut));
+  const equals = g(c.equals);
+  const travel = g(c.travel);
+  const question = g(c.question);
+
+  const kindOp = g(c.kind);
+  const kindLit = bump(g(c.kindLit));
+  const sheetOp = g(c.sheet) * pageIn;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
+    <Camera {...s.get(scene.cam)}>
+      <CastDefs />
 
-      {/* the closing card gets the frame to itself: the content is removed
-          rather than left at low opacity underneath the card */}
-      {closeU < 1 && (
-      <g opacity={mainOp}>
-        <Camera {...cam}>
-          {/* the article page */}
-          {/* once the fold has finished and the MUST demos take over, the page is
-              off-camera and only a ghost; drop it until the unfold rebuilds it */}
-          {pageU > 0 && !(wrapU >= 1 && unfoldU <= 0) && (
-            <g opacity={pageU * pageFade}>
-              <rect x={PAGE.x} y={PAGE.y} width={PAGE.w} height={PAGE.h} rx={12} fill={colors.PANEL} stroke={colors.GRID} />
-              <text x={TITLE_POS.x} y={TITLE_POS.y} fill={colors.TEXT} fontSize={24} fontWeight={700} opacity={1 - 0.85 * fu(0)}>
-                Why Relays Matter
-              </text>
-              <rect x={PAGE.x + 24} y={PAGE.y + 70} width={352} height={54} rx={8} fill={colors.GRID} opacity={0.6} />
-              <text x={PAGE.x + 200} y={PAGE.y + 102} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                cover image
-              </text>
-              <text x={SUMMARY_POS.x} y={SUMMARY_POS.y} fill={colors.MUTED} fontSize={14} fontStyle="italic" opacity={1 - 0.85 * fu(1)}>
-                Dumb pipes, durable words.
-              </text>
-              {['nostr', 'infrastructure'].map((t, i) => (
-                <g key={t} opacity={1 - 0.85 * fu(2 + i)}>
-                  <rect x={TOPIC_POS[i].x - 24} y={TOPIC_POS[i].y - 14} width={t.length * 8 + 26} height={22} rx={11} fill="none" stroke={colors.SECONDARY} opacity={0.8} />
-                  <text x={TOPIC_POS[i].x - 12} y={TOPIC_POS[i].y} fill={colors.SECONDARY} fontSize={14}>
-                    {t}
-                  </text>
-                </g>
-              ))}
-              {BODY_BARS.map((b, i) => (
-                <rect
-                  key={i}
-                  x={b.x}
-                  y={b.y}
-                  width={b.w * (1 - 0.9 * bodyFold)}
-                  height={10}
-                  rx={5}
-                  fill={colors.MUTED}
-                  opacity={0.35 * (1 - 0.7 * bodyFold)}
-                />
-              ))}
-            </g>
-          )}
-
-          {/* the event */}
-          <JsonDoc layout={ARTICLE_LAYOUT} reveal={jsonU} hidden={hidden.length ? hidden : undefined} />
-
-          {/* fold flights */}
-          {FOLDS.map((f, i) => {
-            const u = fu(i);
-            if (u <= 0 || u >= 1) return null;
-            const a = ARTICLE_LAYOUT.anchor(f.path);
-            return (
-              <TokenFlight
-                key={f.path}
-                from={{ x: f.from.x + 60, y: f.from.y }}
-                to={{ x: a.cx, y: a.cy + 5 }}
-                u={u}
-                text={f.text}
-                fill={f.color}
-                fontSize={13}
-                lift={60}
-              />
-            );
-          })}
-          {bodyFold > 0 && bodyFold < 1 && (
-            <TokenFlight
-              from={{ x: PAGE.x + 200, y: PAGE.y + 330 }}
-              to={{ x: ARTICLE_LAYOUT.anchor('content').cx, y: ARTICLE_LAYOUT.anchor('content').cy + 5 }}
-              u={bodyFold}
-              text="# Why Relays Matter…"
-              fill={colors.POSITIVE}
-              fontSize={13}
-              lift={90}
-            />
-          )}
-
-          {/* MUST #1 — hard-wrapped text rejected, then reflowed */}
-          {wrapU > 0 && (
-            <g opacity={wrapU * (1 - 0.9 * clamp01(htmlU * 1.4)) * calloutFade}>
-              <rect x={620} y={446} width={470} height={104} rx={10} fill={colors.PANEL} stroke={wrapFixU >= 1 ? colors.POSITIVE : colors.NEGATIVE} />
-              <text x={640} y={472} fill={colors.TEXT} fontSize={14} fontFamily="monospace">
-                {wrapFixU >= 1 ? 'one flowing paragraph — wraps per screen' : 'hard-wrapped at column 80 — MUST NOT'}
-              </text>
-              {wrapFixU < 1 ? (
-                [0, 1, 2].map((i) => (
-                  <rect key={i} x={640} y={486 + i * 18} width={i === 2 ? 180 : 320} height={9} rx={4} fill={colors.NEGATIVE} opacity={0.5} />
-                ))
-              ) : (
-                <rect x={640} y={490} width={430 * clamp01(wrapFixU)} height={9} rx={4} fill={colors.POSITIVE} opacity={0.6} />
-              )}
-              {wrapFixU < 1 && (
-                <text x={1076} y={476} textAnchor="end" fill={colors.NEGATIVE} fontSize={16} fontWeight={700}>
-                  ✕
-                </text>
-              )}
-            </g>
-          )}
-
-          {/* MUST #2 — HTML bounced */}
-          {htmlU > 0 && (
-            <g opacity={htmlU * calloutFade}>
-              <rect x={620} y={446} width={470} height={104} rx={10} fill={colors.PANEL} stroke={colors.NEGATIVE} />
-              <text x={640} y={478} fill={colors.NEGATIVE} fontSize={14} fontFamily="monospace">
-                {'<div onclick=…>'}
-              </text>
-              <text x={640} y={504} fill={colors.TEXT} fontSize={14} opacity={0.9}>
-                markup in markdown — MUST NOT:
-              </text>
-              <text x={640} y={524} fill={colors.TEXT} fontSize={14} opacity={0.9}>
-                rendering belongs to the reader
-              </text>
-              <text x={1076} y={492} textAnchor="end" fill={colors.NEGATIVE} fontSize={16} fontWeight={700}>
-                ✕
-              </text>
-            </g>
-          )}
-
-          {/* two clocks */}
-          {/* each clock label sits beside its own tag line, right of the JSON */}
-          {clocksU > 0 && (
-            <g opacity={clocksU * calloutFade}>
-              <rect x={1010} y={135} width={250} height={50} rx={8} fill={colors.PANEL} stroke={colors.ACCENT} opacity={0.9} />
-              <text x={1022} y={155} fill={colors.ACCENT} fontSize={14} fontFamily="monospace">
-                created_at 1700860000
-              </text>
-              <text x={1022} y={175} fill={colors.TEXT} fontSize={14} opacity={0.85}>
-                freshness: every edit
-              </text>
-              <rect x={1010} y={308} width={250} height={50} rx={8} fill={colors.PANEL} stroke={colors.WARM} opacity={0.9} />
-              <text x={1022} y={328} fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                published_at 1699000000
-              </text>
-              <text x={1022} y={348} fill={colors.TEXT} fontSize={14} opacity={0.85}>
-                history: first publication
-              </text>
-            </g>
-          )}
-        </Camera>
-      </g>
-      )}
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={220} y={240} width={840} height={180} rx={14} fill={colors.PANEL} opacity={0.96} stroke={colors.GRID} />
-          <text x={640} y={308} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            The event is the article
-          </text>
-          <text x={640} y={350} textAnchor="middle" fill={colors.MUTED} fontSize={16}>
-            kind 30023 · title, summary, topics as tags · the markdown as content
-          </text>
-          <text x={640} y={388} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            NIP-23 — long-form content
+      {/* ---------------- the page ---------------- */}
+      <PageSheet x={page.x} y={page.y} s={page.s} opacity={sheetOp} rim={0} />
+      {(['title', 'summary', 'pills', 'body'] as PartName[]).map((name) => {
+        if (name === 'pills') {
+          return [0, 1].map((i) => {
+            const u = i === 0 ? g(c.fPill0) : g(c.fPill1);
+            const p = flyPos('pills', u, i);
+            const offX = i === 1 ? 108 * page.s * (1 - smooth(u)) : 0;
+            return <PagePills key={`p${i}`} x={p.x + offX} y={p.y} s={p.s} only={i as 0 | 1} opacity={partOp(u) * pageIn} glow={u < 0.01 ? gl(c.gPills) : 0} />;
+          });
+        }
+        const u = fold[name];
+        const p = flyPos(name, u);
+        const op = partOp(u) * pageIn;
+        if (name === 'title') return <PageTitle key={name} x={p.x} y={p.y} s={p.s} opacity={op} glow={gl(c.gTitle)} />;
+        if (name === 'summary') return <PageSummary key={name} x={p.x} y={p.y} s={p.s} opacity={op} glow={gl(c.gSum)} />;
+        return <PageBody key={name} x={p.x} y={p.y} s={p.s} opacity={op} glow={gl(c.gBody, 2)} squash={smooth(u)} typo={g(c.typo)} />;
+      })}
+      <Badge x={PAGE0.x + 8} y={PAGE0.y - 12 + 0} opacity={g(c.badge) * pageIn} />
+      {g(c.mdTag) > 0.003 && (
+        <g opacity={g(c.mdTag)}>
+          <rect x={page.x + PAGE_W * page.s + 14} y={partAt('body', page.x, page.y, page.s).y + 92} width={150} height={44} rx={10} fill="#163016" stroke={GREEN_LIT} strokeWidth={2.5} />
+          <text x={page.x + PAGE_W * page.s + 89} y={partAt('body', page.x, page.y, page.s).y + 122} fontSize={26} fontFamily={MONO} fontWeight={700} fill={GREEN_LIT} textAnchor="middle">
+            markdown
           </text>
         </g>
       )}
-    </>
+
+      {/* ---------------- the event card ---------------- */}
+      {cardOp > 0.003 && (
+        <g opacity={cardOp}>
+          <g transform={`translate(${card.x},${card.y}) scale(${card.s})`}>
+            <Glow x={card.w / 2} y={CARD_H / 2} r={360} color={CARD_LIT} opacity={0.35 * bump(g(c.cardGlow))} />
+            <CardShell x={0} y={0} w={card.w} h={CARD_H} edge={g(c.edge)} glow={bump(g(c.cardGlow))} label={fin > 0.5 ? '' : 'event'} />
+            {/* kind row */}
+            <Chip x={ROW_X} y={rowY(0)} w={chipW} h={ROW_H} k="kind" v="30023" vSize={30} kw={96} mono opacity={kindOp} glow={kindLit} kColor={GREEN_LIT} />
+            <Txt x={ROW_X + chipW - 16} y={rowY(0) + 31} size={22} anchor="end" color="#a9c8a9" weight={600} halo={false} opacity={kindOp * g(c.kfLabel)}>
+              long-form article
+            </Txt>
+            <Chip x={ROW_X} y={rowY(1)} w={chipW} h={ROW_H} k="title" v={TITLE} kw={110} opacity={chipOp(fold.title)} glow={gTags} />
+            <Chip x={ROW_X} y={rowY(2)} w={chipW} h={ROW_H} k="summary" v="Dumb pipes, durable words." vSize={22} kw={126} opacity={chipOp(fold.summary)} glow={gTags} />
+            <Chip x={ROW_X} y={rowY(3)} w={chipW} h={ROW_H} k="t" v="nostr" kw={52} opacity={chipOp(g(c.fPill0))} glow={gTags} />
+            <Chip x={ROW_X} y={rowY(4)} w={chipW} h={ROW_H} k="t" v="infrastructure" kw={52} opacity={chipOp(g(c.fPill1))} glow={gTags} />
+            {[3, 4].map((r) => (
+              <Txt key={r} x={ROW_X + chipW - 16} y={rowY(r) + 31} size={22} anchor="end" color={CARD_LIT} weight={600} halo={false} opacity={g(c.topicName) * chipOp(r === 3 ? g(c.fPill0) : g(c.fPill1))}>
+                topic
+              </Txt>
+            ))}
+            {/* content row */}
+            {chipOp(fold.body) > 0.003 && (
+              <g opacity={chipOp(fold.body)}>
+                {gContent > 0 && <rect x={ROW_X - 6} y={CONTENT_Y - 6} width={chipW + 12} height={CONTENT_H + 12} rx={14} fill={GREEN_LIT} opacity={0.3 * gContent} />}
+                <rect x={ROW_X} y={CONTENT_Y} width={chipW} height={CONTENT_H} rx={10} fill={CHIP_FILL} stroke={GREEN_LIT} strokeOpacity={0.6} strokeWidth={2} />
+                <text x={ROW_X + 16} y={CONTENT_Y + 32} fontSize={24} fontFamily={MONO} fontWeight={700} fill={GREEN_LIT}>
+                  content
+                </text>
+                <text x={ROW_X + 16} y={CONTENT_Y + 72} fontSize={22} fontFamily={MONO} fontWeight={600} fill="#f2f5fb">
+                  "# Why Relays Matter\n\nEvery…"
+                </text>
+              </g>
+            )}
+            {/* the two clocks */}
+            {clocksOp > 0.003 && (
+              <g opacity={clocksOp}>
+                <Badge x={card.w - 24} y={44} text="example times" anchor="end" />
+                {[0, 1].map((i) => {
+                  const y = 120 + i * 150;
+                  const glow = bump(i === 0 ? g(c.gPub) : g(c.gCre));
+                  const color = i === 0 ? GREEN_LIT : AMBER_LIT;
+                  return (
+                    <g key={i}>
+                      <Dial x={ROW_X + 46} y={y + 44} r={40} angle={i === 0 ? 300 : 300 + life * 25 + edit * 220} opacity={1} color={color} />
+                      <Chip
+                        x={ROW_X + 104}
+                        y={y}
+                        w={chipW - 104}
+                        h={88}
+                        k={i === 0 ? 'published_at' : 'created_at'}
+                        kw={i === 0 ? 210 : 186}
+                        v={i === 0 ? '1699000000' : fmtTime(created)}
+                        vSize={36}
+                        mono
+                        kColor={color}
+                        glow={glow}
+                      />
+                    </g>
+                  );
+                })}
+                <Lock x={ROW_X + 46} y={120 + 40} s={0.8} opacity={g(c.lock)} color={GREEN_LIT} />
+                <Txt x={ROW_X + 104} y={120 + 122} size={24} anchor="start" color="#cfe6cf" weight={600} halo={false} opacity={g(c.lock)}>
+                  first publication, never changes
+                </Txt>
+                <Txt x={ROW_X + 104} y={270 + 122} size={24} anchor="start" color="#f3d7b0" weight={600} halo={false} opacity={clamp(g(c.gCre) * 4)}>
+                  last update, moves with every edit
+                </Txt>
+                <Pencil x={ROW_X + 104 + 230 + 160} y={270 + 26 - bump(edit * 3 % 1) * 10} s={0.8} opacity={clamp(edit * 6) * clamp((1 - edit) * 6)} angle={-35} />
+              </g>
+            )}
+          </g>
+          {/* history / freshness, outside the card at its right */}
+          <Txt x={card.x + card.w * card.s + 30} y={card.y + 178} size={34} anchor="start" color={GREEN_LIT} weight={800} opacity={g(c.hist) * clocksOp}>
+            history
+          </Txt>
+          <Txt x={card.x + card.w * card.s + 30} y={card.y + 328} size={34} anchor="start" color={AMBER_LIT} weight={800} opacity={g(c.fresh) * clocksOp}>
+            freshness
+          </Txt>
+        </g>
+      )}
+
+      {/* ---------------- L2: no attachment, no row, a relay ---------------- */}
+      <Paperclip x={190} y={190} s={1.3} opacity={clipOp} />
+      <Cross x={190} y={190} r={46} opacity={clipOp} />
+      <Txt x={190} y={300} size={26} opacity={clipOp}>no attachment</Txt>
+      <TableIcon x={400} y={190} s={1.1} opacity={tableOp} />
+      <Cross x={400} y={190} r={46} opacity={tableOp} />
+      <Txt x={400} y={300} size={26} opacity={tableOp}>no database row</Txt>
+      <RelaySlab x={110 - (1 - g(c.slab)) * 300} y={400} w={360} h={130} opacity={slabOp} />
+      <Txt x={290 - (1 - g(c.slab)) * 300} y={378} size={26} color="#d7dbe0" opacity={slabOp * clamp(drop * 2)}>
+        a string, stored by a relay
+      </Txt>
+      {drop > 0.003 && slabOp > 0.003 && (() => {
+        const e = smooth(drop);
+        const fx = cw(ROW_X + 16);
+        const fy = chY(CONTENT_Y + 48);
+        const x = lerp(fx, 130, e);
+        const y = lerp(fy, 478, e) - Math.sin(e * Math.PI) * 50;
+        return (
+          <g opacity={slabOp}>
+            <rect x={x - 8} y={y - 28} width={336} height={42} rx={10} fill="#0e1524" stroke={GREEN_LIT} strokeWidth={2} />
+            <text x={x + 6} y={y} fontSize={21} fontFamily={MONO} fontWeight={600} fill="#f2f5fb">
+              "# Why Relays Matter\n\n…"
+            </text>
+          </g>
+        );
+      })()}
+
+      {/* ---------------- L3/L4: the paragraph, phone, laptop ---------------- */}
+      {paraOp > 0.003 && (
+        <g opacity={paraOp}>
+          {/* main frame: page → phone → markdown */}
+          <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={lerp(18, 34, Math.max(toPhone, split))} fill="#0f1626" stroke="#c9d1dc" strokeOpacity={0.8} strokeWidth={3} />
+          {Math.max(toPhone, split) > 0.5 && toMd < 0.5 && (
+            <rect x={box.x + box.w / 2 - 30} y={box.y + 10} width={60} height={8} rx={4} fill="#c9d1dc" opacity={0.6} />
+          )}
+          {paraBlocks.map((p, i) => (
+            <rect key={i} x={p.x} y={p.y - BLOCK_H / 2} width={p.w} height={BLOCK_H} rx={7} fill={toMd > 0.5 ? '#bfe3bf' : '#c9cfd8'} opacity={stag(para, i, WORDS.length, 6)} />
+          ))}
+          {/* the ruler and the hard breaks */}
+          {g(c.ruler) > 0.003 && (
+            <g opacity={(1 - flow) * clamp(1 - toPhone * 1.4) + 0}>
+              <line x1={FA.x} y1={FA.y - 52} x2={FA.x + 80 * FA.cw * g(c.ruler)} y2={FA.y - 52} stroke="#e6edf6" strokeWidth={3} />
+              {Array.from({ length: 9 }, (_, k) => (
+                <line key={k} x1={FA.x + k * 10 * FA.cw} y1={FA.y - 60} x2={FA.x + k * 10 * FA.cw} y2={FA.y - 44} stroke="#e6edf6" strokeWidth={2} opacity={clamp(g(c.ruler) * 9 - k)} />
+              ))}
+              <Txt x={FA.x + 80 * FA.cw} y={FA.y - 70} size={26} color="#e6edf6" opacity={g(c.ruler)}>column 80</Txt>
+              <line x1={FA.x + 80 * FA.cw + 8} y1={FA.y - 40} x2={FA.x + 80 * FA.cw + 8} y2={FA.y - 40 + (linesOf(A) * PITCH + 10) * g(c.ruler)} stroke={RED} strokeWidth={4} strokeDasharray="10 7" />
+            </g>
+          )}
+          {/* red return marks at each hard break, carried with the line ends */}
+          {g(c.ruler) > 0.003 &&
+            A_ENDS.slice(0, -1).map((e, k) => {
+              const idx = A.indexOf(e);
+              const p = paraBlocks[idx];
+              return (
+                <text key={k} x={p.x + p.w + 8} y={p.y + 9} fontSize={36} fontWeight={900} fill={RED} opacity={clamp(g(c.ruler) * 3 - k) * (1 - flow)}>
+                  ↵
+                </text>
+              );
+            })}
+          {(() => {
+            const u = smooth(toPhone);
+            const x = lerp(640, 250, u);
+            const y = lerp(FA.y - 170, 300, u);
+            return (
+              <>
+                <Txt x={x} y={y} size={40} color={RED} weight={900} opacity={g(c.mustNot) * (1 - flow)}>MUST NOT</Txt>
+                <Txt x={x} y={y + 42} size={30} color={RED} weight={700} opacity={g(c.mustNot) * (1 - flow)}>hard-break paragraphs</Txt>
+              </>
+            );
+          })()}
+          <Cross x={box.x + box.w + 70} y={box.y + box.h / 2} r={34} opacity={toPhone * (1 - flow)} />
+          {/* labels for the two screens */}
+          <Txt x={box.x + box.w / 2} y={box.y - 16} size={28} opacity={split * (1 - toMd)}>phone</Txt>
+          <Txt x={box.x + box.w / 2} y={box.y - 16} size={28} color={GREEN_LIT} opacity={toMd}>markdown</Txt>
+        </g>
+      )}
+      {split > 0.003 && (
+        <g opacity={split * (1 - toMd)}>
+          <rect x={lapBox.x} y={lapBox.y} width={lapBox.w} height={lapBox.h} rx={14} fill="#0f1626" stroke="#c9d1dc" strokeOpacity={0.8} strokeWidth={3} />
+          <path d={`M${lapBox.x - 30} ${lapBox.y + lapBox.h + 4} h${lapBox.w + 60} l-24 18 h${-lapBox.w - 12} Z`} fill="#58606c" />
+          {WORDS.map((_, i) => {
+            const from = place(C[i], FB);
+            const to = place(D[i], FLAP);
+            const u = smooth(clamp(split * 1.2 - (i / WORDS.length) * 0.2));
+            return <rect key={i} x={lerp(from.x, to.x, u)} y={lerp(from.y, to.y, u) - BLOCK_H / 2} width={lerp(from.w, to.w, u)} height={BLOCK_H} rx={7} fill="#c9cfd8" />;
+          })}
+          <Txt x={lapBox.x + lapBox.w / 2} y={lapBox.y - 16} size={28}>laptop</Txt>
+        </g>
+      )}
+
+      {/* ---------------- L4: no HTML; markdown in, out; the client decides ---------------- */}
+      {(() => {
+        const op = (1 - l4Out);
+        if (toMd <= 0.003 || op <= 0.003) return null;
+        const html = g(c.html);
+        const bounce = g(c.bounce);
+        const mdIn = g(c.mdIn);
+        const fade = clamp(mdIn * 2);
+        const barrierX = boxMd.x + boxMd.w + 40;
+        const hx = lerp(1300, barrierX + 14, smooth(html)) + bounce * 120 - Math.sin(bounce * Math.PI) * -20;
+        const hy = 300 - Math.sin(bounce * Math.PI) * 60;
+        const client = g(c.client);
+        const pick = g(c.pick);
+        const sel = pick > 0 ? (Math.floor(life / 1.6) % 2) : -1;
+        const lookX = 950;
+        return (
+          <g opacity={op}>
+            {/* barrier and the HTML chip */}
+            <g opacity={g(c.barrier) * (1 - fade)}>
+              <rect x={barrierX - 6} y={170} width={12} height={290} rx={6} fill={RED} />
+              <Txt x={barrierX} y={150} size={28} color={RED} weight={800}>MUST NOT</Txt>
+            </g>
+            {html > 0.003 && (
+              <g opacity={(1 - fade)}>
+                <rect x={hx} y={hy - 30} width={250} height={56} rx={12} fill="#2a1416" stroke={RED} strokeWidth={3} />
+                <text x={hx + 18} y={hy + 7} fontSize={24} fontFamily={MONO} fontWeight={700} fill="#ffb4ae">
+                  {'<div style=…>'}
+                </text>
+                <Cross x={hx + 290} y={hy - 2} r={26} opacity={bounce} />
+                <Txt x={hx + 125} y={hy + 70} size={28} color={RED} weight={800} opacity={bounce}>no HTML</Txt>
+              </g>
+            )}
+            {/* markdown in / out */}
+            <Arrow x1={70} y1={360} x2={boxMd.x - 14} y2={360} u={mdIn} color={GREEN_LIT} width={6} />
+            <Txt x={(70 + boxMd.x) / 2} y={330} size={26} color={GREEN_LIT} opacity={mdIn}>markdown in</Txt>
+            <Arrow x1={boxMd.x + boxMd.w + 14} y1={360} x2={lookX - 18} y2={360} u={g(c.mdOut)} color={GREEN_LIT} width={6} />
+            <Txt x={(boxMd.x + boxMd.w + lookX) / 2} y={400} size={26} color={GREEN_LIT} opacity={g(c.mdOut)}>markdown out</Txt>
+            {/* the client and its two looks */}
+            {client > 0.003 && (
+              <g opacity={client}>
+                <Txt x={lookX + 140} y={128} size={28} weight={700}>the client decides</Txt>
+                {[0, 1].map((k) => {
+                  const y = 156 + k * 190;
+                  const light = k === 0;
+                  const on = sel === k;
+                  return (
+                    <g key={k} transform={`translate(${lookX + (1 - client) * 80},${y})`}>
+                      {on && <rect x={-8} y={-8} width={296} height={176} rx={18} fill="none" stroke={GREEN_LIT} strokeWidth={5} />}
+                      <rect width={280} height={160} rx={12} fill={light ? '#f3efe4' : '#111827'} stroke={light ? '#fff' : '#4b5563'} strokeWidth={2} />
+                      <text x={20} y={44} fontSize={26} fontFamily={light ? 'Georgia, serif' : UI} fontWeight={light ? 600 : 800} fill={light ? '#2d2a22' : GREEN_LIT}>
+                        {TITLE}
+                      </text>
+                      {[0, 1, 2].map((r) => (
+                        <rect key={r} x={20} y={68 + r * 28} width={[240, 220, 150][r]} height={13} rx={6} fill={light ? '#b9b2a2' : '#6b7280'} />
+                      ))}
+                    </g>
+                  );
+                })}
+              </g>
+            )}
+          </g>
+        );
+      })()}
+
+      {/* ---------------- L6: any client rebuilds the page ---------------- */}
+      {anyClient > 0.003 && (
+        <g opacity={anyClient}>
+          <rect x={486} y={110} width={150} height={92} rx={16} fill="#121a2c" stroke="#e6edf6" strokeWidth={2.5} />
+          <Txt x={561} y={149} size={26} weight={700} halo={false}>any</Txt>
+          <Txt x={561} y={182} size={26} weight={700} halo={false}>client</Txt>
+        </g>
+      )}
+      {gTags > 0.003 && (
+        <g opacity={gTags}>
+          <path d={`M${CARD0.x - 14} ${CARD0.y + rowY(1)} h-12 V${CARD0.y + rowY(4) + ROW_H} h12`} fill="none" stroke={CARD_LIT} strokeWidth={4} />
+          <Txt x={CARD0.x - 36} y={CARD0.y + rowY(3) + 4} size={30} anchor="end" color={CARD_LIT} weight={800}>tags</Txt>
+        </g>
+      )}
+      <Txt x={CARD0.x - 30} y={CARD0.y + CONTENT_Y + 56} size={30} anchor="end" color={GREEN_LIT} weight={800} opacity={gContent}>
+        content
+      </Txt>
+      {equals > 0.003 && (
+        <g transform={`translate(${lerp(575, (PAGE_FIN.x + PAGE_W * PAGE_FIN.s + CARD_FIN.x) / 2, fin)},${lerp(330, 320, fin)}) scale(${0.6 + 0.4 * equals})`} opacity={clamp(equals * 2)}>
+          <rect x={-40} y={-26} width={80} height={16} rx={8} fill="#f2f5fb" />
+          <rect x={-40} y={10} width={80} height={16} rx={8} fill="#f2f5fb" />
+        </g>
+      )}
+
+      {/* ---------------- L7: kind 30023; travels as data; a typo tomorrow? ---------------- */}
+      <Txt x={CARD_FIN.x + (CARD_FIN.w * CARD_FIN.s) / 2} y={98} size={40} color={GREEN_LIT} weight={800} opacity={g(c.kindLabel)}>
+        kind 30023
+      </Txt>
+      {fin > 0.003 && (
+        <g opacity={clamp(fin * 1.5)}>
+          <RelaySlab x={1030 + (1 - fin) * 200} y={230} w={200} h={180} label="relay" />
+          <Arrow x1={CARD_FIN.x + CARD_FIN.w * CARD_FIN.s + 12} y1={320} x2={1018} y2={320} u={travel} color="#c9d1dc" width={5} dash="2 12" />
+          {travel > 0.99 &&
+            [0, 1, 2].map((k) => {
+              const ph = (life * 0.45 + k / 3) % 1;
+              const x = lerp(CARD_FIN.x + CARD_FIN.w * CARD_FIN.s + 16, 1010, ph);
+              return <rect key={k} x={x - 14} y={306} width={28} height={28} rx={5} fill="url(#nips-long-form-card)" stroke={CARD_LIT} strokeWidth={2} opacity={bump(ph)} />;
+            })}
+        </g>
+      )}
+      {question > 0.003 && (
+        <g opacity={question}>
+          <Txt x={955} y={lerp(310, 250, question)} size={84} color={RED} weight={800}>?</Txt>
+          <Txt x={1090} y={140} size={30} color="#f2f5fb" weight={700}>a typo tomorrow?</Txt>
+        </g>
+      )}
+    </Camera>
   );
 }
 

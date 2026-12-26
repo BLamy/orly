@@ -1,927 +1,1540 @@
-// Only the Blocks You Touch
-//
-// Backing source: ~/Dev/wasm-vm — `crates/storage` (E3-T01 chunked image format:
-// ImageManifest, ChunkIndex, Layout::Split), `docs/design/chunked-image.md`,
-// `docs/design/image-pipeline.md`, `crates/storage/src/prefetch.rs` (Readahead +
-// boot_prefetch), `crates/storage/src/overlay.rs` + `docs/design/cow-overlay.md`
-// (OVERLAY_BLOCK = 4096), and the committed artifacts in
-// `releases/chunked-alpine/`: manifest.json (image_len 805,306,368 · chunk_size
-// 131,072 · layout "split" → 6,144 chunks), 3,765 distinct files under chunks/,
-// and boot-profile.json — the real ordered list of the first 100 chunks a boot
-// to `login:` touches. Those 100 indices are the data in BOOT_PROFILE below.
-//
-// Second movement (formerly its own chapter, "The Swarm Is the Mirror"): the
-// same manifest published as a torrent scoped to YOUR TAILNET — peers are the
-// authenticated tabs/machines of chapter 2, ACLs gate who may join, the bucket
-// is demoted to web seed (R2 or S3 or both; with an active swarm the seed goes
-// quiet and egress stops dominating the bill), guest reads jump the queue as
-// critical pieces, and per-piece availability re-derives the boot profile.
-//
-// Centerpiece: the whole disk as a 6,144-cell grid. It lights up chunk by
-// chunk, then parks left while the tailnet swarm forms on the right.
+// Linux in a Tab, chapter 1: the 768 MB disk as one big grid of 6,144 chunks that a boot barely touches, then shares.
+import type { ReactNode } from 'react';
+import { CanvasLayer, Timeline, ease, mulberry32, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  BOOT_PROFILE,
+  BUCKET,
+  CHUNK,
+  COLS,
+  COUNT,
+  CastDefs,
+  Cross,
+  DIM,
+  DISK,
+  Drum,
+  Glow,
+  HOT,
+  HOT_LIT,
+  HOT_ORDER,
+  HOT_SET,
+  INK,
+  KeyIcon,
+  Label,
+  LockIcon,
+  Node,
+  PEER,
+  PEER_LIT,
+  RIGHT,
+  ROWS,
+  SOFT,
+  StageLight,
+  TEXTURE,
+  TAB,
+  TAB_LIT,
+  TROUBLE,
+  TabFrame,
+  Tag,
+  Terminal,
+  Tick,
+  bump,
+  clamp01,
+  drawDisk,
+  fmt,
+  lerp,
+  mix,
+  mono,
+  prog,
+  rgba,
+  smooth,
+  ui,
+  vis,
+} from './cast';
+import recording from './chapter-1.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'wasm-vm-internals-1';
 
-// ---------------------------------------------------------------------------
-// The image, to scale: 805,306,368 bytes in 131,072-byte chunks = 6,144 chunks.
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------- geometry
+const CELL = 6.2;
+interface Pose {
+  x: number;
+  y: number;
+  s: number;
+}
+const HOME: Pose = { x: 428, y: 298, s: 1 };
+const PARK: Pose = { x: 270, y: 300, s: 0.55 };
+const SIDE: Pose = { x: 250, y: 300, s: 0.6 };
+const RING: Pose = { x: 640, y: 290, s: 0.5 };
+const HEAT: Pose = { x: 455, y: 298, s: 0.95 };
+const FINAL: Pose = { x: 380, y: 300, s: 0.85 };
+const poseInterp = (a: Pose, b: Pose) => (u: number): Pose => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), s: lerp(a.s, b.s, u) });
 
-const IMAGE_LEN = 805306368;
-const CHUNK = 131072;
-const COUNT = IMAGE_LEN / CHUNK; // 6144
-const DISTINCT = 3765; // files actually under releases/chunked-alpine/chunks/
+const origin = (p: Pose) => {
+  const c = CELL * p.s;
+  return { x0: p.x - (COLS * c) / 2, y0: p.y - (ROWS * c) / 2, c };
+};
+const cellAt = (p: Pose, i: number) => {
+  const o = origin(p);
+  return { x: o.x0 + (i % COLS) * o.c + o.c / 2, y: o.y0 + Math.floor(i / COLS) * o.c + o.c / 2, c: o.c };
+};
 
-const COLS = 96;
-const ROWS = COUNT / COLS; // 64
-const CELL = 7;
-const GX = 640 - (COLS * CELL) / 2;
-const GY = 80;
-const GRID_CY = GY + (ROWS * CELL) / 2; // grid center y; the parked grid pivots on it
-const cellX = (i: number): number => GX + (i % COLS) * CELL;
-const cellY = (i: number): number => GY + Math.floor(i / COLS) * CELL;
-
-// The real recorded boot profile: releases/chunked-alpine/boot-profile.json.
-const BOOT_PROFILE = [
-  0, 2, 3, 2048, 66, 67, 4, 152, 88, 89, 90, 73, 94, 92, 93, 91, 68, 69, 72, 71, 78, 82, 169,
-  123, 131, 83, 79, 141, 147, 70, 84, 142, 180, 143, 80, 77, 128, 130, 129, 95, 96, 97, 5, 253,
-  197, 211, 145, 81, 74, 213, 215, 216, 214, 255, 87, 153, 4095, 4094, 4093, 4092, 4083, 16,
-  4088, 1, 8, 32, 246, 161, 159, 175, 133, 168, 261, 276, 277, 146, 174, 204, 205, 144, 162,
-  247, 248, 166, 163, 212, 140, 240, 245, 241, 164, 242, 243, 244, 165, 260, 252, 249, 250, 251,
-];
-const HOT = new Set(BOOT_PROFILE);
-
-// The single read the scene zooms in on: a 4 KiB virtio-blk request.
-const READ_OFFSET = 8_781_824; // bytes
+// The read the chapter follows: 4 KiB at byte 8,781,824.
+const READ_OFFSET = 8_781_824;
 const READ_CHUNK = Math.floor(READ_OFFSET / CHUNK); // 67
-const READ_INTRA = READ_OFFSET % CHUNK;
-
-// A sequential run that trips readahead (three consecutive accesses → window 4).
+const READ_REM = READ_OFFSET % CHUNK; // 0
 const RUN = [300, 301, 302];
 const AHEAD = [303, 304, 305, 306];
+const PATCHES = [67, 130, 131, 2048];
+const CRIT = 2900; // the critical read in the swarm section (an example position)
+const NEAR = [2899, 2901, 2902, 2903, 2804, 2996];
 
-// Copy-on-write: 4 KiB overlay blocks written above the immutable base.
-const OVERLAY_BLOCKS = [
-  { i: 67, k: 0 },
-  { i: 130, k: 1 },
-  { i: 131, k: 2 },
-  { i: 2048, k: 3 },
-];
-
-const MB = (chunks: number): string => ((chunks * CHUNK) / 1_048_576).toFixed(1);
-
-// ---------------------------------------------------------------------------
-// Movement 2 — the grid parks left (one transform over the whole field) and
-// the tailnet swarm takes the right half of the stage.
-// ---------------------------------------------------------------------------
-
-// Park transform: scale about the origin plus a translate chosen so the grid
-// center (640, GRID_CY) lands at (300, PARK_CY).
-const PARK_S = 0.62;
-const PARK_CY = 360;
-const PARK_TX = 300 - 640 * PARK_S; // ≈ -96.8
-const PARK_TY = PARK_CY - GRID_CY * PARK_S;
-
-const SW_CX = 930;
-const SW_CY = 340;
-const SW_R = 124;
-const ORIGIN = { x: SW_CX, y: 110 }; // the bucket, above the ring
-const TAILNET_Y = SW_CY + SW_R + 76; // tailnet label sits below the ring, clear of the seed line
-const NOTE_Y = TAILNET_Y + 26; // one-line notes under the ring
-const YOU = 0;
-const PEERS = Array.from({ length: 8 }, (_, k) => {
-  const a = -Math.PI / 2 + (k * 2 * Math.PI) / 8;
-  return { x: SW_CX + SW_R * Math.cos(a), y: SW_CY + SW_R * Math.sin(a) };
-});
-const MESH: Array<[number, number]> = [
-  [0, 3], [0, 5], [1, 4], [1, 6], [2, 5], [2, 7], [3, 6], [4, 7], [0, 2], [5, 7],
-];
-
-// Per-piece availability (seeder count out of 8) for the heat-map beat.
-const availability = (i: number): number =>
-  HOT.has(i) ? 7 + (i % 2) : (i * 2654435761) % 8 < 2 ? 1 + (i % 2) : 0;
-
-const CAM_WIDE: CameraState = { x: 640, y: 340, k: 0.98 };
-const CAM_CELL: CameraState = { x: cellX(READ_CHUNK) + 40, y: cellY(READ_CHUNK) + 120, k: 1.75 };
-const CAM_RUN: CameraState = { x: cellX(RUN[0]) + 40, y: cellY(RUN[0]) + 30, k: 2.2 };
-const CAM_OVERLAY: CameraState = { x: 640, y: 400, k: 1.15 };
-const CAM_SWARM: CameraState = { x: 700, y: 340, k: 1.0 };
-const CAM_PARK: CameraState = { x: 640, y: 340, k: 1.0 };
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  imageU: ChannelRef<number>;
-  monoU: ChannelRef<number>;
-  splitU: ChannelRef<number>;
-  hashU: ChannelRef<number>;
-  dedupeU: ChannelRef<number>;
-  readU: ChannelRef<number>;
-  mathU: ChannelRef<number>;
-  verifyU: ChannelRef<number>;
-  bootU: ChannelRef<number>;
-  raU: ChannelRef<number>;
-  cowU: ChannelRef<number>;
-  shiftU: ChannelRef<number>;
-  originU: ChannelRef<number>;
-  stormU: ChannelRef<number>;
-  mapU: ChannelRef<number>;
-  swarmU: ChannelRef<number>;
-  seedU: ChannelRef<number>;
-  econU: ChannelRef<number>;
-  prioU: ChannelRef<number>;
-  fillU: ChannelRef<number>;
-  availU: ChannelRef<number>;
-  trustU: ChannelRef<number>;
-  giveU: ChannelRef<number>;
-  dimAll: ChannelRef<number>;
-  closeU: ChannelRef<number>;
+// Dedupe: 6,144 chunks → 3,765 distinct files. Which chunks repeat is drawn as an example.
+const DISTINCT = 3765;
+const rand = mulberry32(11);
+const DUP_A = 1203;
+const DUP_B = 4410;
+const dupOf = new Int16Array(COUNT).fill(-1);
+const dupDelay = new Float32Array(COUNT);
+{
+  const protect = new Set<number>([...BOOT_PROFILE, READ_CHUNK, READ_CHUNK + 1, ...RUN, ...AHEAD, ...PATCHES, CRIT, ...NEAR, DUP_B]);
+  const order = Array.from({ length: COUNT }, (_, i) => i).filter((i) => !protect.has(i) && i !== DUP_A);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const dups = [DUP_A, ...order.slice(0, COUNT - DISTINCT - 1)];
+  const isDup = new Set(dups);
+  const keep = Array.from({ length: COUNT }, (_, i) => i).filter((i) => !isDup.has(i));
+  for (const d of dups) {
+    // a twin nearby, so the slide is short and readable
+    let best = keep[Math.floor(rand() * keep.length)];
+    for (let k = 0; k < 6; k++) {
+      const c = keep[Math.floor(rand() * keep.length)];
+      if (Math.abs((c % COLS) - (d % COLS)) + Math.abs(Math.floor(c / COLS) - Math.floor(d / COLS)) < Math.abs((best % COLS) - (d % COLS)) + Math.abs(Math.floor(best / COLS) - Math.floor(d / COLS))) best = c;
+    }
+    dupOf[d] = best;
+    dupDelay[d] = rand();
+  }
+  dupOf[DUP_A] = DUP_B;
+  dupDelay[DUP_A] = 0;
 }
 
-export function buildScene(): Scene {
+// Availability out of 8 example peers: boot path held by 7 or 8, the rest by 0 to 2.
+const avail = new Uint8Array(COUNT);
+{
+  const r = mulberry32(5);
+  for (let i = 0; i < COUNT; i++) avail[i] = HOT_SET.has(i) ? 7 + Math.floor(r() * 2) : Math.floor(r() * r() * 3);
+}
+const heatColor = (n: number) => (n >= 7 ? HOT_LIT : n >= 2 ? '#2f7f8f' : n === 1 ? '#1d4650' : '#161c22');
+
+// Example manifest hashes (not the real digests).
+const fakeHash = (i: number) => {
+  let h = Math.imul(i + 1, 2654435761) >>> 0;
+  let s = '';
+  for (let k = 0; k < 6; k++) {
+    h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+    s += ((h >>> 7) & 15).toString(16);
+  }
+  return s;
+};
+const SAME_HASH = '9c2e71';
+
+// The tailnet ring.
+const RX = 330;
+const RY = 200;
+interface PeerDef {
+  a: number;
+  name?: string;
+}
+const TAB_ANGLE = 140;
+const PEERS: PeerDef[] = [{ a: 200 }, { a: 245, name: 'home desktop' }, { a: 290 }, { a: 340, name: 'work laptop' }, { a: 22 }, { a: 62 }, { a: 100, name: 'teammate' }];
+const SEED_ANGLE = 315;
+const STRANGERS = [
+  { x: 150, y: 140 },
+  { x: 1130, y: 140 },
+  { x: 140, y: 440 },
+  { x: 1140, y: 450 },
+];
+const onRing = (rp: Pose, a: number) => ({ x: rp.x + RX * rp.s * Math.cos((a * Math.PI) / 180), y: rp.y + RY * rp.s * Math.sin((a * Math.PI) / 180) });
+const BITS = PEERS.map((_, k) => Array.from({ length: 8 }, (_, j) => (Math.sin(k * 7.1 + j * 3.3) > -0.2 ? 1 : 0)));
+
+// ---------------------------------------------------------------------------- timeline
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_WIDE, cameraInterp);
-  const imageU = tl.channel('imageU', 0);
-  const monoU = tl.channel('monoU', 0);
-  const splitU = tl.channel('splitU', 0);
-  const hashU = tl.channel('hashU', 0);
-  const dedupeU = tl.channel('dedupeU', 0);
-  const readU = tl.channel('readU', 0);
-  const mathU = tl.channel('mathU', 0);
-  const verifyU = tl.channel('verifyU', 0);
-  const bootU = tl.channel('bootU', 0);
-  const raU = tl.channel('raU', 0);
-  const cowU = tl.channel('cowU', 0);
-  const shiftU = tl.channel('shiftU', 0);
-  const originU = tl.channel('originU', 0);
-  const stormU = tl.channel('stormU', 0);
-  const mapU = tl.channel('mapU', 0);
-  const swarmU = tl.channel('swarmU', 0);
-  const seedU = tl.channel('seedU', 0);
-  const econU = tl.channel('econU', 0);
-  const prioU = tl.channel('prioU', 0);
-  const fillU = tl.channel('fillU', 0);
-  const availU = tl.channel('availU', 0);
-  const trustU = tl.channel('trustU', 0);
-  const giveU = tl.channel('giveU', 0);
-  const dimAll = tl.channel('dimAll', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
 
-  // ======================= movement 1 · the lazy disk =======================
+  const pose = tl.channel<Pose>('pose', { x: 428, y: 330, s: 0.94 }, poseInterp);
+  tl.tween(pose, HOME, { at: 0.05, dur: 1.3, ease: ease.enter });
+  const rp = tl.channel<Pose>('ring', { x: 640, y: 290, s: 1 }, poseInterp);
 
-  // — Beat 1 · the disk —
-  tl.caption({
-    at: 0.5,
-    dur: 6.95,
-    text: 'This is the Alpine disk image that wasm-vm boots in a browser tab. Seven hundred and sixty-eight megabytes of ext4, and the browser needs to behave as though all of it is available at once.',
-  });
-  tl.tween(imageU, 1, { at: 0.7, dur: 1.6, ease: ease.draw });
-  tl.hold(6.9, 0.6);
+  // 0 — the disk, all of it
+  const rise = prog(tl, 'rise', 0.05, 1.0, ease.enter);
+  const frame = vis(tl, 'frame', voice.on(0, 'browser'), voice.at(2), 0.7, 0.6);
+  const nameV = vis(tl, 'nameV', voice.on(0, 'Alpine'), voice.at(1), 0.5, 0.5);
+  const ext4 = vis(tl, 'ext4', voice.on(0, 'ext4'), voice.on(1, 'download'), 0.5, 0.4);
+  const mb = vis(tl, 'mb', voice.on(0, 'sixty-eight'), voice.at(2) + 0.2, 0.5, 0.5);
+  const all = tl.channel('all', 0);
+  tl.tween(all, 1, { at: voice.on(0, 'all of it'), dur: 0.5, ease: ease.enter });
+  tl.tween(all, 0.45, { at: voice.on(0, 'all of it') + 0.6, dur: 1.0, ease: ease.move });
+  tl.tween(all, 0, { at: voice.end(0) + 0.2, dur: 0.6, ease: ease.move });
 
-  // — Beat 2 · the naive way —
-  tl.caption({
-    at: 7.5,
-    dur: 6.75,
-    text: 'The obvious approach is to download the whole thing before you boot. On a good connection that is a minute of staring at a progress bar, and on a bad one it is a reason to close the tab.',
-  });
-  tl.tween(monoU, 1, { at: 7.8, dur: 3.4, ease: ease.linear });
-  tl.hold(13.7, 0.6);
+  // 1 — download it all
+  const dl = tl.channel('dl', 0);
+  tl.tween(dl, 0.3, { at: voice.on(1, 'download'), dur: voice.on(1, 'bad one') - voice.on(1, 'download'), ease: ease.linear });
+  tl.tween(dl, 0.31, { at: voice.on(1, 'bad one'), dur: 1.4, ease: ease.enter });
+  tl.tween(dl, 0, { at: voice.end(1) + 0.2, dur: 0.8, ease: ease.move });
+  const dlV = vis(tl, 'dlV', voice.on(1, 'download'), voice.end(1) + 0.2, 0.5, 0.7);
+  const bad = vis(tl, 'bad', voice.on(1, 'bad one'), voice.end(1) + 0.2, 0.4, 0.7);
+  const xMark = prog(tl, 'xMark', voice.on(1, 'close'), 0.5, ease.enter);
 
-  // — Beat 3 · cut it up —
-  tl.caption({
-    at: 14.3,
-    dur: 6.95,
-    text: 'So the image is cut into fixed chunks of a hundred and twenty-eight kilobytes each. Six thousand one hundred and forty-four of them, and a manifest that lists a cryptographic hash of every single one, in order.',
-  });
-  tl.tween(monoU, 0, { at: 14.5, dur: 0.8, ease: ease.move });
-  tl.tween(splitU, 1, { at: 15.0, dur: 1.8, ease: ease.draw });
-  tl.tween(hashU, 1, { at: 17.2, dur: 1.6, ease: ease.enter });
-  tl.hold(20.7, 0.6);
+  // 2 — cut into chunks, the manifest
+  const cut = prog(tl, 'cut', voice.on(2, 'cut'), 1.6, ease.linear);
+  const lift = tl.channel('lift', 0);
+  tl.tween(lift, 1, { at: voice.on(2, 'hundred'), dur: 0.9, ease: ease.move });
+  tl.tween(lift, 0, { at: voice.on(2, 'manifest'), dur: 0.8, ease: ease.move });
+  const count = tl.channel('count', 0);
+  tl.set(count, COUNT, voice.on(2, 'Six thousand')); // the spoken figure, from its first word
+  const countV = vis(tl, 'countV', voice.on(2, 'Six thousand'), voice.end(3) + 0.3, 0.4, 0.6);
+  const man = vis(tl, 'man', voice.on(2, 'manifest'), voice.at(3) + 0.1, 0.6, 0.5);
+  const hashes = prog(tl, 'hashes', voice.on(2, 'hash'), 0.6, ease.enter);
+  const scroll = tl.channel('scroll', 0);
+  tl.tween(scroll, 40, { at: voice.on(2, 'every single'), dur: 4.2, ease: ease.linear });
 
-  // — Beat 4 · content addressing —
-  tl.caption({
-    at: 21.3,
-    dur: 7.15,
-    text: 'Each chunk is stored under its own hash, so two identical chunks become one file. Six thousand chunks collapse to three thousand seven hundred and sixty-five distinct objects, and every one of them can be cached forever, because its name is its content.',
-  });
-  tl.tween(dedupeU, 1, { at: 21.8, dur: 2.0, ease: ease.move });
-  tl.hold(27.9, 0.6);
+  // 3 — dedupe
+  const pair = vis(tl, 'pair', voice.on(3, 'own hash'), voice.end(3) + 0.3, 0.6, 0.6);
+  const merge = prog(tl, 'merge', voice.on(3, 'become one'), 0.9, ease.move);
+  const collapse = prog(tl, 'collapse', voice.on(3, 'collapse') - 0.1, 3.0, ease.linear);
+  tl.tween(count, DISTINCT, { at: voice.on(3, 'three thousand') - 0.1, dur: 0.5, ease: ease.move });
+  const distinct = prog(tl, 'distinct', voice.on(3, 'three thousand') - 0.1, 0.5, ease.enter);
+  const cached = vis(tl, 'cached', voice.on(3, 'cached'), voice.end(3) + 0.3, 0.5, 0.6);
+  const nameIs = vis(tl, 'nameIs', voice.on(3, 'name is'), voice.end(3) + 0.3, 0.5, 0.6);
+  const refill = prog(tl, 'refill', voice.end(3) + 0.3, 0.8, ease.move);
 
-  // — Beat 5 · what the guest actually asks for —
-  tl.caption({
-    at: 28.5,
-    dur: 6.95,
-    text: 'Now watch what the guest actually asks for. Linux never requests a disk image. It requests a block: four kilobytes, at some byte offset, through virtio.',
-  });
-  tl.tween(cam, CAM_CELL, { at: 28.7, dur: 1.8, ease: ease.move });
-  tl.tween(readU, 1, { at: 29.6, dur: 1.0, ease: ease.pop });
-  tl.hold(34.9, 0.6);
+  // 4 — what the guest asks for
+  const guest = vis(tl, 'guest', voice.on(4, 'guest'), voice.at(5), 0.6, 0.5);
+  const wholeReq = tl.channel('wholeReq', 0);
+  tl.tween(wholeReq, 1, { at: voice.on(4, 'never'), dur: 0.6, ease: ease.move });
+  const strike = prog(tl, 'strike', voice.on(4, 'disk image'), 0.4, ease.enter);
+  tl.tween(wholeReq, 2, { at: voice.after(4, 'disk image') + 0.4, dur: 0.6, ease: ease.move });
+  const req = vis(tl, 'req', voice.on(4, 'block'), voice.on(5, 'one division'), 0.5, 0.4);
+  const kb4 = vis(tl, 'kb4', voice.on(4, 'four kilobytes'), undefined, 0.4);
+  const offV = vis(tl, 'offV', voice.on(4, 'byte offset') - 0.6, undefined, 0.4);
+  const virtio = vis(tl, 'virtio', voice.on(4, 'virtio'), voice.at(5) + 0.3, 0.4, 0.4);
+  const thread = prog(tl, 'thread', voice.on(4, 'four kilobytes'), 0.9, ease.draw);
+  const threadV = vis(tl, 'threadV', voice.on(4, 'block'), voice.at(6), 0.3, 0.4);
 
-  // — Beat 6 · the division —
-  tl.caption({
-    at: 35.5,
-    dur: 6.95,
-    text: 'And turning that offset into a chunk is one division. The offset over the chunk size is which chunk; the remainder is how far into it. One four-kilobyte read touches exactly one chunk.',
-  });
-  tl.tween(mathU, 1, { at: 36.0, dur: 1.4, ease: ease.enter });
-  tl.hold(41.9, 0.6);
+  // 5 — one division
+  const eq = vis(tl, 'eq', voice.on(5, 'one division'), voice.at(6) - 0.1, 0.6, 0.5);
+  const which = vis(tl, 'which', voice.on(5, 'which chunk'), undefined, 0.5);
+  const sel = tl.channel('sel', 0);
+  tl.tween(sel, 1, { at: voice.on(5, 'which chunk'), dur: 0.6, ease: ease.enter });
+  tl.tween(sel, 0, { at: voice.at(7) - 0.4, dur: 0.6, ease: ease.move });
+  const bracket = vis(tl, 'bracket', voice.on(5, 'which chunk'), voice.on(5, 'aligned'), 0.9, 0.5);
+  const rem = vis(tl, 'rem', voice.on(5, 'remainder'), undefined, 0.5);
+  const bar = vis(tl, 'bar', voice.on(5, 'aligned'), voice.at(6) + 0.1, 0.8, 0.4);
+  const oneChunk = vis(tl, 'oneChunk', voice.on(5, 'touches'), voice.end(5) + 0.4, 0.4, 0.4);
+  const ghost = vis(tl, 'ghost', voice.on(5, 'touches') + 0.6, voice.at(6) + 0.1, 0.5, 0.4);
 
-  // — Beat 7 · fetch and verify —
-  tl.caption({
-    at: 42.5,
-    dur: 6.75,
-    text: 'That one chunk gets fetched, hashed, and compared against the manifest before a single byte reaches the guest. A mismatch is a typed error and a refetch — never a panic, and never silently wrong data.',
-  });
-  tl.tween(verifyU, 1, { at: 43.0, dur: 1.6, ease: ease.pop });
-  tl.hold(48.7, 0.6);
+  // 6 — fetch, hash, compare
+  const pipe = vis(tl, 'pipe', voice.at(6) + 0.4, voice.end(6) + 0.3, 0.5, 0.6);
+  const fetch1 = prog(tl, 'fetch1', voice.on(6, 'fetched'), 0.9, ease.move);
+  const hash1 = prog(tl, 'hash1', voice.on(6, 'hashed'), 0.9, ease.move);
+  const cmp1 = prog(tl, 'cmp1', voice.on(6, 'compared'), 0.8, ease.enter);
+  const pass1 = prog(tl, 'pass1', voice.on(6, 'single byte'), 1.0, ease.move);
+  const fetch2 = prog(tl, 'fetch2', voice.on(6, 'mismatch') - 0.9, 0.9, ease.move);
+  const bad2 = prog(tl, 'bad2', voice.on(6, 'mismatch'), 0.4, ease.enter);
+  const back2 = prog(tl, 'back2', voice.on(6, 'refetch'), 1.0, ease.move);
+  const never = vis(tl, 'never', voice.on(6, 'silently'), voice.end(6) + 0.3, 0.5, 0.5);
 
-  // — Beat 8 · the boot profile —
-  tl.caption({
-    at: 49.3,
-    dur: 7.55,
-    text: 'Do that for a whole boot and the picture is startling. The recorded profile of booting this image to a login prompt is one hundred chunks. Twelve and a half megabytes of a seven hundred and sixty-eight megabyte disk — about one and a half percent.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 49.5, dur: 1.6, ease: ease.move });
-  tl.tween(bootU, 1, { at: 50.4, dur: 3.4, ease: ease.linear });
-  tl.hold(56.3, 0.6);
+  // 7 — a boot touches 100 chunks
+  const login = vis(tl, 'login', voice.on(7, 'whole boot'), voice.at(8) - 0.3, 0.6, 0.6);
+  const boot = prog(tl, 'boot', voice.on(7, 'recorded'), voice.after(7, 'one hundred chunks') - voice.on(7, 'recorded'), ease.linear);
+  const bootCount = vis(tl, 'bootCount', voice.on(7, 'recorded'), voice.end(8) + 0.2, 0.5, 0.6);
+  const shrink100 = prog(tl, 'shrink100', voice.at(8) - 0.2, 0.9, ease.move);
+  const gather = tl.channel('gather', 0);
+  tl.tween(gather, 1, { at: voice.on(7, 'Twelve'), dur: 1.3, ease: ease.move });
+  tl.tween(gather, 0, { at: voice.at(8) - 0.3, dur: 0.6, ease: ease.move });
+  const of768 = vis(tl, 'of768', voice.on(7, 'seven hundred'), voice.end(8) + 0.2, 0.5, 0.6);
 
-  // — Beat 9 · readahead —
-  tl.caption({
-    at: 56.9,
-    dur: 6.95,
-    text: 'Streaming reads get help. Three consecutive chunks in a row is treated as a stream rather than a coincidence, and the next four are fetched before the guest asks — so copying a large file does not pay a round trip per block.',
-  });
-  tl.tween(cam, CAM_RUN, { at: 57.1, dur: 1.6, ease: ease.move });
-  tl.tween(raU, 1, { at: 58.0, dur: 2.0, ease: ease.move });
-  tl.hold(63.3, 0.6);
+  // 8 — readahead
+  const inset = vis(tl, 'inset', voice.at(8) + 0.4, voice.end(8) + 0.4, 0.7, 0.6);
+  const runP = prog(tl, 'runP', voice.on(8, 'Three'), voice.after(8, 'chunks') - voice.on(8, 'Three'), ease.linear);
+  const streamL = vis(tl, 'streamL', voice.on(8, 'stream'), voice.end(8) + 0.4, 0.5, 0.6);
+  const ahead = prog(tl, 'ahead', voice.on(8, 'next four'), 1.4, ease.linear);
+  const copy = vis(tl, 'copy', voice.on(8, 'copying'), voice.end(8) + 0.4, 0.5, 0.6);
+  const rtrip = prog(tl, 'rtrip', voice.on(8, 'round trip'), 0.6, ease.enter);
 
-  // — Beat 10 · writes never touch the base —
-  tl.caption({
-    at: 63.9,
-    dur: 7.15,
-    text: 'And when the guest writes, none of this is invalidated, because the base image is immutable. Writes land in a copy-on-write overlay in four kilobyte blocks, and reads merge the overlay over the chunks underneath.',
-  });
-  tl.tween(cam, CAM_OVERLAY, { at: 64.1, dur: 1.8, ease: ease.move });
-  tl.tween(cowU, 1, { at: 65.2, dur: 2.0, ease: ease.pop });
-  tl.hold(70.5, 0.6);
+  // 9 — copy-on-write overlay
+  const lock = vis(tl, 'lock', voice.on(9, 'immutable'), voice.end(9) + 0.4, 0.5, 0.6);
+  const sheet = vis(tl, 'sheet', voice.on(9, 'copy-on-write'), voice.end(9) + 0.4, 0.9, 0.6);
+  const patches = prog(tl, 'patches', voice.on(9, 'four kilobyte'), 1.0, ease.linear);
+  const reads = prog(tl, 'reads', voice.on(9, 'reads merge'), 1.8, ease.move);
+  const writes = vis(tl, 'writes', voice.on(9, 'guest'), voice.on(9, 'copy-on-write'), 0.4, 0.6);
 
-  // ==================== movement 2 · the swarm is the mirror ====================
+  // 10 — one origin
+  tl.tween(pose, PARK, { at: voice.on(10, 'Where'), dur: 1.3, ease: ease.move });
+  const drum = vis(tl, 'drum', voice.on(10, 'every one'), voice.at(12) - 0.2, 0.6, 0.6);
+  const drumName = vis(tl, 'drumName', voice.on(10, 'public bucket'), voice.at(12) - 0.2, 0.5, 0.6);
+  const pulls = prog(tl, 'pulls', voice.on(10, 'every one'), 1.4, ease.draw);
+  const tabs = vis(tl, 'tabs', voice.on(10, 'many tabs') - 0.15, voice.at(11) + 0.6, 0.5, 0.6);
+  const origin1 = vis(tl, 'origin1', voice.on(10, 'One origin'), voice.at(11) + 0.6, 0.5, 0.5);
 
-  // — Beat 11 · one origin —
-  tl.caption({
-    at: 71.1,
-    dur: 7.0,
-    text: 'That disk has one more trick in it. Where do the chunks come from? Today, every one of them comes from the same place: a public bucket behind a content delivery network. One origin, many tabs.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 71.3, dur: 1.6, ease: ease.move });
-  tl.tween(cowU, 0, { at: 71.3, dur: 0.9, ease: ease.move });
-  tl.tween(readU, 0, { at: 71.3, dur: 0.9, ease: ease.move });
-  tl.tween(mathU, 0, { at: 71.3, dur: 0.9, ease: ease.move });
-  tl.tween(raU, 0, { at: 71.3, dur: 0.9, ease: ease.move });
-  tl.tween(shiftU, 1, { at: 71.6, dur: 2.0, ease: ease.move });
-  tl.tween(originU, 1, { at: 73.4, dur: 1.6, ease: ease.enter });
-  tl.hold(77.5, 0.6);
+  // 11 — a thousand tabs
+  const crowd = vis(tl, 'crowd', voice.on(11, 'thousand tabs'), voice.at(12) - 0.2, 0.9, 0.6);
+  const flow = vis(tl, 'flow', voice.on(11, 'same hundred'), voice.at(12) - 0.2, 0.5, 0.6);
+  const deliveries = tl.channel('deliveries', 0);
+  tl.tween(deliveries, 100000, { at: voice.on(11, 'same hundred'), dur: voice.on(11, 'a hundred thousand') + 0.1 - voice.on(11, 'same hundred'), ease: ease.linear });
+  const delV = vis(tl, 'delV', voice.on(11, 'same hundred'), voice.at(12) - 0.2, 0.4, 0.6);
+  // the CDN catches the repeats; only misses reach the origin, which bills per read
+  const cdn = prog(tl, 'cdn', voice.on(11, 'CDN'), 0.8, ease.enter);
+  const miss = vis(tl, 'miss', voice.on(11, 'each miss'), voice.at(12) - 0.2, 0.4, 0.6);
+  const bill = prog(tl, 'bill', voice.on(11, 'each miss'), voice.at(12) - 0.2 - voice.on(11, 'each miss'), ease.linear);
+  const billV = vis(tl, 'billV', voice.on(11, 'bills'), voice.at(12) - 0.2, 0.4, 0.6);
 
-  // — Beat 12 · the popularity tax —
-  tl.caption({
-    at: 78.1,
-    dur: 7.35,
-    text: 'Now let a thousand tabs boot at once. Each fetches the same hundred hot chunks from the same origin — identical bytes shipped a hundred thousand times. The more loved the image, the more it costs to serve.',
-  });
-  tl.tween(stormU, 1, { at: 78.4, dur: 2.6, ease: ease.move });
-  tl.hold(84.9, 0.6);
+  // 12 — that is a torrent
+  tl.tween(pose, SIDE, { at: voice.at(12) - 0.2, dur: 1.2, ease: ease.move });
+  const torrent = vis(tl, 'torrent', voice.on(12, 'chunk store'), voice.at(13) + 1.0, 0.8, 0.8);
+  const torName = vis(tl, 'torName', voice.on(12, 'torrent'), undefined, 0.5);
+  const t1 = prog(tl, 't1', voice.on(12, 'Fixed-size'), 0.5, ease.enter);
+  const t2 = prog(tl, 't2', voice.on(12, 'own hash'), 0.5, ease.enter);
+  const t3 = prog(tl, 't3', voice.on(12, 'in order'), 0.5, ease.enter);
+  const isTorrent = vis(tl, 'isTorrent', voice.on(12, 'torrent'), undefined, 0.5);
+  const sha = vis(tl, 'sha', voice.on(12, 'same function'), voice.at(13) + 0.6, 0.5, 0.5);
+  const list = tl.channel('list', 1);
+  tl.tween(list, 0, { at: voice.at(13), dur: 0.6, ease: ease.move });
 
-  // — Beat 13 · it is already a torrent —
-  tl.caption({
-    at: 85.5,
-    dur: 7.15,
-    text: 'But look at what the chunk store already is. Fixed-size pieces, each named by its own hash, listed in order by a manifest. That is a torrent — the modern torrent format even hashes its pieces with the same function our manifest uses.',
-  });
-  tl.tween(stormU, 0, { at: 85.7, dur: 0.9, ease: ease.move });
-  tl.tween(mapU, 1, { at: 86.4, dur: 1.6, ease: ease.enter });
-  tl.hold(92.1, 0.6);
+  // 13 — the tailnet swarm
+  tl.tween(pose, RING, { at: voice.on(13, 'scope'), dur: 1.3, ease: ease.move });
+  const ring = prog(tl, 'ringP', voice.on(13, 'tailnet'), 1.3, ease.draw);
+  const peers = prog(tl, 'peers', voice.on(13, 'peers'), 1.0, ease.enter);
+  const strangers = tl.channel('strangers', 0);
+  tl.tween(strangers, 1, { at: voice.on(13, 'not strangers') - 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(strangers, 2, { at: voice.on(13, 'strangers'), dur: 0.8, ease: ease.move });
+  tl.tween(strangers, 3, { at: voice.on(13, 'strangers') + 0.8, dur: 0.8, ease: ease.move });
+  tl.tween(strangers, 4, { at: voice.end(13) - 2, dur: 0.6, ease: ease.move });
+  const names = vis(tl, 'names', voice.on(13, 'own network'), voice.on(14, 'If nobody'), 0.5, 0.5);
+  const design = vis(tl, 'design', voice.on(13, 'publish'), voice.at(21) - 0.3, 0.6, 0.6);
+  const bits = vis(tl, 'bits', voice.on(13, 'announces'), voice.at(14) + 0.5, 0.5, 0.5);
+  const nearest = prog(tl, 'nearest', voice.on(13, 'nearest'), 1.4, ease.move);
+  const farDrum = vis(tl, 'farDrum', voice.on(13, 'distant') - 0.6, voice.at(14) + 0.1, 0.5, 0.4);
 
-  // — Beat 14 · the swarm forms, inside the tailnet —
-  tl.caption({
-    at: 92.7,
-    dur: 7.55,
-    text: 'So publish the same manifest as a torrent — but scope the swarm to your tailnet. The peers are not strangers on the internet; they are the tabs and machines your own network gave identities. Everyone on the tailnet who booted this image announces which pieces they hold, and a chunk comes from the nearest teammate instead of a distant origin.',
-  });
-  tl.tween(cam, CAM_SWARM, { at: 92.9, dur: 1.8, ease: ease.move });
-  tl.tween(mapU, 0, { at: 92.9, dur: 0.9, ease: ease.move });
-  tl.tween(swarmU, 1, { at: 93.6, dur: 2.4, ease: ease.draw });
-  tl.hold(99.7, 0.6);
+  // 14 — the web seed
+  const seed = vis(tl, 'seed', voice.on(14, 'web seed') - 0.15, voice.at(21) - 0.3, 0.7, 0.6);
+  const lastResort = vis(tl, 'lastResort', voice.on(14, 'permanent'), voice.on(14, 'If nobody'), 0.5, 0.5);
+  const night = tl.channel('night', 0);
+  tl.tween(night, 1, { at: voice.on(14, 'three in the morning'), dur: 1.0, ease: ease.move });
+  tl.tween(night, 0, { at: voice.end(14) + 0.3, dur: 0.8, ease: ease.move });
+  const today = prog(tl, 'today', voice.on(14, 'exactly'), 1.0, ease.draw);
+  const accel = vis(tl, 'accel', voice.on(14, 'accelerator'), voice.at(15) + 0.4, 0.5, 0.5);
 
-  // — Beat 15 · the bucket becomes the web seed —
-  tl.caption({
-    at: 100.3,
-    dur: 7.35,
-    text: 'The bucket does not go away. It becomes the web seed: a permanent peer of last resort that speaks plain requests. If nobody on your tailnet is awake at three in the morning, the torrent quietly degrades into exactly what ships today. The tailnet swarm is an accelerator, never a dependency.',
-  });
-  tl.tween(seedU, 1, { at: 100.8, dur: 1.8, ease: ease.move });
-  tl.hold(107.1, 0.6);
+  // 15 — R2 or S3
+  tl.tween(rp, { x: 410, y: 290, s: 0.72 }, { at: voice.at(15), dur: 1.3, ease: ease.move });
+  tl.tween(pose, { x: 410, y: 290, s: 0.36 }, { at: voice.at(15), dur: 1.3, ease: ease.move });
+  const r2 = vis(tl, 'r2', voice.on(15, 'R2'), voice.at(16) - 0.2, 0.6, 0.6);
+  const s3 = vis(tl, 's3', voice.on(15, 'S3'), voice.at(16) - 0.2, 0.6, 0.6);
+  const sameMan = prog(tl, 'sameMan', voice.on(15, 'or both'), 1.0, ease.draw);
+  const egress = vis(tl, 'egress', voice.on(15, 'no egress'), voice.at(16) - 0.2, 0.5, 0.6);
+  const leave = vis(tl, 'leave', voice.on(15, 'bytes leaving'), voice.on(15, 'goes quiet'), 0.5, 0.6);
+  const seedFlow = tl.channel('seedFlow', 0);
+  tl.tween(seedFlow, 1, { at: voice.on(15, 'bytes leaving'), dur: 0.8, ease: ease.enter });
+  tl.tween(seedFlow, 0.12, { at: voice.on(15, 'goes quiet'), dur: 1.2, ease: ease.move });
+  tl.tween(seedFlow, 0, { at: voice.at(16) - 0.4, dur: 0.4, ease: ease.move });
+  const busy = tl.channel('busy', 0);
+  tl.tween(busy, 1, { at: voice.on(15, 'goes quiet'), dur: 1.2, ease: ease.move });
+  tl.tween(busy, 0, { at: voice.at(16) - 0.2, dur: 0.6, ease: ease.move });
+  const cold = vis(tl, 'cold', voice.on(15, 'cheaper tiers'), voice.at(16) - 0.2, 0.5, 0.6);
+  const perRead = vis(tl, 'perRead', voice.on(15, 'reads cost'), voice.at(16) - 0.2, 0.5, 0.6);
+  const busier = vis(tl, 'busier', voice.on(15, 'fit'), voice.at(16) - 0.2, 0.5, 0.6);
+  tl.tween(rp, { x: 640, y: 290, s: 1 }, { at: voice.at(16) - 0.2, dur: 1.2, ease: ease.move });
+  tl.tween(pose, RING, { at: voice.at(16) - 0.2, dur: 1.2, ease: ease.move });
 
-  // — Beat 16 · seed economics —
-  tl.caption({
-    at: 107.7,
-    dur: 7.75,
-    text: 'And the seed is just an object store, so it can be R2, or S3, or both seeding the same manifest. R2 charges nothing for egress, which wins while the origin serves every boot. But a busy tailnet serves the hot chunks itself and the seed goes quiet — and once egress stops mattering, S3 and its cheaper cold tiers become the better seat. The busier your swarm, the cheaper the seed.',
-  });
-  tl.tween(econU, 1, { at: 108.2, dur: 1.6, ease: ease.enter });
-  tl.hold(114.9, 0.6);
+  // 16 — a read is a deadline
+  const queue = vis(tl, 'queue', voice.on(16, 'whatever order'), voice.at(17) - 0.1, 0.6, 0.5);
+  const crit = tl.channel('crit', 0);
+  tl.tween(crit, 1, { at: voice.on(16, 'read'), dur: 0.5, ease: ease.enter });
+  tl.tween(crit, 0, { at: voice.end(17) + 0.2, dur: 0.6, ease: ease.move });
+  const jump = prog(tl, 'jump', voice.on(16, 'jumps'), 0.9, ease.move);
+  const critL = vis(tl, 'critL', voice.on(16, 'critical'), voice.at(17) - 0.1, 0.4, 0.5);
+  const fan = prog(tl, 'fan', voice.on(16, 'every source'), 0.8, ease.draw);
+  const win = prog(tl, 'win', voice.on(16, 'First answer'), 0.8, ease.move);
 
-  // — Beat 17 · a read is a deadline —
-  tl.caption({
-    at: 115.5,
-    dur: 7.55,
-    text: 'Here is where the lazy filesystem changes the client. A plain torrent downloads pieces in whatever order suits the swarm. But when the guest issues a read, that read is a deadline: the piece it needs jumps the whole queue, marked critical, and is requested from every source at once. First answer wins.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 115.7, dur: 1.6, ease: ease.move });
-  tl.tween(econU, 0, { at: 115.7, dur: 0.9, ease: ease.move });
-  tl.tween(prioU, 1, { at: 116.6, dur: 1.6, ease: ease.pop });
-  tl.hold(122.5, 0.6);
+  // 17 — prefetch, cancellable
+  const pre = prog(tl, 'pre', voice.on(17, 'prefetch'), 1.8, ease.linear);
+  const preOff = prog(tl, 'preOff', voice.end(17) + 0.2, 0.6, ease.move);
+  const preL = vis(tl, 'preL', voice.on(17, 'prefetch'), voice.end(17) + 0.3, 0.5, 0.5);
+  const cancel = prog(tl, 'cancel', voice.on(17, 'cancelled'), 0.5, ease.enter);
+  const cancelV = vis(tl, 'cancelV', voice.on(17, 'prefetch'), voice.end(17) + 0.3, 0.5, 0.5);
 
-  // — Beat 18 · background fill —
-  tl.caption({
-    at: 123.1,
-    dur: 6.95,
-    text: 'And while no read is blocked, the client keeps pulling the rest of the image in the background, so the disk quietly approaches complete. The guest never waits on background traffic. It only ever waits on its own reads, and those always go first.',
-  });
-  tl.tween(cam, CAM_PARK, { at: 123.3, dur: 1.6, ease: ease.move });
-  tl.tween(prioU, 0, { at: 123.3, dur: 0.9, ease: ease.move });
-  tl.tween(fillU, 1, { at: 124.0, dur: 4.6, ease: ease.linear });
-  tl.hold(129.5, 0.6);
+  // 18 — availability heat map
+  const ringFade = tl.channel('ringFade', 1);
+  tl.tween(ringFade, 0, { at: voice.at(18), dur: 0.6, ease: ease.move });
+  tl.tween(pose, HEAT, { at: voice.at(18) + 0.2, dur: 1.2, ease: ease.move });
+  const heat = prog(tl, 'heat', voice.on(18, 'how many'), 1.8, ease.linear);
+  const heatL = vis(tl, 'heatL', voice.on(18, 'how many'), voice.end(18) + 0.3, 0.5, 0.5);
+  const hm = vis(tl, 'hm', voice.on(18, 'crowd-sourced'), voice.end(18) + 0.3, 0.5, 0.5);
+  const back = prog(tl, 'back', voice.on(18, 'backwards'), 0.9, ease.draw);
+  tl.tween(heat, 0, { at: voice.end(18) + 0.3, dur: 0.7, ease: ease.move });
+  tl.tween(pose, RING, { at: voice.end(18) + 0.3, dur: 1.2, ease: ease.move });
+  tl.tween(ringFade, 1, { at: voice.end(18) + 0.6, dur: 0.6, ease: ease.move });
 
-  // — Beat 19 · availability is a heat map —
-  tl.caption({
-    at: 130.1,
-    dur: 7.35,
-    text: 'The swarm also tells us something the origin never could: how many peers hold each piece. The boot path is held by nearly everyone, so availability is a crowd-sourced heat map — read it backwards and the swarm is telling us what to prefetch.',
-  });
-  tl.tween(fillU, 0, { at: 130.3, dur: 0.9, ease: ease.move });
-  tl.tween(availU, 1, { at: 131.0, dur: 2.2, ease: ease.move });
-  tl.hold(136.9, 0.6);
+  // 19 — trust is layered
+  const gate = vis(tl, 'gate', voice.on(19, 'authenticates'), voice.at(20) - 0.1, 0.5, 0.5);
+  const bounce = prog(tl, 'bounce', voice.on(19, 'access rules'), 1.6, ease.move);
+  const noTrack = vis(tl, 'noTrack', voice.on(19, 'no trackers'), voice.at(20) - 0.1, 0.5, 0.5);
+  const hashGate = vis(tl, 'hashGate', voice.on(19, 'hashed'), voice.at(20) - 0.1, 0.5, 0.5);
+  const evil = prog(tl, 'evil', voice.on(19, 'compromised'), 1.6, ease.move);
+  const clean = vis(tl, 'clean', voice.on(19, 'cannot corrupt'), voice.at(20) - 0.1, 0.5, 0.5);
 
-  // — Beat 20 · trust is layered —
-  tl.caption({
-    at: 137.5,
-    dur: 7.15,
-    text: 'Trust is layered, not assumed. The tailnet authenticates every peer and its access rules decide who may join at all — no trackers, no strangers. And every chunk is still hashed against the manifest before a byte reaches the guest, so a compromised teammate can waste our time but cannot corrupt the disk.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 137.7, dur: 1.4, ease: ease.move });
-  tl.tween(availU, 0, { at: 137.7, dur: 0.9, ease: ease.move });
-  tl.tween(trustU, 1, { at: 138.5, dur: 1.4, ease: ease.pop });
-  tl.hold(144.1, 0.6);
+  // 20 — every reader is a mirror
+  const verified = vis(tl, 'verified', voice.on(20, 'verified'), voice.at(21) - 0.3, 0.5, 0.5);
+  const hundred = prog(tl, 'hundred', voice.on(20, 'exact hundred'), 1.0, ease.move);
+  const mirrors = prog(tl, 'mirrors', voice.on(20, 'next tab'), voice.on(20, 'mirror') - voice.on(20, 'next tab') + 0.6, ease.linear);
+  const mirrorL = vis(tl, 'mirrorL', voice.on(20, 'every reader'), voice.at(21) - 0.3, 0.5, 0.5);
+  const after20 = tl.channel('after20', 1);
+  tl.tween(after20, 0, { at: voice.at(21) - 0.3, dur: 0.6, ease: ease.move });
 
-  // — Beat 21 · every reader becomes a mirror —
-  tl.caption({
-    at: 144.7,
-    dur: 7.15,
-    text: 'And the moment your tab has verified a chunk, it can serve it. After one boot you hold the exact hundred pieces the next tab needs first — every reader becomes a mirror of the hottest part of the image.',
-  });
-  tl.tween(trustU, 0, { at: 144.9, dur: 0.8, ease: ease.move });
-  tl.tween(giveU, 1, { at: 145.4, dur: 2.0, ease: ease.move });
-  tl.hold(151.3, 0.6);
-
-  // — Beat 22 · close —
-  tl.caption({
-    at: 151.9,
-    dur: 7.0,
-    text: 'One and a half percent of a disk gets you a login prompt, and one manifest travels two transports: the bucket when you are alone, your tailnet when you are not. The image your team boots every day is the one that boots fastest.',
-  });
-  tl.tween(dimAll, 0.12, { at: 152.3, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 153.4, dur: 0.9, ease: ease.enter });
-  tl.hold(158.4, 1.6);
+  // 21 — one manifest, two roads
+  tl.tween(pose, FINAL, { at: voice.at(21), dur: 1.3, ease: ease.move });
+  const finalLogin = vis(tl, 'finalLogin', voice.on(21, 'login'), undefined, 0.6);
+  const road = prog(tl, 'road', voice.on(21, 'one manifest'), 1.0, ease.draw);
+  const roadB = prog(tl, 'roadB', voice.on(21, 'bucket'), 0.9, ease.draw);
+  const roadT = prog(tl, 'roadT', voice.on(21, 'tailnet'), 0.9, ease.draw);
+  const pct = vis(tl, 'pct', voice.at(21) + 0.3, undefined, 0.6);
 
   return {
-    tl, cam, imageU, monoU, splitU, hashU, dedupeU, readU, mathU, verifyU, bootU, raU, cowU,
-    shiftU, originU, stormU, mapU, swarmU, seedU, econU, prioU, fillU, availU, trustU, giveU,
-    dimAll, closeU,
+    tl, clock, ext4, pose, rp, rise, frame, nameV, mb, all, dl, dlV, bad, xMark, cut, lift, count, countV, man, hashes, scroll,
+    pair, merge, collapse, distinct, cached, nameIs, refill, guest, wholeReq, strike, req, kb4, offV, virtio, thread,
+    threadV, eq, which, sel, bracket, rem, bar, oneChunk, ghost, pipe, fetch1, hash1, cmp1, pass1, fetch2, bad2, back2, never,
+    shrink100, login, boot, bootCount, gather, of768, inset, runP, streamL, ahead, copy, rtrip, lock, sheet, patches, reads, writes,
+    drum, drumName, pulls, tabs, origin1, crowd, flow, deliveries, delV, cdn, miss, bill, billV, torrent, t1, t2, t3, isTorrent, sha,
+    torName, list, ring, peers, strangers, names, design, bits, nearest, farDrum, seed, lastResort, night, today, accel, r2, s3,
+    sameMan, egress, leave, seedFlow, busy, cold, perRead, busier, queue, crit, jump, critL, fan, win, pre, preOff, preL, cancel, cancelV,
+    ringFade, heat, heatL, hm, back, gate, bounce, noTrack, hashGate, evil, clean, verified, hundred, mirrors, mirrorL,
+    after20, finalLogin, road, roadB, roadT, pct,
   };
 }
-
 const scene = buildScene();
+type S = typeof scene;
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------- the disk, drawn
+const CROWD_COLS = 40;
+const CROWD_ROWS = 25;
+const crowdPos = (k: number) => ({ x: 700 + (k % CROWD_COLS) * 13, y: 300 + Math.floor(k / CROWD_COLS) * 8 });
+const DRUM1 = { x: 1060, y: 135 };
+const CDN_Y = 222;
+const FLOW_N = 140;
+const flowSeeds = Array.from({ length: FLOW_N }, (_, k) => ({ to: Math.floor(((k * 7919) % 1000)), ph: (k * 0.6180339) % 1 }));
 
-function Cell({ i, fill, u, stroke }: { i: number; fill: string; u: number; stroke?: string }) {
-  if (u <= 0) return null;
-  return (
-    <rect
-      x={cellX(i)}
-      y={cellY(i)}
-      width={CELL - 1}
-      height={CELL - 1}
-      fill={fill}
-      opacity={u}
-      stroke={stroke}
-      strokeWidth={stroke ? 1 : 0}
-    />
-  );
+function drawScene(ctx: CanvasRenderingContext2D, s: SceneState) {
+  const g = (ch: S[keyof S]) => s.get(ch as never) as unknown as number;
+  const t = g(scene.clock);
+  const p = s.get(scene.pose);
+  const o = origin(p);
+  const rise = g(scene.rise);
+  const all = g(scene.all);
+  const dl = g(scene.dl) * COUNT;
+  const cut = g(scene.cut);
+  const collapse = g(scene.collapse);
+  const refill = g(scene.refill);
+  const lift = g(scene.lift);
+  const pairV = g(scene.pair);
+  const sel = g(scene.sel);
+  const boot = g(scene.boot) * 100;
+  const runP = g(scene.runP);
+  const ahead = g(scene.ahead);
+  const inset = g(scene.inset);
+  const heat = g(scene.heat);
+  const crit = g(scene.crit);
+  const pre = g(scene.pre) * (1 - g(scene.preOff));
+  const ghost = g(scene.ghost);
+  const wave = (i: number) => 0.86 + 0.14 * Math.sin(((i % COLS) + Math.floor(i / COLS)) * 0.12 - t * 1.3);
+  const cutAt = (i: number) => clamp01(cut * 1.5 - ((i % COLS) / COLS) * 0.5);
+  const yU = (k: number) => clamp01(boot - k);
+
+  drawDisk(ctx, {
+    x0: o.x0,
+    y0: o.y0,
+    cell: o.c,
+    cut: 1,
+    paint: (i) => {
+      const k = cut < 1 ? cutAt(i) : 1;
+      let a = 0.66 * rise * wave(i) * TEXTURE[i];
+      let c = DISK;
+      let glow = false;
+      let dx = 0;
+      let dy = 0;
+      let sc = 1;
+      if (all > 0) c = mix(DISK, '#d8e2ec', all * 0.75);
+      if (all > 0) a = lerp(a, 0.95, all * 0.6);
+      if (i < dl) {
+        c = mix(TAB, TAB_LIT, 0.3);
+        a = 0.9;
+      }
+      // dedupe: repeated chunks slide into their twin and vanish
+      const tw = dupOf[i];
+      if (tw >= 0 && collapse > 0 && refill < 1) {
+        if (i === DUP_A) return null;
+        const u = smooth(clamp01((collapse - dupDelay[i] * 0.55) / 0.45));
+        const tx = ((tw % COLS) - (i % COLS)) * o.c;
+        const ty = (Math.floor(tw / COLS) - Math.floor(i / COLS)) * o.c;
+        if (u >= 1) {
+          if (refill <= 0) return null;
+          a *= refill;
+        } else {
+          dx = tx * u;
+          dy = ty * u;
+          a *= 1 - u * 0.5;
+          c = mix(c, SOFT, bump(u) * 0.6);
+        }
+      }
+      if (i === DUP_B && pairV > 0.01 && refill < 1) return null;
+      if (lift > 0 && i === LIFT_CELL) return null;
+      // hot chunks of the boot profile
+      const hk = HOT_ORDER[i];
+      if (hk >= 0 && boot > 0) {
+        const u = yU(hk);
+        if (u > 0) {
+          const dim = 1 - 0.35 * inset - 0.85 * heat;
+          c = mix(c, HOT, u);
+          a = lerp(a, 1 * dim, u);
+          glow = u > 0.5 && dim > 0.5;
+          sc = 1 + 0.6 * bump(u);
+        }
+      }
+      if (heat > 0) {
+        c = mix(c, heatColor(avail[i]), heat);
+        a = lerp(a, avail[i] >= 7 ? 1 : 0.95, heat);
+        glow = glow || (heat > 0.6 && avail[i] >= 7);
+      }
+      if (i === READ_CHUNK && sel > 0) {
+        c = mix(c, TAB_LIT, sel);
+        a = lerp(a, 1, sel);
+        glow = sel > 0.4;
+        sc = 1 + 0.8 * sel * (1 - 0.6 * p.s + 0.6);
+      }
+      if (i === READ_CHUNK + 1 && ghost > 0) {
+        c = mix(c, TAB_LIT, ghost * 0.7);
+        a = lerp(a, 1, ghost);
+        glow = ghost > 0.4;
+        sc = 1 + 0.8 * ghost;
+      }
+      const ri = RUN.indexOf(i);
+      if (ri >= 0 && runP > 0) {
+        const u = clamp01(runP * 3 - ri);
+        c = mix(c, TAB_LIT, u);
+        a = lerp(a, 1, u);
+        glow = u > 0.5;
+        sc = 1 + 0.6 * u;
+      }
+      const ai = AHEAD.indexOf(i);
+      if (ai >= 0 && ahead > 0) {
+        const u = clamp01(ahead * 4 - ai);
+        c = mix(c, '#8fd9e6', u * 0.8);
+        a = lerp(a, 0.9, u);
+        sc = 1 + 0.4 * u;
+      }
+      if (i === CRIT && crit > 0) {
+        c = mix(c, '#ff7a45', crit);
+        a = lerp(a, 1, crit);
+        glow = crit > 0.4;
+        sc = 1 + 1.4 * crit;
+      }
+      if (pre > 0) {
+        const ni = NEAR.indexOf(i);
+        if (ni >= 0) {
+          const u = clamp01(pre * 3 - ni * 0.3);
+          c = mix(c, '#8fd9e6', u);
+          a = lerp(a, 0.95, u);
+          sc = 1 + 0.5 * u;
+        }
+      }
+      return { c, a, g: glow, dx, dy, s: sc, k };
+    },
+  });
+
+  // 1,000 tabs, each pulling the same hot chunks
+  const crowd = g(scene.crowd);
+  if (crowd > 0.01) {
+    const n = Math.floor(clamp01(crowd * 1.15) * 1000);
+    ctx.fillStyle = TAB_LIT;
+    for (let k = 0; k < n; k++) {
+      const q = crowdPos(k);
+      ctx.globalAlpha = crowd * 0.85;
+      ctx.fillRect(q.x, q.y, 9, 5);
+    }
+    const flow = g(scene.flow);
+    const cdn = g(scene.cdn);
+    const miss = g(scene.miss);
+    if (flow > 0.01) {
+      flowSeeds.forEach((f, k) => {
+        const u = (t * 0.45 + f.ph) % 1;
+        const q = crowdPos(f.to);
+        const isMiss = k % 12 === 0;
+        // a hit starts at the CDN band once it is there; a miss still comes all the way from the origin
+        const sx = isMiss ? DRUM1.x : lerp(DRUM1.x, lerp(DRUM1.x, q.x + 4, 0.35), cdn);
+        const sy = isMiss ? DRUM1.y + 40 : lerp(DRUM1.y + 40, CDN_Y + 38, cdn);
+        const x = lerp(sx, q.x + 4, u);
+        const y = lerp(sy, q.y, u) - Math.sin(u * Math.PI) * 30 * (1 - cdn * 0.6);
+        const big = isMiss ? miss : 0;
+        ctx.fillStyle = big > 0.5 ? HOT_LIT : HOT;
+        ctx.globalAlpha = flow * Math.sin(u * Math.PI) * (isMiss ? 1 : 1 - 0.25 * cdn);
+        const r = 2.5 + 2.5 * big;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      });
+    }
+    ctx.globalAlpha = 1;
+  }
 }
 
-function Bucket({ u, demoted, econ }: { u: number; demoted: number; econ: number }) {
-  if (u <= 0) return null;
-  const c = demoted > 0.5 ? colors.MUTED : colors.WARM;
-  return (
-    <g opacity={u}>
-      <rect x={ORIGIN.x - 52} y={ORIGIN.y - 26} width={104} height={52} rx={9} fill={colors.PANEL} stroke={c} strokeWidth={1.8} />
-      <text x={ORIGIN.x} y={ORIGIN.y - 2} textAnchor="middle" fill={c} fontSize={13.5} fontWeight={700}>
-        {econ > 0.4 ? 'R2 · S3' : 'bucket'}
-      </text>
-      <text x={ORIGIN.x} y={ORIGIN.y + 16} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily="monospace">
-        chunks/&lt;sha256&gt;
-      </text>
-      {demoted > 0 && (
-        <text x={ORIGIN.x} y={ORIGIN.y - 38} textAnchor="middle" fill={colors.SECONDARY} fontSize={13} fontWeight={700} opacity={demoted}>
-          web seed — peer of last resort
-        </text>
-      )}
-    </g>
-  );
-}
+const LIFT_CELL = 2533;
 
-function Tab({ x, y, u, you, label }: { x: number; y: number; u: number; you?: boolean; label?: string }) {
-  if (u <= 0) return null;
-  const c = you ? colors.ACCENT : colors.SECONDARY;
-  return (
-    <g opacity={u}>
-      <rect x={x - 26} y={y - 18} width={52} height={36} rx={6} fill={colors.PANEL} stroke={c} strokeWidth={you ? 2 : 1.3} />
-      <rect x={x - 26} y={y - 18} width={52} height={9} rx={4} fill={c} opacity={0.35} />
-      <text x={x} y={y + 9} textAnchor="middle" fill={c} fontSize={13} fontWeight={you ? 700 : 400}>
-        {label ?? 'tab'}
-      </text>
-    </g>
-  );
-}
-
+// ---------------------------------------------------------------------------- render
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const imageU = s.get(scene.imageU);
-  const monoU = s.get(scene.monoU);
-  const splitU = s.get(scene.splitU);
-  const hashU = s.get(scene.hashU);
-  const dedupeU = s.get(scene.dedupeU);
-  const readU = s.get(scene.readU);
-  const mathU = s.get(scene.mathU);
-  const verifyU = s.get(scene.verifyU);
-  const bootU = s.get(scene.bootU);
-  const raU = s.get(scene.raU);
-  const cowU = s.get(scene.cowU);
-  const shiftU = s.get(scene.shiftU);
-  const originU = s.get(scene.originU);
-  const stormU = s.get(scene.stormU);
-  const mapU = s.get(scene.mapU);
-  const swarmU = s.get(scene.swarmU);
-  const seedU = s.get(scene.seedU);
-  const econU = s.get(scene.econU);
-  const prioU = s.get(scene.prioU);
-  const fillU = s.get(scene.fillU);
-  const availU = s.get(scene.availU);
-  const trustU = s.get(scene.trustU);
-  const giveU = s.get(scene.giveU);
-  const dimAll = s.get(scene.dimAll);
-  const closeU = s.get(scene.closeU);
+  const g = (ch: S[keyof S]) => s.get(ch as never) as unknown as number;
+  const t = g(scene.clock);
+  const p = s.get(scene.pose);
+  const rp = s.get(scene.rp);
+  const o = origin(p);
+  const gw = COLS * o.c;
+  const gh = ROWS * o.c;
+  const parts: ReactNode[] = [];
+  const add = (n: ReactNode) => parts.push(n);
+  const RCX = 1010; // the right-hand column
 
-  const gridW = COLS * CELL;
-  const gridH = ROWS * CELL;
+  // 0 — tab frame, name, size
+  const frame = g(scene.frame);
+  if (frame > 0.01) {
+    const bad = g(scene.bad);
+    const stroke = mix(TAB_LIT, TROUBLE, bad);
+    add(
+      <TabFrame key="frame" uid={UID} x={o.x0 - 24} y={o.y0 - 58} w={gw + 48} h={gh + 100} opacity={frame} stroke={stroke} fill={false}>
+        <Cross x={o.x0 + gw - 6} y={o.y0 - 41} s={0.7} p={g(scene.xMark)} opacity={g(scene.xMark) > 0 ? 1 : 0} />
+      </TabFrame>,
+    );
+    const dlV = g(scene.dlV);
+    if (dlV > 0.01) {
+      const frac = g(scene.dl);
+      add(
+        <g key="dlbar" opacity={dlV}>
+          <rect x={o.x0} y={o.y0 + gh + 16} width={gw} height={10} rx={5} fill="#1b252e" />
+          <rect x={o.x0} y={o.y0 + gh + 16} width={gw * frac} height={10} rx={5} fill={stroke} />
+        </g>,
+      );
+    }
+  }
+  add(<Label key="alp" x={RCX} y={190} text="Alpine" size={40} color={SOFT} opacity={g(scene.nameV)} />);
+  {
+    const mb = g(scene.mb);
+    if (mb > 0.01) add(<Label key="mb" x={RCX} y={330} text="768 MB" size={lerp(150, 120, mb)} weight={700} color={INK} opacity={mb} />);
+    add(<Label key="ext4" x={RCX} y={386} text="of ext4" size={32} color={SOFT} opacity={g(scene.ext4) * (1 - g(scene.dlV))} />);
+  }
+  {
+    const dlV = g(scene.dlV);
+    add(<Label key="dlt1" x={RCX} y={410} text="download it all first" size={32} color={TAB_LIT} opacity={dlV} />);
+    const bad = g(scene.bad);
+    add(<Label key="dlbad" x={RCX} y={456} text="close the tab" size={32} color={TROUBLE} opacity={bad * clamp01(g(scene.xMark) * 2)} />);
+  }
 
-  // how many boot-profile chunks are resident right now
-  const bootN = Math.floor(bootU * BOOT_PROFILE.length);
-  const hot = BOOT_PROFILE.slice(0, bootN);
-  const resident = hot.length + (verifyU > 0.5 && !hot.includes(READ_CHUNK) ? 1 : 0);
+  // 2 — 128 KB lifts out; count; manifest
+  {
+    const lift = g(scene.lift);
+    if (lift > 0.01) {
+      const c0 = cellAt(p, LIFT_CELL);
+      const size = lerp(o.c, 120, lift);
+      const x = lerp(c0.x, RCX, lift);
+      const y = lerp(c0.y, 360, lift);
+      add(
+        <g key="lift">
+          <Glow uid={UID} kind="gTab" x={x} y={y} r={size * 1.1} opacity={lift * 0.6} />
+          <rect x={x - size / 2} y={y - size / 2} width={size} height={size} rx={size * 0.06} fill={DISK} stroke={SOFT} strokeWidth={2} />
+          <Label x={x} y={y + size / 2 + 44} text="128 KB each" size={32} opacity={clamp01(lift * 2 - 1)} />
+        </g>,
+      );
+    }
+    const countV = g(scene.countV);
+    if (countV > 0.01) {
+      const dist = g(scene.distinct);
+      add(<Label key="cnt" x={RCX} y={180} text={fmt(g(scene.count))} size={96} weight={700} opacity={countV} />);
+      add(<Label key="cntL1" x={RCX} y={226} text="chunks" size={30} color={SOFT} opacity={countV * (1 - dist)} />);
+      add(<Label key="cntL2" x={RCX} y={226} text="distinct files" size={30} color={SOFT} opacity={countV * dist} />);
+      add(<Label key="cntL3" x={RCX} y={258} text="in the real release" size={22} color={DIM} opacity={countV * dist} />);
+    }
+    const man = g(scene.man);
+    if (man > 0.01) {
+      const sc = g(scene.scroll);
+      const first = Math.floor(sc);
+      const fr = sc - first;
+      const hv = g(scene.hashes);
+      const rows: ReactNode[] = [];
+      for (let r = 0; r < 6; r++) {
+        const idx = first + r;
+        const y = 318 + (r - fr) * 34;
+        const fade = clamp01(1 - Math.abs(r - fr - 2.5) / 3.2) * 1.4;
+        rows.push(
+          <g key={r} opacity={Math.min(1, fade)}>
+            <text x={880} y={y} fontSize={22} fontFamily={mono} fill={SOFT}>
+              {String(idx).padStart(4, '0')}
+            </text>
+            <text x={960} y={y} fontSize={22} fontFamily={mono} fill={TAB_LIT} opacity={hv}>
+              {fakeHash(idx)}…
+            </text>
+          </g>,
+        );
+      }
+      const top = cellAt(p, first);
+      add(
+        <g key="man" opacity={man}>
+          <Label x={866} y={270} text="Manifest" size={32} anchor="start" />
+          <Label x={1180} y={270} text="example hashes" size={20} color={DIM} anchor="end" />
+          <rect x={862} y={286} width={318} height={208} rx={10} fill="rgba(10,20,28,0.8)" stroke={rgba(TAB_LIT, 0.5)} strokeWidth={1.5} />
+          {rows}
+          <line x1={862} y1={318 - fr * 34 - 7} x2={top.x} y2={top.y} stroke={TAB_LIT} strokeWidth={1.5} strokeOpacity={0.7} />
+          <circle cx={top.x} cy={top.y} r={5} fill={TAB_LIT} />
+        </g>,
+      );
+    }
+  }
 
-  // park transform for movement 2
-  const ps = lerp(1, PARK_S, shiftU);
-  const ptx = lerp(0, PARK_TX, shiftU);
-  const pty = lerp(0, PARK_TY, shiftU);
+  // 3 — two identical chunks become one file
+  {
+    const pair = g(scene.pair);
+    if (pair > 0.01) {
+      const m = g(scene.merge);
+      const ca = cellAt(p, DUP_A);
+      const cb = cellAt(p, DUP_B);
+      const size = lerp(o.c, 86, pair);
+      const ax = lerp(ca.x, lerp(900, RCX, m), pair);
+      const ay = lerp(ca.y, 360, pair);
+      const bx = lerp(cb.x, lerp(1120, RCX, m), pair);
+      const by = lerp(cb.y, 360, pair);
+      const ok = clamp01(pair * 2 - 1);
+      add(
+        <g key="pair">
+          <Glow uid={UID} kind="gTab" x={RCX} y={360} r={130} opacity={m * 0.5} />
+          <rect x={ax - size / 2} y={ay - size / 2} width={size} height={size} rx={6} fill={DISK} stroke={SOFT} strokeWidth={2} opacity={1 - m * 0.999} />
+          <rect x={bx - size / 2} y={by - size / 2} width={size} height={size} rx={6} fill={mix(DISK, TAB, m)} stroke={m > 0.5 ? TAB_LIT : SOFT} strokeWidth={2} />
+          <Label x={ax} y={ay + size / 2 + 34} text={SAME_HASH} size={26} font={mono} color={TAB_LIT} opacity={ok * (1 - m)} />
+          <Label x={bx} y={by + size / 2 + 34} text={SAME_HASH} size={26} font={mono} color={TAB_LIT} opacity={ok} />
+          <Label x={RCX} y={298} text="one file" size={28} color={SOFT} opacity={m * (1 - g(scene.nameIs))} />
+          <Tag x={RCX} y={478} text="cached forever" color={RIGHT} opacity={g(scene.cached)} />
+          <Label x={RCX} y={298} text="Name = content" size={32} opacity={g(scene.nameIs)} />
+        </g>,
+      );
+    }
+  }
 
-  // background fill sweeps rows during the fill beat
-  const fillRows = Math.floor(fillU * ROWS);
+  // 4 — the guest asks for a block
+  {
+    const gv = g(scene.guest);
+    if (gv > 0.01) add(<Terminal key="term" x={880} y={128} w={260} h={70} lines={['$ ']} title="Linux" opacity={gv} cursor={Math.floor(t * 2) % 2} />);
+    const wr = g(scene.wholeReq);
+    if (wr > 0.01 && wr < 1.99) {
+      const u = Math.min(1, wr);
+      const out = Math.max(0, wr - 1);
+      const x = lerp(1010, 880, u) - out * 60;
+      const y = lerp(200, 330, u) + out * 140;
+      add(
+        <g key="whole" opacity={clamp01(u * 2) * (1 - out)}>
+          <rect x={x - 120} y={y - 36} width={240} height={72} rx={8} fill="#1b252e" stroke={SOFT} strokeWidth={2} />
+          <Label x={x} y={y + 10} text="the disk image" size={28} />
+          <line x1={x - 130} y1={y} x2={x - 130 + 260 * g(scene.strike)} y2={y} stroke={TROUBLE} strokeWidth={5} strokeLinecap="round" />
+        </g>,
+      );
+    }
+    const thV = g(scene.threadV);
+    if (thV > 0.01) {
+      const target = cellAt(p, READ_CHUNK);
+      const th = g(scene.thread);
+      const ev = g(scene.eq);
+      const sx = lerp(880, 812, ev);
+      const sy = lerp(300, 252, ev);
+      add(<path key="thread" d={`M${sx},${sy} C${sx - 120},${sy} ${target.x + 60},${target.y - 70} ${target.x},${target.y - 4}`} fill="none" stroke={TAB_LIT} strokeWidth={2} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - th} opacity={thV} />);
+    }
+    const req = g(scene.req);
+    if (req > 0.01) {
+      add(
+        <g key="req" opacity={req}>
+          <rect x={880} y={262} width={260} height={128} rx={10} fill="rgba(12,28,36,0.92)" stroke={TAB_LIT} strokeWidth={2} />
+          <rect x={898} y={282} width={8} height={36} rx={2} fill={TAB_LIT} opacity={g(scene.kb4)} />
+          <Label x={920} y={310} text="read 4 KB" size={30} anchor="start" opacity={g(scene.kb4)} />
+          <Label x={898} y={360} text="at 8,781,824" size={28} font={mono} anchor="start" color={SOFT} opacity={g(scene.offV) * (1 - g(scene.eq))} />
+          <Tag x={1010} y={420} text="through virtio" color={TAB_LIT} opacity={g(scene.virtio)} />
+          <Label x={1010} y={462} text="the virtual disk interface" size={22} color={SOFT} opacity={g(scene.virtio)} />
+        </g>,
+      );
+    }
+  }
+
+  // 5 — one division
+  {
+    const eq = g(scene.eq);
+    if (eq > 0.01) {
+      add(<Label key="eq" x={RCX} y={lerp(360, 190, eq)} text="8,781,824 ÷ 131,072" size={38} font={mono} opacity={eq} />);
+      add(<Label key="wh" x={RCX} y={262} text="= chunk 67" size={60} weight={700} color={TAB_LIT} opacity={eq * g(scene.which)} />);
+      add(<Label key="rm" x={RCX} y={316} text="remainder 0" size={32} color={SOFT} opacity={eq * g(scene.rem)} />);
+      const br = g(scene.bracket);
+      if (br > 0.01) {
+        const a = cellAt(p, 0);
+        const b = cellAt(p, READ_CHUNK);
+        const y = a.y - o.c / 2 - 12;
+        add(
+          <g key="br" opacity={br}>
+            <path d={`M${a.x - o.c / 2},${y + 8} V${y} H${lerp(a.x, b.x, clamp01(br * 1.3))}`} fill="none" stroke={TAB_LIT} strokeWidth={2.5} />
+          </g>,
+        );
+      }
+    }
+    const bar = g(scene.bar);
+    if (bar > 0.01) {
+      const c67 = cellAt(p, READ_CHUNK);
+      const X0 = 830;
+      const W = 380;
+      const Y = 400;
+      const slot = W / 32;
+      const gh0 = g(scene.ghost);
+      const shift = gh0 * 260; // slide to show the boundary with chunk 68
+      const bx = lerp(c67.x - o.c / 2, X0 - shift, bar);
+      const bw = lerp(o.c, W, bar);
+      const ticks: ReactNode[] = [];
+      for (let k = 1; k < 32; k++) ticks.push(<line key={k} x1={bx + (k * bw) / 32} x2={bx + (k * bw) / 32} y1={Y + 6} y2={Y + 34} stroke="#3c4a56" strokeWidth={1} />);
+      add(
+        <g key="bar">
+          <defs>
+            <clipPath id={`${UID}-barclip`}>
+              <rect x={820} y={Y - 80} width={400} height={170} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${UID}-barclip)`} opacity={clamp01(bar * 1.5)}>
+            <rect x={bx} y={Y} width={bw} height={40} rx={4} fill="#22323d" stroke={TAB_LIT} strokeWidth={2} />
+            {ticks}
+            {gh0 > 0.01 && <rect x={bx + bw} y={Y} width={bw} height={40} rx={4} fill="#22323d" stroke={mix(DIM, TAB_LIT, gh0)} strokeWidth={2} opacity={gh0} />}
+            <rect x={bx + 1} y={Y - 4} width={slot} height={48} rx={2} fill={TAB_LIT} opacity={(1 - gh0) * clamp01(bar * 2 - 1)} />
+            <path d={`M${bx},${Y - 30} v24`} stroke={INK} strokeWidth={3} opacity={(1 - gh0) * clamp01(bar * 2 - 1)} />
+            <circle cx={bx} cy={Y - 32} r={6} fill={INK} opacity={(1 - gh0) * clamp01(bar * 2 - 1)} />
+            <rect x={bx + bw - slot / 2} y={Y - 4} width={slot} height={48} rx={2} fill={HOT} opacity={gh0} />
+          </g>
+          {gh0 > 0.01 && (
+            <g opacity={gh0}>
+              <line x1={bx + bw} x2={bx + bw} y1={Y - 16} y2={Y + 56} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+              <text x={bx + bw - 56} y={Y + 72} fontSize={22} fontFamily={mono} fill={SOFT} textAnchor="middle">chunk 67</text>
+              <text x={bx + bw + 56} y={Y + 72} fontSize={22} fontFamily={mono} fill={SOFT} textAnchor="middle">chunk 68</text>
+            </g>
+          )}
+          <Label x={X0 + 40} y={Y + 80} text="4 KB in chunk 67" size={26} color={SOFT} anchor="start" opacity={(1 - gh0) * clamp01(bar * 2 - 1)} />
+          <Tick x={X0 + 10} y={Y + 72} s={0.8} p={g(scene.oneChunk)} opacity={(1 - gh0) * g(scene.oneChunk)} />
+          <Label x={RCX} y={Y + 108} text="across a boundary: two chunks" size={24} color={HOT} opacity={gh0} />
+          <Label x={RCX} y={Y - 30} text="an example" size={20} color={DIM} opacity={gh0} />
+        </g>,
+      );
+    }
+  }
+
+  // 6 — fetched, hashed, compared, then served (or refused)
+  {
+    const pv = g(scene.pipe);
+    if (pv > 0.01) {
+      const D = { x: 1170, y: 300 };
+      const G = { x: 990, y: 300 };
+      const T = { x: 990, y: 452 };
+      const f1 = g(scene.fetch1);
+      const h1 = g(scene.hash1);
+      const c1 = g(scene.cmp1);
+      const p1 = g(scene.pass1);
+      const f2 = g(scene.fetch2);
+      const b2 = g(scene.bad2);
+      const k2 = g(scene.back2);
+      const block = (x: number, y: number, col: string, key: string, op: number, speck = false) => (
+        <g key={key} opacity={op}>
+          <rect x={x - 32} y={y - 32} width={64} height={64} rx={6} fill={mix('#22323d', col, 0.35)} stroke={col} strokeWidth={2.5} />
+          {speck && <rect x={x + 6} y={y - 18} width={10} height={10} fill={TROUBLE} />}
+        </g>
+      );
+      const b1x = p1 > 0 ? G.x : lerp(D.x, G.x, f1);
+      const b1y = p1 > 0 ? lerp(G.y, T.y - 10, p1) : lerp(D.y, G.y, f1);
+      const ring = h1 * (1 - p1);
+      const b2Out = k2 > 0;
+      const b2x = b2Out ? lerp(G.x, D.x, k2) : lerp(D.x, G.x, f2);
+      const b2y = b2Out ? lerp(G.y, D.y, k2) : lerp(D.y, G.y, f2);
+      add(
+        <g key="pipe" opacity={pv}>
+          <Drum uid={UID} x={D.x} y={D.y} r={34} h={46} label="bucket" size={24} />
+          <Label x={990} y={140} text="Fetch → hash → compare" size={30} opacity={clamp01(h1 * 2)} />
+          <rect x={G.x - 70} y={G.y + 46} width={140} height={8} rx={4} fill={p1 > 0 && f2 === 0 ? RIGHT : b2 > 0 ? TROUBLE : '#3a4652'} />
+          <Terminal x={T.x - 110} y={T.y - 20} w={220} h={62} lines={['$ ']} cursor={Math.floor(t * 2) % 2} />
+          <Label x={T.x - 130} y={T.y + 20} text="guest" size={26} color={SOFT} anchor="end" />
+          {f1 > 0 && p1 < 1 && block(b1x, b1y, TAB_LIT, 'b1', 1)}
+          {ring > 0.01 && (
+            <g opacity={ring}>
+              <circle cx={G.x} cy={G.y} r={48} fill="none" stroke={TAB_LIT} strokeWidth={3} strokeDasharray="14 10" transform={`rotate(${t * 140},${G.x},${G.y})`} />
+              <Label x={G.x - 70} y={G.y + 10} text="SHA-256" size={22} font={mono} color={TAB_LIT} anchor="end" />
+            </g>
+          )}
+          {c1 > 0.01 && p1 < 1 && (
+            <g opacity={c1 * (1 - p1)}>
+              <Label x={G.x} y={G.y - 66} text="manifest row 67" size={24} font={mono} color={SOFT} />
+              <Tick x={G.x + 120} y={G.y - 74} s={0.8} p={c1} />
+            </g>
+          )}
+          {f2 > 0 && k2 < 1 && block(b2x, b2y, b2 > 0 ? TROUBLE : TAB_LIT, 'b2', 1, true)}
+          <Label x={G.x} y={G.y - 58} text="mismatch" size={32} weight={700} color={TROUBLE} opacity={b2} />
+          <Label x={G.x} y={188} text="refetch, never serve" size={28} color={TROUBLE} opacity={clamp01(k2 * 2)} />
+          <Label x={G.x} y={392} text="never wrong data" size={26} color={RIGHT} opacity={g(scene.never)} />
+        </g>,
+      );
+    }
+  }
+
+  // 7 — 100 chunks to a login prompt
+  {
+    const lv = g(scene.login);
+    if (lv > 0.01) add(<Terminal key="login" x={880} y={120} w={260} h={64} lines={['login: ']} cursor={Math.floor(t * 2) % 2} opacity={lv} />);
+    const bc = g(scene.bootCount);
+    if (bc > 0.01) {
+      const n = Math.round(g(scene.boot) * 100);
+      const sk = g(scene.shrink100);
+      add(<Label key="bc" x={RCX} y={lerp(296, 160, sk)} text={String(n)} size={lerp(110, 64, sk)} weight={700} color={HOT_LIT} opacity={bc} />);
+      add(<Label key="bcl" x={RCX} y={lerp(338, 196, sk)} text="chunks to a login prompt" size={lerp(28, 24, sk)} color={SOFT} opacity={bc} />);
+    }
+    const ga = g(scene.gather);
+    if (ga > 0.01) {
+      const cells: ReactNode[] = [];
+      const bx = 880;
+      const by = 390;
+      BOOT_PROFILE.forEach((c, k) => {
+        const from = cellAt(p, c);
+        const u = smooth(clamp01(ga * 1.6 - (k / 100) * 0.6));
+        const tx = bx + (k % 10) * o.c;
+        const ty = by + Math.floor(k / 10) * o.c;
+        cells.push(<rect key={k} x={lerp(from.x - o.c / 2, tx, u)} y={lerp(from.y - o.c / 2, ty, u)} width={o.c - 0.8} height={o.c - 0.8} fill={HOT} opacity={u} />);
+      });
+      add(<g key="gather">{cells}</g>);
+      add(<Label key="mb12" x={958} y={432} text="12.5 MB" size={56} weight={700} color={HOT_LIT} anchor="start" opacity={clamp01(ga * 2 - 1)} />);
+      add(<Label key="of768" x={958} y={472} text="of a 768 MB disk" size={28} color={SOFT} anchor="start" opacity={g(scene.of768)} />);
+    }
+  }
+
+  // 8 — readahead
+  {
+    const iv = g(scene.inset);
+    if (iv > 0.01) {
+      const ids = [298, 299, 300, 301, 302, 303, 304, 305, 306, 307];
+      const S0 = 830;
+      const SZ = 38;
+      const Y = 300;
+      const runP = g(scene.runP);
+      const ah = g(scene.ahead);
+      const a0 = cellAt(p, 298);
+      const a1 = cellAt(p, 307);
+      const cells = ids.map((id, k) => {
+        const ri = RUN.indexOf(id);
+        const ai = AHEAD.indexOf(id);
+        const ur = ri >= 0 ? clamp01(runP * 3 - ri) : 0;
+        const ua = ai >= 0 ? clamp01(ah * 4 - ai) : 0;
+        const fill = ur > 0 ? mix('#26323c', TAB_LIT, ur) : ua > 0 ? mix('#26323c', '#8fd9e6', ua * 0.75) : '#26323c';
+        return (
+          <g key={id}>
+            {ur > 0.5 && <Glow uid={UID} kind="gTab" x={S0 + k * SZ + SZ / 2} y={Y + SZ / 2} r={SZ} opacity={ur * 0.7} />}
+            <rect x={S0 + k * SZ + 2} y={Y + 2} width={SZ - 4} height={SZ - 4} rx={4} fill={fill} stroke={ur + ua > 0 ? TAB_LIT : '#3c4a56'} strokeWidth={1.5} />
+          </g>
+        );
+      });
+      const rx = S0 + 2 * SZ + clamp01(runP * 3) * SZ * 0.999 + (runP >= 1 ? 0 : 0);
+      add(
+        <g key="inset" opacity={iv}>
+          <path d={`M${a0.x - o.c / 2},${a0.y} L${S0},${Y} M${a1.x + o.c / 2},${a1.y} L${S0 + 10 * SZ},${Y}`} stroke={rgba(TAB_LIT, 0.35)} strokeWidth={1.2} fill="none" />
+          {cells}
+          <text x={S0 + 2 * SZ + SZ / 2} y={Y + SZ + 28} fontSize={22} fontFamily={mono} fill={SOFT} textAnchor="middle">
+            300
+          </text>
+          <text x={S0 + 8 * SZ + SZ / 2} y={Y + SZ + 28} fontSize={22} fontFamily={mono} fill={SOFT} textAnchor="middle">
+            306
+          </text>
+          {runP > 0 && runP < 1.01 && <path d={`M${rx - 8},${Y - 22} l8,12 l8,-12`} fill={TAB_LIT} opacity={1 - g(scene.streamL) * 0.6} />}
+          <path d={`M${S0 + 2 * SZ + 4},${Y - 14} v-10 H${S0 + 5 * SZ - 4} v10`} fill="none" stroke={TAB_LIT} strokeWidth={2.5} opacity={g(scene.streamL)} />
+          <Label x={S0 + 3.5 * SZ} y={Y - 36} text="stream" size={28} color={TAB_LIT} opacity={g(scene.streamL)} />
+          <Label x={S0 + 7 * SZ} y={Y + SZ + 64} text="fetched early" size={26} color="#8fd9e6" opacity={clamp01(ah * 1.5)} />
+          <g opacity={g(scene.copy)}>
+            <path d={`M${S0 + 6},${Y + 116} h28 l10,10 v34 h-38 z`} fill="#22323d" stroke={SOFT} strokeWidth={2} />
+            <Label x={S0 + 58} y={Y + 148} text="copying a large file" size={24} color={SOFT} anchor="start" />
+          </g>
+          <g opacity={g(scene.rtrip)}>
+            <Label x={S0 + 58} y={Y + 184} text="no round trip per block" size={24} color={RIGHT} anchor="start" />
+          </g>
+        </g>,
+      );
+    }
+  }
+
+  // 9 — the overlay over the immutable base
+  {
+    const lk = g(scene.lock);
+    const sh = g(scene.sheet);
+    const wr = g(scene.writes);
+    if (wr > 0.01) add(<Label key="wr" x={RCX} y={300} text="the guest writes" size={34} color={TAB_LIT} opacity={wr} />);
+    if (lk > 0.01) {
+      add(<LockIcon key="lock" x={o.x0 + gw + 30} y={o.y0 + gh - 20} s={1.3} color={SOFT} opacity={lk} />);
+      add(<Label key="base" x={RCX} y={420} text="Base: never changes" size={30} color={SOFT} opacity={lk} />);
+    }
+    if (sh > 0.01) {
+      const off = lerp(60, 16, sh);
+      const pts = g(scene.patches);
+      const rd = g(scene.reads);
+      const patchNodes = PATCHES.map((c, k) => {
+        const q = cellAt(p, c);
+        const u = clamp01(pts * 4 - k);
+        return (
+          <g key={c} opacity={u}>
+            <Glow uid={UID} kind="gTab" x={q.x - off} y={q.y - off} r={22} opacity={0.8} />
+            <rect x={q.x - off - 6} y={q.y - off - 6} width={12} height={12} rx={2} fill={TAB_LIT} />
+          </g>
+        );
+      });
+      const hitP = cellAt(p, 2048);
+      const missP = cellAt(p, 3330);
+      const ru = clamp01(rd * 1.4);
+      add(
+        <g key="sheet">
+          <rect x={o.x0 - off} y={o.y0 - off} width={gw} height={gh} rx={6} fill={rgba(TAB_LIT, 0.07 * sh)} stroke={rgba(TAB_LIT, 0.8 * sh)} strokeWidth={2} />
+          {patchNodes}
+          <Label key="ov" x={RCX} y={200} text="Overlay" size={34} color={TAB_LIT} opacity={sh} />
+          <Label key="ov2" x={RCX} y={240} text="4 KB patches" size={28} color={SOFT} opacity={clamp01(pts * 2)} />
+          {rd > 0.01 && (
+            <g opacity={bumpHold(rd)}>
+              <line x1={hitP.x - off} y1={hitP.y - off - 70} x2={hitP.x - off} y2={lerp(hitP.y - off - 70, hitP.y - off - 8, ru)} stroke={INK} strokeWidth={3} />
+              <circle cx={hitP.x - off} cy={hitP.y - off - 8} r={9} fill="none" stroke={INK} strokeWidth={2.5} opacity={ru} />
+              <line x1={missP.x - off} y1={missP.y - off - 70} x2={missP.x} y2={lerp(missP.y - off - 70, missP.y, clamp01(rd * 1.4 - 0.3))} stroke={INK} strokeWidth={3} />
+              <circle cx={missP.x} cy={missP.y} r={8} fill="none" stroke={INK} strokeWidth={2.5} opacity={clamp01(rd * 1.4 - 0.3)} />
+              <Label x={RCX} y={340} text="reads merge both" size={28} opacity={clamp01(rd * 2)} />
+            </g>
+          )}
+        </g>,
+      );
+    }
+  }
+
+  // 10–11 — one origin, many tabs, a thousand tabs
+  {
+    const dv = g(scene.drum);
+    if (dv > 0.01) {
+      const pl = g(scene.pulls);
+      const lines: ReactNode[] = [];
+      for (let k = 0; k < 18; k++) {
+        const c = BOOT_PROFILE[k * 5];
+        const q = cellAt(p, c);
+        lines.push(<line key={k} x1={q.x} y1={q.y} x2={lerp(q.x, DRUM1.x - 30, pl)} y2={lerp(q.y, DRUM1.y + 10, pl)} stroke={HOT} strokeWidth={1.2} strokeOpacity={0.55 * (1 - g(scene.crowd))} />);
+      }
+      add(<g key="pulls">{lines}</g>);
+      add(<Drum key="drum1" uid={UID} x={DRUM1.x} y={DRUM1.y} r={50} h={64} opacity={dv} label={undefined} />);
+      add(<Label key="drumN" x={DRUM1.x} y={DRUM1.y + 92} text="bucket + CDN" size={28} color={SOFT} opacity={g(scene.drumName) * (1 - g(scene.crowd))} />);
+      add(<Label key="drumN2" x={DRUM1.x} y={DRUM1.y - 58} text={g(scene.cdn) > 0.5 ? 'origin bucket' : 'bucket'} size={28} color={SOFT} opacity={g(scene.drumName) * g(scene.crowd)} />);
+      const cd = g(scene.cdn) * g(scene.crowd);
+      if (cd > 0.01) {
+        const ms = g(scene.miss);
+        add(
+          <g key="cdn" opacity={cd}>
+            <rect x={720} y={CDN_Y} width={lerp(0, 450, cd)} height={36} rx={18} fill="#0f2730" stroke={TAB_LIT} strokeWidth={2} />
+            <Label x={945} y={CDN_Y + 26} text="CDN cache: answers repeats" size={22} color={TAB_LIT} opacity={clamp01(cd * 2 - 1)} />
+            <path d={`M${DRUM1.x},${DRUM1.y + 50} L${DRUM1.x},${CDN_Y}`} stroke={HOT_LIT} strokeWidth={3} strokeDasharray="6 6" opacity={ms} />
+            <Label x={DRUM1.x - 14} y={CDN_Y - 14} text="misses only" size={24} color={HOT_LIT} anchor="end" opacity={ms} />
+          </g>,
+        );
+      }
+      add(<Label key="or1" x={DRUM1.x - 70} y={DRUM1.y + 10} text="One origin" size={32} anchor="end" opacity={g(scene.origin1) * (1 - g(scene.crowd))} />);
+    }
+    const tb = g(scene.tabs);
+    if (tb > 0.01) {
+      const cr = g(scene.crowd);
+      const nodes: ReactNode[] = [];
+      for (let k = 0; k < 5; k++) {
+        const x = 720 + k * 100;
+        const y = 380;
+        nodes.push(
+          <g key={k} opacity={tb * (1 - cr)}>
+            <line x1={x + 35} y1={y - 6} x2={lerp(x + 35, DRUM1.x, 0.55)} y2={lerp(y - 6, DRUM1.y + 50, 0.55)} stroke={TAB_LIT} strokeWidth={1.5} strokeOpacity={0.6} />
+            <TabFrame uid={UID} x={x} y={y} w={70} h={50} bar={14} />
+          </g>,
+        );
+      }
+      add(<g key="tabs">{nodes}</g>);
+      add(<Label key="many" x={960} y={480} text="Many tabs" size={32} opacity={tb * (1 - cr)} />);
+    }
+    const dv2 = g(scene.delV);
+    if (dv2 > 0.01) {
+      add(<Label key="del" x={690} y={150} text={fmt(g(scene.deliveries))} size={72} weight={700} color={HOT_LIT} opacity={dv2} />);
+      add(<Label key="delL" x={690} y={190} text="identical requests" size={26} color={SOFT} opacity={dv2} />);
+      add(<Label key="tx" x={960} y={530} text="1,000 tabs × 100 chunks" size={30} opacity={dv2} />);
+    }
+    const bv = g(scene.billV);
+    if (bv > 0.01) {
+      const b = g(scene.bill);
+      add(
+        <g key="bill" opacity={bv}>
+          <rect x={1196} y={70} width={30} height={170} rx={6} fill="#1b252e" stroke={SOFT} strokeWidth={1.5} />
+          <rect x={1200} y={74 + 162 * (1 - Math.floor(b * 8) / 8)} width={22} height={(162 * Math.floor(b * 8)) / 8} rx={4} fill={TROUBLE} />
+          <Label x={1211} y={274} text="bill" size={26} color={TROUBLE} />
+        </g>,
+      );
+    }
+  }
+
+  // 12 — the chunk store already is a torrent
+  {
+    const tv = g(scene.torrent);
+    if (tv > 0.01) {
+      const tx = 1030;
+      const ty = 300;
+      const tw = gw;
+      const th = gh;
+      const lst = g(scene.list);
+      const rows = [
+        { t: 'Fixed-size pieces', u: g(scene.t1) },
+        { t: 'Named by hash', u: g(scene.t2) },
+        { t: 'Listed in order', u: g(scene.t3) },
+      ];
+      const slide = 1 - tv;
+      add(
+        <g key="torrent">
+          <g opacity={tv} transform={`translate(${-slide * 0},0)`}>
+            <rect x={tx - tw / 2} y={ty - th / 2} width={tw} height={th} rx={4} fill={`url(#${UID}-tgrid)`} stroke={rgba(PEER_LIT, 0.6)} strokeWidth={1.5} />
+            <Label x={tx} y={ty - th / 2 - 22} text="a torrent" size={32} color={PEER_LIT} opacity={g(scene.torName)} />
+            <Label x={tx} y={ty + 10} text="?" size={72} color={PEER_LIT} opacity={1 - g(scene.torName)} />
+            <Tag x={tx} y={ty - th / 2 - 74} text="BitTorrent v2: a close analogy" color={PEER_LIT} opacity={g(scene.isTorrent)} />
+          </g>
+          <Label x={p.x} y={p.y - gh / 2 - 22} text="our chunks" size={32} color={SOFT} opacity={tv * lst} />
+          {rows.map((r, k) => (
+            <g key={k} opacity={lst * clamp01(r.u * 2)}>
+              <Label x={640} y={220 + k * 62} text={r.t} size={28} />
+              <Tick x={p.x + gw / 2 + 26} y={210 + k * 62} s={0.7} p={r.u} />
+              <Tick x={tx - tw / 2 - 26} y={210 + k * 62} s={0.7} p={r.u} />
+            </g>
+          ))}
+          <g opacity={g(scene.sha) * lst}>
+            <path d={`M${p.x},${p.y + gh / 2 + 14} v26 H${tx} v-26`} fill="none" stroke={TAB_LIT} strokeWidth={2.5} />
+            <Label x={640} y={p.y + gh / 2 + 76} text="Both hash with SHA-256" size={32} color={TAB_LIT} />
+          </g>
+        </g>,
+      );
+    }
+  }
+
+  // 13–20 — the tailnet ring
+  const ringP = g(scene.ring);
+  const rf = g(scene.ringFade) * g(scene.after20);
+  if (ringP > 0.01 && rf > 0.01) {
+    const pv = g(scene.peers);
+    const night = g(scene.night);
+    const busy = g(scene.busy);
+    const tabPos = onRing(rp, TAB_ANGLE);
+    const seedV = g(scene.seed);
+    const seedPos = onRing(rp, SEED_ANGLE);
+    const ringNodes: ReactNode[] = [];
+    // ring
+    ringNodes.push(
+      <ellipse key="ring" cx={rp.x} cy={rp.y} rx={RX * rp.s} ry={RY * rp.s} fill="none" stroke={PEER} strokeWidth={3} strokeOpacity={0.75} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ringP} />,
+    );
+    ringNodes.push(<Label key="tn" x={rp.x} y={rp.y - RY * rp.s - 20} text="tailnet" size={30} color={PEER_LIT} opacity={clamp01(ringP * 2 - 1)} />);
+    // links between neighbours
+    if (pv > 0.01) {
+      const pts = PEERS.map((q) => onRing(rp, q.a));
+      // strangers, kept outside
+      const st = g(scene.strangers);
+      const bn = g(scene.bounce);
+      const sv = st <= 0 ? 0 : st < 1 ? st : st < 3 ? 1 : 1 - (st - 3);
+      const inward = st < 2 ? clamp01(st - 1) : st < 3 ? 1 - (st - 2) : 0;
+      const push = Math.max(bump(inward), bump(bn));
+      const gateV = g(scene.gate);
+      const showS = Math.max(sv, gateV * clamp01(bn * 3) * (1 - clamp01(bn * 2 - 1.2)));
+      STRANGERS.forEach((q, k) => {
+        if (showS <= 0.01) return;
+        const toward = { x: lerp(q.x, rp.x, 0.22 * push), y: lerp(q.y, rp.y, 0.22 * push) };
+        ringNodes.push(
+          <g key={`st${k}`} opacity={showS}>
+            <circle cx={toward.x} cy={toward.y} r={13} fill="#3a424b" stroke="#6a737d" strokeWidth={1.5} />
+            {push > 0.6 && <Cross x={toward.x} y={toward.y - 30} s={0.5} p={1} opacity={push} />}
+          </g>,
+        );
+      });
+      add(
+        <Label key="strL" x={150} y={500} text="strangers: shut out" size={24} color={DIM} anchor="start" opacity={sv * (1 - gateV)} />,
+      );
+      pts.forEach((q, k) => {
+        const def = PEERS[k];
+        const dark = night;
+        const ang = (def.a * Math.PI) / 180;
+        const out = { x: Math.cos(ang), y: Math.sin(ang) };
+        const anchor = out.x > 0.3 ? 'start' : out.x < -0.3 ? 'end' : 'middle';
+        const lx = q.x + out.x * 30;
+        const ly = q.y + out.y * 34 + 8;
+        const evilU = k === 6 ? g(scene.evil) : 0;
+        const isEvil = evilU > 0 && evilU < 1;
+        ringNodes.push(
+          <g key={`p${k}`} opacity={pv}>
+            <Node uid={UID} x={q.x} y={q.y} r={14 * Math.max(0.8, rp.s)} kind={dark > 0.5 ? 'off' : 'peer'} />
+            {isEvil && <circle cx={q.x} cy={q.y} r={20} fill="none" stroke={TROUBLE} strokeWidth={3} />}
+            {def.name && <Label x={lx} y={ly} text={def.name} size={24} color={SOFT} anchor={anchor} opacity={g(scene.names)} />}
+            {g(scene.bits) > 0.01 && (
+              <g opacity={g(scene.bits)}>
+                {BITS[k].map((b, j) => (
+                  <rect key={j} x={q.x - out.x * 44 - 28 + j * 7} y={q.y - out.y * 34 - 4} width={6} height={8} fill={b ? PEER_LIT : '#2a333b'} />
+                ))}
+              </g>
+            )}
+            {busy > 0.01 && <circle cx={q.x} cy={q.y} r={14 + 10 * ((t * 1.5 + k * 0.37) % 1)} fill="none" stroke={PEER_LIT} strokeWidth={2} opacity={busy * (1 - ((t * 1.5 + k * 0.37) % 1))} />}
+          </g>,
+        );
+      });
+      ringNodes.push(<Tag key="mn" x={140} y={116} text="made-up names" color={SOFT} opacity={g(scene.names)} />);
+      // your tab on the ring
+      const ver = g(scene.verified);
+      ringNodes.push(<Node key="tab" uid={UID} x={tabPos.x} y={tabPos.y} r={18 * Math.max(0.8, rp.s)} kind="tab" opacity={pv} ring={ver} />);
+      ringNodes.push(<Label key="tabL" x={tabPos.x - 30} y={tabPos.y + 36} text="your tab" size={26} color={TAB_LIT} anchor="end" opacity={pv} />);
+      // the nearest teammate hands over a chunk
+      const nr = g(scene.nearest);
+      if (nr > 0.01 && nr < 1) {
+        const from = pts[6];
+        add(
+          <rect key="nr" x={lerp(from.x, tabPos.x, smooth(nr)) - 7} y={lerp(from.y, tabPos.y, smooth(nr)) - 7} width={14} height={14} fill={HOT} />,
+        );
+      }
+      if (nr > 0.01) ringNodes.push(<line key="nrl" x1={pts[6].x} y1={pts[6].y} x2={tabPos.x} y2={tabPos.y} stroke={HOT} strokeWidth={3} opacity={nr * (1 - seedV)} />);
+    }
+    // the bucket, far away, then on the ring as the web seed
+    const far = g(scene.farDrum);
+    if (far > 0.01 || seedV > 0.01) {
+      const farP = { x: 1170, y: 110 };
+      const dp = { x: lerp(farP.x, seedPos.x, seedV), y: lerp(farP.y, seedPos.y, seedV) };
+      const sc = lerp(0.55, 0.8 * Math.max(0.7, rp.s), seedV);
+      ringNodes.push(
+        <g key="seedline" opacity={far * (1 - seedV)}>
+          <line x1={tabPos.x} y1={tabPos.y} x2={farP.x} y2={farP.y} stroke={BUCKET} strokeWidth={1.5} strokeDasharray="6 8" />
+          <Label x={farP.x - 46} y={farP.y + 8} text="distant origin" size={22} color={DIM} anchor="end" />
+        </g>,
+      );
+      ringNodes.push(<Drum key="seed" uid={UID} x={dp.x} y={dp.y} r={44 * sc} h={56 * sc} opacity={Math.max(far, seedV) * (1 - g(scene.r2))} glow={g(scene.today) * night} />);
+      const lr = g(scene.lastResort);
+      ringNodes.push(<Label key="ws" x={dp.x + 40} y={dp.y - 30} text="web seed" size={28} color={SOFT} anchor="start" opacity={seedV * (1 - g(scene.r2))} />);
+      ringNodes.push(<Label key="lr" x={dp.x + 40} y={dp.y + 2} text="peer of last resort" size={24} color={DIM} anchor="start" opacity={lr} />);
+      const td = g(scene.today);
+      if (td > 0.01) {
+        ringNodes.push(<line key="td" x1={tabPos.x} y1={tabPos.y} x2={lerp(tabPos.x, dp.x, td)} y2={lerp(tabPos.y, dp.y, td)} stroke={TAB_LIT} strokeWidth={3} opacity={night} />);
+      }
+    }
+    const nt = g(scene.night);
+    if (nt > 0.01) {
+      ringNodes.push(
+        <g key="clock" opacity={nt}>
+          <circle cx={1130} cy={420} r={46} fill="#10161d" stroke={SOFT} strokeWidth={3} />
+          <line x1={1130} y1={420} x2={1130 + 26} y2={420} stroke={INK} strokeWidth={4} strokeLinecap="round" />
+          <line x1={1130} y1={420} x2={1130} y2={386} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+          <Label x={1130} y={500} text="3:00 AM" size={30} />
+        </g>,
+      );
+    }
+    ringNodes.push(<Label key="acc1" x={1110} y={250} text="accelerator," size={30} color={PEER_LIT} opacity={g(scene.accel)} />);
+    ringNodes.push(<Label key="acc2" x={1110} y={288} text="never a dependency" size={30} color={PEER_LIT} opacity={g(scene.accel)} />);
+    add(<g key="ringg" opacity={rf}>{ringNodes}</g>);
+  }
+  add(<Tag key="design" x={140} y={70} text="Design, not built yet" color={HOT} opacity={g(scene.design) * rf} />);
+
+  // 15 — R2 and S3
+  {
+    const r2 = g(scene.r2);
+    const s3 = g(scene.s3);
+    if (r2 > 0.01 || s3 > 0.01) {
+      const R = { x: 1000, y: 170 };
+      const S = { x: 1000, y: 400 };
+      const sm = g(scene.sameMan);
+      const fl = g(scene.seedFlow);
+      const parts2: ReactNode[] = [];
+      const target = { x: p.x + (COLS * o.c) / 2, y: p.y };
+      for (let k = 0; k < 18; k++) {
+        const u = (t * 0.5 + k / 18) % 1;
+        const vis2 = k / 18 < fl ? 1 : 0;
+        if (!vis2) continue;
+        parts2.push(<rect key={k} x={lerp(R.x - 40, target.x, u) - 4} y={lerp(R.y + 10, target.y - 20, u) - 4 + Math.sin(k * 2.1) * 8} width={8} height={8} fill={HOT} opacity={Math.sin(u * Math.PI)} />);
+      }
+      add(
+        <g key="r2s3">
+          <Drum uid={UID} x={R.x} y={R.y} r={44} h={56} opacity={r2} />
+          <Label x={R.x + 64} y={R.y + 10} text="R2" size={36} weight={700} anchor="start" opacity={r2} />
+          <Drum uid={UID} x={S.x} y={S.y} r={44} h={56} opacity={s3} glow={g(scene.cold) * 0.6} />
+          <Label x={S.x + 64} y={S.y + 10} text="S3" size={36} weight={700} anchor="start" opacity={s3} />
+          <path d={`M${R.x - 44},${R.y + 20} Q${(R.x + target.x) / 2},${R.y + 40} ${target.x + 6},${target.y - 6}`} fill="none" stroke={SOFT} strokeWidth={1.5} strokeDasharray="5 6" pathLength={1} opacity={sm * 0.7} />
+          <path d={`M${S.x - 44},${S.y - 10} Q${(S.x + target.x) / 2},${S.y - 30} ${target.x + 6},${target.y + 6}`} fill="none" stroke={SOFT} strokeWidth={1.5} strokeDasharray="5 6" opacity={sm * 0.7} />
+          <Label x={(R.x + target.x) / 2 + 20} y={(R.y + S.y) / 2 + 10} text="same manifest" size={24} color={SOFT} opacity={sm * (1 - g(scene.busier))} />
+          {parts2}
+          <Tag x={R.x + 150} y={R.y + 50} text="no egress fee" color={RIGHT} opacity={g(scene.egress)} />
+          <Label x={R.x + 150} y={R.y + 92} text="bytes leaving: free" size={22} color={SOFT} opacity={g(scene.leave)} />
+          <Tag x={S.x + 130} y={S.y + 50} text="cheaper tiers" color={RIGHT} opacity={g(scene.cold)} />
+          <Tag x={S.x + 130} y={S.y + 92} text="fee per read" color={TROUBLE} opacity={g(scene.perRead)} />
+          <Label x={S.x} y={S.y - 66} text="quiet seed: cheaper tiers fit" size={26} color={PEER_LIT} opacity={g(scene.busier)} />
+        </g>,
+      );
+    }
+  }
+
+  // 16 — the critical read jumps the queue; first answer wins
+  {
+    const qv = g(scene.queue);
+    const cr = g(scene.crit);
+    const cpos = cellAt(p, CRIT);
+    if (qv > 0.01) {
+      const jp = g(scene.jump);
+      const QX = 1130;
+      const items: ReactNode[] = [];
+      for (let k = 0; k < 6; k++) {
+        const y = 170 + (k + jp) * 50;
+        items.push(<rect key={k} x={QX - 18} y={y - 18} width={36} height={36} rx={4} fill="#2a333b" stroke="#4a5560" strokeWidth={1.5} />);
+      }
+      const cy0 = 170 + 6 * 50;
+      const cyJ = lerp(cy0, 170, jp);
+      const cxJ = QX + Math.sin(jp * Math.PI) * 70;
+      add(
+        <g key="queue" opacity={qv}>
+          <Label x={QX} y={130} text="queue" size={28} color={SOFT} />
+          {items}
+          <g opacity={clamp01(cr * 2)}>
+            <Glow uid={UID} kind="gTrouble" x={cxJ} y={cyJ} r={40} opacity={0.8} />
+            <rect x={cxJ - 18} y={cyJ - 18} width={36} height={36} rx={4} fill="#ff7a45" />
+          </g>
+          <Label x={QX - 34} y={178} text="critical" size={28} color="#ff9a6a" anchor="end" opacity={g(scene.critL)} />
+        </g>,
+      );
+    }
+    const fan = g(scene.fan);
+    if (fan > 0.01 && qv > 0.01) {
+      const tabPos = onRing(rp, TAB_ANGLE);
+      const srcs = [onRing(rp, PEERS[6].a), onRing(rp, PEERS[1].a), onRing(rp, PEERS[3].a), onRing(rp, SEED_ANGLE)];
+      const w = g(scene.win);
+      add(
+        <g key="fan" opacity={qv}>
+          {srcs.map((q, k) => (
+            <line key={k} x1={tabPos.x} y1={tabPos.y} x2={lerp(tabPos.x, q.x, fan)} y2={lerp(tabPos.y, q.y, fan)} stroke={k === 0 ? mix('#ff9a6a', TAB_LIT, w) : '#ff9a6a'} strokeWidth={k === 0 ? lerp(2, 4, w) : 2} opacity={k === 0 ? 1 : 1 - w * 0.9} />
+          ))}
+          {w > 0.01 && <rect x={lerp(srcs[0].x, tabPos.x, w) - 7} y={lerp(srcs[0].y, tabPos.y, w) - 7} width={14} height={14} fill={TAB_LIT} />}
+          <Label x={tabPos.x - 30} y={tabPos.y - 30} text="first answer wins" size={26} color={TAB_LIT} anchor="end" opacity={w} />
+        </g>,
+      );
+    }
+    if (cr > 0.01 && qv < 0.99) {
+      add(<line key="critline" x1={cpos.x} y1={cpos.y} x2={cpos.x} y2={cpos.y} stroke="none" />);
+    }
+  }
+
+  // 17 — prefetch, cancellable
+  {
+    const cv = g(scene.cancelV);
+    if (cv > 0.01) {
+      const pre = g(scene.pre);
+      const can = g(scene.cancel);
+      const fillW = 220 * Math.min(pre, can > 0 ? 0.55 : 1);
+      add(
+        <g key="pre" opacity={cv}>
+          <Label x={1100} y={330} text="Prefetch: nearby" size={28} color="#8fd9e6" opacity={g(scene.preL)} />
+          <Label x={1100} y={364} text="+ boot chunks" size={28} color="#8fd9e6" opacity={g(scene.preL)} />
+          <rect x={990} y={392} width={220} height={18} rx={9} fill="#1b252e" />
+          <rect x={990} y={392} width={fillW} height={18} rx={9} fill="#8fd9e6" />
+          {can > 0.01 && (
+            <g opacity={can}>
+              <polygon points={octagon(990 + 220 * 0.55 + 22, 401, 20)} fill={TROUBLE} />
+              <rect x={990 + 220 * 0.55 + 12} y={398} width={20} height={6} fill="#fff" />
+              <Label x={1100} y={456} text="cancelled when" size={26} color={SOFT} />
+              <Label x={1100} y={488} text="a read arrives" size={26} color={SOFT} />
+            </g>
+          )}
+        </g>,
+      );
+    }
+  }
+
+  // 18 — availability heat map
+  {
+    const hl = g(scene.heatL);
+    if (hl > 0.01) {
+      add(<Tag key="ex8" x={1060} y={170} text="an example: 8 peers" color={SOFT} opacity={hl} />);
+      add(<Label key="br8" x={1060} y={250} text="Bright = everyone" size={30} color={HOT_LIT} opacity={hl} />);
+      add(<Label key="br8b" x={1060} y={286} text="has it" size={30} color={HOT_LIT} opacity={hl} />);
+      add(<Label key="hm" x={1060} y={340} text="a crowd-sourced heat map" size={24} color={SOFT} opacity={g(scene.hm)} />);
+      const bk = g(scene.back);
+      if (bk > 0.01) {
+        const from = cellAt(p, 90);
+        add(
+          <g key="back">
+            <path d={`M${from.x + 10},${from.y} C 880,${from.y} 880,${from.y} 880,300 L880,420 Q880,440 905,440`} fill="none" stroke={HOT_LIT} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - bk} />
+            <Label x={1070} y={452} text="prefetch these" size={34} weight={700} color={HOT_LIT} opacity={clamp01(bk * 2 - 1)} />
+          </g>,
+        );
+      }
+    }
+  }
+
+  // 19 — trust: the gate and the hash check
+  {
+    const gv = g(scene.gate) * rf;
+    if (gv > 0.01) {
+      const gp = onRing(rp, 0);
+      const tabPos = onRing(rp, TAB_ANGLE);
+      const ev = g(scene.evil);
+      const from = onRing(rp, PEERS[6].a);
+      const hgv = g(scene.hashGate);
+      const hg = { x: lerp(tabPos.x, from.x, 0.45), y: lerp(tabPos.y, from.y, 0.45) };
+      const u = clamp01(ev / 0.7);
+      const drop = clamp01((ev - 0.7) / 0.3);
+      const cx = lerp(from.x, hg.x, smooth(u));
+      const cy = lerp(from.y, hg.y, smooth(u)) + drop * 60;
+      add(
+        <g key="gate" opacity={gv}>
+          <rect x={gp.x - 12} y={gp.y - 34} width={24} height={68} rx={6} fill="#1b252e" stroke={PEER_LIT} strokeWidth={3} />
+          <KeyIcon x={gp.x + 40} y={gp.y} s={0.8} color={PEER_LIT} />
+          <Label x={gp.x + 20} y={gp.y + 70} text="only your devices" size={26} color={PEER_LIT} anchor="start" opacity={1 - g(scene.hashGate)} />
+          <Label x={gp.x + 30} y={gp.y - 76} text="no trackers," size={26} color={SOFT} anchor="start" opacity={g(scene.noTrack)} />
+          <Label x={gp.x + 30} y={gp.y - 44} text="no strangers" size={26} color={SOFT} anchor="start" opacity={g(scene.noTrack)} />
+          {hgv > 0.01 && (
+            <g opacity={hgv}>
+              <circle cx={hg.x} cy={hg.y} r={24} fill="#0e1a20" stroke={TAB_LIT} strokeWidth={3} />
+              <Label x={hg.x} y={hg.y + 7} text="#" size={24} color={TAB_LIT} font={mono} />
+              <Label x={tabPos.x - 40} y={tabPos.y - 40} text="every chunk hashed" size={24} color={TAB_LIT} anchor="end" />
+            </g>
+          )}
+          {ev > 0.01 && ev < 0.999 && <rect x={cx - 8} y={cy - 8} width={16} height={16} fill={u >= 1 ? TROUBLE : HOT} opacity={1 - drop} />}
+          <Label x={from.x + 26} y={from.y + 32} text="compromised" size={24} color={TROUBLE} anchor="start" opacity={clamp01(ev * 3)} />
+        </g>,
+      );
+      add(<Label key="clean" x={p.x} y={p.y + 8} text="disk stays clean" size={30} color={RIGHT} opacity={g(scene.clean) * rf} />);
+    }
+  }
+
+  // 20 — every reader is a mirror
+  {
+    const vv = g(scene.verified) * rf;
+    if (vv > 0.01) {
+      const tabPos = onRing(rp, TAB_ANGLE);
+      const hd = g(scene.hundred);
+      const mr = g(scene.mirrors);
+      const block = { x: tabPos.x - 170, y: tabPos.y - 70 };
+      const cells: ReactNode[] = [];
+      for (let k = 0; k < 100; k++) {
+        const u = clamp01(hd * 1.5 - (k / 100) * 0.5);
+        cells.push(<rect key={k} x={lerp(tabPos.x, block.x + (k % 10) * 6, u)} y={lerp(tabPos.y, block.y + Math.floor(k / 10) * 6, u)} width={5} height={5} fill={HOT} opacity={u} />);
+      }
+      const NEW = [
+        { x: 160, y: 140 },
+        { x: 140, y: 330 },
+        { x: 1150, y: 470 },
+      ];
+      add(
+        <g key="mirror" opacity={vv}>
+          <Label x={tabPos.x - 40} y={tabPos.y + 70} text="verified = can serve" size={26} color={TAB_LIT} anchor="end" />
+          {cells}
+          <Label x={block.x + 30} y={block.y - 16} text="100 pieces" size={24} color={HOT_LIT} />
+          {NEW.map((q, k) => {
+            const u = clamp01(mr * 3 - k);
+            if (u <= 0) return null;
+            const fl = clamp01(u * 1.6);
+            return (
+              <g key={k}>
+                <line x1={tabPos.x} y1={tabPos.y} x2={lerp(tabPos.x, q.x, fl)} y2={lerp(tabPos.y, q.y, fl)} stroke={HOT} strokeWidth={2} strokeOpacity={0.7} />
+                <Node uid={UID} x={q.x} y={q.y} r={14} kind="tab" opacity={clamp01(u * 3)} ring={clamp01(u * 2 - 1)} />
+              </g>
+            );
+          })}
+          <Label x={1090} y={200} text="Every reader" size={32} color={TAB_LIT} opacity={g(scene.mirrorL)} />
+          <Label x={1090} y={240} text="is a mirror" size={32} color={TAB_LIT} opacity={g(scene.mirrorL)} />
+        </g>,
+      );
+    }
+  }
+
+  // 21 — one manifest, two roads
+  {
+    const fl = g(scene.finalLogin);
+    const pct = g(scene.pct);
+    if (pct > 0.01) {
+      add(<Label key="h100" x={p.x} y={p.y - gh / 2 - 26} text="100 chunks boot it" size={34} color={HOT_LIT} opacity={pct} />);
+    }
+    if (fl > 0.01) add(<Terminal key="fl" x={p.x - 110} y={p.y + gh / 2 + 18} w={220} h={56} lines={['login: ']} cursor={Math.floor(t * 2) % 2} opacity={fl} />);
+    const rd = g(scene.road);
+    if (rd > 0.01) {
+      const sx = p.x + gw / 2 + 12;
+      const sy = p.y;
+      const B = { x: 1090, y: 170 };
+      const T = { x: 1090, y: 420 };
+      const rb = g(scene.roadB);
+      const rt = g(scene.roadT);
+      const mini = [0, 1, 2, 3, 4].map((k) => ({ x: T.x + 70 * Math.cos((k / 5) * Math.PI * 2 - 1.2), y: T.y + 44 * Math.sin((k / 5) * Math.PI * 2 - 1.2) }));
+      add(
+        <g key="roads">
+          <line x1={sx} y1={sy} x2={lerp(sx, 830, rd)} y2={sy} stroke={SOFT} strokeWidth={4} />
+          <Label x={(sx + 830) / 2 + 10} y={sy - 18} text="one manifest" size={26} color={SOFT} opacity={clamp01(rd * 2 - 0.6)} />
+          <path d={`M830,${sy} C900,${sy} 920,${B.y + 20} ${B.x - 60},${B.y + 10}`} fill="none" stroke={BUCKET} strokeWidth={4} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - rb} />
+          <path d={`M830,${sy} C900,${sy} 920,${T.y} ${T.x - 90},${T.y}`} fill="none" stroke={PEER} strokeWidth={4} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - rt} />
+          <Drum uid={UID} x={B.x} y={B.y} r={40} h={50} opacity={rb} label="bucket" size={28} />
+          <g opacity={rt}>
+            <ellipse cx={T.x} cy={T.y} rx={70} ry={44} fill="none" stroke={PEER} strokeWidth={2.5} />
+            {mini.map((q, k) => (
+              <Node key={k} uid={UID} x={q.x} y={q.y} r={10} kind="peer" />
+            ))}
+            <Label x={T.x} y={T.y + 86} text="tailnet" size={28} color={PEER_LIT} />
+            <Tag x={T.x} y={T.y - 74} text="Design, not built yet" color={HOT} />
+          </g>
+        </g>,
+      );
+    }
+  }
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={dimAll}>
-          {/* ================ the disk field (parks left in movement 2) ================ */}
-          <g transform={`translate(${ptx} ${pty}) scale(${ps})`}>
-            <g opacity={imageU}>
-              <rect x={GX} y={GY} width={gridW} height={gridH} fill="#16202e" stroke={colors.GRID} strokeWidth={1.4} />
-              {/* every chunk exists on disk: the whole field reads as one image before any chunk is touched */}
-              {Array.from({ length: COUNT }, (_, i) => (
-                <rect key={`t${i}`} x={cellX(i)} y={cellY(i)} width={CELL - 1} height={CELL - 1} fill="#2c3e57" opacity={1 - clamp01(availU) * 0.7} />
-              ))}
-              {monoU > 0 && (
-                <>
-                  <rect x={GX} y={GY} width={gridW} height={gridH * monoU} fill={colors.NEGATIVE} opacity={0.28} />
-                  <text x={GX + gridW / 2} y={GY - 16} textAnchor="middle" fill={colors.NEGATIVE} fontSize={16} fontWeight={700}>
-                    downloading {MB(COUNT * monoU)} MB of {MB(COUNT)} MB
-                  </text>
-                </>
-              )}
-              {splitU > 0 && (
-                <g opacity={splitU * 0.5}>
-                  {Array.from({ length: COLS - 1 }, (_, c) => (
-                    <line key={`v${c}`} x1={GX + (c + 1) * CELL} y1={GY} x2={GX + (c + 1) * CELL} y2={GY + gridH} stroke={colors.GRID} strokeWidth={0.6} />
-                  ))}
-                  {Array.from({ length: ROWS - 1 }, (_, r) => (
-                    <line key={`h${r}`} x1={GX} y1={GY + (r + 1) * CELL} x2={GX + gridW} y2={GY + (r + 1) * CELL} stroke={colors.GRID} strokeWidth={0.6} />
-                  ))}
-                </g>
-              )}
-            </g>
-
-            {/* labels around the field (movement 1 only) */}
-            {imageU > 0.5 && monoU < 0.2 && shiftU < 0.4 && (
-              <g opacity={clamp01(imageU * 2 - 1) * (1 - clamp01(readU * 1.4)) * (1 - clamp01(shiftU * 2.5))}>
-                <text x={GX} y={GY - 40} fill={colors.TEXT} fontSize={15}>
-                  alpine-rootfs.ext4 — 805,306,368 bytes
-                </text>
-                {splitU > 0.3 && (
-                  <text x={GX} y={GY - 18} fill={colors.ACCENT} fontSize={14} opacity={splitU}>
-                    {COUNT.toLocaleString()} chunks × 131,072 bytes
-                  </text>
-                )}
-                {hashU > 0.3 && (
-                  <text x={GX + gridW} y={GY - 40} textAnchor="end" fill={colors.MUTED} fontSize={13.5} fontFamily="monospace" opacity={hashU}>
-                    chunks/&lt;sha256&gt;.bin
-                  </text>
-                )}
-                {dedupeU > 0.3 && (
-                  <text x={GX + gridW} y={GY - 18} textAnchor="end" fill={colors.POSITIVE} fontSize={14} fontWeight={700} opacity={dedupeU}>
-                    {COUNT.toLocaleString()} chunks → {DISTINCT.toLocaleString()} distinct objects
-                  </text>
-                )}
-              </g>
-            )}
-            {/* ---- the one read ---- */}
-            {readU > 0 && (
-              <g opacity={readU * (1 - clamp01(raU * 2)) * (1 - clamp01(bootU * 3))}>
-                <rect x={cellX(READ_CHUNK) - 2} y={cellY(READ_CHUNK) - 2} width={CELL + 3} height={CELL + 3} fill="none" stroke={colors.WARM} strokeWidth={2} />
-                <line x1={cellX(READ_CHUNK) + CELL / 2} y1={cellY(READ_CHUNK) - 44} x2={cellX(READ_CHUNK) + CELL / 2} y2={cellY(READ_CHUNK) - 6} stroke={colors.WARM} strokeWidth={2} />
-                <text x={cellX(READ_CHUNK) + CELL / 2} y={cellY(READ_CHUNK) - 52} textAnchor="middle" fill={colors.WARM} fontSize={14} fontWeight={700}>
-                  virtio-blk read · 4 KiB
-                </text>
-              </g>
-            )}
-            {mathU > 0 && (
-              <g opacity={mathU * (1 - clamp01(bootU * 3)) * (1 - clamp01(raU * 2))}>
-                <rect x={cellX(READ_CHUNK) - 150} y={cellY(READ_CHUNK) + 26} width={330} height={78} rx={8} fill={colors.PANEL} stroke={colors.ACCENT} />
-                <text x={cellX(READ_CHUNK) - 136} y={cellY(READ_CHUNK) + 52} fill={colors.TEXT} fontSize={13.5} fontFamily="monospace">
-                  offset {READ_OFFSET.toLocaleString()}
-                </text>
-                <text x={cellX(READ_CHUNK) - 136} y={cellY(READ_CHUNK) + 74} fill={colors.ACCENT} fontSize={13.5} fontFamily="monospace">
-                  ÷ 131,072 → chunk {READ_CHUNK}
-                </text>
-                <text x={cellX(READ_CHUNK) - 136} y={cellY(READ_CHUNK) + 94} fill={colors.SECONDARY} fontSize={13.5} fontFamily="monospace">
-                  remainder → byte {READ_INTRA.toLocaleString()}
-                </text>
-              </g>
-            )}
-            {verifyU > 0 && shiftU < 0.4 && (
-              <g opacity={verifyU * (1 - clamp01(shiftU * 2.5)) * (1 - clamp01(raU * 2))}>
-                <Cell i={READ_CHUNK} fill={colors.ACCENT} u={1} />
-                <text x={cellX(READ_CHUNK) + 22} y={cellY(READ_CHUNK) + 6} fill={colors.POSITIVE} fontSize={14} fontWeight={700}>
-                  sha256 ✓ cached
-                </text>
-              </g>
-            )}
-
-            {/* ---- the boot profile lighting up (stays lit as the hot set) ---- */}
-            {bootU > 0 &&
-              BOOT_PROFILE.slice(0, bootN).map((i, k) => (
-                <Cell
-                  key={i}
-                  i={i}
-                  fill={colors.ACCENT}
-                  u={clamp01(0.55 + k / BOOT_PROFILE.length) * (availU > 0 ? 0.25 : 1)}
-                />
-              ))}
-
-            {/* ---- readahead ---- */}
-            {raU > 0 && (
-              <g>
-                {RUN.map((i, k) => (
-                  <Cell key={i} i={i} fill={colors.ACCENT} u={clamp01(raU * 3 - k * 0.3)} />
-                ))}
-                {AHEAD.map((i, k) => (
-                  <Cell key={i} i={i} fill={colors.SECONDARY} u={clamp01(raU * 2 - 0.9 - k * 0.18)} />
-                ))}
-                {raU > 0.55 && (
-                  <g opacity={clamp01(raU * 3 - 1.7) * (1 - clamp01(cowU * 2))}>
-                    <rect x={cellX(RUN[0]) - 12} y={cellY(RUN[0]) - 32} width={266} height={26} rx={5} fill={colors.PANEL} stroke={colors.SECONDARY} strokeWidth={1.2} />
-                    <text x={cellX(RUN[0]) - 2} y={cellY(RUN[0]) - 14} fill={colors.SECONDARY} fontSize={14} fontWeight={700}>
-                      run of 3 → prefetch the next 4
-                    </text>
-                  </g>
-                )}
-              </g>
-            )}
-
-            {/* ---- the copy-on-write overlay ---- */}
-            {cowU > 0 && (
-              <g opacity={cowU}>
-                <rect x={GX} y={GY + gridH + 34} width={gridW} height={54} rx={6} fill="#16202e" stroke={colors.POSITIVE} strokeWidth={1.4} />
-                <text x={GX + 12} y={GY + gridH + 26} fill={colors.POSITIVE} fontSize={13.5}>
-                  write overlay — 4 KiB blocks, sparse
-                </text>
-                {OVERLAY_BLOCKS.map((b, k) => {
-                  const u = clamp01(cowU * 3 - k * 0.4);
-                  if (u <= 0) return null;
-                  return (
-                    <g key={b.i} opacity={u}>
-                      <rect x={GX + 24 + k * 78} y={GY + gridH + 48} width={26} height={26} rx={3} fill={colors.POSITIVE} />
-                      <line
-                        x1={GX + 37 + k * 78}
-                        y1={GY + gridH + 44}
-                        x2={cellX(b.i) + CELL / 2}
-                        y2={cellY(b.i) + CELL}
-                        stroke={colors.POSITIVE}
-                        strokeWidth={1.2}
-                        strokeDasharray="4 4"
-                        opacity={0.6}
-                      />
-                    </g>
-                  );
-                })}
-                <text x={GX + gridW - 12} y={GY + gridH + 26} textAnchor="end" fill={colors.MUTED} fontSize={14}>
-                  the base image is never modified
-                </text>
-              </g>
-            )}
-
-            {/* ---- movement 2 grid overlays: fill sweep + availability heat ---- */}
-            {fillU > 0 &&
-              Array.from({ length: fillRows }, (_, r) => (
-                <rect key={`f${r}`} x={GX} y={GY + r * CELL} width={gridW} height={CELL - 0.8} fill={colors.SECONDARY} opacity={0.22} />
-              ))}
-            {availU > 0 && (
-              <g opacity={availU}>
-                {Array.from({ length: COUNT }, (_, i) => {
-                  const a = availability(i);
-                  if (a === 0) return null;
-                  return (
-                    <rect
-                      key={`a${i}`}
-                      x={cellX(i)}
-                      y={cellY(i)}
-                      width={CELL - 1}
-                      height={CELL - 1}
-                      fill={HOT.has(i) ? colors.WARM : colors.SECONDARY}
-                      opacity={0.12 + (a / 8) * 0.8}
-                    />
-                  );
-                })}
-              </g>
-            )}
-
-            {/* ---- the running byte counter (movement 1) ---- */}
-            {(bootU > 0 || verifyU > 0) && shiftU < 0.4 && (
-              <g opacity={clamp01(Math.max(bootU * 4, verifyU)) * (1 - clamp01(shiftU * 2.5))}>
-                <text x={470} y={GY - 18} fill={colors.ACCENT} fontSize={15} fontWeight={700} opacity={1 - clamp01(cowU * 3)}>
-                  {MB(resident)} MB fetched · {MB(COUNT)} MB image
-                </text>
-              </g>
-            )}
-          </g>
-
-          {/* movement 2 captions sit under the parked field, in camera coordinates, so they stay at full size */}
-          {shiftU > 0.6 && (
-            <text x={92} y={206} fill={colors.TEXT} fontSize={16} opacity={clamp01(shiftU * 3 - 2)}>
-              the same image — hot boot path always faintly lit
-            </text>
-          )}
-          {fillU > 0.05 && fillU < 1 && (
-            <text x={300} y={540} textAnchor="middle" fill={colors.SECONDARY} fontSize={16} fontWeight={700} opacity={0.95}>
-              background fill — {Math.floor(fillU * 100)}% resident, never blocking a read
-            </text>
-          )}
-          {availU > 0 && (
-            <g opacity={availU}>
-              <text x={300} y={540} textAnchor="middle" fill={colors.WARM} fontSize={17} fontWeight={700}>
-                brightness = how many peers hold the piece
-              </text>
-              <text x={300} y={562} textAnchor="middle" fill={colors.TEXT} fontSize={15}>
-                the swarm rediscovers the boot profile on its own
-              </text>
-            </g>
-          )}
-
-          {/* ================ movement 2 · the swarm (unparked coordinates) ================ */}
-          {swarmU > 0 && (
-            <g>
-              {/* the tailnet boundary */}
-              <circle cx={SW_CX} cy={SW_CY} r={SW_R + 58} fill="none" stroke={colors.TEAL} strokeWidth={1.4} strokeDasharray="8 7" opacity={swarmU * 0.55} />
-              <text x={SW_CX} y={TAILNET_Y} textAnchor="middle" fill={colors.TEAL} fontSize={13.5} fontWeight={700} opacity={swarmU}>
-                your tailnet — authenticated peers, access rules gate the swarm
-              </text>
-              {MESH.map(([a, b], k) => (
-                <line
-                  key={k}
-                  x1={PEERS[a].x}
-                  y1={PEERS[a].y}
-                  x2={PEERS[b].x}
-                  y2={PEERS[b].y}
-                  stroke={colors.SECONDARY}
-                  strokeWidth={1.3}
-                  opacity={clamp01(swarmU * 2 - 0.5 - k * 0.1) * 0.55}
-                />
-              ))}
-              {PEERS.map((p, k) => (
-                <Tab key={k} x={p.x} y={p.y} u={clamp01(swarmU * 2 - k * 0.12)} you={k === YOU} label={k === YOU ? 'you' : 'tab'} />
-              ))}
-              {seedU > 0 && (
-                <line
-                  x1={ORIGIN.x}
-                  y1={ORIGIN.y + 28}
-                  x2={PEERS[YOU].x}
-                  y2={PEERS[YOU].y - 20}
-                  stroke={colors.MUTED}
-                  strokeWidth={1.4}
-                  strokeDasharray="6 6"
-                  opacity={seedU * 0.8}
-                />
-              )}
-              {swarmU > 0.6 && seedU < 0.3 && (
-                <text x={SW_CX} y={NOTE_Y} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontWeight={700} opacity={clamp01(swarmU * 3 - 2)}>
-                  peers trade the pieces they already hold
-                </text>
-              )}
-              {/* seeding back */}
-              {giveU > 0 && (
-                <g opacity={giveU}>
-                  {[PEERS[1], PEERS[3], PEERS[6]].map((p, k) => (
-                    <line
-                      key={k}
-                      x1={PEERS[YOU].x}
-                      y1={PEERS[YOU].y + 18}
-                      x2={p.x}
-                      y2={p.y - 16}
-                      stroke={colors.ACCENT}
-                      strokeWidth={1.7}
-                      opacity={clamp01(giveU * 2 - k * 0.25) * 0.8}
-                    />
-                  ))}
-                  <text x={SW_CX} y={NOTE_Y} textAnchor="middle" fill={colors.ACCENT} fontSize={14.5} fontWeight={700}>
-                    you hold the hot 100 — now you serve them
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* the origin and the request storm */}
-          <Bucket u={originU} demoted={seedU} econ={econU} />
-          {originU > 0.3 && swarmU < 0.3 && (
-            <g opacity={clamp01(originU * 2 - 0.6) * (1 - clamp01(mapU * 1.5))}>
-              <line x1={GX * PARK_S + PARK_TX + gridW * PARK_S + 8} y1={PARK_CY} x2={ORIGIN.x - 58} y2={ORIGIN.y + 12} stroke={colors.WARM} strokeWidth={1.4} strokeDasharray="5 5" opacity={0.7} />
-              <text x={700} y={200} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                every chunk, one source
-              </text>
-            </g>
-          )}
-          {stormU > 0 && (
-            <g opacity={stormU}>
-              {PEERS.map((p, k) => (
-                <g key={k}>
-                  <Tab x={p.x} y={p.y} u={clamp01(stormU * 2 - k * 0.12)} />
-                  <line
-                    x1={p.x}
-                    y1={p.y - 20}
-                    x2={ORIGIN.x + (k % 2 ? 30 : -30)}
-                    y2={ORIGIN.y + 28}
-                    stroke={colors.NEGATIVE}
-                    strokeWidth={1.6}
-                    opacity={clamp01(stormU * 2 - k * 0.12) * 0.65}
-                  />
-                </g>
-              ))}
-              <text x={SW_CX} y={NOTE_Y} textAnchor="middle" fill={colors.NEGATIVE} fontSize={15} fontWeight={700}>
-                1,000 boots × 100 chunks = 100,000 fetches of the same bytes
-              </text>
-            </g>
-          )}
-
-          {/* chunked image ↔ torrent mapping */}
-          {mapU > 0 && (
-            <g opacity={mapU}>
-              <rect x={SW_CX - 240} y={238} width={480} height={190} rx={12} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.4} />
-              <text x={SW_CX - 218} y={272} fill={colors.TEXT} fontSize={15} fontWeight={700}>
-                chunked image
-              </text>
-              <text x={SW_CX + 218} y={272} textAnchor="end" fill={colors.WARM} fontSize={15} fontWeight={700}>
-                torrent
-              </text>
-              {[
-                ['128 KiB chunk', 'piece'],
-                ['manifest sha-256 list', 'v2 piece hashes: sha-256'],
-                ['chunk index', 'piece index'],
-                ['immutable base image', 'the shared file'],
-              ].map(([l, r], k) => (
-                <g key={k}>
-                  <text x={SW_CX - 218} y={302 + k * 27} fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-                    {l}
-                  </text>
-                  <text x={SW_CX} y={302 + k * 27} textAnchor="middle" fill={colors.ACCENT} fontSize={13}>
-                    =
-                  </text>
-                  <text x={SW_CX + 218} y={302 + k * 27} textAnchor="end" fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                    {r}
-                  </text>
-                </g>
-              ))}
-            </g>
-          )}
-
-          {/* seed economics: R2 vs S3 */}
-          {econU > 0 && (
-            <g opacity={econU}>
-              <rect x={60} y={506} width={520} height={78} rx={12} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.4} />
-              <text x={320} y={524} textAnchor="middle" fill={colors.TEXT} fontSize={14} fontWeight={700}>
-                who should hold the seed?
-              </text>
-              <text x={84} y={542} fill={colors.ACCENT} fontSize={14} fontFamily="monospace">
-                quiet swarm → R2: free egress wins
-              </text>
-              <text x={84} y={558} fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                busy swarm → seed idle → S3 cold tiers win
-              </text>
-              <text x={84} y={574} fill={colors.MUTED} fontSize={14}>
-                same manifest either way — or both at once
-              </text>
-            </g>
-          )}
-
-          {/* a read is a deadline */}
-          {prioU > 0 && (
-            <g opacity={prioU}>
-              <rect x={60} y={506} width={600} height={64} rx={10} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.4} />
-              <text x={78} y={528} fill={colors.WARM} fontSize={14} fontWeight={700}>
-                guest read → chunk 67 · CRITICAL
-              </text>
-              <text x={78} y={550} fill={colors.MUTED} fontSize={13} fontFamily="monospace">
-                ask: 3 peers + web seed, in parallel — first verified answer wins
-              </text>
-              <text x={642} y={528} textAnchor="end" fill={colors.MUTED} fontSize={14}>
-                queue: background pieces wait
-              </text>
-              {[PEERS[2], PEERS[5], PEERS[7]].map((p, k) => (
-                <line
-                  key={k}
-                  x1={p.x - 20}
-                  y1={p.y}
-                  x2={cellX(READ_CHUNK) * PARK_S + PARK_TX + CELL}
-                  y2={cellY(READ_CHUNK) * PARK_S + PARK_TY + CELL / 2}
-                  stroke={colors.WARM}
-                  strokeWidth={1.3}
-                  strokeDasharray="3 4"
-                  opacity={clamp01(prioU * 2 - 0.4 - k * 0.2) * 0.6}
-                />
-              ))}
-            </g>
-          )}
-
-          {/* trust is layered */}
-          {trustU > 0 && (
-            <g opacity={trustU}>
-              <rect x={60} y={506} width={520} height={60} rx={10} fill={colors.PANEL} stroke={colors.POSITIVE} strokeWidth={1.4} />
-              <text x={320} y={528} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={700}>
-                every chunk: sha256 vs manifest, whoever sent it
-              </text>
-              <text x={320} y={548} textAnchor="middle" fill={colors.MUTED} fontSize={14}>
-                tailnet identity to join · hash mismatch → drop and re-request
-              </text>
-            </g>
-          )}
-        </g>
-
-        {closeU > 0 && (
-          <g opacity={closeU}>
-            <rect x={280} y={262} width={720} height={144} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-            <text x={640} y={316} textAnchor="middle" fill={colors.TEXT} fontSize={20}>
-              content-addressed · hash-verified · one manifest, two transports
-            </text>
-            <text x={640} y={360} textAnchor="middle" fill={colors.ACCENT} fontSize={22} fontWeight={700}>
-              1.5% boots you — your team makes it fast
-            </text>
-          </g>
-        )}
-      </Camera>
-    </>
+    <g>
+      <CastDefs uid={UID} />
+      <defs>
+        <linearGradient id={`${UID}-slab`} x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0" stopColor="#1a242e" />
+          <stop offset="1" stopColor="#0e151c" />
+        </linearGradient>
+        <pattern id={`${UID}-tgrid`} width={o.c} height={o.c} patternUnits="userSpaceOnUse">
+          <rect x={0.6} y={0.6} width={o.c - 1.2} height={o.c - 1.2} fill={rgba(PEER, 0.55)} />
+        </pattern>
+      </defs>
+      <StageLight uid={UID} x={p.x} y={p.y} rx={520 * Math.max(0.6, p.s)} ry={340 * Math.max(0.6, p.s)} />
+      <Slab x={o.x0} y={o.y0} w={gw} h={gh} opacity={g(scene.rise)} />
+      <CanvasLayer state={s} draw={drawScene} />
+      {(() => {
+        const c = g(scene.cut);
+        if (c <= 0 || c >= 0.45) return null;
+        const kx = o.x0 + gw * clamp01(c * 3);
+        return <line x1={kx} x2={kx} y1={o.y0 - 14} y2={o.y0 + gh + 14} stroke={TAB_LIT} strokeWidth={3} opacity={bump(c / 0.45)} />;
+      })()}
+      {parts}
+    </g>
   );
+}
+
+/** The disk's body: a dark slab with thickness and a rim of light, so the grid reads as an object. */
+function Slab({ x, y, w, h, opacity }: { x: number; y: number; w: number; h: number; opacity: number }) {
+  if (opacity <= 0.01) return null;
+  const pad = Math.max(4, w * 0.012);
+  const depth = Math.max(5, w * 0.018);
+  return (
+    <g opacity={opacity}>
+      <rect x={x - pad + depth * 0.6} y={y - pad + depth * 1.4} width={w + pad * 2} height={h + pad * 2} rx={pad * 1.4} fill="#03060a" opacity={0.7} />
+      <rect x={x - pad} y={y - pad + depth} width={w + pad * 2} height={h + pad * 2} rx={pad * 1.4} fill="#0c1218" />
+      <rect x={x - pad} y={y - pad} width={w + pad * 2} height={h + pad * 2} rx={pad * 1.4} fill={`url(#${UID}-slab)`} stroke="rgba(200,220,240,0.16)" strokeWidth={1.2} />
+      <line x1={x - pad + 8} x2={x + w + pad - 8} y1={y - pad + 0.8} y2={y - pad + 0.8} stroke="rgba(220,235,255,0.35)" strokeWidth={1.2} />
+    </g>
+  );
+}
+
+function bumpHold(u: number) {
+  return clamp01(u * 3);
+}
+function octagon(cx: number, cy: number, r: number) {
+  return Array.from({ length: 8 }, (_, k) => {
+    const a = ((k + 0.5) / 8) * Math.PI * 2;
+    return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`;
+  }).join(' ');
 }
 
 export const vizScene = () => scene;

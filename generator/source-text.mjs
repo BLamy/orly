@@ -147,9 +147,13 @@ function repository(dir, owner, name, at) {
   return { file: `${folder}/`, kind: 'repository', repo: `${owner}/${name}@${commit}`, title: `${owner}/${name}` };
 }
 
-async function keep(dir, url) {
+export async function keep(dir, url) {
   const known = readIndex(dir).find((s) => s.asked === url);
   if (known) return known;
+  if (/^http:/i.test(url)) {   // a book may only link to https pages; better to hear it now than when the book is drawn
+    const safe = await keep(dir, url.replace(/^http:/i, 'https:'));
+    return safe.error ? { error: `${url}: it doesn't open over https, which a book's sources have to; find the same text somewhere that does` } : safe;
+  }
   const { hostname, pathname } = new URL(url);
   const paper = /(?:arxiv\.org\/(?:abs|pdf|html)|huggingface\.co\/papers|ar5iv[\w.]*\/html)\/(\d{4}\.\d{4,5}|[a-z-]+\/\d{7})/i.exec(url)?.[1];
   const [owner, name, view, at] = hostname === 'github.com' ? pathname.split('/').filter(Boolean) : [];

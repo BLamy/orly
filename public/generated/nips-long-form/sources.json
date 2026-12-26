@@ -1,0 +1,789 @@
+{
+ "version": 1,
+ "slug": "nips-long-form",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "The Article Is an Event",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "NIP-23 defines kind 30023 for articles, and gives the title, summary and t tags for the headline, abstract and topics.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-23 (Long-form Content), example event",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "50",
+       "quote": "\"kind\": 30023"
+      },
+      {
+       "label": "NIP-23, Metadata: title",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "29",
+       "quote": "for the article title"
+      },
+      {
+       "label": "NIP-23, Metadata: summary",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "31",
+       "quote": "for the article summary"
+      },
+      {
+       "label": "NIP-23, Metadata: t tag",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "25",
+       "quote": "topics about which the event might be of relevance"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "The article body is the event's content string, written as Markdown text, and a relay stores the event.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-23, Format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "17",
+       "quote": "should be a string text in Markdown syntax"
+      },
+      {
+       "label": "NIP-01, Events",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "27",
+       "quote": "\"content\": <arbitrary string>"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "NIP-23 says long-form clients MUST NOT hard line-break paragraphs of text at arbitrary columns.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-23, Format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "19",
+       "quote": "MUST NOT hard line-break paragraphs of text"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "NIP-23 says clients writing long-form articles MUST NOT support adding HTML to Markdown, so the article stays plain Markdown for the reader's client to render.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-23, Format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "21",
+       "quote": "MUST NOT support adding HTML to Markdown"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "published_at holds the time of the first publication, and created_at is the date of the last update.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-23, Metadata: published_at",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "32",
+       "quote": "the timestamp in unix seconds (stringified) of the first time the article was published"
+      },
+      {
+       "label": "NIP-23, Metadata: created_at",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "25",
+       "quote": "For the date of the last update"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The title, summary, cover image, topics and Markdown body are all in the event's tags or content, so any client can rebuild the page from the event alone.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-23, Metadata",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "27",
+       "quote": "Other metadata fields can be added as tags to the event as necessary"
+      },
+      {
+       "label": "NIP-23, Metadata: image",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "30",
+       "quote": "for a URL pointing to an image to be shown along with the title"
+      },
+      {
+       "label": "NIP-23, Format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "17",
+       "quote": "should be a string text in Markdown syntax"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Edits That Replace",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "An addressable event is named by its kind, its pubkey and its d identifier, the NIP-19 coordinate, and kinds 30000 to 39999 are the addressable range.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-19, naddr",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "19.md",
+       "lines": "37",
+       "quote": "a nostr addressable event coordinate"
+      },
+      {
+       "label": "NIP-19, naddr: pubkey",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "19.md",
+       "lines": "52",
+       "quote": "the 32 bytes of the pubkey of the event"
+      },
+      {
+       "label": "NIP-19, naddr: kind",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "19.md",
+       "lines": "55",
+       "quote": "the 32-bit unsigned integer of the kind, big-endian"
+      },
+      {
+       "label": "NIP-19, naddr: identifier",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "19.md",
+       "lines": "46",
+       "quote": "of the event being referenced"
+      },
+      {
+       "label": "NIP-01, Kinds: addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "30000 <= n < 40000"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "For each kind, pubkey and d value a relay must store the latest version of an addressable event.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds: addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "only the latest event MUST be stored by relays, older versions MAY be discarded"
+      },
+      {
+       "label": "NIP-23, Editability",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "36",
+       "quote": "should include a d tag with an identifier for the article"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Now fix a typo. Same label, new event: new hash, newer time. The relay must keep the newer, and may drop the old.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds: addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "older versions MAY be discarded"
+      },
+      {
+       "label": "NIP-01, closing note",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "105",
+       "quote": "These are just conventions and relay implementations may differ"
+      },
+      {
+       "label": "NIP-01, Events: id",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "19",
+       "quote": "32-bytes lowercase hex-encoded sha256 of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The other link carries a hash. It is frozen: it names one exact version forever. Good for a citation, but a relay may have dropped it.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-19, nevent",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "19.md",
+       "lines": "45",
+       "quote": "it will be the 32 bytes of the event id"
+      },
+      {
+       "label": "NIP-01, Kinds: addressable",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "older versions MAY be discarded"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "A File's Name Is Its Hash",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "NIP-94 describes a file in a kind 1063 event whose x tag is the file's SHA-256, so the hash, not the url, is what names the file.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-94, Event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "33",
+       "quote": "\"kind\": 1063"
+      },
+      {
+       "label": "NIP-94, Event format: x",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "17",
+       "quote": "containing the SHA-256 hexencoded string of the file"
+      },
+      {
+       "label": "NIP-94, Event format: url",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "15",
+       "quote": "the url to download the file"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The x tag is the SHA-256 of the file, a 256-bit digest, and the event also lists the media type, the size in bytes and the dimensions.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-94, Event format: x",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "17",
+       "quote": "containing the SHA-256 hexencoded string of the file"
+      },
+      {
+       "label": "FIPS 180-4, SHA-256 output",
+       "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+       "quote": "The final result of SHA-256 is a 256-bit"
+      },
+      {
+       "label": "NIP-94, Event format: m",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "16",
+       "quote": "a string indicating the data type of the file"
+      },
+      {
+       "label": "NIP-94, Event format: size",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "19",
+       "quote": "size of file in bytes"
+      },
+      {
+       "label": "NIP-94, Event format: dim",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "20",
+       "quote": "size of file in pixels"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "NIP-94 lists fallback sources for a file, and NIP-71 says the url and fallback copies hold the same file and may be used equally.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-94, Event format: fallback",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "28",
+       "quote": "zero or more fallback file sources in case"
+      },
+      {
+       "label": "NIP-71, Video Events: fallback",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "71.md",
+       "lines": "108",
+       "quote": "are other servers hosting the same file"
+      },
+      {
+       "label": "NIP-71, Video Events: fallback",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "71.md",
+       "lines": "108",
+       "quote": "should be weighted equally and clients are recommended to use any of the provided video urls"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "A client that hashes the bytes it downloaded with SHA-256 can compare the result with the x tag to tell whether it has the file the event names.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-94, Event format: x",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "17",
+       "quote": "containing the SHA-256 hexencoded string of the file"
+      },
+      {
+       "label": "FIPS 180-4, SHA-256 use",
+       "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+       "quote": "SHA-256 may be used to hash a message"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A small change to the input flips each of SHA-256's 256 output bits with about 50% probability, so about 128 differ on average, and 134 is within that spread.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Avalanche effect (Wikipedia), strict avalanche criterion",
+       "url": "https://en.wikipedia.org/wiki/Avalanche_effect",
+       "quote": "whenever a single input bit is flipped, each of the output bits changes with a 50% probability"
+      },
+      {
+       "label": "Avalanche effect (Wikipedia), binomial form",
+       "url": "https://en.wikipedia.org/wiki/Avalanche_effect",
+       "quote": "is distributed according to the binomial distribution"
+      },
+      {
+       "label": "FIPS 180-4, SHA-256 output",
+       "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf",
+       "quote": "The final result of SHA-256 is a 256-bit"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Because the x tag is the SHA-256 of the file, a copy served from any host can be checked against it wherever the file travels.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-94, Event format: x",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "17",
+       "quote": "containing the SHA-256 hexencoded string of the file"
+      },
+      {
+       "label": "NIP-94, Event format: fallback",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "28",
+       "quote": "zero or more fallback file sources in case"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Inline and On-Screen",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "A URL alone in the content has no imeta tag, so nothing gives its size, description or placeholder, which the NIP-92 imeta tag supplies.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-92, Media Attachments Metadata",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "92.md",
+       "lines": "7",
+       "quote": "by including a URL in the event content, along with a matching"
+      },
+      {
+       "label": "NIP-92, Media Attachments Metadata",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "92.md",
+       "lines": "9",
+       "quote": "tag SHOULD match a URL in the event content"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "An imeta tag matching the URL can carry the media type, dimensions, hash, alt text and a blurhash placeholder, all of them NIP-94 fields.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-92, Media Attachments Metadata",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "92.md",
+       "lines": "13",
+       "quote": "any field specified by"
+      },
+      {
+       "label": "NIP-94, Event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "16",
+       "quote": "a string indicating the data type of the file"
+      },
+      {
+       "label": "NIP-94, Event format: x",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "17",
+       "quote": "containing the SHA-256 hexencoded string of the file"
+      },
+      {
+       "label": "NIP-94, Event format: alt",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "27",
+       "quote": "description for accessibility"
+      },
+      {
+       "label": "NIP-94, Event format: blurhash",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "23",
+       "quote": "to show while the file is being loaded by the client"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "NIP-92 lets clients replace the imeta URL with a rich preview, and the blurhash is shown while the file loads, with the alt text for accessibility.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "NIP-92, Media Attachments Metadata",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "92.md",
+       "lines": "9",
+       "quote": "Clients MAY replace imeta URLs with rich previews"
+      },
+      {
+       "label": "NIP-94, Event format: blurhash",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "23",
+       "quote": "to show while the file is being loaded by the client"
+      },
+      {
+       "label": "NIP-94, Event format: alt",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "27",
+       "quote": "description for accessibility"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "A video event lists one imeta tag per variant of the video, each variant with its own dim and m.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-71, Video Events: imeta variants",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "71.md",
+       "lines": "41",
+       "quote": "can be used to specify a variant of the video"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "The player reads them like a menu and picks one that fits. It can drop to a smaller one. A separate audio track keeps the sound going.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-71, Video Events: audio tracks",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "71.md",
+       "lines": "43",
+       "quote": "Clients should check if audio tracks are available and prefer them over in-video audio"
+      },
+      {
+       "label": "NIP-71, Video Events: audio tracks",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "71.md",
+       "lines": "44",
+       "quote": "to allow smooth resolution switching without interrupting audio"
+      },
+      {
+       "label": "NIP-71, imeta fields: bitrate",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "71.md",
+       "lines": "49",
+       "quote": "the average bitrate of the video/audio in bits/sec"
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "imeta is one tag per URL, described by dim, m and url, so a photo and each video variant use the same convention, and a video may list as many variants as its author gives.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-92, Media Attachments Metadata",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "92.md",
+       "lines": "13",
+       "quote": "There SHOULD be only one"
+      },
+      {
+       "label": "NIP-71, Video Events: imeta variants",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "71.md",
+       "lines": "41",
+       "quote": "can be used to specify a variant of the video"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Highlights",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "NIP-84 defines a highlight as a kind 9802 event that signals content a user finds valuable.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-84 (Highlights), Format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "9",
+       "quote": "defines kind:9802"
+      },
+      {
+       "label": "NIP-84 (Highlights), Format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "9",
+       "quote": "to signal content a user finds valuable"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "The content of a kind 9802 highlight is the highlighted text itself.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-84 (Highlights), Format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "12",
+       "quote": "is the highlighted portion of the text"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "A highlight should tag its source, and for a Nostr article that is an a tag holding the article's address, the NIP-19 naddr coordinate.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-84 (Highlights), References",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "17",
+       "quote": "Events SHOULD tag the source of the highlight"
+      },
+      {
+       "label": "NIP-84 (Highlights), References",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "19",
+       "quote": "tags for nostr events"
+      },
+      {
+       "label": "NIP-23 (Long-form Content), Linking",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "40",
+       "quote": "The article may be linked to using"
+      },
+      {
+       "label": "NIP-23 (Long-form Content), Linking",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "23.md",
+       "lines": "40",
+       "quote": "code along with the"
+      }
+     ]
+    },
+    {
+     "id": "c5-3",
+     "claim": "A highlight tagged with the article's address rides the pointer: edit the article and it still resolves. Clients may add context and the author.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-84 (Highlights), Attribution",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "24",
+       "quote": "Clients MAY include one or more"
+      },
+      {
+       "label": "NIP-84 (Highlights), Context",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "41",
+       "quote": "Clients MAY include a"
+      },
+      {
+       "label": "NIP-84 (Highlights), Context",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "84.md",
+       "lines": "41-42",
+       "quote": "displaying the surrounding content might be beneficial"
+      },
+      {
+       "label": "NIP-01, Tags: a",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "80",
+       "quote": "used to refer to an addressable or replaceable event"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "A highlight is an ordinary signed event, and other events can refer to it by its id in an e tag, which is how replies and reactions to it would link.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "NIP-01, Tags: e",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "78",
+       "quote": "used to refer to an event"
+      },
+      {
+       "label": "NIP-01, Events: sig",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "28",
+       "quote": "the signature of the sha256 hash of the serialized event data"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "An article, its edits, its files, its media, and the sentences readers lift: each rides on a signed event anyone can verify. Only the article is addressable, and its edits update that same address.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "NIP-01, Kinds: regular",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "96",
+       "quote": "which means they're all expected to be stored by relays"
+      },
+      {
+       "label": "NIP-01, Kinds: regular range",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "96",
+       "quote": "1000 <= n < 10000"
+      },
+      {
+       "label": "NIP-01, Kinds: addressable range",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "01.md",
+       "lines": "99",
+       "quote": "30000 <= n < 40000"
+      },
+      {
+       "label": "NIP-94, Event format",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "94.md",
+       "lines": "33",
+       "quote": "\"kind\": 1063"
+      },
+      {
+       "label": "NIP-92, Media Attachments Metadata",
+       "repo": "nostr-protocol/nips@d3918715dcf5419cb8f17d93d580754112f6119c",
+       "path": "92.md",
+       "lines": "9",
+       "quote": "MAY add information about media URLs in the event"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

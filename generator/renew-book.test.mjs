@@ -1,10 +1,10 @@
 // The parts of renew-book.mjs that decide something: word times, evidence, what may change, where an article's clips move.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { pageText } from './source-text.mjs';
+import { keep, pageText } from './source-text.mjs';
 import { checkFacts, forbids, mergePlan, notRecorded, realAndMadeUp, remark, retimeArticle, timedLines, withWindows } from './renew-book.mjs';
 import { says, waitsFor } from './stale-words.mjs';
 import { paced } from './narrate-book.mjs';
@@ -74,6 +74,23 @@ test('an invented quote, a source nobody fetched and a forgotten line are refuse
     assert.ok(errors.some((e) => /needs "problem" and "instead"/.test(e)));
     assert.ok(errors.some((e) => /line 2: nothing is said about it/.test(e)));
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a source is kept at an address that opens over https, or refused', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'renew-'));
+  const real = globalThis.fetch;
+  const asked = [];
+  globalThis.fetch = async (url) => {
+    asked.push(url);
+    return url === 'https://good.example/paper' ? new Response(`<title>A paper</title><main>${'<p>Middleware runs in a stack-like manner.</p>'.repeat(20)}</main>`, { headers: { 'content-type': 'text/html' } }) : new Response('', { status: 404 });
+  };
+  try {
+    const kept = await keep(dir, 'http://good.example/paper');
+    assert.equal(kept.url, 'https://good.example/paper');
+    assert.match(readFileSync(join(dir, kept.file), 'utf8'), /stack-like manner/);
+    assert.match((await keep(dir, 'http://old.example/paper')).error, /http:\/\/old.example\/paper: it doesn't open over https/);
+    assert.ok(asked.every((url) => url.startsWith('https:')), asked.join(' '));
+  } finally { globalThis.fetch = real; rmSync(dir, { recursive: true, force: true }); }
 });
 
 const facts = (...lines) => ({ chapters: [{ number: 1, lines }] });

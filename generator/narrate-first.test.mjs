@@ -419,6 +419,11 @@ test('signs are read as the words they stand for', () => {
   assert.equal(slips('One hundred forty three tokens per second.', '143 tokens.'), 1);
   assert.equal(slips('Actual two-by-fours around the roof, caulked to seal the edges.', 'Actual 2x4s around the roof, corked to seal the edges.'), 0);
   assert.equal(slips('Actual two-by-fours around the roof.', 'Actual 2x6s around the roof.'), 1);
+  // an address, and a "dot" that isn't one
+  assert.equal(slips('The guest asks ten dot zero dot two dot three first.', 'The guest asks 10.0.2.3 first.'), 0);
+  assert.equal(slips('The guest asks ten dot zero dot two dot three first.', 'The guest asks 10.0.2.2 first.'), 1);
+  assert.equal(slips('It is the dot product of two rows.', 'It is the dot product of two rows.'), 0);
+  assert.equal(slips('It is the dot product of two rows.', 'It is the cross product of two rows.'), 1);
   assert.equal(slips('An eight-foot cube, about twelve hundred dollars, and a string of weekends.', 'An 8 foot cube, about $1,200 and a string of weekends.'), 0);
   assert.equal(slips('It cost two point five million dollars.', 'It cost $2.5 million.'), 0);
   assert.equal(slips('About twelve hundred dollars.', 'About $1,300.'), 1);

@@ -1,451 +1,801 @@
-// The Tab Is the Node
-//
-// Backing source: ~/Dev/wasm-vm — `crates/slirp` (E3-T14/T15: a Rust TCP/IP stack
-// giving the guest 10.0.2.0/24 with GUEST 10.0.2.15, GATEWAY 10.0.2.2, DNS
-// 10.0.2.3, a NAT flow table, and the `OutboundConnector` seam), `web/
-// tailscale-worker-core.js` + `docs/design/tailscale-worker-protocol.md` and
-// `ws-proxy-protocol.md` (the framed session protocol: OPEN/OPEN_OK/DATA/
-// WINDOW/SHUTDOWN_WR/CLOSE/RST plus UDP_OPEN/UDP_DATA/UDP_CLOSE, INITIAL_WINDOW
-// = 256 KiB, MAX_STREAMS 1024, MAX_DATAGRAM 1252), and task E3-T17 (the browser
-// tab registers as the tailnet node: custom control URL, persisted state,
-// MagicDNS, exit nodes, providers `tailscale` | `relay` | `offline`, and the
-// 25 MiB Tailscale artifact lazy-loaded only when that provider is selected).
-//
-// Centerpiece: one TCP connection descending through three layers, changing
-// shape at every boundary — ethernet frame, socket, framed session, tailnet
-// conn — and then the ACL test that proves whose identity is on the wire.
+// Linux in a Tab, chapter 2: one long glass tube from the guest, through slirp, out a provider door, until the tab is the node.
+import type { ReactNode } from 'react';
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
 import {
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  CastDefs,
+  Cross,
+  DIM,
+  Glow,
+  HOT,
+  HOT_LIT,
+  INK,
+  KeyIcon,
+  Label,
+  Node,
+  PEER,
+  PEER_LIT,
+  RIGHT,
+  SOFT,
+  StageLight,
+  TAB,
+  TAB_LIT,
+  TROUBLE,
+  TabFrame,
+  Tag,
+  Tick,
+  bump,
+  clamp01,
+  lerp,
+  mix,
+  mono,
+  prog,
+  rgba,
+  smooth,
+  vis,
+} from './cast';
+import recording from './chapter-2.voice.json';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
-const lerp = (a: number, b: number, u: number): number => a + (b - a) * u;
+const voice = voiceTrack(recording);
+const UID = 'wasm-vm-internals-2';
 
-// ---------------------------------------------------------------------------
-// Three bands: the guest, the slirp stack, the provider — plus the tailnet.
-// ---------------------------------------------------------------------------
-
-const BAND_X = 210;
-const BAND_W = 700;
-const BANDS = [
-  { key: 'guest', y: 108, h: 104, title: 'the guest — unmodified Alpine', sub: 'eth0 · 10.0.2.15 via DHCP · default route 10.0.2.2' },
-  { key: 'slirp', y: 250, h: 116, title: 'slirp — a TCP/IP stack compiled into the VM', sub: 'gateway 10.0.2.2 · DNS 10.0.2.3 · NAT flow table · no TUN, no privileges' },
-  { key: 'prov', y: 380, h: 180, title: 'the provider — tailscale | relay | offline', sub: 'a Worker in the same tab, holding the tailnet identity' },
-] as const;
-const bandOf = (k: string) => BANDS.find((b) => b.key === k)!;
-
-// The packet's journey down the bands, and what it is called at each stop.
-const STOPS = [
-  { y: 160, label: 'TCP SYN to 100.x.y.z:443', color: colors.ACCENT },
-  { y: 308, label: 'smoltcp socket · NAT flow entry', color: colors.SECONDARY },
-  { y: 462, label: 'OPEN frame — stream id, host, port', color: colors.WARM },
+// ---------------------------------------------------------------------------- geometry
+const TABF = { x: 56, y: 214, w: 224, h: 196 };
+const TY = 312; // tube centre line
+const TR = 26; // tube radius
+const T0 = TABF.x + TABF.w; // tube start
+const SX = 600; // slirp
+const JX = 930; // junction
+const DOOR_X = 1110;
+const DOOR_W = 150;
+const DOOR_H = 76;
+const DOOR_Y = [150, 300, 450];
+const RING = { x: 1075, y: 330, r: 118 };
+const RING_PEERS = [-60, 0, 60, 120, 200];
+const NODE_A = 180; // the browser node sits on the ring facing the tube
+const ringAt = (a: number) => ({ x: RING.x + RING.r * Math.cos((a * Math.PI) / 180), y: RING.y + RING.r * Math.sin((a * Math.PI) / 180) });
+const FRAMES = [
+  { name: 'OPEN', said: 'Open a stream' },
+  { name: 'DATA', said: 'send data' },
+  { name: 'WINDOW', said: 'grant window' },
+  { name: 'SHUTDOWN_WR', said: 'half-close' },
+  { name: 'CLOSE', said: 'close,' },
+  { name: 'RST', said: 'reset' },
 ];
+const LANES = [-15, -5, 5, 15];
 
-// The framed protocol, drawn as a small legend.
-const OPS = ['OPEN', 'DATA', 'WINDOW', 'SHUTDOWN_WR', 'CLOSE', 'RST'];
-// Each op box is sized to its name (14px monospace ≈ 8.6px a character) and the
-// boxes are spread evenly across the band, so SHUTDOWN_WR never spills out.
-const OP_W = OPS.map((op) => op.length * 8.6 + 22);
-const OP_GAP = (BAND_W - 32 - OP_W.reduce((a, b) => a + b, 0)) / (OPS.length - 1);
-const opX = (i: number) => BAND_X + 16 + OP_W.slice(0, i).reduce((a, b) => a + b, 0) + OP_GAP * i;
-const INITIAL_WINDOW_KIB = 256;
-
-const TAILNET = { x: 1000, y: 330, r: 56 } as const;
-
-// Framings keep every label inside the 1280×720 stage: the wide shot spans the
-// guest through the tailnet, the provider shot keeps the slirp band visible.
-const CAM_OPEN: CameraState = { x: 560, y: 210, k: 1.3 };
-const CAM_WIDE: CameraState = { x: 700, y: 340, k: 0.92 };
-const CAM_GUEST: CameraState = { x: 560, y: 170, k: 1.5 };
-const CAM_SLIRP: CameraState = { x: 560, y: 306, k: 1.42 };
-const CAM_PROV: CameraState = { x: 660, y: 400, k: 1.1 };
-const CAM_WINDOW: CameraState = { x: 640, y: 350, k: 1.1 };
-const CAM_TAILNET: CameraState = { x: 780, y: 330, k: 1.06 };
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  guestU: ChannelRef<number>;
-  dhcpU: ChannelRef<number>;
-  slirpU: ChannelRef<number>;
-  provU: ChannelRef<number>;
-  packetU: ChannelRef<number>;
-  frameU: ChannelRef<number>;
-  windowU: ChannelRef<number>;
-  creditU: ChannelRef<number>;
-  dnsU: ChannelRef<number>;
-  exitU: ChannelRef<number>;
-  identityU: ChannelRef<number>;
-  denyU: ChannelRef<number>;
-  lazyU: ChannelRef<number>;
-  dimAll: ChannelRef<number>;
-  closeU: ChannelRef<number>;
-}
-
-export function buildScene(): Scene {
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAM_OPEN, cameraInterp);
-  const guestU = tl.channel('guestU', 0);
-  const dhcpU = tl.channel('dhcpU', 0);
-  const slirpU = tl.channel('slirpU', 0);
-  const provU = tl.channel('provU', 0);
-  const packetU = tl.channel('packetU', 0);
-  const frameU = tl.channel('frameU', 0);
-  const windowU = tl.channel('windowU', 0);
-  const creditU = tl.channel('creditU', 1);
-  const dnsU = tl.channel('dnsU', 0);
-  const exitU = tl.channel('exitU', 0);
-  const identityU = tl.channel('identityU', 0);
-  const denyU = tl.channel('denyU', 0);
-  const lazyU = tl.channel('lazyU', 0);
-  const dimAll = tl.channel('dimAll', 1);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const clock = tl.channel('clock', 0);
+  tl.tween(clock, D, { at: 0, dur: D, ease: ease.linear });
 
-  // — Beat 1 · the guest believes in ethernet —
-  tl.caption({
-    at: 0.5,
-    dur: 6.95,
-    text: 'The Alpine image running here is unmodified, which means it expects an ordinary network card. It boots, it asks for an address the ordinary way, it gets ten dot zero dot two dot fifteen, and it has no idea it is inside a browser tab.',
-  });
-  tl.tween(guestU, 1, { at: 0.7, dur: 1.4, ease: ease.enter });
-  tl.tween(dhcpU, 1, { at: 2.6, dur: 1.4, ease: ease.pop });
-  tl.hold(6.9, 0.6);
+  // 0 — the guest asks for an address
+  const tube = prog(tl, 'tube', 0.05, 1.4, ease.draw);
+  const tab = vis(tl, 'tab', 0.0, undefined, 0.5);
+  const stock = vis(tl, 'stock', voice.on(0, 'unmodified'), voice.at(1), 0.5, 0.5);
+  const nic = prog(tl, 'nic', voice.on(0, 'ordinary network'), 0.9, ease.move);
+  const ask = prog(tl, 'ask', voice.on(0, 'asks'), 1.6, ease.move);
+  const askL = vis(tl, 'askL', voice.on(0, 'asks'), voice.at(1) + 0.4, 0.4, 0.5);
+  const addr = prog(tl, 'addr', voice.on(0, 'ten'), 1.6, ease.move);
+  const idea = vis(tl, 'idea', voice.on(0, 'no idea'), voice.at(1) + 0.4, 0.5, 0.5);
 
-  // — Beat 2 · slirp —
-  tl.caption({
-    at: 7.5,
-    dur: 7.15,
-    text: 'Underneath it is slirp: a complete network stack compiled into the emulator itself. It answers as the gateway, it answers as the name server, and it keeps a table of every open flow — all without a tap device or a single privileged operation.',
-  });
-  tl.tween(cam, CAM_SLIRP, { at: 7.7, dur: 1.6, ease: ease.move });
-  tl.tween(slirpU, 1, { at: 8.4, dur: 1.4, ease: ease.enter });
-  tl.hold(14.1, 0.6);
+  // 1 — slirp
+  const slirp = vis(tl, 'slirp', voice.on(1, 'slirp'), undefined, 0.6);
+  const slirpSub = vis(tl, 'slirpSub', voice.on(1, 'complete'), voice.at(2), 0.5, 0.5);
+  const gw = vis(tl, 'gw', voice.on(1, 'gateway'), voice.at(2) + 0.3, 0.5, 0.5);
+  const ns = vis(tl, 'ns', voice.on(1, 'name server'), voice.at(2) + 0.3, 0.5, 0.5);
+  const flows = prog(tl, 'flows', voice.on(1, 'table'), 1.2, ease.linear);
+  const flowsV = vis(tl, 'flowsV', voice.on(1, 'table'), voice.at(2) + 0.3, 0.4, 0.5);
+  const noTap = prog(tl, 'noTap', voice.on(1, 'tap device'), 0.6, ease.enter);
+  const noRoot = prog(tl, 'noRoot', voice.on(1, 'privileged'), 0.6, ease.enter);
+  const privV = vis(tl, 'privV', voice.on(1, 'tap device'), voice.at(2) + 0.3, 0.4, 0.5);
 
-  // — Beat 3 · packets terminate here —
-  tl.caption({
-    at: 14.7,
-    dur: 6.75,
-    text: 'And that is the important move: the guest packets end here. Nothing forwards raw ethernet out of the tab. A connection is unwrapped down to what it really is — a request to reach one host on one port.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 14.9, dur: 1.6, ease: ease.move });
-  tl.tween(packetU, 1, { at: 15.6, dur: 2.4, ease: ease.linear });
-  tl.hold(20.9, 0.6);
+  // 2 — packets end here
+  const pkt = prog(tl, 'pkt', voice.on(2, 'guest packets') - 0.4, 1.1, ease.move);
+  const unwrap = prog(tl, 'unwrap', voice.on(2, 'end here'), 0.9, ease.move);
+  const endL = vis(tl, 'endL', voice.on(2, 'end here'), voice.at(3) - 0.2, 0.4, 0.5);
+  const raw = prog(tl, 'raw', voice.on(2, 'Nothing') - 0.3, 1.2, ease.move);
+  const rawV = vis(tl, 'rawV', voice.on(2, 'Nothing') - 0.3, voice.on(2, 'connection') - 0.2, 0.3, 0.4);
+  const card = tl.channel('card', 0);
+  tl.tween(card, 1, { at: voice.on(2, 'unwrapped'), dur: 1.0, ease: ease.move });
+  tl.tween(card, 2, { at: voice.on(3, 'choice'), dur: 1.2, ease: ease.move });
+  tl.tween(card, 3, { at: voice.at(4) - 0.3, dur: 0.6, ease: ease.move });
+  const hostL = vis(tl, 'hostL', voice.on(2, 'one host'), voice.at(4) - 0.3, 0.5, 0.5);
 
-  // — Beat 4 · the provider —
-  tl.caption({
-    at: 21.5,
-    dur: 6.95,
-    text: 'What happens to that request is a choice of provider. Offline means it fails cleanly. Relay sends it through a web socket proxy. And Tailscale hands it to a Worker that is itself a node on your tailnet.',
-  });
-  tl.tween(cam, CAM_PROV, { at: 21.7, dur: 1.6, ease: ease.move });
-  tl.tween(provU, 1, { at: 22.4, dur: 1.4, ease: ease.enter });
-  tl.hold(27.9, 0.6);
+  // 3 — three doors
+  const doors = prog(tl, 'doors', voice.on(3, 'provider'), 0.8, ease.enter);
+  const d1 = prog(tl, 'd1', voice.on(3, 'Offline'), 0.6, ease.enter);
+  const d2 = prog(tl, 'd2', voice.on(3, 'Relay'), 0.8, ease.move);
+  const d3 = prog(tl, 'd3', voice.on(3, 'Tailscale'), 0.8, ease.move);
+  const worker = vis(tl, 'worker', voice.on(3, 'Worker'), undefined, 0.5);
+  const nodeOn = vis(tl, 'nodeOn', voice.on(3, 'node'), undefined, 0.5);
+  const desc = vis(tl, 'desc', voice.on(3, 'Offline'), voice.on(4, 'framed'), 0.4, 0.5);
 
-  // — Beat 5 · the framed protocol —
-  tl.caption({
-    at: 28.5,
-    dur: 7.15,
-    text: 'The two sides speak a small framed protocol over the message channel the browser itself provides. Open a stream, send data, grant window credit, half-close, close, reset. Same frames whether the far side is the relay or the tailnet — the provider is swappable by design.',
-  });
-  tl.tween(frameU, 1, { at: 29.0, dur: 2.0, ease: ease.pop });
-  tl.hold(35.1, 0.6);
+  // 4 — frames
+  const framed = vis(tl, 'framed', voice.on(4, 'framed'), voice.at(5), 0.5, 0.5);
+  const fr = FRAMES.map((f, k) => prog(tl, `fr${k}`, voice.on(4, f.said), 0.4, ease.enter));
+  const same = vis(tl, 'same', voice.on(4, 'Same frames'), voice.at(5), 0.5, 0.5);
+  const swap = tl.channel('swap', 0);
+  tl.tween(swap, 1, { at: voice.on(4, 'swappable'), dur: 0.9, ease: ease.move });
+  tl.tween(swap, 0, { at: voice.end(4) + 0.3, dur: 0.9, ease: ease.move });
 
-  // — Beat 6 · backpressure —
-  tl.caption({
-    at: 35.7,
-    dur: 7.15,
-    text: 'Window credit is what keeps a browser tab alive under load. Each stream starts with two hundred and fifty-six kilobytes of credit; a guest that stops reading spends its credit and stalls, and the memory it can pin is bounded while every other stream keeps flowing.',
-  });
-  tl.tween(cam, CAM_WINDOW, { at: 35.9, dur: 1.5, ease: ease.move });
-  tl.tween(windowU, 1, { at: 36.6, dur: 1.0, ease: ease.enter });
-  tl.tween(creditU, 0.08, { at: 38.0, dur: 2.4, ease: ease.linear });
-  tl.hold(42.3, 0.6);
+  // 5 — window credit
+  const lanes = vis(tl, 'lanes', voice.on(5, 'Window credit'), voice.at(6) - 0.2, 0.7, 0.6);
+  const credit = tl.channel('credit', 0);
+  tl.tween(credit, 1, { at: voice.on(5, 'two hundred'), dur: 0.6, ease: ease.enter });
+  tl.tween(credit, 0, { at: voice.on(5, 'stops reading'), dur: voice.on(5, 'stalls') - voice.on(5, 'stops reading') + 0.2, ease: ease.linear });
+  const gauge = vis(tl, 'gauge', voice.on(5, 'two hundred'), voice.at(6) - 0.2, 0.5, 0.6);
+  const stall = prog(tl, 'stall', voice.on(5, 'stalls'), 0.4, ease.enter);
+  const bounded = vis(tl, 'bounded', voice.on(5, 'bounded'), voice.at(6) - 0.2, 0.4, 0.6);
+  const others = vis(tl, 'others', voice.on(5, 'every other'), voice.at(6) - 0.2, 0.4, 0.6);
 
-  // — Beat 7 · MagicDNS —
-  tl.caption({
-    at: 42.9,
-    dur: 6.95,
-    text: 'Names work the same way. The guest asks ten dot zero dot two dot three, because that is the resolver its lease gave it, and slirp answers by asking the tailnet — so a private tailnet name resolves inside an unmodified Alpine that has never heard of Tailscale.',
-  });
-  tl.tween(cam, CAM_TAILNET, { at: 43.1, dur: 1.6, ease: ease.move });
-  tl.tween(creditU, 1, { at: 43.1, dur: 0.8, ease: ease.move });
-  tl.tween(dnsU, 1, { at: 44.0, dur: 1.8, ease: ease.move });
-  tl.hold(49.3, 0.6);
+  // 6 — names
+  const q = tl.channel('q', 0);
+  tl.tween(q, 1, { at: voice.on(6, 'asks'), dur: voice.on(6, 'three') - voice.on(6, 'asks') + 0.6, ease: ease.move });
+  tl.tween(q, 2, { at: voice.on(6, 'asking'), dur: 1.2, ease: ease.move });
+  tl.tween(q, 3, { at: voice.on(6, 'private'), dur: 1.4, ease: ease.move });
+  const qV = vis(tl, 'qV', voice.on(6, 'asks'), voice.at(7) - 0.2, 0.4, 0.5);
+  const ns2 = vis(tl, 'ns2', voice.on(6, 'ten'), voice.at(7) - 0.2, 0.5, 0.5);
+  const priv = vis(tl, 'priv', voice.on(6, 'private'), voice.at(7) - 0.2, 0.5, 0.5);
+  const never = vis(tl, 'never', voice.on(6, 'never heard'), voice.at(7) - 0.2, 0.5, 0.5);
 
-  // — Beat 8 · exit nodes —
-  tl.caption({
-    at: 49.9,
-    dur: 6.75,
-    text: 'Pick an exit node and the same path reaches the public internet, which is how the guest can run a package manager. Pick none, and a connection to the outside fails at the connector timeout instead of hanging forever.',
-  });
-  tl.tween(exitU, 1, { at: 50.4, dur: 1.6, ease: ease.move });
-  tl.hold(56.1, 0.6);
+  // 7 — exit node or a clean timeout
+  const exit = vis(tl, 'exit', voice.on(7, 'exit node'), voice.at(8) - 0.2, 0.6, 0.5);
+  const net = prog(tl, 'net', voice.on(7, 'public internet'), 0.9, ease.draw);
+  const apk = vis(tl, 'apk', voice.on(7, 'package'), voice.on(7, 'Pick none'), 0.4, 0.4);
+  const none = prog(tl, 'none', voice.on(7, 'Pick none'), 0.6, ease.move);
+  const tick = prog(tl, 'tick', voice.on(7, 'connection'), voice.on(7, 'fails') - voice.on(7, 'connection'), ease.linear);
+  const failed = vis(tl, 'failed', voice.on(7, 'fails'), voice.at(8) - 0.2, 0.3, 0.5);
+  const timeoutL = vis(tl, 'timeoutL', voice.on(7, 'timeout'), voice.at(8) - 0.2, 0.4, 0.5);
 
-  // — Beat 9 · whose identity —
-  tl.caption({
-    at: 56.7,
-    dur: 7.15,
-    text: 'And the identity on the wire is the tab itself. The browser registers as one named node with its own key; no backend impersonates it, and no tailnet credential is ever visible to the guest operating system.',
-  });
-  tl.tween(identityU, 1, { at: 57.2, dur: 1.4, ease: ease.pop });
-  tl.hold(63.3, 0.6);
+  // 8 — the tab is the node
+  const ringM = prog(tl, 'ringM', voice.on(8, 'identity'), 1.4, ease.move);
+  const fly = prog(tl, 'fly', voice.on(8, 'tab itself'), 1.2, ease.move);
+  const named = vis(tl, 'named', voice.on(8, 'named node'), undefined, 0.5);
+  const key = vis(tl, 'key', voice.on(8, 'own key'), voice.at(11) - 0.2, 0.5, 0.5);
+  const noBack = prog(tl, 'noBack', voice.on(8, 'impersonates'), 0.6, ease.enter);
+  const noBackV = vis(tl, 'noBackV', voice.on(8, 'backend') - 0.1, voice.at(9) + 0.4, 0.4, 0.5);
+  const hidden = vis(tl, 'hidden', voice.on(8, 'credential'), voice.at(9) + 0.4, 0.5, 0.5);
 
-  // — Beat 10 · the proof —
-  tl.caption({
-    at: 63.9,
-    dur: 6.95,
-    text: 'That claim is testable, and the test is the good kind. Deny the browser node in the access rules while leaving the relay allowed. If anything still gets through, the identity was laundered somewhere — and the design is refuted.',
-  });
-  tl.tween(denyU, 1, { at: 64.4, dur: 1.6, ease: ease.pop });
-  tl.hold(70.3, 0.6);
+  // 9 — the ACL test
+  const acl = vis(tl, 'acl', voice.on(9, 'Deny'), voice.at(10) - 0.2, 0.5, 0.5);
+  const deny = prog(tl, 'deny', voice.on(9, 'Deny'), 0.5, ease.enter);
+  const allow = prog(tl, 'allow', voice.on(9, 'relay allowed'), 0.5, ease.enter);
+  const probe = prog(tl, 'probe', voice.on(9, 'If anything'), 1.2, ease.move);
+  const refuted = vis(tl, 'refuted', voice.on(9, 'refuted'), voice.at(10) - 0.2, 0.4, 0.5);
+  const testable = vis(tl, 'testable', voice.on(9, 'testable'), voice.on(9, 'Deny'), 0.4, 0.4);
 
-  // — Beat 11 · pay only if you use it —
-  tl.caption({
-    at: 70.9,
-    dur: 6.75,
-    text: 'One last detail that matters in a tab: the Tailscale runtime is about twenty-five megabytes, and it is only fetched when you actually choose that provider. Relay and offline never request it at all.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 71.1, dur: 1.6, ease: ease.move });
-  tl.tween(lazyU, 1, { at: 72.0, dur: 1.4, ease: ease.enter });
-  tl.hold(77.1, 0.6);
+  // 10 — 25 MB, fetched only when chosen
+  const rt = vis(tl, 'rt', voice.on(10, 'Tailscale runtime'), voice.at(11) - 0.2, 0.6, 0.5);
+  const mb25 = vis(tl, 'mb25', voice.on(10, 'twenty-five'), voice.at(11) + 0.6, 0.5, 0.5);
+  const pull = prog(tl, 'pull', voice.on(10, 'choose'), 1.2, ease.move);
+  const neverReq = vis(tl, 'neverReq', voice.on(10, 'Relay and offline'), voice.at(11) - 0.2, 0.5, 0.5);
 
-  // — Beat 12 · close —
-  tl.caption({
-    at: 77.7,
-    dur: 5.8,
-    text: 'A guest with an ordinary network, a stack with no privileges, and a tab that is a real node on your private network. Next: how to freeze all of it.',
-  });
-  tl.tween(dimAll, 0.12, { at: 78.1, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 79.2, dur: 0.9, ease: ease.enter });
-  tl.hold(83.5, 1.6);
+  // 11 — the clean frame
+  const fin1 = vis(tl, 'fin1', voice.on(11, 'ordinary network'), undefined, 0.5);
+  const fin2 = vis(tl, 'fin2', voice.on(11, 'no privileges'), undefined, 0.5);
+  const fin3 = vis(tl, 'fin3', voice.on(11, 'real node'), undefined, 0.5);
+  const next = vis(tl, 'next', voice.on(11, 'Next'), undefined, 0.5);
 
   return {
-    tl, cam, guestU, dhcpU, slirpU, provU, packetU, frameU, windowU, creditU, dnsU, exitU,
-    identityU, denyU, lazyU, dimAll, closeU,
+    tl, clock, tube, tab, stock, nic, ask, askL, addr, idea, slirp, slirpSub, gw, ns, flows, flowsV, noTap, noRoot, privV,
+    pkt, unwrap, endL, raw, rawV, card, hostL, doors, d1, d2, d3, worker, nodeOn, desc, framed, fr, same, swap, lanes, credit,
+    gauge, stall, bounded, others, q, qV, ns2, priv, never, exit, net, apk, none, tick, failed, timeoutL, ringM, fly,
+    named, key, noBack, noBackV, hidden, acl, deny, allow, probe, refuted, testable, rt, mb25, pull, neverReq, fin1, fin2,
+    fin3, next,
   };
 }
-
 const scene = buildScene();
+type Ch = Parameters<SceneState['get']>[0];
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
-
-function Band({ b, u }: { b: (typeof BANDS)[number]; u: number }) {
-  if (u <= 0) return null;
+// ---------------------------------------------------------------------------- drawing helpers
+function Tube({ x0, x1, y, r, p, uid }: { x0: number; x1: number; y: number; r: number; p: number; uid: string }) {
+  const x = lerp(x0, x1, clamp01(p));
+  if (x - x0 < 1) return null;
   return (
-    <g opacity={u}>
-      <rect x={BAND_X} y={b.y} width={BAND_W} height={b.h} rx={10} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.4} />
-      <text x={BAND_X + 16} y={b.y + 26} fill={colors.TEXT} fontSize={15} fontWeight={700}>
-        {b.title}
-      </text>
-      <text x={BAND_X + 16} y={b.y + 48} fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-        {b.sub}
+    <g>
+      <rect x={x0} y={y - r - 6} width={x - x0} height={2 * r + 12} rx={r + 6} fill="#060b10" opacity={0.7} />
+      <rect x={x0} y={y - r} width={x - x0} height={2 * r} rx={r} fill={`url(#${uid}-glass)`} stroke={rgba(TAB_LIT, 0.45)} strokeWidth={1.5} />
+      <rect x={x0 + 10} y={y - r + 5} width={Math.max(0, x - x0 - 20)} height={5} rx={2.5} fill="rgba(220,245,255,0.22)" />
+    </g>
+  );
+}
+
+function Branch({ x0, y0, x1, y1, r, op, color = TAB_LIT }: { x0: number; y0: number; x1: number; y1: number; r: number; op: number; color?: string }) {
+  if (op <= 0.01) return null;
+  const d = `M${x0},${y0} C${x0 + 70},${y0} ${x1 - 70},${y1} ${x1},${y1}`;
+  return (
+    <g opacity={op}>
+      <path d={d} fill="none" stroke="#0d1820" strokeWidth={r * 2 + 4} strokeLinecap="round" />
+      <path d={d} fill="none" stroke={rgba(color, 0.35)} strokeWidth={r * 2} strokeLinecap="round" />
+      <path d={d} fill="none" stroke="rgba(220,245,255,0.18)" strokeWidth={3} strokeLinecap="round" transform={`translate(0,${-r * 0.5})`} />
+    </g>
+  );
+}
+
+const branchPt = (y1: number, u: number) => {
+  // cubic from (JX,TY) to (DOOR_X - DOOR_W/2, y1)
+  const x0 = JX;
+  const x1 = DOOR_X - DOOR_W / 2;
+  const p0 = [x0, TY];
+  const p1 = [x0 + 70, TY];
+  const p2 = [x1 - 70, y1];
+  const p3 = [x1, y1];
+  const m = 1 - u;
+  return {
+    x: m * m * m * p0[0] + 3 * m * m * u * p1[0] + 3 * m * u * u * p2[0] + u * u * u * p3[0],
+    y: m * m * m * p0[1] + 3 * m * m * u * p1[1] + 3 * m * u * u * p2[1] + u * u * u * p3[1],
+  };
+};
+
+function Door({ x, y, open, label, color, op, shut = false }: { x: number; y: number; open: number; label: string; color: string; op: number; shut?: boolean }) {
+  if (op <= 0.01) return null;
+  const w = DOOR_W;
+  const h = DOOR_H;
+  const x0 = x - w / 2;
+  const y0 = y - h / 2;
+  const sw = open * 0.75; // panel swing
+  return (
+    <g opacity={op}>
+      <rect x={x0 - 6} y={y0 - 6} width={w + 12} height={h + 12} rx={10} fill="#0c141b" stroke={rgba(color, 0.6)} strokeWidth={2} />
+      <rect x={x0} y={y0} width={w} height={h} rx={6} fill={open > 0.05 ? rgba(color, 0.22) : '#141d25'} />
+      <path d={`M${x0},${y0} L${x0 + w * (1 - sw)},${y0 + h * 0.08 * sw} L${x0 + w * (1 - sw)},${y0 + h - h * 0.08 * sw} L${x0},${y0 + h} Z`} fill={shut ? '#2a333c' : mix('#26323c', color, 0.25)} stroke={rgba(color, 0.7)} strokeWidth={1.5} />
+      <text x={x} y={y + 9} fontSize={26} fontWeight={700} fill={INK} textAnchor="middle" fontFamily="inherit" stroke="rgba(6,10,18,0.85)" strokeWidth={4} paintOrder="stroke">
+        {label}
       </text>
     </g>
   );
 }
 
+// ---------------------------------------------------------------------------- render
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const guestU = s.get(scene.guestU);
-  const dhcpU = s.get(scene.dhcpU);
-  const slirpU = s.get(scene.slirpU);
-  const provU = s.get(scene.provU);
-  const packetU = s.get(scene.packetU);
-  const frameU = s.get(scene.frameU);
-  const windowU = s.get(scene.windowU);
-  const creditU = s.get(scene.creditU);
-  const dnsU = s.get(scene.dnsU);
-  const exitU = s.get(scene.exitU);
-  const identityU = s.get(scene.identityU);
-  const denyU = s.get(scene.denyU);
-  const lazyU = s.get(scene.lazyU);
-  const dimAll = s.get(scene.dimAll);
-  const closeU = s.get(scene.closeU);
+  const g = (ch: unknown) => s.get(ch as Ch) as number;
+  const t = g(scene.clock);
+  const parts: ReactNode[] = [];
+  const add = (n: ReactNode) => parts.push(n);
+  const ringM = g(scene.ringM);
+  const swap = g(scene.swap);
+  const doorsP = g(scene.doors) * (1 - ringM);
+  const doorY = [DOOR_Y[0], lerp(DOOR_Y[1], DOOR_Y[2], swap), lerp(DOOR_Y[2], DOOR_Y[1], swap)];
+  const tubeP = g(scene.tube);
+  const slirpV = g(scene.slirp);
+  const lanesV = g(scene.lanes);
+  const fly = g(scene.fly);
 
-  const bandU = [guestU, slirpU, provU];
+  // ------------------------------------------------ tube and branches
+  add(<Tube key="tube" x0={T0 - 4} x1={JX + 8} y={TY} r={TR} p={tubeP} uid={UID} />);
+  const branchOp = [g(scene.d1), g(scene.d2), g(scene.d3)];
+  [0, 1, 2].forEach((k) => {
+    const op = doorsP * (0.35 + 0.65 * branchOp[k]);
+    if (k === 0) add(<Branch key={`br${k}`} x0={JX} y0={TY} x1={DOOR_X - DOOR_W / 2} y1={doorY[k]} r={10} op={op} color={DIM} />);
+    else add(<Branch key={`br${k}`} x0={JX} y0={TY} x1={DOOR_X - DOOR_W / 2} y1={doorY[k]} r={10} op={op} />);
+  });
+  // when the doors become the ring, one branch runs straight to the node
+  if (ringM > 0.01) {
+    const n = ringAt(NODE_A);
+    add(<Branch key="brN" x0={JX} y0={TY} x1={n.x} y1={n.y} r={10} op={ringM} color={TAB_LIT} />);
+  }
 
-  // the packet's position: three stops, one per band
-  const seg = clamp01(packetU) * (STOPS.length - 1);
-  const si = Math.min(STOPS.length - 2, Math.floor(seg));
-  const sf = seg - si;
-  const py = lerp(STOPS[si].y, STOPS[si + 1].y, sf);
-  const stopIdx = Math.round(seg);
-  const px = BAND_X + 470;
+  // the slow life: faint data dots drifting down the tube while the network is up
+  {
+    const dots: ReactNode[] = [];
+    const on = clamp01(tubeP * 2 - 1) * (1 - lanesV);
+    for (let k = 0; k < 14; k++) {
+      const u = (t * 0.07 + k / 14) % 1;
+      const x = lerp(T0 + 10, JX, u);
+      if (slirpV < 0.5 && x > SX - 60) continue;
+      dots.push(<circle key={k} cx={x} cy={TY + Math.sin(k * 1.7) * 9} r={2.4} fill={TAB_LIT} opacity={on * 0.5 * Math.sin(u * Math.PI)} />);
+    }
+    add(<g key="drift">{dots}</g>);
+  }
 
-  const provBand = bandOf('prov');
+  // ------------------------------------------------ 5 — lanes and window credit
+  if (lanesV > 0.01) {
+    const stall = g(scene.stall);
+    const cr = g(scene.credit);
+    const beads: ReactNode[] = [];
+    LANES.forEach((dy, li) => {
+      const stalled = li === 1;
+      for (let k = 0; k < 7; k++) {
+        let u = (t * 0.16 + k / 7 + li * 0.13) % 1;
+        if (stalled && stall > 0) {
+          const frozen = ((voice.on(5, 'stalls') * 0.16 + k / 7 + li * 0.13) % 1);
+          u = frozen;
+        }
+        const x = lerp(SX + 70, JX - 6, u);
+        beads.push(<rect key={`${li}-${k}`} x={x - 7} y={TY + dy - 3} width={14} height={6} rx={3} fill={stalled ? mix(TAB_LIT, TROUBLE, stall) : TAB_LIT} opacity={lanesV * 0.9} />);
+      }
+      beads.push(<line key={`ln${li}`} x1={SX + 60} x2={JX} y1={TY + dy} y2={TY + dy} stroke={stalled ? mix(TAB_LIT, TROUBLE, stall) : rgba(TAB_LIT, 0.3)} strokeWidth={stalled ? 1.5 : 1} opacity={lanesV} />);
+    });
+    add(<g key="lanes">{beads}</g>);
+    const gv = g(scene.gauge);
+    if (gv > 0.01) {
+      const gx = 690;
+      const gy = 186;
+      const w = 210;
+      add(
+        <g key="gauge" opacity={gv}>
+          <line x1={gx + w / 2} y1={gy + 22} x2={gx + w / 2} y2={TY - 5} stroke={mix(TAB_LIT, TROUBLE, g(scene.stall))} strokeWidth={2} strokeDasharray="4 4" />
+          <rect x={gx} y={gy - 8} width={w} height={30} rx={8} fill="#0f1820" stroke={SOFT} strokeWidth={1.5} />
+          <rect x={gx + 4} y={gy - 4} width={(w - 8) * cr} height={22} rx={5} fill={mix(TROUBLE, TAB_LIT, clamp01(cr * 3))} />
+          <Label x={gx + w / 2} y={gy - 24} text="256 KB credit per stream" size={28} />
+          <Label x={gx + w + 20} y={gy + 15} text={cr < 0.02 ? 'stalled' : ''} size={26} color={TROUBLE} anchor="start" />
+        </g>,
+      );
+    }
+    add(<Label key="bounded" x={SX + 195} y={TY + 150} text="memory it can pin: bounded" size={24} color={SOFT} opacity={g(scene.bounded)} />);
+    add(<Label key="others" x={SX + 195} y={TY + 184} text="every other stream keeps flowing" size={24} color={TAB_LIT} opacity={g(scene.others)} />);
+  }
+
+  // ------------------------------------------------ the guest's tab
+  {
+    const tv = g(scene.tab);
+    const idea = g(scene.idea);
+    const glow = Math.max(bump(idea), fly > 0 && fly < 1 ? bump(fly) : 0);
+    add(<Glow key="tabglow" uid={UID} kind="gTab" x={TABF.x + TABF.w / 2} y={TABF.y + TABF.h / 2} r={200} opacity={glow * 0.9} />);
+    add(
+      <TabFrame key="tab" uid={UID} x={TABF.x} y={TABF.y} w={TABF.w} h={TABF.h} opacity={tv} stroke={TAB_LIT}>
+        <rect x={TABF.x + 14} y={TABF.y + 48} width={TABF.w - 28} height={TABF.h - 62} rx={6} fill="#061015" />
+        <text x={TABF.x + 26} y={TABF.y + 84} fontSize={22} fontFamily={mono} fill="#cfe9ee">
+          alpine:~#
+        </text>
+        <text x={TABF.x + 26} y={TABF.y + 116} fontSize={22} fontFamily={mono} fill={HOT_LIT} opacity={g(scene.apk)}>
+          apk add …
+        </text>
+        <rect x={TABF.x + 150} y={TABF.y + 68} width={12} height={20} fill={TAB_LIT} opacity={Math.floor(t * 2) % 2} />
+      </TabFrame>,
+    );
+    add(<Label key="guest" x={TABF.x + TABF.w / 2} y={TABF.y - 22} text="the guest" size={30} color={SOFT} opacity={tv * (1 - g(scene.stock))} />);
+    add(<Label key="stock" x={TABF.x + TABF.w / 2} y={TABF.y - 22} text="stock Alpine" size={30} color={SOFT} opacity={g(scene.stock)} />);
+    // the network card plugging in
+    const nic = g(scene.nic);
+    if (nic > 0.01) {
+      const x = lerp(TABF.x + 100, T0 - 26, smooth(nic));
+      add(
+        <g key="nic" opacity={clamp01(nic * 3)}>
+          <rect x={x} y={TY - 18} width={46} height={36} rx={4} fill="#1d4f36" stroke={PEER_LIT} strokeWidth={1.5} />
+          {[0, 1, 2, 3].map((k) => (
+            <rect key={k} x={x + 6 + k * 10} y={TY + 18} width={6} height={6} fill={HOT} />
+          ))}
+          <Label x={T0 - 10} y={TY + 62} text="network card" size={22} color={SOFT} opacity={1 - g(scene.addr)} />
+        </g>,
+      );
+    }
+    // the address plate
+    const ad = g(scene.addr);
+    if (ad > 0.01) {
+      const x = lerp(SX, TABF.x + TABF.w / 2, smooth(ad));
+      const y = lerp(TY, TABF.y + TABF.h + 46, smooth(ad));
+      add(
+        <g key="addr">
+          <rect x={x - 112} y={y - 30} width={224} height={52} rx={10} fill="#0c2a33" stroke={TAB_LIT} strokeWidth={2} />
+          <text x={x} y={y + 7} fontSize={34} fontWeight={700} fontFamily={mono} fill={INK} textAnchor="middle">
+            10.0.2.15
+          </text>
+        </g>,
+      );
+    }
+    add(<Label key="idea" x={TABF.x + TABF.w / 2} y={TABF.y - 64} text="“a real machine”" size={28} color={TAB_LIT} opacity={idea} />);
+  }
+
+  // ------------------------------------------------ 0 — the DHCP question
+  {
+    const ak = g(scene.ask);
+    if (ak > 0.01 && ak < 1) {
+      const x = lerp(T0 + 10, SX - 40, ak);
+      add(
+        <g key="ask" opacity={bump(ak) * 1.5 > 1 ? 1 : bump(ak) * 1.5}>
+          <rect x={x - 70} y={TY - 20} width={140} height={40} rx={20} fill="#183f4a" stroke={TAB_LIT} strokeWidth={2} />
+          <text x={x} y={TY + 8} fontSize={22} fontWeight={600} fill={INK} textAnchor="middle">
+            address?
+          </text>
+        </g>,
+      );
+    }
+    add(<Label key="askL" x={(T0 + SX) / 2} y={TY - 52} text="asks DHCP, the ordinary way" size={26} color={SOFT} opacity={g(scene.askL)} />);
+  }
+
+  // ------------------------------------------------ slirp, the collar in the middle
+  {
+    const pre = clamp01(tubeP * 1.5 - 0.5) * 0.45;
+    const sv = Math.max(pre, slirpV);
+    const lit = slirpV;
+    add(<Glow key="sglow" uid={UID} kind="gTab" x={SX} y={TY} r={150} opacity={lit * (0.6 + 0.2 * Math.sin(t * 2))} />);
+    add(
+      <g key="slirp" opacity={sv}>
+        <rect x={SX - 56} y={TY - 72} width={112} height={144} rx={18} fill={`url(#${UID}-collar)`} stroke={mix('#3b4a56', TAB_LIT, lit)} strokeWidth={2.5} />
+        <rect x={SX - 44} y={TY - 60} width={88} height={8} rx={4} fill="rgba(220,245,255,0.25)" />
+        {[0, 1, 2, 3, 4].map((k) => (
+          <line key={k} x1={SX - 40} x2={SX + 40} y1={TY - 30 + k * 15} y2={TY - 30 + k * 15} stroke={rgba(TAB_LIT, 0.25 + 0.35 * lit)} strokeWidth={2} />
+        ))}
+      </g>,
+    );
+    add(<Label key="slirpL" x={SX} y={TY - 92} text="slirp" size={40} weight={700} color={TAB_LIT} opacity={slirpV} />);
+    add(<Label key="slirpS" x={SX} y={TY - 140} text="a network stack in the emulator" size={26} color={SOFT} opacity={g(scene.slirpSub)} />);
+    const gw = g(scene.gw);
+    const ns = Math.max(g(scene.ns), g(scene.ns2));
+    add(<Label key="gw" x={SX} y={TY + 110} text="gateway 10.0.2.2" size={28} font={mono} color={INK} opacity={gw} />);
+    add(<Label key="ns" x={SX} y={TY + 146} text="name server 10.0.2.3" size={28} font={mono} color={g(scene.ns2) > 0.5 ? TAB_LIT : INK} opacity={ns} />);
+    const fv = g(scene.flowsV);
+    if (fv > 0.01) {
+      const fl = g(scene.flows);
+      const rows: ReactNode[] = [];
+      for (let k = 0; k < 4; k++) {
+        const u = clamp01(fl * 4 - k);
+        rows.push(
+          <g key={k} opacity={u}>
+            <rect x={SX + 90} y={TY + 168 + k * 0} width={0} height={0} />
+            <circle cx={SX - 80 + k * 54} cy={TY + 190} r={6} fill={TAB_LIT} />
+            <line x1={SX - 72 + k * 54} x2={SX - 40 + k * 54} y1={TY + 190} y2={TY + 190} stroke={TAB_LIT} strokeWidth={2} />
+          </g>,
+        );
+      }
+      add(
+        <g key="flows" opacity={fv * (1 - gw * 0)}>
+          <Label x={SX - 100} y={TY + 198} text="open flows" size={24} color={SOFT} anchor="end" />
+          {rows}
+        </g>,
+      );
+    }
+    const pv = g(scene.privV);
+    if (pv > 0.01) {
+      add(
+        <g key="priv" opacity={pv}>
+          <Label x={SX + 300} y={TY + 120} text="TAP device" size={28} color={SOFT} />
+          <line x1={SX + 220} x2={SX + 220 + 160 * g(scene.noTap)} y1={TY + 110} y2={TY + 110} stroke={TROUBLE} strokeWidth={4} />
+          <Label x={SX + 300} y={TY + 164} text="root" size={28} color={SOFT} />
+          <line x1={SX + 265} x2={SX + 265 + 70 * g(scene.noRoot)} y1={TY + 154} y2={TY + 154} stroke={TROUBLE} strokeWidth={4} />
+        </g>,
+      );
+    }
+  }
+
+  // ------------------------------------------------ 2 — a packet ends in slirp
+  {
+    const pk = g(scene.pkt);
+    const uw = g(scene.unwrap);
+    if (pk > 0.01 && uw < 1) {
+      const x = lerp(T0 + 20, SX - 70, smooth(pk));
+      const peel = uw;
+      add(
+        <g key="pkt">
+          <g opacity={1 - peel}>
+            <rect x={x - 46 - peel * 30} y={TY - 22 - peel * 40} width={92} height={44} rx={6} fill="#3a2d16" stroke={HOT} strokeWidth={2} />
+            <text x={x - peel * 30} y={TY + 7 - peel * 40} fontSize={20} fontWeight={700} fill={HOT_LIT} textAnchor="middle">
+              ethernet
+            </text>
+          </g>
+          <rect x={x - 26 + peel * 60} y={TY - 12} width={52} height={24} rx={4} fill={TAB_LIT} opacity={0.9} />
+        </g>,
+      );
+    }
+    add(<Label key="endL" x={SX} y={TY - 92 - 48} text="packets end here" size={30} color={HOT_LIT} opacity={g(scene.endL)} />);
+    const rv = g(scene.rawV);
+    if (rv > 0.01) {
+      const r = g(scene.raw);
+      const x = lerp(SX + 70, SX + 170, smooth(clamp01(r * 1.6)));
+      add(
+        <g key="raw" opacity={rv}>
+          <rect x={x - 46} y={TY - 22} width={92} height={44} rx={6} fill="#3a2d16" stroke={HOT} strokeWidth={2} />
+          <text x={x} y={TY + 7} fontSize={20} fontWeight={700} fill={HOT_LIT} textAnchor="middle">
+            ethernet
+          </text>
+          <Cross x={x} y={TY} s={1.6} p={clamp01(r * 2 - 0.8)} />
+          <Label x={x + 10} y={TY + 74} text="no raw ethernet out" size={26} color={TROUBLE} opacity={clamp01(r * 2 - 1)} />
+        </g>,
+      );
+    }
+    const cd = g(scene.card);
+    if (cd > 0.01 && cd < 2.99) {
+      const u1 = Math.min(1, cd);
+      const u2 = clamp01(cd - 1);
+      const x = lerp(SX, lerp(SX + 170, JX - 60, u2), smooth(u1));
+      const y = TY;
+      add(
+        <g key="card" opacity={clamp01(u1 * 3) * (1 - clamp01(cd - 2))}>
+          <rect x={x - 76} y={y - 24} width={152} height={48} rx={8} fill="#0f2a33" stroke={TAB_LIT} strokeWidth={2} />
+          <text x={x} y={y + 9} fontSize={26} fontFamily={mono} fontWeight={700} fill={INK} textAnchor="middle">
+            files:443
+          </text>
+        </g>,
+      );
+      add(<Label key="hostL" x={lerp(SX + 170, JX - 60, u2)} y={TY - 52} text="host : port" size={30} color={TAB_LIT} opacity={g(scene.hostL)} />);
+      add(<Label key="hostEx" x={lerp(SX + 170, JX - 60, u2)} y={TY + 58} text="an example" size={22} color={DIM} opacity={g(scene.hostL)} />);
+    }
+  }
+
+  // ------------------------------------------------ 3 — doors
+  if (doorsP > 0.01) {
+    const op = [g(scene.d1), g(scene.d2), g(scene.d3)];
+    add(<Door key="door0" x={DOOR_X} y={doorY[0]} open={0} label="Offline" color={DIM} op={doorsP * (0.4 + 0.6 * op[0])} shut />);
+    add(<Door key="door1" x={DOOR_X} y={doorY[1]} open={op[1]} label="Relay" color={TAB_LIT} op={doorsP * (0.4 + 0.6 * op[1])} />);
+    add(<Door key="door2" x={DOOR_X} y={doorY[2]} open={op[2]} label="Tailscale" color={PEER_LIT} op={doorsP * (0.4 + 0.6 * op[2])} />);
+    add(<Label key="dd0" x={DOOR_X} y={doorY[0] + 66} text="fails cleanly" size={22} color={SOFT} opacity={doorsP * op[0] * g(scene.desc)} />);
+    add(<Label key="dd1" x={DOOR_X} y={doorY[1] + 66} text="web socket proxy" size={22} color={SOFT} opacity={doorsP * op[1] * g(scene.desc)} />);
+    add(<Label key="dd2" x={DOOR_X} y={doorY[2] + 66} text={g(scene.nodeOn) > 0.5 ? 'a Worker on your tailnet' : 'a Worker'} size={22} color={PEER_LIT} opacity={doorsP * g(scene.worker) * g(scene.desc)} />);
+  }
+
+  // ------------------------------------------------ 4 — framed protocol
+  {
+    const fv = g(scene.framed);
+    if (fv > 0.01) {
+      const beads: ReactNode[] = [];
+      for (let k = 0; k < 9; k++) {
+        const u = (t * 0.22 + k / 9) % 1;
+        const x = lerp(SX + 66, JX - 8, u);
+        beads.push(<rect key={k} x={x - 9} y={TY - 6} width={18} height={12} rx={6} fill={HOT} opacity={fv * Math.sin(u * Math.PI)} />);
+      }
+      add(<g key="beads">{beads}</g>);
+      add(<Label key="fp" x={(SX + JX) / 2} y={TY + 70} text="framed messages" size={24} color={SOFT} opacity={fv} />);
+      const pos = (k: number) => ({ x: 690 + (k % 3) * 0, y: 0 });
+      void pos;
+      const xs = [700, 790, 880, 726, 850, 920];
+      const ys = [160, 160, 160, 200, 200, 200];
+      FRAMES.forEach((f, k) => {
+        const u = g(scene.fr[k]);
+        const xRow = k < 3 ? [690, 780, 890][k] : [748, 894, 968][k - 3];
+        void xs;
+        add(
+          <g key={`frame${k}`} opacity={fv * u}>
+            <text x={xRow} y={ys[k]} fontSize={24} fontFamily={mono} fontWeight={700} fill={u > 0.5 ? HOT_LIT : SOFT} textAnchor="middle" stroke="rgba(6,10,18,0.85)" strokeWidth={4} paintOrder="stroke">
+              {f.name}
+            </text>
+          </g>,
+        );
+      });
+      const sm = g(scene.same);
+      if (sm > 0.01) {
+        const sb: ReactNode[] = [];
+        [1, 2].forEach((k) => {
+          for (let j = 0; j < 4; j++) {
+            const u = (t * 0.3 + j / 4) % 1;
+            const pt = branchPt(doorY[k], u);
+            sb.push(<rect key={`${k}-${j}`} x={pt.x - 6} y={pt.y - 4} width={12} height={8} rx={4} fill={HOT} opacity={sm * Math.sin(u * Math.PI)} />);
+          }
+        });
+        add(<g key="sameb">{sb}</g>);
+        add(<Label key="sameL" x={DOOR_X} y={doorY[0] + 66} text="same frames" size={26} color={HOT_LIT} opacity={sm} />);
+      }
+    }
+  }
+
+  // ------------------------------------------------ 6 — a private name
+  {
+    const qv = g(scene.qV);
+    if (qv > 0.01) {
+      const qq = g(scene.q);
+      const nsPos = { x: SX, y: TY + 146 };
+      const door = { x: DOOR_X - DOOR_W / 2, y: doorY[2] };
+      let x = T0 + 20;
+      let y = TY;
+      let text = 'build-box?';
+      if (qq <= 1) {
+        x = lerp(T0 + 60, nsPos.x - 250, smooth(qq));
+        y = lerp(TY, nsPos.y - 10, smooth(qq));
+      } else if (qq <= 2) {
+        const u = smooth(qq - 1);
+        const b = branchPt(doorY[2], u * 0.8);
+        x = u < 0.3 ? lerp(nsPos.x - 250, JX, u / 0.3) : b.x;
+        y = u < 0.3 ? lerp(nsPos.y - 10, TY, u / 0.3) : b.y;
+        void door;
+      } else {
+        const u = smooth(qq - 2);
+        x = lerp(DOOR_X - DOOR_W / 2, TABF.x + TABF.w / 2, u);
+        y = lerp(doorY[2], TABF.y + 130, u);
+        text = 'build-box ✓';
+      }
+      add(
+        <g key="q" opacity={qv}>
+          <rect x={x - 82} y={y - 22} width={164} height={44} rx={22} fill={qq > 2 ? '#123a2a' : '#183f4a'} stroke={qq > 2 ? PEER_LIT : TAB_LIT} strokeWidth={2} />
+          <text x={x} y={y + 8} fontSize={24} fontFamily={mono} fontWeight={700} fill={INK} textAnchor="middle">
+            {text}
+          </text>
+        </g>,
+      );
+      add(<Tag key="priv" x={TABF.x + TABF.w / 2} y={TABF.y + TABF.h + 98} text="a made-up name" color={SOFT} opacity={g(scene.priv)} />);
+      add(<Label key="never" x={TABF.x + TABF.w / 2} y={TABF.y - 64} text="no Tailscale inside" size={26} color={PEER_LIT} opacity={g(scene.never)} />);
+    }
+  }
+
+  // ------------------------------------------------ 7 — exit node, or a clean timeout
+  {
+    const ev = g(scene.exit);
+    if (ev > 0.01) {
+      const none = g(scene.none);
+      const nt = g(scene.net);
+      const ex = { x: 940, y: 470 };
+      add(
+        <g key="exit" opacity={ev}>
+          <rect x={DOOR_X + 30} y={doorY[2] - 18} width={0} height={0} />
+          <rect x={ex.x - 40} y={ex.y - 26} width={80} height={52} rx={8} fill={mix('#1d4f36', '#20262c', none)} stroke={mix(PEER_LIT, DIM, none)} strokeWidth={2} />
+          <Label x={ex.x} y={ex.y + 58} text="exit node" size={26} color={mix(PEER_LIT, DIM, none)} />
+          <path d={`M${DOOR_X - DOOR_W / 2},${doorY[2] + 10} Q${ex.x + 60},${ex.y} ${ex.x + 40},${ex.y}`} fill="none" stroke={mix(PEER_LIT, DIM, none)} strokeWidth={3} opacity={0.8} />
+          <path d={`M${ex.x - 40},${ex.y} L${730},${ex.y}`} fill="none" stroke={mix(PEER_LIT, DIM, none)} strokeWidth={3} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - nt} />
+          <g opacity={nt}>
+            <ellipse cx={670} cy={ex.y - 4} rx={62} ry={30} fill={mix('#21323f', '#1a1f24', none)} stroke={SOFT} strokeWidth={1.5} />
+            <ellipse cx={630} cy={ex.y + 8} rx={34} ry={20} fill={mix('#21323f', '#1a1f24', none)} stroke={SOFT} strokeWidth={1.5} />
+            <Label x={668} y={ex.y + 6} text="internet" size={24} color={SOFT} />
+          </g>
+        </g>,
+      );
+      const tk = g(scene.tick);
+      if (none > 0.01) {
+        const c = { x: (SX + JX) / 2 + 20, y: TY };
+        const fl = g(scene.failed);
+        add(
+          <g key="timeout" opacity={none}>
+            <circle cx={c.x} cy={c.y} r={40} fill="#0d151c" stroke="#2b3640" strokeWidth={6} />
+            <circle cx={c.x} cy={c.y} r={40} fill="none" stroke={fl > 0.5 ? TROUBLE : HOT} strokeWidth={6} pathLength={1} strokeDasharray={1} strokeDashoffset={tk} transform={`rotate(-90,${c.x},${c.y})`} />
+            {fl > 0.01 && <Cross x={c.x} y={c.y} s={1} p={fl} />}
+            <Label x={c.x} y={c.y + 80} text="failed, cleanly" size={28} color={TROUBLE} opacity={fl} />
+            <Label x={c.x} y={c.y - 66} text="at the timeout, not a hang" size={24} color={SOFT} opacity={g(scene.timeoutL)} />
+          </g>,
+        );
+      }
+    }
+  }
+
+  // ------------------------------------------------ 8–11 — the ring: the tab is the node
+  if (ringM > 0.01) {
+    const nodes: ReactNode[] = [];
+    nodes.push(<circle key="ring" cx={RING.x} cy={RING.y} r={RING.r} fill="none" stroke={PEER} strokeWidth={3} strokeOpacity={0.75} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - ringM} />);
+    nodes.push(<Label key="tn" x={RING.x} y={RING.y - RING.r - 22} text="tailnet" size={30} color={PEER_LIT} opacity={ringM} />);
+    RING_PEERS.forEach((a, k) => {
+      const p = ringAt(a);
+      nodes.push(<Node key={`rp${k}`} uid={UID} x={p.x} y={p.y} r={12} kind="peer" opacity={clamp01(ringM * 2 - 1)} />);
+    });
+    // the Worker that might have stood in for the tab
+    const nbv = g(scene.noBackV);
+    if (nbv > 0.01) {
+      const wp = { x: RING.x, y: RING.y };
+      nodes.push(
+        <g key="worker" opacity={nbv}>
+          <rect x={wp.x - 50} y={wp.y - 24} width={100} height={48} rx={8} fill="#1b2128" stroke={DIM} strokeWidth={2} />
+          <Label x={wp.x} y={wp.y + 8} text="backend" size={22} color={DIM} />
+          <Cross x={wp.x} y={wp.y} s={1.3} p={g(scene.noBack)} />
+        </g>,
+      );
+    }
+    const n = ringAt(NODE_A);
+    // the tab itself flies down the tube and becomes the node
+    const fl = g(scene.fly);
+    if (fl > 0.01) {
+      const x = lerp(TABF.x + TABF.w / 2, n.x, smooth(fl));
+      const y = lerp(TABF.y + TABF.h / 2, n.y, smooth(fl)) - Math.sin(fl * Math.PI) * 90;
+      const r = lerp(40, 18, smooth(fl));
+      nodes.push(<Node key="tabnode" uid={UID} x={x} y={y} r={r} kind="tab" ring={g(scene.named)} />);
+      nodes.push(<Label key="bn" x={n.x - 10} y={n.y - 62} text="browser node" size={28} color={TAB_LIT} anchor="end" opacity={g(scene.named) * (1 - g(scene.fin3)) * (1 - g(scene.acl))} />);
+      nodes.push(<Label key="bn2" x={n.x - 10} y={n.y - 62} text="a real node" size={28} color={TAB_LIT} anchor="end" opacity={g(scene.fin3)} />);
+      nodes.push(<KeyIcon key="key" x={n.x + 4} y={n.y + 42} s={0.8} color={HOT_LIT} opacity={g(scene.key)} />);
+      nodes.push(<Label key="keyL" x={n.x - 30} y={n.y + 52} text="its own key" size={24} color={HOT_LIT} anchor="end" opacity={g(scene.key) * (1 - g(scene.testable)) * (1 - g(scene.acl)) * (1 - g(scene.rt))} />);
+    }
+    add(<g key="ringg">{nodes}</g>);
+    // the guest never sees the credential
+    const hv = g(scene.hidden);
+    if (hv > 0.01) {
+      const kx = TABF.x + TABF.w - 40;
+      const ky = TABF.y + TABF.h - 40;
+      add(
+        <g key="hidden" opacity={hv}>
+          <KeyIcon x={kx} y={ky} s={0.7} color={DIM} />
+          <Cross x={kx} y={ky} s={1.1} p={1} />
+          <Label x={TABF.x + TABF.w / 2} y={TABF.y + TABF.h + 106} text="guest sees no credential" size={24} color={SOFT} />
+        </g>,
+      );
+    }
+  }
+
+  // ------------------------------------------------ 9 — the ACL test
+  {
+    add(<Label key="testable" x={RCX2} y={150} text="a test that can fail" size={28} color={SOFT} opacity={g(scene.testable)} />);
+    const av = g(scene.acl);
+    if (av > 0.01) {
+      const x0 = 640;
+      const y0 = 96;
+      const dn = g(scene.deny);
+      const al = g(scene.allow);
+      const pr = g(scene.probe);
+      const n = ringAt(NODE_A);
+      const rf = g(scene.refuted);
+      add(
+        <g key="acl" opacity={av}>
+          <rect x={x0} y={y0} width={300} height={112} rx={12} fill="#0e161d" stroke={SOFT} strokeWidth={1.5} />
+          <Label x={x0 + 150} y={y0 - 14} text="access rules" size={26} color={SOFT} />
+          <g opacity={clamp01(dn * 2)}>
+            <text x={x0 + 20} y={y0 + 44} fontSize={24} fontWeight={600} fill={INK}>
+              browser node
+            </text>
+            <text x={x0 + 280} y={y0 + 44} fontSize={24} fontWeight={700} fill={TROUBLE} textAnchor="end">
+              deny
+            </text>
+          </g>
+          <g opacity={clamp01(al * 2)}>
+            <text x={x0 + 20} y={y0 + 88} fontSize={24} fontWeight={600} fill={INK}>
+              relay
+            </text>
+            <text x={x0 + 280} y={y0 + 88} fontSize={24} fontWeight={700} fill={RIGHT} textAnchor="end">
+              allow
+            </text>
+          </g>
+          {pr > 0.01 && (
+            <g>
+              <line x1={n.x} y1={n.y} x2={lerp(n.x, RING.x + RING.r * 0.7, Math.min(1, pr * 1.3))} y2={lerp(n.y, RING.y - RING.r * 0.7, Math.min(1, pr * 1.3))} stroke={TAB_LIT} strokeWidth={3} strokeDasharray="6 6" />
+              <Label x={RING.x + 6} y={RING.y - 8} text="if anything" size={24} color={SOFT} opacity={clamp01(pr * 2 - 0.5)} />
+              <Label x={RING.x + 6} y={RING.y + 20} text="gets through?" size={24} color={SOFT} opacity={clamp01(pr * 2 - 0.5)} />
+            </g>
+          )}
+          <Label x={RING.x + 6} y={RING.y + 62} text="→ refuted" size={32} weight={700} color={TROUBLE} opacity={rf} />
+        </g>,
+      );
+    }
+  }
+
+  // ------------------------------------------------ 10 — the 25 MB runtime
+  {
+    const rv = g(scene.rt);
+    if (rv > 0.01) {
+      const pl = g(scene.pull);
+      const from = { x: 760, y: 150 };
+      const node = ringAt(NODE_A);
+      const to = { x: node.x - 80, y: node.y + 66 }; // on the tab's own node, never inside the guest
+      const x = lerp(from.x, to.x, smooth(pl));
+      const y = lerp(from.y, to.y, smooth(pl)) - Math.sin(pl * Math.PI) * 60;
+      const sc = lerp(1, 0.55, smooth(pl));
+      add(
+        <g key="rt" opacity={rv}>
+          {pl > 0.01 && pl < 1 && <line x1={from.x} y1={from.y} x2={x} y2={y} stroke={PEER_LIT} strokeWidth={2} strokeDasharray="5 6" />}
+          <g transform={`translate(${x},${y}) scale(${sc})`}>
+            <rect x={-80} y={-46} width={160} height={92} rx={10} fill={pl > 0.5 ? '#1d4f36' : '#252c33'} stroke={pl > 0.5 ? PEER_LIT : DIM} strokeWidth={2.5} />
+            <rect x={-80} y={-46} width={160} height={16} rx={8} fill={pl > 0.5 ? PEER : '#3a434c'} />
+            <text x={0} y={16} fontSize={34} fontWeight={700} fill={INK} textAnchor="middle" opacity={g(scene.mb25)}>
+              ≈ 25 MB
+            </text>
+          </g>
+          <Label x={from.x} y={from.y - 64} text="Tailscale runtime" size={28} color={SOFT} opacity={1 - pl} />
+          <Label x={from.x} y={from.y - 64} text="fetched only when chosen" size={26} color={PEER_LIT} opacity={clamp01(pl * 2)} />
+        </g>,
+      );
+      const nr = g(scene.neverReq);
+      if (nr > 0.01) {
+        add(
+          <g key="neverReq" opacity={nr}>
+            <Label x={860} y={460} text="relay, offline: never fetched" size={26} color={SOFT} />
+            <Cross x={680} y={452} s={0.8} p={nr} />
+          </g>,
+        );
+      }
+    }
+  }
+
+  // ------------------------------------------------ 11 — the clean frame
+  {
+    add(<Label key="f1" x={TABF.x + TABF.w / 2} y={TABF.y - 64} text="an ordinary network" size={28} color={SOFT} opacity={g(scene.fin1)} />);
+    add(<Tag key="f2" x={SX} y={TY + 196} text="no privileges" color={RIGHT} size={24} opacity={g(scene.fin2)} />);
+    add(<Label key="nx" x={RING.x} y={RING.y + RING.r + 74} text="Next: freeze it" size={30} color={HOT_LIT} opacity={g(scene.next)} />);
+  }
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={dimAll}>
-          {BANDS.map((b, i) => (
-            <Band key={b.key} b={b} u={bandU[i]} />
-          ))}
-
-          {/* the DHCP lease landing in the guest */}
-          {dhcpU > 0 && (
-            <g opacity={dhcpU}>
-              <rect x={BAND_X + BAND_W - 190} y={bandOf('guest').y + 22} width={172} height={54} rx={8} fill={colors.BG} stroke={colors.POSITIVE} />
-              <text x={BAND_X + BAND_W - 104} y={bandOf('guest').y + 44} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={700}>
-                DHCP lease
-              </text>
-              <text x={BAND_X + BAND_W - 104} y={bandOf('guest').y + 64} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily="monospace">
-                10.0.2.15/24
-              </text>
-            </g>
-          )}
-
-          {/* the guest's virtual NIC: raw ethernet leaves it, and only ethernet */}
-          {guestU > 0 && (
-            <text x={BAND_X + 16} y={236} fill={colors.MUTED} fontSize={14} opacity={guestU}>
-              virtual NIC · raw ethernet frames leave the guest here
-            </text>
-          )}
-
-          {/* the descending connection, renamed at every layer */}
-          {packetU > 0 && frameU < 0.15 && (
-            <g>
-              <line x1={px} y1={STOPS[0].y} x2={px} y2={py} stroke={colors.GRID} strokeWidth={2} strokeDasharray="5 5" />
-              <circle cx={px} cy={py} r={9} fill={STOPS[stopIdx].color} />
-              <text x={px + 18} y={py + 5} fill={STOPS[stopIdx].color} fontSize={14} fontWeight={600}>
-                {STOPS[stopIdx].label}
-              </text>
-            </g>
-          )}
-
-          {/* the framed protocol legend */}
-          {frameU > 0 && (
-            <g opacity={frameU}>
-              {OPS.map((op, i) => {
-                const u = clamp01(frameU * 3 - i * 0.35);
-                if (u <= 0) return null;
-                return (
-                  <g key={op} opacity={u}>
-                    <rect x={opX(i)} y={provBand.y + 58} width={OP_W[i]} height={28} rx={5} fill={colors.BG} stroke={colors.WARM} />
-                    <text x={opX(i) + OP_W[i] / 2} y={provBand.y + 77} textAnchor="middle" fill={colors.WARM} fontSize={14} fontFamily="monospace">
-                      {op}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-          )}
-
-          {/* the credit window */}
-          {windowU > 0 && (
-            <g opacity={windowU}>
-              <rect x={BAND_X + 16} y={provBand.y + 100} width={420} height={24} rx={5} fill={colors.BG} stroke={colors.GRID} />
-              <rect x={BAND_X + 18} y={provBand.y + 102} width={416 * clamp01(creditU)} height={20} rx={4} fill={creditU < 0.2 ? colors.NEGATIVE : colors.POSITIVE} />
-              <text x={BAND_X + 452} y={provBand.y + 117} fill={creditU < 0.2 ? colors.NEGATIVE : colors.POSITIVE} fontSize={14} fontWeight={700}>
-                {Math.round(INITIAL_WINDOW_KIB * clamp01(creditU))} KiB credit
-                {creditU < 0.2 ? ' — sender stalls' : ''}
-              </text>
-            </g>
-          )}
-
-          {/* ---- the tailnet ---- */}
-          {provU > 0 && (
-            <g opacity={provU}>
-              <circle cx={TAILNET.x} cy={TAILNET.y} r={TAILNET.r} fill="none" stroke={colors.SECONDARY} strokeWidth={2} strokeDasharray="7 6" />
-              <text x={TAILNET.x} y={TAILNET.y - 80} textAnchor="middle" fill={colors.SECONDARY} fontSize={15} fontWeight={700}>
-                your tailnet
-              </text>
-              {dnsU > 0 && (
-                <g opacity={dnsU}>
-                  <line x1={BAND_X + BAND_W} y1={bandOf('slirp').y + 58} x2={TAILNET.x - TAILNET.r} y2={TAILNET.y} stroke={colors.SECONDARY} strokeWidth={1.6} strokeDasharray="4 4" />
-                  <text x={TAILNET.x + 72} y={TAILNET.y - 4} fill={colors.TEXT} fontSize={14} fontFamily="monospace">
-                    db.tailnet.ts.net
-                  </text>
-                  <text x={TAILNET.x + 72} y={TAILNET.y + 18} fill={colors.POSITIVE} fontSize={14} fontFamily="monospace">
-                    100.72.19.4
-                  </text>
-                  <text x={TAILNET.x + 72} y={TAILNET.y + 40} fill={colors.SECONDARY} fontSize={14}>
-                    DNS → MagicDNS
-                  </text>
-                </g>
-              )}
-              {exitU > 0 && (
-                <g opacity={exitU}>
-                  <line x1={TAILNET.x} y1={TAILNET.y + TAILNET.r} x2={TAILNET.x} y2={TAILNET.y + 106} stroke={colors.WARM} strokeWidth={2} />
-                  <rect x={TAILNET.x - 76} y={TAILNET.y + 106} width={152} height={34} rx={7} fill={colors.BG} stroke={colors.WARM} />
-                  <text x={TAILNET.x} y={TAILNET.y + 128} textAnchor="middle" fill={colors.WARM} fontSize={14}>
-                    exit node → internet
-                  </text>
-                </g>
-              )}
-              {identityU > 0 && (
-                <g opacity={identityU}>
-                  <rect x={TAILNET.x + 72} y={TAILNET.y + 54} width={170} height={30} rx={7} fill={colors.BG} stroke={denyU > 0.5 ? colors.NEGATIVE : colors.POSITIVE} strokeWidth={1.8} />
-                  <text x={TAILNET.x + 157} y={TAILNET.y + 74} textAnchor="middle" fill={denyU > 0.5 ? colors.NEGATIVE : colors.POSITIVE} fontSize={14} fontWeight={700}>
-                    node: this browser tab
-                  </text>
-                </g>
-              )}
-              {denyU > 0 && (
-                <g opacity={denyU}>
-                  <text x={936} y={TAILNET.y + 200} fill={colors.NEGATIVE} fontSize={14} fontWeight={700}>
-                    ACL: deny this node
-                  </text>
-                  <text x={936} y={TAILNET.y + 222} fill={colors.NEGATIVE} fontSize={14} fontWeight={700}>
-                    → the guest connection must fail
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-
-          {/* lazy artifact */}
-          {lazyU > 0 && (
-            <g opacity={lazyU}>
-              {[
-                { name: 'tailscale', cost: '25 MB fetched', color: colors.SECONDARY },
-                { name: 'relay', cost: '0 bytes', color: colors.POSITIVE },
-                { name: 'offline', cost: '0 bytes', color: colors.POSITIVE },
-              ].map((p, i) => {
-                const u = clamp01(lazyU * 3 - i * 0.5);
-                if (u <= 0) return null;
-                return (
-                  <g key={p.name} opacity={u}>
-                    <rect x={BAND_X + 16 + i * 232} y={provBand.y + 128} width={214} height={40} rx={8} fill={colors.PANEL} stroke={p.color} />
-                    <text x={BAND_X + 30 + i * 232} y={provBand.y + 145} fill={p.color} fontSize={14} fontWeight={700}>
-                      {p.name}
-                    </text>
-                    <text x={BAND_X + 30 + i * 232} y={provBand.y + 162} fill={colors.MUTED} fontSize={14} fontFamily="monospace">
-                      {p.cost}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-          )}
-        </g>
-
-      </Camera>
-
-      {/* the closing card sits in stage space, so it is centred whatever the camera does */}
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={STAGE_W / 2 - 380} y={STAGE_H / 2 - 72} width={760} height={144} rx={16} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.5} />
-          <text x={STAGE_W / 2} y={STAGE_H / 2 - 18} textAnchor="middle" fill={colors.TEXT} fontSize={21}>
-            slirp terminates the packets · a Worker carries the identity
-          </text>
-          <text x={STAGE_W / 2} y={STAGE_H / 2 + 26} textAnchor="middle" fill={colors.ACCENT} fontSize={22} fontWeight={700}>
-            the tab is the node
-          </text>
-        </g>
-      )}
-    </>
+    <g>
+      <CastDefs uid={UID} />
+      <defs>
+        <linearGradient id={`${UID}-glass`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1c4652" />
+          <stop offset="0.5" stopColor="#0c1f27" />
+          <stop offset="1" stopColor="#123540" />
+        </linearGradient>
+        <linearGradient id={`${UID}-collar`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#1f5866" />
+          <stop offset="0.55" stopColor={TAB} />
+          <stop offset="1" stopColor="#0b2f38" />
+        </linearGradient>
+      </defs>
+      <StageLight uid={UID} x={600} y={TY} rx={700} ry={330} />
+      {parts}
+    </g>
   );
 }
+const RCX2 = 790;
 
 export const vizScene = () => scene;

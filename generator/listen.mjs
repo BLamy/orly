@@ -72,11 +72,11 @@ const asHeard = (w) => ALIKE.get(w) ?? w;
 /** A name with a number in it, a formula, or two numbers in a row, as they are written: "f p eight" is "FP8", "y squared equals
  *  x cubed" is "y²=x³", "in twenty twenty. One point four" is "in 2020. 1.4". The transcriber writes them that way however clearly
  *  they are spoken. */
-const SYMBOLS = { squared: '2', cubed: '3', equals: '', plus: '', times: 'x', by: 'x', point: '.' };
+const SYMBOLS = { squared: '2', cubed: '3', equals: '', plus: '', times: 'x', by: 'x', point: '.', dot: '.' };
 /** "fours" in "two by fours" is the "4s" of "2x4s". */
 const digits = (w) => (inDigits(w) !== w || !w.endsWith('s') ? inDigits(w) : inDigits(w.slice(0, -1)) !== w.slice(0, -1) ? `${inDigits(w.slice(0, -1))}s` : w);
 const asWritten = (words) => words.map((w) => SYMBOLS[w] ?? digits(w)).join('').replaceAll('times', 'x');
-const sameWritten = (said, got) => asWritten(said) === asWritten(got) && /\d/.test(asWritten(got)) && (got.length > 1 || /[a-z]/.test(asWritten(got)));
+const sameWritten = (said, got) => asWritten(said) === asWritten(got) && /\d/.test(asWritten(got)) && (got.length > 1 || /[a-z.]/.test(asWritten(got)));
 
 function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);

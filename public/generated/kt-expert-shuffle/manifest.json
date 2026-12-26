@@ -4,6 +4,18 @@
   "title": "The Expert Shuffle",
   "animal": "animal.webp",
   "accent": "#3a8b3a",
+  "renewed": {
+    "on": "2026-12-25",
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
   "chapters": [
     {
       "number": 1,
@@ -13,15 +25,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        11.134,
-        20.607,
-        30.15,
-        40.251,
-        48.319,
-        58.524,
-        67.673
+        12.123,
+        22.802,
+        31.646,
+        43.809,
+        55.65,
+        68.042,
+        78.421
       ],
-      "duration": 77.042
+      "duration": 89.876
     },
     {
       "number": 2,
@@ -31,15 +43,15 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        9.149,
-        17.984,
-        27.771,
-        34.726,
-        42.563,
-        52.954,
-        62.857
+        11.032,
+        22.194,
+        33.286,
+        42.135,
+        50.791,
+        62.523,
+        76.703
       ],
-      "duration": 72.632
+      "duration": 89.314
     },
     {
       "number": 3,
@@ -49,16 +61,16 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        8.498,
-        19.041,
-        26.738,
-        36.502,
-        45.175,
-        54.985,
-        63.53,
-        73.618
+        9.886,
+        22.335,
+        35.529,
+        47.171,
+        58.649,
+        69.809,
+        80.811,
+        91.304
       ],
-      "duration": 82.198
+      "duration": 101.93
     },
     {
       "number": 4,
@@ -68,15 +80,16 @@
       "audio": "audio/chapter-4.mp3",
       "cues": [
         0,
-        11.401,
-        23.801,
-        33.159,
-        44.502,
-        55.02,
-        63.959,
-        73.062
+        12.649,
+        24.957,
+        35.58,
+        48.444,
+        60.393,
+        70.371,
+        80.99
       ],
-      "duration": 86.518
+      "duration": 97.464
     }
-  ]
+  ],
+  "sources": "sources.json"
 }

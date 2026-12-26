@@ -6,10 +6,166 @@
  "read": {
   "date": "2026-10-15",
   "run": "2026-10-15-b-polish2-haiku.json",
-  "books": 124
+  "books": 119
  },
- "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Thirty older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
+ "note": "The 28 daily papers of August and December 2026 were judged when they were new, improved over two to six rounds, and judged once more by three graders who had never seen them; their arrow compares that last look with the first. Thirty-five older books were renewed (a source for every line, the wrong lines recorded again, every scene drawn again) and graded the same way; where the old book had been played too, its arrow compares the renewed book with the old one.",
  "books": [
+  {
+   "slug": "agent-codeowners",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 7,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8
+   },
+   "notes": {
+    "accuracy": "Most claims trace to their quotes: the gitignore anchoring in ch1 (0:15 to 0:37), the base-branch rule in ch3 (0:09 and 0:58), and the subagent formats in ch2 (0:32 to 0:42). Two things hold it back. In ch4 (0:36 to 0:51) the card reads 'existing rows: empty' while the narration says the migration 'will break every row already sitting in the table'; the real effect is that the ALTER fails on a populated table, not that rows break. In ch2 (0:56 to 1:04) 'shell: deny' is shown as an OpenCode permission key, and the cited quote does not establish that key.",
+    "depth": "It names real mechanisms (anchoring, last match, inline comments, the NOT NULL trap, base-versus-head reads, the status check versus a review) and the Codex point that instructions are only a request. It has no numbers and few trade-offs or edge cases: nothing says what a run costs, or what happens when a reviewer errors out (ch4 0:20 to 1:54). An expert would find it accurate but shallow.",
+    "clarity": "The narration is short, speakable, and mostly defined on screen ('the tool that runs it', 'which one to run'). Gaps: 'SHA' in the ch3 title is never explained, 'backfill' (ch4 1:06) and 'adapter' (ch2 0:22) are used without definition, and ch5 0:00 says the ruleset needs 'exactly one check... nothing else' before the second gate appears.",
+    "story": "The arc is clear. Ch1 routes a migration, ch2 names three harnesses, ch3 sets the trust boundary, ch4 runs the example end to end, and ch5 puts a single gate over the whole roster. Callbacks pay off: 'one line, two readers' returns in ch2 and ch4, and ch3 closes on 'a reviewer you can trust'. Ch4 ends on a clean recap, 'one blocking finding, one fix, one rerun, one green check'. Ch5's closing line restates its title more than it lands a new point.",
+    "visual": "ch1 is the model: each CODEOWNERS row lights up with a tick or a cross, and the winning line is boxed, so the picture carries the idea. ch4's card flow and the summary chips also work. It is held back by the 'organization_id UUID NOT NULL' text running into the status icons on the db-review card (ch4 0:36 to 0:52), the stamp covering the file label in ch3 0:49 to 0:58, and ch5, which is mostly labelled boxes and locks that repeat the narration.",
+    "sync": "Labels appear about 0.2 to 0.4 s after their words, highlights track the voice, and no number appears early. The one clear lag is ch3 0:27, where the reviewer file is named but only appears at 0:29. Stillness is not an issue: motion runs through every chapter.",
+    "sound": "Pace is 121 to 158 wpm per chapter, with a few lines over 170 (up to 176 in ch3, 175 in ch5). Loudness is even at about -17.4 LUFS across all five chapters, with peaks under -1.5 dB and no slips. Identifiers are written for the ear ('dot sql', 'Open Code', 'hash mark'). Three lines in ch3 and ch4 were slowed in playback, which a careful listener may hear as slightly unnatural, and the integrated level is quiet for web playback.",
+    "curiosity": "Each chapter leaves a model the viewer can reuse: last match wins, configuration from the base and code from the head, and one stable check on top of human review. 'A request, not a lock' (ch2, 0:48 to 0:54) sharpens the point about agents, and the ch1 ladder makes a viewer want to open a real CODEOWNERS file and check it."
+   },
+   "issues": [
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:56: The OpenCode example shows 'permissions:' with 'shell: deny' and the narration says its permissions deny edit and shell. The cited excerpt ('- action: shell') does not establish a 'shell' key, and I believe OpenCode's permission key for commands is 'bash' under 'permission'. If so, a viewer copies a block that denies nothing. I could not check the docs from here.",
+     "fix": "Verify OpenCode's agent frontmatter key names against its agents and permissions docs, use the real key names, and cite the exact doc lines that show them."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:33: The Claude Code agent file shows name, tools and model but no description, and the stamp says 'Claude Code reads this natively'. As I understand the subagent docs, description is required, so the file as drawn would not load.",
+     "fix": "Add a description line to the example and cite the subagent docs for the required fields."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:56: The OpenCode example uses 'shell: deny' as a frontmatter key. The cited OpenCode quote does not establish that key name, so the viewer may learn a wrong config key.",
+     "fix": "Check the permission key names in OpenCode's agent docs and match the frame and narration to them. If the key differs, change both."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:54: The OpenCode example shows 'permissions:' with 'shell: deny', but the cited OpenCode quote is '- action: shell'. The narration states this syntax as fact.",
+     "fix": "Copy the exact frontmatter from the OpenCode agents docs, or label the block as illustrative and cite the matching lines."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:00: Per-line pace runs up to 176 wpm. Three lines in ch3 and three in ch4 were too fast for their slot and were slowed before timing, so the voice sounds rushed on those lines.",
+     "fix": "Trim the longest lines in ch3 and ch4 and re-record the lines that needed stretching, so the voice sits at 140 to 160 wpm."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:33: The narration says the NOT NULL column 'will break every row already sitting in the table', but the card's label reads 'existing rows: empty', which says the opposite. The mechanism is also loose: on Postgres, adding a NOT NULL column with no default to a non-empty table is refused, so the migration fails. The cited quote supports 'filled with nulls', not 'breaks every row'.",
+     "fix": "Change the label to something like 'existing rows: 10,000' and show the migration failing with 'column contains null values', then say the deploy fails rather than rows breaking."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:36: The blocking card reads 'existing rows: empty' while the narration says the migration 'will break every row already sitting in the table'. The label contradicts the claim, and 'break every row' misdescribes the effect: the ALTER fails on a table that already has rows.",
+     "fix": "Drop the 'existing rows: empty' label, or show a row count. Say 'the migration fails on any table that already has rows' instead of 'will break every row'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:29: Says a NOT NULL column with no default 'will break every row already sitting in the table'. On a table that has rows the ALTER fails as a whole (Postgres reports that the column contains null values); no row breaks individually. The on-screen 'existing rows: empty' reads as 'no rows', which undercuts the finding.",
+     "fix": "Say the migration fails because every existing row would get NULL, which NOT NULL forbids. Change the on-screen label to 'existing rows: NULL'."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:00: The narration says the ruleset requires 'just this one name, nothing else', and the ruleset label says 'requires 1 check'. Two beats later it says human code owner approval is also required, so the viewer gets a contradiction.",
+     "fix": "Say the ruleset requires one status check, and say that code owner approval is a separate requirement in the same sentence."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:29: The '/migrations/**' pattern text runs right up to the owner column, so the pattern and '@our-org/database' nearly touch for about 8 seconds.",
+     "fix": "Widen the pattern column or shrink the monospace type a little."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:22: 'database review' names the human database team here, but from ch2 on the same words name the agent.",
+     "fix": "Say 'the database team looks like the answer' here, and keep 'database review' for the agent."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The narration says 'Open Code' while the stage shows '@opencode' and '/foobar-review'. The spoken and written names differ.",
+     "fix": "Use the product's own spelling in the narration, or write the stage label to match how it is spoken."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:42: The narration says the file's instructions say 'not to edit anything', which a viewer could take as enforced. The 'a request, not a lock' caveat appears only on screen at 0:48.",
+     "fix": "Say the caveat aloud: 'a request, not a lock'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:34: The connector line crosses the @claude, @codex and @opencode labels from 0:34 to 1:03, so they read as struck through.",
+     "fix": "Attach the connector to the gear's edge, or move the labels clear of the line."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:49: The 'no effect on this pull request' stamp covers the start of the '.claude/agents/db-review.md' label for about ten seconds.",
+     "fix": "Move the stamp off the file label, for example below the box."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:27: The narration says 'Say a pull request edits its own reviewer' at 0:27, but the reviewer box does not appear until about 0:29, so the named object arrives about two seconds late.",
+     "fix": "Start the box's appearance on the word 'reviewer'."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:00: The chapter is titled 'Base SHA vs. Head SHA', but 'SHA' is never explained, either in the narration or on screen, which only says 'base' and 'head'.",
+     "fix": "Add one line: 'a SHA is the commit's ID', or drop the acronym from the title."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:49: The 'no effect on this pull request' sticker covers the top-left of the reviewer card, clipping the '.claude/agents/db-review.md' label.",
+     "fix": "Move the sticker off the card, or shrink it so the file name stays fully visible."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:00: The chapter is titled around 'Base SHA vs. Head SHA', but SHA is never spoken or shown on stage, so a viewer has no definition for it.",
+     "fix": "Define it in the first beat, or replace it with the plain words 'base' and 'head' that the narration already uses."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:00: The chapter title 'Base SHA vs. Head SHA' and the narration never define SHA.",
+     "fix": "Add one line: a SHA is a commit's ID; base is the commit before the pull request, head is its latest commit."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:39: The 'always approve' callout covers the 'diff' label mid-move (0:39 to 0:42). The 'no effect' stamp covers the start of the db-review filename at 0:49 to 0:52.",
+     "fix": "Start the callout after its box settles, and shift the stamp clear of the filename."
+    }
+   ],
+   "bestMoment": "Chapter 3, 0:27 to 0:58. A pull request edits its own reviewer to always approve migrations, and the check ignores the edit because it loaded its configuration from the base before the diff existed. The 'no effect' stamp and the clocks make the trust boundary concrete, and the chapter closes on 'Configuration comes from the base. Code comes from the head.'",
+   "confidence": "High on visuals, sync and the measured figures: I read all 32 big pages and the 11 per-second sheets. Medium on accuracy: the OpenCode permission key, the Codex sandbox details and the design-specific claims (the our-org rows, 'only three harness names', the sticky comment behaviour) are not checked against any running system. Sound is judged from the measurements only, because I cannot hear the recording. The 1,358-word article was not assessed.",
+   "fingerprint": "a4675531c64a6622",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
   {
    "slug": "an-earned-pass",
    "evidence": "watched",
@@ -4411,6 +4567,216 @@
    ]
   },
   {
+   "slug": "kt-expert-shuffle",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "Most sourced lines hold: the ratio override (ch1 1:08), front-loading (ch2 0:42), the deferred lowest-weight experts (ch3 0:58) and the trigger conditions (ch4 1:10) all match their quotes. Held back by the ch1 1:19 budget display showing 24 seats after the 10% ratio has overridden it, by the ch4 0:37 headline figures (70.22 against 56.57 to 58.60 at 10%) which have no source line, and by the ch3 1:01 gauge bands (1–4, 5–7) that no quoted line contains. The ch1 1:06 'dies out of memory at boot' claim is unsourced and stated more firmly than the on-stage 'may cause'.",
+    "depth": "The mechanisms are real: the per-layer budget against the global ratio (ch1 0:43 to 1:18), the four placement rules, the deferred lowest-weight experts (ch3 0:35), and the three-condition trigger (ch4 1:10). It stops short of an expert's questions: the cost of the live reshuffle during prefill is absent, the ch4 0:12 dip of uniform at half the seats is never explained, and the accuracy price of deferral is only a label. This is a sharp overview, not a depth the expert would fully respect.",
+    "clarity": "Narration is speakable and one idea lands per beat; on-screen labels define 'router' (ch1 0:14) and 'prefill' (ch4 0:53). 'Mixture of experts', 'card versus system memory' and 'hot/cold' are used before they are explained. 'Everything above the line' (ch1 0:31) refers to a vertical line, so a newcomer has to translate it to 'left of'. The ch4 legend names 'dynamic update' from 0:02, before the term is explained at 0:37.",
+    "story": "The arc is strong: the ch1 'who gets them?' question (1:23) is answered by the four strategies in ch2; ch2's 'hold that thought' (1:16) is paid off in ch4 at 0:35; and ch4 closes on 'precision is the lever' (1:34). Chapter 3 is the weakest link to the seating thread, bridged only by its last line ('next: seats move', 1:31).",
+    "visual": "Most frames carry the idea without the caption: the two-lane clock at ch3 0:47–0:58, the heat meter at ch2 0:33, and the traffic bars at ch1 0:26 all read cleanly. The weak frames are ch1 0:16–0:22, where the router's dots sit on its label; ch2 0:42–1:11, where a bar chart appears with no ratio label until 1:11; ch3 0:01–0:09, where the lanes are nearly empty; and ch4 0:21–0:30, where every curve hooks down past 100% in a way that reads as a data drop.",
+    "sync": "Labels and motion land on their words in every chapter: the meter moves as it is named (ch2 1:33), '100.67' and '79.71' arrive with the 80% sentence (ch2 1:11 to 1:15), and the lanes close as 'the bubbles close' is said (ch3 0:55). Held back by the ch3 'gaps closed' label, which appears before the lanes visibly close, and by ch1 0:33 to 0:43, where the card region sweeps to five columns and back while 'a flag says how many' is spoken.",
+    "sound": "The recording is steady: -17.3 to -17.4 LUFS in every chapter, no slips, lines timed at 127 to 180 wpm, and identifiers are kept off the voice ('a flag says how many', 'the update flag'). Held back by the four hurried lines in ch3, which were slowed to 168 wpm after recording and can sound slow-motion, and by the spoken 'Qwen' at ch4 0:00, a pronunciation risk I cannot hear.",
+    "curiosity": "The planted question from ch2 pays off in ch4, and the 70-against-57 contrast at 10% is a result a viewer wants to check. The final 'precision is the lever' line leaves a clear next question. The trigger conditions and the placement table both invite reading the code. It is held back because the 10% figures are uncited, so the headline result cannot be checked from the film."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:19: Right after the 10% ratio is shown overriding the per-layer count (the 4 per layer strikes out at 1:16), the budget reads '24 seats, how many: the budget' and the grid returns to 24 outlined cells. A viewer learns the budget is 24 when the narration has just said the ratio replaces that number.",
+     "fix": "Keep the seat count at 10 under the ratio (or show 'per layer' only when no ratio is set), and say which rule is in effect in the line-7 frames."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:47: The narration says 'the hottest cells across all layers lift onto the card', but the frame at 0:55 has exactly four outlined cells in every one of the six layers. The picture shows a per-layer ranking, which the words deny.",
+     "fix": "Say 'in each layer, the four hottest cells lift onto the card', and keep 'across all layers' for the ratio flag, where it is true."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:06: 'Push too far and the server dies out of memory at boot' has no source line, and the on-stage label says 'may cause out-of-memory'. The narration states as fact what the stage hedges.",
+     "fix": "Source the boot-time failure or soften the narration to 'may run out of memory'; match the stage wording."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:48: 'With frequency placement, the hottest cells across all layers lift onto the card' conflicts with the four-per-layer budget. The frames show exactly four cells per row (24 on the card), and the cited line says nothing about per-layer or global ranking.",
+     "fix": "State what the cited source says about ranking, and make the frames and narration agree on per-layer or global selection."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:02: 'Push too far and the server dies out of memory at boot' has no source (line 5 is unsourced) and is stronger than the on-screen label 'may cause out-of-memory'.",
+     "fix": "Say 'may run out of memory at boot' and cite the flag's documentation for it."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:43: Line 4 says the hottest cells 'across all layers' lift onto the card. The budget is four per layer, and the frame at 0:55 shows 24 on the card, which is four in each of six layers. The on-screen mechanism is per layer, so a viewer learns the wrong ranking scope.",
+     "fix": "Say 'the hottest cells in each layer lift onto the card: four per layer, 24 in all', or otherwise match the per-layer picture."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:56: Line 5 says 'push too far and the server dies out of memory at boot'. It has no source line, and the stage says only 'may cause out-of-memory'.",
+     "fix": "Cite the memory note in the docs, or soften the line to 'can run out of memory at boot' to match the stage."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:33: 'Frequency captures far more of the heat than an even spread ever could' is illustrated by a meter labelled 'made-up heat' with no numbers. 'Far more' is a magnitude no source gives; the source for this line is an inference that only supports 'at least as much'.",
+     "fix": "Narrate 'at least as much as an even spread, and usually more', or cite a measured figure. Keep the made-up badge visible on the meter."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:38: 'Frequency captures far more of the heat than an even spread ever could' is false in general. The cited line supports only 'at least as much', and a flat layer would give an even spread the same share.",
+     "fix": "Say frequency captures at least as much of the heat as an even spread, and far more when traffic is skewed as in this layer."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:02: 'Frequency beats every other static strategy at each ratio above zero' is backed by one quoted row (80%). The chapter 4 chart shows all strategies meeting at 100%, so the universal claim fails there.",
+     "fix": "Cite every row used, or limit the claim to the ratios shown (40%, 50%, 80%) and drop 'each ratio'."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:18: The denominators clash. 'Four seats per layer' is 4 of the 16 cells drawn (25%), while the next frames say 'at 50% of seats' and later 'at 80% of experts on the card' for a 512-expert model. A viewer cannot tell which total a percentage refers to.",
+     "fix": "Show the denominator on screen when each percentage appears, or use 'of Qwen's 512 experts' for the benchmark figures and keep 'seats' for the drawn grid only."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:01: The gauge bands '1–4 recommended', '5–7 use with care' and '6: may lose accuracy' are given as numbers. The quoted README lines say 'recommended range' and 'use with care' without giving these values, and the 0–7 scale is not sourced at all.",
+     "fix": "Quote the README line that gives the numbers, or drop the numeric bands and say 'a small number is recommended; higher values trade accuracy for latency'."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:55: 'Gaps closed' is set beside a card lane that is still hatched for about a third of its length (roughly 3.4 of 7.4 units). The same hatch is kept in the 1:20 schematic. The viewer sees gaps still there.",
+     "fix": "Draw the trailing idle time differently from the gaps between layers, or move the label onto the four contiguous blocks so it reads as 'no gaps between layers'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:37: The chapter's headline result, 'dynamic update reports seventy tokens per second at 10%' (70.22 on stage), has no source line in the evidence. Line 3 is missing from the sources list.",
+     "fix": "Add the 10% row of the benchmark table as a quote, with the static range 56.57 to 58.60 beside it."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:35: Line 3 has no source. The 10% figures (dynamic 70.22; static 56.57 to 58.60) are not traced to any quote, and 'near fifty six' stretches the top of the static range (58.60).",
+     "fix": "Cite the 10% row of the performance table and describe the static range as 'about 57 to 59'."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:24: Every curve hooks sharply downward just past the 100% tick, dropping from about 115 to the 70s. The narration never explains it, and it reads as a cliff at full offload or a plotting error.",
+     "fix": "Stop each line at 100%, or label the end-point and explain it in a line of narration."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:29: Each curve ends at 100% and its leader line bends down past the 100% mark into the legend. All five lines seem to fall from about 115 to about 75 tokens per second at the right edge, which reads as a collapse at full card.",
+     "fix": "End the lines at their last point and place the labels directly beside those points with straight leaders, or drop the curved leaders."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:42: Line 3's headline comparison (dynamic update 70.22 at 10%; static strategies 56.57 to 58.60, narrated as 'near fifty six') has no source line. None of the quoted table rows covers the 10% row, and the stage range runs above 'near fifty six'.",
+     "fix": "Cite the 10% row of the benchmark table, and say 'in the high fifties' if the narration keeps 'near fifty six'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:31: 'Everything above the line earns video memory' refers to a vertical budget line, so 'above' has no referent on screen.",
+     "fix": "Say 'left of the line' to match the picture."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:16: In the router frames (16.6s to 22.6s), the traffic dots are drawn over the 'router' label and its 'picks the experts' text, which makes both harder to read.",
+     "fix": "Move the dots below the label, or fade them while the label is on screen."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:07: 'Two hundred fifty six columns in the big models' has no source line, and the stage also shows 'Qwen3-Next-80B: 512', which the narration never mentions.",
+     "fix": "Source the 256 and 512 figures, or name the 512 in the narration."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:52: The frequency reshuffle (cells moving to scattered positions) runs from about 0:52 to 0:55, roughly a second after the narration says 'lift onto the card'.",
+     "fix": "Start the reshuffle on the word 'lift'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:07: Line 0 says 'Two hundred fifty six columns in the big models', while the same frame shows 'Qwen3-Next-80B: 512'. Line 0 has no source, so the 512 figure is untraced.",
+     "fix": "Say 'two hundred fifty six or five hundred twelve columns' and cite the expert counts."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:16: The rain of hit dots lands on the 'router' label and covers 'picks the experts' from about 0:16 to 0:19.",
+     "fix": "Keep the dots below the label band, or fade them out while the label is on screen."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:33: The caption says 'everything above the line earns video memory', but the flag is a vertical line, so 'above' is wrong. The card region also swings to five columns at 0:43 before settling at four.",
+     "fix": "Change 'above the line' to 'left of the line', and hold the card at four while the flag line is shown."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:19: '24 seats' returns after the ratio flag has been shown overriding the per-layer count, with no sign that the ratio is removed.",
+     "fix": "Add a short cue such as 'back to the per-layer budget' or show the ratio flag being cleared."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:14: The 'router' label collides with the traffic dots from about 0:16 to 0:22, so the word is partly covered.",
+     "fix": "Move the dots below the label, or fade them out while the label is shown."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:02: 'Frequency beats every other static strategy at each ratio above zero' is supported only by the 80% row. The chart shows one ratio, with no sweep across the others.",
+     "fix": "Show the sweep, or cite the other rows that back 'each ratio'."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:43: The front-loading frame fills all sixteen cells of layer one, so the chapter's 'four seats per layer' picture (line 0 at 0:00) no longer holds for this strategy.",
+     "fix": "Label the front-loading total (24 seats filled in layer order) so the frame's count is explained."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:42: 'Workloads that hammer the early layers' is not in the cited quote, which says 'testing or specific workload patterns'.",
+     "fix": "Use the cited wording, or cite a source for 'early layers'."
+    }
+   ],
+   "bestMoment": "Chapter 3, 0:47 to 0:58: the card runs layer two while the processor is still on layer one's experts, labelled 'processor: still on layer 1's experts', and the 'gaps closed' label appears on the lanes. The two lanes show the overlap directly, so the idea arrives without the caption.",
+   "confidence": "High on the visual reading: I read all 25 frame pages and all 8 per-second sheets, and checked the on-stage text against them. Medium on sources: several lines are paraphrases, and the chapter 3 gauge bands and chapter 4 10% figures are not quoted. I could not judge the audio itself, only the measured figures. I did not open evidence.json or the grader-*.jsonl files in the folder, so this grade comes from the brief and the frames alone.",
+   "fingerprint": "644f31253500eeb6",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
    "slug": "kt-first-token",
    "evidence": "watched",
    "scores": {
@@ -5364,6 +5730,150 @@
      "by": "3 graders who had never seen it"
     }
    ]
+  },
+  {
+   "slug": "nips-long-form",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 6.5,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7.5
+   },
+   "notes": {
+    "accuracy": "The kind numbers, the 256-bit SHA-256 digest, the 9802 highlight and the addressable range 30000 to 39999 all match the quoted NIP text. Two lines overreach: ch 2 at 0:38 says an address link 'always' lands on the current version, though a relay may hold no copy, and ch 5 at 1:03 says 'its media' rides on a signed event while the screen reads 'a tag, not an event'. The '134 of 256 bits differ' in ch 3 at 1:00 reads as one real re-hash, but it is an illustrative figure.",
+    "depth": "The mechanisms are real: the replace-the-old-version rule, address versus hash links with their trade-off, the avalanche count, imeta variants with a blurhash, and a highlight's references. 'Anyone can verify' (ch 5 at 1:11) is shown with check marks but never explained, so the signature, the book's closing claim, goes unexplained. An expert would also want the ch 2 'living pointer' taken past 'a relay may have dropped it' to what a client does when the newest copy is missing.",
+    "clarity": "Each beat carries one idea, the lines are speakable, and the screen defines kind, coordinate and the addressable range as they come up. But 'nostr' (ch 1 at 0:00, the first spoken word), 'relay' and 'hash' (ch 3 at 0:00, 'It is the hash of the file itself') are never defined for a newcomer, and the 'nostr' pill on the card reads like a topic tag.",
+    "story": "The planted questions pay off in order: 'a typo tomorrow?' (ch1 at 1:43) is answered in ch2, 'a bare link?' (ch3 at 1:23) in ch4, and 'one sentence?' (ch4 at 1:19) in ch5. The Why Relays Matter article returns in ch5 at 0:00. Ch5 ends on a dry recap rather than a memorable line, and the promise of 'dumb pipes, durable words' is never closed.",
+    "visual": "Frames are clean and legible, and nothing is clipped. The page-folds-into-event sequence (ch 1 at 0:12 to 0:41), the address-versus-hash pair (ch 2 at 0:42 to 1:14) and the red scatter (ch 3 at 0:57 to 1:11) carry the idea without the caption. Weaker: the third 'small' video variant (ch 4 at 0:52) is a dashed box with 'an example' and no size, and the 'hash mismatch' label (ch 3 at 1:04) sits on the top row of the grid.",
+    "sync": "Labels land a median 0.3 to 0.8 s after the word they show, no number appears early, and nothing is still for long. The evil.host row turns red as 'a host swaps the file' is said (ch 3 at 0:57), and the address link appears as its coordinate is named (ch 2 at 0:42). I found nothing that arrives late or early.",
+    "sound": "Pace is in band at chapter level: 132 to 151 words a minute overall, with lines from 124 to 177. Loudness is steady at -17.3 to -17.5 LUFS, there are no slips, and pauses run 1.0 to 1.5 s. The script is written for the ear: kind numbers are spoken in full and imeta is called 'a media tag'. Held back by six lines (three in ch 3, three in ch 4) that were time-stretched to fit the band, and by a few lines above 170 wpm (ch 1, 2, 4).",
+    "curiosity": "Each chapter leaves a sharp question and a usable model: an address is a living pointer and a hash is a snapshot (ch2 1:01), and an article has two clocks, history and freshness (ch1 1:05). The viewer wants the next chapter more than the spec, though, because no real event JSON or code is shown."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:00: 'nostr', 'relay' and 'hash' are used before they are defined. The first spoken word is 'On nostr', and the 'nostr' pill on the card reads like a topic tag. Chapter 3 at 0:00 says 'It is the hash of the file itself' with no meaning given.",
+     "fix": "Add a one-line gloss at the start: 'nostr is a protocol where signed events are stored by relay servers'. Define hash once in ch 3 as a fingerprint of the file's bytes."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:38: 'Follow it and you always land on whatever is current' overstates. A relay may hold no copy, or only an older one. The screen says 'lands on the latest it can find', but the narration drops that.",
+     "fix": "Say 'you land on the newest version the relay still holds', and keep 'it can find' on screen."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:38: 'Follow it and you always land on whatever is current' overstates the protocol and contradicts the on-screen caveat 'lands on the latest it can find'. Relays may drop older versions, and a relay that lacks the newest version can return an older one.",
+     "fix": "Say 'you land on the newest version that relay still holds', and keep the on-screen caveat."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "0:38: The narration says an address link 'always' lands on whatever is current. The stage says 'lands on the latest it can find'. If no relay holds the newest version, the link lands on an older one or on nothing, so a viewer learns something false.",
+     "fix": "Say the link lands on the newest version a relay can give you, and show the caveat in the narration as well as on the stage."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:03: 'Its media ... each rides on a signed event' contradicts the screen, which reads 'imeta: a tag, not an event'. Media travels as an imeta tag inside the article's own event.",
+     "fix": "Say 'its files are signed events, and its media rides as a tag on the article's event', and keep the 'a tag, not an event' label."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:11: 'Anyone can verify' is shown as check marks but never explained. Nothing says what the signature proves or how a reader checks it, and this is the book's closing claim.",
+     "fix": "Add one beat: each event carries its author's signature over a hash of its contents, and any client checks that signature against the author's public key."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "1:03: The narration says the article, its files, its media and the highlights 'each rides on a signed event', but the picture labels imeta 'a tag, not an event', and ch4 presents imeta as a tag. A viewer learns that media is its own signed event, which NIP-92 does not say.",
+     "fix": "Say that the file is a signed kind 1063 event and the media in the article is a tag that points at it, then keep the picture's label."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:53: The second rule is read as a rule on the event's content. NIP-23 says clients must not support adding HTML to Markdown, so the paraphrase drops who the rule binds.",
+     "fix": "Say 'the editor must not let authors add HTML to the Markdown'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: 'nostr', 'relay', 'event', 'kind' and 'client' are used before anything defines them. The pictures define some of them, but the narration never does.",
+     "fix": "Add one spoken gloss before 'On nostr': a network where clients publish signed events to relays, which store them."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:05: The narration says 'published-at tag' while the picture and the spec say 'published_at'.",
+     "fix": "Say 'published_at' in the narration, as the picture does."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:19: 'Any client can rebuild the whole page from its tags and its content string' overclaims. NIP-23 carries other metadata such as a cover image, which the book never shows and the 'whole page' claim leaves out.",
+     "fix": "Say the event carries the title, summary, topics and body, and that other metadata such as a cover image also travels as tags."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:12: 'The long-form spec' is never named. The stage does not show NIP-23 or its number, so a viewer who wants to check the claim has no way to find it.",
+     "fix": "Put 'NIP-23' on screen when the spec is first named, and link or cite it in the on-screen text."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:33: The 'no attachment' caption is drawn in dark grey on black and is almost invisible at 0:33 to 0:41.",
+     "fix": "Raise its contrast to match the 'no database row' label."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: 'Book one sorted events into ranges' refers to another book that a viewer of this one may never have seen, so the opening line is unclear.",
+     "fix": "Open with 'The first step is to sort events into ranges', or otherwise drop the reference."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The third part of the name is called 'a chosen label' and never named as the d tag. A viewer who opens NIP-01 will not connect the two.",
+     "fix": "Name it: 'a chosen identifier, the d tag'. Show the d tag on the stage."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:00: '134 of 256 bits differ' reads as the measured result of a real swap. The 'made-up example' label sits on the server cards, not beside the number.",
+     "fix": "Say 'an example swap flips about 134 of 256 bits', or put the made-up label beside the count."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:04: The 'hash mismatch' label sits on the top row of the hash grid and crowds the coin-flip caption. The 'x' badge at 0:17 also overlaps the grid's corner.",
+     "fix": "Move the label above the grid with clear space, and offset the 'x' badge outside the grid."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "1:00: '134 of two hundred fifty-six differ' is presented as a measured result, but no source gives it. The cited avalanche sources describe single-bit flips, and the chapter re-hashes a different file.",
+     "fix": "Say it was computed for a named file, or give only the expected figure (about 128) and show the 134 as one example."
+    },
+    {
+     "chapter": 3,
+     "severity": "minor",
+     "problem": "0:54: 'A bad mirror cannot lie about what it is serving' overclaims: a mirror can withhold or refuse the file. The chapter also says integrity comes free without saying that the x tag is only trustworthy because the author signed the event, which is first mentioned in ch5.",
+     "fix": "Say 'a bad mirror cannot pass off a different file as this one', and add that the x tag is trusted because it sits in an event the author signed."
+    }
+   ],
+   "bestMoment": "Chapter 3 at 0:57 to 1:11. 'But suppose a host swaps the file' turns the evil.host row red, its hash scatters into a red field, and the count lands on '134 of 256 bits differ' against a coin-flip caption. The picture alone shows why a bad mirror can't pass the check.",
+   "confidence": "High on visual, sync and the measured sound: I read every big page and the per-second sheets, and the sound figures are the measurements given. Medium on accuracy and depth: I checked the claims against the quoted NIP text and general knowledge of NIP-01, 23, 71, 84, 92 and 94, not the full specs. I could not hear the recording, so the six time-stretched lines (three in ch 3, three in ch 4) are unjudged for timbre, and the evidence does not say which lines they are. I did not open the grader-*.jsonl files in the folder, so this grade is independent of them.",
+   "fingerprint": "83c83240ea170d75",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-26"
   },
   {
    "slug": "nips-proof-of-work",
@@ -8116,6 +8626,194 @@
    "confidence": "High on visual, sync and sound. I read all 19 frame pages and all 8 per-second sheets, and the measured timings and recording figures agree with what I saw. Medium on accuracy: I judged the quotes as given in the evidence and did not check the live sources. I did not listen to the audio, so sound rests on the measurements. I did not open the grader-*.jsonl files in the folder, since they are not part of the stated evidence.",
    "fingerprint": "3efc0c70882720ad",
    "gradedBy": "median of 3 independent claude-haiku-5-5 graders, 2026-12-25"
+  },
+  {
+   "slug": "sds-sales-rank",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 7,
+    "depth": 6,
+    "clarity": 7,
+    "story": 7.5,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 7
+   },
+   "notes": {
+    "accuracy": "The arithmetic holds (40 GB a month, 400 writes a second, 40,000 reads a second, 100 times). Accuracy is held back by three things: ch2 at 1:06 calls the distributed sort 'for free' after ch1 made sort time the cost of the naive plan; ch3 at 0:11 gives 250 µs and the 4× and 80× ratios, which no cited source contains; and ch1 at 1:24 presents locality (the paper's 'attempts' to schedule near data) as the name of map reduce.",
+    "depth": "The MapReduce core is correct and grounded in the primer's real function names (mapper, reducer, mapper_sort, reducer_identity), with sizing math and an index explanation. It omits what an expert would check: hot-key skew (ch2 1:35), the cost of the shuffle's network traffic (ch1 1:24), numeric key ordering (ch2 1:06), and what happens when a task fails. Those gaps keep it at a competent overview.",
+    "clarity": "Chapters 1 and 2 are easy to follow: terms appear on screen before they are used, and the key/value and partition boxes carry the idea. Chapter 3 at 0:11 packs four ideas into one sentence, and 'cache misses', 'REST', 'log-time' and 'partition' get no plain-language definition for a newcomer.",
+    "story": "The arc is strong. The naive-plan problem and the hourly top-N question from ch1 (1:00) are answered in ch2 (1:48), the four fields from ch1 carry into the ch2 key/value step, and ch3 closes the loop from receipt to shopper, ending on 'up to an hour behind' at 1:43. The closing line, 'That is sales rank', is flat.",
+    "visual": "The frames are legible, captions never collide with the picture, and nothing is clipped. The shuffle, flip and partition frames (0:38 to 1:20) show the idea, and the ch3 architecture is clear. The weak spots are the spinning platter at 0:47 to 1:00, which is decoration and does not carry '40 bytes' or writes against reads, and the icon grid at 1:29, where only the top and bottom rows are labelled and no data visibly moves.",
+    "sync": "Labels appear 0.1 to 0.4 s after their words, no number comes early, and the picture is never more than 55 ms from the sound. Motion follows the narration: 'sold twice' at 0:46, 100,000 at 0:46, 'map reduce' at 1:33. Nothing is cut off. The hot-key moment at 1:35 to 1:48 gets only about three seconds on screen.",
+    "sound": "Pace is 143 to 147 words a minute per chapter, and every line sits between 118 and 168 wpm. The recording has no slips, runs at -17 LUFS with peaks under -1.7 dB, and its longest pause is about 1.1 s. Eight lines (five in ch1, three in ch2) ran past 168 wpm and were time-stretched, which a listener may hear as slight colouring. The script is written for the ear: 'A P I' is spelled out and '1234' is read as twelve thirty four.",
+    "curiosity": "The flip, which moves the quantity into the key so the framework does the ranking, is a sharp mental model that a viewer will remember. The hourly rerun and 'up to an hour behind' make a viewer wonder what breaks at the edges. Nothing on screen shows the code, so there is little pull to open the repository."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:24: The slogan 'Move the code, not the data' says map reduce avoids moving data, but the book's own shuffle (ch2 0:38-0:51) draws every mapped pair travelling from its machine to its reducer, 'no matter which machine emitted them'. The cited paper calls locality an attempt to schedule map tasks near their input; the shuffle is where the data does move.",
+     "fix": "Scope the slogan to reading input (map tasks run where the data sits), and say that the shuffle moves every intermediate pair across the network, which is the expensive step."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:12: The naive-plan argument rests on 'a week is about ten gigabytes', which one machine can sort easily. The frame shows the pile growing but never shows what breaks, so the claim that the plan 'gets harder' is not made.",
+     "fix": "State the limit that actually breaks, for example the 1.44 TB three-year figure from the cited primer and what fails at that size, or soften the claim to 'slower' and say so."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:00: Pace sits at the top of the band: a usual 168 wpm across chapter 1, with 5 lines hurried and time-stretched to 168 to fit the frames. Chapter 1 sounds rushed to a newcomer.",
+     "fix": "Trim words from the longest lines (0, 5 and 6) or lengthen their timing so most lines land near 140 to 150 wpm without stretching the audio."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:06: 'a distributed sort for you, for free' contradicts ch1, which made sort time the cost of the one-machine plan. A viewer who watched both learns that sorting now costs nothing. The sort is the same work spread across the shuffle, and the chapter never says so.",
+     "fix": "Say that the framework does the sort during the shuffle, which still costs a full distributed sort, and drop 'for free'. The on-screen 'we never wrote it' can stay."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:35: 'a very popular product in one category still lands on one machine' is presented as reassurance. A viral product sends all its values to one reducer, which is the skew problem this design has to answer. The stage shows it for about three seconds and never names it as a limit.",
+     "fix": "Name the hot-key cost in one line, mention the usual fix (pre-aggregate in a combiner, or split the key), and do not present it as a non-issue."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:06: 'Put the number inside the key and the framework sorts it, for free' holds only if the key sorts numerically. Every quantity shown is a single digit, so a text sort would look identical. Chapter 3's totals (100,000, 90,000, 80,000) would sort as text into the wrong order, so the top seller would not be last.",
+     "fix": "Say that the key must sort numerically (zero-padded or typed as an integer), and show a two-digit case such as 10 against 2 to make the trap visible."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:35: 'Nothing about this changes at a billion receipts' presents the single-key reduce as safe. A very popular product sends all its values to one reducer, so one machine does all the work for that key. The book never names this hot-key skew or how it is handled.",
+     "fix": "Add one beat on hot keys: one reducer receives all of a popular product's values, and the fix is to split that key across several reducers and add the partial totals in a second pass."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "1:37: 'Nothing about this changes at a billion receipts' is wrong for the hot key. A very popular product's whole count lands on one reducer, so the job runs only as fast as its hottest key. The picture shows a tall pile but the narration calls it a non-issue.",
+     "fix": "Say that the single reducer does all of that product's work, so the hottest key sets the job's runtime, and name the fix: combine counts per key before the shuffle."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "0:11: The 250 µs figure for reading a megabyte from memory, and the 4x (SSD) and 80x (disk) ratios drawn on screen at 0:23-0:25, have no source in the evidence. The narration never says the SSD or disk numbers. The figures match an older, widely circulated latency table, but the book names no source and presents them as current.",
+     "fix": "Cite the latency table and date it, or say 'a fraction of a millisecond'. Either narrate the SSD and disk comparison or drop those labels."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:24: 'That trick has a name, map reduce' presents locality as the name of the model. The cited paper says the scheduler 'attempts' to run a map task where its input lives. That is one optimisation within map reduce, and it is best-effort.",
+     "fix": "Say that map reduce tries to run each map task on a machine that already holds its input, and that this locality is one of its tricks rather than its name."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:12: 'A week is about ten gigabytes' is labelled verified, but the cited quotes give only 40 GB a month and 1.44 TB over three years. The weekly figure is a derivation the viewer cannot see.",
+     "fix": "Show the arithmetic on screen or in the narration: 40 GB × 7/30 ≈ 9 GB, so about ten."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:47: The spinning platter with a needle is decoration. It does not carry '40 bytes' or the writes-against-reads contrast, so the picture is not telling the idea.",
+     "fix": "Replace it with a counter ticking at 400 a second, or a stack that grows by 40 GB, so the number is the picture."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:29: The 'map code' icon grid labels only the top and bottom rows, and the receipts never visibly move. The idea that code goes to the data is carried by a brief arrow reversal at 1:26 and then lost.",
+     "fix": "Label every row, or animate one receipt staying put while its code slides to its machine."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:00: Five lines in ch1 and three in ch2 ran faster than 168 wpm and were time-stretched to fit, so the processed audio may carry a slight colouring.",
+     "fix": "Shorten those lines or re-voice them at a natural pace under 168 wpm, so no time-stretch is needed."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:47: The spinning platter with a red needle that stands for the sales log reads as a record or a clock, and nothing labels it as storage.",
+     "fix": "Draw a log or database icon and label it."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:29: In the 'move the code' grid the title sits directly on the bottom row of icons, and the middle row has no label, so the code-plus-receipts idea looks cramped.",
+     "fix": "Move the title above the grid and label each row."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:29: 'That trick has a name, map reduce' treats data locality as the whole model. Locality is one scheduling property of MapReduce, not the name of the model.",
+     "fix": "Say that MapReduce schedules each map task on a machine that already holds its input, and introduce the name as the model that makes that possible."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:46: The 'timestamp · product · category · qty' pill stays on screen through the envelope math (0:46 to 1:00), where it no longer describes what is shown.",
+     "fix": "Remove the pill at the end of the four-field beat, or replace it with a label for the math."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:22: The object-store bucket is labelled from 0:22 and has faded to near-black by 0:24, so the viewer has about two seconds to see it.",
+     "fix": "Hold the bucket until the narration's 'managed object store' phrase ends, about a second longer."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:20: The design sorts every product in a category to read a few at the top. A per-category top-K in the reducer would do much less work, and the chapter does not raise it.",
+     "fix": "Add one sentence noting that only the top few per category are read, so a top-K would avoid sorting the whole list."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "1:06: 'Partition' appears on screen and in the narration with no plain definition. A newcomer cannot tell what a partition is or why keys are split by one.",
+     "fix": "Add one spoken sentence: a partition is one group of keys sent to one reducer, and the sort holds only inside it."
+    }
+   ],
+   "bestMoment": "Chapter 2 from 1:13 to 1:34. The flip moves the quantity into the key, the pairs split into two partition columns, and the sorted list is read from the end until the crown lands on product3 with '7 sold' at 1:33. The picture carries the idea, the labels land on the words, and the receipts counted are the ones from chapter 1, so the viewer sees a sort they did not have to write.",
+   "confidence": "Medium. I read every frame page and every small-picture sheet, and used the measured sync, pace, loudness and label-timing figures. I could not hear the recording, so sound is judged from those measurements only. I checked accuracy against the quotes given, not the source documents. The latency figures (250 µs, 4x, 80x) match common published tables from memory; I did not check them against a source.",
+   "fingerprint": "25483574a06da39d",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-26",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.06,
+     "scores": {
+      "accuracy": 6,
+      "depth": 6.5,
+      "clarity": 7,
+      "story": 7.5,
+      "visual": 7.5,
+      "sync": 8,
+      "sound": 7,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.31,
+     "scores": {
+      "accuracy": 7,
+      "depth": 6,
+      "clarity": 7,
+      "story": 7.5,
+      "visual": 7.5,
+      "sync": 8.5,
+      "sound": 8,
+      "curiosity": 7
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
   },
   {
    "slug": "sealed-exam",
@@ -11506,6 +12204,242 @@
    ]
   },
   {
+   "slug": "wasm-vm-internals",
+   "evidence": "watched",
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "notes": {
+    "accuracy": "Most lines trace to the cited code and docs, but the figures that carry chapters do not: 3,765 distinct objects (ch1 0:42), 100 chunks and 12.5 MB (ch1 1:42), and about 40 s of boot against about 1 s of restore (ch3 1:52) have no source in the list. The critical one is ch3 2:22: a tab on the matching build restores from object storage, while the cited session-replay doc says a different host is supported only after its replay proof.",
+    "depth": "The mechanisms are specific and checkable: the offset division, the three-access readahead, copy-on-write blocks, slirp frames and window credit, the snapshot's three bindings, zero-run encoding, instruction-counted time, and the cross-user deduplication cost that ch5 states at 4:13. An expert would respect the chunk and snapshot chapters. The design material (most of ch4 and ch5) stays conceptual, and the ch2 deny-the-browser test at 2:34 is described but its result is never given.",
+    "clarity": "Most terms are introduced before use: chunk, manifest, copy-on-write, window credit, retired instructions, keyframe, the wall-clock rule. Some words arrive unexplained: 'half-close' (ch2 at 1:05), 'IPFS' is never expanded (ch5 at 0:17), and 'SHA-256' appears only on screen (ch1 at 1:27). The shard-scatter sentence in ch5 at 3:15 is long for a listener.",
+    "story": "Five chapters build one arc from fetching a block (ch1) to a cluster only you can read (ch5). Chapters hand off on purpose ('Next: how to freeze all of it', ch2 3:04), ch4 answers its own opening goal with an honest ledger, and ch5 closes on 'Only you can read it.' The arc breaks in one place: the ch2 identity test is staged as a red '→ refuted' and its result is never given (ch2 2:34–2:52).",
+    "visual": "Most frames carry the idea: the 768 MB bar, the chunk grid, the 1.5x versus 3x bars, the refused-and-boots-normally flowchart, and the crossed-out 115 TB/s stack. Collisions hold it back: 'Public: the base image' runs into the 'Design, not built yet' tag (ch5 at 2:29), 'at the timeout, not a hang' crowds the slirp label (ch2 at 2:16), 'Name = content' is mid-fade over 'one file' on the last frame of ch1 line 3 (0:58), and 'Tabs = nodes' sits on the tab icons (ch5 at 0:57). In ch5 at 2:13 the rebuilt shard appears in an empty dashed circle and the closed tab's slot is never refilled.",
+    "sync": "With the audio played live, picture and sound stayed within 27 to 36 ms. Labels land 0.3 to 0.4 s after their word (median), and no number shows early. The counters climb as the words arrive: 17 to 100 chunks in ch1 (1:47 to 1:51), 100,000 requests (ch1, 2:51), and 115 TB (ch4, 0:24). Some names stand 19 to 23 s before they are spoken ('your tab' at ch1 5:07, 'the guest' at ch2 0:17); that is allowed but loosens the link between label and voice.",
+    "sound": "The recording is consistent: 142 to 151 words a minute per chapter, lines between 101 and 174 with most near 150 to 170, no slips in any chapter, -17.3 to -17.4 LUFS, and pauses up to 1.66 s. Three to six lines per chapter in ch1 to ch4 were hurried and slowed to 168 wpm before measuring, so the delivery was pushed a little; the 101 wpm line in ch4 is the slow end. 'slirp' (ch2 at 0:17) has no pronunciation cue beyond its spelling.",
+    "curiosity": "Several mental models are new and checkable: a machine as a function of its inputs, time counted in retired instructions, the swarm as a cluster with a control plane, and one stream holding machine, user and agent. The ch4 ledger ('Missing: a full recorder') and the 'Design, not built yet' tags make the open questions sharp and honest, and the ch5 close leaves a reason to read the code."
+   },
+   "issues": [
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:42: 'Three thousand seven hundred and sixty-five distinct objects' has no source line. The stage says 'in the real release', which a viewer cannot check.",
+     "fix": "Cite the release's object count with file and line, or name the build it was counted from."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:42: 'Three thousand seven hundred and sixty-five distinct objects… in the real release' has no source. Line 7's 100 chunks and 12.5 MB are unsourced too, and 12.5 of 768 MB is about 1.6%, not 'about one and a half percent'. The stage also flashes '3,768' for about a second at 0:50.",
+     "fix": "Cite the manifest dedupe count and the boot profile; say 'about 1.6%'; stop the counter overshooting."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "1:42: The recorded boot profile of 100 chunks and 12.5 MB is the chapter's central figure, and no source is listed for it. 12.5 of 768 MB is about 1.6%, so 'one and a half percent' understates it slightly.",
+     "fix": "Cite the boot-profile file and commit, and say 1.6%."
+    },
+    {
+     "chapter": 1,
+     "severity": "major",
+     "problem": "0:42: '3,765 distinct objects in the real release' is a measured-sounding count with no source in the list. The collapse from 6,144 chunks is presented as fact.",
+     "fix": "Cite the count from the manifest and state how it was counted."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "2:34: The narration says the claim is testable and walks through a deny test, but never says it was run. evidence/e3-t17/acl-identity.txt records 'no request from 100.64.0.4' and 'not laundered through a backend'; the book drops that payoff.",
+     "fix": "Report the result: which rule was set, what was denied and allowed, and what the service saw, with the source line."
+    },
+    {
+     "chapter": 2,
+     "severity": "major",
+     "problem": "2:34: The test is set up and a red '→ refuted' appears at 2:48, but the chapter never says the test was run or what it showed. The cited evidence records a run in which the denied browser node sent no request.",
+     "fix": "State the result (passed: no request from the denied node) and drop the red 'refuted' unless it is the result."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "2:22: 'Restore It Anywhere' says a snapshot put in object storage restores in any tab on the matching build. The only source (docs/design/session-replay.md:23) says a different host is supported only after the corresponding replay proof, and this segment has no 'Design, not built yet' tag.",
+     "fix": "Say the blob ships from the build today and that object-storage restore awaits the replay proof; add the design tag to that segment, or narrow the chapter title."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:52: 'About forty seconds' to boot and 'about one' to restore have no source line, and the chart's 'drawn 10x faster' label is never explained, so a viewer cannot tell what is to scale.",
+     "fix": "Cite the timed boot and restore runs (machine, build, date), and explain or remove 'drawn 10x faster'."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "2:22: The narration says a snapshot in object storage restores 'on the matching build, base and overlay', and the stage shows 'a tab that matches ✓ build ✓ base ✓ overlay → the frozen machine, restored' with no design tag. The cited doc says a different host 'is supported only after the corresponding replay proof'.",
+     "fix": "Say cross-host restore needs a replay proof that does not exist yet, or tag the object-storage shot 'design'; define 'host' if the doc means a different platform."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:52: 'About forty seconds' against 'about one' has no source, though it is the chapter's headline number. The chart carries a 'drawn 10× faster' chip that is never explained.",
+     "fix": "Cite the boot and restore timings and the machine they were measured on; explain the chip as a sped-up animation, or remove it."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "2:22: The narration says a tab on the matching build can restore the frozen machine from object storage. The cited session-replay doc says a different host is supported only after its replay proof, and the chapter title ('Restore It Anywhere') repeats the cross-host claim. A viewer learns that restore-anywhere works today.",
+     "fix": "Tag the object-storage restore 'Design, not built yet' as ch1 and ch5 do, or limit the line to the same host and retitle the chapter."
+    },
+    {
+     "chapter": 3,
+     "severity": "major",
+     "problem": "1:52: The headline comparison of about 40 s of boot against about 1 s of restore has no source in the list. The bar shows 'ready' at roughly 1 s, and the 'drawn 10x faster' pill beside a 40 s axis does not say what was sped up.",
+     "fix": "Cite the measured boot and restore timings with machine, date and run count, and drop the pill or say which animation was sped up."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:55: 'Every run reduces to one fingerprint ... the build gate proves the same program produces the same fingerprint natively and in a browser.' The cited test (crates/core/tests/determinism.rs:1-4) checks a frozen golden for specific test programs, so 'every run' and 'proves' overreach.",
+     "fix": "Say that for the programs in the test suite, native and browser builds match a frozen fingerprint, and cite that test."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "1:42: Seeking is shown as working ('To reach any moment, restore the nearest keyframe…', with 'any moment' and 'one instruction back' on stage) with no 'not built' tag. The ledger at 2:37 lists full replay mode and scrubbing as missing, and the 'Replay mode: design' tag first appears at 2:31.",
+     "fix": "Tag the restore and replay visuals 'design, not built yet' from 1:42, or move the ledger ahead of the seek demonstration."
+    },
+    {
+     "chapter": 4,
+     "severity": "major",
+     "problem": "0:55: 'The build gate proves the same program produces the same fingerprint' and the ledger's 'Deterministic execution, proven in the build' (2:37) overstate the evidence. The cited test is a golden fingerprint per program, so it supports 'these programs match', not 'the machine is a function'.",
+     "fix": "Say the build checks named programs against a golden fingerprint, natively and in a browser, and keep 'proven' for that."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "2:13: The narration says the controller 'reconstructs the missing shard from the survivors', then says 'No coordinator ever touched the data — it only compared two lists.' Rebuilding a shard reads and computes on the data, and the frame at 2:23–2:29 shows 'two lists, no data'. A viewer learns a false model of how repair works.",
+     "fix": "Say who rebuilds the shard (the surviving shard holders), with the controller only deciding where it goes; drop 'never touched the data'."
+    },
+    {
+     "chapter": 5,
+     "severity": "major",
+     "problem": "0:00: The opening says 'Chapter one ended with a torrent inside your tailnet… that swarm is accidental' and shows a web seed at 0:08, with no design tag until 1:10. Chapter one labels this same swarm 'design, not built yet'.",
+     "fix": "Tag the opening as design, or say 'the swarm chapter one designed'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:42: The 100-chunk boot profile has no source line. 12.5 MB of 768 MB is 1.6 percent, not 'about one and a half'.",
+     "fix": "Cite the recorded profile and say 'about 1.6 percent'."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "0:58: The last frame of line 3 is mid-fade: 'Name = content' overlaps 'one file' and '3,765' is half-faded.",
+     "fix": "Fade the outgoing labels out before the new one fades in, and hold a settled frame before line 4 at 0:59."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "2:55: 'misses only' sits across the origin bucket's request arrows.",
+     "fix": "Move the label off the arrows."
+    },
+    {
+     "chapter": 1,
+     "severity": "minor",
+     "problem": "1:11: 'Through virtio' is spoken with no explanation. The on-screen 'the virtual disk interface' does the defining, and the ear never gets it.",
+     "fix": "Add 'the virtual disk interface, virtio' to the narration."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:19: 'No tailnet credential is ever visible to the guest operating system' goes beyond the source, which only says credentials must not appear in the Worker URL, logs, diagnostics, or persisted state (docs/design/tailscale-worker-protocol.md:12).",
+     "fix": "Use the source's wording, or cite a test that checks what the guest can see."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:00: The stock Alpine lease and DNS claims cite evidence/virgl-dimensional-storage/.../roadmap.js:78, a roadmap page body, not a boot or lookup log.",
+     "fix": "Cite a run log showing the DHCP lease and the 10.0.2.3 lookup."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:16: 'at the timeout, not a hang' crowds the top-right of the slirp label.",
+     "fix": "Move the caption below the connector."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "3:01: 'relay, offline: never fetched' runs into a tailnet node.",
+     "fix": "Shorten the text or place it under the 25 MB chip."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "0:17: 'slirp' is said with no pronunciation cue beyond its spelling, and the chapter uses it in nearly every frame.",
+     "fix": "Give the pronunciation once, in the caption or the narration."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:16: 'Fails at the connector timeout instead of hanging forever' is a rule in the code, shown as a live 'apk add' failure that is not labelled as illustrative.",
+     "fix": "Label the apk shot as a recorded run, or say the connector is designed to fail within its timeout."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:34: The access-rule test is framed as hypothetical, but the cited evidence records a Headscale ACL run that denied the browser node and saw no request from it. The result is never reported, and the run used Headscale, not Tailscale.",
+     "fix": "Report the run and its result, and say it used Headscale."
+    },
+    {
+     "chapter": 2,
+     "severity": "minor",
+     "problem": "2:16: The caption 'at the timeout, not a hang' lands on top of the 'slirp' label.",
+     "fix": "Move the caption below the failed connector."
+    }
+   ],
+   "bestMoment": "ch5 at 4:38 to 4:55: the tailnet becomes one machine with a public half that is placed and repaired and a locked private half, and the closing words 'Everyone stores it. Only you can read it.' land on the lock and the frame. It is the one moment where the picture, the sound and the book's thesis finish together.",
+   "confidence": "High on visual and sync: I read all 56 page frames and all 27 per-second sheets, and checked labels against the narration. Medium on sound: I went by the measured numbers, not by listening. Medium on accuracy: I checked the arithmetic and the quotes I was given, but did not open the cited repo files, so the source judgments rest on those quotes. I did not use the grader-*.jsonl files in the folder.",
+   "fingerprint": "2768fecf005a2ea6",
+   "gradedBy": "median of 3 independent claude-haiku-5-5 graders who had never seen it, after 1 earlier round, 2026-12-25",
+   "rounds": [
+    {
+     "round": 1,
+     "mean": 7.56,
+     "scores": {
+      "accuracy": 6,
+      "depth": 8,
+      "clarity": 7.5,
+      "story": 8,
+      "visual": 7.5,
+      "sync": 7.5,
+      "sound": 7.5,
+      "curiosity": 8.5
+     },
+     "by": "3 graders who had never seen it"
+    },
+    {
+     "round": 2,
+     "mean": 7.75,
+     "scores": {
+      "accuracy": 6.5,
+      "depth": 7.5,
+      "clarity": 7.5,
+      "story": 8,
+      "visual": 7.5,
+      "sync": 8.5,
+      "sound": 8,
+      "curiosity": 8.5
+     },
+     "by": "3 graders who had never seen it"
+    }
+   ]
+  },
+  {
    "slug": "what-the-zoom-adds",
    "evidence": "watched",
    "scores": {
@@ -12649,97 +13583,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 42204,
-   "evidence": "read"
-  },
-  {
-   "slug": "agent-codeowners",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 6.5,
-    "clarity": 6.5,
-    "story": 7,
-    "visual": 6,
-    "sync": 7,
-    "sound": 5.5,
-    "curiosity": 7
-   },
-   "notes": {
-    "accuracy": "The routing logic is right: last matching pattern wins, /db/** and /migrations/** don't match a file under prisma/migrations, and **/*.sql does. Three claims are unverified or overstated: that GitHub ignores text after an inline hash, that GitHub resolves CODEOWNERS from the base branch for PRs, and that Codex supports project-scoped agents in this TOML form. Chapter 2 also says edit and bash are denied 'by default' when the file sets them explicitly.",
-    "depth": "The chapters explain mechanisms (file-order matching, base versus head SHA, adapter normalization, the ruleset's single required check) with a concrete worked example that has real numbers and a safe migration sequence. Edge cases are thin: there is no discussion of unmatched files, a missing agent definition, or pattern anchoring rules.",
-    "clarity": "Captions define harness and agent before use, and the diagrams track the narration closely. Some captions are dense, and 'foobar review' is a placeholder name sitting next to a real harness (OpenCode), which may confuse a newcomer.",
-    "story": "The arc runs routing, then harnesses, then trust boundary, then worked example, then merge gate, and the closer 'one check, additive, growable' lands. The 'codex/migration-safety-review' entry in chapter 1 is planted but never paid off.",
-    "visual": "Frames are legible and uncluttered with a consistent palette and clean end cards. Clipping and overlap problems recur: header labels are cut by timestamp badges, the 'no effect' label sits on the trust-boundary line, and the end card covers the shared-interface box in chapter 2.",
-    "sync": "Caption midpoints line up with the tile times in every chapter, and each highlight appears when its caption names it. One mismatch: chapter 4 at t=55.2 shows the rerun already finished while the caption still says the agents are starting. Judged from the timing data only, so kept in range.",
-    "sound": "The narration pace looks too fast if the narration fills each caption's authored duration: about 25 words in 6.4 to 6.6 seconds is roughly 230 wpm, against a 110-170 target. Identifiers are spoken well ('dot sql', 'hash mark', 'Codex, the package file reviewer'). Judged from the script and timing only, so this is a pace risk to check by listening.",
-    "curiosity": "The closing lines leave an open thread: a new agent joins the roster without touching the ruleset, and the 'two readers' idea of one line for both humans and workflows is memorable. The chapter 1 frame where one line serves two readers is the sharpest hook."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace looks well above 170 wpm if the narration fills each caption's dur, for example about 26 words in 6.6 s (~236 wpm) and about 23 words in 7.2 s (~190 wpm); this pattern repeats in every chapter.",
-     "fix": "Measure the recorded narration, then either lengthen the caption windows or trim each caption to about 16-18 words per 6.5 s so the pace sits at 110-170 wpm."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The 'pull request · 1 file changed' header is cropped by the timestamp badge at t=33.3, 40.2 and 47.1 ('equest' shows), and the frame layout shifts under the badge.",
-     "fix": "Pin the header to a fixed left margin that clears the timestamp badge, or move the badge to the top-right corner."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The claim that GitHub only reads the content before '#' and ignores the rest is stated as fact but is not verified in the materials.",
-     "fix": "Check GitHub's CODEOWNERS parsing docs for inline comments, then cite them or soften the caption to describe the behaviour as the design's assumption."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Caption 5 says edit and bash are denied 'by default', but the frame shows the file explicitly setting permission: edit: deny and bash: deny, so this is configuration rather than a default.",
-     "fix": "Change the caption to say the definition explicitly denies edit and bash."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The 'Codex supports project-scoped agents natively' claim in caption 4 is unverified; the TOML keys shown (sandbox_mode, developer_instructions) are asserted without a source.",
-     "fix": "Verify the Codex project-agent path and key names against current Codex docs, or soften to 'resolves to a Codex agent file'."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "In the final frames (t=60.4 and 64.25) the 'three native formats, one interface' end card covers the faded ReviewHarness box, leaving ghosted text peeking out under the card. The ghost text is also near-illegible.",
-     "fix": "Fade the diagram out fully before the end card appears, or drop the shared-interface box from the end-card state."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The '✕ no effect on this PR' label sits directly on the dashed trust-boundary line at t=28.9 and t=35.8, so the line runs through the text.",
-     "fix": "Offset the label above or below the dashed line with a background pad."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The caption 'GitHub already resolves CODEOWNERS from the base branch' is stated as fact without a source, and the supporting text above the base box is tiny at t=42.5.",
-     "fix": "Verify the GitHub behaviour and cite it, or enlarge the supporting line."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "At t=29.6 the 'prisma/migrations/...' file label is clipped by the timestamp badge ('ons/2026...' shows).",
-     "fix": "Move the file-label row right, or the badge to a corner that clears the label."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "At t=55.2 the frame already shows the rerun finished ('resolved since previous push', green database review), while caption 8 (about the new push starting both agents from scratch) is still playing; the result lands about 2.5 s early.",
-     "fix": "Hold the pre-rerun state until caption 9 begins, or show the agents restarting in this frame."
-    }
-   ],
-   "bestMoment": "Chapter 1 around t=47 to 54: the 'after the hash mark' split, where the same winning line feeds GitHub's human owner on one side and the action's agent reference on the other, with the closing card 'one line, two readers'.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 48846,
    "evidence": "read"
   },
   {
@@ -19525,103 +20368,6 @@
    "evidence": "read"
   },
   {
-   "slug": "kt-expert-shuffle",
-   "scores": {
-    "accuracy": 6.5,
-    "depth": 7,
-    "clarity": 6,
-    "story": 7.5,
-    "visual": 6.5,
-    "sync": 6.5,
-    "sound": 4,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "The grid, budget, placement and deferral diagrams follow the cited flags and the benchmark numbers in ch4. Three claims go beyond the sources: ch3 states 'almost a third sooner' and 'nearly half' silence from a schematic that is badged 'not measured', ch1 says the server 'dies out of memory at boot' where the source says 'may cause OOM', and ch2 gives random as 80 at 80% seats, which conflicts with ch4's 106.67 and twenty-point lead.",
-    "depth": "The book shows real mechanisms: per-layer and ratio budgets, four placement strategies with heat-captured meters, a CPU/GPU lane timeline for deferral, and a dynamic reshuffle conditioned on prefill threshold. It stays at the level of a tour, though; the deferral mechanics and the cost of the reshuffle are only gestured at.",
-    "clarity": "Terms such as 'router', 'mixture of experts', 'activation statistics' and especially 'prefill' appear without definition, and on-screen layer labels show 'layer 58' against only eight visible rows. Caption density is the bigger problem: roughly 25-36 words sit in 5.5-7.5 s windows, which is too much for a curious newcomer to follow at speaking pace.",
-    "story": "The four chapters build a clear arc from budget to who gets seats to when overlap is worth it to a live reshuffle, and the ch1 and ch2 hooks are paid off. The ch2 'hold that thought' promise is interrupted by the deferral chapter before ch4 finally pays it, and the closing line 'precision is the lever' lands well.",
-    "visual": "Frames are uncluttered, the palettes separate well (gold for hot, purple for seated/late, red for risk), and the chart and lanes carry their ideas. Last frames of every chapter are a dim end card over ghosted diagrams rather than a clean frame, ch1 uses gold/purple cells with no colour legend, the ch4 right-edge series labels crowd each other, and on-screen labels are very small at contact-sheet scale.",
-    "sync": "Captions and visual beats line up in ch1 through ch3 (each frame falls inside the right caption window), and the chapter end cards come after the last caption. In ch4 the 10%-seats callout ('70.22 t/s') appears about three seconds after the narration has already named the seventy figure. Judged from timing data only, since I could not watch the motion.",
-    "sound": "Counting words against the authored windows gives roughly 250-290 wpm, well above the 110-170 target (for example ch1 caption 2 and ch4 caption 7). That is a clear pacing problem, so narration is likely to overrun its windows. Identifiers are handled well (the flag names are not spoken and '106.67' is spelled out), but the pace problem outweighs that; I could not hear the audio.",
-    "curiosity": "Each chapter ends on a sharp hook: which experts deserve the seats, what if the seating chart could change while serving, and what happens when the lanes overlap. The ch4 reshuffle and the 'next: precision' close leave a clear mental model and a reason to read the code."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace is about 250-290 wpm (caption 0 has about 27 words in 6.0 s; caption 2 has about 28 words in 6.0 s), well outside the 110-170 wpm target.",
-     "fix": "Re-time the captions or trim the text so each caption runs at 110-170 wpm, splitting long captions across more beats."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Caption 5 says more experts on the card means the server 'dies out of memory at boot'; the source only says the setting 'may cause OOM'.",
-     "fix": "Change the line to 'push too far and the server can run out of memory at boot', matching the source hedge."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "'Router', 'mixture of experts' and 'activation skew' are used before any definition, and the purple cells have no colour legend.",
-     "fix": "Define router in one clause at first use and add a short colour key (brighter = hotter, purple = seated/late) to the grid."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Caption 6 says frequency reports 'one hundred tokens per second against eighty for random', which conflicts with ch4's 106.67 and 'twenty point lead', implying random near 87.",
-     "fix": "Use the source figures consistently in ch2 and ch4 (for example '106.67 against about 87 for random') or drop the absolute numbers from ch2."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Caption pace is about 250-280 wpm (caption 2 has about 28 words in 7.0 s), outside the 110-170 target.",
-     "fix": "Shorten captions or extend windows so narration runs at 110-170 wpm."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Captions 2 and 7 state 'nearly half of each lane is silence' and 'almost a third sooner' as fact, but the on-screen badge says the timing is 'schematic, not measured'.",
-     "fix": "Say 'in the schematic' or cite a measured figure, and keep the 'not measured' qualifier in the narration."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The final frame (t=60.75) and t=56.15 are a dim overlay card over ghosted lanes rather than a clean frame.",
-     "fix": "Hold a clean closing frame for the last second or fade the diagram fully before the card."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Caption pace is about 280-290 wpm (caption 7 has about 36 words in 7.5 s), outside the 110-170 target.",
-     "fix": "Split the long closing caption and re-time all captions to the 110-170 wpm band."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The '70.22 t/s at 10%' callout appears about three seconds after caption 3 has already named the seventy figure.",
-     "fix": "Bring the callout in at caption 3's start, or move the 10% marker to coincide with the narration."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "Right-edge series labels (frequency, dynamic update, random, uniform) crowd together and overlap line endpoints near 100%.",
-     "fix": "Stagger the label y-positions or put them in a legend box."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "'Prefill' is used without definition, and the final card's '62% of the max speed' is a derived figure that the frame does not show as computed.",
-     "fix": "Define prefill once in the caption and show the derivation or drop the percentage."
-    }
-   ],
-   "bestMoment": "Ch3 at t=16.25: the GPU lane's red dashed 'idle' gaps sit between the CPU lane's expert blocks, so the synchronous waste is visible at a glance.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 42762,
-   "evidence": "read"
-  },
-  {
    "slug": "looparena-runtime-controller",
    "scores": {
     "accuracy": 7.5,
@@ -20262,121 +21008,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 46586,
-   "evidence": "read"
-  },
-  {
-   "slug": "nips-long-form",
-   "scores": {
-    "accuracy": 8,
-    "depth": 7,
-    "clarity": 6,
-    "story": 8,
-    "visual": 6.5,
-    "sync": 6,
-    "sound": 4,
-    "curiosity": 6.5
-   },
-   "notes": {
-    "accuracy": "The protocol claims check out against the frames: kind 30023 with d/title/summary/published_at/t tags, the addressable coordinate kind:pubkey:d, kind 1063 with the x hash and fallback mirrors, and kind 9802 with a/context/p tags. The one slip is that chapter 4 calls the NIP-92 tag a \"media tag\" while the frames label it `imeta`.",
-    "depth": "Chapter 3's 134-of-256-bit avalanche and chapter 2's evicted-versus-frozen distinction give real mechanism. Edge cases are thin: chapter 2 never mentions same-timestamp tie-breaking, chapter 4 skips how a client picks among variants beyond bandwidth, and chapter 5 does not cover how a highlight behaves if the source is deleted.",
-    "clarity": "Each chapter has one idea per beat and the frames mirror the captions. The narration is too dense to follow, though: captions run about 35–45 words in 5.6–6.4 s, so sentences like chapter 3's swap paragraph cannot be absorbed by a newcomer.",
-    "story": "The chapters chain well: chapter 1's typo question is answered by chapter 2, chapter 2 hands off to the file in chapter 3, chapter 4 feeds inline media into chapter 5, and the same 'Why Relays Matter' article recurs as a thread. The chapter 3 evil.host reveal is planted early and pays off in the swap.",
-    "visual": "Frames are consistent in palette and layout and the chapter 3 hash grid with red 'hash mismatch' outlines carries the idea well. Diagram labels are very small (addresses, relay cards, the 'imeta matches the link' panel), the chapter 1 red error callouts sit over the JSON's lower lines, and several frames are mid-fade or ghosted.",
-    "sync": "Visible beats fall inside their caption windows (chapter 2 nevent at 30.4 s, chapter 3 swap at 30.3 s, chapter 4 720p choice at 30.3 s). Because the copy cannot be spoken inside those windows, the narration cannot land on the cues as authored, so I could not confirm sync from the materials.",
-    "sound": "Estimated narration pace is about 290–420 wpm on every chapter (e.g. chapter 2 caption 0 is 40 words in 6.0 s, roughly 400 wpm), well above the 110–170 band. Identifiers are spelled out for the ear ('two hundred fifty-six', 'kind thirty thousand and twenty-three'). I cannot hear the audio, so this is judged from the copy and cue times.",
-    "curiosity": "Chapters 1–4 each end on a sharp question that the next chapter answers. Chapter 5 ends on a recap ('That is long-form on nostr') with no hook, so the series closes softer than it opens."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "critical",
-     "problem": "Narration copy runs about 30–35 words per 5.4–6.2 s caption (roughly 290–340 wpm), about double the 110–170 wpm band, so the narration cannot fit its authored windows.",
-     "fix": "Re-author the copy at 110–170 wpm, or lengthen each beat to fit the words (roughly 2–3× the current durations) and re-time the captions and cues to match."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Caption 0 is 40 words in 6.0 s (about 400 wpm), and the other captions run at a similar pace, so the narration cannot land inside its window.",
-     "fix": "Split the caption into two or three shorter beats, each with its own time slot, and trim the copy to the 110–170 wpm range."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Caption 4 has about 44 words in 6.4 s (roughly 410 wpm) with a dense hash sentence, so the key swap explanation cannot be followed.",
-     "fix": "Break the swap into two beats (the host swaps the file; re-hash shows 134 of 256 bits differ) and give each beat enough time for a listener."
-    },
-    {
-     "chapter": 4,
-     "severity": "major",
-     "problem": "Caption 4 has about 38 words in 6.0 s (roughly 380 wpm), so the explanation of variant switching cannot be spoken in its window.",
-     "fix": "Shorten the copy and split it so the menu-and-fallback idea gets 10 s or more at 110–170 wpm."
-    },
-    {
-     "chapter": 5,
-     "severity": "major",
-     "problem": "The closing caption has about 38 words in 6.2 s (roughly 370 wpm), so the series-closing line is rushed.",
-     "fix": "Shorten the closing recap to about 20 words and give it a longer slot on the final card."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The red error callouts at 23.5, 30.2, 36.7 and 43.2 s overlap the lower lines of the mono-spaced JSON, and the JSON text is small enough to be hard to read.",
-     "fix": "Move the callouts out of the JSON column or below it, and enlarge the event text."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The end card at 49.5 s and 53.35 s is the same frame, which holds a title card with very small subtext for several seconds with nothing new to show.",
-     "fix": "Shorten the hold or add a payoff line on the final card."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The address label ('the address — kind:pubkey:d') and the relay and naddr/nevent card text are very small, and the typo fix ('thier words' to 'their words') is visible but never narrated.",
-     "fix": "Enlarge the labels and call out the typo fix in narration so the example pays off."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The last frame at 40.95 s is still ghosted, with the hash grid and host cards faded behind the title card, so the end is not a clean frame.",
-     "fix": "Hold a fully cleared title card for the last second or two."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "The fallback list shows 'evil.host' as an ordinary mirror at 16.7 s while caption 2 says 'Any of them will do', which gives the twist away before the swap is introduced.",
-     "fix": "Use a neutral host name in the fallback list and reveal the bad mirror only in the swap beat."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "Captions 1, 3 and 4 call the NIP-92 tag a 'media tag' while the frames label it `imeta`, and the 'url →' label is clipped at the edge of the content card at 9.9 s.",
-     "fix": "Say 'imeta tag' in the narration to match the frame, and fix the clipped label."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The blurred placeholder at 16.7 s shows as a flat grey block, so the blurhash-to-image beat has no visible blur.",
-     "fix": "Render a real blurred placeholder frame, or show a before/after with a visible blur."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The closing caption is a recap, and the chapter ends without the sharp question that chapters 1–4 each left.",
-     "fix": "End on a hook, such as what a highlight should do when its source article is deleted."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The article mock is grey bars with no readable text, so the highlighted sentence is not visible in context.",
-     "fix": "Render a few readable lines of the article around the highlighted sentence."
-    }
-   ],
-   "bestMoment": "Chapter 3 at about 30 s: the re-hashed grid scatters with red-outlined bits, the 'cdn.example' and 'mirror.two' checks pass, 'evil.host' is marked 'hash mismatch — discarded', and the caption on the swap matches the visual.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 46309,
    "evidence": "read"
   },
   {
@@ -22114,91 +22745,6 @@
    "evidence": "read"
   },
   {
-   "slug": "sds-sales-rank",
-   "scores": {
-    "accuracy": 7.5,
-    "depth": 6.5,
-    "clarity": 7,
-    "story": 7.5,
-    "visual": 5.5,
-    "sync": 6,
-    "sound": 4.5,
-    "curiosity": 7
-   },
-   "notes": {
-    "accuracy": "The numbers match the stated source: 1B/month, ~40 GB, 400 writes/s, 40k reads/s, and the sample 100000/90000/80000 response. The chapter 2 worked example is also right: category one ranks product two first, and category two ranks product three first with seven sold. Minor gaps: ch2 calls the seven receipts 'real' when they are illustrative, and ch3 describes the table without its id column.",
-    "depth": "The shuffle, the sort-by-key side effect and the hourly rerun are explained with concrete rows. It stays at the overview level, though: there is no combiner, no hot-key skew, no cache invalidation or staleness trade-off, and no reason the hourly batch is acceptable.",
-    "clarity": "Captions are short, plain sentences and each beat carries one idea. Terms such as 'logarithmic', 'reverse proxy' and 'shuffle' are used with little or no definition for a newcomer.",
-    "story": "The arc is clear: stakes, a naive plan that fails, 'move the computation to the data', the two-step job, serving, then a full trace back. Caption 2 of ch1 ('keep those three in mind') pays off only loosely, and the closing 'That is sales rank.' is a good line.",
-    "visual": "Chapter 2 at about t=46.75 has the worst problem: the category1 and category2 boxes overlap each other, the 'category2 — most sold first' heading is hidden behind a row, and boxes spill past their container. Chapter 2's final frame and chapter 3's architecture frames have ghosted leftover content and small, low-contrast labels. In ch1 the log lines and table headers at t=4 and t=11 are too small to read at sheet scale, and a stray green bar sits on the within_past_week box at t=47.",
-    "sync": "Visual cue changes land on the caption start or midpoint times in all three chapters, for example the ch2 result frame at 46.75 against caption 6 at 43.5. The narration rate, however, implies it cannot fit the caption windows, so the words would run past their cues. Judged from timing data and stills only; nobody has watched the motion.",
-    "sound": "Identifiers are handled well for the ear ('A P I', spelled-out numbers like 'twelve thirty four', 'product one'). The authored timing, though, implies about 290–320 wpm: ch1 caption 0 has 35 words in 7 s, ch2 caption 0 has 32 words in 6.5 s, and ch3 caption 7 has 42 words in 8 s, against a 110–170 target. Judged from the caption text and times only; no audio was heard.",
-    "curiosity": "The 'sort for free' reveal and the ending hook ('Next: where they land, and who reads them') make you want the next chapter. The series does not leave a sharp open question about the code, such as what happens to ties or how the hourly rerun handles late receipts."
-   },
-   "issues": [
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "At about t=46.75 the answer frame's result boxes overlap: the category1 and category2 boxes collide, the 'category2 — most sold first' heading is hidden, and some boxes extend past their container edges.",
-     "fix": "Lay the two ranked lists out in a fixed, non-overlapping column grid with padded containers and a clear heading for each, then re-check the frame."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "The final frame (t≈66.45) shows the 'the two-step job' card on top of faded leftover panels whose text is clipped at the edges, so the last frame is cluttered rather than clean.",
-     "fix": "Clear the previous scene fully before the summary card appears, or fade the card onto a plain background, so the last frame is clean."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Narration pace is far above the 110–170 wpm target: caption 0 has 35 words in 7 s (about 300 wpm), and caption 4 has 34 words in 7 s (about 290 wpm).",
-     "fix": "Re-time captions to about 150 wpm (roughly 2x the on-screen duration), or cut the copy by about half, and re-record the narration against the new times."
-    },
-    {
-     "chapter": 2,
-     "severity": "major",
-     "problem": "Narration pace is far above target: caption 0 has 32 words in 6.5 s (about 295 wpm), and caption 4 has about 33 words in 7.5 s (about 265 wpm).",
-     "fix": "Give each caption roughly twice the time at 150 wpm, or split long captions across more beats, and re-record the narration to match."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Narration pace is far above target: caption 7 has 42 words in 8 s (about 315 wpm), and caption 3 has about 36 words in 7 s (about 310 wpm).",
-     "fix": "Re-time captions to about 150 wpm or trim the copy, and re-record the narration against the new durations."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "Log lines at t=4 and t=11 and the table headers are very small and grey, so they are hard to read at sheet scale. A stray green bar on the within_past_week box at t=47 has no clear meaning.",
-     "fix": "Increase the font size of the log lines and table labels, and remove or explain the green bar."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "The caption says 'seven real receipts', but the data is illustrative, and the second receipt repeats timestamp t2.",
-     "fix": "Say 'seven sample receipts', and give each receipt a unique timestamp or explain that the timestamps are placeholders."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Caption 0 describes the table as holding 'a category, a product, and how many were sold', but the on-screen schema also has an id column. The connector line at t≈46.75 crosses the memory cache, and the GET response box is low contrast.",
-     "fix": "Mention the id column in the caption, and route the connector lines around the cache box and raise the contrast of the response box."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The instruction to 'keep those three in mind' is only loosely paid off in chapter 2, which does not explicitly call back to timestamp, product and category.",
-     "fix": "Add a callback caption in chapter 2 that names the three fields, such as 'the timestamp, product and category from the receipt'."
-    }
-   ],
-   "bestMoment": "Chapter 2 at about t=54: the sorted output shows both category lists cleanly, with product two first in category one and product three first in category two, and the caption pays off the whole job.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 40074,
-   "evidence": "read"
-  },
-  {
    "slug": "sds-scaling-aws",
    "scores": {
     "accuracy": 6.5,
@@ -23519,103 +24065,6 @@
    "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
    "requestedModel": "claude-haiku-5-5",
    "peakContextTokens": 55508,
-   "evidence": "read"
-  },
-  {
-   "slug": "wasm-vm-internals",
-   "scores": {
-    "accuracy": 6,
-    "depth": 8,
-    "clarity": 6,
-    "story": 8,
-    "visual": 5.5,
-    "sync": 5.5,
-    "sound": 4,
-    "curiosity": 8
-   },
-   "notes": {
-    "accuracy": "The numbers mostly check out (6,144 chunks at 128 KiB, offset 8,781,824 → chunk 67, 3,765 distinct objects, 12.5 MB of 768 MB). Ch3 says a boot takes about forty seconds, but its own sheet bar reads 'cold boot — 10s of kernel', and ch5 claims a peer with three of six Reed-Solomon shards 'reveals zero bytes', which is wrong because erasure coding is not secret sharing.",
-    "depth": "Strong mechanisms throughout: the window-credit stall, the three header bindings, zero-run elision, instruction-count time, keyframe plus input-log economics, and the (4+2) erasure layout with compress-before-encrypt ordering. An expert would find real trade-offs, including cross-user dedup loss.",
-    "clarity": "Many beats are too dense for a newcomer. Several captions carry 50 to 65 words in about 7.5 seconds, and ch5 captions 12 and 13 stack three or four ideas per sentence. Terms such as CLINT, PLIC and RTC appear on screen without explanation.",
-    "story": "The arc is clear: ch1 builds the tailnet torrent, ch2 makes the tab a node, ch3 freezes the machine, ch4 turns it into a stream, and ch5 reuses the ch1 swarm. The planted question (is the swarm accidental or deliberate?) is paid off, and the closing lines of ch1, ch4 and ch5 land well.",
-    "visual": "The diagrams are mostly legible and well-paced, with clean fade-out last frames. Callout boxes in ch1 collide with the subtitle band, the ch4 replay marker crosses a keyframe label, and ch5 packs very small text into its peer and cleverness panels.",
-    "sync": "Captions are timed at intervals that match the tile times, but the captions' word counts cannot be spoken inside their windows without overrunning. I cannot see or hear the book, so this rests on the cue text and timings alone.",
-    "sound": "Narration pace implied by the caption windows runs about 400 to 510 words per minute in the densest beats (ch1 caption 15, ch1 caption 13, ch5 caption 13), well above the 110 to 170 target. Identifiers like sha256, OPEN_OK and CLINT are not expanded in the narration text, and I cannot judge the audio itself.",
-    "curiosity": "Each chapter ends on a sharp idea: the swarm-as-cluster reframe, the refused-snapshot safety argument, the replay ledger with the recorder still unwritten, and the zero-trust split between public and private halves. These make you want to look at the code."
-   },
-   "issues": [
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Caption 15 is about 66 words in a 7.75 s window (around 510 wpm), and caption 13 is about 62 words in 7.55 s; both are far above the 110 to 170 wpm target and will overrun their cues.",
-     "fix": "Split these captions into two or three shorter beats, or extend their windows so the narration fits at 110 to 170 wpm."
-    },
-    {
-     "chapter": 1,
-     "severity": "major",
-     "problem": "Callout boxes ('quiet swarm → R2', 'guest read → chunk 67 · CRITICAL', 'every chunk: sha256 vs manifest') sit in the bottom band and overlap the subtitle text at about t=111.6, 119.3 and 141.1.",
-     "fix": "Move these callouts above the caption band, or reserve a fixed caption strip that the diagram never enters."
-    },
-    {
-     "chapter": 1,
-     "severity": "minor",
-     "problem": "The '12.5 MB fetched · 768.0 MB image' label at about t=60.4 runs to the right edge of the frame.",
-     "fix": "Shift the label left or shorten it so it stays inside the stage with margin."
-    },
-    {
-     "chapter": 2,
-     "severity": "minor",
-     "problem": "Diagram labels such as db.tailnet.ts.net and the provider row text are very small at normal size, and the early frames leave large empty panels.",
-     "fix": "Enlarge the provider labels and tighten the layout so the early frames fill the stage."
-    },
-    {
-     "chapter": 3,
-     "severity": "major",
-     "problem": "Caption 8 says executing the boot takes about forty seconds and restoring takes about one, but the sheet's bar at t≈60 is labelled 'cold boot — 10s of kernel' against 'restore — 1s'.",
-     "fix": "Make the caption and the bar agree on one measured number, with its source cited in the chapter header."
-    },
-    {
-     "chapter": 3,
-     "severity": "minor",
-     "problem": "Rotated device labels (CLINT, PLIC, UART, VIRTIO_NET) crowd the section row and nearly touch the boxes at t≈24 to 74.",
-     "fix": "Give the labels more offset or move them onto a legend."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The arithmetic in the frame reads 10.0 million instructions × 10.5 MB = 110 TB/s, but 10 M × 10.5 MB is 105 TB/s, and the narration says 'a hundred terabytes'.",
-     "fix": "Correct the on-screen figure to 105 TB/s, or state the per-second rate as a range."
-    },
-    {
-     "chapter": 4,
-     "severity": "minor",
-     "problem": "The 'replay forward' marker and 'one instruction back' label cross the 'keyframes — a full snapshot of the whole machine' label, and the 'suspended = stop appending' pill is clipped at the right edge.",
-     "fix": "Move the marker labels below the keyframe row and widen the pill so its text is not cut off."
-    },
-    {
-     "chapter": 5,
-     "severity": "major",
-     "problem": "Caption 13 says that below the threshold 'the code reveals zero bytes'. Reed-Solomon is not secret sharing: three of six shards of ciphertext expose ciphertext fragments, and secrecy comes only from the encryption.",
-     "fix": "Rewrite it as: a peer holding fewer than four shards holds only fragments of ciphertext, and nothing is readable without the key."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "The sheet tags 'the ch-1 tailnet torrent' as 'built · ch 1', but chapter 1's captions present the tailnet torrent as a proposal ('So publish the same manifest as a torrent').",
-     "fix": "Align the status: either call it designed or built in both chapters, and say which parts exist."
-    },
-    {
-     "chapter": 5,
-     "severity": "minor",
-     "problem": "Text in the 'what a peer stores' and 'spend cleverness before the lock' panels is tiny and dim, and the 'old phone' node at t≈120 touches the caption band.",
-     "fix": "Enlarge the panel text and raise the peer layout so the node clears the caption area."
-    }
-   ],
-   "bestMoment": "Chapter 3's sequence of the snapshot header with its three locks, with a red 'different kernel → refused → cold boot' callout appearing on the mismatch, shows the safety argument visually.",
-   "confidence": "medium",
-   "gradedBy": "claude-haiku-5-5 (contact sheets, same inputs as the baseline), 2026-10-15",
-   "requestedModel": "claude-haiku-5-5",
-   "peakContextTokens": 60628,
    "evidence": "read"
   },
   {
