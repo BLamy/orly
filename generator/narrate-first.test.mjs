@@ -7,7 +7,7 @@ import { checkPlan, otherWords, plain, quoteFound } from './book-plan.mjs';
 import { gradedBy, respelled, roundsOf } from './grade-book.mjs';
 import { misheard, placeOf, stillSo } from './listen.mjs';
 import { CALM, captionWords, paced, planSplice, readAgain, reuse, speed, tempoOf, wordTimes } from './narrate-book.mjs';
-import { numberIn, spellNumbers } from './numbers.mjs';
+import { numberIn, readAloud, spellNumbers } from './numbers.mjs';
 import { lineOfNote, reworded } from './papers.mjs';
 import { speakabilityProblems, spokenForm } from './speakable.mjs';
 import { doubles, labelTimes, labelsAgainstWords, stills, summarise } from './stage-measure.mjs';
@@ -431,6 +431,52 @@ test('signs are read as the words they stand for', () => {
   assert.equal(slips('At an income of six hundred dollars, shopping may take a hundred and twenty. Gas stays under its sixty.', 'At an income of $600, shopping may take $120. Gas stays under its $60.'), 0);
   assert.equal(slips('At an income of six hundred dollars, shopping may take a hundred and twenty.', 'At an income of $600, shopping may take $130.'), 1);
   assert.equal(slips('Gas stays under its sixty.', 'Gas stays under its $60.'), 1);
+});
+
+// all of these are lines of the shelf's older books, with what whisper.cpp wrote for them
+test('a sign, a decimal without its zero, and numbers in a row are read the way they were said', () => {
+  const slips = (script, heard) => misheard(script, heard).differences.filter((d) => d.slip).map((d) => `${d.script} → ${d.heard}`);
+  const same = [
+    ['The slope is the exponent, about minus point zero five.', 'The slope is the exponent, about -.05.'],
+    ['Log-decay stops at negative five instead of falling.', 'Log decay stops at -5 instead of falling.'],
+    ['Plus one means it appeared. Minus one means it went away.', '+1 means it appeared, -1 means it went away.'],
+    ['Its training error is ten to the minus eighteen.', 'Its training error is 10^-18.'],
+    ['One block has dimension n over two plus one, and the other n over two minus one.', 'One block has dimension n/2+1 and the other an/2-1.'],
+    ['Dollar L two means a lazy hole, filled by row two. Dollar at five means a promise.', '$L2 means a lazy hole filled by row 2. $@5 means a promise.'],
+    ['A date stamps itself with a dollar D and its clock time.', 'A date stamps itself with a $D and its clock time.'],
+    ['A machine-readable prefix: auth dash required. Not an error.', 'A machine-readable prefix auth-required, not an error.'],
+    ['The message, see you at seven, question mark, is padded.', 'The message "See you at 7?" is padded.'],
+    ['It runs everything from around point six to point zero one nine.', 'It runs everything from around 0.6 to .019.'],
+    ['It stores sixty five thousand, zero point four percent.', 'It stores 65,000, 0.4%.'],
+    ['At thirty two thousand, sixteen gigabytes. At a hundred twenty eight thousand, sixty four.', 'At 32,000 16 GB. At 128,000 64.'],
+    ['The gains are one hundred thirty-four point three, thirty-four point four, nine point two two, and fourteen percent.', 'The gains are 134.3, 34.4, 9.22 and 14%.'],
+    ['Kind twenty seven thousand two hundred thirty five names the address.', 'kind27235 names the address.'],
+    ['It wraps it as a kind twenty-four-one-three-three event.', 'It wraps it as a Kind24133 event.'],
+    ['So nip forty-four transcodes to H two sixty-four.', 'So NIP44 transcodes to H264.'],
+    ['Nine oh seven before nine oh two.', '9.07 before 9.02.'],
+    ['It was parked in the low nineties, then the nineteen eighties.', 'It was parked in the low 90s, then the 1980s.'],
+    ['They only stretch: ×3 and ×2. Area ×6, the determinant.', 'They only stretch. X3 and X2. Area x6 on the determinant.'],
+    ['GPT-4o tried a two hundred task subset once.', 'GPT40 tried a 200 task subset once.'],
+    ['It slides out the green chute into the queue, thirty-two tall.', 'It slides out the green shoot into the Q, 30 too tall.'],
+  ];
+  for (const [script, heard] of same) assert.deepEqual(slips(script, heard), [], heard);
+  const wrong = [
+    ['Kind thirty thousand seventy eight is a blank slot.', 'Kind378 is a blank slot.', 'kind thirty thousand seventy eight → kind378'],
+    ['The slope is about minus point zero five.', 'The slope is about -.5.', 'minus point zero five → 0.5'],
+    ['Log-decay stops at negative five.', 'Log decay stops at 5.', 'negative five → 5'],
+    ['One block has dimension n over two.', 'One block has dimension n 2.', 'over two → 2'],
+    ['It stores sixty five thousand, zero point four percent.', 'It stores 65,000, 0.5%.', 'sixty five thousand zero point four → 65000 0.5'],
+    ['It was parked in the low nineties.', 'It was parked in the low 80s.', 'nineties → 80s'],
+    ['Almost every vector is knocked clean off its line.', 'Almost every vector is not clean off its line.', 'knocked → not'],
+    ['The loop is not stopped by decree. It goes quiet.', 'The loop is not stopped by decree. Aby koi koi, it goes quiet.', ' → aby koi koi'],
+    ['The network can still verify, route, and deduplicate the bytes.', 'The network can still verify and deduplicate the bytes.', 'route → '],
+  ];
+  for (const [script, heard, slip] of wrong) assert.deepEqual(slips(script, heard), [slip], heard);
+  // what is reported are the words of the script and those heard, not what they were compared as
+  assert.deepEqual(slips('It is too short to see, right there.', 'It is, right there.'), ['too short to see → ']);
+  assert.equal(readAloud('kind27235 and 32000 16'), readAloud('kind twenty seven thousand two hundred and thirty five and thirty two thousand sixteen'));
+  assert.equal(readAloud('a hundred and four point oh five'), 'one hundred four point oh five');
+  assert.equal(readAloud('10.0.2.15 007'), 'ten point zero point two point one five zero zero seven');
 });
 
 test('a hearing kept from an earlier run loses the slips today\'s listener explains away, and only those', () => {

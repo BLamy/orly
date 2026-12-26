@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { numberIn, inDigits } from './numbers.mjs';
+import { numberIn, inDigits, readAloud } from './numbers.mjs';
 
 const run = promisify(execFile);
 /** Longest clip given to whisper, in seconds. Its window is thirty. */
@@ -47,25 +47,37 @@ export async function transcribe(file, stretches) {
 const UNITS = { mm: 'millimeters', cm: 'centimeters', km: 'kilometers', kg: 'kilograms', ms: 'milliseconds', x: 'times',
   Hz: 'hertz', kHz: 'kilohertz', MHz: 'megahertz', GHz: 'gigahertz', KB: 'kilobytes', MB: 'megabytes', GB: 'gigabytes', TB: 'terabytes' };
 const UNIT = new RegExp(`(\\d)\\s?(${Object.keys(UNITS).join('|')})\\b`, 'g');
-const SPOKEN = { '%': 'percent', '&': 'and', '+': 'plus', '=': 'equals', '>': 'greater than', '<': 'less than' };
+const SPOKEN = { '%': 'percent', '&': 'and', '+': 'plus', '=': 'equals', '>': 'greater than', '<': 'less than', '×': 'times' };
 /** "$1,200" is said "twelve hundred dollars": the sign is read after the number. */
 const MONEY = { $: 'dollars', '€': 'euros', '£': 'pounds' };
 const PRICE = /([$€£])\s?(\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|trillion)\b)?)/g;
 
-/** Words as they sound: no punctuation, compounds split, signs and units spelled out. */
+/** Words as they sound: no punctuation, compounds split, signs and units spelled out, ".05" written 0.05. */
 export const soundWords = (s) =>
-  s.replace(PRICE, (_, sign, amount) => `${amount} ${MONEY[sign]}`).replace(/(?<=\p{L})\s?\/\s?s(?:ec)?\b/gu, ' per second').replace(/[%&+=<>]/g, (sign) => ` ${SPOKEN[sign]} `).replace(UNIT, (_, digit, unit) => `${digit} ${UNITS[unit]}`).split(/[\s\u2010-\u2015/-]+/).map(bare).filter(Boolean);
+  s.replace(/(?<![\p{L}\p{N}.])\.(?=\d)/gu, '0.').replace(PRICE, (_, sign, amount) => `${amount} ${MONEY[sign]}`).replace(/(?<=\p{L})\s?\/\s?s(?:ec)?\b/gu, ' per second').replace(/[%&+=<>×]/g, (sign) => ` ${SPOKEN[sign]} `).replace(UNIT, (_, digit, unit) => `${digit} ${UNITS[unit]}`).split(/[\s\u2010-\u2015/-]+/).map(bare).filter(Boolean);
 
 /** Signs that stand after a number. Once a line has spoken of percent, the transcriber writes "30.6%" where the voice said
  *  only "thirty point six": it copies the number before, and a voice doesn't add a unit it wasn't given. */
 const SIGNS = new Set(['percent', ...Object.values(UNITS)]);
 
-/** Words that sound exactly alike ("cores" and "cause", "pour" and "paw" do in the narrator's accent), or that an abbreviation
- *  doesn't tell apart ("14 GB" is "fourteen gigabyte" too). The transcriber picks one by its own guess, so either is right. */
+/** Signs that stand for a word only where somebody said it: "-5" is "minus five" or "negative five", "10^-18" "ten to the minus eighteen", "n/2"
+ *  "n over two", "3.01/5" "three point zero one out of five", "$L2" "dollar L two". The transcriber writes them that way however
+ *  clearly the words are spoken. */
+const READ_AS = { '-': ['minus', 'dash', 'hyphen'], '\u2212': ['minus'], '/': ['out of', 'over', 'slash'], '^': ['to the'], $: ['dollar'], '@': ['at'], '?': ['question mark'],
+  '#': ['hash'], _: ['underscore'], '*': ['star', 'times'], ':': ['colon'] };
+/** What was heard, with its signs read as words of the script. */
+const readSigns = (raw, said) => raw.replace(/[-\u2212/^$@?#_*:]/g, (sign) => {
+  const word = READ_AS[sign].find((w) => ` ${said.join(' ')} `.includes(` ${w} `));
+  return word ? ` ${word} ` : sign;
+});
+
+/** Words that sound exactly alike ("cores" and "cause", "pour" and "paw" do in the narrator's accent), or that an abbreviation or
+ *  a sign doesn't tell apart ("14 GB" is "fourteen gigabyte" too). The transcriber picks one by its own guess, so either is right. */
 const ALIKE = new Map(['write right rite', 'writes rights', 'wait weight', 'waits weights', 'cache cash', 'whole hole', 'cite site sight',
   'piece peace', 'break brake', 'their there theyre', 'new knew', 'know no', 'scene seen', 'hour our', 'through threw', 'past passed',
   'principle principal', 'led lead', 'base bass', 'plain plane', 'pair pear', 'role roll', 'steal steel', 'tail tale', 'week weak',
-  'cell sell', 'cells sells', 'cores cause', 'pour poor paw', 'caulk cork', 'caulked corked',
+  'cell sell', 'cells sells', 'cores cause', 'pour poor paw', 'caulk cork', 'caulked corked', 'chute shoot', 'chutes shoots', 'queue q cue', 'queues cues',
+  'two too', 'of have', 'weyl vial vile', 'minus negative',
   'kilobytes kilobyte', 'megabytes megabyte', 'gigabytes gigabyte', 'terabytes terabyte'].flatMap((g) => g.split(' ').map((w, _, all) => [w, all[0]])));
 const asHeard = (w) => ALIKE.get(w) ?? w;
 
@@ -73,10 +85,18 @@ const asHeard = (w) => ALIKE.get(w) ?? w;
  *  x cubed" is "y²=x³", "in twenty twenty. One point four" is "in 2020. 1.4". The transcriber writes them that way however clearly
  *  they are spoken. */
 const SYMBOLS = { squared: '2', cubed: '3', equals: '', plus: '', times: 'x', by: 'x', point: '.', dot: '.' };
-/** "fours" in "two by fours" is the "4s" of "2x4s". */
-const digits = (w) => (inDigits(w) !== w || !w.endsWith('s') ? inDigits(w) : inDigits(w.slice(0, -1)) !== w.slice(0, -1) ? `${inDigits(w.slice(0, -1))}s` : w);
+/** "fours" in "two by fours" is the "4s" of "2x4s", and "the nineties" are "the 90s". */
+const digits = (w) => {
+  const one = w.replace(/ties$/, 'ty').replace(/s$/, '');
+  return inDigits(w) !== w || !w.endsWith('s') || inDigits(one) === one ? inDigits(w) : `${inDigits(one)}s`;
+};
 const asWritten = (words) => words.map((w) => SYMBOLS[w] ?? digits(w)).join('').replaceAll('times', 'x');
-const sameWritten = (said, got) => asWritten(said) === asWritten(got) && /\d/.test(asWritten(got)) && (got.length > 1 || /[a-z.]/.test(asWritten(got)));
+/** All the ways to write what was said: "sixty four" is "64" in "H264" and "60 4" where a sentence ends in between; "nine oh seven" is
+ *  "907", "9:07" and "9.07". */
+const waysToWrite = (words) => new RegExp(`^${words.map((w, i) => (w === 'oh' ? '\\.?0'
+  : /ty$/.test(w) && /^[2-9]0$/.test(inDigits(w)) && /^[1-9]s?$/.test(digits(words[i + 1] ?? '')) ? `${inDigits(w)[0]}0?`
+    : asWritten([w]).replaceAll('.', '\\.'))).join('')}$`);
+const sameWritten = (said, got) => /\d/.test(asWritten(got)) && (got.length > 1 || /[a-z.]/.test(asWritten(got))) && waysToWrite(said).test(asWritten(got));
 
 function distance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -96,10 +116,25 @@ function distance(a, b) {
  * nothing like the script's.
  */
 export function misheard(script, heard) {
-  // "3.01 out of five" sometimes comes back as "3.01/5"
-  const written = /\bout of\b/.test(script) ? heard.replace(/(\d)\s?\/\s?(?=\d)/g, '$1 out of ') : heard;
-  const a = soundWords(script).map(asHeard);
-  const b = soundWords(written).map(asHeard);
+  const [scriptWords, heardWords] = [soundWords(script), soundWords(heard)];
+  const [a, b] = [scriptWords.map(asHeard), heardWords.map(asHeard)];
+  // the word of the transcript each sound belongs to, with the signs on it
+  const words = heard.split(/\s+/).filter(Boolean);
+  const owner = words.flatMap((w, k) => soundWords(w).map(() => k));
+  /** The heard sounds from `j0` to `j`, with the signs on and between their words read as the script reads them. */
+  const read = (said, j0, j) => {
+    const plain = b.slice(j0, j);
+    if (!said.length || owner.length !== b.length) return plain;
+    const left = owner[j0 - 1] ?? -1;
+    const right = owner[j] ?? words.length;
+    // with nothing heard, the sign is on a neighbour: "auth-required" for "auth dash required"
+    const [from, to] = j > j0 ? [Math.min(owner[j0], left + 1), Math.max(owner[j - 1], right - 1)] : [Math.max(left, 0), Math.min(right, words.length - 1)];
+    const all = soundWords(readSigns(words.slice(from, to + 1).join(' '), said)).map(asHeard);
+    const before = b.slice(0, j0).filter((_, k) => owner[k] >= from);
+    const after = b.slice(j).filter((_, k) => owner[j + k] <= to);
+    const mine = all.slice(before.length, all.length - after.length);
+    return [...before, ...mine, ...after].join(' ') === all.join(' ') ? mine : plain;
+  };
   // the same habit with money: in a line about six hundred dollars, "a hundred and twenty" comes back as "$120"
   const money = Object.values(MONEY).filter((m) => a.includes(m));
   const best = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
@@ -118,11 +153,11 @@ export function misheard(script, heard) {
       else j++;
     }
     const said = a.slice(i0, i);
-    const got = b.slice(j0, j);
+    const got = read(said, j0, j);
     const [x, y] = [said.join(''), got.join('')];
-    if (x === y || sameWritten(said, got)) continue;
+    if (x === y || sameWritten(said, got) || readAloud(said.join(' ')) === readAloud(got.join(' '))) continue;
     const copied = money.includes(got.at(-1)) && !said.includes(got.at(-1));
-    const [p, q] = [numberIn(said), numberIn(copied ? got.slice(0, -1) : got)];
+    const [p, q] = [said, copied ? got.slice(0, -1) : got].map((w) => numberIn(w.flatMap((x) => (/^x\d+$/.test(x) ? ['x', x.slice(1)] : x))));   // "x6" is "times six"
     const extra = Math.abs(p.others.join('').length - q.others.join('').length) > 3;
     if (p.value === q.value && !p.others.length && !q.others.length && (p.value || p.vague)) continue;
     missed += Math.max(said.length, got.length);
@@ -131,7 +166,7 @@ export function misheard(script, heard) {
     // A short word the transcriber tidied away ("a", "the") isn't the voice's fault.
     const slip = habit ? false : (p.value || p.vague) && (q.value || q.vague) ? extra || (!p.vague && !q.vague && p.value !== q.value)
       : !said.length ? y.length > 3 : !got.length ? x.length > 3 : alike < 0.3 && Math.max(x.length, y.length) > 3;
-    differences.push({ at: i0, from: j0, to: j, script: said.join(' '), heard: got.join(' '), slip });
+    differences.push({ at: i0, from: j0, to: j, script: scriptWords.slice(i0, i).join(' '), heard: heardWords.slice(j0, j).join(' '), slip });
   }
   return { differences, rate: a.length ? missed / a.length : 0 };
 }
