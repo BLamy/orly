@@ -69,6 +69,11 @@ lists what is missing. Fix what it reports and run it again until it says all qu
 ] }
 ```
 
+When all quotes are found, the checker still points at numbers with LOOK: a line says them and no quote has them. A viewer can't
+check such a number, and that is what these books are blamed for most. Under each stand the passages of your own sources that
+have it. When one is about the same thing, add it to that line's `sources` (a table row counts: copy the row, and say in
+`label` what its columns are). When none is, search once more before you leave the line without.
+
 Every line of every chapter gets an entry, with one of these:
 
 - `verified`: the source says it. `paraphrase`: it says it in other words. `inferred`: it follows from what the quote says,
