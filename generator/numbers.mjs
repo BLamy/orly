@@ -27,6 +27,23 @@ export function spellNumbers(text) {
   });
 }
 
+/**
+ * Words of a script or transcript (lower case, no punctuation but the point of a decimal) as they are read out, one number after another:
+ * "kind27235" is "kind twenty seven thousand two hundred thirty five", and "32000 16" and "thirty two thousand sixteen" are the same.
+ * "a hundred and four" is read as "one hundred four", and "zero point five" as "point five".
+ */
+export const readAloud = (text) => text
+  .replace(/(?<=\p{L})(?=\d)|(?<=\d)(?=\p{L})/gu, ' ')
+  .replace(/\d+(?:\.\d+)*/g, (all) => {
+    const [whole, ...parts] = all.split('.');
+    const one = (digits) => [...digits].map((d) => SMALL[Number(d)]).join(' ');
+    return [Number(whole) < 1e12 && !/^0\d/.test(whole) ? inWords(Number(whole)).replaceAll('-', ' ') : one(whole), ...parts.map(one)].join(' point ');
+  })
+  .replace(/\ba (?=hundred\b|thousand\b|million\b|billion\b)/g, 'one ')
+  .replace(/(?<=\b(?:hundred|thousand|million|billion)) and\b/g, '')
+  .replace(/(?<!\bpoint )\bzero (?=point\b)/g, '')
+  .replace(/\s+/g, ' ').trim();
+
 const VALUE = new Map([...SMALL.map((w, i) => [w, i]), ...TENS.map((w, i) => [w, i * 10]).filter(([w]) => w)]);
 /** One number word as digits: "twelve" is "12". */
 export const inDigits = (w) => String(VALUE.get(w) ?? w);
@@ -43,7 +60,7 @@ const isNumber = (w) => /^\d/.test(w) || w === 'point' || !!stem(w);
 
 /**
  * The number in a few words of a script or transcript (lower case, no punctuation but the point of a decimal):
- * ["forty", "eight", "point", "seven"], ["48", "point", "7"] and ["48.7"] are all "48.7". `others` are the words that
+ * ["forty", "eight", "point", "seven"], ["48", "point", "7"] and ["48.7"] are all "48.7"; 0.5 is ".5", because the zero is often left out. `others` are the words that
  * aren't part of it. `value` is null when there is no number, `vague` true for an order or a fraction.
  */
 export function numberIn(words) {
@@ -107,5 +124,5 @@ export function numberIn(words) {
     }
   });
   close();
-  return { value: any ? value : null, others, vague };
+  return { value: any ? value.replace(/(?<![\d.])0(?=\.\d)/g, '') : null, others, vague };
 }
