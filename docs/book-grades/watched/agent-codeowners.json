@@ -1,0 +1,315 @@
+{
+ "slug": "agent-codeowners",
+ "title": "Agent CODEOWNERS",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "a4675531c64a6622",
+ "watchedAt": "2026-12-25T23:49:13.463Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "scores": {
+  "accuracy": 7,
+  "depth": 7,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8
+ },
+ "mean": 7.69,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most claims trace to their quotes: the gitignore anchoring in ch1 (0:15 to 0:37), the base-branch rule in ch3 (0:09 and 0:58), and the subagent formats in ch2 (0:32 to 0:42). Two things hold it back. In ch4 (0:36 to 0:51) the card reads 'existing rows: empty' while the narration says the migration 'will break every row already sitting in the table'; the real effect is that the ALTER fails on a populated table, not that rows break. In ch2 (0:56 to 1:04) 'shell: deny' is shown as an OpenCode permission key, and the cited quote does not establish that key.",
+  "depth": "It names real mechanisms (anchoring, last match, inline comments, the NOT NULL trap, base-versus-head reads, the status check versus a review) and the Codex point that instructions are only a request. It has no numbers and few trade-offs or edge cases: nothing says what a run costs, or what happens when a reviewer errors out (ch4 0:20 to 1:54). An expert would find it accurate but shallow.",
+  "clarity": "The narration is short, speakable, and mostly defined on screen ('the tool that runs it', 'which one to run'). Gaps: 'SHA' in the ch3 title is never explained, 'backfill' (ch4 1:06) and 'adapter' (ch2 0:22) are used without definition, and ch5 0:00 says the ruleset needs 'exactly one check... nothing else' before the second gate appears.",
+  "story": "The arc is clear. Ch1 routes a migration, ch2 names three harnesses, ch3 sets the trust boundary, ch4 runs the example end to end, and ch5 puts a single gate over the whole roster. Callbacks pay off: 'one line, two readers' returns in ch2 and ch4, and ch3 closes on 'a reviewer you can trust'. Ch4 ends on a clean recap, 'one blocking finding, one fix, one rerun, one green check'. Ch5's closing line restates its title more than it lands a new point.",
+  "visual": "ch1 is the model: each CODEOWNERS row lights up with a tick or a cross, and the winning line is boxed, so the picture carries the idea. ch4's card flow and the summary chips also work. It is held back by the 'organization_id UUID NOT NULL' text running into the status icons on the db-review card (ch4 0:36 to 0:52), the stamp covering the file label in ch3 0:49 to 0:58, and ch5, which is mostly labelled boxes and locks that repeat the narration.",
+  "sync": "Labels appear about 0.2 to 0.4 s after their words, highlights track the voice, and no number appears early. The one clear lag is ch3 0:27, where the reviewer file is named but only appears at 0:29. Stillness is not an issue: motion runs through every chapter.",
+  "sound": "Pace is 121 to 158 wpm per chapter, with a few lines over 170 (up to 176 in ch3, 175 in ch5). Loudness is even at about -17.4 LUFS across all five chapters, with peaks under -1.5 dB and no slips. Identifiers are written for the ear ('dot sql', 'Open Code', 'hash mark'). Three lines in ch3 and ch4 were slowed in playback, which a careful listener may hear as slightly unnatural, and the integrated level is quiet for web playback.",
+  "curiosity": "Each chapter leaves a model the viewer can reuse: last match wins, configuration from the base and code from the head, and one stable check on top of human review. 'A request, not a lock' (ch2, 0:48 to 0:54) sharpens the point about agents, and the ch1 ladder makes a viewer want to open a real CODEOWNERS file and check it."
+ },
+ "issues": [
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The OpenCode example shows 'permissions:' with 'shell: deny' and the narration says its permissions deny edit and shell. The cited excerpt ('- action: shell') does not establish a 'shell' key, and I believe OpenCode's permission key for commands is 'bash' under 'permission'. If so, a viewer copies a block that denies nothing. I could not check the docs from here.",
+   "fix": "Verify OpenCode's agent frontmatter key names against its agents and permissions docs, use the real key names, and cite the exact doc lines that show them.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The Claude Code agent file shows name, tools and model but no description, and the stamp says 'Claude Code reads this natively'. As I understand the subagent docs, description is required, so the file as drawn would not load.",
+   "fix": "Add a description line to the example and cite the subagent docs for the required fields.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:56",
+   "severity": "major",
+   "problem": "The OpenCode example uses 'shell: deny' as a frontmatter key. The cited OpenCode quote does not establish that key name, so the viewer may learn a wrong config key.",
+   "fix": "Check the permission key names in OpenCode's agent docs and match the frame and narration to them. If the key differs, change both.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:54",
+   "severity": "major",
+   "problem": "The OpenCode example shows 'permissions:' with 'shell: deny', but the cited OpenCode quote is '- action: shell'. The narration states this syntax as fact.",
+   "fix": "Copy the exact frontmatter from the OpenCode agents docs, or label the block as illustrative and cite the matching lines.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "Per-line pace runs up to 176 wpm. Three lines in ch3 and three in ch4 were too fast for their slot and were slowed before timing, so the voice sounds rushed on those lines.",
+   "fix": "Trim the longest lines in ch3 and ch4 and re-record the lines that needed stretching, so the voice sits at 140 to 160 wpm.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:33",
+   "severity": "major",
+   "problem": "The narration says the NOT NULL column 'will break every row already sitting in the table', but the card's label reads 'existing rows: empty', which says the opposite. The mechanism is also loose: on Postgres, adding a NOT NULL column with no default to a non-empty table is refused, so the migration fails. The cited quote supports 'filled with nulls', not 'breaks every row'.",
+   "fix": "Change the label to something like 'existing rows: 10,000' and show the migration failing with 'column contains null values', then say the deploy fails rather than rows breaking.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "major",
+   "problem": "The blocking card reads 'existing rows: empty' while the narration says the migration 'will break every row already sitting in the table'. The label contradicts the claim, and 'break every row' misdescribes the effect: the ALTER fails on a table that already has rows.",
+   "fix": "Drop the 'existing rows: empty' label, or show a row count. Say 'the migration fails on any table that already has rows' instead of 'will break every row'.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "Says a NOT NULL column with no default 'will break every row already sitting in the table'. On a table that has rows the ALTER fails as a whole (Postgres reports that the column contains null values); no row breaks individually. The on-screen 'existing rows: empty' reads as 'no rows', which undercuts the finding.",
+   "fix": "Say the migration fails because every existing row would get NULL, which NOT NULL forbids. Change the on-screen label to 'existing rows: NULL'.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The narration says the ruleset requires 'just this one name, nothing else', and the ruleset label says 'requires 1 check'. Two beats later it says human code owner approval is also required, so the viewer gets a contradiction.",
+   "fix": "Say the ruleset requires one status check, and say that code owner approval is a separate requirement in the same sentence.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The '/migrations/**' pattern text runs right up to the owner column, so the pattern and '@our-org/database' nearly touch for about 8 seconds.",
+   "fix": "Widen the pattern column or shrink the monospace type a little.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:22",
+   "severity": "minor",
+   "problem": "'database review' names the human database team here, but from ch2 on the same words name the agent.",
+   "fix": "Say 'the database team looks like the answer' here, and keep 'database review' for the agent.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The narration says 'Open Code' while the stage shows '@opencode' and '/foobar-review'. The spoken and written names differ.",
+   "fix": "Use the product's own spelling in the narration, or write the stage label to match how it is spoken.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "The narration says the file's instructions say 'not to edit anything', which a viewer could take as enforced. The 'a request, not a lock' caveat appears only on screen at 0:48.",
+   "fix": "Say the caveat aloud: 'a request, not a lock'.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "0:34",
+   "severity": "minor",
+   "problem": "The connector line crosses the @claude, @codex and @opencode labels from 0:34 to 1:03, so they read as struck through.",
+   "fix": "Attach the connector to the gear's edge, or move the labels clear of the line.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'no effect on this pull request' stamp covers the start of the '.claude/agents/db-review.md' label for about ten seconds.",
+   "fix": "Move the stamp off the file label, for example below the box.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The narration says 'Say a pull request edits its own reviewer' at 0:27, but the reviewer box does not appear until about 0:29, so the named object arrives about two seconds late.",
+   "fix": "Start the box's appearance on the word 'reviewer'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter is titled 'Base SHA vs. Head SHA', but 'SHA' is never explained, either in the narration or on screen, which only says 'base' and 'head'.",
+   "fix": "Add one line: 'a SHA is the commit's ID', or drop the acronym from the title.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "The 'no effect on this pull request' sticker covers the top-left of the reviewer card, clipping the '.claude/agents/db-review.md' label.",
+   "fix": "Move the sticker off the card, or shrink it so the file name stays fully visible.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter is titled around 'Base SHA vs. Head SHA', but SHA is never spoken or shown on stage, so a viewer has no definition for it.",
+   "fix": "Define it in the first beat, or replace it with the plain words 'base' and 'head' that the narration already uses.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The chapter title 'Base SHA vs. Head SHA' and the narration never define SHA.",
+   "fix": "Add one line: a SHA is a commit's ID; base is the commit before the pull request, head is its latest commit.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "The 'always approve' callout covers the 'diff' label mid-move (0:39 to 0:42). The 'no effect' stamp covers the start of the db-review filename at 0:49 to 0:52.",
+   "fix": "Start the callout after its box settles, and shift the stamp clear of the filename.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'organization_id UUID NOT NULL' runs into the row-status icons on the db-review card from 0:36 to 0:52, so the 'NULL' touches the icon boxes.",
+   "fix": "Shorten the column line or move the icons to a separate row.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:06",
+   "severity": "minor",
+   "problem": "'Backfill the existing rows' is shown on screen and spoken with no definition, which a newcomer may not know.",
+   "fix": "Add a short gloss: 'fill in a value for every row that already exists'.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "0:08",
+   "severity": "minor",
+   "problem": "This pull request uses 'EventStatus.tsx' and a migration path close to chapter 1's 'add_event_status' example, but adds organization_id. A viewer may think it is the same change.",
+   "fix": "Rename the chapter 4 files, or say on screen that this is a different pull request.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'Requires exactly one check to merge... Just this one name, nothing else' sits beside a ruleset that, two beats later, also requires code owner approval. The banner says 'requires 1 check'.",
+   "fix": "Say 'the status-check requirement is exactly one check' and drop 'nothing else'.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:10",
+   "severity": "minor",
+   "problem": "'Approve' and 'request changes' appear under the human reviewer, but nothing shows that the agent does not submit them, so the 'never pretends to be a human reviewer' point rests only on the narration.",
+   "fix": "Cross out or grey the two pills on the agent side, or show the agent with only pass and fail in the same frame.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:49",
+   "severity": "minor",
+   "problem": "'status check' is spoken at 0:49, but the status-check card and its label do not appear until 0:51.",
+   "fix": "Show the status-check card on the words 'status check'.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "Chapter 3, 0:27 to 0:58. A pull request edits its own reviewer to always approve migrations, and the check ignores the edit because it loaded its configuration from the base before the diff existed. The 'no effect' stamp and the clocks make the trust boundary concrete, and the chapter closes on 'Configuration comes from the base. Code comes from the head.'",
+ "confidence": "High on visuals, sync and the measured figures: I read all 32 big pages and the 11 per-second sheets. Medium on accuracy: the OpenCode permission key, the Codex sandbox details and the design-specific claims (the our-org rows, 'only three harness names', the sticky comment behaviour) are not checked against any running system. Sound is judged from the measurements only, because I cannot hear the recording. The 1,358-word article was not assessed.",
+ "each": [
+  {
+   "accuracy": 6.5,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 7.5
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 7,
+   "depth": 7,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 6.5,
+   "curiosity": 8
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims hold and are sourced: last matching line wins and CODEOWNERS comes from the base branch (ch1 0:05 to 0:46, ch3 0:07), /db/** is anchored to the root, and the Codex 'a request, not a lock' caveat (ch2 0:54) is right. Three things pull it down: the OpenCode file at ch2 0:56 uses 'permissions:' with 'shell: deny', which the cited excerpt does not establish; the Claude subagent at ch2 0:33 has no description field; and ch4 0:33 says a NOT NULL column 'will break every row' while its own label reads 'existing rows: empty'.",
+   "depth": "It names real mechanisms (anchoring, last match, inline comments, the NOT NULL trap, base-versus-head reads, the status check versus a review) and the Codex point that instructions are only a request. It has no numbers and few trade-offs or edge cases: nothing says what a run costs, or what happens when a reviewer errors out (ch4 0:20 to 1:54). An expert would find it accurate but shallow.",
+   "clarity": "The narration is short, speakable, and mostly defined on screen ('the tool that runs it', 'which one to run'). Gaps: 'SHA' in the ch3 title is never explained, 'backfill' (ch4 1:06) and 'adapter' (ch2 0:22) are used without definition, and ch5 0:00 says the ruleset needs 'exactly one check... nothing else' before the second gate appears.",
+   "story": "The arc runs cleanly from one line (ch1), to formats (ch2), to the security boundary (ch3), to a worked run (ch4), to the gate (ch5). The ch4 run pays off ch1's 'two readers', and ch3's 'configuration from the base' ties back to ch1's base-branch read. Weaker points: no question is planted early for later payoff, and ch5 partly restates the roster.",
+   "visual": "ch1 is the model: each CODEOWNERS row lights up with a tick or a cross, and the winning line is boxed, so the picture carries the idea. ch4's card flow and the summary chips also work. It is held back by the 'organization_id UUID NOT NULL' text running into the status icons on the db-review card (ch4 0:36 to 0:52), the stamp covering the file label in ch3 0:49 to 0:58, and ch5, which is mostly labelled boxes and locks that repeat the narration.",
+   "sync": "Labels appear about 0.2 to 0.4 s after their words, highlights track the voice, and no number appears early. The one clear lag is ch3 0:27, where the reviewer file is named but only appears at 0:29. Stillness is not an issue: motion runs through every chapter.",
+   "sound": "Pace is 121 to 158 wpm per chapter, with a few lines over 170 (up to 176 in ch3, 175 in ch5). Loudness is even at about -17.4 LUFS across all five chapters, with peaks under -1.5 dB and no slips. Identifiers are written for the ear ('dot sql', 'Open Code', 'hash mark'). Three lines in ch3 and ch4 were slowed in playback, which a careful listener may hear as slightly unnatural, and the integrated level is quiet for web playback.",
+   "curiosity": "'One line, two readers' and 'last match wins' give a mental model you can check against your own CODEOWNERS, and the base-versus-head boundary in ch3 is a sharp question to ask of any bot review. Nothing points the viewer to the code or to the workflow file that reads the comment."
+  },
+  {
+   "accuracy": "Most claims trace to their quotes: the gitignore anchoring in ch1 (0:15 to 0:37), the base-branch rule in ch3 (0:09 and 0:58), and the subagent formats in ch2 (0:32 to 0:42). Two things hold it back. In ch4 (0:36 to 0:51) the card reads 'existing rows: empty' while the narration says the migration 'will break every row already sitting in the table'; the real effect is that the ALTER fails on a populated table, not that rows break. In ch2 (0:56 to 1:04) 'shell: deny' is shown as an OpenCode permission key, and the cited quote does not establish that key.",
+   "depth": "The mechanisms are real: last matching line wins and root anchoring (ch1, 0:37 to 0:55), inline comments after the hash mark (ch1, 0:47 to 1:16), base-versus-head configuration (ch3), and the nullable, backfill, NOT NULL sequence (ch4, 1:10 to 1:15). Missing are the edge cases a practitioner would ask about: an agent name that fails to resolve, several owners or a missing CODEOWNERS file, and what the agent sees in a large diff. The one trade-off shown is that a reviewer change only takes effect on a later pull request (ch3, 0:49 to 0:58).",
+   "clarity": "Terms are shown before the narration explains them: harness and agent appear as labelled pills (ch2, 0:00 to 0:12), and base and head are labelled on the timeline (ch3, 0:05). Each beat is short and speakable. Two places cost points. The chapter 3 title uses 'SHA', which is never spoken or shown on stage. And ch5 (0:00 to 0:08) says the merge needs 'just this one name, nothing else', then ch5 (0:18 to 0:28) says human code owner approval is also required.",
+   "story": "The arc is clear. Ch1 routes a migration, ch2 names three harnesses, ch3 sets the trust boundary, ch4 runs the example end to end, and ch5 puts a single gate over the whole roster. Callbacks pay off: 'one line, two readers' returns in ch2 and ch4, and ch3 closes on 'a reviewer you can trust'. Ch4 ends on a clean recap, 'one blocking finding, one fix, one rerun, one green check'. Ch5's closing line restates its title more than it lands a new point.",
+   "visual": "The ch1 ladder (0:12 to 0:55) draws the matching rule itself, with checks and crosses and a 'last match wins' arrow. The ch3 clocks put base and head on one timeline with a wall between them, which is a picture of the idea rather than a box of words. Held back by the ch4 'existing rows: empty' label (0:36 to 0:51), by the ch3 'no effect' sticker covering the reviewer card's file name (0:49), and by ch5 (0:10 to 0:18), where 'approve' and 'request changes' sit under a human reviewer with nothing drawn to show that the agent does not submit them. Several ch5 frames are labelled boxes that repeat the narration.",
+   "sync": "Labels land a median of 0.2 to 0.4 s after their word in every chapter, and no number appears early. The ch3 'no effect' stamp (0:49) and the ch4 'failed' mark (about 1:02) arrive on their words. Still stretches are few; the longest is the final frame of ch4 (about 1:43 to 1:54), which holds while the closing line plays.",
+   "sound": "Line by line the pace runs 121 to 168 wpm, and each chapter averages 128 to 144 wpm. Loudness sits at -17.3 to -17.4 LUFS with no clipping, the longest pause is 1.65 s, and no line has a slip. 'Open Code' (ch2, 0:00) is spoken differently from the on-screen '@opencode'. In three lines the speech was time-stretched to be measured at 168 wpm, which may sound processed; I could not listen to check.",
+   "curiosity": "Each chapter leaves a model the viewer can reuse: last match wins, configuration from the base and code from the head, and one stable check on top of human review. 'A request, not a lock' (ch2, 0:48 to 0:54) sharpens the point about agents, and the ch1 ladder makes a viewer want to open a real CODEOWNERS file and check it."
+  },
+  {
+   "accuracy": "Most claims carry a quote that supports them: ch1 0:37 'the last matching line', ch4 1:06 to 1:13 the nullable, backfill, NOT NULL sequence, and ch5 0:49 the changes-requested review. Held back by ch4 0:29, which says a NOT NULL column with no default 'will break every row already sitting in the table'; on a table with rows the whole ALTER fails, and the on-screen 'existing rows: empty' reads as 'no rows'. ch2 0:54 also shows an OpenCode permissions block ('shell: deny') that does not match the cited quote ('- action: shell'), yet the narration states that syntax as fact.",
+   "depth": "Strong on mechanism: ch1 0:12 to 0:37 (anchored patterns, last match wins), ch3 1:08 (config from the base, code from the head), ch4 1:06 (the three-step safe migration). Thin on edge cases and trade-offs: nothing on a missing agent file on the base branch or on two rows matching. ch2 1:23 to 1:34 names the shared shape (severity, conclusion) without showing a finding, so the contract stays abstract.",
+   "clarity": "Each chapter opens on a concrete example, terms appear on screen before they are used, and sentences are short. Held back by ch2 0:00 and ch1 0:22, where 'database review' means the human database team in ch1 and the agent from ch2 on; by ch3's title 'Base SHA vs. Head SHA', where SHA is never defined; and by ch4 0:36 to 0:51, where 'existing rows: empty' is ambiguous.",
+   "story": "The arc holds: ch1's migration and its two readers return as ch4's worked example (same file, same agents), ch3 explains why a reviewer edited in the same pull request has no effect, and ch5 closes on the gate. The line worth remembering is ch3 1:08, 'Configuration comes from the base. Code comes from the head.' Ch2 is the weakest link: a catalogue of three formats with no question driving it.",
+   "visual": "The picture carries the idea in most frames: ch1 1:05 to 1:16 splits one CODEOWNERS line into a human owner and an agent, ch3 0:37 to 0:58 moves the callout into the config box, and ch5 0:33 to 0:49 shows the roster behind one check. Held back by ch2 0:34 to 1:03, where the connector runs through the @claude, @codex and @opencode labels so they read as struck through, and by ch3 0:39 to 0:52, where a callout covers the 'diff' label mid-move and the 'no effect' stamp touches the start of the db-review filename.",
+   "sync": "Labels land 0.2 to 0.4 s after the word they show, and picture and voice stay within 33 ms. The claim and its picture arrive together: ch3 0:48 'the edit has no effect here' lines up with the stamp at 0:49. The one late cue is ch5 0:49, where 'status check' is spoken but the status-check card does not appear until 0:51.",
+   "sound": "Loudness is steady across chapters (-17.3 to -17.4 LUFS), no word slipped, and identifiers are spoken for the ear ('dot sql', 'Open Code'). Held back by pace: lines sit at 160 to 168 wpm in chapters 1, 3, 4 and 5 (up to 176), so the top of the band is the norm, and three lines in ch3 and three in ch4 were too fast for their slot and had to be slowed before timing.",
+   "curiosity": "ch3's puzzle (a pull request that edits its own reviewer) and ch1's 'one line, two readers' both leave a sharp question. The ch4 worked example makes you want to see the real CODEOWNERS and agent files, which the book leaves to the viewer rather than showing one real file."
+  }
+ ]
+}

@@ -5,17 +5,11 @@ import { Render, vizScene } from './chapter-2';
 function Chapter() {
   return (
     <div style={{ padding: '4vh 4vw' }}>
-      <Player timeline={vizScene().tl} loop>
-        {(s) => <Render s={s} />}
-      </Player>
+      <Player timeline={vizScene().tl} loop>{(s) => <Render s={s} />}</Player>
     </div>
   );
 }
 
-const meta: Meta<typeof Chapter> = {
-  title: 'Books/Long Form/Chapter 2',
-  component: Chapter,
-};
+const meta: Meta<typeof Chapter> = { title: "Books/Long Form/Chapter 2", component: Chapter };
 export default meta;
-
-export const Play: StoryObj<typeof Chapter> = {};
+export const Scene: StoryObj<typeof Chapter> = {};

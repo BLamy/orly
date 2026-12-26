@@ -1,0 +1,570 @@
+{
+ "version": 1,
+ "slug": "sds-sales-rank",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "A River of Receipts",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "The service must find, for each category, the products sold most in the past week, from about a billion transactions a month.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 1: use cases",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "17",
+       "quote": "Service calculates the past week's most popular products by category"
+      },
+      {
+       "label": "Step 1: constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "38",
+       "quote": "1 billion transactions per month"
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "The design stores the raw Sales API log files in a managed object store such as Amazon S3, not in a distributed file system the team runs itself.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: core components",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "81",
+       "quote": "We could store the raw Sales API server log files on a managed Object Store such as Amazon S3, rather than managing our own distributed file system"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A sample log line is tab delimited, with seven fields: timestamp, product_id, category_id, qty, total_price, seller_id and buyer_id.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: core components",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "85",
+       "quote": "We'll assume this is a sample log entry, tab delimited"
+      },
+      {
+       "label": "Step 3: sample log entry",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "88",
+       "quote": "timestamp product_id category_id qty total_price seller_id buyer_id"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "For sales rank, four of them matter: when it happened, what was sold, which category it counts toward, and how many. Keep those four in mind.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sales_rank_mapreduce.py: mapper",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/sales_rank_mapreduce.py",
+       "lines": "24",
+       "quote": "timestamp, product_id, category, quantity = line.split"
+      },
+      {
+       "label": "Step 1: reducer",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "130",
+       "quote": "Sum values for each key."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "One billion transactions a month at about 40 bytes each is 40 GB a month; 1 billion over 2.5 million seconds a month is 400 a second; reads are 100 times writes.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Step 2: calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "54",
+       "quote": "Total: ~40 bytes"
+      },
+      {
+       "label": "Step 2: calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "55",
+       "quote": "40 GB of new transaction content per month"
+      },
+      {
+       "label": "Step 2: calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "59",
+       "quote": "400 transactions per second on average"
+      },
+      {
+       "label": "Step 1: constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "40",
+       "quote": "100:1 read to write ratio"
+      },
+      {
+       "label": "Step 2: conversion guide",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "64",
+       "quote": "2.5 million seconds per month"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The service must give, for each of 1000 categories, the products of 10 million that sold most in the past week, refreshed hourly.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 1: constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "37",
+       "quote": "1000 categories"
+      },
+      {
+       "label": "Step 1: constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "34",
+       "quote": "Results must be updated hourly"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The naive plan, loading everything onto one machine and sorting it, gets harder as the pile grows. A week is about ten gigabytes, and forty more arrive every month.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 2: calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "55",
+       "quote": "40 GB of new transaction content per month"
+      },
+      {
+       "label": "Step 2: calculate usage",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "57",
+       "quote": "1.44 TB of new transaction content in 3 years"
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "One answer is to stop moving the data to the computation, and move the computation to the data. That trick has a name, map reduce, and the next chapter watches it run.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 3.4 Locality",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf",
+       "quote": "attempts to schedule a map task on a machine that contains a replica of the corresponding input data"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "MapReduce, Watched",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "Here is the whole trick of map reduce: you never write the sort. You write a few small functions, and a fleet of machines does the rest. Watch it run on seven sample receipts.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: core components",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "85",
+       "quote": "We'll assume this is a sample log entry"
+      },
+      {
+       "label": "sales_rank_mapreduce.py: steps()",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/sales_rank_mapreduce.py",
+       "lines": "71-72",
+       "quote": "self.mr(mapper=self.mapper_sort, reducer=self.reducer_identity)"
+      },
+      {
+       "label": "sales_rank_mapreduce.py: reducer_identity",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/sales_rank_mapreduce.py",
+       "lines": "63",
+       "quote": "def reducer_identity(self, key, value):"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The mapper yields a receipt only when within_past_week(timestamp) is true, so a receipt older than the week produces no output.",
+     "caption": 1,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "sales_rank_mapreduce.py: mapper",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/sales_rank_mapreduce.py",
+       "lines": "25",
+       "quote": "if self.within_past_week(timestamp):"
+      },
+      {
+       "label": "Step 3: mapper",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "113",
+       "quote": "Parse each log line, extract and transform relevant lines."
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The mapper yields (category, product) as the key and the quantity as the value, and drops the other fields.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: mapper",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "127",
+       "quote": "yield (category_id, product_id), quantity"
+      },
+      {
+       "label": "sales_rank_mapreduce.py: mapper",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/sales_rank_mapreduce.py",
+       "lines": "26",
+       "quote": "yield (category, product_id), quantity"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Two sample rows share the key category2 and product1, with quantities 2 and 1; the reducer sums them to one total of 3, because the framework groups all values for one key.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Section 2.1 Overview",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf",
+       "quote": "groups together all intermediate values associated with the same intermediate key I and passes them to the Reduce function"
+      },
+      {
+       "label": "Step 3: sample log entry",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "90",
+       "quote": "t2 product1 category2 2 20.00"
+      },
+      {
+       "label": "Step 3: sample log entry",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "91",
+       "quote": "t2 product1 category2 1 10.00"
+      },
+      {
+       "label": "Step 3: reducer",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "133",
+       "quote": "(category2, product1), 3"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Then comes the cleverest line in the job. A second mapper flips each pair so the quantity moves into the key. Why? Because map reduce sorts by key before each reduce, though only within each partition.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2 Ordering Guarantees",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf",
+       "quote": "We guarantee that within a given partition, the intermediate key/value pairs are processed in increasing key order"
+      },
+      {
+       "label": "Step 3: mapper_sort",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "162",
+       "quote": "yield (category_id, quantity), product_id"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The sort is within each partition and ascending, and the job can supply its own partitioning function (for example by category) so related keys end up together.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2 Ordering Guarantees",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf#page=6",
+       "quote": "We guarantee that within a given partition, the intermediate key/value pairs are processed in increasing key order."
+      },
+      {
+       "label": "Section 4.1 Partitioning Function",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf#page=6",
+       "quote": "the user of the MapReduce library can provide a special partitioning function."
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The framework emits each category's rows in increasing order, so the top seller is the last row.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.2 Ordering Guarantees",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf#page=6",
+       "quote": "We guarantee that within a given partition, the intermediate key/value pairs are processed in increasing key order."
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Nothing about this changes at a billion receipts. The mapper never sees more than one line. Each reduce call sees only one key, so a very popular product in one category still lands on one machine.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Section 4.1 Input Types",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf",
+       "quote": "the value is the contents of the line"
+      },
+      {
+       "label": "Section 2.1 Overview",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf",
+       "quote": "an intermediate key I and a set of values for that key"
+      },
+      {
+       "label": "Section 3.1, step 6",
+       "url": "https://research.google.com/archive/mapreduce-osdi04.pdf",
+       "quote": "it passes the key and the corresponding set of intermediate values to the user's Reduce function"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Two map functions, one reduce, one free sort, one pass-through. Every hour the job reruns over the sliding week of receipts, and the leaderboards come out fresh. Next: where they land, and who reads them.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "sales_rank_mapreduce.py: steps()",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/sales_rank_mapreduce.py",
+       "lines": "71-72",
+       "quote": "self.mr(mapper=self.mapper_sort, reducer=self.reducer_identity)"
+      },
+      {
+       "label": "Step 1: constraints",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "34",
+       "quote": "Results must be updated hourly"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Serving the Leaderboard",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The job writes its results to a SQL table sales_rank with columns id, category_id, total_sold and product_id.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: core components",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "98",
+       "quote": "writing the results to an aggregate table sales_rank in a SQL Database"
+      },
+      {
+       "label": "Step 3: sales_rank table",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "192",
+       "quote": "total_sold int NOT NULL"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "An index lets a lookup take log time instead of scanning the whole table.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: sales_rank table",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "199",
+       "quote": "to speed up lookups (log-time instead of scanning the entire table) and to keep the data in memory."
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "A client sends a request to a web server acting as a reverse proxy, which forwards it to the Read API server.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 3: use case, user views",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "203",
+       "quote": "The Client sends a request to the Web Server, running as a"
+      },
+      {
+       "label": "Step 3: use case, user views",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "204",
+       "quote": "The Web Server forwards the request to the Read API server"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The read API answers with a REST response of one record per product for category 1234, with totals of 100000, 90000 and 80000.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 3: use case, user views",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "207",
+       "quote": "We'll use a public [**REST API**]"
+      },
+      {
+       "label": "Step 3: response",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "219",
+       "quote": "\"total_sold\": \"100000\""
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "A single database should not take the whole read load; popular traffic goes to a memory cache.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "271",
+       "quote": "To address the 40,000 *average* read requests per second (higher at peak), traffic for popular content (and their sales rank) should be handled by the **Memory Cache** instead of the database."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Popular categories' sales rank is served from a memory cache instead of the database, which also absorbs uneven traffic and spikes.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "271",
+       "quote": "traffic for popular content (and their sales rank) should be handled by the Memory Cache instead of the database"
+      },
+      {
+       "label": "Step 4: scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "271",
+       "quote": "The Memory Cache is also useful for handling the unevenly distributed traffic and traffic spikes"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "Read replicas take the cache misses; analytics could go to a data warehouse; the database keeps only a limited period of data, and the rest goes to a warehouse or the object store.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Step 4: scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "271",
+       "quote": "the SQL Read Replicas might not be able to handle the cache misses"
+      },
+      {
+       "label": "Step 4: scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "267",
+       "quote": "The Analytics Database could use a data warehousing solution"
+      },
+      {
+       "label": "Step 4: scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "269",
+       "quote": "We might only want to store a limited time period of data in the database"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Popular leaderboards are read from the memory cache instead of the database.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Step 4: scale the design",
+       "repo": "donnemartin/system-design-primer@ae9bbd7b02d90b9866215de185217d33f39ab733",
+       "path": "solutions/system_design/sales_rank/README.md",
+       "lines": "271",
+       "quote": "traffic for popular content (and their sales rank) should be handled by the **Memory Cache** instead of the database."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

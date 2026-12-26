@@ -1,0 +1,549 @@
+{
+ "slug": "wasm-vm-internals",
+ "title": "Linux in a Tab",
+ "gradedAt": "2026-12-25",
+ "fingerprint": "2768fecf005a2ea6",
+ "watchedAt": "2026-12-25T23:39:32.694Z",
+ "model": "claude-haiku-5-5",
+ "graders": 3,
+ "round": 2,
+ "scores": {
+  "accuracy": 6.5,
+  "depth": 7.5,
+  "clarity": 7.5,
+  "story": 8,
+  "visual": 7.5,
+  "sync": 8.5,
+  "sound": 8,
+  "curiosity": 8.5
+ },
+ "mean": 7.75,
+ "pass": false,
+ "notes": {
+  "accuracy": "Most lines trace to the cited code and docs, but the figures that carry chapters do not: 3,765 distinct objects (ch1 0:42), 100 chunks and 12.5 MB (ch1 1:42), and about 40 s of boot against about 1 s of restore (ch3 1:52) have no source in the list. The critical one is ch3 2:22: a tab on the matching build restores from object storage, while the cited session-replay doc says a different host is supported only after its replay proof.",
+  "depth": "The mechanisms are specific and checkable: the offset division, the three-access readahead, copy-on-write blocks, slirp frames and window credit, the snapshot's three bindings, zero-run encoding, instruction-counted time, and the cross-user deduplication cost that ch5 states at 4:13. An expert would respect the chunk and snapshot chapters. The design material (most of ch4 and ch5) stays conceptual, and the ch2 deny-the-browser test at 2:34 is described but its result is never given.",
+  "clarity": "Most terms are introduced before use: chunk, manifest, copy-on-write, window credit, retired instructions, keyframe, the wall-clock rule. Some words arrive unexplained: 'half-close' (ch2 at 1:05), 'IPFS' is never expanded (ch5 at 0:17), and 'SHA-256' appears only on screen (ch1 at 1:27). The shard-scatter sentence in ch5 at 3:15 is long for a listener.",
+  "story": "Five chapters build one arc from fetching a block (ch1) to a cluster only you can read (ch5). Chapters hand off on purpose ('Next: how to freeze all of it', ch2 3:04), ch4 answers its own opening goal with an honest ledger, and ch5 closes on 'Only you can read it.' The arc breaks in one place: the ch2 identity test is staged as a red '→ refuted' and its result is never given (ch2 2:34–2:52).",
+  "visual": "Most frames carry the idea: the 768 MB bar, the chunk grid, the 1.5x versus 3x bars, the refused-and-boots-normally flowchart, and the crossed-out 115 TB/s stack. Collisions hold it back: 'Public: the base image' runs into the 'Design, not built yet' tag (ch5 at 2:29), 'at the timeout, not a hang' crowds the slirp label (ch2 at 2:16), 'Name = content' is mid-fade over 'one file' on the last frame of ch1 line 3 (0:58), and 'Tabs = nodes' sits on the tab icons (ch5 at 0:57). In ch5 at 2:13 the rebuilt shard appears in an empty dashed circle and the closed tab's slot is never refilled.",
+  "sync": "With the audio played live, picture and sound stayed within 27 to 36 ms. Labels land 0.3 to 0.4 s after their word (median), and no number shows early. The counters climb as the words arrive: 17 to 100 chunks in ch1 (1:47 to 1:51), 100,000 requests (ch1, 2:51), and 115 TB (ch4, 0:24). Some names stand 19 to 23 s before they are spoken ('your tab' at ch1 5:07, 'the guest' at ch2 0:17); that is allowed but loosens the link between label and voice.",
+  "sound": "The recording is consistent: 142 to 151 words a minute per chapter, lines between 101 and 174 with most near 150 to 170, no slips in any chapter, -17.3 to -17.4 LUFS, and pauses up to 1.66 s. Three to six lines per chapter in ch1 to ch4 were hurried and slowed to 168 wpm before measuring, so the delivery was pushed a little; the 101 wpm line in ch4 is the slow end. 'slirp' (ch2 at 0:17) has no pronunciation cue beyond its spelling.",
+  "curiosity": "Several mental models are new and checkable: a machine as a function of its inputs, time counted in retired instructions, the swarm as a cluster with a control plane, and one stream holding machine, user and agent. The ch4 ledger ('Missing: a full recorder') and the 'Design, not built yet' tags make the open questions sharp and honest, and the ch5 close leaves a reason to read the code."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'Three thousand seven hundred and sixty-five distinct objects' has no source line. The stage says 'in the real release', which a viewer cannot check.",
+   "fix": "Cite the release's object count with file and line, or name the build it was counted from.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'Three thousand seven hundred and sixty-five distinct objects… in the real release' has no source. Line 7's 100 chunks and 12.5 MB are unsourced too, and 12.5 of 768 MB is about 1.6%, not 'about one and a half percent'. The stage also flashes '3,768' for about a second at 0:50.",
+   "fix": "Cite the manifest dedupe count and the boot profile; say 'about 1.6%'; stop the counter overshooting.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:42",
+   "severity": "major",
+   "problem": "The recorded boot profile of 100 chunks and 12.5 MB is the chapter's central figure, and no source is listed for it. 12.5 of 768 MB is about 1.6%, so 'one and a half percent' understates it slightly.",
+   "fix": "Cite the boot-profile file and commit, and say 1.6%.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "0:42",
+   "severity": "major",
+   "problem": "'3,765 distinct objects in the real release' is a measured-sounding count with no source in the list. The collapse from 6,144 chunks is presented as fact.",
+   "fix": "Cite the count from the manifest and state how it was counted.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:34",
+   "severity": "major",
+   "problem": "The narration says the claim is testable and walks through a deny test, but never says it was run. evidence/e3-t17/acl-identity.txt records 'no request from 100.64.0.4' and 'not laundered through a backend'; the book drops that payoff.",
+   "fix": "Report the result: which rule was set, what was denied and allowed, and what the service saw, with the source line.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:34",
+   "severity": "major",
+   "problem": "The test is set up and a red '→ refuted' appears at 2:48, but the chapter never says the test was run or what it showed. The cited evidence records a run in which the denied browser node sent no request.",
+   "fix": "State the result (passed: no request from the denied node) and drop the red 'refuted' unless it is the result.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:22",
+   "severity": "major",
+   "problem": "'Restore It Anywhere' says a snapshot put in object storage restores in any tab on the matching build. The only source (docs/design/session-replay.md:23) says a different host is supported only after the corresponding replay proof, and this segment has no 'Design, not built yet' tag.",
+   "fix": "Say the blob ships from the build today and that object-storage restore awaits the replay proof; add the design tag to that segment, or narrow the chapter title.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "1:52",
+   "severity": "major",
+   "problem": "'About forty seconds' to boot and 'about one' to restore have no source line, and the chart's 'drawn 10x faster' label is never explained, so a viewer cannot tell what is to scale.",
+   "fix": "Cite the timed boot and restore runs (machine, build, date), and explain or remove 'drawn 10x faster'.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "2:22",
+   "severity": "major",
+   "problem": "The narration says a snapshot in object storage restores 'on the matching build, base and overlay', and the stage shows 'a tab that matches ✓ build ✓ base ✓ overlay → the frozen machine, restored' with no design tag. The cited doc says a different host 'is supported only after the corresponding replay proof'.",
+   "fix": "Say cross-host restore needs a replay proof that does not exist yet, or tag the object-storage shot 'design'; define 'host' if the doc means a different platform.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "1:52",
+   "severity": "major",
+   "problem": "'About forty seconds' against 'about one' has no source, though it is the chapter's headline number. The chart carries a 'drawn 10× faster' chip that is never explained.",
+   "fix": "Cite the boot and restore timings and the machine they were measured on; explain the chip as a sped-up animation, or remove it.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "2:22",
+   "severity": "major",
+   "problem": "The narration says a tab on the matching build can restore the frozen machine from object storage. The cited session-replay doc says a different host is supported only after its replay proof, and the chapter title ('Restore It Anywhere') repeats the cross-host claim. A viewer learns that restore-anywhere works today.",
+   "fix": "Tag the object-storage restore 'Design, not built yet' as ch1 and ch5 do, or limit the line to the same host and retitle the chapter.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "1:52",
+   "severity": "major",
+   "problem": "The headline comparison of about 40 s of boot against about 1 s of restore has no source in the list. The bar shows 'ready' at roughly 1 s, and the 'drawn 10x faster' pill beside a 40 s axis does not say what was sped up.",
+   "fix": "Cite the measured boot and restore timings with machine, date and run count, and drop the pill or say which animation was sped up.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'Every run reduces to one fingerprint ... the build gate proves the same program produces the same fingerprint natively and in a browser.' The cited test (crates/core/tests/determinism.rs:1-4) checks a frozen golden for specific test programs, so 'every run' and 'proves' overreach.",
+   "fix": "Say that for the programs in the test suite, native and browser builds match a frozen fingerprint, and cite that test.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:42",
+   "severity": "major",
+   "problem": "Seeking is shown as working ('To reach any moment, restore the nearest keyframe…', with 'any moment' and 'one instruction back' on stage) with no 'not built' tag. The ledger at 2:37 lists full replay mode and scrubbing as missing, and the 'Replay mode: design' tag first appears at 2:31.",
+   "fix": "Tag the restore and replay visuals 'design, not built yet' from 1:42, or move the ledger ahead of the seek demonstration.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "0:55",
+   "severity": "major",
+   "problem": "'The build gate proves the same program produces the same fingerprint' and the ledger's 'Deterministic execution, proven in the build' (2:37) overstate the evidence. The cited test is a golden fingerprint per program, so it supports 'these programs match', not 'the machine is a function'.",
+   "fix": "Say the build checks named programs against a golden fingerprint, natively and in a browser, and keep 'proven' for that.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:13",
+   "severity": "major",
+   "problem": "The narration says the controller 'reconstructs the missing shard from the survivors', then says 'No coordinator ever touched the data — it only compared two lists.' Rebuilding a shard reads and computes on the data, and the frame at 2:23–2:29 shows 'two lists, no data'. A viewer learns a false model of how repair works.",
+   "fix": "Say who rebuilds the shard (the surviving shard holders), with the controller only deciding where it goes; drop 'never touched the data'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "0:00",
+   "severity": "major",
+   "problem": "The opening says 'Chapter one ended with a torrent inside your tailnet… that swarm is accidental' and shows a web seed at 0:08, with no design tag until 1:10. Chapter one labels this same swarm 'design, not built yet'.",
+   "fix": "Tag the opening as design, or say 'the swarm chapter one designed'.",
+   "grader": 2
+  },
+  {
+   "chapter": 1,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The 100-chunk boot profile has no source line. 12.5 MB of 768 MB is 1.6 percent, not 'about one and a half'.",
+   "fix": "Cite the recorded profile and say 'about 1.6 percent'.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "0:58",
+   "severity": "minor",
+   "problem": "The last frame of line 3 is mid-fade: 'Name = content' overlaps 'one file' and '3,765' is half-faded.",
+   "fix": "Fade the outgoing labels out before the new one fades in, and hold a settled frame before line 4 at 0:59.",
+   "grader": 1
+  },
+  {
+   "chapter": 1,
+   "at": "2:55",
+   "severity": "minor",
+   "problem": "'misses only' sits across the origin bucket's request arrows.",
+   "fix": "Move the label off the arrows.",
+   "grader": 3
+  },
+  {
+   "chapter": 1,
+   "at": "1:11",
+   "severity": "minor",
+   "problem": "'Through virtio' is spoken with no explanation. The on-screen 'the virtual disk interface' does the defining, and the ear never gets it.",
+   "fix": "Add 'the virtual disk interface, virtio' to the narration.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:19",
+   "severity": "minor",
+   "problem": "'No tailnet credential is ever visible to the guest operating system' goes beyond the source, which only says credentials must not appear in the Worker URL, logs, diagnostics, or persisted state (docs/design/tailscale-worker-protocol.md:12).",
+   "fix": "Use the source's wording, or cite a test that checks what the guest can see.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "The stock Alpine lease and DNS claims cite evidence/virgl-dimensional-storage/.../roadmap.js:78, a roadmap page body, not a boot or lookup log.",
+   "fix": "Cite a run log showing the DHCP lease and the 10.0.2.3 lookup.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:16",
+   "severity": "minor",
+   "problem": "'at the timeout, not a hang' crowds the top-right of the slirp label.",
+   "fix": "Move the caption below the connector.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "3:01",
+   "severity": "minor",
+   "problem": "'relay, offline: never fetched' runs into a tailnet node.",
+   "fix": "Shorten the text or place it under the 25 MB chip.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "0:17",
+   "severity": "minor",
+   "problem": "'slirp' is said with no pronunciation cue beyond its spelling, and the chapter uses it in nearly every frame.",
+   "fix": "Give the pronunciation once, in the caption or the narration.",
+   "grader": 1
+  },
+  {
+   "chapter": 2,
+   "at": "2:16",
+   "severity": "minor",
+   "problem": "'Fails at the connector timeout instead of hanging forever' is a rule in the code, shown as a live 'apk add' failure that is not labelled as illustrative.",
+   "fix": "Label the apk shot as a recorded run, or say the connector is designed to fail within its timeout.",
+   "grader": 2
+  },
+  {
+   "chapter": 2,
+   "at": "2:34",
+   "severity": "minor",
+   "problem": "The access-rule test is framed as hypothetical, but the cited evidence records a Headscale ACL run that denied the browser node and saw no request from it. The result is never reported, and the run used Headscale, not Tailscale.",
+   "fix": "Report the run and its result, and say it used Headscale.",
+   "grader": 3
+  },
+  {
+   "chapter": 2,
+   "at": "2:16",
+   "severity": "minor",
+   "problem": "The caption 'at the timeout, not a hang' lands on top of the 'slirp' label.",
+   "fix": "Move the caption below the failed connector.",
+   "grader": 3
+  },
+  {
+   "chapter": 3,
+   "at": "0:52",
+   "severity": "minor",
+   "problem": "'$ make install' sits beside the 11.5 MB snapshot with no explanation, so it reads as the command that takes the snapshot.",
+   "fix": "Label it as the build step or cut it.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "Units mix. Ch3's '11.5 MB' is decimal (11,530,215 bytes, about 11.0 MiB) while '128 MB of RAM' is binary; ch1's '12.5 MB' and '768 MB' are MiB.",
+   "fix": "Use MiB throughout, or state which unit each figure uses.",
+   "grader": 1
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Smaller than most photo albums' compares a file size to a physical object, so it says little.",
+   "fix": "Use a concrete comparison, such as a number of phone photos.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:54",
+   "severity": "minor",
+   "problem": "'Which generation of your writes it saw' is never defined, and a newcomer cannot picture it.",
+   "fix": "Add a clause, e.g. 'the count of overlay writes at the moment of saving'.",
+   "grader": 2
+  },
+  {
+   "chapter": 3,
+   "at": "0:43",
+   "severity": "minor",
+   "problem": "'Smaller than most photo albums' compares to nothing measurable.",
+   "fix": "State the ratio instead: 11.5 MB is about 9% of the 128 MB of RAM, which the frame already shows.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "4:01",
+   "severity": "minor",
+   "problem": "The ledger slides are tagged 'Not built yet', while the rest of the chapter uses 'Design, not built yet'.",
+   "fix": "Use one tag.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:13",
+   "severity": "minor",
+   "problem": "'Time is measured in retired instructions, never in seconds' carries the whole chapter but has no source line and no design tag.",
+   "fix": "Cite the design section or mark it as a design decision.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "2:20",
+   "severity": "minor",
+   "problem": "The 'restored machine' box sits on top of the keyframe bars, and its label is hard to read there.",
+   "fix": "Move the box above the timeline during the restore beat.",
+   "grader": 1
+  },
+  {
+   "chapter": 4,
+   "at": "1:26",
+   "severity": "minor",
+   "problem": "'Megabytes a minute instead of terabytes a second' is spoken as fact; the screen says 'an estimate' and no source is given.",
+   "fix": "Say 'an estimate' in the narration as well.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "3:21",
+   "severity": "minor",
+   "problem": "'A sibling book on this shelf' points at a book a viewer may not have seen, so the claim leans on outside knowledge.",
+   "fix": "Name the book, or cut the reference.",
+   "grader": 2
+  },
+  {
+   "chapter": 4,
+   "at": "1:57",
+   "severity": "minor",
+   "problem": "The dirty page map is said to be what 'the compiler uses to spot self-modifying code'. The cited dirty-tracking text covers resetting after boot loads; nothing cited gives the compiler's purpose.",
+   "fix": "Cite the purpose or drop the clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 4,
+   "at": "3:21",
+   "severity": "minor",
+   "problem": "'A sibling book on this shelf' points outside the piece, so a viewer without that book loses the link.",
+   "fix": "Name the book by title and say what it argues in one clause.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "3:37",
+   "severity": "minor",
+   "problem": "'Even one holding three of six shards learns nothing useful' is absolute. The cited sources cover systematic codes only, and the claim rests on the encryption step, which the segment does not mention.",
+   "fix": "State the assumption (authenticated encryption before coding) and the metadata that still leaks, such as shard count and size.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:29",
+   "severity": "minor",
+   "problem": "'Public: the base image' runs into the 'Design, not built yet' tag from 2:29 to 2:45.",
+   "fix": "Move the tag or shorten the label.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "2:13",
+   "severity": "minor",
+   "problem": "The rebuilt shard appears in an empty dashed circle in the middle while 'a fresh tab' labels d2. The closed tab's slot is never refilled, so a viewer cannot see where the shard went.",
+   "fix": "Show the new tab in the closed tab's position, with the shard arriving on it.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "0:57",
+   "severity": "minor",
+   "problem": "'Tabs = nodes' and 'Chunks = workload' sit on the tab icons.",
+   "fix": "Move the labels outside the ring.",
+   "grader": 1
+  },
+  {
+   "chapter": 5,
+   "at": "1:50",
+   "severity": "minor",
+   "problem": "The 4+2 shard picture appears about 4 s after 'four data shards plus two parity shards' is said (1:42–1:50).",
+   "fix": "Show the shard grid on the word 'shards'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "3:37",
+   "severity": "minor",
+   "problem": "'Learns nothing useful' overstates privacy: a peer holding three shards still sees their size and timing.",
+   "fix": "Add 'beyond its size and timing'.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:29",
+   "severity": "minor",
+   "problem": "The 'Public: the base image' label collides with the 'Design, not built yet' tag in the first frames.",
+   "fix": "Move the tag or the label.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'The least reliable nodes ever fielded' is an unsupported superlative.",
+   "fix": "Say 'less reliable than servers' or cite a source for the claim.",
+   "grader": 2
+  },
+  {
+   "chapter": 5,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'Tabs are the least reliable nodes ever fielded' is a superlative with no source.",
+   "fix": "Drop the superlative or give the figure it rests on.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "3:37",
+   "severity": "minor",
+   "problem": "The shard claim cites a note that secret-sharing erasure codes are never systematic. The claim that three of six shards reveal nothing rests on encryption, which the cited sources do not tie to the shards.",
+   "fix": "Cite the ciphertext-hiding property or the encryption scheme for that line.",
+   "grader": 3
+  },
+  {
+   "chapter": 5,
+   "at": "2:32",
+   "severity": "minor",
+   "problem": "The 'Design, not built yet' pill sits on the 'Public: the base image' title.",
+   "fix": "Move the pill or the title.",
+   "grader": 3
+  }
+ ],
+ "bestMoment": "ch5 at 4:38 to 4:55: the tailnet becomes one machine with a public half that is placed and repaired and a locked private half, and the closing words 'Everyone stores it. Only you can read it.' land on the lock and the frame. It is the one moment where the picture, the sound and the book's thesis finish together.",
+ "confidence": "High on visual and sync: I read all 56 page frames and all 27 per-second sheets, and checked labels against the narration. Medium on sound: I went by the measured numbers, not by listening. Medium on accuracy: I checked the arithmetic and the quotes I was given, but did not open the cited repo files, so the source judgments rest on those quotes. I did not use the grader-*.jsonl files in the folder.",
+ "each": [
+  {
+   "accuracy": 7,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 7.5,
+   "visual": 7.5,
+   "sync": 8.5,
+   "sound": 8,
+   "curiosity": 8.5
+  },
+  {
+   "accuracy": 6,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 7.5,
+   "sync": 8,
+   "sound": 8,
+   "curiosity": 8
+  },
+  {
+   "accuracy": 6.5,
+   "depth": 8,
+   "clarity": 7.5,
+   "story": 8,
+   "visual": 8,
+   "sync": 9,
+   "sound": 8,
+   "curiosity": 8.5
+  }
+ ],
+ "reasons": [
+  {
+   "accuracy": "Most claims carry an exact quote from code or a design doc, and the arithmetic holds (6,144 x 128 KiB = 768 MiB; 8,781,824 / 131,072 = chunk 67; 11.5 MB x 10 million a second = 115 TB; six shards = 1.5x). It drops for unsourced figures (3,765 distinct objects at ch1 0:42; the 40 s versus 1 s boot and restore at ch3 1:52) and for two overreaches: ch3 at 2:22 presents restore from object storage on any tab as working, and ch4 at 0:55 calls every run proven deterministic from a golden fingerprint that covers test programs.",
+   "depth": "The mechanisms are specific and checkable: the offset division, the three-access readahead, copy-on-write blocks, slirp frames and window credit, the snapshot's three bindings, zero-run encoding, instruction-counted time, and the cross-user deduplication cost that ch5 states at 4:13. An expert would respect the chunk and snapshot chapters. The design material (most of ch4 and ch5) stays conceptual, and the ch2 deny-the-browser test at 2:34 is described but its result is never given.",
+   "clarity": "Most terms are introduced before use: chunk, manifest, copy-on-write, window credit, retired instructions, keyframe, the wall-clock rule. Some words arrive unexplained: 'half-close' (ch2 at 1:05), 'IPFS' is never expanded (ch5 at 0:17), and 'SHA-256' appears only on screen (ch1 at 1:27). The shard-scatter sentence in ch5 at 3:15 is long for a listener.",
+   "story": "The five chapters form an arc: chunks become a swarm (ch1), the tab becomes a node (ch2), the machine freezes and restores (ch3), the restore rule becomes a replay rule (ch4), and the swarm becomes a private cluster (ch5). Each chapter ends with a forward hook ('Next: how to freeze all of it', 'Replay where it is proven'). The test planted in ch2 is never paid off with the result the evidence holds, and the close, 'Everyone stores it. Only you can read it.', is the memorable line.",
+   "visual": "Most frames carry the idea: the 768 MB bar, the chunk grid, the 1.5x versus 3x bars, the refused-and-boots-normally flowchart, and the crossed-out 115 TB/s stack. Collisions hold it back: 'Public: the base image' runs into the 'Design, not built yet' tag (ch5 at 2:29), 'at the timeout, not a hang' crowds the slirp label (ch2 at 2:16), 'Name = content' is mid-fade over 'one file' on the last frame of ch1 line 3 (0:58), and 'Tabs = nodes' sits on the tab icons (ch5 at 0:57). In ch5 at 2:13 the rebuilt shard appears in an empty dashed circle and the closed tab's slot is never refilled.",
+   "sync": "With the audio played live, picture and sound stayed within 27 to 36 ms. Labels land 0.3 to 0.4 s after their word (median), and no number shows early. The counters climb as the words arrive: 17 to 100 chunks in ch1 (1:47 to 1:51), 100,000 requests (ch1, 2:51), and 115 TB (ch4, 0:24). Some names stand 19 to 23 s before they are spoken ('your tab' at ch1 5:07, 'the guest' at ch2 0:17); that is allowed but loosens the link between label and voice.",
+   "sound": "The recording is consistent: 142 to 151 words a minute per chapter, lines between 101 and 174 with most near 150 to 170, no slips in any chapter, -17.3 to -17.4 LUFS, and pauses up to 1.66 s. Three to six lines per chapter in ch1 to ch4 were hurried and slowed to 168 wpm before measuring, so the delivery was pushed a little; the 101 wpm line in ch4 is the slow end. 'slirp' (ch2 at 0:17) has no pronunciation cue beyond its spelling.",
+   "curiosity": "Several mental models are new and checkable: a machine as a function of its inputs, time counted in retired instructions, the swarm as a cluster with a control plane, and one stream holding machine, user and agent. The ch4 ledger ('Missing: a full recorder') and the 'Design, not built yet' tags make the open questions sharp and honest, and the ch5 close leaves a reason to read the code."
+  },
+  {
+   "accuracy": "Most quoted numbers check out: 6,144 chunks, 128 KiB, the 256 KiB window, the 11.5 MB snapshot, and ch1 1:12–1:27 (8,781,824 ÷ 131,072 = chunk 67 exactly). Several claims fail: ch5 2:13 says no coordinator touched the data while a controller rebuilds a shard; ch5 0:00 presents the design-only swarm as existing; ch3 2:22 says a snapshot restores anywhere, but the cited doc requires a replay proof first; and ch3 1:52 (40 s vs 1 s), ch1 0:42 (3,765 'in the real release') and ch1 1:42 (100 chunks, 12.5 MB) have no source. ch4 0:55 says the build 'proves' the machine is a function, but the cited test checks named programs against a golden fingerprint.",
+   "depth": "Strong where a viewer can check the mechanism: the chunk arithmetic (ch1 1:12–1:27), the 1-bit-per-chunk bitmap at 768 bytes (ch5 1:15), the (6,4) math with 1.5× against 3× (ch5 1:50–2:04), and the cost of per-user keys to deduplication (ch5 4:13). Thinner where an expert would press: slirp's handling of TCP is never explained (ch2 0:17–0:35), keyframe savings are asserted without a size (ch4 1:57–2:16), and 'learns nothing useful' (ch5 3:37) ignores size and timing metadata.",
+   "clarity": "Terms are mostly shown before they are needed, and the script is written for the ear: '10.0.2.15' is read as 'ten dot zero dot two dot fifteen', and the protocol frames are spoken in full (ch2 1:05). Some terms stay undefined: 'which generation of your writes' (ch3 0:54), 'delta-encoded' (ch5 4:13) and 'one core' in the ledger (ch4 2:37). 'A sibling book on this shelf' (ch4 3:21) assumes the viewer has read another book.",
+   "story": "Five chapters build one arc from fetching a block (ch1) to a cluster only you can read (ch5). Chapters hand off on purpose ('Next: how to freeze all of it', ch2 3:04), ch4 answers its own opening goal with an honest ledger, and ch5 closes on 'Only you can read it.' The arc breaks in one place: the ch2 identity test is staged as a red '→ refuted' and its result is never given (ch2 2:34–2:52).",
+   "visual": "A consistent system with legible captions and clean last frames in most chapters. The chunk grid (ch1 0:30–0:58) and the arrow stream (ch4 0:40–0:55) carry the idea without the caption. Weaker: the ch4 ledger and the ch3 flowchart are word lists in boxes (ch4 2:37–2:57), and there are small collisions: 'Public: the base image' under the Design tag (ch5 2:29), 'Tabs = nodes' over a node (ch5 0:55), and a '3,768' counter flash at ch1 0:50.",
+   "sync": "Labels land about 0.3–0.4 s after the word, no result appears before it is said, and motion matches the narration in nearly every beat (the chunk counter reaches 100 as the line says 'one hundred', ch1 1:51; the 'silent' ring lands at ch3 1:22). The lag is in ch5: the shards appear about 4 s after 'four data shards plus two parity shards' (ch5 1:42–1:50), and 'a tab closes' comes about 2 s after 'one vanishes' (ch5 2:00). Names appear early, which the rubric allows.",
+   "sound": "The measured recording is clean: per-line pace 101–174 wpm, mostly 150–168, with no slips; loudness -17.3 to -17.4 LUFS, peaks at -1.3 to -1.7 dB, longest pause 1.66 s; picture and sound stayed within 36 ms. The cost: 17 lines were hurried and time-stretched to 168 wpm (ch1 4, ch2 4, ch3 6, ch4 3), and a listener may hear the stretch."
+  },
+  {
+   "accuracy": "Most lines trace to the cited code and docs, but the figures that carry chapters do not: 3,765 distinct objects (ch1 0:42), 100 chunks and 12.5 MB (ch1 1:42), and about 40 s of boot against about 1 s of restore (ch3 1:52) have no source in the list. The critical one is ch3 2:22: a tab on the matching build restores from object storage, while the cited session-replay doc says a different host is supported only after its replay proof.",
+   "depth": "The mechanisms are real and the numbers check out: 8,781,824 ÷ 131,072 is chunk 67 with remainder 0 (ch1 1:14), 11.5 MB at 10 million instructions a second is 115 TB/s (ch4 0:24), and 6,144 chunks fit in a 768-byte bitmap (ch5 1:15). Edge cases are covered: hash mismatch and refetch (ch1 1:27), a short snapshot piece (ch3 1:36), stalled window credit (ch2 1:33), 4-of-6 erasure (ch5 1:50), and the dedupe cost of per-user keys (ch5 4:13). It is held back by the unsourced headline figures.",
+   "clarity": "Most beats carry one idea, and the picture shows it: the offset as a division (ch1 1:12-1:27), three bindings that refuse a stale snapshot (ch3 1:00-1:25), and instructions as places on a timeline (ch4 1:13). Some jargon is never explained for the ear: 'virtio' (ch1 1:11), 'half-close' in the frame list (ch2 1:05), 'tailnet' only half-defined (ch1 3:17), and 'Kubernetes controller loop' (ch5 1:24). The ch2 frame list runs six protocol names together in one breath.",
+   "story": "Callbacks work: ch5 opens on the ch1 torrent (0:00) and pays off the 'nobody is responsible' setup with the reconciler (ch5 1:24), ch2 ends by handing off to ch3, and ch4 opens on the original goal and closes on an honest ledger. The closing lines land: 'The image your team boots every day is the one that boots fastest' (ch1 5:44) and 'Only you can read it' (ch5 4:38). It is held back by the 'sibling book' pointer (ch4 3:21) and by the access-rule test in ch2 (2:34), which is set up and never reported.",
+   "visual": "Most frames carry the idea without the caption: the division, the three locks, the stream's arrows, and the shard grid losing one tab and rebuilding (ch5 2:00-2:25). It is held back by small collisions: 'at the timeout, not a hang' on the 'slirp' label (ch2 2:16), the 'Design' pill over the 'Public' title (ch5 2:32), and 'misses only' across the bucket arrows (ch1 2:55). The 'drawn 10× faster' pill beside a 40 s axis (ch3 1:57) is unclear.",
+   "sync": "Labels arrive a median 0.3 s after the word, no number comes early, the picture is never more than 36 ms from the sound, and no stretch is still. The small sheets show motion in the gaps, including the chapter tails. Names stand beside their objects 14 to 23 s early ('your tab' at ch1 5:07, 'the guest' at ch2 0:17), which the rubric allows.",
+   "sound": "Pace runs 129 to 172 wpm, most lines near 150 to 168, inside the 110 to 170 band; every word was heard as written, and loudness is about -17 LUFS with pauses under 1.7 s. Numbers are spoken for the ear ('ten dot zero dot two dot fifteen', 'four kilobytes'). It is held back by hurried lines in ch1, ch3 and ch4 that were time-stretched to 168 wpm, and by clause-heavy runs such as ch2 1:05 and ch5 4:13.",
+   "curiosity": "The hooks are sharp and checkable: 'instruction four billion is a place; half past two is not' (ch4 1:13), 'name equals content' (ch1 0:44), and 'the swarm is accidental, the bucket is the seed' (ch1 3:17). The sources point at code and design docs, so a viewer can go and check. It is held back a little by the ch4 'sibling book' aside."
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.56,
+   "scores": {
+    "accuracy": 6,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 7.5,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 2,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.75,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 7.5,
+    "clarity": 7.5,
+    "story": 8,
+    "visual": 7.5,
+    "sync": 8.5,
+    "sound": 8,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  }
+ ]
+}

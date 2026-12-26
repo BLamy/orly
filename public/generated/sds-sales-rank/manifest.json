@@ -4,6 +4,36 @@
   "title": "The Sales Rank",
   "animal": "animal.webp",
   "accent": "#d6202b",
+  "renewed": {
+    "on": "2026-12-26",
+    "changedLines": {
+      "requestedModel": "claude-haiku-5-5",
+      "usedModels": [
+        "claude-haiku-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "scenes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    },
+    "sceneFixes": {
+      "requestedModel": "claude-opus-5-5",
+      "usedModels": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5"
+      ],
+      "provider": "anthropic",
+      "authentication": "claude-plan"
+    }
+  },
+  "sources": "sources.json",
   "chapters": [
     {
       "number": 1,
@@ -13,15 +43,15 @@
       "audio": "audio/chapter-1.mp3",
       "cues": [
         0,
-        11.215,
-        20.747,
-        32.381,
-        41.796,
-        53.371,
-        64.471,
-        74.583
+        13.483,
+        24.446,
+        37.098,
+        47.366,
+        60.457,
+        72.848,
+        84.285
       ],
-      "duration": 84.521
+      "duration": 97.71
     },
     {
       "number": 2,
@@ -31,16 +61,16 @@
       "audio": "audio/chapter-2.mp3",
       "cues": [
         0,
-        11.796,
-        21.443,
-        32.031,
-        43.85,
-        54.961,
-        63.448,
-        74.71,
-        85.576
+        13.172,
+        25.976,
+        38.611,
+        51.615,
+        66.471,
+        80.298,
+        95,
+        108.796
       ],
-      "duration": 98.127
+      "duration": 126.099
     },
     {
       "number": 3,
@@ -50,15 +80,15 @@
       "audio": "audio/chapter-3.mp3",
       "cues": [
         0,
-        10.67,
-        20.538,
-        31.138,
-        44.408,
-        56.727,
-        68.604,
-        80.852
+        11.987,
+        26.063,
+        38.451,
+        53.907,
+        67.682,
+        80.704,
+        94.471
       ],
-      "duration": 94.459
+      "duration": 111.731
     }
   ]
 }

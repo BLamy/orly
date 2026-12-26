@@ -1,240 +1,601 @@
-// Agent CODEOWNERS — chapter 4: The Worked Example, End to End.
-// Grounded in "End-to-end run, one worked example": four changed files, a
-// CODEOWNERS-derived plan, two agents running in parallel on only their
-// matched files, one blocking finding (the migration) and one warning (the
-// dependency), one sticky comment, a failing then a passing required check
-// after a fix and a rerun against the new head SHA.
-import { CAMERA_HOME, Camera, STAGE_H, STAGE_W, Timeline, cameraInterp, colors, ease } from '../../core';
+// Agent CODEOWNERS, chapter 4: one example pull request, end to end. Its rows are routed to two agent lanes, which
+// find a blocking problem and a warning, fold into one sticky comment, fail the check, rerun after the fix, and pass.
+import { Camera, CAMERA_HOME, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
+import recording from './chapter-4.voice.json';
+import {
+  AMBER,
+  AMBER_HI,
+  AgentBadge,
+  CastDefs,
+  CheckPill,
+  Chip,
+  Code,
+  DIM,
+  Example,
+  GREEN,
+  GREY,
+  Halo,
+  INK,
+  NIGHT,
+  Padlock,
+  RED,
+  RobotIcon,
+  Spinner,
+  T,
+  TEAL,
+  TEAL_HI,
+  Tick,
+  Wire,
+  agentBadgeWidth,
+  checkPillWidth,
+  clamp,
+  lerp,
+  mix,
+  smooth,
+  stag,
+} from './cast';
 
-const clamp01 = (u: number) => Math.max(0, Math.min(1, u));
-const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
-const mono = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const voice = voiceTrack(recording);
+const ID = 'agent-codeowners-4';
 
-const FILES = [
-  'prisma/migrations/20260820_add_event_status/migration.sql',
-  'package.json',
-  'pnpm-lock.yaml',
-  'src/components/EventStatus.tsx',
-];
+// ───────────── data (example names, from the plan) ─────────────
+const FILES = ['prisma/migrations/…/migration.sql', 'package.json', 'pnpm-lock.yaml', 'src/components/EventStatus.tsx'];
+const AGENTS = ['@claude/db-review', '@codex/package-json-review'];
 
-export function buildScene() {
+// ───────────── layout ─────────────
+const CARD = { x: 60, y: 160, w: 520, h: 280 };
+const rowY = (i: number) => 245 + i * 55;
+const PILL_FS = 26;
+const PILL_W = checkPillWidth(PILL_FS);
+const PILL = { x: 1220 - PILL_W, y: 92 };
+const LANE = { x: 630, w: 570, h: 76 };
+const LANE_Y = [250, 338];
+const BUBBLE = { x: 612, y: 160, w: 602, h: 232 };
+const RED_CARD = { x: 620, y: 128, w: 590, h: 156 };
+const AMB_CARD = { x: 620, y: 296, w: 590, h: 136 };
+const STRIP = { x: 60, y: 36, w: 820, h: 88 };
+
+type Rect = { x: number; y: number; w: number; h: number };
+const lerpRect = (a: Rect, b: Rect, u: number): Rect => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), w: lerp(a.w, b.w, u), h: lerp(a.h, b.h, u) });
+const laneRect = (i: number): Rect => ({ x: LANE.x, y: LANE_Y[i] - LANE.h / 2, w: LANE.w, h: LANE.h });
+
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const filesU = tl.channel('filesU', 0);
-  const planU = tl.channel('planU', 0);
-  const asideU = tl.channel('asideU', 0);
-  const laneU = tl.channel('laneU', 0);
-  const spinU = tl.channel('spinU', 0);
-  const findCodexU = tl.channel('findCodexU', 0);
-  const claudeStage = tl.channel('claudeStage', 0); // 0 hidden · 1 finding · 2 fix · 3 resolved
-  const stickyU = tl.channel('stickyU', 0);
-  const checkU = tl.channel('checkU', 0);
-  const checkGreenU = tl.channel('checkGreenU', 0);
-  const closeU = tl.channel('closeU', 0);
+  const life = tl.channel('life', 0);
+  const card = tl.channel('card', 0);
+  const rows = tl.channel('rows', 0);
+  const pill = tl.channel('pill', 0);
+  const strip = tl.channel('strip', 0);
+  const rowA = tl.channel('rowA', 0);
+  const badgeA = tl.channel('badgeA', 0);
+  const depsHi = tl.channel('depsHi', 0);
+  const rowB = tl.channel('rowB', 0);
+  const badgeB = tl.channel('badgeB', 0);
+  const ownRow = tl.channel('ownRow', 0);
+  const noAgent = tl.channel('noAgent', 0);
+  const lanes = tl.channel('lanes', 0);
+  const parallel = tl.channel('parallel', 0);
+  const wires = tl.channel('wires', 0);
+  const fence = tl.channel('fence', 0);
+  const run = tl.channel('run', 0); // the check is running
+  const runA = tl.channel('runA', 0);
+  const runB = tl.channel('runB', 0);
+  const expA = tl.channel('expA', 0);
+  const blockChip = tl.channel('blockChip', 0);
+  const snippet = tl.channel('snippet', 0);
+  const noDefault = tl.channel('noDefault', 0);
+  const table = tl.channel('table', 0);
+  const expB = tl.channel('expB', 0);
+  const unused = tl.channel('unused', 0);
+  const passes = tl.channel('passes', 0);
+  const bubble = tl.channel('bubble', 0);
+  const count = tl.channel('count', 0);
+  const inPlace = tl.channel('inPlace', 0);
+  const fail = tl.channel('fail', 0);
+  const because = tl.channel('because', 0);
+  const steps = tl.channel('steps', 0); // 0..3
+  const stepsOpen = tl.channel('stepsOpen', 0);
+  const commit = tl.channel('commit', 0);
+  const cancel = tl.channel('cancel', 0);
+  const restart = tl.channel('restart', 0);
+  const cleanA = tl.channel('cleanA', 0);
+  const resolved = tl.channel('resolved', 0);
+  const againB = tl.channel('againB', 0);
+  const stays = tl.channel('stays', 0);
+  const pass = tl.channel('pass', 0);
+  const recap = tl.channel('recap', 0); // 0..4
 
-  let t = 0.5;
-  t = tl.caption({ at: t, dur: 6.2, text: "Here's a pull request with four changed files: a new migration, a dependency bump, its lockfile, and one interface component." });
-  tl.tween(filesU, 1, { at: 0.7, dur: 1.6, ease: ease.enter });
-  tl.tween(cam, { x: 640, y: 150, k: 1.1 }, { at: 0.9, dur: 1.3, ease: ease.move });
-  t = tl.hold(t, 0);
+  tl.tween(life, 1, { at: 0, dur: voice.duration, ease: ease.linear });
 
-  t = tl.caption({ at: t, dur: 6.4, text: 'The ownership file turns that into a plan. The migration goes to database review. The dependency files go to the package file reviewer.' });
-  tl.tween(planU, 1, { at: t - 5.6, dur: 1.6, ease: ease.enter });
-  tl.tween(asideU, 1, { at: t - 3.6, dur: 1.2, ease: ease.enter });
-  tl.tween(cam, { x: 620, y: 250, k: 1.1 }, { at: t - 5.4, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 0 — four changed files and one waiting check.
+  tl.tween(card, 1, { at: 0.05, dur: 0.6, ease: ease.enter });
+  tl.tween(pill, 1, { at: voice.on(0, 'four') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(rows, 1, { at: voice.on(0, 'new migration') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rows, 2, { at: voice.on(0, 'dependency') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rows, 3, { at: voice.on(0, 'lockfile') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rows, 4, { at: voice.on(0, 'interface') - 0.1, dur: 0.5, ease: ease.enter });
 
-  t = tl.caption({ at: t, dur: 6.4, text: 'Each agent runs once, in parallel, seeing only its own matched files and the relevant diff — never the whole repository.' });
-  tl.tween(laneU, 1, { at: t - 5.6, dur: 1.4, ease: ease.enter });
-  tl.tween(spinU, 1, { at: t - 4.6, dur: 3.4, ease: ease.linear });
-  tl.tween(cam, { x: 620, y: 300, k: 1.05 }, { at: t - 5.4, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 1 — CODEOWNERS turns it into a plan.
+  tl.tween(strip, 1, { at: voice.on(1, 'ownership') - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(rowA, 1, { at: voice.on(1, 'migration goes') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(badgeA, 1, { at: voice.on(1, 'database review') - 0.2, dur: 1.0, ease: ease.move });
+  tl.tween(depsHi, 1, { at: voice.on(1, 'dependency files') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(rowB, 1, { at: voice.on(1, 'reach') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(badgeB, 1, { at: voice.on(1, 'package file reviewer') - 0.1, dur: 1.0, ease: ease.move });
+  tl.tween(ownRow, 1, { at: voice.on(1, 'row of their own') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(noAgent, 1, { at: voice.on(1, 'their own') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(depsHi, 0, { at: voice.end(1) + 0.1, dur: 0.4, ease: ease.move });
 
-  t = tl.caption({ at: t, dur: 7.0, text: 'Database review finds a blocking problem: a new not null column, with no default, that will break every row already sitting in the table.' });
-  tl.tween(claudeStage, 1, { at: t - 6.2, dur: 1.4, ease: ease.enter });
-  tl.tween(cam, { x: 560, y: 400, k: 1.05 }, { at: t - 6.0, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 2 — each agent runs once, in parallel, on its own files only.
+  const t2 = voice.at(2);
+  tl.tween(strip, 0, { at: t2 - 0.1, dur: 0.6, ease: ease.move });
+  tl.tween(ownRow, 0, { at: t2 - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(lanes, 1, { at: voice.on(2, 'runs once') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(run, 1, { at: voice.on(2, 'runs once'), dur: 0.4, ease: ease.enter });
+  tl.tween(runA, 1, { at: voice.on(2, 'runs once'), dur: 0.4, ease: ease.enter });
+  tl.tween(runB, 1, { at: voice.on(2, 'runs once'), dur: 0.4, ease: ease.enter });
+  tl.tween(parallel, 1, { at: voice.on(2, 'in parallel') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(wires, 1, { at: voice.on(2, 'only its own') - 0.1, dur: 0.9, ease: ease.draw });
+  tl.tween(fence, 1, { at: voice.on(2, 'never') - 0.1, dur: 0.8, ease: ease.draw });
 
-  t = tl.caption({ at: t, dur: 6.2, text: 'The package file reviewer finds an unused new dependency. Worth a comment, but not risky enough to block anything — it warns, and it passes.' });
-  tl.tween(findCodexU, 1, { at: t - 5.4, dur: 1.4, ease: ease.enter });
-  tl.tween(cam, { x: 680, y: 400, k: 1.05 }, { at: t - 5.2, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 3 — a blocking problem in the migration.
+  const t3 = voice.at(3);
+  tl.tween(fence, 0, { at: t3, dur: 0.5, ease: ease.move });
+  tl.tween(parallel, 0, { at: t3, dur: 0.5, ease: ease.move });
+  tl.tween(noAgent, 0, { at: t3, dur: 0.5, ease: ease.move });
+  tl.tween(runA, 0, { at: voice.on(3, 'finds') - 0.1, dur: 0.3, ease: ease.move });
+  tl.tween(expA, 1, { at: voice.on(3, 'finds') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(blockChip, 1, { at: voice.on(3, 'blocking') - 0.1, dur: 0.4, ease: ease.pop });
+  tl.tween(snippet, 1, { at: voice.on(3, 'new not null') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(noDefault, 1, { at: voice.on(3, 'no default') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(table, 1, { at: voice.on(3, 'break') - 0.1, dur: 0.6, ease: ease.enter });
 
-  t = tl.caption({ at: t, dur: 6.6, text: 'One blocking finding and one warning collapse into a single sticky comment on the pull request, updated in place on every push.' });
-  tl.tween(stickyU, 1, { at: t - 5.8, dur: 1.6, ease: ease.enter });
-  tl.tween(cam, { x: 640, y: 380, k: 1.0 }, { at: t - 5.6, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 4 — a warning that passes.
+  tl.tween(runB, 0, { at: voice.on(4, 'finds') - 0.1, dur: 0.3, ease: ease.move });
+  tl.tween(expB, 1, { at: voice.on(4, 'finds') - 0.1, dur: 0.9, ease: ease.move });
+  tl.tween(unused, 1, { at: voice.on(4, 'unused') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(passes, 1, { at: voice.on(4, 'it passes') - 0.1, dur: 0.4, ease: ease.pop });
+  tl.tween(run, 0, { at: voice.end(4), dur: 0.3, ease: ease.move });
 
-  t = tl.caption({ at: t, dur: 6.2, text: 'The one required check, agent code review, fails — because of the blocking migration finding, and only because of it.' });
-  tl.tween(checkU, 1, { at: t - 5.4, dur: 1.2, ease: ease.pop });
-  tl.tween(cam, { x: 580, y: 400, k: 1.05 }, { at: t - 5.2, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 5 — both fold into one sticky comment, updated in place.
+  const tFold = voice.on(5, 'collapse') - 0.1;
+  tl.tween(wires, 0, { at: tFold, dur: 0.5, ease: ease.move });
+  tl.tween(expA, 0, { at: tFold, dur: 1.0, ease: ease.move });
+  tl.tween(expB, 0, { at: tFold, dur: 1.0, ease: ease.move });
+  tl.tween(bubble, 1, { at: tFold + 0.4, dur: 0.9, ease: ease.move });
+  tl.tween(count, 1, { at: voice.on(5, 'sticky') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(inPlace, 1, { at: voice.on(5, 'updated') - 0.1, dur: 0.5, ease: ease.enter });
 
-  t = tl.caption({ at: t, dur: 6.6, text: 'The author fixes it with the known safe sequence: add the column nullable, backfill the existing rows, then constrain it not null.' });
-  tl.tween(claudeStage, 2, { at: t - 5.8, dur: 1.4, ease: ease.enter });
-  tl.tween(cam, { x: 560, y: 400, k: 1.05 }, { at: t - 5.6, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 6 — the one required check fails, only because of the blocking finding.
+  tl.tween(inPlace, 0, { at: voice.at(6), dur: 0.4, ease: ease.move });
+  tl.tween(fail, 1, { at: voice.on(6, 'fails') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(because, 1, { at: voice.on(6, 'because') - 0.1, dur: 0.8, ease: ease.draw });
 
-  t = tl.caption({ at: t, dur: 6.2, text: 'A new commit means a fresh head revision. A new push event cancels the stale run and starts both agents again from scratch.' });
-  tl.tween(spinU, 2, { at: t - 5.4, dur: 2.0, ease: ease.linear });
-  tl.tween(cam, { x: 640, y: 360, k: 1.0 }, { at: t - 5.2, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 7 — the safe three-step fix.
+  tl.tween(count, 0, { at: voice.at(7) - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(stepsOpen, 1, { at: voice.at(7) - 0.1, dur: 0.8, ease: ease.move });
+  tl.tween(steps, 1, { at: voice.on(7, 'add the column') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(steps, 2, { at: voice.on(7, 'backfill') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(steps, 3, { at: voice.on(7, 'constrain') - 0.1, dur: 0.6, ease: ease.enter });
 
-  t = tl.caption({ at: t, dur: 6.8, text: 'Database review reruns against the fixed migration and finds nothing this time. The sticky comment marks the old finding resolved since the previous push.' });
-  tl.tween(claudeStage, 3, { at: t - 6.0, dur: 1.4, ease: ease.enter });
-  tl.tween(cam, { x: 560, y: 400, k: 1.05 }, { at: t - 5.8, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 8 — a new commit cancels the stale run; both agents start over.
+  const t8 = voice.at(8);
+  tl.tween(stepsOpen, 0, { at: t8 - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(commit, 1, { at: voice.on(8, 'new commit') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(cancel, 1, { at: voice.on(8, 'cancels') - 0.1, dur: 0.7, ease: ease.move });
+  tl.tween(because, 0, { at: voice.on(8, 'cancels') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(restart, 1, { at: voice.on(8, 'starts both') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(run, 1, { at: voice.on(8, 'starts both') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(runA, 1, { at: voice.on(8, 'starts both') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(runB, 1, { at: voice.on(8, 'starts both') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(wires, 1, { at: voice.on(8, 'starts both'), dur: 0.8, ease: ease.draw });
 
-  t = tl.caption({ at: t, dur: 6.4, text: 'The package file reviewer still warns about the same dependency, but nothing left is blocking. The required check turns green.' });
-  tl.tween(checkGreenU, 1, { at: t - 5.6, dur: 1.2, ease: ease.pop });
-  tl.tween(cam, { x: 640, y: 360, k: 1.0 }, { at: t - 5.4, dur: 1.4, ease: ease.move });
-  t = tl.hold(t, 0);
+  // 9 — database review finds nothing; the old finding is resolved.
+  tl.tween(runA, 0, { at: voice.on(9, 'finds nothing') - 0.1, dur: 0.3, ease: ease.move });
+  tl.tween(cleanA, 1, { at: voice.on(9, 'finds nothing') - 0.1, dur: 0.6, ease: ease.pop });
+  tl.tween(resolved, 1, { at: voice.on(9, 'resolved') - 0.1, dur: 0.7, ease: ease.move });
 
-  t = tl.caption({ at: t, dur: 6.6, text: 'One blocking finding, one fix, one rerun, one green check — ownership file routing, real agents, real code, start to finish.' });
-  tl.tween(closeU, 1, { at: t - 5.6, dur: 1.0, ease: ease.enter });
-  tl.tween(cam, { x: 640, y: 400, k: 0.86 }, { at: t - 5.4, dur: 1.5, ease: ease.move });
-  tl.tween(filesU, 0.14, { at: t - 5.6, dur: 1.0, ease: ease.move });
-  tl.tween(planU, 0.14, { at: t - 5.6, dur: 1.0, ease: ease.move });
-  tl.tween(asideU, 0.1, { at: t - 5.6, dur: 1.0, ease: ease.move });
-  tl.tween(laneU, 0.14, { at: t - 5.6, dur: 1.0, ease: ease.move });
-  tl.tween(findCodexU, 0.14, { at: t - 5.6, dur: 1.0, ease: ease.move });
-  tl.tween(stickyU, 0.14, { at: t - 5.6, dur: 1.0, ease: ease.move });
-  tl.hold(t, 1.0);
+  // 10 — the warning stays; the check turns green.
+  tl.tween(runB, 0, { at: voice.on(10, 'still warns') - 0.1, dur: 0.3, ease: ease.move });
+  tl.tween(againB, 1, { at: voice.on(10, 'still warns') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(stays, 1, { at: voice.on(10, 'same dependency') - 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(wires, 0, { at: voice.on(10, 'nothing left') - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(run, 0, { at: voice.on(10, 'turns green') - 0.2, dur: 0.3, ease: ease.move });
+  tl.tween(pass, 1, { at: voice.on(10, 'turns green') - 0.1, dur: 0.6, ease: ease.enter });
 
-  return { tl, cam, filesU, planU, asideU, laneU, spinU, findCodexU, claudeStage, stickyU, checkU, checkGreenU, closeU };
+  // 11 — the recap.
+  tl.tween(stays, 0, { at: voice.at(11) - 0.1, dur: 0.4, ease: ease.move });
+  tl.tween(recap, 1, { at: voice.on(11, 'one blocking') - 0.1, dur: 0.4, ease: ease.pop });
+  tl.tween(recap, 2, { at: voice.on(11, 'one fix') - 0.1, dur: 0.4, ease: ease.pop });
+  tl.tween(recap, 3, { at: voice.on(11, 'one rerun') - 0.1, dur: 0.4, ease: ease.pop });
+  tl.tween(recap, 4, { at: voice.on(11, 'one green') - 0.1, dur: 0.4, ease: ease.pop });
+
+  return {
+    tl, cam, life, card, rows, pill, strip, rowA, badgeA, depsHi, rowB, badgeB, ownRow, noAgent, lanes, parallel, wires,
+    fence, run, runA, runB, expA, blockChip, snippet, noDefault, table, expB, unused, passes, bubble, count, inPlace,
+    fail, because, steps, stepsOpen, commit, cancel, restart, cleanA, resolved, againB, stays, pass, recap,
+  };
 }
-
 const scene = buildScene();
 
 export function Render({ s }: { s: SceneState }) {
-  const filesU = s.get(scene.filesU);
-  const planU = s.get(scene.planU);
-  const asideU = s.get(scene.asideU);
-  const laneU = s.get(scene.laneU);
-  const spinU = s.get(scene.spinU);
-  const findCodexU = s.get(scene.findCodexU);
-  const claudeStage = s.get(scene.claudeStage);
-  const stickyU = s.get(scene.stickyU);
-  const checkU = s.get(scene.checkU);
-  const checkGreenU = s.get(scene.checkGreenU);
-  const closeU = s.get(scene.closeU);
-  const dim = 1 - closeU;
+  const g = (c: (typeof scene)['card']) => s.get(c);
+  const t = g(scene.life) * voice.duration;
+  const card = g(scene.card);
+  const rows = g(scene.rows);
+  const pill = g(scene.pill);
+  const strip = smooth(g(scene.strip));
+  const rowA = g(scene.rowA);
+  const badgeA = smooth(g(scene.badgeA));
+  const depsHi = g(scene.depsHi);
+  const rowB = g(scene.rowB);
+  const badgeB = smooth(g(scene.badgeB));
+  const ownRow = g(scene.ownRow);
+  const noAgent = g(scene.noAgent);
+  const lanes = smooth(g(scene.lanes));
+  const parallel = g(scene.parallel);
+  const wires = g(scene.wires);
+  const fence = g(scene.fence);
+  const run = g(scene.run);
+  const runA = g(scene.runA);
+  const runB = g(scene.runB);
+  const expA = smooth(g(scene.expA));
+  const blockChip = g(scene.blockChip);
+  const snippet = g(scene.snippet);
+  const noDefault = g(scene.noDefault);
+  const table = g(scene.table);
+  const expB = smooth(g(scene.expB));
+  const unused = g(scene.unused);
+  const passes = g(scene.passes);
+  const bubble = g(scene.bubble);
+  const count = g(scene.count);
+  const inPlace = g(scene.inPlace);
+  const fail = g(scene.fail);
+  const because = g(scene.because);
+  const steps = g(scene.steps);
+  const stepsOpen = smooth(g(scene.stepsOpen));
+  const commit = g(scene.commit);
+  const cancel = g(scene.cancel);
+  const restart = g(scene.restart);
+  const cleanA = g(scene.cleanA);
+  const resolved = g(scene.resolved);
+  const againB = g(scene.againB);
+  const stays = g(scene.stays);
+  const pass = g(scene.pass);
+  const recap = g(scene.recap);
 
-  const findingOp = clamp01(1 - Math.abs(claudeStage - 1)) * (claudeStage < 1.5 ? 1 : 0.15);
-  const fixOp = clamp01(1 - Math.abs(claudeStage - 2));
-  const resolvedOp = clamp01(claudeStage - 2.2);
-  const spinAngle = (spinU % 1) * 360;
-  // the first run ends at spinU 1 and the rerun runs from 1 to 2 (one continuous channel)
-  const rerunning = spinU > 1 && spinU < 2;
-  const claudeRunning = spinU < 1 || rerunning;
-  const codexRunning = findCodexU < 1 || rerunning;
-  const checkPending = rerunning && checkGreenU < 0.5;
+  const spin = t * 400;
+  const breathe = Math.sin(t * 1.3);
+  const crumple = Math.sin(clamp(cancel) * Math.PI); // dips while the old run is thrown away
+  const failNow = fail * (1 - clamp(cancel * 1.5));
+  const recapO = clamp(recap * 3);
 
-  // one agent lane: spinner while it runs, a check mark once its result is in
-  const Lane = ({ x, color, running, rot, name, doneText }: { x: number; color: string; running: boolean; rot: number; name: string; doneText: string }) => (
-    <g transform={`translate(${x} 300)`}>
-      {running
-        ? <circle cx={18} r={14} fill="none" stroke={color} strokeWidth={3} strokeDasharray="60 40" transform={`rotate(${rot})`} opacity={0.9} />
-        : <>
-          <circle cx={18} r={14} fill="none" stroke={colors.POSITIVE} strokeWidth={2} />
-          <text x={18} y={5} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily={mono} fontWeight={700}>✓</text>
-        </>}
-      <text x={46} y={5} fill={running ? color : colors.TEXT} fontSize={14} fontFamily={mono}>{running ? `${name} · running` : `${name} · ${doneText}`}</text>
-    </g>
-  );
+  // lane geometry
+  const ra = lerpRect(laneRect(0), RED_CARD, expA);
+  const rb = lerpRect(laneRect(1), AMB_CARD, expB);
+  const laneO = lanes;
+  // badges travel from the strip to the lane heads
+  const badgeAx = lerp(STRIP.x + 520, LANE.x + 38, badgeA);
+  const badgeAy = lerp(STRIP.y + 26, LANE_Y[0], badgeA);
+  const badgeBx = lerp(STRIP.x + 560, LANE.x + 38, badgeB);
+  const badgeBy = lerp(STRIP.y + 64, LANE_Y[1], badgeB);
+  const stale = clamp(cancel) * (1 - restart * 0);
 
-  return <>
-    <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
+  // the card's rows give way to the fix while it is open
+  const otherRowsO = 1 - stepsOpen;
+
+  return (
     <Camera {...s.get(scene.cam)}>
-      {/* files */}
-      <g opacity={filesU * dim}>
-        {FILES.map((f, i) => <g key={f} opacity={clamp01(filesU * 5 - i * 0.6)} transform={`translate(${100 + (i % 2) * 560} ${90 + Math.floor(i / 2) * 36})`}>
-          <text fill={i === 3 ? colors.MUTED : colors.WARM} fontSize={14} fontFamily={mono}>{f}</text>
-        </g>)}
-      </g>
+      <CastDefs id={ID} />
 
-      {/* plan */}
-      <g opacity={planU * dim}>
-        <g transform="translate(150 150)">
-          <rect width={430} height={70} rx={14} fill={colors.PANEL} stroke={colors.ACCENT} strokeWidth={1.8} />
-          <text x={20} y={26} fill={colors.ACCENT} fontSize={14} fontFamily={mono} fontWeight={700}>@claude/db-review</text>
-          <text x={20} y={48} fill={colors.MUTED} fontSize={14} fontFamily={mono}>migration.sql</text>
+      {/* ───────── the pull request card ───────── */}
+      {card > 0.01 && (
+        <g opacity={card} transform={`translate(0, ${(1 - card) * 30})`}>
+          <Halo id={ID} tone="amber" x={CARD.x + CARD.w / 2} y={CARD.y + CARD.h / 2} rx={CARD.w * 0.75} ry={CARD.h * 0.8} o={0.5 + 0.15 * breathe} />
+          <rect x={CARD.x + 6} y={CARD.y + 8} width={CARD.w} height={CARD.h} rx={18} fill="#000" opacity={0.35} />
+          <rect x={CARD.x} y={CARD.y} width={CARD.w} height={CARD.h} rx={18} fill={`url(#${ID}-amber)`} stroke={AMBER} strokeWidth={3} />
+          <Chip x={CARD.x + 24} y={CARD.y + 34} text="pull request" color={AMBER_HI} fill="#5a3b12" size={22} />
+          {commit > 0.01 && (
+            <g transform={`translate(0, ${(1 - Math.min(1, commit)) * -50})`}>
+              <Chip x={CARD.x + CARD.w - 20} y={CARD.y + 34} text="new commit" color={INK} fill="#2a3442" size={22} anchor="end" o={clamp(commit * 2) * (1 - recapO)} />
+            </g>
+          )}
+          {FILES.map((f, i) => {
+            const u = clamp(rows - i);
+            if (u <= 0.01) return null;
+            const y = rowY(i);
+            const hi = i === 0 ? rowA * (1 - lanes) : i === 1 || i === 2 ? depsHi : 0;
+            const o = i === 0 ? u : u * otherRowsO;
+            if (o <= 0.01) return null;
+            return (
+              <g key={f} opacity={o} transform={`translate(${(1 - u) * -24}, 0)`}>
+                {hi > 0.01 && <rect x={CARD.x + 14} y={y - 22} width={CARD.w - 28} height={44} rx={10} fill={TEAL} opacity={0.18 * hi} />}
+                <line x1={CARD.x + 20} x2={CARD.x + CARD.w - 20} y1={y + 27} y2={y + 27} stroke={AMBER} strokeOpacity={0.15} />
+                <Code x={CARD.x + 26} y={y} size={23} runs={[{ text: f, color: i === 3 ? mix(INK, DIM, noAgent * 0.4) : INK }]} />
+              </g>
+            );
+          })}
+          {/* the fix, written into the migration row */}
+          {stepsOpen > 0.01 && (
+            <g opacity={stepsOpen}>
+              {['1  add the column, nullable', '2  backfill the existing rows', '3  then NOT NULL'].map((st, k) => (
+                <g key={k} opacity={clamp(steps - k)} transform={`translate(${(1 - clamp(steps - k)) * 20}, 0)`}>
+                  <T x={CARD.x + 30} y={rowY(1) + k * 48} size={25} weight={750} color={k === 2 ? GREEN : INK}>
+                    {st}
+                  </T>
+                </g>
+              ))}
+              {/* the table: existing rows, and the new column */}
+              <g opacity={clamp(steps * 2)}>
+                {[0, 1, 2].map((k) => {
+                  const y = rowY(1) - 16 + k * 40;
+                  const filled = clamp((steps - 1.6) * 2.5 - k * 0.3);
+                  return (
+                    <g key={k}>
+                      <rect x={CARD.x + CARD.w - 112} y={y} width={44} height={32} rx={4} fill={GREY} opacity={0.35} />
+                      <rect x={CARD.x + CARD.w - 64} y={y} width={44} height={32} rx={4} fill={mix('#3a1a1e', '#16403d', filled)} stroke={mix(RED, TEAL, filled)} strokeWidth={2} />
+                      {filled < 0.5 ? (
+                        <line x1={CARD.x + CARD.w - 52} x2={CARD.x + CARD.w - 32} y1={y + 16} y2={y + 16} stroke={RED} strokeWidth={3} />
+                      ) : (
+                        <rect x={CARD.x + CARD.w - 56} y={y + 9} width={28} height={14} rx={3} fill={TEAL_HI} opacity={filled} />
+                      )}
+                    </g>
+                  );
+                })}
+                <g opacity={clamp(steps - 2)}>
+                  <Padlock x={CARD.x + CARD.w - 42} y={rowY(1) + 118} s={28} shut={clamp((steps - 2) * 1.5)} color={GREEN} />
+                </g>
+              </g>
+            </g>
+          )}
         </g>
-        <g transform="translate(700 150)">
-          <rect width={430} height={70} rx={14} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.8} />
-          <text x={20} y={26} fill={colors.WARM} fontSize={14} fontFamily={mono} fontWeight={700}>@codex/package-json-review</text>
-          <text x={20} y={48} fill={colors.MUTED} fontSize={14} fontFamily={mono}>package.json · pnpm-lock.yaml</text>
+      )}
+      <Example x={CARD.x} y={CARD.y + CARD.h + 30} text="an example pull request" o={card * (1 - recapO)} />
+      <Example x={CARD.x} y={CARD.y + CARD.h + 30} text="an example run" o={recapO} />
+      <T x={CARD.x + CARD.w + 24} y={rowY(3)} size={22} color={DIM} o={noAgent}>
+        no agent: human review only
+      </T>
+
+      {/* ───────── CODEOWNERS, as a strip across the top ───────── */}
+      {strip > 0.01 && (
+        <g opacity={strip} transform={`translate(0, ${(1 - strip) * -40})`}>
+          <rect x={STRIP.x} y={STRIP.y} width={STRIP.w} height={STRIP.h} rx={14} fill={`url(#${ID}-page)`} stroke={TEAL} strokeWidth={2} />
+          <rect x={STRIP.x} y={STRIP.y + 8} width={6} height={STRIP.h - 16} rx={3} fill={TEAL} />
+          {rowA > 0.01 && <rect x={STRIP.x + 12} y={STRIP.y + 10} width={STRIP.w - 24} height={32} rx={8} fill={TEAL} opacity={0.15 * rowA} />}
+          <Code x={STRIP.x + 20} y={STRIP.y + 26} size={20} runs={[{ text: '**/*.sql ', color: INK }, { text: '@our-org/database ', color: '#b4cbff' }, { text: '# agents:@claude/db-review', color: TEAL_HI }]} />
+          <g opacity={rowB} transform={`translate(${(1 - rowB) * 30}, 0)`}>
+            <rect x={STRIP.x + 12} y={STRIP.y + 48} width={STRIP.w - 24} height={32} rx={8} fill={TEAL} opacity={0.15} />
+            <Code x={STRIP.x + 20} y={STRIP.y + 64} size={20} runs={[{ text: '/package.json /pnpm-lock.yaml ', color: INK }, { text: '# agents:@codex/package-json-review', color: TEAL_HI }]} />
+          </g>
         </g>
-      </g>
-      <g opacity={asideU * dim}>
-        <text x={640} y={252} textAnchor="middle" fill={colors.MUTED} fontSize={14} fontFamily={mono}>EventStatus.tsx matches no agent rule · normal human review only</text>
-      </g>
+      )}
+      <Chip x={STRIP.x + STRIP.w} y={STRIP.y + STRIP.h + 20} text="a row of its own" color={TEAL_HI} fill="#0f3a38" size={20} anchor="end" o={ownRow * strip} />
 
-      {/* agent lanes: each sits under its own card's left edge */}
-      <g opacity={laneU * dim}>
-        <Lane x={150} color={colors.ACCENT} running={claudeRunning} rot={spinAngle} name="database review" doneText={spinU >= 2 ? 'done · nothing blocking' : 'done · 1 blocking'} />
-        <Lane x={700} color={colors.WARM} running={codexRunning} rot={-spinAngle} name="package.json review" doneText="done · 1 warning" />
-      </g>
-
-      {/* claude finding / fix / resolved — one persistent card */}
-      {claudeStage > 0 && <g transform="translate(150 370)" opacity={dim}>
-        <rect width={430} height={110} rx={16} fill={colors.PANEL}
-          stroke={resolvedOp > 0.5 ? colors.MUTED : colors.NEGATIVE} strokeWidth={2} opacity={resolvedOp > 0.5 ? 0.5 : 1} />
-        <g opacity={findingOp}>
-          <text x={20} y={28} fill={colors.NEGATIVE} fontSize={14} fontWeight={750} fontFamily={mono}>blocking</text>
-          <text x={20} y={54} fill={colors.TEXT} fontSize={14} fontFamily={mono}>organization_id UUID NOT NULL</text>
-          <text x={20} y={80} fill={colors.MUTED} fontSize={14} fontFamily={mono}>breaks every existing row</text>
+      {/* ───────── wires from rows to lanes, and the fences around each lane's input ───────── */}
+      {wires > 0.01 && (
+        <g>
+          <Wire a={[CARD.x + CARD.w + 4, rowY(0)]} b={[LANE.x - 4, LANE_Y[0]]} u={wires} color={TEAL} w={4} />
+          <Wire a={[CARD.x + CARD.w + 4, rowY(1)]} b={[LANE.x - 4, LANE_Y[1] - 8]} u={wires} color={TEAL} w={4} o={otherRowsO} />
+          <Wire a={[CARD.x + CARD.w + 4, rowY(2)]} b={[LANE.x - 4, LANE_Y[1] + 8]} u={wires} color={TEAL} w={4} o={otherRowsO} />
         </g>
-        <g opacity={fixOp}>
-          <text x={20} y={28} fill={colors.WARM} fontSize={14} fontWeight={750} fontFamily={mono}>fix · safe sequence</text>
-          <text x={20} y={54} fill={colors.POSITIVE} fontSize={14} fontFamily={mono}>add nullable → backfill → constrain not null</text>
+      )}
+      {fence > 0.01 && (
+        <g opacity={clamp(fence * 2)}>
+          <rect x={CARD.x + 10} y={rowY(0) - 25} width={CARD.w - 20} height={50} rx={12} fill="none" stroke={TEAL_HI} strokeWidth={3} strokeDasharray="10 8" strokeDashoffset={-t * 20} />
+          <rect x={CARD.x + 10} y={rowY(1) - 25} width={CARD.w - 20} height={105} rx={12} fill="none" stroke={TEAL_HI} strokeWidth={3} strokeDasharray="10 8" strokeDashoffset={-t * 20} />
+          <T x={CARD.x} y={CARD.y - 22} size={24} weight={700} color={TEAL_HI}>
+            its own files only
+          </T>
         </g>
-        <g opacity={resolvedOp}>
-          <text x={20} y={28} fill={colors.MUTED} fontSize={14} fontWeight={750} fontFamily={mono}>resolved since the previous push</text>
-          <text x={20} y={54} fill={colors.POSITIVE} fontSize={14} fontFamily={mono}>✓ nothing blocking on rerun</text>
+      )}
+      <T x={LANE.x} y={180} size={25} weight={700} color={TEAL_HI} o={parallel}>
+        runs once, in parallel
+      </T>
+
+      {/* ───────── the sticky comment frame ───────── */}
+      {bubble > 0.01 && (
+        <g opacity={clamp(bubble * 1.5)}>
+          <path
+            d={`M${BUBBLE.x + 14},${BUBBLE.y} H${BUBBLE.x + BUBBLE.w - 14} Q${BUBBLE.x + BUBBLE.w},${BUBBLE.y} ${BUBBLE.x + BUBBLE.w},${BUBBLE.y + 14} V${BUBBLE.y + BUBBLE.h - 14} Q${BUBBLE.x + BUBBLE.w},${BUBBLE.y + BUBBLE.h} ${BUBBLE.x + BUBBLE.w - 14},${BUBBLE.y + BUBBLE.h} H${BUBBLE.x + 14} Q${BUBBLE.x},${BUBBLE.y + BUBBLE.h} ${BUBBLE.x},${BUBBLE.y + BUBBLE.h - 14} V${rowY(0) + 16} L${BUBBLE.x - 26},${rowY(0)} L${BUBBLE.x},${rowY(0) - 16} V${BUBBLE.y + 14} Q${BUBBLE.x},${BUBBLE.y} ${BUBBLE.x + 14},${BUBBLE.y} Z`}
+            fill="#141a24"
+            stroke={INK}
+            strokeOpacity={0.55}
+            strokeWidth={2.5}
+            strokeDasharray={2400}
+            strokeDashoffset={2400 * (1 - clamp(bubble))}
+          />
+          <T x={BUBBLE.x + 22} y={BUBBLE.y + 26} size={24} weight={750} color={INK}>
+            one sticky comment
+          </T>
+          <T x={BUBBLE.x + BUBBLE.w - 70} y={BUBBLE.y + 26} size={22} anchor="end" color={DIM} o={count * (1 - cleanA)}>
+            1 blocking, 1 warning
+          </T>
+          {inPlace > 0.01 && (
+            <g opacity={inPlace}>
+              <g transform={`translate(${BUBBLE.x + BUBBLE.w - 24}, ${BUBBLE.y + BUBBLE.h + 26}) rotate(${t * 120})`}>
+                <path d="M0,-14 A14,14 0 1 1 -13,5" fill="none" stroke={TEAL_HI} strokeWidth={3.5} />
+                <path d="M-19,1 L-13,7 L-7,0" fill="none" stroke={TEAL_HI} strokeWidth={3.5} />
+              </g>
+              <T x={BUBBLE.x + BUBBLE.w - 50} y={BUBBLE.y + BUBBLE.h + 27} size={23} anchor="end" weight={650} color={TEAL_HI}>
+                updated in place
+              </T>
+            </g>
+          )}
         </g>
-      </g>}
+      )}
 
-      {/* codex finding — warns, always passes */}
-      <g opacity={findCodexU * dim} transform="translate(700 370)">
-        <rect width={430} height={110} rx={16} fill={colors.PANEL} stroke={colors.WARM} strokeWidth={1.8} />
-        <text x={20} y={28} fill={colors.WARM} fontSize={14} fontWeight={750} fontFamily={mono}>warning</text>
-        <text x={20} y={54} fill={colors.TEXT} fontSize={14} fontFamily={mono}>unused new production dependency</text>
-        <text x={20} y={80} fill={colors.POSITIVE} fontSize={14} fontFamily={mono}>passes</text>
-      </g>
+      {/* ───────── the two agent lanes ───────── */}
+      {[0, 1].map((i) => {
+        const r = i === 0 ? ra : rb;
+        const e = i === 0 ? expA : expB;
+        const running = i === 0 ? runA : runB;
+        const badgeX = i === 0 ? badgeAx : badgeBx;
+        const badgeY = i === 0 ? badgeAy : badgeBy;
+        const badgeU = i === 0 ? badgeA : badgeB;
+        if (badgeU <= 0.01) return null;
+        const frameO = laneO;
+        const headY = lerp(LANE_Y[i] - 17, r.y + 22, e);
+        const tone = i === 0 ? RED : AMBER;
+        const found = i === 0 ? blockChip : unused;
+        const borderTone = mix(TEAL, tone, clamp(found * e * 2 + (i === 0 ? because * (1 - cancel) : 0)));
+        const resultO = (1 - e) * clamp(found * 2) * (i === 0 ? 1 : 1);
+        const staleO = 1 - 0.55 * stale * (i === 0 ? 1 - cleanA : 1 - againB);
+        return (
+          <g key={i}>
+            {frameO > 0.01 && (
+              <g opacity={frameO}>
+                {e > 0.01 && <Halo id={ID} tone={i === 0 ? 'red' : 'amber'} x={r.x + r.w / 2} y={r.y + r.h / 2} rx={r.w * 0.6} ry={r.h * 0.8} o={e * 0.7} />}
+                <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={14} fill={i === 0 ? mix('#112222', '#2a1216', e) : mix('#112222', '#2a2010', e)} stroke={borderTone} strokeWidth={2.5 + (i === 0 ? 2 * because * (1 - cancel) : 0)} />
+                {/* running: spinner and a moving bar */}
+                <Spinner x={r.x + r.w - 30} y={lerp(LANE_Y[i] - 14, r.y + 22, e)} r={12} angle={spin + i * 90} color={TEAL_HI} o={running} />
+                {running > 0.01 && (
+                  <g opacity={running}>
+                    <rect x={LANE.x + 18} y={LANE_Y[i] + 20} width={LANE.w - 36} height={5} rx={2.5} fill={TEAL} opacity={0.2} />
+                    <rect x={LANE.x + 18 + ((t * 160 + i * 90) % (LANE.w - 116))} y={LANE_Y[i] + 20} width={80} height={5} rx={2.5} fill={TEAL_HI} opacity={0.9} />
+                  </g>
+                )}
+              </g>
+            )}
+            {/* the agent's name: a badge that becomes the lane's head */}
+            {frameO < 0.99 ? (
+              <AgentBadge id={ID} x={badgeX} y={badgeY} name={AGENTS[i]} size={21} o={clamp(badgeU * 2)} />
+            ) : (
+              <g>
+                <rect x={LANE.x + 14} y={headY - 15} width={30} height={30} rx={6} fill={TEAL} />
+                <RobotIcon x={LANE.x + 29} y={headY + 2} s={22} color={NIGHT} eye={TEAL} />
+                <Code x={LANE.x + 54} y={headY} size={21} runs={[{ text: AGENTS[i], color: TEAL_HI }]} />
+              </g>
+            )}
+            {frameO < 0.99 && i === 1 && badgeU > 0.5 && (
+              <g opacity={clamp(badgeU * 2 - 1) * (1 - frameO)}>
+                <path d={`M${CARD.x + CARD.w + 8},${rowY(1)} H${CARD.x + CARD.w + 22} V${rowY(2)} H${CARD.x + CARD.w + 8}`} fill="none" stroke={TEAL} strokeWidth={3} />
+                <line x1={CARD.x + CARD.w + 22} x2={LANE.x + 6} y1={LANE_Y[1]} y2={LANE_Y[1]} stroke={TEAL} strokeWidth={3} />
+              </g>
+            )}
+            {frameO < 0.99 && i === 0 && badgeU > 0.5 && (
+              <line x1={CARD.x + CARD.w + 8} x2={LANE.x + 6} y1={rowY(0)} y2={LANE_Y[0]} stroke={TEAL} strokeWidth={3} opacity={clamp(badgeU * 2 - 1) * (1 - frameO)} />
+            )}
 
-      {/* sticky comment */}
-      <g opacity={stickyU * dim} transform="translate(290 500)">
-        <rect width={700} height={62} rx={14} fill={colors.PANEL} stroke={colors.TEXT} strokeOpacity={0.3} />
-        <text x={20} y={26} fill={colors.TEXT} fontSize={14} fontFamily={mono}>Agent Code Review · sticky comment</text>
-        <text x={20} y={48} fill={colors.MUTED} fontSize={14} fontFamily={mono}>updates in place on every push · never piles up new comments</text>
-      </g>
+            {/* folded result line */}
+            {resultO > 0.01 && i === 0 && (
+              <g opacity={resultO}>
+                <g opacity={staleO * (1 - resolved)} transform={`translate(${resolved * 40}, 0)`}>
+                  <Chip x={LANE.x + 16} y={LANE_Y[0] + 18} text="blocking" color={RED} size={20} />
+                  <Code x={LANE.x + 150} y={LANE_Y[0] + 18} size={20} runs={[{ text: 'NOT NULL, no default', color: INK }]} />
+                  {resolved > 0.01 && <line x1={LANE.x + 12} x2={LANE.x + 12 + 400 * Math.min(1, resolved * 2)} y1={LANE_Y[0] + 18} y2={LANE_Y[0] + 18} stroke={INK} strokeWidth={2.5} />}
+                </g>
+                {resolved > 0.01 && (
+                  <g opacity={resolved}>
+                    <T x={LANE.x + 18} y={LANE_Y[0] + 19} size={22} weight={650} color={GREEN}>
+                      resolved since the previous push
+                    </T>
+                  </g>
+                )}
+              </g>
+            )}
+            {resultO > 0.01 && i === 1 && (
+              <g opacity={resultO * staleO}>
+                <Chip x={LANE.x + 16} y={LANE_Y[1] + 18} text="warning" color={AMBER} size={20} />
+                <T x={LANE.x + 140} y={LANE_Y[1] + 19} size={22} weight={600} color={INK}>
+                  unused new dependency
+                </T>
+                <Chip x={LANE.x + LANE.w - 16} y={LANE_Y[1] - 16} text="passes" color={GREEN} size={20} anchor="end" o={1 - clamp(cancel * 2)} />
+              </g>
+            )}
+            {i === 0 && cleanA > 0.01 && (
+              <g opacity={cleanA}>
+                <Chip x={LANE.x + LANE.w - 16} y={LANE_Y[0] - 16} text="nothing blocking" color={GREEN} size={20} anchor="end" />
+              </g>
+            )}
 
-      {/* required check badge: pending while the rerun runs, red until the rerun is green */}
-      {checkU > 0 && <g opacity={checkU * dim} transform="translate(460 582)">
-        <rect width={360} height={48} rx={24} fill={colors.PANEL}
-          stroke={checkGreenU > 0.5 ? colors.POSITIVE : checkPending ? colors.MUTED : colors.NEGATIVE}
-          strokeWidth={2.2} />
-        <circle cx={30} cy={24} r={7} fill={checkGreenU > 0.5 ? colors.POSITIVE : checkPending ? colors.MUTED : colors.NEGATIVE} />
-        <text x={50} y={30} fill={colors.TEXT} fontSize={14} fontFamily={mono} fontWeight={700}>Agent Code Review</text>
-        <text x={330} y={30} textAnchor="end" fill={checkGreenU > 0.5 ? colors.POSITIVE : checkPending ? colors.MUTED : colors.NEGATIVE} fontSize={14} fontFamily={mono}>
-          {checkGreenU > 0.5 ? '✓' : checkPending ? 'running' : '✕'}
-        </text>
-      </g>}
+            {/* opened finding cards */}
+            {i === 0 && e > 0.3 && (
+              <g opacity={clamp((e - 0.3) / 0.6)}>
+                <Chip x={r.x + r.w - 20} y={r.y + 22} text="blocking" color={RED} fill="#4a1a20" size={22} anchor="end" o={blockChip} />
+                <Code x={r.x + 22} y={r.y + 66} size={26} runs={[{ text: 'organization_id UUID NOT NULL', color: '#ffd1d1' }]} o={snippet} />
+                <T x={r.x + 22} y={r.y + 112} size={26} weight={800} color={RED} o={noDefault}>
+                  no default
+                </T>
+                {table > 0.01 && (
+                  <g opacity={table}>
+                    {[0, 1, 2].map((k) => {
+                      const y = r.y + 52 + k * 30;
+                      const flash = 0.55 + 0.45 * Math.sin(t * 6 + k);
+                      return (
+                        <g key={k}>
+                          <rect x={r.x + r.w - 110} y={y} width={40} height={24} rx={4} fill={GREY} opacity={0.35} />
+                          <rect x={r.x + r.w - 64} y={y} width={40} height={24} rx={4} fill="#3a1a1e" stroke={RED} strokeWidth={2} opacity={flash} />
+                          <line x1={r.x + r.w - 54} x2={r.x + r.w - 34} y1={y + 12} y2={y + 12} stroke={RED} strokeWidth={3} />
+                        </g>
+                      );
+                    })}
+                    <T x={r.x + r.w - 124} y={r.y + 112} size={21} anchor="end" color={'#ffd1d1'}>
+                      existing rows: empty
+                    </T>
+                  </g>
+                )}
+              </g>
+            )}
+            {i === 1 && e > 0.3 && (
+              <g opacity={clamp((e - 0.3) / 0.6)}>
+                <Chip x={r.x + r.w - 20} y={r.y + 22} text="warning" color={AMBER} fill="#4a3412" size={22} anchor="end" o={unused} />
+                <T x={r.x + 22} y={r.y + 72} size={30} weight={750} color={AMBER_HI} o={unused}>
+                  unused new dependency
+                </T>
+                <Chip x={r.x + r.w - 20} y={r.y + 104} text="passes" color={GREEN} size={22} anchor="end" o={passes} />
+              </g>
+            )}
+          </g>
+        );
+      })}
 
-      {closeU > 0 && <g opacity={closeU}>
-        <rect x={215} y={290} width={850} height={200} rx={26} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={2} />
-        <text x={640} y={346} textAnchor="middle" fill={colors.TEXT} fontSize={27} fontWeight={800}>fix, rerun, green</text>
-        <text x={640} y={380} textAnchor="middle" fill={colors.MUTED} fontSize={15} fontFamily={mono}>a blocking finding disappears only when the code actually changes</text>
-        {['1 blocking finding', '1 fix', '1 rerun', '1 green check'].map((chip, i) => <g key={chip} transform={`translate(${246 + i * 196} 402)`}>
-          <rect width={180} height={36} rx={18} fill={colors.PANEL} stroke={i === 3 ? colors.POSITIVE : colors.MUTED} strokeOpacity={0.6} strokeWidth={1.5} />
-          <text x={90} y={23} textAnchor="middle" fill={i === 3 ? colors.POSITIVE : colors.TEXT} fontSize={14} fontFamily={mono}>{chip}</text>
-        </g>)}
-        <text x={640} y={470} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontFamily={mono}>same PR · new head SHA · fresh review</text>
-      </g>}
+      {/* ───────── the one required check ───────── */}
+      {pill > 0.01 && (
+        <g transform={`translate(${PILL.x + PILL_W / 2}, ${PILL.y}) scale(${(0.8 + 0.2 * Math.min(1, pill)) * (1 - 0.12 * crumple)}) rotate(${crumple * -4}) translate(${-PILL.x - PILL_W / 2}, ${-PILL.y})`}>
+          <CheckPill id={ID} x={PILL.x} y={PILL.y} size={PILL_FS} run={run} fail={failNow} pass={pass} spin={spin} o={clamp(pill * 2)} />
+        </g>
+      )}
+      {because > 0.01 && (
+        <g opacity={clamp(because * 2)}>
+          <Wire a={[PILL.x + PILL_W - 50, PILL.y + 30]} b={[PILL.x + PILL_W - 50, LANE_Y[0] - LANE.h / 2 - 2]} u={because} color={RED} w={4} />
+        </g>
+      )}
+      <T x={PILL.x + PILL_W / 2 - 40} y={PILL.y + 48} size={24} anchor="middle" weight={750} color={RED} o={failNow}>
+        failed
+      </T>
+      <T x={PILL.x + PILL_W / 2 - 20} y={PILL.y + 48} size={22} anchor="middle" weight={650} color={DIM} o={clamp(cancel * 2) * (1 - restart * 0) * (1 - pass)}>
+        old run cancelled
+      </T>
+      <T x={PILL.x + PILL_W / 2 - 40} y={PILL.y + 48} size={24} anchor="middle" weight={750} color={GREEN} o={pass * (1 - clamp(recap - 3))}>
+        passed
+      </T>
+      <T x={BUBBLE.x + 22} y={BUBBLE.y + BUBBLE.h + 27} size={23} weight={700} color={RED} o={because}>
+        because of the blocking one
+      </T>
+      <T x={BUBBLE.x + 22} y={BUBBLE.y + BUBBLE.h + 27} size={23} weight={700} color={TEAL_HI} o={restart * (1 - cleanA)}>
+        both agents start over
+      </T>
+      <T x={BUBBLE.x + 22} y={BUBBLE.y + BUBBLE.h + 27} size={23} weight={700} color={AMBER_HI} o={stays}>
+        warning stays, nothing blocking
+      </T>
+
+      {/* ───────── the recap ───────── */}
+      {recapO > 0.01 &&
+        ['1 blocking finding', '1 fix', '1 rerun', '1 green check'].map((w, k) => {
+          const u = clamp(recap - k);
+          const xs = [60, 358, 472, 614];
+          return (
+            <g key={w} opacity={u} transform={`translate(${xs[k]}, 92) scale(${0.85 + 0.15 * Math.min(1, u)})`}>
+              <Chip x={0} y={0} text={w} color={k === 0 ? RED : k === 3 ? GREEN : INK} fill={k === 0 ? '#3a1a1e' : k === 3 ? '#123222' : '#222a36'} size={25} textColor={INK} />
+            </g>
+          );
+        })}
+      {void stag}
+      {void Tick}
     </Camera>
-  </>;
+  );
 }
-
 export const vizScene = () => scene;

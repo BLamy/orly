@@ -3174,27 +3174,27 @@
         {
           "number": 1,
           "title": "CODEOWNERS Routes the Diff",
-          "duration": 63.854
+          "duration": 76.293
         },
         {
           "number": 2,
           "title": "One Reference, Three Native Formats",
-          "duration": 88.282
+          "duration": 103.046
         },
         {
           "number": 3,
           "title": "Base SHA vs. Head SHA",
-          "duration": 62.044
+          "duration": 77.115
         },
         {
           "number": 4,
           "title": "The Worked Example, End to End",
-          "duration": 103.608
+          "duration": 114.83
         },
         {
           "number": 5,
           "title": "One Stable Check, Additive to Human Review",
-          "duration": 65.387
+          "duration": 77.42
         }
       ],
       "createdAt": "2026-08-20T21:19:25.399Z"
@@ -3558,27 +3558,27 @@
         {
           "number": 1,
           "title": "Only the Blocks You Touch",
-          "duration": 322
+          "duration": 362.358
         },
         {
           "number": 2,
           "title": "The Tab Is the Node",
-          "duration": 169
+          "duration": 197.088
         },
         {
           "number": 3,
           "title": "Freeze the Machine, Restore It Anywhere",
-          "duration": 145
+          "duration": 168.937
         },
         {
           "number": 4,
           "title": "Rewind: The Machine Is a Stream",
-          "duration": 254
+          "duration": 278.636
         },
         {
           "number": 5,
           "title": "A Cluster Only You Can Read",
-          "duration": 289
+          "duration": 295.03
         }
       ],
       "createdAt": "2026-08-10T19:14:43.080Z"
@@ -4322,27 +4322,27 @@
         {
           "number": 1,
           "title": "The Article Is an Event",
-          "duration": 89.489
+          "duration": 108.37
         },
         {
           "number": 2,
           "title": "Edits That Replace",
-          "duration": 87.075
+          "duration": 85.839
         },
         {
           "number": 3,
           "title": "A File's Name Is Its Hash",
-          "duration": 71.656
+          "duration": 85.44
         },
         {
           "number": 4,
           "title": "Inline and On-Screen",
-          "duration": 73.84
+          "duration": 83.643
         },
         {
           "number": 5,
           "title": "Highlights",
-          "duration": 75.093
+          "duration": 79.204
         }
       ],
       "createdAt": "2026-07-22T21:54:36.283Z"
@@ -4820,22 +4820,22 @@
         {
           "number": 1,
           "title": "Hot and Cold",
-          "duration": 77.042
+          "duration": 89.876
         },
         {
           "number": 2,
           "title": "Four Ways to Deal",
-          "duration": 72.632
+          "duration": 89.314
         },
         {
           "number": 3,
           "title": "Deferred Experts",
-          "duration": 82.198
+          "duration": 101.93
         },
         {
           "number": 4,
           "title": "The Shuffle Pays",
-          "duration": 86.518
+          "duration": 97.464
         }
       ],
       "createdAt": "2026-07-17T20:52:46.918Z"
@@ -6745,17 +6745,17 @@
         {
           "number": 1,
           "title": "A River of Receipts",
-          "duration": 84.521
+          "duration": 97.71
         },
         {
           "number": 2,
           "title": "MapReduce, Watched",
-          "duration": 98.127
+          "duration": 126.099
         },
         {
           "number": 3,
           "title": "Serving the Leaderboard",
-          "duration": 94.459
+          "duration": 111.731
         }
       ],
       "createdAt": "2026-07-16T21:02:59.754Z"

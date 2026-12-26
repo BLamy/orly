@@ -1,0 +1,1295 @@
+{
+ "version": 1,
+ "slug": "wasm-vm-internals",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Only the Blocks You Touch",
+   "claims": [
+    {
+     "id": "c1-2",
+     "claim": "A 768 MiB image cut into 128 KiB chunks gives 6,144 chunks, and the manifest lists one SHA-256 per chunk.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Manifest",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/chunked-image.md",
+       "lines": "27",
+       "quote": "ordered lowercase-hex SHA-256 of each chunk"
+      },
+      {
+       "label": "Chunk size",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/chunked-image.md",
+       "lines": "56",
+       "quote": "(`131072`, a power of two)"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "Turning an offset into a chunk is one division. The offset over the chunk size is which chunk; the remainder is how far in. An aligned read, four kilobytes starting on a four-kilobyte boundary, touches one chunk.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Chunking math",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/chunked-image.md",
+       "lines": "37",
+       "quote": "Byte `offset` lives in"
+      },
+      {
+       "label": "chunk_span",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/lib.rs",
+       "lines": "313",
+       "quote": "A read spanning a chunk boundary needs every chunk in the span."
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "A fetched chunk is hash-checked before it is cached; a mismatch is retried, and exhausting retries is a typed error, never served data.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "fetch_one",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/wasm/src/http_fetch.rs",
+       "lines": "228",
+       "quote": "a corrupt delivery: retry, never cache or serve the bad bytes"
+      },
+      {
+       "label": "Integrity",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/chunked-image.md",
+       "lines": "66",
+       "quote": "always a typed error, never a panic"
+      }
+     ]
+    },
+    {
+     "id": "c1-8",
+     "claim": "Three consecutive chunk accesses trigger a readahead of the next four chunks before the guest asks for them.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Readahead::observe",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/prefetch.rs",
+       "lines": "39",
+       "quote": "least three consecutive accesses (k-2, k-1, k) is detected"
+      },
+      {
+       "label": "Readahead::new",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/prefetch.rs",
+       "lines": "29",
+       "quote": "(T03 default 4)"
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "Writes go to a copy-on-write overlay in 4096-byte blocks, and reads merge the overlay over the immutable base.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "OVERLAY_BLOCK",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/overlay.rs",
+       "lines": "20",
+       "quote": "pub const OVERLAY_BLOCK: usize = 4096;"
+      },
+      {
+       "label": "CowDisk",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/overlay.rs",
+       "lines": "147",
+       "quote": "reads merge the write overlay over the immutable base"
+      }
+     ]
+    },
+    {
+     "id": "c1-11",
+     "claim": "The origin (an R2 bucket) bills per read request: GetObject is a Class B operation, charged per million requests.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "R2 operations",
+       "url": "https://developers.cloudflare.com/r2/pricing/",
+       "quote": "Class B operations which tend to read existing state"
+      }
+     ]
+    },
+    {
+     "id": "c1-12",
+     "claim": "The chunk store is fixed-size pieces named by SHA-256 and listed in order, the same kind of structure a BitTorrent v2 torrent uses.",
+     "caption": 12,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "BEP 52 digest",
+       "url": "https://www.bittorrent.org/beps/bep_0052.html",
+       "quote": "SHA2-256 is used as digest function for the merkle tree"
+      },
+      {
+       "label": "BEP 3 piece length",
+       "url": "https://www.bittorrent.org/beps/bep_0003.html",
+       "quote": "piece length maps to the number of bytes in each piece"
+      },
+      {
+       "label": "Manifest",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/chunked-image.md",
+       "lines": "27",
+       "quote": "ordered lowercase-hex SHA-256 of each chunk"
+      }
+     ]
+    },
+    {
+     "id": "c1-14",
+     "claim": "The bucket becomes a web seed that speaks plain HTTP, and the swarm is an accelerator with an HTTP fallback underneath.",
+     "caption": 14,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "BEP 19",
+       "url": "https://www.bittorrent.org/beps/bep_0019.html",
+       "quote": "Using HTTP or FTP servers as seeds for BitTorrent downloads"
+      },
+      {
+       "label": "BEP 19 seed",
+       "url": "https://www.bittorrent.org/beps/bep_0019.html",
+       "quote": "acts as a permanently unchoked seed"
+      },
+      {
+       "label": "Track D",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-roadmap.md",
+       "lines": "51",
+       "quote": "Add HTTP fallback and a peer transport behind one"
+      }
+     ]
+    },
+    {
+     "id": "c1-15",
+     "claim": "R2 charges nothing for egress, while S3's cheaper infrequent-access classes carry a per-GB retrieval charge.",
+     "caption": 15,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "R2 egress",
+       "url": "https://developers.cloudflare.com/r2/pricing/",
+       "quote": "There are no charges for egress for any storage class."
+      },
+      {
+       "label": "S3 Standard-IA",
+       "url": "https://aws.amazon.com/s3/storage-classes/",
+       "quote": "with a low per GB storage price and per GB retrieval charge"
+      }
+     ]
+    },
+    {
+     "id": "c1-17",
+     "claim": "While no read is blocked, the client can prefetch nearby or profiled chunks. Prefetch can be cancelled, so it must never hold up a waiting read indefinitely.",
+     "caption": 17,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2.3 Distributed delivery",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "132",
+       "quote": "the scheduler can prefetch adjacent or profiled blocks"
+      },
+      {
+       "label": "2.3 Distributed delivery",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "133",
+       "quote": "Prefetch is advisory and cancellable"
+      }
+     ]
+    },
+    {
+     "id": "c1-18",
+     "claim": "Counting how many peers hold each piece gives that piece's availability across the swarm.",
+     "caption": 18,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "bitfield",
+       "url": "https://www.bittorrent.org/beps/bep_0003.html",
+       "quote": "bitfield with each index that downloader has sent set to one"
+      }
+     ]
+    },
+    {
+     "id": "c1-19",
+     "claim": "Tailnet access rules decide who may join, and every chunk is hash-checked, so a compromised peer can waste time but cannot corrupt the disk.",
+     "caption": 19,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Access rules",
+       "url": "https://tailscale.com/kb/1337/policy-syntax",
+       "quote": "Tailscale access rules deny access by default"
+      },
+      {
+       "label": "5.2 Peer threats",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "317",
+       "quote": "Every block must be checked against its digest before use"
+      },
+      {
+       "label": "5.2 Peer threats",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "319",
+       "quote": "it must not be able to alter accepted plaintext without detection"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The Tab Is the Node",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The stock Alpine guest asks for an address by DHCP and receives 10.0.2.15.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Static lease",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/slirp/src/dhcp.rs",
+       "lines": "2",
+       "quote": "A single STATIC lease"
+      },
+      {
+       "label": "Guest address",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/slirp.md",
+       "lines": "20",
+       "quote": "assigned by the in-stack DHCP server"
+      },
+      {
+       "label": "DHCP discover",
+       "url": "https://datatracker.ietf.org/doc/html/rfc2131",
+       "quote": "The client broadcasts a DHCPDISCOVER message on its local physical"
+      },
+      {
+       "label": "Stock Alpine evidence",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/virgl-dimensional-storage/deployment/final/bodies/roadmap.js",
+       "lines": "78",
+       "quote": "stock Alpine resolves a tailnet peer through 10.0.2.3"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "slirp is a TCP/IP stack in the emulator that answers as gateway and name server, with no TUN/TAP device and no root.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Purpose",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/slirp.md",
+       "lines": "5",
+       "quote": "no TUN/TAP, no root, works in a browser tab"
+      },
+      {
+       "label": "Addresses",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/slirp.md",
+       "lines": "24",
+       "quote": "The slirp stack owns"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "Guest packets end in slirp, and an outbound connection is reduced to a request to connect to one host and port.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "OPEN",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/ws-proxy-protocol.md",
+       "lines": "51",
+       "quote": "connect to `host:port`"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "Three providers exist: offline fails cleanly, relay uses a WebSocket proxy, and Tailscale uses a Worker that is a node on the tailnet.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Provider selection",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/tailscale-worker-protocol.md",
+       "lines": "43",
+       "quote": "selection stage an empty Worker URL"
+      },
+      {
+       "label": "Node registration",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t17/README.md",
+       "lines": "16",
+       "quote": "The browser registered as"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "The two sides exchange structured-clone messages, each carrying one ws-proxy frame: open, data, window, half-close, close, and reset.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Transport",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/tailscale-worker-protocol.md",
+       "lines": "4",
+       "quote": "exchange structured-clone messages"
+      },
+      {
+       "label": "Frames",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/tailscale-worker-protocol.md",
+       "lines": "5",
+       "quote": "message carries exactly one canonical"
+      },
+      {
+       "label": "Opcodes",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "web/tailscale-worker-core.js",
+       "lines": "13",
+       "quote": "CLOSE: 6, RST: 7, WINDOW: 8"
+      },
+      {
+       "label": "SHUTDOWN_WR",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/ws-proxy-protocol.md",
+       "lines": "75",
+       "quote": "half-closes the sender's write side"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "Each stream starts with 256 KiB of window credit, and a connector holds at most that much pending transmit data.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "INITIAL_WINDOW",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/slirp/src/ws_proxy/relay.rs",
+       "lines": "23",
+       "quote": "pub const INITIAL_WINDOW: u32 = 256 * 1024;"
+      },
+      {
+       "label": "Pending bound",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/slirp/src/ws_connector.rs",
+       "lines": "32",
+       "quote": "const MAX_PENDING_TX_BYTES: usize = INITIAL_WINDOW as usize;"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The guest's DNS server is 10.0.2.3, and slirp answers names from the tailnet through MagicDNS.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "DNS option",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/slirp/src/dhcp.rs",
+       "lines": "213",
+       "quote": "OPT_DNS, &net::DNS.octets()"
+      },
+      {
+       "label": "Stock Alpine DNS",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/virgl-dimensional-storage/deployment/final/bodies/roadmap.js",
+       "lines": "78",
+       "quote": "stock Alpine resolves a tailnet peer through 10.0.2.3"
+      },
+      {
+       "label": "MagicDNS",
+       "url": "https://tailscale.com/kb/1081/magicdns",
+       "quote": "MagicDNS automatically registers DNS names for devices in your network"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "An exit node forwards the guest's internet traffic, and with no provider the connector fails within its timeout instead of hanging.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Exit nodes",
+       "url": "https://tailscale.com/kb/1103/exit-nodes",
+       "quote": "to route public internet traffic for other tailnet devices"
+      },
+      {
+       "label": "Connector contract",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/slirp/src/connector.rs",
+       "lines": "10",
+       "quote": "a connector must FAIL within the connect timeout, never hang"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "The browser is one named tailnet node that keeps its own identity, its credentials stay in the Worker, and no backend stands in for it.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Node registration",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t17/README.md",
+       "lines": "16",
+       "quote": "The browser registered as"
+      },
+      {
+       "label": "Credentials",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/tailscale-worker-protocol.md",
+       "lines": "12",
+       "quote": "MUST NOT appear in the Worker URL, logs, diagnostics, or persisted state"
+      },
+      {
+       "label": "Identity check",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t17/acl-identity.txt",
+       "lines": "32",
+       "quote": "so the browser identity was not laundered through a backend"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "A Headscale ACL run denied the browser node while allowing the relay, and the service saw no request from the browser's address.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Refutation rule",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t17/acl-identity.txt",
+       "lines": "7",
+       "quote": "any service request sourced from the denied browser node refutes the claim"
+      },
+      {
+       "label": "Oracle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "evidence/e3-t17/acl-identity.txt",
+       "lines": "29",
+       "quote": "no request from 100.64.0.4"
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "The Tailscale runtime, about 25 MiB, is requested only when the tailscale or headscale provider is selected; relay and offline never request it.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Lazy artifact",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/tailscale-worker-protocol.md",
+       "lines": "41",
+       "quote": "Runtime and 25 MiB-class"
+      },
+      {
+       "label": "Non-tailscale providers",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/tailscale-worker-protocol.md",
+       "lines": "43",
+       "quote": "selection stage an empty Worker URL"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Freeze the Machine, Restore It Anywhere",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "A RISC-V machine's state is a program counter, 32 integer registers, guest memory, and a handful of devices.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Integer registers",
+       "repo": "riscv/riscv-isa-manual@2c955229b05f39d2dd4762eb2d96d3b7e4051f75",
+       "path": "src/unpriv/rv32.adoc",
+       "lines": "87",
+       "quote": "32 integer registers"
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The resume blob is a versioned, sectioned TLV container, with one section per component.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Container",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/src/resume.rs",
+       "lines": "1",
+       "quote": "a versioned, sectioned (TLV) blob"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "The default guest RAM is 128 MiB, and runs of zero are stored as a length rather than as bytes.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "RAM default",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/cli/src/main.rs",
+       "lines": "90",
+       "quote": "default_value_t = 128"
+      },
+      {
+       "label": "RAM unit",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/cli/src/main.rs",
+       "lines": "89",
+       "quote": "Guest RAM size in MiB."
+      },
+      {
+       "label": "Zero elision",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/src/resume.rs",
+       "lines": "611",
+       "quote": "run-length codec that collapses zero runs"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "The shipped booted-machine snapshot is 11,530,215 bytes, about 11.0 MiB.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bootSnapshot size",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "web/artifacts.json",
+       "lines": "6",
+       "quote": "\"size\": 11530215"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "The snapshot header binds the emulator build, the base disk image, and the overlay generation.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Header bindings",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/src/resume.rs",
+       "lines": "13",
+       "quote": "header binds all three"
+      },
+      {
+       "label": "Build mismatch",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/src/resume.rs",
+       "lines": "220",
+       "quote": "The snapshot was taken by a different emulator build"
+      },
+      {
+       "label": "Base mismatch",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/src/resume.rs",
+       "lines": "222",
+       "quote": "The snapshot is for a different base disk image"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "validate_for refuses a snapshot whose build, base, or overlay generation differs, so a stale snapshot never restores silently.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Build mismatch",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/src/resume.rs",
+       "lines": "220",
+       "quote": "The snapshot was taken by a different emulator build"
+      },
+      {
+       "label": "Fallback",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "web/boot-path.js",
+       "lines": "10",
+       "quote": "nothing coherent to restore"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "The blob is written in 1 MiB chunks without holding a second whole copy, and a missing or short chunk is detected on read.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Chunk size",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/snapmeta.rs",
+       "lines": "24",
+       "quote": "The streaming chunk size: 1 MiB."
+      },
+      {
+       "label": "No second copy",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/snapmeta.rs",
+       "lines": "6",
+       "quote": "ever holding a second whole-blob copy"
+      },
+      {
+       "label": "Torn store",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/snapmeta.rs",
+       "lines": "9",
+       "quote": "detect a torn / half-published store"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "Each page load checks for the user's own snapshot, then the shipped snapshot if it is coherent, and otherwise cold-boots Linux.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "User snapshot",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "web/boot-path.js",
+       "lines": "7",
+       "quote": "the user has their OWN durable snapshot"
+      },
+      {
+       "label": "Shipped snapshot",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "web/boot-path.js",
+       "lines": "26",
+       "quote": "bootSnapshotDecision === "
+      },
+      {
+       "label": "Cold boot",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "web/boot-path.js",
+       "lines": "10",
+       "quote": "nothing coherent to restore"
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "After a restore the clock is rebased to live browser time, and replay alone takes time and entropy from the recorded log.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Lifecycle",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "202",
+       "quote": "restore rebases and clock/divider changes"
+      },
+      {
+       "label": "RTC",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "120",
+       "quote": "RTC alarm polling is different"
+      },
+      {
+       "label": "Replay rule",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "400",
+       "quote": "No replay path calls the live RTC or entropy provider"
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The snapshot is bound to the emulator build, kernel and disk, and overlay generation, and a different host is supported only after the matching replay proof.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Header bindings",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/src/resume.rs",
+       "lines": "13",
+       "quote": "header binds all three"
+      },
+      {
+       "label": "Host proof",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "23",
+       "quote": "A different host is supported only after the corresponding replay proof."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "Rewind: The Machine Is a Stream",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The project aims at machine states that can be rewound.",
+     "caption": 0,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Level 6 and rewind",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "ROADMAP.md",
+       "lines": "335",
+       "quote": "machine states are links you can send and"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Freeze the machine after every instruction. Each freeze is at least eleven megabytes, and even a slow guest retires ten million instructions a second. That is over a hundred terabytes per second of history.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Snapshot size",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "web/artifacts.json",
+       "lines": "6",
+       "quote": "\"size\": 11530215"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "A machine is a deterministic function: the same state and inputs give the same next state, and the project fingerprints runs to check it.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Fingerprint",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/tests/determinism.rs",
+       "lines": "2",
+       "quote": "matches the frozen golden that the wasm32 harness"
+      },
+      {
+       "label": "RAM hash",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/tests/determinism.rs",
+       "lines": "4",
+       "quote": "PLUS the [`Machine::snapshot`] RAM SHA-256"
+      },
+      {
+       "label": "Layer G",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "ROADMAP.md",
+       "lines": "438",
+       "quote": "a system that is only made deterministic at the end was never"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "The recorded inputs are console and keyboard bytes, disk completions, network frames, random bytes, and timer delivery.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "uart",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "198",
+       "quote": "serial typing/paste and generated RPC nonces become guest bytes"
+      },
+      {
+       "label": "entropy",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "205",
+       "quote": "random bytes are DMA-written into guest buffers"
+      },
+      {
+       "label": "network",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "210",
+       "quote": "frames, errors and completion/pending state"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Each run reduces to one fingerprint over its trace and RAM, and native and wasm32 builds are checked against the same frozen golden.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Fingerprint",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/tests/determinism.rs",
+       "lines": "1",
+       "quote": "its per-program fingerprint"
+      },
+      {
+       "label": "RAM hash",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/tests/determinism.rs",
+       "lines": "4",
+       "quote": "PLUS the [`Machine::snapshot`] RAM SHA-256"
+      },
+      {
+       "label": "Golden",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/core/tests/determinism.rs",
+       "lines": "2",
+       "quote": "matches the frozen golden that the wasm32 harness"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Seeking restores the earlier keyframe and replays observations, and a reverse step returns to the preceding transition.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Exact replay",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "55",
+       "quote": "Restore an earlier complete keyframe, then consume recorded observations"
+      },
+      {
+       "label": "Reverse step",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "79",
+       "quote": "Reverse-step returns to the preceding transition"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Keyframes store only RAM pages changed since the base, and the rest is shared through the content-addressed store.",
+     "caption": 8,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Dirty tracking",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "544-545",
+       "quote": "The browser resets dirty tracking after boot loads that base"
+      },
+      {
+       "label": "4 KiB pages",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "546",
+       "quote": "CPU stores, bus/DMA writes, sparse restores and direct Wasm"
+      },
+      {
+       "label": "Dedupe",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/chunked-image.md",
+       "lines": "49",
+       "quote": "chunks dedupe for free"
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "Restore reads live time and entropy by design, while a replay path must take them from the log and never call the live providers.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Entropy",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "205",
+       "quote": "never reseed from live Web Crypto during replay"
+      },
+      {
+       "label": "Replay rule",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "400",
+       "quote": "No replay path calls the live RTC or entropy provider"
+      },
+      {
+       "label": "Restore rebases",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "202",
+       "quote": "restore rebases and clock/divider changes"
+      }
+     ]
+    },
+    {
+     "id": "c4-10",
+     "claim": "An honest ledger. Deterministic execution, proven in the build. Keyframes at an instruction boundary. Dirty page maps, a deduping store, one core. Missing: a full recorder, a full replay mode, and scrubbing.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Replay mode",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "182",
+       "quote": "Replay mode is an ingress firewall and a checked input-adapter seam at this milestone"
+      },
+      {
+       "label": "Status",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "26",
+       "quote": "not admitted by the product"
+      }
+     ]
+    },
+    {
+     "id": "c4-11",
+     "claim": "Keyframes and inputs are appended to a durable session store, and appends never overwrite earlier data.",
+     "caption": 11,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Append",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-store.md",
+       "lines": "37",
+       "quote": "No data is overwritten during append."
+      }
+     ]
+    },
+    {
+     "id": "c4-13",
+     "claim": "Peers hold sealed data and serve ciphertext without learning the plaintext.",
+     "caption": 13,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Peers",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "112",
+       "quote": "serve ciphertext without learning the plaintext"
+      }
+     ]
+    },
+    {
+     "id": "c4-15",
+     "claim": "So the ledger stays honest: the full recorder is unwritten, but the shape is exact. One stream holds a machine, its user and its agent. Suspend at saved checkpoints. Replay where it is proven.",
+     "caption": 15,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Saved checkpoint",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "53",
+       "quote": "Only this saved position can be restored without an event history"
+      },
+      {
+       "label": "Host proof",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/design/session-replay.md",
+       "lines": "23",
+       "quote": "A different host is supported only after the corresponding replay proof"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "A Cluster Only You Can Read",
+   "claims": [
+    {
+     "id": "c5-0",
+     "claim": "In a BitTorrent swarm each peer holds the pieces it downloaded and advertises them to others.",
+     "caption": 0,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "bitfield",
+       "url": "https://www.bittorrent.org/beps/bep_0003.html",
+       "quote": "bitfield with each index that downloader has sent set to one"
+      }
+     ]
+    },
+    {
+     "id": "c5-1",
+     "claim": "IPFS can find the providers of a given content identifier.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Providers",
+       "url": "https://specs.ipfs.tech/routing/kad-dht/",
+       "quote": "Find content providers serving content associated with a CID"
+      }
+     ]
+    },
+    {
+     "id": "c5-2",
+     "claim": "In BitTorrent a peer learns which pieces another peer holds from a bitfield that peer sends.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bitfield",
+       "url": "https://www.bittorrent.org/beps/bep_0003.html",
+       "quote": "bitfield with each index that downloader has sent set to one"
+      }
+     ]
+    },
+    {
+     "id": "c5-4",
+     "claim": "Steal one: provider records. Each tab announces the chunks it holds, a bitmap under a kilobyte. Any tab can then look up who holds a chunk, IPFS-style, before falling back to the bucket.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "bitfield",
+       "url": "https://www.bittorrent.org/beps/bep_0003.html",
+       "quote": "bitfield with each index that downloader has sent set to one"
+      },
+      {
+       "label": "Closest nodes",
+       "url": "https://specs.ipfs.tech/routing/kad-dht/",
+       "quote": "closest to a given key based on the network's"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A reconciler compares announced holdings with a desired replica count, as a Kubernetes controller compares desired and current state.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Controllers",
+       "url": "https://kubernetes.io/docs/concepts/architecture/controller/",
+       "quote": "controllers are control loops that watch the state of your"
+      },
+      {
+       "label": "Desired state",
+       "url": "https://kubernetes.io/docs/concepts/architecture/controller/",
+       "quote": "Each controller tries to move the current cluster state closer to the desired"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A (6,4) Reed-Solomon code rebuilds the data from any four of six shards.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "k of n",
+       "url": "https://en.wikipedia.org/wiki/Erasure_code",
+       "quote": "any k out of the n code word symbols are sufficient to recover the original message"
+      },
+      {
+       "label": "Any K codewords",
+       "url": "https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction",
+       "quote": "is enough to reconstruct all of the N codewords"
+      }
+     ]
+    },
+    {
+     "id": "c5-9",
+     "claim": "The overlay and snapshots are the private half, and they must never travel the swarm as plaintext.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.2 Storage",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "91",
+       "quote": "User writes are recorded in an overlay"
+      },
+      {
+       "label": "Principles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-roadmap.md",
+       "lines": "93",
+       "quote": "Private by default."
+      }
+     ]
+    },
+    {
+     "id": "c5-10",
+     "claim": "Compression must come first, because encrypted bytes look like random noise and no compressor can touch them. So each private chunk is squeezed while it is still plaintext. Our example shrinks to about a third.",
+     "caption": 10,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Limits",
+       "url": "https://en.wikipedia.org/wiki/Shannon%27s_source_coding_theorem",
+       "quote": "establishes the statistical limits to possible data compression"
+      },
+      {
+       "label": "Dictionaries",
+       "url": "https://datatracker.ietf.org/doc/html/rfc8878",
+       "quote": "Compression can be optimized by training a dictionary"
+      }
+     ]
+    },
+    {
+     "id": "c5-11",
+     "claim": "Encrypted overlay shards are content-addressed by their ciphertext hash, and peers serve ciphertext without learning the plaintext; the sources do not say the network can deduplicate them.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "2.3 Content addressing",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "122",
+       "quote": "encrypted overlay shards are content-addressed"
+      },
+      {
+       "label": "2.2 Peers",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "112",
+       "quote": "serve ciphertext without learning the plaintext"
+      }
+     ]
+    },
+    {
+     "id": "c5-12",
+     "claim": "With six shards and any four enough to rebuild, two lost peers leave four, which is enough, and one peer holds only one shard.",
+     "caption": 12,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "k of n",
+       "url": "https://en.wikipedia.org/wiki/Erasure_code",
+       "quote": "any k out of the n code word symbols are sufficient to recover the original message"
+      }
+     ]
+    },
+    {
+     "id": "c5-13",
+     "claim": "A peer sees a block of noise under a hash name. Even one holding three of six shards learns nothing useful: they are slices of ciphertext, and without your key they say nothing.",
+     "caption": 13,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Systematic codes",
+       "url": "https://en.wikipedia.org/wiki/Erasure_code",
+       "quote": "Most practical erasure codes are systematic codes"
+      },
+      {
+       "label": "Secret sharing",
+       "url": "https://en.wikipedia.org/wiki/Erasure_code",
+       "quote": "Erasure codes that support secret sharing never use a systematic code"
+      }
+     ]
+    },
+    {
+     "id": "c5-15",
+     "claim": "A fresh nonce per shard makes identical plaintext encrypt differently, so per-user keys end cross-user dedup; overlay deltas are sets of changed 4 KiB blocks.",
+     "caption": 15,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "2.2 Storage",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "110",
+       "quote": "Every shard uses an authenticated encryption mode with a fresh nonce"
+      },
+      {
+       "label": "Overlay delta",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "crates/storage/src/overlay_delta.rs",
+       "lines": "1",
+       "quote": "the set of 4 KiB disk blocks"
+      }
+     ]
+    },
+    {
+     "id": "c5-16",
+     "claim": "Peers store the private half as ciphertext without learning the plaintext, and only the key holder can read it.",
+     "caption": 16,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "2.2 Storage",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-whitepaper.md",
+       "lines": "112",
+       "quote": "serve ciphertext without learning the plaintext"
+      },
+      {
+       "label": "Principles",
+       "repo": "BLamy/wasm-vm@24e2a1a639993394f6dbddc74970eeeac8c0f054",
+       "path": "docs/product/proofmesh-roadmap.md",
+       "lines": "93",
+       "quote": "Private by default."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

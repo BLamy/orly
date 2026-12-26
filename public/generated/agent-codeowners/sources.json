@@ -1,0 +1,322 @@
+{
+ "version": 1,
+ "slug": "agent-codeowners",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "CODEOWNERS Routes the Diff",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "GitHub takes a pull request's owners from the CODEOWNERS file on its base branch, using the last line whose pattern matches the file.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "To trigger review requests, pull requests use the version of CODEOWNERS from the base branch of the pull request."
+      },
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "the last matching pattern takes the most"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "A pattern with a slash at its start or in its middle is anchored to the root, so /db/** only matches a db folder at the top of the repository.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "gitignore",
+       "url": "https://git-scm.com/docs/gitignore",
+       "quote": "the pattern is relative to the directory level"
+      },
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "directory at the root of the repository"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "A trailing /** matches every file inside its folder, so /prisma/** matches a migration that sits under prisma.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "gitignore",
+       "url": "https://git-scm.com/docs/gitignore",
+       "quote": "matches everything inside"
+      },
+      {
+       "label": "gitignore",
+       "url": "https://git-scm.com/docs/gitignore",
+       "quote": "the pattern is relative to the directory level"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Because /migrations/** is anchored at the root, it does not match a migrations folder nested under prisma.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "gitignore",
+       "url": "https://git-scm.com/docs/gitignore",
+       "quote": "the pattern is relative to the directory level"
+      },
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "directory at the root of the repository"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "A pattern like **/*.sql matches a .sql file in any folder, and GitHub gives the file the owners of the last matching line.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "gitignore",
+       "url": "https://git-scm.com/docs/gitignore",
+       "quote": "followed by a slash means match in all"
+      },
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "the last matching pattern takes the most"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "In a CODEOWNERS line, a # after the owners starts an inline comment, so the owners are what comes before it.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "*.js @js-owner #This is an inline comment."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "One Reference, Three Native Formats",
+   "claims": [
+    {
+     "id": "c2-3",
+     "claim": "Claude Code reads project-scoped subagents from .claude/agents/, each a markdown file with YAML frontmatter.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Create custom subagents",
+       "url": "https://code.claude.com/docs/en/sub-agents",
+       "quote": "Subagents are Markdown files with YAML frontmatter."
+      },
+      {
+       "label": "Create custom subagents",
+       "url": "https://code.claude.com/docs/en/sub-agents",
+       "quote": "Project subagents are discovered by walking up from the current working directory"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "A Codex custom agent file cannot set its own sandbox; the agent uses the parent session's sandbox, and its instructions can only ask it to avoid edits.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Subagents",
+       "url": "https://developers.openai.com/codex/subagents",
+       "quote": "Other session settings, including sandbox_mode"
+      },
+      {
+       "label": "Subagents",
+       "url": "https://developers.openai.com/codex/subagents",
+       "quote": "Custom agent instructions can ask an agent to avoid edits"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "In OpenCode the file name gives the agent name, and edit and shell are denied only by the agent file's own permissions; the default Build agent allows tools.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Agents",
+       "url": "https://opencode.ai/docs/agents/",
+       "quote": "Tools and access outside the workspace are allowed by default"
+      },
+      {
+       "label": "Agents",
+       "url": "https://opencode.ai/docs/agents/",
+       "quote": "- action: shell"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Base SHA vs. Head SHA",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "GitHub reads CODEOWNERS from the base branch of the pull request. Reading agent definitions from the base is this design's choice, since Claude Code uses whatever folder it runs in.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "To trigger review requests, pull requests use the version of CODEOWNERS from the base branch of the pull request."
+      },
+      {
+       "label": "Create custom subagents",
+       "url": "https://code.claude.com/docs/en/sub-agents",
+       "quote": "Project subagents are discovered by walking up from the current working directory"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "GitHub takes a pull request's ownership from the CODEOWNERS file on its base branch, not from the pull request itself.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "To trigger review requests, pull requests use the version of CODEOWNERS from the base branch of the pull request."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Worked Example, End to End",
+   "claims": [
+    {
+     "id": "c4-1",
+     "claim": "A catch-all row names no agent, and the last matching pattern wins, so dependency files need their own row to reach the package file reviewer.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "the last matching pattern takes the most"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Adding a NOT NULL column with no default to a table that has rows fills every existing row with NULL, which the constraint forbids.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ALTER TABLE",
+       "url": "https://www.postgresql.org/docs/current/sql-altertable.html",
+       "quote": "That will cause all existing rows in the table to be filled with null values for the new column"
+      },
+      {
+       "label": "ALTER TABLE",
+       "url": "https://www.postgresql.org/docs/current/sql-altertable.html",
+       "quote": "requires scanning the table to verify that existing rows meet the constraint"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "Setting a column NOT NULL works only once no row holds NULL, so a nullable column is filled first and constrained after.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "ALTER TABLE",
+       "url": "https://www.postgresql.org/docs/current/sql-altertable.html",
+       "quote": "SET NOT NULL may only be applied to a column provided none of the records in the table contain a NULL value for the column"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "title": "One Stable Check, Additive to Human Review",
+   "claims": [
+    {
+     "id": "c5-2",
+     "claim": "GitHub checks code owner approval and required status checks as separate rules, and a merge needs each rule that is turned on.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "Repository owners can update branch protection rules to ensure that changed code is reviewed by the owners of the changed files"
+      },
+      {
+       "label": "About protected branches",
+       "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+       "quote": "all required status checks must pass before collaborators can merge changes into the protected branch"
+      }
+     ]
+    },
+    {
+     "id": "c5-5",
+     "claim": "A request-changes review blocks the merge until the person who requested changes approves, or someone with write access dismisses it.",
+     "caption": 5,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "About protected branches",
+       "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+       "quote": "that person must approve the pull request before the pull request can be merged"
+      },
+      {
+       "label": "About protected branches",
+       "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+       "quote": "anyone with write permissions for the repository can dismiss the blocking review"
+      }
+     ]
+    },
+    {
+     "id": "c5-6",
+     "claim": "A merge needs every rule that is turned on to pass: code owner approval, and all required status checks.",
+     "caption": 6,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "About code owners",
+       "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+       "quote": "Repository owners can update branch protection rules to ensure that changed code is reviewed by the owners of the changed files"
+      },
+      {
+       "label": "About protected branches",
+       "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+       "quote": "all required status checks must pass before collaborators can merge changes into the protected branch"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

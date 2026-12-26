@@ -1,336 +1,696 @@
-// Deferred Experts — buying overlap with a one-step delay.
-//
-// Backed by: kt-kernel/README.md ("--kt-max-deferred-experts-per-token:
-// Number of experts per token to defer for pipelined execution", "0:
-// Synchronous execution (simpler, higher latency)", "1-4: Deferred execution
-// (recommended range…)", "5-7: Highest latency reduction but may introduce
-// noticeable accuracy loss", "allows CPU to process next batch while GPU
-// completes current batch") and kt-kernel/python/experts.py
-// (max_deferred_experts_per_token, submit_forward / sync_forward).
-//
-// ONE machine: two execution lanes — GPU above, CPU below — running token
-// steps as bars on a shared clock. Synchronous mode shows the bubbles;
-// deferral slides the CPU's slowest experts one step right and the bubbles
-// close. A dial steps 0 → 2 → 6 and an accuracy lamp dims at 6.
+// The Expert Shuffle, chapter 3: two lanes on one clock; deferring a few experts closes the idle gaps.
+import { Timeline, ease, voiceTrack } from '../../core';
+import type { SceneState } from '../../core';
+import recording from './chapter-3.voice.json';
 import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
-import type { CameraState, ChannelRef, SceneState } from '../../core';
+  AMBER,
+  BLUE,
+  Backdrop,
+  COLD,
+  CPU_TINTS,
+  ExpertCell,
+  GREEN,
+  HEAT,
+  HatchDefs,
+  INK,
+  LAYER_TINTS,
+  LampDefs,
+  MONO,
+  MUTED,
+  MadeUp,
+  PURPLE,
+  PURPLE_SOFT,
+  RANK,
+  RED,
+  RiskLamp,
+  SwapArrow,
+  Txt,
+  WallDefs,
+  WorkBar,
+  clamp01,
+  glowOf,
+  lerp,
+  smooth,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const ID = 'kt-expert-shuffle-3';
 
-// ---------------------------------------------------------------------------
-// Layout — the two lanes and the step bars.
-// ---------------------------------------------------------------------------
+// --- the schematic: card 1 unit, processor 1.6 units per layer ---------------
+const CARD = 1;
+const CPU = 1.6;
+const STEP = CARD + CPU; // 2.6
+const N = 4;
+const SYNC_END = N * STEP; // 10.4
+const DEF_END = (N - 1) * CPU + CARD + CPU; // 7.4
+const X0 = 330;
+const U = 80; // px per unit
+const ux = (t: number): number => X0 + t * U;
+const LANE = { cardY: 190, cpuY: 330, h: 90 };
+const AXIS_Y = 470;
+const GAP_Y = (LANE.cardY + LANE.h + LANE.cpuY) / 2;
 
-const LANES = { x: 170, w: 880 } as const;
-const GPU_Y = 210;
-const CPU_Y = 320;
-const LANE_H = 58;
-const STEPS = 4; // token steps shown
-// synchronous timing: GPU computes, then waits for CPU, per step.
-// units: 1 GPU slot = 1, CPU slot = 1.6 (the CPU tail is the long pole)
-const GPU_T = 1;
-const CPU_T = 1.6;
-const SYNC_STEP = GPU_T + CPU_T; // serialized length of one step
-const UNIT = 82; // px per time unit
-const tX = (t: number): number => LANES.x + t * UNIT;
-
-// Each shot is framed so the lane labels (x ≥ 80) and the dial (y ≤ 545) stay on stage.
-const CAM_LANES: CameraState = { x: 575, y: 305, k: 1.28 };
-const CAM_DIAL: CameraState = { x: 575, y: 357, k: 1.2 };
-const CAM_WIDE: CameraState = { x: 640, y: 330, k: 1.02 };
-
-export interface Scene {
-  tl: Timeline;
-  cam: ChannelRef<CameraState>;
-  laneU: ChannelRef<number>;
-  syncU: ChannelRef<number>; // synchronous schedule sweeps in
-  bubbleU: ChannelRef<number>; // idle-gap highlight
-  deferK: ChannelRef<number>; // 0 → 1: schedule morphs to deferred
-  ghostU: ChannelRef<number>; // the late expert ghost chip
-  dialU: ChannelRef<number>; // the flag dial
-  dialV: ChannelRef<number>; // dial value 0 → 2 → 6
-  riskU: ChannelRef<number>; // accuracy lamp at 6
-  gainU: ChannelRef<number>; // finish-line comparison
-  closeU: ChannelRef<number>;
+interface Seg {
+  a: number;
+  b: number;
 }
+const syncCard = (k: number): Seg => ({ a: STEP * k, b: STEP * k + CARD });
+const syncCpu = (k: number): Seg => ({ a: STEP * k + CARD, b: STEP * (k + 1) });
+const defCard = (k: number): Seg => ({ a: k, b: k + 1 });
+const defCpu = (k: number): Seg => ({ a: CPU * k + CARD, b: CPU * k + CARD + CPU });
 
-export function buildScene(): Scene {
+// the example router weights of one token
+const WEIGHTS = [0.3, 0.22, 0.18, 0.14, 0.1, 0.06];
+
+function buildScene() {
   const tl = new Timeline();
-  const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const laneU = tl.channel('laneU', 0);
-  const syncU = tl.channel('syncU', 0);
-  const bubbleU = tl.channel('bubbleU', 0);
-  const deferK = tl.channel('deferK', 0);
-  const ghostU = tl.channel('ghostU', 0);
-  const dialU = tl.channel('dialU', 0);
-  const dialV = tl.channel('dialV', 0);
-  const riskU = tl.channel('riskU', 0);
-  const gainU = tl.channel('gainU', 0);
-  const closeU = tl.channel('closeU', 0);
+  voice.captions(tl);
+  const D = voice.duration;
+  const life = tl.channel('life', 0);
+  const axis = tl.channel('axis', 0);
+  const ticks = tl.channel('ticks', 0);
+  const cardLane = tl.channel('cardLane', 0);
+  const cpuLane = tl.channel('cpuLane', 0);
+  const arrowRun = tl.channel('arrowRun', 0);
+  const badge = tl.channel('badge', 0);
+  const chip = tl.channel('chip', 0);
+  const chipN = tl.channel('chipN', 0);
+  const T = tl.channel('T', 0); // play head of the synchronous schedule, in units
+  const syncFin = tl.channel('syncFin', 0);
+  const waste = tl.channel('waste', 0);
+  const idleCard = tl.channel('idleCard', 0);
+  const idleCpu = tl.channel('idleCpu', 0);
+  const waitArrows = tl.channel('waitArrows', 0);
+  const lanes = tl.channel('lanes', 1);
+  const weights = tl.channel('weights', 0);
+  const lowest = tl.channel('lowest', 0);
+  const carry = tl.channel('carry', 0);
+  const fold = tl.channel('fold', 0);
+  const morph = tl.channel('morph', 0);
+  const band = tl.channel('band', 0);
+  const finishing = tl.channel('finishing', 0);
+  const closed = tl.channel('closed', 0);
+  const dial = tl.channel('dial', 0);
+  const needle = tl.channel('needle', 0);
+  const zeroLbl = tl.channel('zeroLbl', 0);
+  const greenArc = tl.channel('greenArc', 0);
+  const amberArc = tl.channel('amberArc', 0);
+  const lamp = tl.channel('lamp', GREEN);
+  const sixTag = tl.channel('sixTag', 0);
+  const trade = tl.channel('trade', 0);
+  const finishLines = tl.channel('finishLines', 0);
+  const gapBracket = tl.channel('gapBracket', 0);
+  const seams = tl.channel('seams', 0);
+  const project = tl.channel('project', 0);
+  const deferTags = tl.channel('deferTags', 0);
+  const lateTag = tl.channel('lateTag', 0);
+  const mini = tl.channel('mini', 0);
+  const miniSwap = tl.channel('miniSwap', 0);
+  const trackEnd = tl.channel('trackEnd', 10.6);
+  const syncOut = tl.channel('syncOut', 0);
+  const lampIn = tl.channel('lampIn', 0);
+  const glowCard = tl.channel('glowCard', 0);
+  const glowCpu = tl.channel('glowCpu', 0);
 
-  // — Beat 1 · two lanes, one clock —
-  tl.caption({
-    at: 0.5,
-    dur: 5.5,
-    text: 'Put the two processors on one clock: the card’s work on the top lane, the processor’s experts on the bottom. Time runs left to right.',
-  });
-  tl.tween(laneU, 1, { at: 0.7, dur: 1.6, ease: ease.draw });
-  tl.tween(cam, CAM_LANES, { at: 1.0, dur: 1.4, ease: ease.move });
-  tl.hold(6.0, 0.5);
+  tl.tween(life, 1, { at: 0, dur: D, ease: ease.linear });
 
-  // — Beat 2 · synchronous —
-  tl.caption({
-    at: 6.5,
-    dur: 6.5,
-    text: 'With the deferral flag at zero, every token step is polite: the card computes, then stands idle while the processor finishes its experts. Then they swap.',
-  });
-  tl.tween(syncU, 1, { at: 6.9, dur: 3.2, ease: ease.linear });
-  tl.hold(13.0, 0.5);
+  // line 0: one clock, two lanes, time runs left to right
+  tl.tween(axis, 1, { at: 0.1, dur: 1.4, ease: ease.draw });
+  tl.tween(ticks, 1, { at: voice.on(0, 'one clock'), dur: 0.8, ease: ease.linear });
+  tl.tween(cardLane, 1, { at: voice.on(0, 'processors') - 0.1, dur: 1.0, ease: ease.draw });
+  tl.tween(cpuLane, 1, { at: voice.on(0, 'processors') + 0.1, dur: 1.0, ease: ease.draw });
+  tl.tween(glowCard, 1, { at: voice.on(0, 'top lane') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(glowCard, 0, { at: voice.on(0, 'top lane') + 0.6, dur: 0.8, ease: ease.enter });
+  tl.tween(glowCpu, 1, { at: voice.on(0, 'bottom') - 0.1, dur: 0.4, ease: ease.enter });
+  tl.tween(glowCpu, 0, { at: voice.on(0, 'bottom') + 0.6, dur: 0.8, ease: ease.enter });
+  tl.tween(arrowRun, 1, { at: voice.on(0, 'left to right'), dur: 1.4, ease: ease.move });
+  tl.tween(badge, 1, { at: voice.on(0, 'Time') - 0.3, dur: 0.5, ease: ease.enter });
 
-  // — Beat 3 · the bubbles —
-  tl.caption({
-    at: 13.5,
-    dur: 5.5,
-    text: 'Those gaps are pure waste. Nearly half of each lane is silence — hardware you paid for, waiting on hardware you paid for.',
-  });
-  tl.tween(bubbleU, 1, { at: 13.9, dur: 1.0, ease: ease.move });
-  tl.hold(19.0, 0.5);
+  // line 1: synchronous, take turns
+  tl.tween(chip, 1, { at: voice.on(1, 'deferral flag'), dur: 0.5, ease: ease.enter });
+  tl.tween(T, CARD, { at: voice.on(1, 'card computes') + 0.1, dur: 0.9, ease: ease.linear });
+  tl.tween(T, STEP, { at: voice.on(1, 'stands idle'), dur: 2.8, ease: ease.linear });
+  tl.tween(T, SYNC_END, { at: voice.on(1, 'Then they swap'), dur: 2.4, ease: ease.linear });
+  tl.tween(syncFin, 1, { at: voice.on(1, 'Then they swap') + 2.3, dur: 0.5, ease: ease.enter });
 
-  // — Beat 4 · the wager —
-  tl.caption({
-    at: 19.5,
-    dur: 7.0,
-    text: 'The deferral flag makes a small wager: let a couple of the slowest expert answers arrive one step late, folded in on the next token, instead of holding everyone up now.',
-  });
-  tl.tween(deferK, 1, { at: 20.1, dur: 2.2, ease: ease.move });
-  tl.tween(ghostU, 1, { at: 22.5, dur: 0.8, ease: ease.enter });
-  tl.hold(26.5, 0.5);
+  // line 2: the waste
+  tl.tween(waste, 1, { at: voice.on(2, 'pure waste'), dur: 0.35, ease: ease.enter });
+  tl.tween(waste, 0, { at: voice.on(2, 'pure waste') + 0.4, dur: 0.8, ease: ease.enter });
+  tl.tween(idleCard, 1, { at: voice.on(2, 'over half'), dur: 0.6, ease: ease.pop });
+  tl.tween(idleCpu, 1, { at: voice.on(2, 'over a third'), dur: 0.6, ease: ease.pop });
+  tl.tween(waitArrows, 1, { at: voice.on(2, 'waiting'), dur: 0.8, ease: ease.draw });
 
-  // — Beat 5 · the lanes fill —
-  tl.caption({
-    at: 27.0,
-    dur: 6.0,
-    text: 'Look at the lanes now. While the card runs step two, the processor is already chewing on step three. The bubbles close, and both lanes stay dense.',
-  });
-  tl.tween(bubbleU, 0, { at: 27.2, dur: 0.8, ease: ease.move });
-  tl.hold(33.0, 0.5);
+  // line 3: the wager, in one token's router weights
+  const l3 = voice.at(3);
+  for (const ch of [idleCard, idleCpu, waitArrows, syncFin]) tl.tween(ch, 0, { at: l3, dur: 0.5, ease: ease.enter });
+  tl.tween(lanes, 0, { at: l3, dur: 0.6, ease: ease.enter });
+  tl.tween(weights, 1, { at: l3 + 0.4, dur: 1.0, ease: ease.move });
+  tl.tween(lowest, 1, { at: voice.on(3, 'couple'), dur: 0.6, ease: ease.enter });
+  tl.tween(chipN, 1, { at: voice.on(3, 'lowest'), dur: 0.4, ease: ease.enter });
+  tl.tween(carry, 1, { at: voice.on(3, 'one layer late'), dur: 1.0, ease: ease.move });
+  tl.tween(fold, 1, { at: voice.on(3, 'folded'), dur: 0.9, ease: ease.move });
 
-  // — Beat 6 · the dial —
-  tl.caption({
-    at: 33.5,
-    dur: 6.5,
-    text: 'The flag is a dial, not a switch. Zero is synchronous. One to four is the recommended range. Five and up chases latency into real accuracy risk.',
-  });
-  tl.tween(cam, CAM_DIAL, { at: 33.7, dur: 1.4, ease: ease.move });
-  tl.tween(dialU, 1, { at: 34.3, dur: 0.8, ease: ease.enter });
-  tl.tween(dialV, 2, { at: 35.3, dur: 1.2, ease: ease.move });
-  tl.hold(40.0, 0.4);
+  // line 4: the lanes re-laid, overlapping
+  tl.tween(weights, 0, { at: voice.end(3) + 0.1, dur: 0.5, ease: ease.enter });
+  tl.tween(lanes, 1, { at: voice.end(3) + 0.3, dur: 0.6, ease: ease.enter });
+  tl.tween(morph, 1, { at: voice.on(4, 'Look'), dur: 1.4, ease: ease.move });
+  tl.tween(band, 1, { at: voice.on(4, 'card runs'), dur: 0.6, ease: ease.enter });
+  tl.tween(finishing, 1, { at: voice.on(4, 'still finishing'), dur: 0.6, ease: ease.enter });
+  tl.tween(closed, 1, { at: voice.on(4, 'bubbles close'), dur: 0.6, ease: ease.enter });
 
-  // — Beat 7 · the red zone —
-  tl.caption({
-    at: 40.4,
-    dur: 5.5,
-    text: 'Crank it to six and the lamp goes amber: too many stale answers per token, and the model starts paying in quality for what you saved in time.',
-  });
-  tl.tween(dialV, 6, { at: 40.8, dur: 1.4, ease: ease.move });
-  tl.tween(riskU, 1, { at: 42.4, dur: 0.6, ease: ease.pop });
-  tl.hold(45.9, 0.5);
+  // line 5: the dial
+  const l5 = voice.at(5);
+  for (const ch of [band, finishing, closed]) tl.tween(ch, 0, { at: l5, dur: 0.5, ease: ease.enter });
+  tl.tween(lanes, 0, { at: l5, dur: 0.6, ease: ease.enter });
+  tl.tween(dial, 1, { at: l5 + 0.3, dur: 0.8, ease: ease.enter });
+  tl.tween(chip, 0, { at: l5, dur: 0.5, ease: ease.enter });
+  tl.tween(lampIn, 1, { at: voice.on(5, 'accuracy'), dur: 0.5, ease: ease.pop });
+  tl.tween(needle, 7, { at: voice.on(5, 'dial'), dur: 0.9, ease: ease.move });
+  tl.tween(needle, 0, { at: voice.on(5, 'dial') + 0.95, dur: 0.9, ease: ease.move });
+  tl.tween(zeroLbl, 1, { at: voice.on(5, 'Zero'), dur: 0.5, ease: ease.enter });
+  tl.tween(greenArc, 1, { at: voice.on(5, 'One to four'), dur: 0.8, ease: ease.draw });
+  tl.tween(amberArc, 1, { at: voice.on(5, 'Five and up'), dur: 0.8, ease: ease.draw });
 
-  // — Beat 8 · the finish line —
-  tl.caption({
-    at: 46.4,
-    dur: 6.0,
-    text: 'Back at a sane setting of two, the same four token steps cross the finish line almost a third sooner — same silicon, same experts, no idle gaps.',
-  });
-  tl.tween(cam, CAM_WIDE, { at: 46.6, dur: 1.4, ease: ease.move });
-  tl.tween(dialV, 2, { at: 46.8, dur: 1.0, ease: ease.move });
-  tl.tween(riskU, 0, { at: 46.8, dur: 0.8, ease: ease.move });
-  tl.tween(gainU, 1, { at: 48.2, dur: 0.8, ease: ease.pop });
-  tl.hold(52.4, 0.5);
+  // line 6: crank it to six
+  tl.tween(needle, 6, { at: voice.on(6, 'Crank'), dur: 0.9, ease: ease.pop });
+  tl.tween(lamp, AMBER, { at: voice.on(6, 'lamp goes amber') + 0.2, dur: 0.5, ease: ease.enter });
+  tl.tween(sixTag, 1, { at: voice.on(6, 'amber'), dur: 0.5, ease: ease.enter });
+  tl.tween(trade, 1, { at: voice.on(6, 'paying'), dur: 1.0, ease: ease.move });
 
-  // — Beat 9 · close —
-  tl.caption({
-    at: 52.9,
-    dur: 6.5,
-    text: 'Deferral buys overlap with a one-step delay on a few experts per token. Next: letting the whole seating chart move while the server is serving.',
-  });
-  tl.tween(closeU, 1, { at: 53.7, dur: 1.3, ease: ease.move });
-  tl.hold(59.4, 1.4);
+  // line 7: back to two, the finish lines
+  const l7 = voice.at(7);
+  tl.tween(needle, 2, { at: l7, dur: 0.8, ease: ease.move });
+  tl.tween(lamp, GREEN, { at: l7 + 0.3, dur: 0.4, ease: ease.enter });
+  for (const ch of [sixTag, trade]) tl.tween(ch, 0, { at: l7, dur: 0.4, ease: ease.enter });
+  tl.tween(dial, 0, { at: l7 + 0.9, dur: 0.5, ease: ease.enter });
+  tl.tween(lanes, 1, { at: l7 + 1.2, dur: 0.7, ease: ease.enter });
+  tl.tween(finishLines, 1, { at: voice.on(7, 'almost a third'), dur: 0.9, ease: ease.draw });
+  tl.tween(gapBracket, 1, { at: voice.on(7, 'almost a third'), dur: 0.8, ease: ease.draw });
+  tl.tween(project, 1, { at: voice.on(7, 'same silicon'), dur: 0.6, ease: ease.enter });
+  tl.tween(seams, 1, { at: voice.on(7, 'no idle'), dur: 0.4, ease: ease.enter });
+  tl.tween(seams, 0, { at: voice.on(7, 'no idle') + 0.6, dur: 0.8, ease: ease.enter });
 
-  return { tl, cam, laneU, syncU, bubbleU, deferK, ghostU, dialU, dialV, riskU, gainU, closeU };
+  // line 8: a few experts one layer late; the seating chart moves next
+  const l8 = voice.at(8);
+  tl.tween(gapBracket, 0, { at: l8, dur: 0.5, ease: ease.enter });
+  tl.tween(syncOut, 1, { at: l8, dur: 0.5, ease: ease.enter });
+  tl.tween(trackEnd, 7.7, { at: l8 + 0.4, dur: 1.0, ease: ease.move });
+  tl.tween(project, 0, { at: l8, dur: 0.5, ease: ease.enter });
+  tl.tween(deferTags, 1, { at: voice.on(8, 'delaying'), dur: 0.6, ease: ease.enter });
+  tl.tween(lateTag, 1, { at: voice.on(8, 'one layer'), dur: 0.5, ease: ease.enter });
+  tl.tween(mini, 1, { at: voice.on(8, 'whole seating') - 0.1, dur: 0.7, ease: ease.enter });
+  tl.tween(miniSwap, 1, { at: voice.on(8, 'move'), dur: 1.0, ease: ease.move });
+
+  return {
+    tl, life, axis, ticks, cardLane, cpuLane, arrowRun, badge, chip, chipN, T, syncFin, waste, idleCard, idleCpu, waitArrows,
+    lanes, weights, lowest, carry, fold, morph, band, finishing, closed, dial, needle, zeroLbl, greenArc, amberArc, lamp,
+    sixTag, trade, finishLines, gapBracket, seams, project, deferTags, lateTag, mini, miniSwap, trackEnd, syncOut, lampIn, glowCard, glowCpu,
+  };
 }
-
 const scene = buildScene();
 
-// ---------------------------------------------------------------------------
-// Render
-// ---------------------------------------------------------------------------
+// --- dial geometry ------------------------------------------------------------
+const DIAL = { cx: 470, cy: 430, r: 230 };
+const dialAng = (v: number): number => Math.PI - (v / 7) * Math.PI; // 0 left, 7 right
+const dialPt = (v: number, r: number): [number, number] => [DIAL.cx + r * Math.cos(dialAng(v)), DIAL.cy - r * Math.sin(dialAng(v))];
+function arcPath(a: number, b: number, r: number): string {
+  const [x1, y1] = dialPt(a, r);
+  const [x2, y2] = dialPt(b, r);
+  return `M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}`;
+}
 
-const STEP_COLORS = [colors.ACCENT, colors.SECONDARY, colors.POSITIVE, colors.WARM];
+// --- the miniature wall (next chapter) ----------------------------------------
+const MINI = { x0: 952, y0: 232, pitch: 16, cell: 13 };
 
 export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const laneU = s.get(scene.laneU);
-  const syncU = s.get(scene.syncU);
-  const bubbleU = s.get(scene.bubbleU);
-  const deferK = s.get(scene.deferK);
-  const ghostU = s.get(scene.ghostU);
-  const dialU = s.get(scene.dialU);
-  const dialV = s.get(scene.dialV);
-  const riskU = s.get(scene.riskU);
-  const gainU = s.get(scene.gainU);
-  const closeU = s.get(scene.closeU);
+  const S = scene;
+  const life = s.get(S.life);
+  const lanes = s.get(S.lanes);
+  const morph = smooth(s.get(S.morph));
+  const T = s.get(S.T);
+  const waste = s.get(S.waste);
+  const axis = s.get(S.axis);
+  const ticks = s.get(S.ticks);
+  const cardLane = s.get(S.cardLane);
+  const cpuLane = s.get(S.cpuLane);
+  const trackEnd = s.get(S.trackEnd);
+  const syncOut = s.get(S.syncOut);
 
-  const dimAll = 1 - closeU * 0.86;
+  const clip = (g: Seg): Seg | null => {
+    const b = Math.min(g.b, T);
+    return b > g.a ? { a: g.a, b } : null;
+  };
+  const lerpSeg = (p: Seg, q: Seg): Seg => ({ a: lerp(p.a, q.a, morph), b: lerp(p.b, q.b, morph) });
 
-  // Schedule per step k (0..3), blended sync → deferred by deferK:
-  //   sync:     GPU at k*SYNC_STEP,          CPU at k*SYNC_STEP + GPU_T
-  //   deferred: GPU at k*max(GPU_T, ...)... — CPU pipelined: CPU k starts when GPU k done,
-  //             GPU k+1 starts as soon as GPU k done (doesn't wait for CPU k)
-  const gpuStart = (k: number): number => k * SYNC_STEP * (1 - deferK) + k * GPU_T * deferK;
-  const cpuStart = (k: number): number => (k * SYNC_STEP + GPU_T) * (1 - deferK) + (k * CPU_T + GPU_T) * deferK;
-  const syncTotal = STEPS * SYNC_STEP;
-  const deferTotal = (STEPS - 1) * CPU_T + GPU_T + CPU_T;
-  const finishT = syncTotal * (1 - deferK) + deferTotal * deferK;
+  const hatchFill = waste > 0.01 ? `url(#${ID}-hatchR)` : `url(#${ID}-hatch)`;
+  const hatches: JSX.Element[] = [];
+  const bars: JSX.Element[] = [];
+  const syncOp = 1 - morph;
+  for (let k = 0; k < N; k++) {
+    // hatched waiting in the synchronous layout
+    if (syncOp > 0.01) {
+      const ch = clip({ a: syncCard(k).b, b: syncCpu(k).b });
+      if (ch)
+        hatches.push(
+          <rect key={`hc${k}`} x={ux(ch.a)} y={LANE.cardY} width={(ch.b - ch.a) * U} height={LANE.h} rx={8} fill={hatchFill} opacity={syncOp} />,
+        );
+      const cpuIdle = clip({ a: syncCard(k).a, b: syncCard(k).b });
+      if (cpuIdle)
+        hatches.push(
+          <rect key={`hp${k}`} x={ux(cpuIdle.a)} y={LANE.cpuY} width={(cpuIdle.b - cpuIdle.a) * U} height={LANE.h} rx={8} fill={hatchFill} opacity={syncOp} />,
+        );
+    }
+    const cs = morph > 0 ? lerpSeg(syncCard(k), defCard(k)) : clip(syncCard(k));
+    const ps = morph > 0 ? lerpSeg(syncCpu(k), defCpu(k)) : clip(syncCpu(k));
+    const band = s.get(S.band);
+    const fin = s.get(S.finishing);
+    if (cs)
+      bars.push(
+        <WorkBar key={`c${k}`} id={ID} x={ux(cs.a) + 2} y={LANE.cardY} w={(cs.b - cs.a) * U - 4} h={LANE.h} color={LAYER_TINTS[k]} outline={k === 1 ? band : 0} label={`${k + 1}`} />,
+      );
+    if (ps) {
+      bars.push(
+        <WorkBar key={`p${k}`} id={ID} x={ux(ps.a) + 2} y={LANE.cpuY} w={(ps.b - ps.a) * U - 4} h={LANE.h} color={CPU_TINTS[k]} outline={k === 0 ? fin : 0} label={k === 0 && fin > 0.01 ? '1' : undefined} />,
+      );
+    }
+  }
+  // waiting in the deferred layout: the processor before its first job, the card at the end
+  if (morph > 0.01) {
+    hatches.push(<rect key="dp" x={ux(0)} y={LANE.cpuY} width={CARD * U * morph} height={LANE.h} rx={8} fill={`url(#${ID}-hatch)`} opacity={morph} />);
+    hatches.push(
+      <rect key="dc" x={ux(N)} y={LANE.cardY} width={(DEF_END - N) * U * morph} height={LANE.h} rx={8} fill={`url(#${ID}-hatch)`} opacity={morph} />,
+    );
+  }
+  // deferred tails: the few experts that arrive one layer late (line 8)
+  const deferTags = s.get(S.deferTags);
+  const tails =
+    deferTags > 0.001
+      ? [0, 1, 2].map((k) => {
+          const p = defCpu(k);
+          return <rect key={`t${k}`} x={ux(p.b) - 0.35 * U} y={LANE.cpuY + 4} width={0.35 * U - 6} height={LANE.h - 8} rx={7} fill={AMBER} opacity={deferTags} />;
+        })
+      : null;
+
+  const runX = ux(lerp(0, 10.4, s.get(S.arrowRun)));
+  const syncFin = s.get(S.syncFin);
+  const finishLines = s.get(S.finishLines);
+  const gapBracket = s.get(S.gapBracket);
+  const seams = s.get(S.seams);
+
+  // router weights inset (line 3)
+  const weights = s.get(S.weights);
+  const lowest = s.get(S.lowest);
+  const carry = smooth(s.get(S.carry));
+  const fold = smooth(s.get(S.fold));
+  const WB = { x0: 250, base: 440, w: 72, gap: 34, sc: 220 / 0.3 };
+  const NEXT = { x: 960, y: 190, w: 200, h: 240 };
+
+  // dial
+  const dial = s.get(S.dial);
+  const needle = s.get(S.needle);
+  const lamp = s.get(S.lamp);
+  const [nx, ny] = dialPt(needle, DIAL.r - 30);
+
+  const mini = s.get(S.mini);
+  const miniSwap = s.get(S.miniSwap);
+  const SW = [
+    { r: 1, from: RANK[1].indexOf(3), to: 12 },
+    { r: 4, from: RANK[4].indexOf(3), to: 2 },
+  ];
 
   return (
     <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
-      <Camera {...cam}>
-        <g opacity={dimAll}>
-          {/* lanes */}
-          <g opacity={laneU}>
-            {[
-              ['GPU lane', GPU_Y, colors.ACCENT],
-              ['CPU lane', CPU_Y, colors.POSITIVE],
-            ].map(([label, y, c]) => (
-              <g key={String(label)}>
-                <rect x={LANES.x - 8} y={Number(y)} width={LANES.w + 16} height={LANE_H} rx={10} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.1} opacity={0.75} />
-                <text x={LANES.x - 18} y={Number(y) + LANE_H / 2 + 5} textAnchor="end" fill={String(c)} fontSize={14}>
-                  {label}
-                </text>
-              </g>
-            ))}
-            {/* clock axis: one tick per time unit, so the shared clock is visible before any bar runs */}
-            <line x1={LANES.x} y1={CPU_Y + LANE_H + 26} x2={LANES.x + LANES.w} y2={CPU_Y + LANE_H + 26} stroke={colors.GRID} strokeWidth={1} />
-            {Array.from({ length: 11 }, (_, t) => (
-              <line key={t} x1={tX(t)} y1={CPU_Y + LANE_H + 21} x2={tX(t)} y2={CPU_Y + LANE_H + 31} stroke={colors.GRID} strokeWidth={1} />
-            ))}
-            <text x={LANES.x + LANES.w} y={CPU_Y + LANE_H + 44} textAnchor="end" fill={colors.MUTED} fontSize={12}>
-              time →
-            </text>
-            <text x={LANES.x} y={CPU_Y + LANE_H + 44} fill={colors.MUTED} fontSize={13}>
-              schematic timing: 1 GPU unit, 1.6 CPU units per step
-            </text>
-          </g>
+      <defs>
+        <HatchDefs id={ID} shift={life * scene.tl.duration * 6} />
+        <LampDefs id={ID} />
+        <WallDefs id={`${ID}-mini`} />
+      </defs>
+      <Backdrop id={ID} cx={640} cy={300} color={PURPLE} op={0.1} />
 
-          {/* step bars */}
-          {Array.from({ length: STEPS }, (_, k) => {
-            const sweep = clamp01(syncU * STEPS - k);
-            if (sweep <= 0) return null;
-            const gx = tX(gpuStart(k));
-            const cx = tX(cpuStart(k));
-            const c = STEP_COLORS[k];
+      {/* clock axis: stays the whole chapter except under the dial */}
+      <g opacity={lanes}>
+        <line x1={ux(0)} x2={ux(0) + (ux(10.6) - ux(0)) * axis} y1={AXIS_Y} y2={AXIS_Y} stroke={INK} strokeOpacity={0.55} strokeWidth={2.5} />
+        {Array.from({ length: 11 }, (_, i) => {
+          const p = smooth(clamp01(ticks * 13 - i));
+          if (p <= 0.001) return null;
+          return (
+            <g key={i} opacity={p}>
+              <line x1={ux(i)} x2={ux(i)} y1={AXIS_Y - 6} y2={AXIS_Y + 6} stroke={INK} strokeOpacity={0.55} strokeWidth={2} />
+              {i % 5 === 0 && i < 10 && (
+                <Txt x={ux(i)} y={AXIS_Y + 32} size={20} anchor="middle" color={MUTED}>
+                  {i}
+                </Txt>
+              )}
+            </g>
+          );
+        })}
+        {s.get(S.arrowRun) > 0.001 && (
+          <g>
+            <path d={`M${ux(10.6) - 4},${AXIS_Y - 9} L${ux(10.6) + 10},${AXIS_Y} L${ux(10.6) - 4},${AXIS_Y + 9}`} fill={INK} opacity={0.8} />
+            {s.get(S.arrowRun) < 0.999 && <circle cx={runX} cy={AXIS_Y} r={9} fill={INK} />}
+            {s.get(S.arrowRun) < 0.999 && <circle cx={runX} cy={AXIS_Y} r={20} fill={INK} opacity={0.15} />}
+            <Txt x={ux(10.6) + 10} y={AXIS_Y + 32} size={22} anchor="end" color={INK}>
+              time →
+            </Txt>
+          </g>
+        )}
+      </g>
+
+      {/* the lanes */}
+      <g opacity={lanes}>
+        {cardLane > 0.001 && (
+          <g opacity={clamp01(cardLane * 2)}>
+            <rect x={ux(0)} y={LANE.cardY} width={(ux(trackEnd) - ux(0)) * cardLane} height={LANE.h} rx={10} fill={PURPLE} fillOpacity={0.07 + 0.25 * s.get(S.glowCard)} stroke={PURPLE} strokeOpacity={0.55} strokeWidth={2} />
+            <Txt x={ux(0) - 20} y={LANE.cardY + LANE.h / 2 + 10} size={28} anchor="end" color={PURPLE_SOFT} weight={700}>
+              Card (GPU)
+            </Txt>
+          </g>
+        )}
+        {cpuLane > 0.001 && (
+          <g opacity={clamp01(cpuLane * 2)}>
+            <rect x={ux(0)} y={LANE.cpuY} width={(ux(trackEnd) - ux(0)) * cpuLane} height={LANE.h} rx={10} fill={BLUE} fillOpacity={0.07 + 0.25 * s.get(S.glowCpu)} stroke={BLUE} strokeOpacity={0.6} strokeWidth={2} />
+            <Txt x={ux(0) - 20} y={LANE.cpuY + LANE.h / 2 + 10} size={28} anchor="end" color="#8fbbef" weight={700}>
+              Processor (CPU)
+            </Txt>
+          </g>
+        )}
+        {hatches}
+        {bars}
+        {tails}
+        {morph > 0.5 && (() => {
+          const u = ((life * scene.tl.duration) / 5) % 1;
+          const x = ux(u * DEF_END);
+          return <rect x={x - 3} y={LANE.cardY - 4} width={6} height={LANE.cpuY + LANE.h - LANE.cardY + 8} rx={3} fill="#ffffff" opacity={0.35 * Math.sin(u * Math.PI)} />;
+        })()}
+        {/* play head */}
+        {T > 0.01 && T < SYNC_END - 0.01 && (
+          <line x1={ux(T)} x2={ux(T)} y1={LANE.cardY - 6} y2={LANE.cpuY + LANE.h + 6} stroke={INK} strokeWidth={2} opacity={0.8} />
+        )}
+        {/* the synchronous finish */}
+        {(syncFin > 0.001 || finishLines > 0.001) && syncOut < 0.999 && (
+          <g opacity={Math.max(syncFin, finishLines) * (1 - syncOut)}>
+            <line x1={ux(SYNC_END)} x2={ux(SYNC_END)} y1={LANE.cardY - 30} y2={AXIS_Y} stroke={INK} strokeWidth={3} strokeDasharray={finishLines > 0.001 && morph > 0.5 ? '7 6' : undefined} />
+            <Txt x={ux(SYNC_END) + 8} y={LANE.cardY - 40} size={24} anchor="end" weight={700}>
+              {morph > 0.5 ? 'one at a time: 10.4' : '4 steps: 10.4 units'}
+            </Txt>
+          </g>
+        )}
+        {/* the deferred finish */}
+        {finishLines > 0.001 && (
+          <g opacity={finishLines}>
+            <line x1={ux(DEF_END)} x2={ux(DEF_END)} y1={LANE.cardY - 30} y2={AXIS_Y} stroke={PURPLE_SOFT} strokeWidth={4} />
+            <Txt x={ux(DEF_END) - 10} y={LANE.cardY - 40} size={24} anchor="end" color={PURPLE_SOFT} weight={800}>
+              deferred: 7.4 units
+            </Txt>
+          </g>
+        )}
+        {gapBracket > 0.001 && (
+          <g opacity={gapBracket}>
+            <path
+              d={`M${ux(DEF_END) + 14},${GAP_Y - 9} L${ux(DEF_END) + 4},${GAP_Y} L${ux(DEF_END) + 14},${GAP_Y + 9} M${ux(DEF_END) + 4},${GAP_Y} H${ux(SYNC_END) - 4} M${ux(SYNC_END) - 14},${GAP_Y - 9} L${ux(SYNC_END) - 4},${GAP_Y} L${ux(SYNC_END) - 14},${GAP_Y + 9}`}
+              fill="none"
+              stroke={INK}
+              strokeWidth={2.5}
+              strokeDasharray={`${700 * gapBracket} 700`}
+            />
+            <Txt x={(ux(DEF_END) + ux(SYNC_END)) / 2} y={LANE.cardY + 36} size={26} anchor="middle" weight={700}>
+              almost a third
+            </Txt>
+            <Txt x={(ux(DEF_END) + ux(SYNC_END)) / 2} y={LANE.cardY + 68} size={26} anchor="middle" weight={700}>
+              sooner
+            </Txt>
+          </g>
+        )}
+        {seams > 0.001 &&
+          [1, 2, 3].map((k) => (
+            <g key={k} opacity={seams}>
+              <circle cx={ux(k)} cy={LANE.cardY + LANE.h / 2} r={14} fill="#ffffff" opacity={0.85} />
+              <circle cx={ux(defCpu(k).a)} cy={LANE.cpuY + LANE.h / 2} r={14} fill="#ffffff" opacity={0.85} />
+            </g>
+          ))}
+      </g>
+
+      {/* flag chip */}
+      {s.get(S.chip) > 0.001 && (
+        <g opacity={s.get(S.chip) * (1 - dial)}>
+          <rect x={146} y={72} width={370} height={46} rx={12} fill="#11151f" stroke="#ffffff" strokeOpacity={0.16} />
+          <text x={164} y={104} fill={INK} fontFamily={MONO} fontSize={26}>
+            deferred experts ={' '}
+            <tspan fill={s.get(S.chipN) > 0.5 ? AMBER : INK} fontWeight={700}>
+              {s.get(S.chipN) > 0.5 ? '2' : '0'}
+            </tspan>
+          </text>
+          <Txt x={540} y={104} size={24} color={MUTED} op={1 - s.get(S.chipN)}>
+            {morph > 0.5 ? '' : 'synchronous: take turns'}
+          </Txt>
+        </g>
+      )}
+      <MadeUp x={1240} y={62} anchor="end" text="sketch, made-up timings" op={s.get(S.badge)} />
+
+      {/* line 2: idle shares, and who waits on whom */}
+      {s.get(S.idleCard) > 0.001 && (
+        <g opacity={clamp01(s.get(S.idleCard))}>
+          <Txt x={ux(2.6) + 10} y={LANE.cardY - 14} size={28} color={INK} weight={600}>
+            card idle
+          </Txt>
+          <Txt x={ux(2.6) + 140} y={LANE.cardY - 14} size={40} color="#ff8a8e" weight={800}>
+            62%
+          </Txt>
+        </g>
+      )}
+      {s.get(S.idleCpu) > 0.001 && (
+        <g opacity={clamp01(s.get(S.idleCpu))}>
+          <Txt x={ux(5.2) + 10} y={LANE.cpuY + LANE.h + 36} size={28} color={INK} weight={600}>
+            processor idle
+          </Txt>
+          <Txt x={ux(5.2) + 210} y={LANE.cpuY + LANE.h + 36} size={40} color="#ff8a8e" weight={800}>
+            38%
+          </Txt>
+        </g>
+      )}
+      {s.get(S.waitArrows) > 0.001 && (
+        <g opacity={s.get(S.waitArrows)} stroke={INK} strokeWidth={3} fill="none" strokeLinecap="round">
+          {[
+            { x: ux(1.6), y1: LANE.cardY + LANE.h - 6, y2: LANE.cpuY + 8 },
+            { x: ux(3.1), y1: LANE.cpuY + 6, y2: LANE.cardY + LANE.h - 8 },
+          ].map((a, i) => {
+            const y2 = lerp(a.y1, a.y2, smooth(s.get(S.waitArrows)));
+            const dir = a.y2 > a.y1 ? 1 : -1;
             return (
-              <g key={k}>
-                <rect x={gx} y={GPU_Y + 8} width={GPU_T * UNIT * sweep - 4} height={LANE_H - 16} rx={7} fill={c} opacity={0.85} />
-                <text x={gx + 8} y={GPU_Y + LANE_H / 2 + 5} fill={colors.BG} fontSize={13} fontWeight={600}>
-                  t{k + 1}
-                </text>
-                <rect x={cx} y={CPU_Y + 8} width={CPU_T * UNIT * sweep - 4} height={LANE_H - 16} rx={7} fill={c} opacity={0.55} />
-                <text x={cx + 8} y={CPU_Y + LANE_H / 2 + 5} fill={colors.TEXT} fontSize={13}>
-                  t{k + 1} experts
-                </text>
+              <g key={i}>
+                <line x1={a.x} x2={a.x} y1={a.y1} y2={y2} />
+                <path d={`M${a.x - 8},${y2 - dir * 10} L${a.x},${y2} L${a.x + 8},${y2 - dir * 10}`} />
               </g>
             );
           })}
+          <Txt x={ux(3.1) + 16} y={GAP_Y + 8} size={22} color={INK} weight={600}>
+            waiting on this
+          </Txt>
+        </g>
+      )}
 
-          {/* idle bubbles (sync mode) */}
-          <g opacity={bubbleU * (1 - deferK)}>
-            {Array.from({ length: STEPS - 1 }, (_, k) => (
-              <g key={k}>
-                <rect x={tX(k * SYNC_STEP + GPU_T)} y={GPU_Y + 8} width={CPU_T * UNIT - 4} height={LANE_H - 16} rx={7} fill="none" stroke={colors.NEGATIVE} strokeWidth={1.4} strokeDasharray="5 4" />
-                <text x={tX(k * SYNC_STEP + GPU_T) + (CPU_T * UNIT) / 2} y={GPU_Y + LANE_H / 2 + 5} textAnchor="middle" fill={colors.NEGATIVE} fontSize={12}>
-                  idle
-                </text>
+      {/* line 3: one token's router weights */}
+      {weights > 0.001 && (
+        <g opacity={clamp01(weights * 2)}>
+          <Txt x={WB.x0} y={150} size={28} weight={700}>
+            one token's experts
+          </Txt>
+          <Txt x={WB.x0} y={182} size={22} color={MUTED}>
+            router weight, example values
+          </Txt>
+          <line x1={WB.x0 - 10} x2={WB.x0 + 6 * (WB.w + WB.gap)} y1={WB.base} y2={WB.base} stroke={INK} strokeOpacity={0.4} strokeWidth={2} />
+          {WEIGHTS.map((w, i) => {
+            const late = i >= 4;
+            const h = w * WB.sc * smooth(clamp01(weights * 1.5 - i * 0.08));
+            let x = WB.x0 + i * (WB.w + WB.gap);
+            let y = WB.base - h;
+            let k = 1;
+            if (late) {
+              const j = i - 4;
+              const tx = NEXT.x + 30 + j * (WB.w + 16);
+              const ty = NEXT.y + NEXT.h - 20 - h;
+              x = lerp(x, tx, carry);
+              y = lerp(y, ty, carry) - Math.sin(carry * Math.PI) * 60;
+              k = 1 - 0.55 * fold;
+              x = lerp(x, NEXT.x + NEXT.w / 2 - WB.w / 2, fold);
+              y = lerp(y, NEXT.y + NEXT.h / 2, fold);
+            }
+            const col = late ? (lowest > 0.5 ? AMBER : CPU_TINTS[1]) : CPU_TINTS[1];
+            return (
+              <g key={i} opacity={late ? 1 - fold * 0.999 : 1}>
+                <rect x={x + (WB.w * (1 - k)) / 2} y={y} width={WB.w * k} height={h * k} rx={8} fill={col} />
+                {carry < 0.05 && (
+                  <Txt x={x + WB.w / 2} y={y - 12} size={22} anchor="middle" weight={600}>
+                    {w.toFixed(2)}
+                  </Txt>
+                )}
               </g>
-            ))}
-            <text x={tX(0.2)} y={GPU_Y - 14} fill={colors.NEGATIVE} fontSize={14}>
-              the synchronous bubbles
-            </text>
-          </g>
-
-          {/* the late-expert ghost */}
-          <g opacity={ghostU * deferK}>
-            {/* the tail of the t2 experts bar: those answers come back on the next token */}
-            <rect x={tX(cpuStart(1) + CPU_T) - 48} y={CPU_Y + 8} width={48} height={LANE_H - 16} rx={7} fill="none" stroke={colors.WARM} strokeWidth={1.5} strokeDasharray="4 3" />
-            <text x={tX(cpuStart(1) + CPU_T) - 24} y={CPU_Y - 8} textAnchor="middle" fill={colors.WARM} fontSize={13}>
-              2 experts land a step late
-            </text>
-          </g>
-
-          {/* finish line */}
-          <g opacity={syncU >= 1 ? 1 : 0}>
-            <line x1={tX(finishT)} y1={GPU_Y - 12} x2={tX(finishT)} y2={CPU_Y + LANE_H + 12} stroke={colors.TEXT} strokeWidth={1.6} strokeDasharray="6 4" />
-            <text x={tX(finishT)} y={GPU_Y - 22} textAnchor="middle" fill={colors.TEXT} fontSize={13}>
-              4 steps done
-            </text>
-          </g>
-          <g opacity={gainU}>
-            <rect x={tX(deferTotal) + 12} y={GPU_Y + 40} width={296} height={30} rx={8} fill={colors.BG} stroke={colors.POSITIVE} strokeWidth={1.3} />
-            <text x={tX(deferTotal) + 160}y={GPU_Y + 60} textAnchor="middle" fill={colors.POSITIVE} fontSize={13}>
-              same four steps · schematic, not measured
-            </text>
-          </g>
-
-          {/* the dial */}
-          <g opacity={dialU}>
-            <rect x={700} y={440} width={360} height={104} rx={12} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.2} />
-            <text x={880} y={464} textAnchor="middle" fill={colors.TEXT} fontSize={13} fontFamily="ui-monospace, monospace">
-              --kt-max-deferred-experts-per-token
-            </text>
-            {/* dial track 0..7 */}
-            <line x1={724} y1={502} x2={1036} y2={502} stroke={colors.GRID} strokeWidth={3} strokeLinecap="round" />
-            <line x1={724 + (312 * 1) / 7} y1={502} x2={724 + (312 * 4) / 7} y2={502} stroke={colors.POSITIVE} strokeWidth={3} strokeLinecap="round" />
-            <line x1={724 + (312 * 5) / 7} y1={502} x2={1036} y2={502} stroke={colors.NEGATIVE} strokeWidth={3} strokeLinecap="round" />
-            {Array.from({ length: 8 }, (_, v) => (
-              <text key={v} x={724 + (312 * v) / 7} y={524} textAnchor="middle" fill={colors.MUTED} fontSize={12}>
-                {v}
-              </text>
-            ))}
-            <circle cx={724 + 312 * clamp01(dialV / 7)} cy={502} r={9} fill={riskU > 0.4 ? colors.WARM : colors.POSITIVE} />
-            <text x={880} y={540} textAnchor="middle" fill={riskU > 0.4 ? colors.WARM : colors.TEXT} fontSize={13}>
-              {riskU > 0.4 ? 'accuracy risk: stale expert outputs' : '0 sync · 1–4 recommended · 5–7 risky'}
-            </text>
-          </g>
+            );
+          })}
+          {lowest > 0.001 && carry < 0.5 && (
+            <Txt x={WB.x0 + 4.5 * (WB.w + WB.gap) + WB.w / 2 - WB.gap / 2} y={WB.base - 150} size={28} anchor="middle" color={AMBER} weight={800} op={lowest * (1 - carry * 2)}>
+              deferred
+            </Txt>
+          )}
+          {/* layer N under the bars, layer N+1 box on the right */}
+          <Txt x={WB.x0 + 3 * (WB.w + WB.gap) - WB.gap / 2} y={WB.base + 38} size={26} anchor="middle" color={MUTED} weight={600}>
+            layer N
+          </Txt>
+          {s.get(S.carry) > 0.001 && (
+            <g opacity={clamp01(s.get(S.carry) * 2)}>
+              <rect x={NEXT.x} y={NEXT.y} width={NEXT.w} height={NEXT.h} rx={16} fill={AMBER} fillOpacity={0.06 + 0.2 * fold} stroke={AMBER} strokeOpacity={0.7} strokeWidth={2.5} />
+              <Txt x={NEXT.x + NEXT.w / 2} y={WB.base + 38} size={26} anchor="middle" color={AMBER} weight={700}>
+                layer N+1
+              </Txt>
+              <Txt x={NEXT.x + NEXT.w / 2} y={NEXT.y - 16} size={22} anchor="middle" color={INK}>
+                one layer later
+              </Txt>
+              {fold > 0.3 && (
+                <Txt x={NEXT.x + NEXT.w / 2} y={NEXT.y + NEXT.h / 2 + 30} size={80} anchor="middle" color={AMBER} weight={800} op={clamp01((fold - 0.3) * 2)}>
+                  +
+                </Txt>
+              )}
+            </g>
+          )}
         </g>
+      )}
 
-        {/* close */}
-        <g opacity={closeU}>
-          <rect x={340} y={238} width={600} height={186} rx={16} fill={colors.PANEL} stroke={colors.GRID} strokeWidth={1.5} />
-          <text x={640} y={288} textAnchor="middle" fill={colors.TEXT} fontSize={20}>
-            overlap, purchased with staleness
-          </text>
-          <text x={640} y={326} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-            defer a few experts one step → both lanes stay dense
-          </text>
-          <text x={640} y={352} textAnchor="middle" fill={colors.MUTED} fontSize={15}>
-            dial past four and quality starts paying the bill
-          </text>
-          <text x={640} y={398} textAnchor="middle" fill={colors.MUTED} fontSize={13} fontFamily="ui-monospace, monospace">
-            submit_forward … sync_forward · max_deferred_experts_per_token
-          </text>
+      {/* line 4 tags */}
+      {s.get(S.band) > 0.001 && (
+        <g opacity={s.get(S.band)}>
+          <rect x={ux(1)} y={LANE.cardY - 8} width={U} height={LANE.cpuY + LANE.h - LANE.cardY + 16} rx={8} fill="#ffffff" opacity={0.07} />
+          <Txt x={ux(1.5)} y={LANE.cardY - 14} size={26} anchor="start" weight={700} color={PURPLE_SOFT}>
+            card: layer 2
+          </Txt>
         </g>
-      </Camera>
+      )}
+      {s.get(S.finishing) > 0.001 && (
+        <Txt x={ux(1)} y={LANE.cpuY + LANE.h + 36} size={26} weight={700} color="#8fbbef" op={s.get(S.finishing)}>
+          processor: still on layer 1's experts
+        </Txt>
+      )}
+      {s.get(S.closed) > 0.001 && (
+        <Txt x={ux(7.6)} y={LANE.cardY - 14} size={28} weight={800} color={INK} op={s.get(S.closed)}>
+          gaps closed
+        </Txt>
+      )}
+
+      {/* line 5-6: the dial and the lamp */}
+      {dial > 0.001 && (
+        <g opacity={dial}>
+          <path d={arcPath(0, 7, DIAL.r)} fill="none" stroke="#ffffff" strokeOpacity={0.12} strokeWidth={34} strokeLinecap="round" />
+          {s.get(S.greenArc) > 0.001 && (
+            <path d={arcPath(1, lerp(1, 4, s.get(S.greenArc)), DIAL.r)} fill="none" stroke={GREEN} strokeWidth={34} strokeLinecap="round" />
+          )}
+          {s.get(S.amberArc) > 0.001 && (
+            <path d={arcPath(5, lerp(5, 7, s.get(S.amberArc)), DIAL.r)} fill="none" stroke={AMBER} strokeWidth={34} strokeLinecap="round" />
+          )}
+          {Array.from({ length: 8 }, (_, i) => {
+            const [tx, ty] = dialPt(i, DIAL.r - 52);
+            return (
+              <Txt key={i} x={tx} y={ty + 10} size={30} anchor="middle" weight={700} color={Math.round(needle) === i ? INK : MUTED}>
+                {i}
+              </Txt>
+            );
+          })}
+          {/* needle */}
+          <line x1={DIAL.cx} y1={DIAL.cy} x2={nx} y2={ny} stroke={INK} strokeWidth={8} strokeLinecap="round" />
+          <circle cx={DIAL.cx} cy={DIAL.cy} r={18} fill={INK} />
+          <circle cx={DIAL.cx} cy={DIAL.cy} r={8} fill={COLD} />
+          <Txt x={DIAL.cx + 90} y={DIAL.cy + 58} size={24} anchor="middle" color={MUTED}>
+            deferred experts
+          </Txt>
+          {/* zone names */}
+          <Txt x={dialPt(0, DIAL.r)[0] + 10} y={DIAL.cy + 58} size={26} anchor="middle" weight={700} op={s.get(S.zeroLbl)}>
+            0 · synchronous
+          </Txt>
+          <Txt x={dialPt(2.5, DIAL.r + 40)[0]} y={dialPt(2.5, DIAL.r + 40)[1] - 6} size={26} anchor="middle" weight={700} color={GREEN} op={s.get(S.greenArc)}>
+            1–4 · recommended
+          </Txt>
+          <Txt x={dialPt(6, DIAL.r + 30)[0] + 6} y={dialPt(6, DIAL.r + 30)[1] - 4} size={26} anchor="start" weight={700} color={AMBER} op={s.get(S.amberArc)}>
+            5–7 · use with care
+          </Txt>
+          {/* lamp */}
+          <RiskLamp x={1090} y={330} r={40} color={lamp} id={ID} op={clamp01(s.get(S.lampIn))} />
+          <Txt x={1090} y={258} size={24} anchor="middle" color={MUTED} op={clamp01(s.get(S.lampIn))}>
+            accuracy risk
+          </Txt>
+          {s.get(S.sixTag) > 0.001 && (
+            <Txt x={1090} y={418} size={28} anchor="middle" color={AMBER} weight={800} op={s.get(S.sixTag)}>
+              6: may lose accuracy
+            </Txt>
+          )}
+          {s.get(S.trade) > 0.001 && (
+            <g opacity={clamp01(s.get(S.trade) * 2)}>
+              <g transform={`translate(1010,${470 - 10 * smooth(s.get(S.trade))})`}>
+                <path d="M0,10 L0,-18 M-9,-9 L0,-18 L9,-9" stroke={INK} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+                <Txt x={16} y={4} size={24} weight={600}>
+                  time saved
+                </Txt>
+              </g>
+              <g transform={`translate(1010,${510 + 10 * smooth(s.get(S.trade))})`}>
+                <path d="M0,-12 L0,16 M-9,7 L0,16 L9,7" stroke={RED} strokeWidth={3.5} fill="none" strokeLinecap="round" />
+                <Txt x={16} y={8} size={24} weight={600} color="#ff8a8e">
+                  quality
+                </Txt>
+              </g>
+            </g>
+          )}
+        </g>
+      )}
+
+      {/* line 7: the project's own figure */}
+      {s.get(S.project) > 0.001 && (
+        <Txt x={ux(0)} y={AXIS_Y + 80} size={24} color={MUTED} op={s.get(S.project)}>
+          project's own figure: up to 1.45x faster decoding
+        </Txt>
+      )}
+
+      {/* line 8 */}
+      {deferTags > 0.001 && (
+        <g opacity={deferTags}>
+          <Txt x={ux(defCpu(0).b) - 0.2 * U} y={LANE.cpuY + LANE.h + 36} size={26} weight={700} color={AMBER}>
+            {s.get(S.lateTag) > 0.5 ? 'a few experts, one layer late' : 'a few deferred experts'}
+          </Txt>
+        </g>
+      )}
+      {mini > 0.001 && (
+        <g opacity={mini}>
+          {HEAT.map((row, r) =>
+            row.map((v, c) => {
+              let ring = RANK[r][c] < 4 ? 1 : 0;
+              for (const w of SW) {
+                if (r === w.r && c === w.from) ring = 1 - miniSwap;
+                if (r === w.r && c === w.to) ring = miniSwap;
+              }
+              return (
+                <ExpertCell
+                  key={`${r}-${c}`}
+                  x={MINI.x0 + c * MINI.pitch}
+                  y={MINI.y0 + r * MINI.pitch}
+                  size={MINI.cell}
+                  look={{ b: Math.pow(glowOf(v), 1.6), ring, ringPad: 1.5, ringW: 2.5 }}
+                  id={`${ID}-mini`}
+                />
+              );
+            }),
+          )}
+          {SW.map((w, i) => (
+            <SwapArrow
+              key={i}
+              x1={MINI.x0 + w.from * MINI.pitch + MINI.cell / 2}
+              y1={MINI.y0 + w.r * MINI.pitch - 3}
+              x2={MINI.x0 + w.to * MINI.pitch + MINI.cell / 2}
+              y2={MINI.y0 + w.r * MINI.pitch - 3}
+              p={clamp01(miniSwap * 1.4)}
+              bend={-30}
+            />
+          ))}
+          <Txt x={MINI.x0 + 8 * MINI.pitch} y={MINI.y0 - 30} size={24} anchor="middle" color={GREEN} weight={700}>
+            next: seats move
+          </Txt>
+        </g>
+      )}
     </>
   );
 }

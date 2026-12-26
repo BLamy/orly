@@ -1,299 +1,477 @@
-// Edits That Replace — NIP-23 addressability, chapter 2.
-//
-// Grounded in NIP-01 kind ranges (30000–39999 = addressable) + NIP-23:
-// an addressable event's identity is NOT its id but the coordinate
-// `kind:pubkey:d-tag`. A relay keeps only the LATEST event per coordinate;
-// re-publishing with the same d replaces the old one. Links that point at the
-// coordinate (naddr) follow the edits; links that point at a specific id
-// (nevent) freeze on that version.
-//
-// ONE machine: the address plate `30023:8e0d…:why-relays` is built once and
-// persists. A relay's single "latest" slot for that address swaps v1 → v2 when
-// the author fixes a typo. Two links resolve differently against it.
-import {
-  CAMERA_HOME,
-  Camera,
-  STAGE_H,
-  STAGE_W,
-  Timeline,
-  cameraInterp,
-  colors,
-  ease,
-} from '../../core';
+// Long Form, chapter 2: the article's name is the amber address plate (kind, author, label), not its
+// hash. A relay keeps one slot per address; an edit replaces what is in it. An address link follows
+// the slot to whatever is current; a hash link stays frozen on one version, which may be gone.
+import { CAMERA_HOME, Camera, Timeline, cameraInterp, ease, voiceTrack } from '../../core';
 import type { CameraState, SceneState } from '../../core';
-import { shortHex } from '../../primitives';
+import recording from './chapter-2.voice.json';
+import {
+  AMBER, AMBER_LIT, AUTHOR, AddressPlate, ArticlePage, Arrow, Badge, CastDefs, Cross, FROZEN, GOOD, GREEN_LIT,
+  GhostPage, HASH_V1, HASH_V2, LABEL, MONO, PAGE_H, PAGE_W, Pencil, PhotoFile, RED, RelaySlab, Tick, Txt, UI,
+  bump, clamp, lerp, plateSegs, smooth,
+} from './cast';
 
-const clamp01 = (u: number): number => (u < 0 ? 0 : u > 1 ? 1 : u);
+const voice = voiceTrack(recording);
+const P = 'nips-long-form-2';
 
-const PUBKEY = '8e0d3d3eb2881ec137a11debbcf7f9df8ea3401e976a8fb2ef9ee0e79a5e0ed7';
-const D_TAG = 'why-relays';
+// ---------------------------------------------------------------------------
+// Layout
+// ---------------------------------------------------------------------------
+const PLATE_BIG = { x: 640 - (843 / 2), y: 104, h: 112, scale: 1.5, name: 28, value: 42 };
+const PLATE_SLAB = { x: 640 - (393 / 2), y: 152, h: 72, scale: 0.7, name: 20, value: 24 };
+const SLAB = { x: 450, y: 138, w: 380, h: 440 };
+const SLOT = { x: 480, y: 236, w: 320, h: 330 };
+const PS = 0.5; // small page scale
+const PW = PAGE_W * PS;
+const PH = PAGE_H * PS;
+const IN_SLOT = { x: 640 - PW / 2, y: 248 };
+const V2_START = { x: 150, y: 248 };
+const GHOST = { x: 960, y: 262 };
+// number line
+const NL = { x0: 160, x1: 1120, y: 440 };
+const nx = (n: number) => NL.x0 + (n / 40000) * (NL.x1 - NL.x0);
+// link tags
+const ADDR_TAG = { x: 50, y: 70, w: 360, h: 142 };
+const HASH_TAG = { x: 880, y: 70, w: 340, h: 142 };
 
-// address plate pieces
-const PLATE = { x: 150, y: 150, w: 560, h: 70 };
-const COORD_PARTS = [
-  { label: '30023', sub: 'kind', color: colors.WARM },
-  { label: shortHex(PUBKEY, 6, 4), sub: 'pubkey', color: colors.ACCENT },
-  { label: D_TAG, sub: 'd tag', color: colors.SECONDARY },
-];
-
-// relay latest-slot
-const SLOT = { x: 300, y: 320, w: 320, h: 130 };
-// the two versions
-const V1 = { id: 'a3f01c9e', at: '1699000000', body: 'thier words' };
-const V2 = { id: 'e7b42d10', at: '1700860000', body: 'their words' };
-
-// two links
-const NADDR = { x: 830, y: 300 };
-const NEVENT = { x: 830, y: 470 };
-// empty spot beside the slot where the frozen link ends in a miss
-const NEVENT_MISS = { x: 668, y: 452 };
-
-const CAM_PLATE: CameraState = { x: 430, y: 200, k: 1.3 };
-const CAM_SLOT: CameraState = { x: 470, y: 380, k: 1.15 };
-const CAM_LINKS: CameraState = { x: 715, y: 400, k: 1.1 };
-
-export function buildScene() {
+function buildScene() {
   const tl = new Timeline();
+  voice.captions(tl);
+  const v = voice;
   const cam = tl.channel<CameraState>('cam', CAMERA_HOME, cameraInterp);
-  const plateU = tl.channel('plateU', 0);
-  const coordU = tl.channel('coordU', 0);
-  const v1U = tl.channel('v1U', 0);
-  const editU = tl.channel('editU', 0); // 0 → v1 in slot, 1 → v2 replaced
-  const naddrU = tl.channel('naddrU', 0);
-  const naddrHitU = tl.channel('naddrHitU', 0);
-  const neventU = tl.channel('neventU', 0);
-  const neventHitU = tl.channel('neventHitU', 0);
-  const dimU = tl.channel('dimU', 0);
-  const closeU = tl.channel('closeU', 0);
-
-  // Beat 1 — the address is not the id.
-  tl.caption({
-    at: 0.5,
-    dur: 6.0,
-    text: 'Book one sorted events into ranges. The article lives in the addressable range, and that changes what its name is. Its name is not the hash. Its name is three things joined: the kind, the author, and a chosen label.',
-  });
-  tl.tween(plateU, 1, { at: 0.7, dur: 0.9, ease: ease.enter });
-  tl.tween(cam, CAM_PLATE, { at: 0.9, dur: 1.4, ease: ease.move });
-  tl.tween(coordU, 1, { at: 1.8, dur: 2.6, ease: ease.linear });
-  tl.hold(6.5, 0.7);
-
-  // Beat 2 — publish v1 into the slot.
-  tl.caption({
-    at: 7.2,
-    dur: 5.8,
-    text: 'The label here is "why-relays". Publish the article, and a relay files it in a single slot reserved for that one address — one coordinate, one current event.',
-  });
-  tl.tween(cam, CAM_SLOT, { at: 7.4, dur: 1.4, ease: ease.move });
-  tl.tween(v1U, 1, { at: 8.4, dur: 1.0, ease: ease.enter });
-  tl.hold(13.0, 0.7);
-
-  // Beat 3 — edit → replace.
-  tl.caption({
-    at: 13.7,
-    dur: 6.2,
-    text: 'Now fix a typo. The author publishes again with the same label. It is a brand-new event, with a new hash and a newer timestamp — but the relay does not keep both. The newer one evicts the older. Only the latest survives per address.',
-  });
-  tl.tween(editU, 1, { at: 15.0, dur: 1.8, ease: ease.move });
-  tl.hold(19.9, 0.7);
-
-  // Beat 4 — the address link follows edits.
-  tl.caption({
-    at: 20.6,
-    dur: 6.0,
-    text: 'This is why two kinds of links exist. An address link carries the coordinate, not a hash. Follow it and you always land on whatever is current — right now, the corrected version.',
-  });
-  tl.tween(cam, CAM_LINKS, { at: 20.8, dur: 1.4, ease: ease.move });
-  tl.tween(naddrU, 1, { at: 21.8, dur: 0.9, ease: ease.enter });
-  tl.tween(naddrHitU, 1, { at: 23.2, dur: 1.4, ease: ease.linear });
-  tl.hold(26.6, 0.7);
-
-  // Beat 5 — the id link freezes.
-  tl.caption({
-    at: 27.3,
-    dur: 6.2,
-    text: 'The other kind of link carries a specific hash. It is frozen: it names the first version forever. That is perfect for a citation you never want to move — but the relay may have already dropped that exact event, so the link can simply go nowhere.',
-  });
-  tl.tween(neventU, 1, { at: 28.2, dur: 0.9, ease: ease.enter });
-  tl.tween(neventHitU, 1, { at: 29.6, dur: 1.4, ease: ease.linear });
-  tl.hold(33.5, 0.7);
-
-  // Beat 6 — history vs freshness.
-  tl.caption({
-    at: 34.2,
-    dur: 5.6,
-    text: 'So the coordinate is a living pointer, and the hash is a snapshot. Editing in place and permanent citation are not in tension — the protocol just gives you a different link for each.',
-  });
-  tl.tween(cam, CAMERA_HOME, { at: 34.4, dur: 1.4, ease: ease.move });
-  tl.hold(39.8, 0.7);
-
-  // Beat 7 — close.
-  tl.caption({
-    at: 40.5,
-    dur: 5.4,
-    text: 'One address, one current version, links that know which they want. Next: what happens when the thing you are publishing is not words at all, but a file.',
-  });
-  tl.tween(dimU, 1, { at: 40.9, dur: 1.2, ease: ease.move });
-  tl.tween(closeU, 1, { at: 41.9, dur: 1.0, ease: ease.enter });
-  tl.hold(45.9, 1.2);
-
-  return {
-    tl, cam, plateU, coordU, v1U, editU, naddrU, naddrHitU,
-    neventU, neventHitU, dimU, closeU,
+  const ch = (name: string, init = 0) => tl.channel(name, init);
+  const c = {
+    life: ch('life'), plateIn: ch('plateIn'), line: ch('line'), range: ch('range'), dot: ch('dot'), hash: ch('hash'),
+    hashX: ch('hashX'), segK: ch('segK'), segA: ch('segA'), segL: ch('segL'), l0Out: ch('l0Out'),
+    toSlab: ch('toSlab'), labelGlow: ch('labelGlow'), v1In: ch('v1In'), slotGlow: ch('slotGlow'), one: ch('one'),
+    typo: ch('typo'), pencil: ch('pencil'), v2In: ch('v2In'), sameLabel: ch('sameLabel'), hashes: ch('hashes'), newer: ch('newer'),
+    swap: ch('swap'), keep: ch('keep'), ghost: ch('ghost'), mayDrop: ch('mayDrop'), l2Out: ch('l2Out'),
+    addr: ch('addr'), coord: ch('coord'), notHash: ch('notHash'), follow: ch('follow'), land: ch('land'),
+    hashTag: ch('hashTag'), hashLit: ch('hashLit'), frozen: ch('frozen'), hashArrow: ch('hashArrow'), cite: ch('cite'),
+    gone: ch('gone'), living: ch('living'), flash: ch('flash'), edit3: ch('edit3'), snapLabel: ch('snapLabel'),
+    each: ch('each'), slotPulse: ch('slotPulse'), finalLabels: ch('finalLabels'), file: ch('file'),
   };
-}
+  tl.tween(c.life, v.duration, { at: 0, dur: v.duration, ease: ease.linear });
 
+  // line 0 — ranges; the article is addressable; its name is not the hash but three things
+  tl.tween(c.plateIn, 1, { at: 0, dur: 0.7, ease: ease.enter });
+  tl.tween(c.line, 1, { at: v.on(0, 'sorted') - 0.4, dur: 1.2, ease: ease.draw });
+  tl.tween(c.range, 1, { at: v.on(0, 'ranges'), dur: 0.7, ease: ease.enter });
+  tl.tween(c.dot, 1, { at: v.on(0, 'article'), dur: 1.0, ease: ease.move });
+  tl.tween(c.hash, 1, { at: v.on(0, 'not the hash'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.hashX, 1, { at: v.on(0, 'hash') , dur: 0.4, ease: ease.pop });
+  tl.tween(c.hash, 0, { at: v.on(0, 'three things'), dur: 0.5, ease: ease.move });
+  tl.tween(c.segK, 1, { at: v.on(0, 'kind'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.segA, 1, { at: v.on(0, 'author'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.segL, 1, { at: v.on(0, 'chosen label'), dur: 0.5, ease: ease.enter });
+
+  // line 1 — the plate goes onto a relay slot; version 1 is published into it
+  tl.tween(c.l0Out, 1, { at: v.at(1) - 0.2, dur: 0.6, ease: ease.move });
+  tl.tween(c.toSlab, 1, { at: v.at(1) - 0.1, dur: 1.2, ease: ease.move });
+  tl.tween(c.labelGlow, 1, { at: v.on(1, 'label'), dur: 2.0, ease: ease.linear });
+  tl.tween(c.v1In, 1, { at: v.on(1, 'publish'), dur: 1.2, ease: ease.move });
+  tl.tween(c.slotGlow, 1, { at: v.on(1, 'single slot'), dur: 1.6, ease: ease.linear });
+  tl.tween(c.one, 1, { at: v.on(1, 'one address') - 0.1, dur: 0.6, ease: ease.pop });
+
+  // line 2 — fix a typo: version 2, new hash, newer; the relay keeps the newer, may drop the old
+  tl.tween(c.one, 0, { at: v.at(2) - 0.1, dur: 0.5, ease: ease.move });
+  tl.tween(c.typo, 1, { at: v.at(2), dur: 0.4, ease: ease.enter });
+  tl.tween(c.pencil, 1, { at: v.on(2, 'fix'), dur: 1.3, ease: ease.move });
+  tl.tween(c.v2In, 1, { at: v.on(2, 'same label') - 0.1, dur: 0.8, ease: ease.enter });
+  tl.tween(c.sameLabel, 1, { at: v.on(2, 'same label'), dur: 1.4, ease: ease.linear });
+  tl.tween(c.hashes, 1, { at: v.on(2, 'new hash'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.newer, 1, { at: v.on(2, 'newer time'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.swap, 1, { at: v.on(2, 'must keep') - 0.1, dur: 1.1, ease: ease.move });
+  tl.tween(c.keep, 1, { at: v.on(2, 'keep'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.ghost, 1, { at: v.on(2, 'may drop'), dur: 0.7, ease: ease.move });
+  tl.tween(c.mayDrop, 1, { at: v.on(2, 'may drop'), dur: 0.5, ease: ease.enter });
+
+  // line 3 — the address link: coordinate, not a hash; lands on the current version
+  tl.tween(c.l2Out, 1, { at: v.at(3) + 0.3, dur: 0.6, ease: ease.move });
+  tl.tween(c.addr, 1, { at: v.on(3, 'address link') - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(c.coord, 1, { at: v.on(3, 'coordinate'), dur: 1.2, ease: ease.linear });
+  tl.tween(c.notHash, 1, { at: v.on(3, 'not a hash'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.follow, 1, { at: v.on(3, 'follow'), dur: 1.1, ease: ease.draw });
+  tl.tween(c.land, 1, { at: v.on(3, 'land'), dur: 0.6, ease: ease.enter });
+
+  // line 4 — the hash link: frozen on one version; good for citing; may be gone
+  tl.tween(c.notHash, 0, { at: v.at(4), dur: 0.5, ease: ease.move });
+  tl.tween(c.hashTag, 1, { at: v.at(4) - 0.1, dur: 0.6, ease: ease.enter });
+  tl.tween(c.hashLit, 1, { at: v.on(4, 'hash'), dur: 1.2, ease: ease.linear });
+  tl.tween(c.frozen, 1, { at: v.on(4, 'frozen'), dur: 0.5, ease: ease.pop });
+  tl.tween(c.hashArrow, 1, { at: v.on(4, 'names'), dur: 0.9, ease: ease.draw });
+  tl.tween(c.cite, 1, { at: v.on(4, 'citation'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.gone, 1, { at: v.on(4, 'relay may'), dur: 1.2, ease: ease.move });
+
+  // line 5 — a living pointer and a snapshot; edit in place and the pointer follows
+  tl.tween(c.living, 1, { at: v.on(5, 'living'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.flash, 1, { at: v.on(5, 'snapshot'), dur: 0.8, ease: ease.linear });
+  tl.tween(c.snapLabel, 1, { at: v.on(5, 'snapshot'), dur: 0.5, ease: ease.enter });
+  tl.tween(c.edit3, 1, { at: v.on(5, 'editing'), dur: 1.3, ease: ease.move });
+  tl.tween(c.each, 1, { at: v.on(5, 'different link'), dur: 0.5, ease: ease.enter });
+
+  // line 6 — one address, one current version; links that know which they want; a file?
+  tl.tween(c.slotPulse, 1, { at: v.at(6), dur: 1.6, ease: ease.linear });
+  tl.tween(c.finalLabels, 1, { at: v.on(6, 'links'), dur: 0.6, ease: ease.move });
+  tl.tween(c.file, 1, { at: v.on(6, 'a file') - 0.15, dur: 0.7, ease: ease.enter });
+  return { tl, cam, c };
+}
 const scene = buildScene();
 
-function VersionCard({ x, y, v, label, color, op }: { x: number; y: number; v: typeof V1; label: string; color: string; op: number }) {
-  if (op <= 0) return null;
+// ---------------------------------------------------------------------------
+// Pieces drawn only in this chapter
+// ---------------------------------------------------------------------------
+function VerTag({ cx, y, ver, sub, opacity = 1, subColor = '#cfd6e2' }: { cx: number; y: number; ver: string; sub?: string; opacity?: number; subColor?: string }) {
+  if (opacity <= 0.003) return null;
+  const w = 200;
   return (
-    <g opacity={op}>
-      <rect x={x} y={y} width={SLOT.w} height={SLOT.h} rx={10} fill={colors.PANEL} stroke={color} strokeWidth={1.6} />
-      <text x={x + 16} y={y + 28} fill={color} fontSize={15} fontWeight={600}>{label}</text>
-      <text x={x + 16} y={y + 56} fill={colors.TEXT} fontSize={13} fontFamily="monospace" opacity={0.8}>id {v.id}…</text>
-      <text x={x + 16} y={y + 80} fill={colors.TEXT} fontSize={13} fontFamily="monospace" opacity={0.8}>created_at {v.at}</text>
-      <text x={x + 16} y={y + 108} fill={colors.TEXT} fontSize={15}>“{v.body}”</text>
+    <g opacity={opacity}>
+      <rect x={cx - w / 2} y={y} width={w} height={sub ? 60 : 36} rx={10} fill="#111a2c" stroke="#e6edf6" strokeOpacity={0.5} strokeWidth={2} />
+      <text x={cx} y={y + 26} fontSize={23} fontFamily={UI} fontWeight={800} fill="#f2f5fb" textAnchor="middle">
+        {ver}
+      </text>
+      {sub && (
+        <text x={cx} y={y + 52} fontSize={21} fontFamily={MONO} fontWeight={700} fill={subColor} textAnchor="middle">
+          {sub}
+        </text>
+      )}
     </g>
   );
 }
 
-export function Render({ s }: { s: SceneState }) {
-  const cam = s.get(scene.cam);
-  const plateU = s.get(scene.plateU);
-  const coordU = s.get(scene.coordU);
-  const v1U = s.get(scene.v1U);
-  const editU = s.get(scene.editU);
-  const naddrU = s.get(scene.naddrU);
-  const naddrHitU = s.get(scene.naddrHitU);
-  const neventU = s.get(scene.neventU);
-  const neventHitU = s.get(scene.neventHitU);
-  const dimU = s.get(scene.dimU);
-  const closeU = s.get(scene.closeU);
+function LinkTag({
+  x, y, w, h, title, value, valueColor, frame, opacity = 1, lit = 0, extra, extraOp = 0,
+}: {
+  x: number; y: number; w: number; h: number; title: string; value: string; valueColor: string; frame: string;
+  opacity?: number; lit?: number; extra?: { text: string; op: number; color: string }[]; extraOp?: number;
+}) {
+  if (opacity <= 0.003) return null;
+  return (
+    <g opacity={opacity}>
+      <rect x={x + 8} y={y + 12} width={w} height={h} rx={18} fill="#000" opacity={0.35} />
+      <path
+        d={`M${x + 34} ${y} H${x + w - 18} a18 18 0 0 1 18 18 V${y + h - 18} a18 18 0 0 1 -18 18 H${x + 34} L${x} ${y + h / 2} Z`}
+        fill="#141c2d"
+        stroke={frame}
+        strokeWidth={3}
+      />
+      <circle cx={x + 30} cy={y + h / 2} r={8} fill="none" stroke={frame} strokeWidth={3} />
+      <text x={x + 56} y={y + 42} fontSize={30} fontFamily={UI} fontWeight={800} fill="#f2f5fb">
+        {title}
+      </text>
+      {lit > 0 && <rect x={x + 48} y={y + 56} width={w - 66} height={38} rx={8} fill={valueColor} opacity={0.25 * lit} />}
+      <text x={x + 56} y={y + 84} fontSize={value.length > 14 ? 21 : 28} fontFamily={MONO} fontWeight={800} fill={valueColor}>
+        {value}
+      </text>
+      {extra?.map((e, i) =>
+        e.op > 0.003 ? (
+          <text key={i} x={x + 56} y={y + 124} fontSize={26} fontFamily={UI} fontWeight={800} fill={e.color} opacity={e.op * extraOp}>
+            {e.text}
+          </text>
+        ) : null,
+      )}
+    </g>
+  );
+}
 
-  // fully clear the old content under the closing panel (no half-faded text peeking out)
-  const mainOp = 1 - dimU;
-  const partW = (PLATE.w - 40) / 3;
+function Snowflake({ x, y, r, opacity }: { x: number; y: number; r: number; opacity: number }) {
+  if (opacity <= 0.003) return null;
+  return (
+    <g opacity={opacity} stroke={FROZEN} strokeWidth={4} strokeLinecap="round">
+      {[0, 60, 120].map((a) => (
+        <g key={a} transform={`translate(${x},${y}) rotate(${a})`}>
+          <line x1={-r} y1={0} x2={r} y2={0} />
+          <line x1={r * 0.6} y1={0} x2={r * 0.85} y2={-r * 0.25} />
+          <line x1={r * 0.6} y1={0} x2={r * 0.85} y2={r * 0.25} />
+          <line x1={-r * 0.6} y1={0} x2={-r * 0.85} y2={-r * 0.25} />
+          <line x1={-r * 0.6} y1={0} x2={-r * 0.85} y2={r * 0.25} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+export function Render({ s }: { s: SceneState }) {
+  const c = scene.c;
+  const g = (ref: (typeof c)[keyof typeof c]) => s.get(ref);
+  const life = g(c.life);
+  const toSlab = smooth(g(c.toSlab));
+  const l0Out = g(c.l0Out);
+
+  // plate
+  const plate = {
+    x: lerp(PLATE_BIG.x, PLATE_SLAB.x, toSlab),
+    y: lerp(PLATE_BIG.y, PLATE_SLAB.y, toSlab),
+    h: lerp(PLATE_BIG.h, PLATE_SLAB.h, toSlab),
+    scale: lerp(PLATE_BIG.scale, PLATE_SLAB.scale, toSlab),
+    name: lerp(PLATE_BIG.name, PLATE_SLAB.name, toSlab),
+    value: lerp(PLATE_BIG.value, PLATE_SLAB.value, toSlab),
+  };
+  const segs = plateSegs([g(c.segK), g(c.segA), g(c.segL)], plate.scale);
+  const plateW = segs.reduce((a, q) => a + q.w, 0) + 12;
+  const labelGlow = bump(g(c.labelGlow)) + bump(g(c.sameLabel)) * 0.8;
+  const slotPulse = bump(g(c.slotPulse));
+
+  // pages
+  const v1In = smooth(g(c.v1In));
+  const swap = smooth(g(c.swap));
+  const v1 = {
+    x: lerp(lerp(-240, IN_SLOT.x, v1In), GHOST.x, swap),
+    y: lerp(IN_SLOT.y, GHOST.y, swap),
+  };
+  const v2In = g(c.v2In);
+  const v2 = {
+    x: lerp(V2_START.x, IN_SLOT.x, swap),
+    y: IN_SLOT.y,
+  };
+  const ghost = g(c.ghost);
+  const gone = g(c.gone);
+  const edit3 = g(c.edit3);
+  const pencil = g(c.pencil);
+  const typoFix = clamp((pencil - 0.45) * 3);
+
+  // links
+  const follow = g(c.follow);
+  const land = g(c.land);
+  const living = g(c.living);
+  const finalLabels = g(c.finalLabels);
+  const hashArrow = g(c.hashArrow);
+  const flash = g(c.flash);
+  const sel = (life * 0.8) % 1;
+
+  // L0 pieces
+  const lineOp = g(c.line) * (1 - l0Out);
+  const hashOp = g(c.hash);
+
+  const ver2Label = edit3 > 0.55 ? 'version 3' : 'version 2';
+  const ver2Sub = edit3 > 0.55 ? 'newest' : `${HASH_V2} · newer`;
 
   return (
-    <>
-      <rect width={STAGE_W} height={STAGE_H} fill={colors.BG} />
+    <Camera {...s.get(scene.cam)}>
+      <CastDefs />
 
-      <g opacity={mainOp}>
-        <Camera {...cam}>
-          {/* address plate */}
-          {plateU > 0 && (
-            <g opacity={plateU}>
-              <rect x={PLATE.x} y={PLATE.y} width={PLATE.w} height={PLATE.h} rx={10} fill={colors.PANEL} stroke={colors.GRID} />
-              {COORD_PARTS.map((p, i) => {
-                const u = clamp01(coordU * COORD_PARTS.length - i);
-                if (u <= 0) return null;
-                const px = PLATE.x + 16 + i * (partW + 6);
-                return (
-                  <g key={p.sub} opacity={u}>
-                    <text x={px + partW / 2} y={PLATE.y + 34} textAnchor="middle" fill={p.color} fontSize={17} fontWeight={600} fontFamily="monospace">
-                      {p.label}
-                    </text>
-                    <text x={px + partW / 2} y={PLATE.y + 56} textAnchor="middle" fill={colors.TEXT} fontSize={14} opacity={0.75}>
-                      {p.sub}
-                    </text>
-                    {i < 2 && <text x={px + partW + 3} y={PLATE.y + 38} textAnchor="middle" fill={colors.MUTED} fontSize={18}>:</text>}
-                  </g>
-                );
-              })}
-              {coordU >= 1 && (
-                <text x={PLATE.x + PLATE.w / 2} y={PLATE.y - 12} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-                  the address — kind:pubkey:d
-                </text>
-              )}
+      {/* ---------------- L0: ranges, the not-hash ---------------- */}
+      {lineOp > 0.003 && (
+        <g opacity={lineOp}>
+          <line x1={NL.x0} y1={NL.y} x2={lerp(NL.x0, NL.x1, g(c.line))} y2={NL.y} stroke="#c9d1dc" strokeWidth={4} strokeLinecap="round" />
+          {[0, 10000, 20000, 30000, 40000].map((n, i) => (
+            <g key={n} opacity={clamp(g(c.line) * 5 - i)}>
+              <line x1={nx(n)} y1={NL.y - 12} x2={nx(n)} y2={NL.y + 12} stroke="#c9d1dc" strokeWidth={3} />
+              <Txt x={nx(n)} y={NL.y + 46} size={24} color="#c9d1dc" weight={600}>{n === 0 ? '0' : `${n / 1000},000`}</Txt>
+            </g>
+          ))}
+          {g(c.range) > 0.003 && (
+            <g opacity={g(c.range)}>
+              <rect x={nx(30000)} y={NL.y - 22} width={(nx(40000) - nx(30000)) * g(c.range)} height={44} rx={10} fill={AMBER} opacity={0.35} />
+              <rect x={nx(30000)} y={NL.y - 22} width={(nx(40000) - nx(30000)) * g(c.range)} height={44} rx={10} fill="none" stroke={AMBER_LIT} strokeWidth={3} />
+              <Txt x={(nx(30000) + nx(40000)) / 2 - 20} y={NL.y - 40} size={26} color={AMBER_LIT} weight={800}>addressable: 30000 to 39999</Txt>
             </g>
           )}
-
-          {/* relay latest slot */}
-          {v1U > 0 && (
-            <g>
-              <text x={SLOT.x} y={SLOT.y - 14} fill={colors.TEXT} fontSize={14} fontFamily="monospace" opacity={v1U * 0.75}>
-                relay · latest for this address
-              </text>
-              {/* v1 slides up and fades out completely as v2 replaces it */}
-              <g transform={`translate(0, ${-editU * 26})`}>
-                <VersionCard x={SLOT.x} y={SLOT.y} v={V1} label="version 1" color={editU > 0.5 ? colors.NEGATIVE : colors.POSITIVE} op={v1U * (1 - editU)} />
-              </g>
-              <VersionCard x={SLOT.x} y={SLOT.y} v={V2} label="version 2 — current" color={colors.POSITIVE} op={clamp01(editU * 1.4 - 0.2)} />
-              {editU > 0.5 && (
-                <text x={SLOT.x + SLOT.w} y={SLOT.y - 14} textAnchor="end" fill={colors.NEGATIVE} fontSize={14} fontWeight={600} opacity={clamp01(editU * 2 - 1)}>
-                  v1 evicted
-                </text>
-              )}
+          {g(c.dot) > 0.003 && (
+            <g opacity={clamp(g(c.dot) * 3)}>
+              <circle cx={nx(30023)} cy={lerp(300, NL.y, smooth(g(c.dot)))} r={15} fill={GREEN_LIT} stroke="#fff" strokeWidth={3} />
+              <Txt x={nx(30023) - 26} y={lerp(300, NL.y, smooth(g(c.dot))) + 8} size={26} anchor="end" color={GREEN_LIT} weight={800}>article</Txt>
             </g>
           )}
-
-          {/* naddr link → coordinate → current */}
-          {naddrU > 0 && (
-            <g opacity={naddrU}>
-              <rect x={NADDR.x} y={NADDR.y} width={300} height={54} rx={10} fill={colors.PANEL} stroke={colors.ACCENT} />
-              <text x={NADDR.x + 16} y={NADDR.y + 24} fill={colors.ACCENT} fontSize={14} fontWeight={600}>naddr… — the address</text>
-              <text x={NADDR.x + 16} y={NADDR.y + 44} fill={colors.TEXT} fontSize={13} fontFamily="monospace" opacity={0.8}>resolves to whatever is current</text>
-              {naddrHitU > 0 && (
-                <path
-                  d={`M${NADDR.x} ${NADDR.y + 27} Q ${SLOT.x + SLOT.w + 90} ${NADDR.y - 30} ${SLOT.x + SLOT.w + 4} ${SLOT.y + 40}`}
-                  fill="none"
-                  stroke={colors.POSITIVE}
-                  strokeWidth={2}
-                  strokeDasharray="6 4"
-                  opacity={naddrHitU}
-                  pathLength={1}
-                  strokeDashoffset={0}
-                />
-              )}
-              {naddrHitU >= 1 && (
-                <text x={NADDR.x + 150} y={NADDR.y - 12} textAnchor="middle" fill={colors.POSITIVE} fontSize={14} fontWeight={600}>→ version 2 ✓</text>
-              )}
-            </g>
-          )}
-
-          {/* nevent link → frozen id */}
-          {neventU > 0 && (
-            <g opacity={neventU}>
-              <rect x={NEVENT.x} y={NEVENT.y} width={300} height={54} rx={10} fill={colors.PANEL} stroke={colors.WARM} />
-              <text x={NEVENT.x + 16} y={NEVENT.y + 24} fill={colors.WARM} fontSize={14} fontWeight={600}>nevent… — a fixed hash</text>
-              <text x={NEVENT.x + 16} y={NEVENT.y + 44} fill={colors.TEXT} fontSize={13} fontFamily="monospace" opacity={0.8}>frozen on id {V1.id}…</text>
-              {neventHitU > 0 && (
-                <g opacity={neventHitU}>
-                  {/* the frozen link reaches for version 1 and finds nothing in the slot */}
-                  <path
-                    d={`M${NEVENT.x} ${NEVENT.y + 27} Q ${NEVENT.x - 60} ${NEVENT.y + 10} ${NEVENT_MISS.x + 14} ${NEVENT_MISS.y + 6}`}
-                    fill="none"
-                    stroke={colors.NEGATIVE}
-                    strokeWidth={2}
-                    strokeDasharray="6 4"
-                    pathLength={1}
-                  />
-                  <path d={`M${NEVENT_MISS.x} ${NEVENT_MISS.y} l 14 14 M${NEVENT_MISS.x + 14} ${NEVENT_MISS.y} l -14 14`} stroke={colors.NEGATIVE} strokeWidth={2.4} strokeLinecap="round" />
-                  <text x={NEVENT.x + 150} y={NEVENT.y + 78} textAnchor="middle" fill={colors.NEGATIVE} fontSize={14}>
-                    version 1 — superseded, maybe gone
-                  </text>
-                </g>
-              )}
-            </g>
-          )}
-        </Camera>
-      </g>
-
-      {closeU > 0 && (
-        <g opacity={closeU}>
-          <rect x={220} y={240} width={840} height={180} rx={14} fill={colors.PANEL} stroke={colors.GRID} />
-          <text x={640} y={308} textAnchor="middle" fill={colors.TEXT} fontSize={24} fontWeight={600}>
-            The address is a living pointer
-          </text>
-          <text x={640} y={350} textAnchor="middle" fill={colors.TEXT} fontSize={17} opacity={0.85}>
-            kind:pubkey:d holds one current version · a fixed hash freezes one
-          </text>
-          <text x={640} y={388} textAnchor="middle" fill={colors.SECONDARY} fontSize={14} fontFamily="monospace">
-            NIP-23 · addressable (kind 30000–39999) — newest replaces
-          </text>
         </g>
       )}
-    </>
+      {hashOp > 0.003 && (
+        <g opacity={hashOp * (1 - l0Out)}>
+          <Txt x={640} y={318} size={52} mono weight={800} color="#cfd6e2">{HASH_V1}</Txt>
+          <Txt x={640} y={368} size={24} color="#9aa6b8" weight={600}>the hash</Txt>
+          <Cross x={640} y={300} r={46} opacity={g(c.hashX)} />
+        </g>
+      )}
+
+      {/* ---------------- the relay slab and its one slot ---------------- */}
+      {toSlab > 0.003 && (
+        <g opacity={toSlab}>
+          <RelaySlab x={SLAB.x} y={SLAB.y + (1 - toSlab) * 60} w={SLAB.w} h={SLAB.h} label="" />
+          <rect x={SLOT.x} y={SLOT.y} width={SLOT.w} height={SLOT.h} rx={14} fill="#23272d" stroke="#2c3036" strokeWidth={3} />
+          <rect x={SLOT.x} y={SLOT.y} width={SLOT.w} height={14} rx={7} fill="#000" opacity={0.3} />
+          {(bump(g(c.slotGlow)) > 0 || slotPulse > 0) && (
+            <rect x={SLOT.x - 6} y={SLOT.y - 6} width={SLOT.w + 12} height={SLOT.h + 12} rx={18} fill="none" stroke={AMBER_LIT} strokeWidth={6} opacity={Math.max(bump(g(c.slotGlow)), slotPulse)} />
+          )}
+          <Txt x={SLAB.x + SLAB.w / 2} y={SLAB.y + SLAB.h - 6 + 0} size={22} color="#1f2226" weight={800} halo={false} opacity={0}>relay</Txt>
+        </g>
+      )}
+      <Txt x={SLAB.x + SLAB.w + 18} y={SLAB.y + SLAB.h - 14} size={26} anchor="start" color="#aeb4bc" weight={800} opacity={toSlab * (1 - g(c.file))}>relay</Txt>
+
+      {/* version 1: in the slot, then pushed out to a ghost, then gone */}
+      {v1In > 0.003 && (
+        <g>
+          <ArticlePage x={v1.x} y={v1.y} s={PS} bare typo={g(c.typo) * (1 - typoFix)} opacity={1 - ghost} />
+          <GhostPage x={v1.x} y={v1.y} s={PS} opacity={ghost} fade={gone} />
+          <VerTag cx={v1.x + PW / 2} y={v1.y + PH + 8} ver="version 1" sub={g(c.hashes) > 0 ? `${HASH_V1} · earlier` : undefined} opacity={1 - clamp(g(c.addr) * 1.5)} />
+        </g>
+      )}
+      <Pencil x={IN_SLOT.x + 98 + Math.sin(life * 9) * 18 * clamp(pencil * 3)} y={IN_SLOT.y + 128 - bump(pencil) * 20} s={0.9} opacity={bump(pencil) * 1.6 > 1 ? 1 : bump(pencil) * 1.6} />
+
+      {/* version 2 (then 3): appears at the left with the same label, swaps into the slot */}
+      {v2In > 0.003 && (
+        <g opacity={v2In}>
+          <ArticlePage x={v2.x} y={v2.y} s={PS} bare rim={land * (1 - swap * 0) * bump(g(c.land)) + bump(edit3) * 0.8} />
+          <VerTag cx={v2.x + PW / 2} y={v2.y + PH + 8} ver={ver2Label} sub={g(c.hashes) > 0 ? ver2Sub : undefined} subColor={GOOD} />
+          {/* the same label, shown above version 2 while it waits */}
+          {swap < 0.99 && (
+            <g opacity={(1 - swap) * clamp(g(c.sameLabel) * 3)}>
+              <rect x={v2.x + PW / 2 - 90} y={v2.y - 56} width={180} height={42} rx={10} fill="url(#nips-long-form-plate)" stroke={AMBER_LIT} strokeWidth={2} />
+              <text x={v2.x + PW / 2} y={v2.y - 27} fontSize={24} fontFamily={MONO} fontWeight={800} fill="#1d0f02" textAnchor="middle">{LABEL}</text>
+              <Txt x={v2.x + PW / 2} y={v2.y - 70} size={24} color={AMBER_LIT} weight={700}>same label</Txt>
+            </g>
+          )}
+        </g>
+      )}
+      <Pencil x={IN_SLOT.x + 120} y={IN_SLOT.y + 90 - bump(edit3) * 16} s={0.9} opacity={Math.min(1, bump(edit3) * 1.6)} />
+
+      {/* L1: one address, one slot */}
+      {g(c.one) > 0.003 && (
+        <g opacity={g(c.one)}>
+          <Txt x={1020} y={390} size={130} color={AMBER_LIT} weight={900}>1</Txt>
+          <Txt x={1020} y={448} size={28} weight={700}>one address</Txt>
+          <Txt x={1020} y={484} size={28} weight={700}>= one slot</Txt>
+        </g>
+      )}
+
+      {/* L2: MUST keep / MAY drop */}
+      {g(c.keep) * (1 - g(c.l2Out)) > 0.003 && (
+        <g opacity={g(c.keep) * (1 - g(c.l2Out))}>
+          <Tick x={SLAB.x + SLAB.w - 22} y={SLAB.y + 104} r={22} opacity={g(c.keep)} />
+          <Txt x={640} y={98} size={30} color={GOOD} weight={800}>relay MUST keep the newer</Txt>
+        </g>
+      )}
+      <Txt x={GHOST.x + PW / 2} y={GHOST.y - 22} size={28} color="#c9d1dc" weight={800} opacity={g(c.mayDrop) * (1 - g(c.l2Out))}>
+        MAY be dropped
+      </Txt>
+
+      {/* ---------------- the address link ---------------- */}
+      <LinkTag
+        {...ADDR_TAG}
+        x={ADDR_TAG.x - (1 - g(c.addr)) * 60}
+        opacity={g(c.addr)}
+        title="address link"
+        value={`30023:${AUTHOR}:${LABEL}`}
+        valueColor={AMBER_LIT}
+        frame={GREEN_LIT}
+        lit={bump(g(c.coord))}
+        extra={[
+          { text: 'living pointer', op: living * (1 - g(c.each)), color: GREEN_LIT },
+          { text: 'moves with edits', op: g(c.each) * (1 - finalLabels), color: GREEN_LIT },
+          { text: 'latest', op: finalLabels, color: GREEN_LIT },
+        ]}
+        extraOp={1}
+      />
+      {g(c.notHash) > 0.003 && (
+        <g opacity={g(c.notHash)}>
+          <Txt x={230} y={268} size={34} mono weight={800} color="#9aa6b8">{HASH_V1}</Txt>
+          <Cross x={230} y={256} r={26} opacity={g(c.notHash)} width={7} />
+          <Txt x={230} y={306} size={24} color="#9aa6b8" weight={600}>not a hash</Txt>
+        </g>
+      )}
+      {/* green arrow from the address link into the slot: follows the slot, pulses when living */}
+      <Arrow
+        x1={ADDR_TAG.x + ADDR_TAG.w - 20}
+        y1={ADDR_TAG.y + ADDR_TAG.h + 4}
+        x2={IN_SLOT.x - 10}
+        y2={IN_SLOT.y + 120}
+        u={follow}
+        color={GREEN_LIT}
+        width={7}
+        bend={-0.18}
+        dash={living > 0 ? `${18} ${10}` : undefined}
+      />
+      {living > 0 && follow > 0.99 && (
+        <circle
+          cx={lerp(ADDR_TAG.x + ADDR_TAG.w - 20, IN_SLOT.x - 10, sel)}
+          cy={lerp(ADDR_TAG.y + ADDR_TAG.h + 4, IN_SLOT.y + 120, sel) + Math.sin(sel * Math.PI) * 20}
+          r={9}
+          fill={GREEN_LIT}
+          opacity={bump(sel)}
+        />
+      )}
+      <Txt x={230} y={400} size={28} color={GREEN_LIT} weight={800} opacity={land * (1 - living)}>lands on the latest</Txt>
+      <Txt x={230} y={436} size={28} color={GREEN_LIT} weight={800} opacity={land * (1 - living)}>it can find</Txt>
+
+      {/* ---------------- the hash link ---------------- */}
+      <LinkTag
+        {...HASH_TAG}
+        x={HASH_TAG.x + (1 - g(c.hashTag)) * 60}
+        opacity={g(c.hashTag)}
+        title="hash link"
+        value={HASH_V1}
+        valueColor={FROZEN}
+        frame={g(c.frozen) > 0.5 ? FROZEN : '#9aa6b8'}
+        lit={bump(g(c.hashLit))}
+        extra={[
+          { text: '“a citation”', op: g(c.cite) * (1 - g(c.snapLabel)), color: '#cfd6e2' },
+          { text: 'snapshot', op: g(c.snapLabel) * (1 - g(c.each)), color: FROZEN },
+          { text: 'stays on one version', op: g(c.each) * (1 - finalLabels), color: FROZEN },
+          { text: 'this exact one', op: finalLabels, color: FROZEN },
+        ]}
+        extraOp={1}
+      />
+      {g(c.frozen) > 0.003 && (
+        <g opacity={g(c.hashTag)}>
+          <rect x={HASH_TAG.x - 8} y={HASH_TAG.y - 8} width={HASH_TAG.w + 16} height={HASH_TAG.h + 16} rx={22} fill="none" stroke={FROZEN} strokeWidth={4} opacity={g(c.frozen)} strokeDasharray="4 6" />
+          <Snowflake x={HASH_TAG.x + HASH_TAG.w - 40} y={HASH_TAG.y + 40} r={22 * g(c.frozen)} opacity={g(c.frozen)} />
+        </g>
+      )}
+      {flash > 0.003 && flash < 0.999 && (
+        <circle cx={HASH_TAG.x + HASH_TAG.w / 2} cy={HASH_TAG.y + HASH_TAG.h / 2} r={60 + flash * 160} fill="#ffffff" opacity={0.5 * (1 - flash)} />
+      )}
+      <Arrow
+        x1={HASH_TAG.x + 170}
+        y1={HASH_TAG.y + HASH_TAG.h + 6}
+        x2={GHOST.x + PW / 2}
+        y2={GHOST.y - 8}
+        u={hashArrow}
+        color={FROZEN}
+        width={7}
+      />
+      {gone > 0.003 && (
+        <g opacity={gone}>
+          <Cross x={GHOST.x + PW / 2} y={GHOST.y + PH / 2 - 10} r={36} />
+          <Txt x={GHOST.x + PW / 2} y={GHOST.y + PH / 2 + 70} size={34} color={RED} weight={900}>gone?</Txt>
+        </g>
+      )}
+
+      {/* ---------------- the plate (drawn last, on top of the slab) ---------------- */}
+      <AddressPlate
+        x={plate.x}
+        y={plate.y}
+        h={plate.h}
+        segs={segs.map((q, i) => (i === 2 ? { ...q } : q))}
+        opacity={g(c.plateIn)}
+        nameSize={plate.name}
+        valueSize={plate.value}
+        glow={Math.max(slotPulse, 0)}
+        sheen={toSlab > 0.99 ? ((life / 3.2) % 1.6) : -1}
+      />
+      {labelGlow > 0.003 && (
+        <rect
+          x={plate.x + segs[0].w + segs[1].w + 12 - 6}
+          y={plate.y - 6}
+          width={segs[2].w + 12}
+          height={plate.h + 12}
+          rx={14}
+          fill="none"
+          stroke="#fff3c4"
+          strokeWidth={5}
+          opacity={Math.min(1, labelGlow)}
+        />
+      )}
+      <Badge x={plate.x + plateW / 2} y={plate.y - 22} anchor="middle" opacity={g(c.segA)} />
+
+      {/* L6: a file? */}
+      {g(c.file) > 0.003 && (
+        <g opacity={g(c.file)} transform={`translate(${(1 - g(c.file)) * 80},0)`}>
+          <PhotoFile x={150} y={420} w={84} id={`${P}-file`} />
+          <Txt x={300} y={480} size={30} weight={800}>a file?</Txt>
+        </g>
+      )}
+    </Camera>
   );
 }
 

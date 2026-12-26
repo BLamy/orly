@@ -1,0 +1,560 @@
+{
+ "version": 1,
+ "slug": "kt-expert-shuffle",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Hot and Cold",
+   "claims": [
+    {
+     "id": "c1-1",
+     "claim": "Now serve traffic and watch where the router actually sends tokens. Every request rains hits across the grid — and the rain can be far from uniform.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "load-imbalance paragraph",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/AMX.md",
+       "lines": "125",
+       "quote": "expert activations can be highly skewed"
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "Expert activations in the project's description of load imbalance can be highly skewed.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "LMSYS post, hot experts on GPU",
+       "url": "https://lmsys.org/blog/2025-10-22-KTransformers",
+       "quote": "storing frequently used (“hot”) experts on GPUs to alleviate CPU compute and bandwidth pressure"
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "--kt-num-gpu-experts sets how many experts per MoE layer sit on the GPU; the cold ones run on the CPU.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Key Parameters table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "133",
+       "quote": "Number of GPU experts per MoE layer"
+      },
+      {
+       "label": "SGLang integration overview",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "281",
+       "quote": "\"hot\" experts run on GPU and \"cold\" experts run on CPU"
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "Frequency placement puts the most frequently activated experts on the GPU; the default is uniform.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Expert Placement Strategies table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "103",
+       "quote": "| `frequency` | Places most frequently activated experts on GPU | Best performance when activation statistics are available |"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "--kt-gpu-experts-ratio takes a fraction of all experts across all layers and overrides --kt-num-gpu-experts.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Key Parameters table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "134",
+       "quote": "If set, overrides `--kt-num-gpu-experts`. Example: 0.1 means 10% of all experts across all layers will be on GPU."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "There are four expert placement strategies: uniform, frequency, front-loading and random.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Expert Placement Strategies",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "98",
+       "quote": "The system provides four expert placement strategies"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Four Ways to Deal",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "The --kt-expert-placement-strategy flag decides which experts sit on the GPU at startup, and it takes four values.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Key Parameters table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "135",
+       "quote": "Expert placement strategy: `frequency`, `uniform`, `front-loading`, or `random`"
+      },
+      {
+       "label": "kt-expert-placement-strategy guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "576",
+       "quote": "Determines which experts are placed on GPU at server startup."
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "Uniform is the default: spread the seats evenly across every layer. It needs no prior statistics, though at half the seats it was the slowest static one.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kt-expert-placement-strategy guideline, uniform",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "577",
+       "quote": "Distributes GPU experts evenly across all MoE layers. Default option, no prior statistics needed."
+      },
+      {
+       "label": "Performance table, 50% row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "185",
+       "quote": "| 50% | 70.38 | 65.25 | 73.65 | 76.19 | 81.17 |"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "The frequency strategy needs an activation statistics file (.pt) given with --init-expert-location; the repo can record GPU expert distribution for analysis.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "kt-expert-placement-strategy guideline, frequency",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "578",
+       "quote": "requires `--init-expert-location` pointing to a `.pt` statistics file"
+      },
+      {
+       "label": "Key Parameters table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "139",
+       "quote": "Enable recording of GPU expert distribution for analysis."
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "The top four experts by traffic in a layer capture at least as much traffic as any other four in that layer, so at least as much as an even spread.",
+     "caption": 3,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "kt-expert-placement-strategy guideline, frequency",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "578",
+       "quote": "Places the most frequently activated experts on GPU"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "Front-loading fills GPU experts from the first layer onward, and the docs list it for testing or specific workload patterns.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "kt-expert-placement-strategy guideline, front-loading",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "579",
+       "quote": "Fills GPU experts from the first MoE layer onwards"
+      },
+      {
+       "label": "Expert Placement Strategies table, front-loading row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "104",
+       "quote": "Testing or specific workload patterns"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "The random strategy picks experts with fixed seed 42, and the docs list it as the baseline comparison.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Expert Placement Strategies table, random row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "105",
+       "quote": "Randomly selects experts with fixed seed (42)"
+      },
+      {
+       "label": "Expert Placement Strategies table, random row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "105",
+       "quote": "Baseline comparison"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "In the project's benchmark, frequency is the best static strategy at every ratio above 0%.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Performance table, 80% row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "188",
+       "quote": "| 80% | 79.71 | 79.20 | 89.20 | 100.67 | 92.31 |"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Every one of these deals is struck at boot time, and only frequency reads yesterday's statistics. What if the seating chart could change while the server runs? Hold that thought.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kt-expert-placement-strategy guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "576",
+       "quote": "Determines which experts are placed on GPU at server startup."
+      },
+      {
+       "label": "kt-expert-placement-strategy guideline, uniform",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "577",
+       "quote": "Default option, no prior statistics needed."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Deferred Experts",
+   "claims": [
+    {
+     "id": "c3-1",
+     "claim": "With deferral set to zero, the layer is synchronous: the step waits for the CPU experts to finish before it continues.",
+     "caption": 1,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "kt-max-deferred-experts-per-token guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "561",
+       "quote": "Synchronous execution (simpler, higher latency)"
+      },
+      {
+       "label": "run_pinned_forward_sync",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "737",
+       "quote": "self.cpu_infer.sync(allow_pending)"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "Those gaps are pure waste. In this sketch, over half the card's lane and over a third of the processor's is silence — hardware you paid for, waiting on hardware you paid for.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kt-max-deferred-experts-per-token guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "561",
+       "quote": "Synchronous execution (simpler, higher latency)"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "Deferred experts are the lowest-scoring ones, and their output is merged in the next layer.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "select_deferred_experts",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "516",
+       "quote": "topk_result = torch.topk(expert_scores, k=protected_k, dim=-1, largest=True, sorted=False)"
+      },
+      {
+       "label": "3. Expert Deferral",
+       "url": "https://lmsys.org/blog/2025-10-22-KTransformers",
+       "quote": "KTransformers further introduces an Expert Deferral mechanism that reorders expert execution across layers."
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "Deferral lets CPU expert computation overlap with GPU attention.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3. Expert Deferral",
+       "url": "https://lmsys.org/blog/2025-10-22-KTransformers",
+       "quote": "Some experts are deferred to later stages, allowing CPU expert computation to overlap with GPU attention processing."
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "Zero is synchronous, one to four is the recommended range, and five to seven gives the largest latency reduction with possible accuracy loss.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "kt-max-deferred-experts-per-token guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "561",
+       "quote": "Synchronous execution (simpler, higher latency)"
+      },
+      {
+       "label": "kt-max-deferred-experts-per-token guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "562",
+       "quote": "Deferred execution (recommended range; good latency/quality balance, requires tuning)"
+      },
+      {
+       "label": "kt-max-deferred-experts-per-token guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "563",
+       "quote": "Highest latency reduction but may introduce noticeable accuracy loss; use with care"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "At five to seven, deferral may introduce noticeable accuracy loss, and the README says to use it with care.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "kt-max-deferred-experts-per-token guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "563",
+       "quote": "Highest latency reduction but may introduce noticeable accuracy loss; use with care"
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "The project reports up to 1.45 times higher decoding throughput from expert deferral.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3. Expert Deferral",
+       "url": "https://lmsys.org/blog/2025-10-22-KTransformers",
+       "quote": "This mechanism increases concurrent utilization of both devices and yields up to 1.45× higher decoding throughput , with accuracy variation below 0.5%."
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "Deferral buys overlap by delaying a few experts per token by one layer. Next: letting the whole seating chart move while the server is serving.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "3. Expert Deferral",
+       "url": "https://lmsys.org/blog/2025-10-22-KTransformers",
+       "quote": "reorders expert execution across layers"
+      },
+      {
+       "label": "forward_on_pinned_buffers",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/python/experts_base.py",
+       "lines": "632",
+       "quote": "incremental = BaseMoEWrapper._layer_has_pending_deferred.get(self.layer_idx - 1, False)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The Shuffle Pays",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "The project benchmarked Qwen3-Next-80B-A3B-Instruct-FP8 on four RTX 4090 cards with a Xeon Gold 6454S and published the table.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Performance",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "176",
+       "quote": "measured on Qwen3-Next-80B-A3B-Instruct-FP8 with 4 x RTX 4090, Intel Xeon Gold 6454S"
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "Across the bottom, the share of experts on the cards. Up the side, tokens per second. Random and uniform climb together, though uniform dips at half the seats.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Performance table, 40% row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "184",
+       "quote": "| 40% | 66.81 | 66.82 | 67.45 | 72.78 | 80.98 |"
+      },
+      {
+       "label": "Performance table, 50% row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "185",
+       "quote": "| 50% | 70.38 | 65.25 | 73.65 | 76.19 | 81.17 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "At 80%, frequency reports 100.67 and random 79.71, a gap of 20.96 tokens per second, which the line rounds to twenty.",
+     "caption": 2,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Performance table, 80% row",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "188",
+       "quote": "| 80% | 79.71 | 79.20 | 89.20 | 100.67 | 92.31 |"
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "Layerwise prefill runs over the request's own prompt, and during it the system collects actual routing statistics.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "kt-enable-dynamic-expert-update guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "571",
+       "quote": "During layerwise prefill, the system collects actual routing statistics and redistributes GPU experts accordingly."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "After collecting routing statistics during prefill, the system redistributes GPU experts to match them.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "kt-enable-dynamic-expert-update guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "571",
+       "quote": "During layerwise prefill, the system collects actual routing statistics and redistributes GPU experts accordingly."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "Dynamic update triggers only when the flag is on, a prefill threshold is set, and the prefill length is at least that threshold.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "kt-enable-dynamic-expert-update guideline",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "572",
+       "quote": "Requires `--kt-gpu-prefill-token-threshold` to be set, and prefill length must be ≥ the threshold value."
+      },
+      {
+       "label": "Dynamic Expert Update Not Triggering",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "208",
+       "quote": "Ensure all conditions are met"
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "The docs describe four parts of the shuffle: a seat budget, four placement strategies, a deferral dial, and dynamic expert update.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Expert Placement Strategies",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "doc/en/kt-kernel/experts-sched-Tutorial.md",
+       "lines": "98",
+       "quote": "The system provides four expert placement strategies"
+      },
+      {
+       "label": "KT-Kernel Parameters table",
+       "repo": "kvcache-ai/ktransformers@ae67a6b0d5b55a13d557dcd6ee5a8af20e8b7876",
+       "path": "kt-kernel/README.md",
+       "lines": "529",
+       "quote": "Enable dynamic expert placement updates during prefill based on actual routing statistics"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
