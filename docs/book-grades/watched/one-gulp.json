@@ -1,0 +1,2708 @@
+{
+ "slug": "one-gulp",
+ "title": "One Gulp",
+ "gradedAt": "2026-12-26",
+ "fingerprint": "6d36f23fe8eb07eb",
+ "watchedAt": "2026-12-26T19:41:41.666Z",
+ "model": "claude-haiku-5-5",
+ "round": 3,
+ "reviewers": [
+  "accuracy",
+  "teacher",
+  "story",
+  "picture",
+  "sound"
+ ],
+ "scores": {
+  "accuracy": 6.75,
+  "depth": 7.67,
+  "clarity": 7.17,
+  "story": 8.33,
+  "visual": 7,
+  "sync": 7.25,
+  "sound": 7.5,
+  "curiosity": 8.5
+ },
+ "mean": 7.52,
+ "pass": false,
+ "notes": {
+  "accuracy": "Sourcing is better than in round 2. Clang is now drawn beside GCC (ch3 0:27 to 0:38), and the blog's vector-loop sentence (1.7 ms against 1.2 ms) is now cited for ch3 1:02. Four overstatements remain. The ch2 1:29 to 1:36 beat still puts the identical-function step after each function's memory is freed, but the cited code runs identical_functions before the per-function loop. The ch4 0:23 game figures (about 1 s against 20 s) are spoken without the user's caveat that it is not FTLC's main use. The ch4 1:46 close presents one user's comment and an open bug as general costs. The ch3 1:28 bars are invented shapes beside a headline number.",
+  "depth": "Mechanisms shown working: the envelope holds the source (ch2 0:00 to 0:31), the link step reads all source once (ch2 0:31 to 0:42), and a function pointer becomes a dispatcher lookup (ch4 1:01 to 1:12). Three gaps are unchanged. Inlining is named but no call site or pasted body appears (ch2 1:44 to 1:54). The identical-function step is drawn after the memory is freed, which reverses the order in the cited code (ch2 1:29 to 1:36). The 'redid it all' edit cost (ch4 0:23 to 0:39) is never tied back to the source held in each envelope from chapter 2. Held at 7.5 rather than 8, since an expert would test exactly these three points.",
+  "clarity": "'Parser' is used before it is defined (ch2 0:19 'parses'; ch4 0:39 'one parser, shared'), and the narration never says what it is. 'Verdict: monitor' is spoken and stamped with no meaning (ch4 1:22 to 1:34). 'Reuse once rejected valid code' (ch2 0:42) is still hard to follow by ear, even though the picture now names the shared header. Most other terms are defined as they arrive, and the narration is otherwise easy to follow. The 'Clang 4.3 s' label (ch3 0:27) is still not named in the narration. Lowered from 7.5 because three load-bearing words are still unglossed and the narration has not changed.",
+  "story": "The arc holds: a 19-minute race against 1.98 s (ch1 0:00 to 0:36), a question at ch1 1:25, a planted clue that is paid off at ch2 0:00 ('the source text is in there'), and 'Keep that in mind' (ch1 0:23) that pays off at 'One suspicion remains' (ch2 1:54). 'That goes on the bill' (ch3 1:57) is answered in ch4. The changes do not touch the arc. Held back: the 'a small edit?' hold (ch3 2:00 to 2:06) is answered with no FTLC time, the close does not return to the race (ch4 1:46 to 1:57), and the 405x beat is still a placeholder chart.",
+  "visual": "Real but small gains: Clang is drawn beside GCC for LZ4 and Lua (ch3 0:27 to 0:50), the 20 s stack is full (ch4 0:30), and the stain now grows from one file (ch4 0:49 to 0:57). Held back by faults the makers left as they were: the inlining frames have no call site and no pasted body (ch2 1:44 to 1:54), the 405x bars are still invented (ch3 1:28 to 1:42), the SQLite bars are about 6 to 1 under 12.5x (ch3 1:17 to 1:26), the object file is text-lined boxes under 'machine code' (ch1 0:47), and the race draws no Clang and no 'sped up' label (ch1 0:09 to 0:23).",
+  "sync": "Labels land about half a second after their words, and no number comes early. But the cube sits plain for about five seconds while 'one big pile' is said (ch2 1:10 to 1:17), the 'a small edit?' frame holds about five seconds while 'the picture is different' is said (ch3 2:00 to 2:06), and the GCC count is still rolling up past the spoken '18.5' (ch3 0:21 to 0:30). The unchanged lags count double from this field.",
+  "sound": "The recording is the same as last round and sits in band: 138, 128, 121 and 130 wpm, -17.3 to -17.4 LUFS, no slips heard, longest pause 2.02 s (ch2). Still open: one ch1 line at 187 wpm, which the measures do not name; three ch2 lines hurried and stretched to 168 wpm instead of rewritten; the 'Reuse' line (ch2 0:42); 'parser' (ch4 0:39) and 'monitor' (ch4 1:22) with no gloss; and 'one file at a time' (ch1 0:36). LZ4 is not on the respelling list (ch3 0:23).",
+  "curiosity": "The book still pulls the viewer forward. 'A first clue is odd' (ch1 1:31) is answered by the source text in the object file (ch2 0:00). 'One suspicion remains' (ch2 1:54) leads into the cores question, and the close gives a usable model: 'the pipeline was slow, but it kept things apart' (ch4 1:46 to 1:57). The loose ends a curious viewer cannot follow up are 'monitor', 'parser', and the 'costs' tags, which stay bare until ch4 (ch1 1:22)."
+ },
+ "issues": [
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "major",
+   "problem": "The object file is drawn as striped, text-lined boxes (0:47 to 0:55). The voice says 'a sealed block of machine code, with the source left behind'. No source is seen staying behind and no machine code appears, so the picture does not show the words.",
+   "fix": "Show the source text staying in the compiler while a sealed block of machine-code bars leaves for the object file.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The identical-function step is narrated and drawn after each function's memory is freed ('Then the core frees that function's memory. Functions that turn out identical can be compiled just once.'). The cited code runs identical_functions(m) (pipeline.cpp:1090) before the per-function loop (1096 to 1098), so the viewer learns a wrong order of compiler steps. The 1:33 to 1:36 frame shows shuffled cells and 'identical: compiled once' with no two matching functions.",
+   "fix": "Say the identical check first, then compile each unique function once. Redraw the beat as two matching function bars merging into one compiled result, in the same order as the code.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "'Inlining pastes a function's body where it is called' is spoken over two cubes, with file 1 fading and file 2 glowing under 'inlined across files'. No call site and no pasted body appear, so a viewer can read file 1 as deleted and cannot see what the sentence describes.",
+   "fix": "Draw a call inside file 1, then copy that small function's body into the call site in file 2, timed to 'pastes a function's body where it is called'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "Inlining is still two cubes. File 1 fades out at about 1:51 and file 2 glows. No call site and no pasted body appear, so the phrase 'pastes a function's body where it is called' is not shown. 'At -O2 and up' is on the stage only, and the spoken line gives no condition, though the cited code runs the inline pass only at level 2 and above.",
+   "fix": "Draw a call inside file 1. Copy that small function's body into the call site on the word 'pastes'. Say 'At -O2 and above, FTLC can inline across files' in the narration.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The identical-function step comes after the core frees the function's memory (frees at 90.8 s, the identical label at 96.1 s). The cited code runs identical_functions(m) at pipeline.cpp:1090, before the per-function loop at 1096. The picture shows shuffled cells, not two matching functions, so the viewer learns the wrong order and cannot see what matched.",
+   "fix": "Reorder the narration and the picture: find identical functions first, then compile each unique one once. Draw two matching function bars that merge into one compiled result, and say the second one is reused.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The cube is plain from about 1:12 ('one big pile') to 1:17. The cell grid and the function labels appear at 1:17 on the word 'function', about five seconds after the cue. Picture and words drift apart at the point where the chapter introduces the split.",
+   "fix": "Start the cell grid on 'pile' (1:12), and animate the split by function while 'splits it up' is spoken.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "Inlining is shown as two cubes: file 1 fades and file 2 glows (105.9 to 114.0 s). There is no call site and no function body is pasted, so 'pastes a function's body where it is called' is named, not shown.",
+   "fix": "Draw a call inside file 1, then copy that small function's body into the call site in file 2, timed to the word 'pastes'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The identical-function step is narrated and drawn after each function's memory is freed (90.8 to 96 s). The cited code runs identical_functions(m) before the per-function loop, so the viewer learns the wrong order. The shuffled cells show no two matching functions.",
+   "fix": "Reorder the beat: find identical functions first, then compile each unique one once. Show two matching function bars merging into one compiled result.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The cube is plain from 72.2 to 76 s while 'one big pile' is said at 72.2 s. The cell grid first appears at 77.0 s on the word 'function'.",
+   "fix": "Start the cell grid on 'pile' and animate the split by function while 'splits it up' is spoken.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The identical-function step is drawn after each function's memory is freed (90.8 s), and the voice says so. The cited code runs identical_functions(m) before the per-function loop, so a viewer learns a false order of steps. The bars that follow show no two matching functions.",
+   "fix": "Say and draw the identical check first: two matching functions merge into one compiled result, then each unique function is compiled once.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "Inlining still shows two cubes: file 1 fades out (111 s) and file 2 glows. No call site and no pasted body appear, so 'pastes a function's body where it is called' is not drawn, and file 1 can read as deleted. The stage says 'at -O2 and up' but the voice does not.",
+   "fix": "Draw a call inside file 1, then copy that small function's body into the call site in file 2 on the word 'pastes'. Say 'at -O2 and up' in the voice.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The cube sits plain from about 1:11 to 1:17 while 'one big pile' is said (1:12). The cell grid appears at 1:17 on the word 'function', so the picture lags the words by about five seconds.",
+   "fix": "Start the cell grid on 'pile' and split it by function while 'splits it up' is spoken.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 2,
+   "at": "1:29",
+   "severity": "major",
+   "problem": "The narration and picture put the identical-function step after each function's memory is freed. The cited code calls identical_functions before the per-function loop, so the order is wrong. The shuffled cells show no two matching functions, so 'identical: compiled once' is not visible.",
+   "fix": "Say and draw the identical-function check first, then compile each unique function once. Show two matching function bars, one marked compiled and the other reused.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "major",
+   "problem": "Inlining is named, not shown: two cubes, file 1 fades at about 1:51, and no call site or pasted body appears. The narration says FTLC can inline across files with no condition; 'at -O2 and up' is on the stage only, though the code runs the pass at level 2 and above.",
+   "fix": "Draw a call inside file 1, then copy that small function's body into the call site in file 2, timed to 'pastes'. Say 'At -O2 and above, FTLC can inline across files.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:10",
+   "severity": "major",
+   "problem": "The cube holds plain from about 1:10 to 1:16 while 'one big pile' is said at 1:12. The cell grid appears only at 1:17, on 'function', so the picture trails the words by about five seconds.",
+   "fix": "Start the cell grid on 'pile' (1:12) and build the split by function while 'splits it up' is spoken.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The narration says the programs 'ran at about the same speed as the others'', while the chart at 1:09 to 1:11 shows the plain 8-bit vector loop at GCC 1.2 ms and FTLC 1.7 ms, about 40% slower. The source now includes both numbers, but the spoken line never names the gap, so the voice and the chart disagree.",
+   "fix": "Say the gap in the same breath: about the same speed on Lua (69, 64 and 64 ms), but on a plain 8-bit vector loop FTLC took 1.7 ms against GCC's 1.2 ms.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The '405x faster' headline sits beside invented bars. The 1:28 frame shows one orange bar with no GCC baseline. The 1:36 to 1:42 frame shows nine bars with no axis and no 1x reference. 'A sketch, not data' is on screen, but the shapes still read as per-project data, and the source gives no per-project values.",
+   "fix": "Remove the invented bars and keep the number with its geometric-mean definition, or show the maker's real per-project ratios with an axis and a GCC 1x bar, each with its source.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "The SQLite and fmt build-time bars are drawn with Clang at about 118 px and FTLC at about 21 px, a ratio of about 5.6 to 1, under the label 'about 12.5x faster than Clang'. The picture understates the ratio the words give (source: 4.51 s against 0.36 s for libfmt).",
+   "fix": "Draw the bars to the 12.5x ratio, or print each build time (4.51 s and 0.36 s for libfmt) on its bar so the length does not have to carry the ratio.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The narration says the programs 'ran at about the same speed as the others'. The stage at 1:05 to 1:11 shows the plain 8-bit vector loop with GCC at 1.2 ms and FTLC at 1.7 ms, about 40% slower. The spoken line never states this gap, so the words and the chart disagree.",
+   "fix": "Say the gap in the same breath: about the same speed on Fibonacci (69, 64 and 64 ms), about 40% slower on the 8-bit vector loop (1.7 ms against GCC's 1.2 ms).",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The 405x headline sits beside invented bar shapes. The 1:28 frame has one bar with no GCC baseline, and the 1:36 frame has nine bars with no axis and no 1x reference. 'A sketch, not data' is on screen, but the shapes still read as data.",
+   "fix": "Remove the invented bars. Keep the number with its definition from the narration, or show the real per-project ratios with a GCC bar at 1x and each source cited.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The SQLite build-time bars are drawn with Clang at about six times the length of FTLC's bar, under the label 'about 12.5x faster than Clang'. The picture understates the ratio the words give.",
+   "fix": "Draw the bars to the stated ratio, or label each bar with its time (the source gives 4.51 s and 0.36 s for the libfmt core) so no bar length has to carry the ratio.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "2:00",
+   "severity": "major",
+   "problem": "The chapter closes on one static cube with a dot and 'a small edit?' for about six seconds, while the voice says 'the picture is different'. Nothing shown changes, so the promised cost is not on screen until chapter 4.",
+   "fix": "Show the before-and-after bars here (the 400 ms edit against the full build), or cut the hold and say that the answer comes next.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The narration says the programs ran 'at about the same speed as the others'. The stage at 1:09 to 1:11 shows the vector loop at GCC 1.2 ms and FTLC 1.7 ms, about 40% slower. The spoken line never states the gap.",
+   "fix": "Say the gap in the same breath: about the same speed on Fibonacci, slower on the 8-bit vector loop (1.7 ms against 1.2 ms).",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The 405x headline sits beside invented bar heights. The first frame has one bar with no GCC baseline, and at 1:36 there are nine bars with no axis. 'A sketch, not data' is on screen, but the shapes still read as data.",
+   "fix": "Remove the invented bars and keep the number with its geometric-mean definition, or show the real per-project ratios with a GCC 1x bar and their source.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The SQLite build-time bars draw Clang about six times FTLC's length under the label 'about 12.5x faster than Clang'. The picture understates the ratio the words give.",
+   "fix": "Draw the bars to the stated ratio, or label each bar with its time (the source gives 4.51 s and 0.36 s for libfmt) so no bar length has to carry the ratio.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "2:00",
+   "severity": "major",
+   "problem": "The chapter ends on a static cube with 'a small edit?' for about six seconds while the voice says 'the picture is different'. No before and after is shown. The ch4 payoff gives Clang's 400 ms but never FTLC's time for the same edit, so the promised bill is still unquantified.",
+   "fix": "Show a before-and-after timing bar for the small edit, using the source's figures for both compilers, or say the answer comes next and cut the hold.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The voice says the programs ran 'about the same speed as the others'. On the same stage (1:05 to 1:11) the vector-loop bars show FTLC at 1.7 ms against GCC's 1.2 ms, about 40 percent slower. A viewer hears one claim and sees the other.",
+   "fix": "Say the gap in the same breath: about the same speed on Fibonacci, about 40 percent slower on the 8-bit vector loop.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The 405x headline sits beside invented bars (1:28 to 1:42): one bar, then nine, with no axis and no GCC 1x baseline. 'A sketch, not data' is shown, but the heights still read as data.",
+   "fix": "Remove the invented bars and keep the number with its definition, or show the real per-project ratios with a GCC bar at 1x and each source.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The SQLite build-time bars (1:21 to 1:26) are drawn with Clang at about 118 px and FTLC at about 20 px, roughly 6 to 1, under the label '12.5x faster than Clang'. The picture understates the ratio the words give.",
+   "fix": "Draw the two bars to a 12.5 to 1 ratio, or label each bar with its time (the source gives libfmt at 0.36 s against Clang's 4.51 s) so no bar length has to carry the ratio.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "2:00",
+   "severity": "major",
+   "problem": "After 'a small edit?' the cube and one dot sit still for about five seconds (2:01 to 2:06) while 'the picture is different' is said. Nothing changes between before and after, so the cost the chapter promises is not on screen.",
+   "fix": "Show a before-and-after comparison, the 400 ms edit against the full build, as bars; or cut the hold and say the answer comes next.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:02",
+   "severity": "major",
+   "problem": "The narration says the programs ran 'about the same speed as the others', while the vector-loop bars at 1:09 to 1:11 show FTLC at 1.7 ms against GCC's 1.2 ms, about 40% slower. The quote is now in the sources, but the spoken line never mentions the gap.",
+   "fix": "Say the gap in the same breath: about the same speed on Fibonacci; on a plain 8-bit vector loop FTLC took 1.7 ms against GCC's 1.2 ms. Re-record line 6.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:28",
+   "severity": "major",
+   "problem": "The 405x headline sits beside invented bar heights: one bar with no GCC baseline (1:28 to 1:35), then nine bars with no axis (1:36 to 1:42). 'A sketch, not data' is on screen, but the shapes still read as data.",
+   "fix": "Remove the invented bars and keep the number with its definition, or show the real per-project ratios with a GCC bar at 1x and each project's source.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "major",
+   "problem": "The SQLite build bars are drawn about 6 to 1 (Clang about 118 px, FTLC about 20 px) under '12.5x faster than Clang'. The picture understates the ratio the words give.",
+   "fix": "Draw the bars to the stated ratio, or label each bar with its time (the source gives 4.51 s and 0.36 s for libfmt) so no bar length has to carry the ratio.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "2:00",
+   "severity": "major",
+   "problem": "The chapter closes on one static cube and 'a small edit?' for about six seconds while the voice says 'the picture is different'. Nothing shown differs between before and after, so the promised cost is not on screen.",
+   "fix": "Show a before-and-after bar for the small edit, using the 400 ms figure and the full-build time, or cut the hold.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The game-build figures ('One user got a game's full build down to about a second, against twenty with Clang') are spoken as a general edit figure under the heading 'Second, edits'. The user's own caveat, that it is 'not exactly the main FTLC usecase' because it is a legacy game codebase, is on screen only as the label 'one user's legacy game code' and is never spoken.",
+   "fix": "Say the caveat aloud in the same breath: 'One user, on a legacy game codebase they said is not what FTLC is built for, got a full build to about a second, against twenty with Clang.' Give the full-build point its own beat, apart from the edit.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:34",
+   "severity": "major",
+   "problem": "The 20 s Clang stack is now full, but the 400 ms stack shows one lit block out of about nine (about 11% of full). The source ratio is about 50 times (2% of 20 s), so a 50x gap is drawn as roughly 9x. The lit block is not labelled.",
+   "fix": "Scale the 400 ms stack to about 2% of the full stack, or drop the stacks and keep the two numbers. If the block is kept, label it as one file rebuilt.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The close says 'you give up prebuilt libraries, fast rebuilds, and walls between files' as general costs. 'Fast rebuilds' rests on one user's comment about one codebase. 'Walls between files' rests on issue 90, an open bug the maker filed, which says files built in one command share one parser. The labels 'no fast rebuilds' and 'no walls between files' repeat the generalisation.",
+   "fix": "Attribute each cost: 'one user found a one-file edit redid everything'; 'the maker's open bug says files built in one command share one parser'. Use the same attribution on the labels.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The game figures (about 1 s against 20 s with Clang) are spoken without the user's own caveat, that it is not exactly FTLC's main use because it is a legacy codebase. The caveat appears only as the stage label 'one user's legacy game code' (0:26 to 0:31), so the figure reads as a general benchmark.",
+   "fix": "Say the caveat aloud in the same breath: 'One user, on a legacy game codebase they said FTLC is not built for, got a full build to about a second. Clang took twenty.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The close states 'you give up prebuilt libraries, fast rebuilds, and walls between files' as general costs. The sources are one user's comment about one game codebase ('fast rebuilds') and one open maker bug ('walls between files'). The stage labels 'no fast rebuilds' and 'no walls between files' repeat the general claim.",
+   "fix": "Attribute each cost: 'one user found a single-file edit redid everything' and 'the maker's open bug says files built in one command share one parser'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "'Parser' is never explained, yet the claim that files share one parser, and so disturb each other, rests on it. The stage label 'one parser, shared' does not gloss the word, and ch2 0:19 ('parses') has the same gap.",
+   "fix": "Add the gloss on the same beat: 'one parser, the part that reads the code'. Use the same gloss at ch2 0:19, or drop the verb there.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "'Verdict: monitor' is spoken and stamped with no meaning. A viewer cannot tell whether monitor is good, bad or undecided, and the pre-set bars that produced it are not mentioned.",
+   "fix": "Add one sentence after the verdict: 'Monitor means not ready to adopt under the tester's own bars; keep watching.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The edit cost is never tied back to chapter 2. The viewer learned that each envelope holds source and that the link step reads it all, but 'FTLC redid it all' is not explained by that mechanism.",
+   "fix": "Add one sentence in chapter 4: 'Each envelope holds source, so an edit means reading and optimizing the whole program again.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The game-build figures ('about 1 s' against '20 s') are spoken as a general edit result. The user's own caveat, 'not exactly the main FTLC usecase' for a legacy game codebase, appears only as an on-screen label at 0:26 to 0:31.",
+   "fix": "Say the caveat aloud in the same breath, for example: one user, on a legacy game codebase that FTLC is not built for, got a full build to about a second against twenty with Clang. Attribute the one-second figure to that user.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "'Parser' is never explained, in the narration or on the 'one parser, shared' label (46 to 50 s). The claim that files disturb each other depends on it. The same unexplained word is spoken at ch2 0:19 ('parses').",
+   "fix": "Gloss it once on the same beat: 'one parser, the part that reads the code'. Use the same gloss at ch2 0:19 or drop the verb there.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "'Verdict: monitor' is spoken and stamped with no meaning. A viewer cannot tell whether monitor is good, bad or undecided, and the pre-set bars the verdict rests on are not mentioned.",
+   "fix": "Add one sentence after the verdict saying what monitor means under that tester's bars, for example: not ready to adopt; keep watching.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The close says 'you give up prebuilt libraries, fast rebuilds, and walls between files' as general costs. The sources are one user's comment (edits) and one open bug (shared parser). The labels 'no fast rebuilds' and 'no walls between files' repeat the generalisation.",
+   "fix": "Attribute each cost: one user found a single-file edit redid everything, and the maker's open bug says files built in one command share one parser.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:23",
+   "severity": "major",
+   "problem": "'Verdict: monitor' is spoken and shown (1:23 to 1:34) with no meaning. A viewer cannot tell whether monitor is good, bad or undecided, and the pre-registered bars that produced it are not on screen.",
+   "fix": "After the verdict, add one line saying what monitor means under the tester's bars, taken from the issue, and which bar decided it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The 400 ms Clang stack shows one lit block of nine (0:34 to 0:39), about 11 percent of the 20 s stack, where the numbers give about 2 percent. The lit block has no label, so the reader cannot tell what it stands for.",
+   "fix": "Scale the 400 ms stack to its true share, or drop the stacks and keep the two numbers; if the stack stays, label what one block means.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "'About 1 s' against 20 s with Clang (0:26 to 0:39) is shown with only the label 'one user's legacy game code'. The voice gives no caveat, so the figure reads as a general edit benchmark.",
+   "fix": "Say the caveat in the voice: one user, on a legacy game codebase FTLC is not built for, got the build to about a second.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The closing labels 'no fast rebuilds' and 'no walls between files' (1:50 to 1:57) state general costs. Their sources are one user's comment and one open bug, and nothing on screen says so.",
+   "fix": "Attribute the labels on screen: one user's single-file edit redid everything; the maker's open bug says files built in one command share one parser.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "major",
+   "problem": "The close says you give up 'fast rebuilds' and 'walls between files' as general costs. The sources are one user's comment (a single-file edit redid everything) and one open bug (files share one parser). The labels 'no fast rebuilds' and 'no walls between files' repeat the generalisation.",
+   "fix": "Attribute both in the line: one user found a one-file edit redid everything; the maker's open bug says files built in one command share one parser. Re-record line 9 with that wording.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:23",
+   "severity": "major",
+   "problem": "The game figures (about 1 s against 20 s with Clang) are spoken with no caveat. The user's own words say it is 'not exactly the main FTLC usecase' and a legacy codebase; the stage shows only the label 'one user's legacy game code'. 'FTLC redid it all' is also stated as general.",
+   "fix": "Say the caveat in the same breath: one user, on a legacy game codebase they said FTLC is not built for, got a full build to about a second against twenty with Clang. Attribute 'redid it all' to that user.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "major",
+   "problem": "The 20 s Clang stack is now full, but the 400 ms stack shows one lit block of about nine, a drawn ratio near 9 to 1 against the 50x the words give. Nothing says what one block is.",
+   "fix": "Drop the stacks and keep the two numbers on screen, or scale the 400 ms stack to its share of the 20 s one and label the block.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "major",
+   "problem": "'Parser' is never glossed, though the claim that files share one parser rests on it. The label 'one parser, shared' does not explain it, and 'parses' at chapter 2 0:19 is not glossed either.",
+   "fix": "Gloss it once on the same beat: 'one parser, the part that reads the code'. Use the same gloss, or drop the verb, at chapter 2 0:19.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "major",
+   "problem": "'Verdict: monitor' is shown and spoken with no meaning. A viewer cannot tell whether monitor is good, bad or undecided, and the pre-set bars that produced it are not mentioned.",
+   "fix": "Add one sentence after the verdict saying what monitor means under the tester's pre-registered bars, as the source states them.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The voice says GCC and its rival Clang were held to one thread, but the race frames (0:20 to 0:36) show only GCC and FTLC. Clang is never drawn.",
+   "fix": "Draw a Clang readout beside GCC with its own one-thread marker, or drop Clang from that sentence.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The narration says an object file is 'a sealed block of machine code, with the source left behind'. The picture shows a stack of text-lined boxes, with no machine code and no source staying behind.",
+   "fix": "Show the source text staying in the compiler while a sealed block leaves for the object file.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The GCC counter runs from 0 to 19 min 7 s in about four seconds with no label saying it is sped up. The maker's caption says the race is 'replayed in real time', and the book does not pass that on, so the picture distorts the timing.",
+   "fix": "Label the counter as sped up, or let it run at real pace.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'It handles one file at a time' is true of one compiler run, but real builds run many in parallel, and chapter 3 compares against a parallel GCC.",
+   "fix": "Say 'one file per compiler run'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The narration says GCC and 'its rival Clang' were held to one thread, but the race frames (0:23 to 0:36) show only GCC 16 and FTLC. Clang first appears in chapter 3.",
+   "fix": "Draw a Clang readout beside GCC's, marked one thread, or drop Clang from the sentence.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The object file is drawn as stacked boxes with text-like lines. The narration says 'a sealed block of machine code, with the source left behind', but no source is seen staying behind and no machine code appears.",
+   "fix": "Show the source text staying in the compiler while a sealed block leaves for the object file.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'It handles one file at a time' is true of one compiler run, but real builds run many in parallel, and chapter 3 compares against a parallel GCC.",
+   "fix": "Say 'one file per compiler run'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'costs' tags on the cube carry only the word 'costs' until chapter 4 explains them, so they read as decoration when the promise is made.",
+   "fix": "Label the tags with the words the close uses: 'prebuilt libraries', 'fast rebuilds', 'walls between files'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The GCC counter runs from 0 to 19 min 7 s in about three seconds (about 9.8 s to 13 s) with no label, while FTLC's 1.98 s appears at its own pace. The race reads as a true-speed comparison, though the maker's page says it is replayed in real time.",
+   "fix": "Label the GCC counter as sped up, or let it run at real pace across the frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'costs' tags on the cube are bare words until chapter 4 explains them, and the closing labels do not echo them. The promise is made without the words the close uses.",
+   "fix": "Label the tags with the words the close uses: 'prebuilt libraries', 'fast rebuilds', 'walls between files'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The GCC counter runs from 0 to 19 min 7 s between 9.8 and 14.0 s, with no note that it is sped up. The maker's page says the race is replayed in real time, which the book does not pass on.",
+   "fix": "Label the counter as sped up, or let it run at real pace across the frame.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The narration says GCC and its rival Clang were held to one thread, but the race frames (0:23 to 0:36) draw only GCC and FTLC. Clang first appears in chapter 3.",
+   "fix": "Draw a Clang readout beside GCC with its own one-thread marker, or drop Clang from that sentence.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The object file is drawn as stacked striped boxes. The narration says 'a sealed block of machine code, with the source left behind', but no machine code and no source leaving are shown.",
+   "fix": "Show the source text staying in the compiler while a sealed block leaves for the object file.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'It handles one file at a time' is true of one compiler run, but real builds run many in parallel, and chapter 3 compares against a parallel GCC.",
+   "fix": "Say 'one file per compiler run'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The GCC counter runs from 0 to 19 min 7 s in about four seconds (9.8 to 14.0 s) with no 'sped up' label, while FTLC's 1.98 s appears at its own pace. The maker's page says the race is replayed in real time, which the picture does not pass on.",
+   "fix": "Label the GCC counter as sped up, or let it run at real pace across the frame.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The voice says GCC and Clang were held to one thread, but the race (0:15 to 0:36) draws only GCC 16 and FTLC. Clang first appears in chapter 3.",
+   "fix": "Draw a Clang readout beside GCC's, with its own one-thread marker.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'costs' tags (1:22 to 1:25) carry only the word 'costs' until chapter 4, so they read as decoration when the promise is made.",
+   "fix": "Put the words chapter 4 uses on the tags, such as 'no prebuilt libraries', 'no fast rebuilds' and 'no walls between files'.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 1,
+   "at": "0:47",
+   "severity": "minor",
+   "problem": "The object file is drawn as stacks of text-lined boxes. The narration says 'a sealed block of machine code, with the source left behind', but no source stays behind and no machine code is drawn.",
+   "fix": "Show the source text staying in the compiler while a sealed block leaves for the object file.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:09",
+   "severity": "minor",
+   "problem": "The GCC counter runs from 0 to 19 min 7 s in about four seconds, with no label saying it is sped up. The maker's page says the race is replayed in real time, which the book does not pass on.",
+   "fix": "Label the counter as sped up, or let it run at real pace.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "The narration says GCC and its rival Clang were held to one thread, but the race frames show only GCC and FTLC. Clang first appears in chapter 3.",
+   "fix": "Draw a Clang readout beside GCC with its own one-thread marker, or drop Clang from that sentence.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "The 'costs' tags on the cube are bare words until chapter 4 explains them, so they read as decoration when the promise is made.",
+   "fix": "Label the tags with the words the close uses: 'no prebuilt libraries', 'fast rebuilds', 'walls between files'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:36",
+   "severity": "minor",
+   "problem": "'It handles one file at a time' is true of one compiler run, but real builds run many in parallel, and chapter 3 compares against a parallel GCC.",
+   "fix": "Say 'one file per compiler run'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 1,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "One narrated line reads at 187 words a minute, outside the 110 to 170 band. The measures do not say which line it is.",
+   "fix": "Find the fastest line, shorten or split it, and re-record it without stretching.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The voice says 'FTLC can inline across files' with no condition. The cited code runs the inlining pass only at level 2 and above (pipeline.cpp:1069); the '-O2 and up' qualifier appears only on the stage label.",
+   "fix": "Say it aloud: 'At -O2 and up, FTLC can inline across files.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Reuse once rejected valid code, a user found; 0.4.24 fixed that' does not say what was reused or what was rejected. The source says a shared header was reused when the file should have been processed again, rejecting valid code.",
+   "fix": "Say it in full: 'A shared header was sometimes reused where the file needed it read again, which rejected valid code. Version 0.4.24 fixed it.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Reuse once rejected valid code, a user found; 0.4.24 fixed that' is clipped and hard to follow by ear. It does not say what was reused or what was rejected, although the picture now shows the shared header and the red rejected lines.",
+   "fix": "Say it in full: 'A shared header was sometimes reused where the file needed it read again, which rejected valid code. Version 0.4.24 fixed it.'",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Reuse once rejected valid code, a user found; 0.4.24 fixed that' is clipped and hard to follow by ear. The picture now names the shared header and the rejected code, so the words lag the image.",
+   "fix": "Say it in full: 'A shared header was sometimes reused where the file needed it read again, which rejected valid code. Version 0.4.24 fixed it.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "1:44",
+   "severity": "minor",
+   "problem": "The narration says 'FTLC can inline across files' with no condition. The '-O2 and up' qualifier appears only on screen, and the cited code runs the inlining pass only at level 2 and above.",
+   "fix": "Say the condition aloud: 'At -O2 and above, FTLC can inline across files.'",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 2,
+   "at": "0:42",
+   "severity": "minor",
+   "problem": "'Reuse once rejected valid code, a user found; 0.4.24 fixed that' is hard to follow by ear, and it does not say what was reused or what was rejected.",
+   "fix": "Say it in full: 'A shared header was sometimes reused where the file needed it read again, which rejected valid code. Version 0.4.24 fixed it.'",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 2,
+   "at": "0:31",
+   "severity": "minor",
+   "problem": "Three narrated lines were hurried and then stretched to 168 wpm instead of rewritten, which can colour the voice. The measures do not say which three lines.",
+   "fix": "Rewrite the fast lines shorter and record them at a natural pace.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The SQLite program-size chart draws a GCC bar with no cited size. The source gives only that FTLC's binary is the largest, at 1.27 times Clang.",
+   "fix": "Cite GCC's size, or label the chart as unscaled.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "2:00",
+   "severity": "minor",
+   "problem": "'Change one small thing and build again, and the picture is different' is stated as general, but the source is one user's single-file-edit report about one game codebase. The frame holds one static cube with 'a small edit?' for about six seconds, with no before-and-after shown.",
+   "fix": "Attribute the claim to the one user's report, and show the before-and-after bars: the 400 ms edit against the full build.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The voice says FTLC was timed 'once with all its cores', but no all-core FTLC figure appears. The source gives 0.15 s (LZ4) and 0.26 s (Lua), against 0.32 s and 0.49 s on one thread.",
+   "fix": "Show the all-core figures beside the one-thread figures.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'Clang 4.3 s' sits on screen beside GCC's 18.5 s, but the narration never mentions Clang. The viewer sees a faster compiler that the words ignore.",
+   "fix": "Name it in the line, for example 'GCC needed 18.5 seconds and Clang 4.3', or keep the Clang figure off the stage.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The narration says FTLC was about 12.5 times faster than Clang on 'the core of a formatting library'. The source says the full fmt build did not complete, so only the core built. The narration does not say so.",
+   "fix": "Add: 'only the core of that library built; the full build did not finish'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The narration says FTLC was timed 'once with all its cores', but the stage shows only a row of 'all cores' dots. No all-core FTLC time appears, so the viewer cannot see what the cores add (the source gives 0.15 s for LZ4 and 0.26 s for Lua).",
+   "fix": "Show the all-core times beside the one-thread times for LZ4 and Lua.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'Clang 4.3 s' is on screen beside GCC's 18.5 s, but the LZ4 line never names Clang. The viewer sees a faster compiler that the words ignore.",
+   "fix": "Name it in the line: 'GCC needed 18.5 seconds and Clang 4.3'. Or take the Clang figure off the stage.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The SQLite program-size chart draws a GCC bar with no number. The source gives only that FTLC is the largest, at 1.27 times Clang.",
+   "fix": "Cite GCC's size, or label the chart as unscaled.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The GCC total rolls up over about three seconds, from 7.6 s at 26.4 s to 18.5 s by 30.0 s, while the line 'GCC needed 18.5 seconds' is spoken across that span.",
+   "fix": "Finish the count on the word '18.5', or shorten the roll-up to under a second.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 3,
+   "at": "0:26",
+   "severity": "minor",
+   "problem": "The GCC total is still counting while '18.5' is spoken. The per-second sheet shows 18.5 by about 0:22, but the large frames show 7.6 s at 0:26.4 and 18.5 s at 0:30. The two sets of frames disagree, so the render needs checking.",
+   "fix": "Finish the count on the word '18.5', and check the render that produced both sets of frames.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "The Clang labels added this round ('Clang 4.3 s' from 0:27, 'Clang 4.0 s' from 0:40) sit on the top of the dashed Clang machine outline behind them.",
+   "fix": "Move the labels clear of the outline, or give the text a dark backing so the outline does not run through it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "1:42",
+   "severity": "minor",
+   "problem": "The SQLite program-size chart draws a GCC bar with no number (1:46 to 1:57). The source gives only that FTLC is 1.27 times Clang.",
+   "fix": "Cite GCC's size, or mark the chart as unscaled.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:15",
+   "severity": "minor",
+   "problem": "The voice says FTLC was timed with all its cores, but the stage shows only 'all cores' dots (0:15 to 0:16). The all-core times, 0.15 s for LZ4 and 0.26 s for Lua, are not on screen.",
+   "fix": "Show the all-core times beside the one-thread times, so the viewer can see what the cores contribute.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 3,
+   "at": "0:21",
+   "severity": "minor",
+   "problem": "The GCC total rolls up over about three seconds, from 7.6 s at 0:26 to 18.5 s by 0:30, so the count is still moving as the spoken '18.5' ends.",
+   "fix": "Finish the count on the word '18.5', or shorten the roll-up to under a second.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The SQLite program-size chart draws a GCC bar with no number. The source gives only that FTLC is 1.27x Clang.",
+   "fix": "Cite GCC's size, or mark the chart as unscaled.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:11",
+   "severity": "minor",
+   "problem": "The narration says FTLC was timed 'once with all its cores', but no all-core FTLC figure appears, only a row of dots.",
+   "fix": "Show the all-core figures (0.15 s for LZ4, 0.26 s for Lua) beside the one-thread figures.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:27",
+   "severity": "minor",
+   "problem": "'Clang 4.3 s' is on screen beside GCC's 18.5 s, but the narration names only GCC.",
+   "fix": "Name Clang in the line, for example 'GCC needed 18.5 seconds and Clang 4.3'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "1:17",
+   "severity": "minor",
+   "problem": "The source says only the core of libfmt built (libfmt.a), and the full fmt build did not complete. The narration says 'the core of a text-formatting library' and does not say this.",
+   "fix": "Add: 'only the core of the library built; the full build did not finish'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 3,
+   "at": "0:23",
+   "severity": "minor",
+   "problem": "LZ4 is not on the respelling list, so its spoken form is unchecked.",
+   "fix": "Check how the voice says LZ4 and respell it if needed.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'Parser' is never glossed, though 'files share one parser' rests on it. The label 'one parser, shared' does not explain the word. The source text adds 'the part that reads code', but the spoken line omits it.",
+   "fix": "Add the gloss on the same beat: 'one parser, the part that reads the code'. Use the same gloss at ch2 0:19 or drop the verb there.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:22",
+   "severity": "minor",
+   "problem": "'Verdict: monitor' is spoken and stamped with no meaning. The source says the verdict is per the tester's pre-registered bars, and the book does not say what monitor means under them.",
+   "fix": "Add one sentence after the verdict: 'Monitor means not ready to adopt under the tester's pre-set bars; keep watching.'",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'FTLC links only what it compiles' omits the next sentence of the cited docs: on macOS and Windows it still links the system's own libraries. The narration overstates the rule for those platforms.",
+   "fix": "Say 'FTLC takes no prebuilt libraries of yours', or add the system-library caveat.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "'The pipeline was slow, but it kept things apart' does not say which pipeline is meant. A viewer can read it as FTLC's own, which the book has just called the fast one.",
+   "fix": "Name it: 'the usual pipeline was slow, but it kept files apart'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The 400 ms Clang stack lights one block of about nine, roughly 11% of the 20 s stack, while the labels say about 50 times faster (2%). The picture exaggerates the gap about five-fold. Nothing says what one lit block is.",
+   "fix": "Scale the 400 ms stack to 2% of the 20 s stack, or drop the stacks and keep the two numbers. If kept, label the lit block as one file rebuilt.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'FTLC links only what it compiles' omits the next sentence in the cited docs: on macOS and Windows it still links the system's own libraries.",
+   "fix": "Add that clause, or say 'FTLC takes no prebuilt libraries of yours'.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The 'prebuilt' box stays on screen through the two-file and self-contained sections, where it has no role. A file card slides across it at 0:51 to 0:53 and covers its label.",
+   "fix": "Remove the box once 'can't go in' has been said, or move it aside. Route the file card around any label.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The close does not return to the 19-minute race that opened the book, so the ending does not come back to its starting picture.",
+   "fix": "Hold a frame of the GCC 19 min 7 s counter beside the 'kept things apart' line, or cut back to the race for the last beat.",
+   "reviewer": "teacher"
+  },
+  {
+   "chapter": 4,
+   "at": "0:29",
+   "severity": "minor",
+   "problem": "The 20 s Clang stack is full, but the 400 ms stack lights one block of about nine. That is roughly 9 to 1 for a stated 50x gap.",
+   "fix": "Scale the 400 ms stack to about 2% of the full stack, or drop the stacks and keep the two numbers.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "The prebuilt box stays on screen from 0:41 to the close, through the two-files and self-contained sections where it has no role. A file card crosses its label at 0:51 to 0:54.",
+   "fix": "Remove or move the box once 'can't go in' has been made, and route file cards around other labels.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'FTLC links only what it compiles' leaves out the next sentence of the cited docs: on macOS and Windows it still links the system's own libraries.",
+   "fix": "Add that clause, or say 'FTLC takes no prebuilt libraries of yours'.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The close answers the opening question but does not return to the 19-minute race that opens the book, so the ending does not come back to its starting picture.",
+   "fix": "Hold a frame of the GCC 19 min 7 s counter beside 'kept things apart', or cut back to the race for the last beat.",
+   "reviewer": "story"
+  },
+  {
+   "chapter": 4,
+   "at": "0:39",
+   "severity": "minor",
+   "problem": "'One parser, shared' (0:46 to 0:50) is never glossed. 'Parser' is also used at ch2 0:19 without explanation, and the claim that files disturb each other rests on it.",
+   "fix": "Gloss it once on the same beat: 'one parser, the part that reads the code'; use the same gloss or drop the verb at ch2 0:19.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:51",
+   "severity": "minor",
+   "problem": "A file card slides over the 'prebuilt' box between 0:50 and 0:53 and covers part of its label. The box then stays on screen for the whole chapter, after its point was made at 0:22.",
+   "fix": "Remove the box once 'can't go in' has been said, or route the file card around it.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "1:46",
+   "severity": "minor",
+   "problem": "The chapter ends on the last word (117.1 s) with no hold, and the close does not return to the 19-minute race that opened the book. Chapter 1 also cuts on its last word (102.0 s).",
+   "fix": "Hold the last frame for about half a second in both chapters, and show a frame of the GCC 19 min 7 s counter beside the closing line.",
+   "reviewer": "picture"
+  },
+  {
+   "chapter": 4,
+   "at": "0:00",
+   "severity": "minor",
+   "problem": "'FTLC links only what it compiles' omits the cited docs' next sentence: on macOS and Windows it still links the system's own libraries.",
+   "fix": "Add that clause, or say 'FTLC takes no prebuilt libraries of yours'.",
+   "reviewer": "sound"
+  },
+  {
+   "chapter": 4,
+   "at": "0:41",
+   "severity": "minor",
+   "problem": "The prebuilt box stays on screen from 0:41 to the end of the chapter, where its point has already been made. A file card crosses it at 0:51 to 0:53.",
+   "fix": "Remove the box once 'can't go in' has been said, and route file cards around other labels.",
+   "reviewer": "sound"
+  }
+ ],
+ "bestMoment": "Ch1 1:31 to ch2 0:11: the sealed block cracks open with light (ch1 1:42 frames), and ch2 0:00 to 0:11 shows the source text inside. It is the book's first real reveal. The picture carries the idea that an object file holds the source, and it raises the question the rest of the book answers.",
+ "confidence": "High on the frame, label and per-second evidence: I read every page for all four chapters and the per-second sheets for chapters 2 and 3. I did not open the chapter 1 and chapter 4 per-second sheets. Medium on sound: I could not listen, so I relied on the measurements and transcript. I took the source quotes as given and did not check the code. I did not open the other graders' transcripts in the same folder.",
+ "each": {
+  "accuracy": {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8.5
+  },
+  "teacher": {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8.5
+  },
+  "story": {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 7.5,
+   "sound": 7.5,
+   "curiosity": 8.5
+  },
+  "picture": {
+   "accuracy": 6.5,
+   "depth": 7.5,
+   "clarity": 7.5,
+   "story": 8.5,
+   "visual": 7,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 8.5
+  },
+  "sound": {
+   "accuracy": 7,
+   "depth": 8,
+   "clarity": 7,
+   "story": 8,
+   "visual": 7,
+   "sync": 7,
+   "sound": 7.5,
+   "curiosity": 8.5
+  }
+ },
+ "reasons": {
+  "accuracy": {
+   "accuracy": "Sourcing is better than in round 2. Clang is now drawn beside GCC (ch3 0:27 to 0:38), and the blog's vector-loop sentence (1.7 ms against 1.2 ms) is now cited for ch3 1:02. Four overstatements remain. The ch2 1:29 to 1:36 beat still puts the identical-function step after each function's memory is freed, but the cited code runs identical_functions before the per-function loop. The ch4 0:23 game figures (about 1 s against 20 s) are spoken without the user's caveat that it is not FTLC's main use. The ch4 1:46 close presents one user's comment and an open bug as general costs. The ch3 1:28 bars are invented shapes beside a headline number.",
+   "depth": "Mechanisms are still shown well: the envelope holds the source (ch2 0:00), the link step reads all the source once (ch2 0:31), and a function pointer is a small index that the dispatcher turns into a call (ch4 1:08 to 1:12). Inlining is still only named (ch2 1:44 to 1:54), with no call site or pasted body. The edit cost is still never tied back to the chapter 2 envelope, so the reason one edit costs a whole build is missing.",
+   "clarity": "Terms are defined as they arrive (object file, envelope, linker, header, geometric mean, function pointer). 'Parser' is still never glossed (ch2 0:19 'parses', ch4 0:39 'one parser'), and 'verdict: monitor' (ch4 1:22 to 1:34) is still spoken with no meaning, although the source says it rests on pre-registered bars. The 'one file at a time' line (ch1 0:36) and the 'Reuse once rejected valid code' line (ch2 0:42) are unchanged. In the close (ch4 1:46), 'the pipeline was slow' does not say which pipeline is meant.",
+   "story": "The arc still holds: the race opens it (ch1 0:00), the costs are promised at ch1 1:22, and they are paid off at ch4 1:46 to 1:57. The close is the weak point. 'You give up ... walls between files' and 'fast rebuilds' rest on an open maker bug and one user's comment, and the narration does not say so. The close also does not return to the 19-minute race that opened the book.",
+   "visual": "Real gains: Clang is drawn in the LZ4 and Lua panels (ch3 0:27 to 0:49), the Lua bars are proportional (ch3 1:05 to 1:11), and the 20 s Clang stack is now full (ch4 0:29 to 0:31). Still held back: the inlining frames show two cubes and a fading file 1, with no call site and no pasted body (ch2 1:44 to 1:54). The 405x bars are invented, with one bar and no GCC baseline at 1:28 and nine unscaled bars at 1:36 to 1:42 (ch3). The SQLite build-time bars are drawn at about 6 to 1 under '12.5x' (ch3 1:23). The 400 ms Clang stack shows one block out of about nine, against a 2% ratio (ch4 0:34).",
+   "sync": "Labels still land about half a second after their words and no number comes early. The cube is still plain from about 1:10 to 1:16 while 'one big pile' is said (ch2 1:12), and the cells appear only at 1:17, on 'function'. The 'a small edit?' frame holds for about six seconds while 'the picture is different' is said (ch3 2:00 to 2:06).",
+   "sound": "The narration text is unchanged from round 1 and was not recorded again, so the pace, pauses and slips are as measured before. Chapter pace stays in band (138, 128, 121 and 130 wpm). Still open: the ch1 line at 187 wpm, the lines stretched to 168 wpm in ch2 and ch4, and the heavy 'Reuse once rejected valid code' line (ch2 0:42). 'Parser' and 'monitor' are spoken with no gloss.",
+   "curiosity": "The book still opens on a question and a first clue (ch1 0:00, ch1 1:31: the object file with no machine code). It closes on a usable model ('the pipeline was slow, but it kept things apart', ch4 1:46 to 1:57). 'One suspicion remains' (ch2 1:54) and 'a small edit?' (ch3 2:00) pull the viewer forward. The loose ends are still 'monitor' and 'parser', which a curious viewer can't follow up in the book."
+  },
+  "teacher": {
+   "accuracy": "Ch3 1:02 still says the programs ran 'about the same speed as the others'. The blog's vector-loop sentence is now cited, and the bars at 1:05 to 1:11 show 1.7 ms against GCC's 1.2 ms, but the spoken line never states the gap. Ch4 1:46 to 1:57 still presents 'fast rebuilds' and 'walls between files' as general costs, resting on one user's comment and one open bug. Ch4 0:23 to 0:31 gives the 1 s against 20 s game build without the user's own caveat that it is not FTLC's main use; that caveat is on screen only as a label. Down from 6.83 because the close and the game claim are unchanged and the vector-loop gap is still unsaid.",
+   "depth": "Mechanisms shown working: the envelope holds the source (ch2 0:00 to 0:31), the link step reads all source once (ch2 0:31 to 0:42), and a function pointer becomes a dispatcher lookup (ch4 1:01 to 1:12). Three gaps are unchanged. Inlining is named but no call site or pasted body appears (ch2 1:44 to 1:54). The identical-function step is drawn after the memory is freed, which reverses the order in the cited code (ch2 1:29 to 1:36). The 'redid it all' edit cost (ch4 0:23 to 0:39) is never tied back to the source held in each envelope from chapter 2. Held at 7.5 rather than 8, since an expert would test exactly these three points.",
+   "clarity": "'Parser' is used before it is defined (ch2 0:19 'parses'; ch4 0:39 'one parser, shared'), and the narration never says what it is. 'Verdict: monitor' is spoken and stamped with no meaning (ch4 1:22 to 1:34). 'Reuse once rejected valid code' (ch2 0:42) is still hard to follow by ear, even though the picture now names the shared header. Most other terms are defined as they arrive, and the narration is otherwise easy to follow. The 'Clang 4.3 s' label (ch3 0:27) is still not named in the narration. Lowered from 7.5 because three load-bearing words are still unglossed and the narration has not changed.",
+   "story": "The arc still holds. The opening question and the 19-minute race (ch1 0:00) are answered in the close (ch4 1:46 to 1:57), and 'a small edit?' (ch3 2:00) is answered at ch4 0:23 to 0:39. The ch1 'costs' tags are labelled only in ch4, so the promise is paid off. The close does not return to the race frame, and the walls claim leans on the unglossed parser. Score held.",
+   "visual": "Real gains: the 20 s Clang stack is now full (ch4 0:29), and Clang is drawn beside GCC for LZ4 and Lua (ch3 0:27 to 0:41). Held back: the 405x bars are still invented shapes with no GCC baseline (ch3 1:28 to 1:42); the SQLite build bars are about six to one under '12.5x faster' (ch3 1:17 to 1:26); the inlining frames still show no call site (ch2 1:44 to 1:54); the identical-function step shows no matching pair (ch2 1:29 to 1:36); the 400 ms stack lights one block of nine (ch4 0:31 to 0:39); the object file is striped boxes under 'machine code' (ch1 0:47). Down from 7.25 because the open picture faults outnumber the fixed ones.",
+   "sync": "Labels still land about half a second after their words, and no number comes early. Two holds remain. The cube sits still from about 1:10 to 1:17 while 'one big pile' is said at 1:12, and the cells arrive at 1:17 on 'function' (ch2). 'A small edit?' holds for about six seconds while 'the picture is different' is said (ch3 2:00 to 2:06). The GCC count in ch3 0:21 to 0:30 rolls up for about three seconds, and the per-second sheet and the large frames disagree on when it reaches 18.5 s, so I could not settle it.",
+   "sound": "The narration is the same recording as round 2, so the measurements carry over: 121 to 138 wpm by chapter, -17.3 to -17.4 LUFS, no slips heard. Still open: one line at 187 wpm (ch1, not identified); three lines in ch2 and ch4 stretched to 168 wpm rather than rewritten; 'Reuse once rejected valid code' (ch2 0:42), which is heavy by ear; and 'parser' (ch4 0:39) and 'monitor' (ch4 1:22), spoken with no gloss. LZ4 is not on the respelling list. I did not hear the audio itself.",
+   "curiosity": "Still strong. The opening question and first clue (ch1 0:00 and 1:31) pull the viewer in. 'One suspicion remains' (ch2 1:54) and 'a small edit?' (ch3 2:00) both lead forward. The close, 'the pipeline was slow, but it kept things apart' (ch4 1:46 to 1:57), gives a usable model. The loose ends are 'parser' and 'monitor', which a curious viewer cannot follow up from the book."
+  },
+  "story": {
+   "accuracy": "Clang now sits beside GCC in the LZ4 and Lua panels (ch3 0:27, 0:41), and the vector-loop source is cited, so those numbers are right. Still open: the game figures are spoken as a general edit cost without the user's caveat (ch4 0:23), the 405x bars are invented shapes (ch3 1:28 to 1:42), and the close states three costs as settled (ch4 1:46). Ch2 1:29 also runs the identical-function step in the reverse order of the cited code.",
+   "depth": "The mechanisms that are shown work well: the envelope holds the source (ch2 0:00), the link reads all of it once (ch2 0:31), and the dispatcher turns a small number into a call (ch4 1:05 to 1:12). Held back: the identical-function step is drawn after each function's memory is freed (ch2 1:29 to 1:36), which reverses the cited order, and inlining is only named, with no call site or pasted body (ch2 1:44 to 1:54).",
+   "clarity": "Terms are defined as they arrive: object file, envelope, linker, header, function pointer, geometric mean. 'Parser' is never glossed (ch2 0:19 'parses', ch4 0:39 'one parser, shared'). 'Verdict: monitor' (ch4 1:22 to 1:34) is spoken and shown with no meaning. The 'Reuse once rejected valid code' line (ch2 0:42) is still clipped to the ear, though the picture now names the header.",
+   "story": "The arc holds: a 19-minute race against 1.98 s (ch1 0:00 to 0:36), a question at ch1 1:25, a planted clue that is paid off at ch2 0:00 ('the source text is in there'), and 'Keep that in mind' (ch1 0:23) that pays off at 'One suspicion remains' (ch2 1:54). 'That goes on the bill' (ch3 1:57) is answered in ch4. The changes do not touch the arc. Held back: the 'a small edit?' hold (ch3 2:00 to 2:06) is answered with no FTLC time, the close does not return to the race (ch4 1:46 to 1:57), and the 405x beat is still a placeholder chart.",
+   "visual": "The gains are real: Clang is drawn beside GCC for LZ4 and Lua (ch3 0:27 to 0:49), the stain spreads from the other file (ch4 0:49 to 0:57), and the 20 s Clang stack is full (ch4 0:29). Held back: the inlining frame shows no call site (ch2 1:44 to 1:54); the 405x bars are invented (ch3 1:28 to 1:42); the SQLite bars draw about 6 to 1 under '12.5x' (ch3 1:17 to 1:26); the object file is text-lined boxes (ch1 0:47); the 400 ms edit lights one block against the full 20 s stack (ch4 0:33 to 0:39); and the prebuilt box stays on screen with a file card crossing its label (ch4 0:41 to 0:54).",
+   "sync": "Labels land about half a second after their words, and no number comes early. But the cube holds plain from 1:10 to 1:16 while 'one big pile' is said at 1:12, and the cells appear only on 'function' at 1:17 (ch2). The 'a small edit?' frame holds for about six seconds while 'the picture is different' is said (ch3 2:00 to 2:06). The GCC total still rolls up over about three seconds (ch3 0:26 to 0:30).",
+   "sound": "I could not hear the recording, so this is judged from the measurements and transcript. The narration text is unchanged from round one, so the open items stand: 'parser' (ch4 0:39) and 'monitor' (ch4 1:22) are unglossed, 'Reuse once rejected valid code' (ch2 0:42) is heavy for the ear, three lines in ch2 and ch4 were stretched to 168 wpm rather than rewritten, and ch1 0:36 still says 'one file at a time'. Loudness (-17.3 LUFS) and the chapter pace are unchanged and in range.",
+   "curiosity": "The book still pulls the viewer forward. 'A first clue is odd' (ch1 1:31) is answered by the source text in the object file (ch2 0:00). 'One suspicion remains' (ch2 1:54) leads into the cores question, and the close gives a usable model: 'the pipeline was slow, but it kept things apart' (ch4 1:46 to 1:57). The loose ends a curious viewer cannot follow up are 'monitor', 'parser', and the 'costs' tags, which stay bare until ch4 (ch1 1:22)."
+  },
+  "picture": {
+   "accuracy": "Clang now sits beside GCC (ch3 0:27 to 0:50) and the 20 s stack is full, so the old 58x inflation stays gone. Three picture claims still overstate or contradict the source: 'about the same speed' is said over vector-loop bars showing FTLC at 1.7 ms against GCC's 1.2 ms (ch3 1:02 to 1:11), the 405x bars are invented (ch3 1:28 to 1:42), and the '12.5x' label sits on bars drawn at about 6 to 1 (ch3 1:17 to 1:26). The game figure reaches the screen with only a label (ch4 0:23 to 0:31), and the identical-function step runs in the reverse order of the cited code (ch2 1:29).",
+   "depth": "The envelope, the link step and the dispatcher are now shown working (ch2 0:00 to 0:41, ch4 1:08 to 1:12). The identical-function step is still drawn after the memory free (ch2 1:29 to 1:36), and inlining is still only named, with no call site or body (ch2 1:44 to 1:54). The edit cost is never tied back to the envelope from chapter 2.",
+   "clarity": "Terms are defined as they arrive. 'Parser' is still never glossed (ch2 0:19, ch4 0:39), and 'verdict: monitor' is spoken and stamped with no meaning (ch4 1:23 to 1:34). The new Clang labels in ch3 are never named in the voice. The reuse line (ch2 0:42) is still clumsy by ear, though the picture now names the shared header and the rejected code.",
+   "story": "The arc is unchanged and still pays off: 'what do you give up' (ch1 1:26) meets three labels at ch4 1:46 to 1:57, and 'a small edit?' (ch3 2:00) is answered at ch4 0:23 to 0:39. The close does not call back to the 19-minute race that opened the book, and its costs still rest on one user's comment and one open bug.",
+   "visual": "Real but small gains: Clang is drawn beside GCC for LZ4 and Lua (ch3 0:27 to 0:50), the 20 s stack is full (ch4 0:30), and the stain now grows from one file (ch4 0:49 to 0:57). Held back by faults the makers left as they were: the inlining frames have no call site and no pasted body (ch2 1:44 to 1:54), the 405x bars are still invented (ch3 1:28 to 1:42), the SQLite bars are about 6 to 1 under 12.5x (ch3 1:17 to 1:26), the object file is text-lined boxes under 'machine code' (ch1 0:47), and the race draws no Clang and no 'sped up' label (ch1 0:09 to 0:23).",
+   "sync": "Labels land about half a second after their words, and no number comes early. But the cube sits plain for about five seconds while 'one big pile' is said (ch2 1:10 to 1:17), the 'a small edit?' frame holds about five seconds while 'the picture is different' is said (ch3 2:00 to 2:06), and the GCC count is still rolling up past the spoken '18.5' (ch3 0:21 to 0:30). The unchanged lags count double from this field.",
+   "sound": "The narration was not recorded again, so the recording is as measured before: about -17.3 LUFS, chapter pace 121 to 138 wpm, and no slips heard. Still open: a line at 187 wpm in ch1, three lines hurried and stretched to 168 wpm in ch2 and ch4, and 'parser' and 'monitor' spoken with no gloss. I did not judge the audio notes beyond what the evidence states.",
+   "curiosity": "It still opens on a question and a first clue (ch1 0:00, ch1 1:31) and closes on a usable model: 'the pipeline was slow, but it kept things apart' (ch4 1:46 to 1:57). 'One suspicion remains' (ch2 1:54) and 'a small edit?' (ch3 2:00) both pull the viewer forward. The loose ends are 'monitor' and 'parser', which a curious viewer cannot follow up."
+  },
+  "sound": {
+   "accuracy": "Clang now sits beside GCC on the stage (ch3 0:27 to 0:49), and the vector-loop quote is now in the sources, so that chart has a source. Still past the sources: ch4 1:46 presents 'no fast rebuilds' and 'no walls between files' as general costs, but one is one user's comment and the other is the maker's open bug. Ch4 0:23 speaks the game figures with no caveat. Ch3 1:02 keeps 'about the same speed' while the vector-loop bars at 1:09 show FTLC about 40% slower.",
+   "depth": "Mechanisms are shown: the envelope holds the source (ch2 0:00), the link step reads it once (ch2 0:31), and the dispatcher turns a small number into a call (ch4 1:08 to 1:12). Held back: inlining is only named (ch2 1:44 to 1:54), the identical-function step runs in an order the cited code does not use (ch2 1:29), and the edit cost is never tied back to the envelope from chapter 2.",
+   "clarity": "Terms are defined as they arrive: object file, envelope, linker, header, geometric mean, function pointer. 'Parser' (ch4 0:39) and 'verdict: monitor' (ch4 1:22) are spoken with no gloss. 'Reuse once rejected valid code' (ch2 0:42) is still hard to follow by ear, and Clang's 4.3 s on the stage (ch3 0:27) is never named in the narration.",
+   "story": "The arc holds: 'Keep that in mind' pays off at ch2 1:54, and 'What do you give up' (ch1 1:26) is answered at ch4 1:46 to 1:57. The close rests on a 'walls' claim whose mechanism (the parser) is never explained, and it does not return to the 19-minute race that opened the book. Nothing this round changed the arc.",
+   "visual": "The picture carries most of the book. The object file opens to show its source (ch2 0:00 to 0:31), the first machine-code strip now travels from the core to the output (ch2 1:19 to 1:28), and the Clang 20 s stack is full (ch4 0:29). Held back: inlining shows no call site or pasted body (ch2 1:44 to 1:54); the 405x bars are invented (ch3 1:28 to 1:42); the SQLite bars are about 6 to 1 under '12.5x' (ch3 1:21); the 400 ms stack shows one block of about nine; the 'a small edit?' frame holds for about six seconds (ch3 2:00 to 2:06); the prebuilt box stays on screen to the end of chapter 4.",
+   "sync": "Labels land about 0.4 s after their words, and no number comes early. But the cube holds plain from about 1:10 to 1:16 while 'one big pile' is said at 1:12, and the cells arrive on 'function' at about 1:17 (ch2). The 'a small edit?' frame holds about six seconds while 'the picture is different' is said (ch3 2:00). The GCC total still rolls up for about three seconds across the spoken '18.5' (ch3 0:26 to 0:30).",
+   "sound": "The recording is the same as last round and sits in band: 138, 128, 121 and 130 wpm, -17.3 to -17.4 LUFS, no slips heard, longest pause 2.02 s (ch2). Still open: one ch1 line at 187 wpm, which the measures do not name; three ch2 lines hurried and stretched to 168 wpm instead of rewritten; the 'Reuse' line (ch2 0:42); 'parser' (ch4 0:39) and 'monitor' (ch4 1:22) with no gloss; and 'one file at a time' (ch1 0:36). LZ4 is not on the respelling list (ch3 0:23).",
+   "curiosity": "The book opens on a question with a first clue (ch1 0:00 and 1:31) and closes on a usable model: 'the pipeline was slow, but it kept things apart' (ch4 1:46 to 1:57). 'One suspicion remains' (ch2 1:54) and 'a small edit?' (ch3 2:00) pull the viewer on. The loose ends, 'monitor' and 'parser', cannot be followed up from the book."
+  }
+ },
+ "checked": [
+  {
+   "note": 1,
+   "now": "not fixed",
+   "why": "ch2 1:44 to 1:54: file 1 still fades and file 2 glows under 'inlined across files'. No call site and no pasted body appear.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 2,
+   "now": "not fixed",
+   "why": "ch2 1:29 to 1:36: the identical-function step is still after the memory is freed, and the narration is unchanged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 3,
+   "now": "not fixed",
+   "why": "ch2 1:44: no call site or body is drawn, and the spoken line still lacks 'at -O2 and up'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 4,
+   "now": "not fixed",
+   "why": "The on-screen label 'at -O2 and up' is present, but the spoken line still omits the condition, and no call site or body is drawn.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 5,
+   "now": "not fixed",
+   "why": "ch2 1:46 to 1:53: two cubes, file 1 fading, no call site and no pasted body.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 6,
+   "now": "not fixed",
+   "why": "ch2 1:12 (72.2 s): the cube is plain while 'pile' is said. The cells appear at 1:17 (77.0 s), on 'function'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "ch2 1:50: the same two-cube frames, with no function body pasted into file 2.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "The cited sources for ch3 1:02 now include the 1.7 ms against 1.2 ms quote. The spoken line still says 'about the same speed' and does not name the gap; the chart is unchanged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch3 1:28: one bar with no GCC baseline. ch3 1:36 to 1:42: nine bars with no axis. 'A sketch, not data' is on screen, but the shapes are unchanged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 10,
+   "now": "partly fixed",
+   "why": "Same as note 8: the source is now cited, but the spoken line does not name the gap.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch3 1:28 to 1:42: the invented bars and the missing GCC 1x baseline are unchanged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "ch3 1:28 and 1:36 to 1:42: one orange bar, then nine bars with no axis or 1x reference.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 13,
+   "now": "partly fixed",
+   "why": "The 1.7 ms and 1.2 ms numbers are on screen at 1:09 to 1:11, but the spoken line still omits the 40% gap.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "The vector-loop quote is now among the cited sources, but the narration is unchanged and the chart still shows FTLC slower.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch3 1:23 to 1:26: Clang bar about 118 px, FTLC about 21 px, under '12.5x faster than Clang'.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch3 1:28 to 1:42: one bar, then nine unscaled bars with no 1x reference.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch3 2:00 to 2:06: a static cube with 'a small edit?' for about six seconds, and no before and after shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 18,
+   "now": "partly fixed",
+   "why": "Same as note 8: sourced now, but the spoken line does not name the gap.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch4 0:23 to 0:39: 'one user's legacy game code' is on screen, but the caveat 'not exactly the main FTLC usecase' is never spoken.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "ch4 0:29 to 0:31: the 20 s stack is now full. ch4 0:34: the 400 ms stack shows one block of about nine, a ratio the numbers do not support.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "ch4 1:46 to 1:57: 'no fast rebuilds' and 'no walls between files' are stated as general costs, unattributed.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "ch4 0:39: 'parser' is spoken and labelled 'one parser, shared' with no gloss.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch4 1:22 to 1:34: 'verdict: monitor' is shown and spoken with no meaning.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "ch4 0:26 to 0:39: the narration still gives the game figures with no caveat.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "ch4 1:46: the close still states the costs as general.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch4 0:23 to 0:31: the caveat is on screen only as a label; the spoken line does not carry it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch4 1:22 to 1:34: 'monitor' is unexplained.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch4 0:39: 'parser' still has no gloss on screen or in the voice.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "The 20 s stack is full, but the 400 ms stack is about one-ninth, so the ratio is still drawn about five times too large.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "ch4 0:26 to 0:39: no spoken caveat and no separate full-build beat.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch1 0:36: 'It handles one file at a time' is unchanged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch1 0:20 to 0:36: only GCC and FTLC are drawn in the race.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 33,
+   "now": "not fixed",
+   "why": "ch1 0:47 to 0:55: text-lined boxes; no machine code and no source leaving are shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "ch1 0:09 to 0:14: the GCC counter runs to 19 min 7 s with no 'sped up' label.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "ch1 1:22: the cube tags are still bare until chapter 4. Not checked in detail; not my field.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 56,
+   "now": "not fixed",
+   "why": "ch2 1:44 to 1:54: the voice still omits '-O2 and up'; only the label carries it.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 57,
+   "now": "not fixed",
+   "why": "ch2 1:29 to 1:36: the order is still reversed against the cited code.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 59,
+   "now": "not fixed",
+   "why": "ch2 0:42 to 0:55: the 'Reuse once rejected valid code' line is unchanged.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 60,
+   "now": "not fixed",
+   "why": "ch2 0:42: the same line, now with the header frames on screen, still lags the picture.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 63,
+   "now": "not fixed",
+   "why": "ch2 1:33 to 1:36: no two matching functions are drawn.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 66,
+   "now": "not fixed",
+   "why": "ch2 1:33 to 1:36: the same frame, with shuffled cells and no matching pair.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 71,
+   "now": "not fixed",
+   "why": "ch2 1:19 to 1:36: order still reversed.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 74,
+   "now": "not fixed",
+   "why": "ch3 1:17 to 1:26: the narration still does not say the full fmt build failed.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 76,
+   "now": "not fixed",
+   "why": "ch3 1:46: the GCC bar in the SQLite size chart has no number.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 77,
+   "now": "not fixed",
+   "why": "ch3 0:11 to 0:20: no all-core FTLC figure is shown.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 80,
+   "now": "not fixed",
+   "why": "ch3 0:27 to 0:38: 'Clang 4.3 s' is drawn and not named in the narration.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 97,
+   "now": "not fixed",
+   "why": "ch4 0:00 to 0:08: the narration still omits the system-library clause from the cited docs.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 110,
+   "now": "not fixed",
+   "why": "Same as note 97.",
+   "reviewer": "accuracy"
+  },
+  {
+   "note": 1,
+   "now": "not fixed",
+   "why": "Ch2 1:44 to 1:54 (frames 105.9 to 113): still two cubes. File 1 fades out at 111.1 and file 2 glows. No call site and no pasted body appear. Same for notes 3, 5 and 7.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 2,
+   "now": "not fixed",
+   "why": "Ch2 1:29 to 1:36: the narration still says the core frees the function's memory before identical functions are compiled once. The free is at 90.8 s and the identical label at 96.1 s, which is the reverse of pipeline.cpp:1090 before 1096. Same for notes 57 and 71.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 4,
+   "now": "not fixed",
+   "why": "Ch2 1:44: the narration still says 'FTLC can inline across files' with no condition. '-O2 and up' is on the stage only (1:48 to 1:53). Same for notes 56, 61, 67 and 70.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 6,
+   "now": "not fixed",
+   "why": "Ch2 1:10 to 1:17: the cube is plain from 'pile' (72.2 s) to 76 s. Cells and labels arrive at 77.0 s on 'function'. Same for notes 58, 62, 65 and 69.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "Ch3 1:02: the vector-loop quote is now among line 6's sources, and the bars at 1:05 to 1:11 show 1.2 and 1.7 ms. The narration still says 'about the same speed' and never states the gap. Same for notes 10, 13, 14 and 18.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "Ch3 1:28 to 1:42: the invented bars remain under 'a sketch, not data' (already on the first frame last round). The nine-bar chart at 1:36 has no axis and no 1x GCC baseline. Same for notes 11, 12, 16 and 89.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch3 1:17 to 1:26: the Clang bar is still about six times the length of FTLC's bar, under 'about 12.5x faster than Clang'.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "Ch3 2:00 to 2:06: 'a small edit?' holds on one static cube with no before-and-after; the per-second sheet shows the same frame from 118 s to 126 s. Same for notes 75, 82, 84 and 91.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Ch4 0:23: the narration is unchanged. The caveat appears only as the stage label 'one user's legacy game code' (0:26 to 0:31). Same for notes 24, 26 and 30.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "Ch4 0:29: the 20 s Clang stack is now full. The 400 ms stack still lights one block of about nine (about 11%, against a true 2%). Same for note 29.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "Ch4 1:46 to 1:57: the narration and labels are unchanged, and 'fast rebuilds' and 'walls between files' are still stated as general costs. Same for notes 25, 107 and 111.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "Ch4 0:39: the narration is unchanged and the label 'one parser, shared' does not gloss the word. Ch2 0:19 ('parses') is also unglossed. Same for notes 28, 95, 105 and 108.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "Ch4 1:22 to 1:34: 'verdict: monitor' is still spoken and stamped with no meaning. Same for notes 27, 96, 106 and 109.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Ch1 0:36: 'It handles one file at a time' is unchanged. Same for notes 40 and 51.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "Ch1 0:23 to 0:36: the race frames still show only GCC 16 and FTLC, though the narration names Clang. Same for notes 36, 46 and 52.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 33,
+   "now": "not fixed",
+   "why": "Ch1 0:47 to 0:55: the object file is still striped boxes, with no source left behind and no machine code shown. Same for notes 39, 43, 44 and 50.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "Ch1 0:09 to 0:14: the GCC counter runs from 0 to 19 min 7 s in about three seconds with no sped-up label. Same for notes 37, 42, 45 and 54.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "Ch1 1:22: the cost tags still read only 'costs' until chapter 4. Same for notes 38, 41, 47 and 53.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "Ch1 ends on the 102.0 s frame with no added hold. Same for note 55; ch4 ends on two identical frames at 117.1 s, which I could not settle as a hold.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "The narration is unchanged, so the fastest line is still not identified or shortened.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 59,
+   "now": "not fixed",
+   "why": "Ch2 0:42: the narration is unchanged. The picture now names the shared header and the rejected lines (48 to 55 s). Same for notes 60 and 68.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 63,
+   "now": "not fixed",
+   "why": "Ch2 1:29 to 1:36: shuffled cells with 'identical: compiled once', but no matching pair is drawn. Same for notes 66 and 72.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 64,
+   "now": "not fixed",
+   "why": "Ch4: the narration never ties the 'redid it all' cost back to the source held in each envelope from chapter 2.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 73,
+   "now": "not fixed",
+   "why": "Ch2 0:31: the three lines are still time-stretched to 168 wpm rather than rewritten.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 74,
+   "now": "partly fixed",
+   "why": "The stage says 'the core of a formatting library' (1:17 to 1:26) and the narration says 'core', but neither says the full fmt build did not finish.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 76,
+   "now": "not fixed",
+   "why": "Ch3 1:46 to 1:57: the GCC bar in the SQLite size chart still has no number. Same for notes 83, 88 and 90.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 77,
+   "now": "not fixed",
+   "why": "Ch3 0:11 to 0:15: 'all cores' dots appear with no all-core numbers. The sources give 0.15 s (LZ4) and 0.26 s (Lua). Same for notes 81, 87 and 93.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 78,
+   "now": "not fixed",
+   "why": "Ch3 0:21 to 0:30: the GCC count still rolls up over about three seconds. The large frames show 7.6 s at 26.4 and 18.5 s at 30.0; the per-second sheet shows 18.5 s from about 22 s. These disagree, so I could not settle the timing. Same for notes 79, 85, 86 and 92.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 80,
+   "now": "not fixed",
+   "why": "Ch3 0:27: 'Clang 4.3 s' is on the stage, but the narration never names Clang's time.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 94,
+   "now": "not fixed",
+   "why": "LZ4 is still not on the respelling list. I cannot hear the audio, so the pronunciation is not checked here.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 97,
+   "now": "not fixed",
+   "why": "Ch4 0:00: the narration is unchanged, with no system-library caveat. Same for notes 100 and 110.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 98,
+   "now": "not fixed",
+   "why": "Ch4 0:41 to 1:57: the prebuilt box stays on screen with no role, and the file card crosses it at 0:51 to 0:53. Same for notes 101, 103, 104, 112 and 113.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 99,
+   "now": "not fixed",
+   "why": "Ch4 0:29 to 0:39: the lit block in the 400 ms stack is still unlabelled.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 102,
+   "now": "not fixed",
+   "why": "Ch4 1:46 to 1:57: the close still does not return to the race frame.",
+   "reviewer": "teacher"
+  },
+  {
+   "note": 1,
+   "now": "not fixed",
+   "why": "Ch2 1:44 to 1:54 (105.9 to 114.0 s): two cubes, file 1 fades, file 2 glows, with no call site and no pasted body. The per-second sheet for 105 to 113 s shows the same.",
+   "reviewer": "story"
+  },
+  {
+   "note": 2,
+   "now": "not fixed",
+   "why": "Ch2 1:29 to 1:36 (89 to 96 s): the narration and the picture still free memory before the identical check, and the shuffled cells show no matching pair.",
+   "reviewer": "story"
+  },
+  {
+   "note": 4,
+   "now": "partly fixed",
+   "why": "Ch2 1:48 to 1:53: 'at -O2 and up' is now on screen. The spoken line at 1:44 still says 'FTLC can inline across files' with no condition.",
+   "reviewer": "story"
+  },
+  {
+   "note": 6,
+   "now": "not fixed",
+   "why": "Ch2 1:10 to 1:17 (72.2 to 77.0 s): the cube is plain until the cells appear on 'function' at 77.0 s, about five seconds after 'pile'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "Ch3 1:09 to 1:11: the vector-loop bars now show 1.2 ms and 1.7 ms, and the blog line is cited. The spoken line at 1:02 still says 'about the same speed' and never states the gap.",
+   "reviewer": "story"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "Ch3 1:28: one bar with no baseline. Ch3 1:36: nine bars with no axis. 'A sketch, not data' is on the first frame, but the invented bars remain.",
+   "reviewer": "story"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "Same as note 8: the numbers are on the stage and sourced, but the narration does not carry the gap.",
+   "reviewer": "story"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "Ch3 1:17 to 1:26: the Clang bar is about six times the FTLC bar under '12.5x faster'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "Ch3 1:36 to 1:42: nine bars, no axis, no 1x reference, under the 405x headline.",
+   "reviewer": "story"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "Ch3 2:00 to 2:06: a static cube with 'a small edit?' for about six seconds, and no before and after.",
+   "reviewer": "story"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "Ch4 0:23 to 0:31: the caveat is still only the label 'one user's legacy game code'. The narration has no caveat.",
+   "reviewer": "story"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "Ch4 0:29 to 0:39: the 20 s Clang stack is now full. The 400 ms stack lights one block of about nine, far short of the 50x the labels state.",
+   "reviewer": "story"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "Ch4 1:46 to 1:57: 'no fast rebuilds' and 'no walls between files' are still stated as general costs, with no attribution.",
+   "reviewer": "story"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "Ch4 0:39 to 0:50: 'parser' is still unglossed in the narration, and the 'one parser, shared' label does not explain it.",
+   "reviewer": "story"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "Ch4 1:22 to 1:34: 'verdict: monitor' is shown and spoken with no meaning.",
+   "reviewer": "story"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "Ch4 1:49 to 1:57: the closing list is unchanged and unattributed.",
+   "reviewer": "story"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "Ch1 0:36: the narration still says 'It handles one file at a time'.",
+   "reviewer": "story"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "Ch1 0:23 to 0:36: only GCC 16 and FTLC are drawn in the race. Clang is never shown.",
+   "reviewer": "story"
+  },
+  {
+   "note": 33,
+   "now": "not fixed",
+   "why": "Ch1 0:47 to 0:55: striped text-lined boxes. No source is seen leaving and no machine code appears.",
+   "reviewer": "story"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "Ch1 9.8 to 14.0 s: the GCC counter runs from 0 to 19 min 7 s with no sped-up label.",
+   "reviewer": "story"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "Ch1 1:22 to 1:25: the 'costs' tags are still bare words.",
+   "reviewer": "story"
+  },
+  {
+   "note": 56,
+   "now": "partly fixed",
+   "why": "Same as note 4: the -O2 condition is on screen, not in the narration.",
+   "reviewer": "story"
+  },
+  {
+   "note": 59,
+   "now": "not fixed",
+   "why": "Ch2 0:42: the narration is unchanged and still clipped.",
+   "reviewer": "story"
+  },
+  {
+   "note": 60,
+   "now": "partly fixed",
+   "why": "Ch2 0:44 to 0:52: the picture now names 'shared header', 'rejected valid code' and '0.4.24'. The narration is unchanged.",
+   "reviewer": "story"
+  },
+  {
+   "note": 64,
+   "now": "not fixed",
+   "why": "Ch4 0:23 to 0:39: 'FTLC redid it all' has no time for FTLC and no link back to the envelope from ch2.",
+   "reviewer": "story"
+  },
+  {
+   "note": 74,
+   "now": "not fixed",
+   "why": "Ch3 0:11 to 0:17: 'once with all its cores' with no all-core figure on the stage.",
+   "reviewer": "story"
+  },
+  {
+   "note": 76,
+   "now": "not fixed",
+   "why": "Ch3 1:46 to 1:57: the GCC bar in the SQLite size chart still has no number.",
+   "reviewer": "story"
+  },
+  {
+   "note": 78,
+   "now": "not fixed",
+   "why": "Ch3 0:26 to 0:30: the GCC count still rolls up over about three seconds, from 7.6 s to 18.5 s.",
+   "reviewer": "story"
+  },
+  {
+   "note": 80,
+   "now": "not fixed",
+   "why": "Ch3 0:27: 'Clang 4.3 s' is on screen. The narration never names Clang.",
+   "reviewer": "story"
+  },
+  {
+   "note": 97,
+   "now": "not fixed",
+   "why": "Ch4 0:00: the narration is unchanged and omits the system-library clause.",
+   "reviewer": "story"
+  },
+  {
+   "note": 98,
+   "now": "not fixed",
+   "why": "Ch4 0:51 to 0:54: a file card crosses the prebuilt box and its label. The box stays on screen through the self-contained section.",
+   "reviewer": "story"
+  },
+  {
+   "note": 102,
+   "now": "not fixed",
+   "why": "Ch4 1:46 to 1:57: the close does not return to the race counter.",
+   "reviewer": "story"
+  },
+  {
+   "note": 1,
+   "now": "not fixed",
+   "why": "ch2 1:48 to 1:53: file 1 still fades and file 2 glows, with no call site and no pasted body.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 2,
+   "now": "not fixed",
+   "why": "ch2 1:29 to 1:36: the core frees memory (90.8 s) before 'identical: compiled once' (94 s); the order is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 3,
+   "now": "not fixed",
+   "why": "ch2 1:44 to 1:54: same two cubes and fade; the voice still lacks 'at -O2 and up'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 4,
+   "now": "not fixed",
+   "why": "ch2 1:44: the stage shows 'at -O2 and up', but the spoken line is unchanged and no body is pasted.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 5,
+   "now": "not fixed",
+   "why": "ch2 1:46 to 1:53: 'inlined across files' over two cubes; no call site or body.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 6,
+   "now": "not fixed",
+   "why": "ch2 1:10 to 1:17: the cube is plain from about 71 to 76 s; cells appear at 77 s on 'function', after 'pile' at 72.2 s.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 7,
+   "now": "not fixed",
+   "why": "ch2 1:50: as note 1, file 1 fades with no call site or pasted body.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch3 1:02 to 1:11: the blog sentence is now a source, but the voice still says 'the same speed' over bars showing 1.7 against 1.2 ms.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch3 1:28 to 1:42: invented bars with no axis or GCC 1x baseline; 'a sketch, not data' is shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 10,
+   "now": "not fixed",
+   "why": "ch3 1:02 to 1:11: the narration and the 1.2 against 1.7 ms chart are unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 11,
+   "now": "not fixed",
+   "why": "ch3 1:28: one orange bar with no GCC baseline, the same as before.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 12,
+   "now": "not fixed",
+   "why": "ch3 1:28 to 1:42: one bar, then nine bars with no axis and no 1x reference.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 13,
+   "now": "not fixed",
+   "why": "ch3 1:05 to 1:11: the gap is on screen but the voice never states it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 14,
+   "now": "partly fixed",
+   "why": "The vector-loop quote is in the sources; the chart and the 'same speed' line still disagree on screen.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch3 1:21 to 1:26: Clang bar about 118 px and FTLC about 20 px under '12.5x'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 16,
+   "now": "not fixed",
+   "why": "ch3 1:28 to 1:42: same invented bars, no GCC 1x and no per-project values.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch3 2:00 to 2:06: one static cube and dot with 'a small edit?' for about five seconds; no before and after.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 18,
+   "now": "not fixed",
+   "why": "ch3 1:05 to 1:11: the vector-loop chart and the 'same speed' caption sit side by side.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch4 0:26 to 0:31: 'one user's legacy game code' is the only caveat on screen; the voice gives none.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "ch4 0:30: the 20 s stack is now full; the 400 ms stack still shows one block of nine, about five times the true share.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "ch4 1:50 to 1:57: 'no fast rebuilds' and 'no walls between files' are still unattributed.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "ch4 0:46 to 0:50: 'one parser, shared' is on screen with no gloss; ch2 0:19 'parses' is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch4 1:23 to 1:34: 'verdict: monitor' is shown with no meaning and no bars.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 24,
+   "now": "not fixed",
+   "why": "ch4 0:26: the voice has no caveat about the legacy game codebase.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 25,
+   "now": "not fixed",
+   "why": "ch4 1:46 to 1:57: the closing labels still state the costs without attribution.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 26,
+   "now": "not fixed",
+   "why": "ch4 0:23 to 0:31: the caveat is on screen only as a label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 27,
+   "now": "not fixed",
+   "why": "ch4 1:23 to 1:34: same badge, no meaning.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 28,
+   "now": "not fixed",
+   "why": "ch4 0:39 to 0:50: the parser label has no gloss.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 29,
+   "now": "partly fixed",
+   "why": "ch4 0:30 to 0:39: 20 s stack full, 400 ms stack one block of nine; mismatch remains.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 30,
+   "now": "not fixed",
+   "why": "ch4 0:26 to 0:31: the game-code figure is narrated without the caveat.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch1 0:36: the narration still says 'handles one file at a time'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch1 0:15 to 0:36: the race shows GCC 16 and FTLC only; Clang is first drawn in ch3.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 33,
+   "now": "not fixed",
+   "why": "ch1 0:47 to 0:55: striped text-lined boxes; no source left behind and no machine code.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "ch1 0:09 to 0:14: the GCC counter goes from 0 to 19 min 7 s with no sped-up label.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "ch1 1:22 to 1:25: the tags read only 'costs'.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 36,
+   "now": "not fixed",
+   "why": "ch1 0:23: as note 32; Clang is not drawn in the race.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 37,
+   "now": "not fixed",
+   "why": "ch1 0:09 to 0:14: as note 34.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 38,
+   "now": "not fixed",
+   "why": "ch1 1:22: as note 35.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 39,
+   "now": "not fixed",
+   "why": "ch1 0:47: as note 33.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 40,
+   "now": "not fixed",
+   "why": "ch1 0:36: as note 31.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 41,
+   "now": "not fixed",
+   "why": "ch1 1:22: as note 35; the closing labels do not match the tags.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 42,
+   "now": "not fixed",
+   "why": "ch1 0:09 to 0:14: as note 34.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 43,
+   "now": "not fixed",
+   "why": "ch1 0:47: as note 33.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 44,
+   "now": "not fixed",
+   "why": "ch1 0:47: as note 33; the picture still contradicts the words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 45,
+   "now": "not fixed",
+   "why": "ch1 0:09 to 0:14: as note 34.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 46,
+   "now": "not fixed",
+   "why": "ch1 0:23: as note 32.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 47,
+   "now": "not fixed",
+   "why": "ch1 1:22: as note 35.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 48,
+   "now": "not fixed",
+   "why": "ch1 1:42: the frame cuts on the last word at 102.0 s with no hold.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 50,
+   "now": "not fixed",
+   "why": "ch1 0:47: as note 33.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 51,
+   "now": "not fixed",
+   "why": "ch1 0:36: as note 31.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 52,
+   "now": "not fixed",
+   "why": "ch1 0:23: as note 32.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 53,
+   "now": "not fixed",
+   "why": "ch1 1:22: as note 35.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 54,
+   "now": "not fixed",
+   "why": "ch1 0:09 to 0:14: as note 34.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 55,
+   "now": "not fixed",
+   "why": "ch1 at 102.0 s and ch4 at 117.1 s: both cut on the last word.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 56,
+   "now": "not fixed",
+   "why": "ch2 1:44: the stage shows 'at -O2 and up', the voice does not.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 57,
+   "now": "not fixed",
+   "why": "ch2 1:29: as note 2; the order is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 58,
+   "now": "not fixed",
+   "why": "ch2 1:10 to 1:17: as note 6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 59,
+   "now": "partly fixed",
+   "why": "ch2 0:42 to 0:55: the picture now names the shared header, the rejected lines and 0.4.24; the voice is unchanged.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 60,
+   "now": "partly fixed",
+   "why": "ch2 0:42 to 0:55: as note 59; the picture is now clearer than the words.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 61,
+   "now": "not fixed",
+   "why": "ch2 1:44: the voice lacks the -O2 qualifier.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 62,
+   "now": "not fixed",
+   "why": "ch2 1:10 to 1:17: as note 6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 63,
+   "now": "not fixed",
+   "why": "ch2 1:29 to 1:36: shuffled cells and bars, no two matching functions.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 64,
+   "now": "not fixed",
+   "why": "ch4 0:30 to 0:39: the edit picture shows a Clang bar and a cube; no envelope is shown.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 65,
+   "now": "not fixed",
+   "why": "ch2 1:10 to 1:17: as note 6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 66,
+   "now": "not fixed",
+   "why": "ch2 1:29 to 1:36: as note 63.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 67,
+   "now": "not fixed",
+   "why": "ch2 1:44: as note 56.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 68,
+   "now": "partly fixed",
+   "why": "ch2 0:42 to 0:55: as note 59.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 69,
+   "now": "not fixed",
+   "why": "ch2 1:12: as note 6.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 70,
+   "now": "not fixed",
+   "why": "ch2 1:44: as note 56.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 71,
+   "now": "not fixed",
+   "why": "ch2 1:19 to 1:29: as note 2.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 72,
+   "now": "not fixed",
+   "why": "ch2 1:33: as note 63.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 74,
+   "now": "not fixed",
+   "why": "ch3 1:17 to 1:26: the stage says 'the core of a formatting library'; the voice does not say the full build failed.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 75,
+   "now": "not fixed",
+   "why": "ch3 2:00 to 2:06: as note 17; no before and after.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 76,
+   "now": "not fixed",
+   "why": "ch3 1:46 to 1:57: the GCC bar has no number.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 77,
+   "now": "not fixed",
+   "why": "ch3 0:15 to 0:16: 'all cores' dots only; no all-core time.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 78,
+   "now": "not fixed",
+   "why": "ch3 0:26 to 0:30: the GCC total counts from 7.6 s to 18.5 s across the spoken figure.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 79,
+   "now": "not fixed",
+   "why": "ch3 0:21 to 0:30: the per-second sheet and the large frames disagree, so the count is still moving while the number is said.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 80,
+   "now": "partly fixed",
+   "why": "ch3 0:27 to 0:50: Clang's 4.3 s and 4.0 s are drawn beside GCC; the voice still never names Clang there.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 81,
+   "now": "not fixed",
+   "why": "ch3 0:15 to 0:16: as note 77.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 82,
+   "now": "not fixed",
+   "why": "ch3 2:00 to 2:06: as note 17.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 83,
+   "now": "not fixed",
+   "why": "ch3 1:46 to 1:57: as note 76.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 84,
+   "now": "not fixed",
+   "why": "ch3 2:00 to 2:06: as note 17.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 85,
+   "now": "not fixed",
+   "why": "ch3 0:26: as note 78.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 86,
+   "now": "not fixed",
+   "why": "ch3 0:26 to 0:30: as note 78.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 87,
+   "now": "not fixed",
+   "why": "ch3 0:15: as note 77.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 88,
+   "now": "not fixed",
+   "why": "ch3 1:46: as note 76.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 89,
+   "now": "not fixed",
+   "why": "ch3 1:28 to 1:42: as note 9.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 90,
+   "now": "not fixed",
+   "why": "ch3 1:46: as note 76.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 91,
+   "now": "not fixed",
+   "why": "ch3 2:00 to 2:06: as note 17.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 92,
+   "now": "not fixed",
+   "why": "ch3 0:26 to 0:30: as note 78.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 93,
+   "now": "not fixed",
+   "why": "ch3 0:15: as note 77.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 95,
+   "now": "not fixed",
+   "why": "ch4 0:39 to 0:50: as note 22; no gloss.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 96,
+   "now": "not fixed",
+   "why": "ch4 1:22 to 1:34: as note 23.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 97,
+   "now": "not fixed",
+   "why": "ch4 0:00: the voice still omits the system-library caveat; nothing on screen adds it.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 98,
+   "now": "not fixed",
+   "why": "ch4 0:50 to 0:53: the file card still crosses the prebuilt box; the box stays on screen to 1:57.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 99,
+   "now": "not fixed",
+   "why": "ch4 0:34 to 0:39: one lit block, still unlabelled.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 100,
+   "now": "not fixed",
+   "why": "ch4 0:00: as note 97.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 101,
+   "now": "not fixed",
+   "why": "ch4 0:41 to 1:00: the prebuilt box stays through the two-files section.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 102,
+   "now": "not fixed",
+   "why": "ch4 1:46 to 1:57: the close shows no race frame.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 103,
+   "now": "not fixed",
+   "why": "ch4 0:50 to 0:53: as note 98.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 104,
+   "now": "not fixed",
+   "why": "ch4 0:41 onward: the box stays on screen after its point is made.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 105,
+   "now": "not fixed",
+   "why": "ch4 0:46 to 0:50: as note 22.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 106,
+   "now": "not fixed",
+   "why": "ch4 1:23 to 1:34: as note 23.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 107,
+   "now": "not fixed",
+   "why": "ch4 1:46 to 1:57: as note 21.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 108,
+   "now": "not fixed",
+   "why": "ch4 0:39 to 0:50: as note 22.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 109,
+   "now": "not fixed",
+   "why": "ch4 1:23 to 1:34: as note 23.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 110,
+   "now": "not fixed",
+   "why": "ch4 0:00: as note 97.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 111,
+   "now": "not fixed",
+   "why": "ch4 1:46 to 1:57: as note 21.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 112,
+   "now": "not fixed",
+   "why": "ch4 0:50 to 0:53: as note 98.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 113,
+   "now": "not fixed",
+   "why": "ch4 0:41 to 1:00: as note 101.",
+   "reviewer": "picture"
+  },
+  {
+   "note": 1,
+   "now": "not fixed",
+   "why": "ch2 1:44 to 1:54: still two cubes, file 1 fades at 1:51, no call site and no pasted body (also notes 3, 5, 7).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 2,
+   "now": "not fixed",
+   "why": "ch2 1:29 to 1:36: memory is freed at 1:29, then identical cells appear with no matching pair (also notes 57, 71).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 4,
+   "now": "not fixed",
+   "why": "ch2 1:44: narration still says 'FTLC can inline across files' with no condition; 'at -O2 and up' is on the stage only (also notes 56, 61, 67, 70).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 6,
+   "now": "not fixed",
+   "why": "ch2 1:10 to 1:16: the cube is plain while 'pile' is said at 1:12; cells first appear at 1:17 on 'function' (also notes 58, 62, 65, 69).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 8,
+   "now": "partly fixed",
+   "why": "ch3 1:02: the blog's vector-loop sentence (1.7 ms against 1.2 ms) is now a source and the chart shows it at 1:09; the narration still says 'about the same speed' and never states the gap (also notes 10, 13, 14, 18).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 9,
+   "now": "not fixed",
+   "why": "ch3 1:28 to 1:42: one bar with no GCC bar, then nine bars with no axis; 'a sketch, not data' is now on the first frame (also notes 11, 12, 16, 89).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 15,
+   "now": "not fixed",
+   "why": "ch3 1:21 to 1:26: Clang bar about 118 px, FTLC about 20 px, under '12.5x'.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 17,
+   "now": "not fixed",
+   "why": "ch3 2:00 to 2:06: one static cube and 'a small edit?' for about six seconds; no before and after (also notes 75, 82, 84, 91).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 19,
+   "now": "not fixed",
+   "why": "ch4 0:23 to 0:31: the caveat is still only the stage label 'one user's legacy game code'; the narration is unchanged (also notes 24, 26, 30).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 20,
+   "now": "partly fixed",
+   "why": "ch4 0:29 to 0:35: the 20 s Clang stack is now full; the 400 ms stack still lights one block of about nine (also note 29).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 21,
+   "now": "not fixed",
+   "why": "ch4 1:46: narration and labels unchanged; the generalisation stands (also notes 25, 107, 111).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 22,
+   "now": "not fixed",
+   "why": "ch4 0:39: 'parser' is still unglossed; the 'one parser, shared' label is unchanged (also notes 28, 95, 105, 108).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 23,
+   "now": "not fixed",
+   "why": "ch4 1:22 to 1:34: 'verdict: monitor' is unchanged and still has no meaning (also notes 27, 96, 106, 109).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 31,
+   "now": "not fixed",
+   "why": "ch1 0:36: narration unchanged (also notes 40, 51).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 32,
+   "now": "not fixed",
+   "why": "ch1 0:23 to 0:36: race frames still show only GCC and FTLC; Clang first appears at ch3 0:26 (also notes 36, 46, 52).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 33,
+   "now": "not fixed",
+   "why": "ch1 0:47 to 0:55: text-lined box stacks; no source left behind and no machine code drawn (also notes 39, 43, 44, 50).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 34,
+   "now": "not fixed",
+   "why": "ch1 0:09 to 0:14: GCC counter runs 0 to 19 min 7 s in about four seconds with no sped-up label (also notes 37, 42, 45, 54).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 35,
+   "now": "not fixed",
+   "why": "ch1 1:22 to 1:25: the tags still read 'costs' (also notes 38, 41, 47, 53).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 49,
+   "now": "not fixed",
+   "why": "ch1: the 187 wpm line is still unidentified and the narration is unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 59,
+   "now": "not fixed",
+   "why": "ch2 0:42: narration unchanged (also note 68).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 60,
+   "now": "partly fixed",
+   "why": "ch2 0:42 to 0:55: the picture now names 'shared header', 'rejected valid code' and '0.4.24'; the spoken sentence is unchanged.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 64,
+   "now": "not fixed",
+   "why": "ch4: no sentence ties the edit cost to the envelope.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 73,
+   "now": "not fixed",
+   "why": "ch2: the hurried lines are still stretched to 168 wpm; they were not rewritten.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 74,
+   "now": "not fixed",
+   "why": "ch3 1:17: the narration does not say that only the core of the library built.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 76,
+   "now": "not fixed",
+   "why": "ch3 1:46 to 1:57: GCC bar still has no number (also notes 83, 88, 90).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 77,
+   "now": "not fixed",
+   "why": "ch3 0:11 to 0:18: all-core dots, but no all-core FTLC figure (also notes 81, 87, 93).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 78,
+   "now": "not fixed",
+   "why": "ch3 0:26 to 0:30: the GCC total still counts from 7.6 s to 18.5 s across the spoken '18.5' (also notes 79, 85, 86, 92).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 80,
+   "now": "not fixed",
+   "why": "ch3 0:27: 'Clang 4.3 s' is on screen; the narration still names only GCC.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 94,
+   "now": "not fixed",
+   "why": "ch3 0:23: LZ4 is still not on the respelling list.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 97,
+   "now": "not fixed",
+   "why": "ch4 0:00: the narration still omits the system-library caveat (also notes 100, 110).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 98,
+   "now": "not fixed",
+   "why": "ch4 0:41 to 1:57: the prebuilt box stays on screen, and a file card crosses it at 0:51 to 0:53 (also notes 101, 103, 104, 112, 113).",
+   "reviewer": "sound"
+  },
+  {
+   "note": 99,
+   "now": "not fixed",
+   "why": "ch4 0:29 to 0:35: the single lit block is still unlabelled.",
+   "reviewer": "sound"
+  },
+  {
+   "note": 102,
+   "now": "not fixed",
+   "why": "ch4 1:46 to 1:57: the close still does not return to the race.",
+   "reviewer": "sound"
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "mean": 7.69,
+   "scores": {
+    "accuracy": 6.5,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7,
+    "sync": 8,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "3 graders who had never seen it"
+  },
+  {
+   "round": 2,
+   "mean": 7.73,
+   "scores": {
+    "accuracy": 6.83,
+    "depth": 8,
+    "clarity": 7.5,
+    "story": 8.5,
+    "visual": 7.25,
+    "sync": 7.75,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  },
+  {
+   "round": 3,
+   "mean": 7.52,
+   "scores": {
+    "accuracy": 6.75,
+    "depth": 7.67,
+    "clarity": 7.17,
+    "story": 8.33,
+    "visual": 7,
+    "sync": 7.25,
+    "sound": 7.5,
+    "curiosity": 8.5
+   },
+   "critical": 0,
+   "by": "five returning reviewers, one for each field"
+  }
+ ]
+}

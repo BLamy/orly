@@ -1,6 +1,39 @@
 {
   "books": [
     {
+      "slug": "one-gulp",
+      "title": "One Gulp",
+      "subtitle": "A compiler that swallows the whole program at once: why it is fast, and what it can't do",
+      "author": "Brett Lamy",
+      "role": "Software Engineer at Replay",
+      "color": "#f2b04c",
+      "animal": "generated/one-gulp/animal.webp",
+      "href": "?bundle=one-gulp",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Nineteen Minutes, Two Seconds",
+          "duration": 102.178
+        },
+        {
+          "number": 2,
+          "title": "Everything In One Gulp",
+          "duration": 127.123
+        },
+        {
+          "number": 3,
+          "title": "Taking the Cores Away",
+          "duration": 126.379
+        },
+        {
+          "number": 4,
+          "title": "What Won't Go In",
+          "duration": 117.296
+        }
+      ],
+      "createdAt": "2026-12-26T19:13:30.736Z"
+    },
+    {
       "slug": "the-room-around-the-model",
       "title": "The Room Around the Model",
       "subtitle": "A strong model writes code around a weak one, and the weak one scores far higher",

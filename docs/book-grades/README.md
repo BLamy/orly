@@ -220,8 +220,8 @@ its reviewer's own field. The rubric and the bar are the same as before.
 These scores are not comparable with the ones above. The graders now see faults that a transcript hides, so older books
 come out lower: 5 older books that had a grade before were played as they were, 7.09 on average before and 6.74 played.
 
-[2026-12-25-watched.json](2026-12-25-watched.json) holds 72 books that were played and 112 that keep their grade of 2026-10-15
-(marked as read, not played). **0 of the 72 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
+[2026-12-25-watched.json](2026-12-25-watched.json) holds 73 books that were played and 112 that keep their grade of 2026-10-15
+(marked as read, not played). **0 of the 73 pass.** The bar is every dimension at 8 or more and a mean of 8.5.
 
 ### The 28 daily papers of August and December 2026
 
@@ -327,6 +327,12 @@ three graders who had never seen it. The 4 that were also played before they wer
 | replay-qa-week | 6.69 | — | **6.88** | accuracy 6.0, depth 4.5, clarity 7.5, visual 7.5, sound 6.5, curiosity 6.5 | none |
 
 By dimension: accuracy 6.99, depth 6.81, clarity 7.31, story 7.68, visual 7.37, sync 8.18, sound 7.80, curiosity 7.54.
+
+### One new book, added on December 26
+
+| book | new | after its pictures were corrected | as published | below 8 |
+|---|---|---|---|---|
+| one-gulp | 7.69 | 7.73 | **7.52** | accuracy 6.8, depth 7.7, clarity 7.2, visual 7.0, sync 7.3, sound 7.5 |
 
 ### 2 older books, played for comparison
 

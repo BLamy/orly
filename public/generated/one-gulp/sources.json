@@ -1,0 +1,993 @@
+{
+ "version": 1,
+ "slug": "one-gulp",
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Nineteen Minutes, Two Seconds",
+   "claims": [
+    {
+     "id": "c1-0",
+     "claim": "On the maker's page, a clean -O3 build of RocksDB takes GCC 16 19 minutes 7 seconds.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Maker's page, the RocksDB race",
+       "url": "https://rysana.com/ftlc",
+       "quote": "GCC 16 s of 19 min 7 s"
+      },
+      {
+       "label": "Maker's page, the race caption",
+       "url": "https://rysana.com/ftlc",
+       "quote": "A clean -O3 build of RocksDB, replayed in real time from when this page opened."
+      },
+      {
+       "label": "https://rysana.com/ftlc",
+       "url": "https://rysana.com/ftlc",
+       "quote": "GCC and Clang on one thread."
+      }
+     ]
+    },
+    {
+     "id": "c1-1",
+     "claim": "On the maker's page FTLC finishes the same RocksDB build in 1.98 seconds.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Maker's page, the RocksDB race",
+       "url": "https://rysana.com/ftlc",
+       "quote": "FTLC done in 1.98 s"
+      },
+      {
+       "label": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "FTLC (Faster Than Light Compiler) by Rysana is a new C and C++ compiler."
+      },
+      {
+       "label": "https://rysana.com/ftlc",
+       "url": "https://rysana.com/ftlc",
+       "quote": "A clean -O3 build of RocksDB, replayed in real time from when this page opened."
+      }
+     ]
+    },
+    {
+     "id": "c1-2",
+     "claim": "On the maker's page GCC and Clang were run on one thread, and FTLC by default compiles on all cores.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Maker's page, the race caption",
+       "url": "https://rysana.com/ftlc",
+       "quote": "GCC and Clang on one thread."
+      },
+      {
+       "label": "readme",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "readme.md",
+       "lines": "8",
+       "quote": "Optimizes by default and compiles on all cores, direct to machine code."
+      }
+     ]
+    },
+    {
+     "id": "c1-3",
+     "claim": "In the usual pipeline each file reads its headers again; the maker lists 'headers read again and again' as part of what FTLC removes.",
+     "caption": 3,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Maker's page, how it works",
+       "url": "https://rysana.com/ftlc",
+       "quote": "No headers read again and again, no object files, no assembler, no linker."
+      }
+     ]
+    },
+    {
+     "id": "c1-4",
+     "claim": "The usual pipeline goes from source through preprocess, compile and assemble to object files, and then to a link; this is the maker's own drawing of it. That the source is not kept inside is general knowledge of ordinary toolchains.",
+     "caption": 4,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Maker's page, the pipeline strip",
+       "url": "https://rysana.com/ftlc",
+       "quote": "Source Preprocess Compile Assemble Object files Link Program"
+      }
+     ]
+    },
+    {
+     "id": "c1-5",
+     "claim": "The usual pipeline ends with a link step that joins the object files into the program.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Maker's page, the pipeline strip",
+       "url": "https://rysana.com/ftlc",
+       "quote": "Source Preprocess Compile Assemble Object files Link Program"
+      }
+     ]
+    },
+    {
+     "id": "c1-6",
+     "claim": "The maker says FTLC removes the pipeline: headers are not read again and again, there are no object files and no linker, and one process turns source into a finished program.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Maker's page, how it works",
+       "url": "https://rysana.com/ftlc",
+       "quote": "No headers read again and again, no object files, no assembler, no linker. One process turns source into a finished program."
+      }
+     ]
+    },
+    {
+     "id": "c1-7",
+     "claim": "That is the bet: no pipeline, one look at the whole program. The makers credit it for the speed. The costs, in our reading, come from the same choice.",
+     "caption": 7,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Maker's page, how it works",
+       "url": "https://rysana.com/ftlc",
+       "quote": "it removes the pipeline"
+      },
+      {
+       "label": "https://rysana.com/ftlc",
+       "url": "https://rysana.com/ftlc",
+       "quote": "A warp drive does not go faster. It removes the distance."
+      }
+     ]
+    },
+    {
+     "id": "c1-9",
+     "claim": "A file made with -c holds the source text, not machine code; the docs say to treat it as source.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs: command line",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/command-line.md",
+       "lines": "25-26",
+       "quote": "An object file (`-c`) and an archive of them hold the source text, absolute paths and the `-D` definitions: treat them as source."
+      },
+      {
+       "label": "src/driver/main.cpp",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "quote": "put_field(out, \"source\", u.src);"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "title": "Everything In One Gulp",
+   "claims": [
+    {
+     "id": "c2-0",
+     "claim": "An object file from -c holds the source text; the serialized unit writes the file's source into it.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs: command line",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/command-line.md",
+       "lines": "25",
+       "quote": "An object file (`-c`) and an archive of them hold the source text, absolute paths and the `-D` definitions"
+      },
+      {
+       "label": "serialize_unit in the driver",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "2058",
+       "quote": "put_field(out, \"source\", u.src);"
+      },
+      {
+       "label": "src/driver/main.cpp",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "quote": "String obj = Ftl::Backend::object_file(serialize_unit(u));"
+      }
+     ]
+    },
+    {
+     "id": "c2-1",
+     "claim": "The object file stores the path, the options and the source text, and the docs say to treat it as source.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs: command line",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/command-line.md",
+       "lines": "25-26",
+       "quote": "treat them as source. To share a program without its source, ship the linked executable."
+      },
+      {
+       "label": "serialize_unit in the driver",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "2035",
+       "quote": "put_field(out, \"path\", u.path);"
+      }
+     ]
+    },
+    {
+     "id": "c2-2",
+     "claim": "With -c, FTLC runs the front end (parse, and stop on errors), then serializes the unit into an object file and returns; the docs call the result an object 'for a later ftlc link only'.",
+     "caption": 2,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "parse and stop on errors in the driver",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "3128",
+       "quote": "if (diag_errors() || diag_fix_mode() != FixMode::Off) diag_finish();"
+      },
+      {
+       "label": "-c path of the driver",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "3162",
+       "quote": "String obj = Ftl::Backend::object_file(serialize_unit(u));"
+      },
+      {
+       "label": "docs: command line",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/command-line.md",
+       "lines": "17",
+       "quote": "an object, for a later ftlc link only"
+      }
+     ]
+    },
+    {
+     "id": "c2-3",
+     "claim": "FTLC reads the source back out of each object, and one parse covers all the units together; the maker's own issue says files built in one command share one parser.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "reading a unit back from an object",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "2189",
+       "quote": "if (!deserialize_unit(Ftl::Backend::object_unit_section(o), u))"
+      },
+      {
+       "label": "the one parse in the driver",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "3119",
+       "quote": "Program prog = parse(lx, user_start, cxx);"
+      },
+      {
+       "label": "src/driver/main.cpp",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "quote": "every_header = !pull_units(*units, plan, main_lines);"
+      },
+      {
+       "label": "src/driver/main.cpp",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "quote": "src = std::move(plan.text);"
+      }
+     ]
+    },
+    {
+     "id": "c2-4",
+     "claim": "With more than one C++ file in a command, FTLC shares header reads between them; the issue reporter says it once reused a header when it should not, rejecting valid code, and the maker says 0.4.24 fixed the case.",
+     "caption": 4,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "include plan in the driver",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "2307",
+       "quote": "plan.share = cxx_units > 1;"
+      },
+      {
+       "label": "Issue 2, a user's report",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "FTLC can reuse a header when it should process it again, rejecting valid code."
+      },
+      {
+       "label": "Issue 2, the maker's reply",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "Fixed in 0.4.24: a later file no longer skips the `#else` of a header an earlier file read"
+      }
+     ]
+    },
+    {
+     "id": "c2-5",
+     "claim": "FTLC comes with its own C and C++ libraries; its build makes a 'pre-lexed library image' of their headers and embeds it in the binary; the published binary also carries a cache of precompiled runtime code.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs: changes, the first release",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/changes.md",
+       "lines": "16",
+       "quote": "A C23 and C++23 compiler with its own C and C++ libraries, in one static binary."
+      },
+      {
+       "label": "mkimage tool",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/tools/mkimage.cpp",
+       "lines": "39",
+       "quote": "Generated by mkimage: the pre-lexed library image."
+      },
+      {
+       "label": "docs: build",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/build.md",
+       "lines": "14",
+       "quote": "The published binary also carries a cache of precompiled runtime code"
+      },
+      {
+       "label": "src/tools/mkimage.cpp",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/tools/mkimage.cpp",
+       "quote": "\"// Generated by mkimage: the pre-lexed library image."
+      },
+      {
+       "label": "src/driver/main.cpp",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "quote": "image (embedded)"
+      }
+     ]
+    },
+    {
+     "id": "c2-6",
+     "claim": "The whole program is lowered into one module of functions, and the optimizer loops over those functions.",
+     "caption": 6,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "one module from the whole program",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "3212",
+       "quote": "IR::Module mod = IR::lower(prog, lo);"
+      },
+      {
+       "label": "the optimizer's loop over functions",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/ir/pipeline.cpp",
+       "lines": "1098",
+       "quote": "for_each_function(m, m.funcs, [&](Function& f, usize k) {"
+      }
+     ]
+    },
+    {
+     "id": "c2-7",
+     "claim": "Functions are processed in parallel on all cores; each is optimized and handed to a sink that makes machine code.",
+     "caption": 7,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "parallel loop",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/ir/passes.h",
+       "lines": "226",
+       "quote": "parallel_for(order, work * work_ns, [&](u32 k) {"
+      },
+      {
+       "label": "optimize, then hand each function to the sink",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/ir/pipeline.cpp",
+       "lines": "1096",
+       "quote": "if (sink) sink->take(f), release_body(f);"
+      }
+     ]
+    },
+    {
+     "id": "c2-8",
+     "claim": "Then the core frees that function's memory. Functions that turn out identical can be compiled just once.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "hand over and release the body",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/ir/pipeline.cpp",
+       "lines": "1096",
+       "quote": "if (sink) sink->take(f), release_body(f);"
+      },
+      {
+       "label": "identical functions",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/ir/pipeline.cpp",
+       "lines": "1090",
+       "quote": "identical_functions(m)"
+      }
+     ]
+    },
+    {
+     "id": "c2-9",
+     "claim": "FTLC writes the executable itself, in one process; the maker lists no assembler and no linker.",
+     "caption": 9,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "the driver writes the executable",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "3333",
+       "quote": "exe.write(opt.output.c_str());"
+      },
+      {
+       "label": "Maker's page",
+       "url": "https://rysana.com/ftlc",
+       "quote": "no assembler, no linker. One process turns source into a finished program."
+      }
+     ]
+    },
+    {
+     "id": "c2-10",
+     "claim": "All functions of the program are in one module, and the optimizer runs an inlining pass over that module at -O2 and above; so a call into another file's function can be inlined. This is our reading of the code.",
+     "caption": 10,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "one module",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "3212",
+       "quote": "IR::Module mod = IR::lower(prog, lo);"
+      },
+      {
+       "label": "inlining pass over the module",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/ir/pipeline.cpp",
+       "lines": "1069",
+       "quote": "if (level >= 2 && inline_calls(m)) {"
+      }
+     ]
+    },
+    {
+     "id": "c2-11",
+     "claim": "In the maker's race GCC and Clang ran on one thread and FTLC compiles on all cores by default.",
+     "caption": 11,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Maker's page, the race caption",
+       "url": "https://rysana.com/ftlc",
+       "quote": "GCC and Clang on one thread."
+      },
+      {
+       "label": "readme",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "readme.md",
+       "lines": "8",
+       "quote": "compiles on all cores"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "title": "Taking the Cores Away",
+   "claims": [
+    {
+     "id": "c3-0",
+     "claim": "The blogger tried version 0.4.22 in a container on an old laptop CPU, with -O3 -march=haswell for every compiler.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Independent blog post, December 26, 2026",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "I tried version 0.4.22 in a container on an old laptop CPU (i7-8550U), with -O3 -march=haswell for every compiler."
+      },
+      {
+       "label": "docs/changes.md",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/changes.md",
+       "quote": "## 0.4.22 (2026-12-25)\n\nThe first release."
+      }
+     ]
+    },
+    {
+     "id": "c3-1",
+     "claim": "The blog's table has a column for FTLC held to one thread, and says GCC and Clang used one thread.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "Program | GCC 16.2 | Clang 23.1 | FTLC | FTLC (1 thread)"
+      },
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "GCC and Clang used one thread, so a parallel build would narrow the gap for programs with many files."
+      },
+      {
+       "label": "docs/command-line.md",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/command-line.md",
+       "quote": "threads (default: one per core)"
+      }
+     ]
+    },
+    {
+     "id": "c3-2",
+     "claim": "On the blogger's laptop GCC 16.2 took 18.5 seconds to build LZ4.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Independent blog post, the build-time table",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "LZ4 | 18.5 s | 4.3 s | 0.15 s | 0.32 s |"
+      }
+     ]
+    },
+    {
+     "id": "c3-3",
+     "claim": "FTLC held to one thread built LZ4 in 0.32 seconds on the same laptop.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Independent blog post, the build-time table",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "LZ4 | 18.5 s | 4.3 s | 0.15 s | 0.32 s |"
+      }
+     ]
+    },
+    {
+     "id": "c3-4",
+     "claim": "GCC took 10.5 seconds to build Lua 5.4 and FTLC held to one thread took 0.49 seconds.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Independent blog post, the build-time table",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "Lua 5.4 | 10.5 s | 4.0 s | 0.26 s | 0.49 s |"
+      }
+     ]
+    },
+    {
+     "id": "c3-5",
+     "claim": "So the cores can't be the whole story, though a parallel GCC would narrow the gap on programs with many files. The makers credit the missing pipeline. The blog gives times, not causes.",
+     "caption": 5,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "so a parallel build would narrow the gap for programs with many files"
+      },
+      {
+       "label": "Maker's page",
+       "url": "https://rysana.com/ftlc",
+       "quote": "FTLC does the same to a build: it removes the pipeline"
+      },
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "It goes from source to executable in one process, without separate assembler and linker steps."
+      },
+      {
+       "label": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "LZ4 | 18.5 s | 4.3 s | 0.15 s | 0.32 s |"
+      }
+     ]
+    },
+    {
+     "id": "c3-6",
+     "claim": "In the blogger's runtime tests FTLC's programs ran at about the same speed as GCC's and Clang's, and FTLC was not always the winner.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "The programs also run at about the same speed"
+      },
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "FTLC was not always the winner."
+      },
+      {
+       "label": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "Lua: recursive Fibonacci | 69 ms | 64 ms | 64 ms |"
+      },
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "A plain loop over 8-bit vectors took 1.7 ms, against 1.2 ms with GCC."
+      }
+     ]
+    },
+    {
+     "id": "c3-7",
+     "claim": "A tester on a small shared VM measured FTLC at a consistent about 12.5x faster than Clang on SQLite and on the core library of fmt (libfmt.a only; the full fmt build did not complete).",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "plan-coder issue 266, the Phase 0 verdict",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "a consistent ~12.5x over Clang across both targets"
+      },
+      {
+       "label": "plan-coder issue 266, the setup",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "Personal VM only (1.5 shared CPU, ~6 GB RAM)"
+      },
+      {
+       "label": "https://github.com/anchapin/plan-coder/issues/266",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "The core library builds: libfmt.a in 0.36s median vs Clang 4.51s (12.5x faster)"
+      }
+     ]
+    },
+    {
+     "id": "c3-8",
+     "claim": "The maker's 405 times is a geometric mean over one bar per project, against GCC 16 at -O3.",
+     "caption": 8,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Maker's page",
+       "url": "https://rysana.com/ftlc",
+       "quote": "405× faster to build"
+      },
+      {
+       "label": "Maker's page",
+       "url": "https://rysana.com/ftlc",
+       "quote": "One bar per project, against GCC 16 at -O3. Headline figures are geometric means."
+      }
+     ]
+    },
+    {
+     "id": "c3-9",
+     "claim": "In that tester's SQLite build, FTLC's binary was the largest of three; the maker's smaller-binaries headline is a geometric mean against GCC 16 -O3 over its own projects.",
+     "caption": 9,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "plan-coder issue 266, Target A",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "Its binary is the LARGEST of the three (1.27x Clang)"
+      },
+      {
+       "label": "Maker's page",
+       "url": "https://rysana.com/ftlc",
+       "quote": "One bar per project, against GCC 16 at -O3. Headline figures are geometric means."
+      },
+      {
+       "label": "https://github.com/anchapin/plan-coder/issues/266",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "Target A: SQLite amalgamation 3.50.4 (correctness floor)"
+      },
+      {
+       "label": "https://rysana.com/ftlc",
+       "url": "https://rysana.com/ftlc",
+       "quote": "The same programs run 1.21× faster and ship 1.74× smaller than GCC's."
+      },
+      {
+       "label": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "Rysana claims 405x faster builds than GCC 16 at -O3 , as a geometric mean over its benchmarks."
+      }
+     ]
+    },
+    {
+     "id": "c3-10",
+     "claim": "The tests above timed full builds; after a single-file edit one user found Clang faster than FTLC.",
+     "caption": 10,
+     "status": "paraphrase",
+     "sources": [
+      {
+       "label": "Maker's page",
+       "url": "https://rysana.com/ftlc",
+       "quote": "A clean -O3 build of RocksDB"
+      },
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "These are the best build times of two or three runs, from a single compiler command"
+      },
+      {
+       "label": "FTLC issue 2, one user on edits",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "Clang only takes 400ms for a single-file edit, while FTLC has to redo it all from scratch."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "title": "What Won't Go In",
+   "claims": [
+    {
+     "id": "c4-0",
+     "claim": "FTLC links only what it compiles: no prebuilt libraries; put sources on the command line.",
+     "caption": 0,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs: differences from GCC and Clang",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/differences.md",
+       "lines": "10",
+       "quote": "on macOS and Windows it links only the system's own libraries"
+      },
+      {
+       "label": "docs: differences from GCC and Clang",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/differences.md",
+       "lines": "12",
+       "quote": "FTLC links only what it compiles: no prebuilt `.o`, `.a` or `.so`."
+      },
+      {
+       "label": "the error FTLC prints for a foreign object",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/driver/main.cpp",
+       "lines": "2189-2192",
+       "quote": "FTLC does not link prebuilt objects or libraries"
+      },
+      {
+       "label": "docs/differences.md",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/differences.md",
+       "quote": "Put a library's sources on the command line."
+      }
+     ]
+    },
+    {
+     "id": "c4-1",
+     "claim": "The blogger's own library needs OpenMP, for threads, and OpenBLAS, for fast math. FTLC has no OpenMP and takes no prebuilt libraries, so it was out.",
+     "caption": 1,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "That rules out my own TieredQ library, which needs OpenMP and OpenBLAS."
+      },
+      {
+       "label": "docs: differences from GCC and Clang",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/differences.md",
+       "lines": "18",
+       "quote": "No OpenMP, no `--coverage`, no sanitizers except `-fsanitize=undefined`."
+      },
+      {
+       "label": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "Every dependency must be compiled from source."
+      }
+     ]
+    },
+    {
+     "id": "c4-2",
+     "claim": "Second, edits. One user got a game's full build down to about a second, against twenty with Clang. After one edit, Clang took 400 milliseconds. FTLC redid it all.",
+     "caption": 2,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Issue 2, the user's comment",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "Clang is about 20s with same 8 threads"
+      },
+      {
+       "label": "Issue 2, the user's comment",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "Clang only takes 400ms for a single-file edit, while FTLC has to redo it all from scratch."
+      },
+      {
+       "label": "https://github.com/rysana-os/ftlc/issues/2",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "so far my agent hasn't managed getting the C++ project to compile below  ~1s."
+      },
+      {
+       "label": "https://github.com/rysana-os/ftlc/issues/2",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "Granted, I understand that it's not exactly the main FTLC usecase as it's a legacy game C++ codebase, not a from-scratch codebase developed for FTLC's strengths"
+      }
+     ]
+    },
+    {
+     "id": "c4-3",
+     "claim": "Third, files disturb each other. The project's own bug list says that files built in one command share one parser, the part that reads code, so one can change what another sees.",
+     "caption": 3,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Issue 90, opened by the maker, open",
+       "url": "https://github.com/rysana-os/ftlc/issues/90",
+       "quote": "they share one parser, so one file can see or change what another declared."
+      },
+      {
+       "label": "https://github.com/rysana-os/ftlc/issues/90",
+       "url": "https://github.com/rysana-os/ftlc/issues/90",
+       "quote": "When one command compiles several source files, they share one parser, so one file can see or change what another declared."
+      }
+     ]
+    },
+    {
+     "id": "c4-4",
+     "claim": "A commenter on the maker's issue reports that guard.cpp links fine alone, but linking it with a second file triggers an #error in guard.cpp, although the only inclusion of the header is in the other file.",
+     "caption": 4,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Issue 90, a commenter's reduced case on 0.4.24",
+       "url": "https://github.com/rysana-os/ftlc/issues/90",
+       "quote": "Linking the two objects triggers `#error unexpected cpuid macro` in guard.cpp."
+      },
+      {
+       "label": "Issue 90, the same comment",
+       "url": "https://github.com/rysana-os/ftlc/issues/90",
+       "quote": "The only inclusion of `<cpuid.h>` is in the other file."
+      },
+      {
+       "label": "https://github.com/rysana-os/ftlc/issues/90",
+       "url": "https://github.com/rysana-os/ftlc/issues/90",
+       "quote": "Both files compile separately and guard.o links alone."
+      }
+     ]
+    },
+    {
+     "id": "c4-5",
+     "claim": "Fourth, a design choice. A function pointer, which holds a function to call later, is a small number in FTLC. Generated code, a dispatcher, turns the number into a call.",
+     "caption": 5,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "docs: differences from GCC and Clang",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/differences.md",
+       "lines": "28",
+       "quote": "A function pointer holds a small number, not a code address."
+      },
+      {
+       "label": "the dispatcher builder",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "src/front/sema_funcptr.cpp",
+       "lines": "1616",
+       "quote": "bool Parser::build_fn_dispatchers() {"
+      },
+      {
+       "label": "https://github.com/rysana-os/ftlc/issues/123",
+       "url": "https://github.com/rysana-os/ftlc/issues/123",
+       "quote": "and `build_fn_dispatchers` (`sema_funcptr.cpp`) then fills the list of targets from `fp_cands_` in place of `addr_taken_[sk]`."
+      }
+     ]
+    },
+    {
+     "id": "c4-6",
+     "claim": "The dispatcher works from a list of possible targets. In one open bug, a call silently does nothing; the reporter traced it to a method missing from the list.",
+     "caption": 6,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "Issue 123, open",
+       "url": "https://github.com/rysana-os/ftlc/issues/123",
+       "quote": "is not called, and there is no message"
+      },
+      {
+       "label": "Issue 123, the reporter's reading of the cause",
+       "url": "https://github.com/rysana-os/ftlc/issues/123",
+       "quote": "That loop skips every non-static member function"
+      },
+      {
+       "label": "https://github.com/rysana-os/ftlc/issues/123",
+       "url": "https://github.com/rysana-os/ftlc/issues/123",
+       "quote": "and `build_fn_dispatchers` (`sema_funcptr.cpp`) then fills the list of targets from `fp_cands_` in place of `addr_taken_[sk]`."
+      }
+     ]
+    },
+    {
+     "id": "c4-7",
+     "claim": "One tester's verdict: monitor. Of one library's 21 test programs, 10 didn't compile; the rest passed. Some bugs have been fixed since; some are still open.",
+     "caption": 7,
+     "status": "verified",
+     "sources": [
+      {
+       "label": "plan-coder issue 266, Target B",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "10 of 21 test targets fail to compile under FTLC"
+      },
+      {
+       "label": "plan-coder issue 266, Target B",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "Every test binary FTLC did build PASSES"
+      },
+      {
+       "label": "plan-coder issue 266, the verdict",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "Verdict: MONITOR (per the pre-registered bars in #266)"
+      },
+      {
+       "label": "docs: changes",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/changes.md",
+       "lines": "3-11",
+       "quote": "Various bug fixes and performance improvements."
+      },
+      {
+       "label": "https://github.com/rysana-os/ftlc/issues/90",
+       "url": "https://github.com/rysana-os/ftlc/issues/90",
+       "quote": "Source files compiled in one command share state [OPEN], opened by jrysana"
+      }
+     ]
+    },
+    {
+     "id": "c4-8",
+     "claim": "Our advice: try it on self-contained programs built from source, and check the results with a second compiler. Wait if you need prebuilt libraries or quick edits.",
+     "caption": 8,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "Independent blog post",
+       "url": "https://seanpedersen.github.io/posts/c-plus-plus/",
+       "quote": "For self-contained programs it is well worth a try."
+      },
+      {
+       "label": "docs: differences from GCC and Clang",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/differences.md",
+       "lines": "12",
+       "quote": "Put a library's sources on the command line."
+      },
+      {
+       "label": "https://github.com/anchapin/plan-coder/issues/266",
+       "url": "https://github.com/anchapin/plan-coder/issues/266",
+       "quote": "Every test binary FTLC did build PASSES: 11/11 run green, 0 runtime failures."
+      }
+     ]
+    },
+    {
+     "id": "c4-9",
+     "claim": "So the answer: you give up prebuilt libraries, fast rebuilds, and walls between files. The pipeline was slow, but it kept things apart.",
+     "caption": 9,
+     "status": "inferred",
+     "sources": [
+      {
+       "label": "docs: differences from GCC and Clang",
+       "repo": "rysana-os/ftlc@2233c5577e30965c7735b2ea15bb3e5c34c0a0a5",
+       "path": "docs/differences.md",
+       "lines": "12",
+       "quote": "FTLC links only what it compiles"
+      },
+      {
+       "label": "Issue 2, the user's comment",
+       "url": "https://github.com/rysana-os/ftlc/issues/2",
+       "quote": "FTLC has to redo it all from scratch."
+      },
+      {
+       "label": "Issue 90, opened by the maker",
+       "url": "https://github.com/rysana-os/ftlc/issues/90",
+       "quote": "they share one parser"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
